@@ -18,6 +18,7 @@
 //   WEB_TEST_URL=http://127.0.0.1:3328 CHROMIUM_EXECUTABLE_PATH=... WEB_TEST_EVIDENCE=... node scripts/zoom-focus-browser-check.mjs
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -28,13 +29,13 @@ mkdirSync(output, { recursive: true });
 const workspace = new URL("../src/app/(workspace)/", import.meta.url);
 const topLevel = [
   // A route group directory such as "(evidence-missing)" is not an address.
-  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).map((d) => `/${d.name}`),
+  ...workspaceRoutes(),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
 // ZOOM_FOCUS_ROUTES=nested: every deeper workspace page instead, with dynamic segments filled by a model and
 // version that render (renewable-project-modeler offers every model view; v1 is a well-formed version id).
-const PARAMS = { "[slug]": "renewable-project-modeler", "[versionId]": "v1" };
+const PARAMS = { "[slug]": "renewable-project-modeler", "[versionId]": "v1", "[issue]": "82", "[deliveryId]": "DLV-0104" };
 const nested = readdirSync(workspace, { recursive: true }).map(String).filter((file) => file.endsWith("page.tsx"))
   // Route groups are not part of the address; a catch-all ([...x]) exists only to answer "not found".
   .map((file) => `/${file.split(/[\\/]/).slice(0, -1).filter((part) => !part.startsWith("(")).map((part) => PARAMS[part] ?? part).join("/")}`)
@@ -77,6 +78,15 @@ const lengthen = (page) => page.evaluate(() => {
   }
 });
 
+// A page that focuses its own heading does so once React has started there. On a slow machine that is after the network has
+// gone quiet, and a walk that began earlier would report the heading's next control as a missing skip link (#2332).
+const open = async (page, route) => {
+  const response = await page.goto(base + route, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => { const el = document.querySelector("main h1") ?? document.querySelector("main"); return el && Object.keys(el).some((key) => key.startsWith("__reactFiber$")); }, null, { timeout: 15_000 });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestIdleCallback(done))));
+  return response;
+};
+
 // One Tab stop, described in the page.
 const stop = (page) => page.evaluate(() => {
   const el = document.activeElement;
@@ -88,6 +98,10 @@ const stop = (page) => page.evaluate(() => {
   if (!repeat) { key = ++window.__count; window.__stops.set(el, key); }
   const prev = window.__prev;
   const backward = Boolean(prev && prev !== el && prev.isConnected && (prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING));
+  // A page that starts on its heading is walked from the middle. After the last control the browser may go straight to
+  // the first one. That is the end of the walk only when no control that can take focus follows the previous stop.
+  const wrapped = backward && ![...document.querySelectorAll("a[href],button,input,select,textarea,summary,[tabindex]")].some((n) =>
+    n.tabIndex >= 0 && !n.matches(":disabled") && !n.closest("[inert]") && n.checkVisibility({ visibilityProperty: true }) && !prev.contains(n) && (prev.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING));
   window.__prev = el;
   const r = el.getBoundingClientRect();
   // The indicator may be drawn by a wrapper through :focus-within (the workspace search field does this).
@@ -95,12 +109,14 @@ const stop = (page) => page.evaluate(() => {
   let ringed = drawn(el);
   for (let n = el.parentElement, i = 0; !ringed && n && i < 3; n = n.parentElement, i++) ringed = n.matches(":focus-within") && drawn(n);
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  const points = [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]]
-    .map(([fx, fy]) => [r.left + r.width * fx, r.top + r.height * fy])
+  // Sampled inside the part of the box that is on screen: a region taller than the window shows only a slice of itself.
+  const left = Math.max(r.left, 0), top = Math.max(r.top, 0), width = Math.min(r.right, vw) - left, height = Math.min(r.bottom, vh) - top;
+  const points = width <= 0 || height <= 0 ? [] : [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]]
+    .map(([fx, fy]) => [left + width * fx, top + height * fy])
     .filter(([x, y]) => x >= 0 && y >= 0 && x < vw && y < vh);
   const seen = points.some(([x, y]) => { const hit = document.elementFromPoint(x, y); return hit && (hit === el || el.contains(hit) || hit.contains(el)); });
   const label = `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""} "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40)}"`;
-  return { key, repeat, backward, label, positive: el.tabIndex > 0, size: r.width > 0 && r.height > 0, indicator: ringed, seen, segmented: el.matches("input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]"),
+  return { key, repeat, backward, wrapped, label, positive: el.tabIndex > 0, size: r.width > 0 && r.height > 0, indicator: ringed, seen, segmented: el.matches("input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]"),
     skip: el.classList.contains("skip-link"), inMain: Boolean(el.closest("main")) };
 });
 
@@ -121,7 +137,8 @@ for (const zoom of ZOOMS) {
 
   for (const route of routes) {
     const row = { zoom: `${zoom}%`, cssWidth: metrics.cssWidth, route };
-    await page.goto(base + route, { waitUntil: "networkidle" });
+    const response = await open(page, route);
+    assert.equal(response.status(), 200, `${route} is not a page`);
 
     if (FOCUS_ZOOMS.has(zoom)) {
       // A page may move focus to its own h1 inside main on load (the workspace not-found page, #999, does this on
@@ -136,6 +153,7 @@ for (const zoom of ZOOMS) {
         const s = await stop(page);
         if (s.repeat && s.segmented && stops.at(-1)?.key === s.key) continue; // date fields: Tab moves between sub-fields
         if (s.end || s.repeat) { if (s.repeat && s.key !== 1) fail(zoom, route, "focus-trap", `returned to stop ${s.key} ${s.label}`); break; }
+        if (s.wrapped && s.skip && loadFocus !== "body") break;
         stops.push(s);
         if (i === 0 && loadFocus === "body" && !s.skip) fail(zoom, route, "skip-link", `first stop is ${s.label}`);
         if (i === 0 && loadFocus !== "body" && !s.inMain) fail(zoom, route, "skip-link", `focus starts on ${loadFocus} but the first stop leaves main: ${s.label}`);
@@ -148,7 +166,7 @@ for (const zoom of ZOOMS) {
       }
       row.stops = stops.length;
       // The skip link moves focus into main.
-      await page.goto(base + route, { waitUntil: "networkidle" });
+      await open(page, route);
       if (loadFocus === "body") {
         await page.evaluate(() => document.activeElement?.blur?.());
         await page.keyboard.press("Tab");

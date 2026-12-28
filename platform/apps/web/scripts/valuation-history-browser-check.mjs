@@ -28,7 +28,7 @@ const model = "e4110000-0000-4000-8000-000000000004";
 const project = "valuation-fixture";
 const version = "real-options-1_0_0";
 const authorization = "Bearer gho_valuationBrowserFixture";
-const api = createApp(repo, org, { mode: "authenticated", audience: "valuation-browser-fixture", verifyIdentity: async request => {
+const api = createApp(repo, org, { mode: "authenticated", identityEnvironment: "dev", audience: "valuation-browser-fixture", verifyIdentity: async request => {
   if (request.headers.get("authorization") !== authorization) return { active: false };
   const iat = Math.floor(Date.now() / 1000);
   return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "valuation-browser-fixture", iat, exp: iat + 60 } };

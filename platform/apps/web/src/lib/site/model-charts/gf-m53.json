@@ -1,0 +1,1036 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M53",
+  "slug": "breakout-signal-engine",
+  "views": [
+    {
+      "id": "trades-rising",
+      "title": "Result of each paper trade after a price breakout, in a made-up market that rises",
+      "shows": "The result of each paper trade that follows a price out of its recent range, after the lower of the tested trading costs, when it enters at the next close and when it waits for confirmation first.",
+      "doesNotShow": "It does not show the result of a portfolio, because every trade counts alone and trades may overlap.",
+      "form": "bars",
+      "unit": "share of the amount traded",
+      "units": [
+        {
+          "label": "share of the amount traded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date of the breakout",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "eventDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm53-event-replay/attempt-1.json",
+          "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "panels[0].paper.rawEvent[\"20\"]",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "panels[0].paper.confirmedOnly[\"20\"]",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "next-close",
+          "label": "Enter at the next close",
+          "role": "result",
+          "unit": "share of the amount traded",
+          "list": 0,
+          "field": "net",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "confirmed",
+          "label": "Wait for confirmation first",
+          "role": "result",
+          "unit": "share of the amount traded",
+          "list": 1,
+          "field": "net",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "direction",
+          "label": "Direction of the breakout",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "direction",
+          "value": "text"
+        },
+        {
+          "id": "state",
+          "label": "State of the trade at the next close",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        },
+        {
+          "id": "state-confirmed",
+          "label": "State of the trade that waits",
+          "role": "note",
+          "unit": null,
+          "list": 1,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The last breakouts have no result, because the recorded prices end before these trades do.",
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "breakout-1.0.0",
+            "source": "result",
+            "place": "panels[0].output.modelVersion"
+          },
+          {
+            "text": "breakout-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-04","at":[0,0],"values":["31/1375","38641/3054500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-07","at":[1,1],"values":["34429/1535500","7373/563500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-10","at":[2,2],"values":["45347/2076500","9177/786500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-13","at":[3,3],"values":["229/10500","10093/797250"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-16","at":[4,4],"values":["34421/1602000","74057/6471500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-19","at":[5,5],"values":["140503/6498500","80383/6558500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-22","at":[6,6],"values":["3383/164750","18299/1663000"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-25","at":[7,7],"values":["6907/334000","79523/6738500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-28","at":[8,8],"values":[null,null],"cells":["up","awaiting_outcome","awaiting_outcome"]},
+        {"order":"2028-03-02","at":[9,9],"values":[null,null],"cells":["up","awaiting_outcome","awaiting_entry"]}
+      ]
+    },
+    {
+      "id": "trades-reversal",
+      "title": "Result of each paper trade after a price breakout, in a made-up market that turns around",
+      "shows": "The result of each paper trade that follows a price out of its recent range, after the lower of the tested trading costs, when it enters at the next close and when it waits for confirmation first.",
+      "doesNotShow": "It does not show the result of a portfolio, because every trade counts alone and trades may overlap.",
+      "form": "bars",
+      "unit": "share of the amount traded",
+      "units": [
+        {
+          "label": "share of the amount traded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date of the breakout",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "eventDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm53-event-replay/attempt-1.json",
+          "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "panels[3].paper.rawEvent[\"20\"]",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "panels[3].paper.confirmedOnly[\"20\"]",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "next-close",
+          "label": "Enter at the next close",
+          "role": "result",
+          "unit": "share of the amount traded",
+          "list": 0,
+          "field": "net",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "confirmed",
+          "label": "Wait for confirmation first",
+          "role": "result",
+          "unit": "share of the amount traded",
+          "list": 1,
+          "field": "net",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "direction",
+          "label": "Direction of the breakout",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "direction",
+          "value": "text"
+        },
+        {
+          "id": "state",
+          "label": "State of the trade at the next close",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        },
+        {
+          "id": "state-confirmed",
+          "label": "State of the trade that waits",
+          "role": "note",
+          "unit": null,
+          "list": 1,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The last breakouts have no result, because the recorded prices end before these trades do.",
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "breakout-1.0.0",
+            "source": "result",
+            "place": "panels[0].output.modelVersion"
+          },
+          {
+            "text": "breakout-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-02","at":[0,0],"values":["26527/486500","5183/158500"],"cells":["down","complete","complete"]},
+        {"order":"2028-02-05","at":[1,1],"values":["1831/47000","611/38250"],"cells":["down","complete","complete"]},
+        {"order":"2028-02-08","at":[2,2],"values":["-6407/453500","-6101/300500"],"cells":["down","complete","complete"]},
+        {"order":"2028-02-13","at":[3,3],"values":["1604/57375","7321/464500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-16","at":[4,4],"values":["25631/934500","14609/945500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-19","at":[5,5],"values":["12799/475500","911/60125"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-22","at":[6,6],"values":["5113/193500","14543/978500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-25","at":[7,7],"values":["6383/246000","1451/99500"],"cells":["up","complete","complete"]},
+        {"order":"2028-02-28","at":[8,8],"values":[null,null],"cells":["up","awaiting_outcome","awaiting_outcome"]},
+        {"order":"2028-03-02","at":[9,9],"values":[null,null],"cells":["up","awaiting_outcome","awaiting_entry"]}
+      ]
+    },
+    {
+      "id": "trades-false-breakouts",
+      "title": "Result of each paper trade after a price breakout, in a made-up market with false breakouts",
+      "shows": "The result of each paper trade that follows a price out of its recent range and enters at the next close, after the lower of the tested trading costs.",
+      "doesNotShow": "It does not draw the trades that wait for confirmation, because no breakout was confirmed here and so none of them was made.",
+      "form": "bars",
+      "unit": "share of the amount traded",
+      "units": [
+        {
+          "label": "share of the amount traded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date of the breakout",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "eventDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm53-event-replay/attempt-1.json",
+          "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "panels[1].paper.rawEvent[\"20\"]",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "panels[1].paper.confirmedOnly[\"20\"]",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "next-close",
+          "label": "Enter at the next close",
+          "role": "result",
+          "unit": "share of the amount traded",
+          "list": 0,
+          "field": "net",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "direction",
+          "label": "Direction of the breakout",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "direction",
+          "value": "text"
+        },
+        {
+          "id": "state",
+          "label": "State of the trade at the next close",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        },
+        {
+          "id": "state-confirmed",
+          "label": "State of the trade that waits",
+          "role": "note",
+          "unit": null,
+          "list": 1,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The last breakout has no result, because the recorded prices end before this trade does.",
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "breakout-1.0.0",
+            "source": "result",
+            "place": "panels[0].output.modelVersion"
+          },
+          {
+            "text": "breakout-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-06","at":[0,0],"values":["26041/2479500"],"cells":["up","complete","not_entered_failed"]},
+        {"order":"2028-02-07","at":[1,1],"values":["-30339/494500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-11","at":[2,2],"values":["-24771/2510500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-13","at":[3,3],"values":["2233/383500"],"cells":["up","complete","not_entered_failed"]},
+        {"order":"2028-02-22","at":[4,4],"values":["467/47750"],"cells":["up","complete","not_entered_failed"]},
+        {"order":"2028-02-23","at":[5,5],"values":["-151951/2475500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-27","at":[6,6],"values":["-50549/5024500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-29","at":[7,7],"values":[null],"cells":["up","awaiting_outcome","not_entered_failed"]}
+      ]
+    },
+    {
+      "id": "trades-calm-to-stress",
+      "title": "Result of each paper trade after a price breakout, in a made-up market that turns from calm to stress",
+      "shows": "The result of each paper trade that follows a price out of its recent range and enters at the next close, after the lower of the tested trading costs.",
+      "doesNotShow": "It does not draw the trades that wait for confirmation, because no breakout was confirmed here and so none of them was made.",
+      "form": "bars",
+      "unit": "share of the amount traded",
+      "units": [
+        {
+          "label": "share of the amount traded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date of the breakout",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "eventDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm53-event-replay/attempt-1.json",
+          "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "panels[2].paper.rawEvent[\"20\"]",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "panels[2].paper.confirmedOnly[\"20\"]",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "next-close",
+          "label": "Enter at the next close",
+          "role": "result",
+          "unit": "share of the amount traded",
+          "list": 0,
+          "field": "net",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "direction",
+          "label": "Direction of the breakout",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "direction",
+          "value": "text"
+        },
+        {
+          "id": "state",
+          "label": "State of the trade at the next close",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        },
+        {
+          "id": "state-confirmed",
+          "label": "State of the trade that waits",
+          "role": "note",
+          "unit": null,
+          "list": 1,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The last breakout has no result, because the recorded prices end before this trade does.",
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "breakout-1.0.0",
+            "source": "result",
+            "place": "panels[0].output.modelVersion"
+          },
+          {
+            "text": "breakout-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-06","at":[0,0],"values":["491/54500"],"cells":["up","complete","not_entered_failed"]},
+        {"order":"2028-02-07","at":[1,1],"values":["-30587/543500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-11","at":[2,2],"values":["-2551/275500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-13","at":[3,3],"values":["481/109500"],"cells":["up","complete","not_entered_failed"]},
+        {"order":"2028-02-22","at":[4,4],"values":["491/54500"],"cells":["up","complete","not_entered_failed"]},
+        {"order":"2028-02-23","at":[5,5],"values":["-30587/543500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-27","at":[6,6],"values":["-2551/275500"],"cells":["down","complete","not_entered_failed"]},
+        {"order":"2028-02-29","at":[7,7],"values":[null],"cells":["up","awaiting_outcome","not_entered_failed"]}
+      ]
+    },
+    {
+      "id": "result-by-cost",
+      "title": "Results of all finished paper trades added up, by trading costs and by kind of prices",
+      "shows": "The results of all finished paper trades added up before costs, after the lower and after the higher of the tested trading costs, for all breakouts and for those in calm or in restless prices alone.",
+      "doesNotShow": "It does not show the result of a portfolio, because every trade counts alone and trades may overlap.",
+      "form": "bars",
+      "unit": "share of the amount traded, added up over all trades",
+      "units": [
+        {
+          "label": "share of the amount traded, added up over all trades",
+          "stated": [
+            {
+              "text": "independent unit-notional per-alert outcomes, not a capital-constrained portfolio return",
+              "source": "regimes",
+              "place": "units"
+            }
+          ]
+        },
+        {
+          "label": "paper trades",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Way of entering and kind of prices",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm53-event-replay/attempt-1.json",
+          "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+        },
+        {
+          "id": "regimes",
+          "path": "platform/evaluation/results/gfm53-event-replay/paper-by-regime.json",
+          "sha256": "cda50e5062ab6378c8ad760d1fda2eb9233a0b3052348d8d9991985fe83fafec"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "regimes",
+          "place": "rows",
+          "recorded": 12,
+          "kept": 6,
+          "subset": "only the rows with the lower trading costs."
+        },
+        {
+          "source": "regimes",
+          "place": "rows",
+          "recorded": 12,
+          "kept": 6,
+          "subset": "only the rows with the higher trading costs."
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "share of the amount traded, added up over all trades",
+          "list": 0,
+          "field": "completeTotals.gross.decimal12",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "lower",
+          "label": "After the lower costs",
+          "role": "result",
+          "unit": "share of the amount traded, added up over all trades",
+          "list": 0,
+          "field": "completeTotals.net.decimal12",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "higher",
+          "label": "After the higher costs",
+          "role": "result",
+          "unit": "share of the amount traded, added up over all trades",
+          "list": 1,
+          "field": "completeTotals.net.decimal12",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "trades",
+          "label": "Finished trades",
+          "role": "result",
+          "unit": "paper trades",
+          "list": 0,
+          "field": "complete",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "breakout-1.0.0",
+            "source": "result",
+            "place": "panels[0].output.modelVersion"
+          },
+          {
+            "text": "breakout-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Enter at the next close, all breakouts","at":[0,3],"values":["0.221742964108","0.161742964108","0.041742964108"],"cells":["30"]},
+        {"order":"2","name":"Enter at the next close, breakouts in calm prices","at":[1,4],"values":["0.418963611331","0.386963611331","0.322963611331"],"cells":["16"]},
+        {"order":"3","name":"Enter at the next close, breakouts in restless prices","at":[2,5],"values":["-0.197220647223","-0.225220647223","-0.281220647223"],"cells":["14"]},
+        {"order":"7","name":"Wait for confirmation first, all breakouts","at":[6,9],"values":["0.232748182998","0.200748182998","0.136748182998"],"cells":["16"]},
+        {"order":"8","name":"Wait for confirmation first, breakouts in calm prices","at":[7,10],"values":["0.232748182998","0.200748182998","0.136748182998"],"cells":["16"]},
+        {"order":"9","name":"Wait for confirmation first, breakouts in restless prices","at":[8,11],"values":["0.000000000000","0.000000000000","0.000000000000"],"cells":["0"]}
+      ]
+    },
+    {
+      "id": "signals-and-all-days",
+      "title": "Average price move after a breakout, compared with the average of all days",
+      "shows": "Over the whole price history of each made-up market, the average price move in the six days after a breakout, in its direction and before costs, and how far it lies above or below the average of all days in that direction.",
+      "doesNotShow": "It does not show a result that could be traded, because it starts at the same closing price that sets off the signal.",
+      "form": "bars",
+      "unit": "price move as a share of the price",
+      "units": [
+        {
+          "label": "price move as a share of the price",
+          "stated": []
+        },
+        {
+          "label": "breakouts",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Made-up market",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm53-event-replay/attempt-1.json",
+          "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "panels",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "after-breakout",
+          "label": "Average move after a breakout",
+          "role": "result",
+          "unit": "price move as a share of the price",
+          "list": 0,
+          "field": "sensitivity.breakEven[0].meanDirectionalReturn",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "beyond",
+          "label": "Difference from the average of all days",
+          "role": "result",
+          "unit": "price move as a share of the price",
+          "list": 0,
+          "field": "sensitivity.breakEven[0].meanExcessOverDirectionMatchedBaseline",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "breakouts",
+          "label": "Breakouts counted",
+          "role": "result",
+          "unit": "breakouts",
+          "list": 0,
+          "field": "sensitivity.breakEven[0].outcomesObserved",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "breakout-1.0.0",
+            "source": "result",
+            "place": "panels[0].output.modelVersion"
+          },
+          {
+            "text": "breakout-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"rising-overlap","name":"Market that rises","at":[0],"values":["0.030764032907","0.000151017297"],"cells":["18"]},
+        {"order":"high-vol-false-breaks","name":"Market with false breakouts","at":[1],"values":["-0.040191401417","-0.040130291138"],"cells":["15"]},
+        {"order":"calm-to-stress","name":"Market that turns from calm to stress","at":[2],"values":["-0.006180147337","-0.011237582302"],"cells":["17"]},
+        {"order":"range-reversal","name":"Market that turns around","at":[3],"values":["0.028060222751","0.028227062314"],"cells":["17"]}
+      ]
+    },
+    {
+      "id": "input-prices",
+      "title": "Input prices of the made-up markets, by date",
+      "shows": "The made-up closing prices that the model was given for each market.",
+      "doesNotShow": "It does not show results of the model or prices of a real market.",
+      "form": "line",
+      "unit": "price units, currency not recorded",
+      "units": [
+        {
+          "label": "price units, currency not recorded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm53-event-replay/attempt-1.json",
+          "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "panels[0].config.bars",
+          "recorded": 64,
+          "kept": 64,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "panels[1].config.bars",
+          "recorded": 64,
+          "kept": 64,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "panels[2].config.bars",
+          "recorded": 64,
+          "kept": 64,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "panels[3].config.bars",
+          "recorded": 64,
+          "kept": 64,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "rising",
+          "label": "Input: market that rises",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 0,
+          "field": "close",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "false-breakouts",
+          "label": "Input: market with false breakouts",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 1,
+          "field": "close",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "calm-to-stress",
+          "label": "Input: market that turns from calm to stress",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 2,
+          "field": "close",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "reversal",
+          "label": "Input: market that turns around",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 3,
+          "field": "close",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": {
+        "by": "month"
+      },
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "breakout-1.0.0",
+            "source": "result",
+            "place": "panels[0].output.modelVersion"
+          },
+          {
+            "text": "breakout-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-01-01","at":[0,0,0,0],"values":["99.96","100.03","100.00","100.00"],"cells":[]},
+        {"order":"2028-01-02","at":[1,1,1,1],"values":["100.63","100.18","100.25","100.30"],"cells":[]},
+        {"order":"2028-01-03","at":[2,2,2,2],"values":["101.22","99.82","100.50","100.60"],"cells":[]},
+        {"order":"2028-01-04","at":[3,3,3,3],"values":["101.80","100.07","100.75","100.90"],"cells":[]},
+        {"order":"2028-01-05","at":[4,4,4,4],"values":["102.42","103.50","101.00","101.20"],"cells":[]},
+        {"order":"2028-01-06","at":[5,5,5,5],"values":["103.02","99.00","101.25","101.50"],"cells":[]},
+        {"order":"2028-01-07","at":[6,6,6,6],"values":["103.58","98.73","101.50","101.80"],"cells":[]},
+        {"order":"2028-01-08","at":[7,7,7,7],"values":["104.21","103.17","101.75","102.10"],"cells":[]},
+        {"order":"2028-01-09","at":[8,8,8,8],"values":["104.84","100.01","102.00","102.40"],"cells":[]},
+        {"order":"2028-01-10","at":[9,9,9,9],"values":["105.44","97.83","102.25","102.70"],"cells":[]},
+        {"order":"2028-01-11","at":[10,10,10,10],"values":["105.99","100.23","102.50","103.00"],"cells":[]},
+        {"order":"2028-01-12","at":[11,11,11,11],"values":["106.64","104.57","102.75","103.30"],"cells":[]},
+        {"order":"2028-01-13","at":[12,12,12,12],"values":["107.20","99.53","103.00","103.60"],"cells":[]},
+        {"order":"2028-01-14","at":[13,13,13,13],"values":["107.81","97.59","103.25","103.90"],"cells":[]},
+        {"order":"2028-01-15","at":[14,14,14,14],"values":["108.40","99.99","103.50","104.20"],"cells":[]},
+        {"order":"2028-01-16","at":[15,15,15,15],"values":["108.98","100.97","103.75","104.50"],"cells":[]},
+        {"order":"2028-01-17","at":[16,16,16,16],"values":["109.57","100.11","104.00","104.80"],"cells":[]},
+        {"order":"2028-01-18","at":[17,17,17,17],"values":["110.23","100.33","104.25","105.10"],"cells":[]},
+        {"order":"2028-01-19","at":[18,18,18,18],"values":["110.78","99.89","104.50","105.40"],"cells":[]},
+        {"order":"2028-01-20","at":[19,19,19,19],"values":["111.38","100.23","104.75","105.70"],"cells":[]},
+        {"order":"2028-01-21","at":[20,20,20,20],"values":["112.02","103.57","105.00","106.00"],"cells":[]},
+        {"order":"2028-01-22","at":[21,21,21,21],"values":["112.64","99.10","105.25","106.30"],"cells":[]},
+        {"order":"2028-01-23","at":[22,22,22,22],"values":["113.17","98.81","105.50","106.60"],"cells":[]},
+        {"order":"2028-01-24","at":[23,23,23,23],"values":["113.83","103.30","105.75","106.90"],"cells":[]},
+        {"order":"2028-01-25","at":[24,24,24,24],"values":["114.44","100.09","106.00","107.20"],"cells":[]},
+        {"order":"2028-01-26","at":[25,25,25,25],"values":["115.03","97.93","106.25","106.10"],"cells":[]},
+        {"order":"2028-01-27","at":[26,26,26,26],"values":["115.62","100.31","106.50","105.00"],"cells":[]},
+        {"order":"2028-01-28","at":[27,27,27,27],"values":["116.24","104.68","106.75","103.90"],"cells":[]},
+        {"order":"2028-01-29","at":[28,28,28,28],"values":["116.79","99.59","107.00","102.80"],"cells":[]},
+        {"order":"2028-01-30","at":[29,29,29,29],"values":["117.38","97.70","107.25","101.70"],"cells":[]},
+        {"order":"2028-01-31","at":[30,30,30,30],"values":["118.02","100.09","107.50","100.60"],"cells":[]},
+        {"order":"2028-02-01","at":[31,31,31,31],"values":["118.60","101.08","107.75","99.50"],"cells":[]},
+        {"order":"2028-02-02","at":[32,32,32,32],"values":["119.23","100.22","110.00","98.40"],"cells":[]},
+        {"order":"2028-02-03","at":[33,33,33,33],"values":["119.84","100.43","110.20","97.30"],"cells":[]},
+        {"order":"2028-02-04","at":[34,34,34,34],"values":["120.36","99.99","109.80","96.20"],"cells":[]},
+        {"order":"2028-02-05","at":[35,35,35,35],"values":["121.00","100.31","110.10","95.10"],"cells":[]},
+        {"order":"2028-02-06","at":[36,36,36,36],"values":["121.64","103.68","113.50","94.00"],"cells":[]},
+        {"order":"2028-02-07","at":[37,37,37,37],"values":["122.18","99.18","109.00","92.90"],"cells":[]},
+        {"order":"2028-02-08","at":[38,38,38,38],"values":["122.84","98.90","108.70","91.80"],"cells":[]},
+        {"order":"2028-02-09","at":[39,39,39,39],"values":["123.36","103.41","113.20","90.70"],"cells":[]},
+        {"order":"2028-02-10","at":[40,40,40,40],"values":["123.97","100.21","110.00","89.60"],"cells":[]},
+        {"order":"2028-02-11","at":[41,41,41,41],"values":["124.59","97.99","107.80","90.15"],"cells":[]},
+        {"order":"2028-02-12","at":[42,42,42,42],"values":["125.22","100.42","110.20","90.70"],"cells":[]},
+        {"order":"2028-02-13","at":[43,43,43,43],"values":["125.84","104.77","114.60","91.25"],"cells":[]},
+        {"order":"2028-02-14","at":[44,44,44,44],"values":["126.42","99.71","109.50","91.80"],"cells":[]},
+        {"order":"2028-02-15","at":[45,45,45,45],"values":["127.00","97.82","107.60","92.35"],"cells":[]},
+        {"order":"2028-02-16","at":[46,46,46,46],"values":["127.56","100.17","110.00","92.90"],"cells":[]},
+        {"order":"2028-02-17","at":[47,47,47,47],"values":["128.16","101.21","111.00","93.45"],"cells":[]},
+        {"order":"2028-02-18","at":[48,48,48,48],"values":["128.81","100.32","110.00","94.00"],"cells":[]},
+        {"order":"2028-02-19","at":[49,49,49,49],"values":["129.43","100.49","110.20","94.55"],"cells":[]},
+        {"order":"2028-02-20","at":[50,50,50,50],"values":["129.97","100.12","109.80","95.10"],"cells":[]},
+        {"order":"2028-02-21","at":[51,51,51,51],"values":["130.64","100.42","110.10","95.65"],"cells":[]},
+        {"order":"2028-02-22","at":[52,52,52,52],"values":["131.17","103.77","113.50","96.20"],"cells":[]},
+        {"order":"2028-02-23","at":[53,53,53,53],"values":["131.80","99.32","109.00","96.75"],"cells":[]},
+        {"order":"2028-02-24","at":[54,54,54,54],"values":["132.42","99.02","108.70","97.30"],"cells":[]},
+        {"order":"2028-02-25","at":[55,55,55,55],"values":["133.04","103.52","113.20","97.85"],"cells":[]},
+        {"order":"2028-02-26","at":[56,56,56,56],"values":["133.60","100.31","110.00","98.40"],"cells":[]},
+        {"order":"2028-02-27","at":[57,57,57,57],"values":["134.20","98.11","107.80","98.95"],"cells":[]},
+        {"order":"2028-02-28","at":[58,58,58,58],"values":["134.77","100.49","110.20","99.50"],"cells":[]},
+        {"order":"2028-02-29","at":[59,59,59,59],"values":["135.42","104.90","114.60","100.05"],"cells":[]},
+        {"order":"2028-03-01","at":[60,60,60,60],"values":["136.02","99.82","109.50","100.60"],"cells":[]},
+        {"order":"2028-03-02","at":[61,61,61,61],"values":["136.63","97.93","107.60","101.15"],"cells":[]},
+        {"order":"2028-03-03","at":[62,62,62,62],"values":["137.21","100.27","110.00","101.70"],"cells":[]},
+        {"order":"2028-03-04","at":[63,63,63,63],"values":["137.82","101.30","111.00","102.25"],"cells":[]}
+      ]
+    }
+  ]
+}

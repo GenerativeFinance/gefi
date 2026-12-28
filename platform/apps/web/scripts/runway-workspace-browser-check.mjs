@@ -1,6 +1,7 @@
 // Run against the built workspace and a disposable authorized #726 fixture project.
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { chromium } from "playwright";
 import { fixture, scope, sha, versionId } from "./fixtures/gfm38-workspace-runway.mjs";
 
@@ -72,6 +73,12 @@ try {
       await snapshot.getByText("2026-02-28", { exact: true }).first().waitFor();
       await submit("staleAllowed");
       await snapshot.getByText(/Stale at projection start.*31 days old/).waitFor();
+      const warnings = page.getByTestId("runway-warnings").getByText("stale_source_observation", { exact: true });
+      await warnings.waitFor();
+      await receiptLink.click();
+      await snapshot.getByText("Reopened historical result").waitFor();
+      await warnings.waitFor(); // the stored receipt keeps the warning
+      await page.goto(url.href);
       await submit("staleBlocked");
       await page.getByText("Run refused because the supplied source observation is stale.", { exact: true }).waitFor();
       assert.equal(await snapshot.count(), 0);
@@ -88,5 +95,8 @@ try {
   await browser.close();
 }
 const observed = JSON.stringify(results, null, 2) + "\n";
-if (process.env.WEB_TEST_EVIDENCE) writeFileSync(process.env.WEB_TEST_EVIDENCE, observed, { flag: "wx" });
+if (process.env.WEB_TEST_EVIDENCE) {
+  mkdirSync(process.env.WEB_TEST_EVIDENCE, { recursive: true });
+  writeFileSync(join(process.env.WEB_TEST_EVIDENCE, "runway-workspace.json"), observed);
+}
 process.stdout.write(observed);

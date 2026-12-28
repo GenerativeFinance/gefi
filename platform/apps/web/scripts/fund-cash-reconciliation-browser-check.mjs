@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 const destination = process.env.WEB_TEST_EVIDENCE;
 if (!destination) throw new Error("Set WEB_TEST_EVIDENCE to a new output directory");
 const directory = resolve(destination);
-await mkdir(directory);
+await mkdir(directory, { recursive: true });
 const example = await readFile(new URL("../src/lib/m8/fund-cash-example.json", import.meta.url), "utf8");
 const input = JSON.parse(example);
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");

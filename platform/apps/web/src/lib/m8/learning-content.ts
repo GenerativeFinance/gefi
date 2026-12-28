@@ -1,13 +1,17 @@
-import { RUNWAY_METHOD_HREF } from "./learning-context.ts";
+import { METHOD_ARTICLE, RUNWAY_METHOD_HREF } from "./learning-context.ts";
+
+const RUNWAY_SUBJECT = "first cash shortfall, negative cash, when did cash first turn negative, when does cash run out, cash turns negative, burn";
 
 export type LearningDocument = {
   id: string; title: string; role: string; contract: string; scope: string;
   paragraphs: string[]; example: string; errors: string[]; limitations: string[];
   related: { label: string; href: string }[];
+  /** Other words readers use for this subject. Searched, never shown. */
+  subject?: string;
 };
 /** Published reading content about existing contracts, not an availability or authority registry. */
 export const LEARNING_DOCS: LearningDocument[] = [
-  { id: "runway", title: "Read a cash-flow calculation", role: "Model builder / analyst", contract: "MDL-0007 v1.3 · browser demo graph",
+  { id: "runway", subject: RUNWAY_SUBJECT, title: "Read a cash-flow calculation", role: "Model builder / analyst", contract: "MDL-0007 v1.3 · browser demo graph",
     scope: "Engineering reference · fictional Atlas inputs; calculation in this tab, no server persistence.",
     paragraphs: ["Inspect the input, unit, period and source before reading a total. The demo uses USD per month over 24 periods. Enter 3 for a 3% monthly growth assumption; the calculation uses the fraction 0.03.", "Closing cash is opening cash plus inflows minus outflows. Changing an assumption marks the earlier local snapshot stale; Calculate creates a new local run. A changed-assumption case is not a forecast or a probability distribution."],
     example: "Opening 10,000 USD + receipts 1,000 USD − payments 2,500 USD = closing 8,500 USD.\nThe next period opens at 8,500 USD. This arithmetic example is not a stored GeFi run.",
@@ -51,10 +55,44 @@ export const LEARNING_DOCS: LearningDocument[] = [
     related: [{ label: "Inspect the labelled review packet", href: "/reviews" }, { label: "Inspect release and job views", href: "/deployments" }] },
 ];
 
+export type PublishedMethod = Readonly<{ title: string; kind: "Method" | "Research method"; appliesTo: string; href: string; description: string; subject?: string }>;
+
+/** Every page under /resources/methods, titled as the page is. Being listed does not make a model runnable. */
+export const PUBLISHED_METHODS: readonly PublishedMethod[] = [
+  { title: "How the runway calculation works", kind: "Method", appliesTo: "Cash-flow & runway · MDL-0007 v1.3", href: METHOD_ARTICLE,
+    description: "The deterministic monthly cash calculation, step by step, with its formulas and checks.", subject: RUNWAY_SUBJECT },
+  { title: "How to evaluate a credit default model", kind: "Research method", appliesTo: "Credit Oracle · GF-M06 · sample only", href: "/resources/methods/credit-oracle",
+    description: "12-month default probability, synthetic calibration results, scorecard, test design and what is not validated for lending." },
+  { title: "How a merger changes earnings per share", kind: "Research method", appliesTo: "Accretion / Dilution · GF-M22 · research specification", href: "/resources/methods/accretion-dilution",
+    description: "EPS, acquisition consideration, interest, purchase accounting, synergies, financing mix and closing date." },
+  { title: "Researching market tops, bottoms and reversals", kind: "Research method", appliesTo: "Reversal Detector · GF-M54 · research specification", href: "/resources/methods/reversal-detector",
+    description: "Event definitions, leakage controls, directional-change and regime research, and the evidence needed before predictive claims." },
+  { title: "Portfolio Optimiser: research & validation", kind: "Research method", appliesTo: "Portfolio Optimiser · GF-M02 · synthetic data only", href: "/resources/methods/portfolio-optimiser",
+    description: "Minimum-variance portfolio method, synthetic held-out results and implementation limits." },
+  { title: "Real Options Valuation: pricing managerial flexibility", kind: "Research method", appliesTo: "Real Options Valuation · GF-M20 · research specification", href: "/resources/methods/real-options-valuation",
+    description: "Binomial pricing, risk-neutral assumptions, exercise policies, numerical evidence and model limitations." },
+  { title: "From trading signals to constrained portfolio proposals", kind: "Research method", appliesTo: "Strategy Construction Engine · GF-M75 · research specification", href: "/resources/methods/strategy-construction-engine",
+    description: "Position sizing, portfolio risk, transaction costs, exposure limits and validation." },
+];
+
+/** Search words without the punctuation around them, so a typed question ("…negative?") finds what its words find. */
+export function searchTerms(query: string) {
+  return query.toLowerCase().split(/\s+/).filter(Boolean)
+    .map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || word);
+}
+
+export function searchPublishedMethods(query: string) {
+  const terms = searchTerms(query);
+  return PUBLISHED_METHODS.filter(method => {
+    const haystack = [method.title, method.kind, method.appliesTo, method.description, method.subject ?? ""].join(" ").toLowerCase();
+    return terms.every(term => haystack.includes(term));
+  });
+}
+
 export function searchLearningDocs(query: string) {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = searchTerms(query);
   return LEARNING_DOCS.filter(doc => {
-    const haystack = [doc.title, doc.role, doc.contract, doc.scope, ...doc.paragraphs, ...doc.errors, ...doc.limitations].join(" ").toLowerCase();
+    const haystack = [doc.title, doc.role, doc.contract, doc.scope, doc.subject ?? "", ...doc.paragraphs, ...doc.errors, ...doc.limitations].join(" ").toLowerCase();
     return terms.every(term => haystack.includes(term));
   });
 }

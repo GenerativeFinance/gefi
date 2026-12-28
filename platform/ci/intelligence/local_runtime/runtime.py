@@ -43,7 +43,7 @@ def validate_spec(raw):
     extra = sorted(set(raw) - {"schema", "kind", "version", "backend", "offline"})
     if extra:
         raise Refusal(f"runtime_spec_malformed:unknown_field:{extra[0]}")
-    if raw.get("kind") not in RUNTIMES:
+    if not isinstance(raw.get("kind"), str) or raw["kind"] not in RUNTIMES:
         raise Refusal("runtime_unknown")
     require_str(raw.get("version"), "runtime_spec_malformed:version")
     require_str(raw.get("backend"), "runtime_spec_malformed:backend", IDENT)

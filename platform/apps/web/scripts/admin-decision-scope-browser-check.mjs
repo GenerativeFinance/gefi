@@ -50,6 +50,11 @@ try {
     assert.doesNotMatch(await record.innerText(), /POST-0412|MOD-0031/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
+    // An opened record has its own address, so Back closes the record first and then returns to Administration.
+    assert.equal(new URL(page.url()).searchParams.get("review"), reviewId);
+    await page.goBack();
+    await page.waitForURL("**/reviews/record");
+    await record.waitFor({ state: "hidden" });
     await page.goBack();
     await page.waitForURL("**/admin");
     // Wait for the practice controls to hydrate on return.

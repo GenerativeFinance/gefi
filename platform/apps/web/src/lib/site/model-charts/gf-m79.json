@@ -1,0 +1,412 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M79",
+  "slug": "scenario-narrative-engine",
+  "views": [
+    {
+      "id": "normal-and-crisis",
+      "title": "A made-up bank in a normal year and in a crisis",
+      "shows": "The three results of a made-up bank that the model compares: its own capital, its profit and the money set aside for losses, in a normal year and in a crisis.",
+      "doesNotShow": "It does not show how these results were calculated, because another model has to do that.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "percent of the risk-weighted assets",
+          "stated": [
+            {
+              "text": "percent",
+              "source": "reference",
+              "place": "cases[0].observed.comparisonManifest.baseline.results.cet1_ratio[0]"
+            }
+          ]
+        },
+        {
+          "label": "euros",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.scenarioPayload.facts[3].currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Year",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-observed.json",
+          "sha256": "1272619b4f41e9de56779a3cb643b02cf33c884cb4e68ab54eb03cdfb517df08"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/scenario-comparison-1.1.0.json",
+          "sha256": "62508e26d5b4cd4a8a5f383362f775af7deb547b599df7814826baf60c8c78cb"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.comparisonManifest",
+          "recorded": 8,
+          "kept": 2,
+          "subset": "only the two sets of results."
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "capital",
+          "label": "Input: own capital of the bank",
+          "role": "input",
+          "unit": "percent of the risk-weighted assets",
+          "list": 0,
+          "field": "results.cet1_ratio[1]",
+          "value": "decimal"
+        },
+        {
+          "id": "profit",
+          "label": "Input: profit",
+          "role": "input",
+          "unit": "euros",
+          "list": 0,
+          "field": "results.net_income[1]",
+          "value": "decimal"
+        },
+        {
+          "id": "losses",
+          "label": "Input: money set aside for losses",
+          "role": "input",
+          "unit": "euros",
+          "list": 0,
+          "field": "results.provisions[1]",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "scenario-comparison-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "scenario-comparison-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"baseline","name":"Normal year","at":["baseline"],"values":[],"cells":["14.2","1200.50","0"]},
+        {"order":"scenario","name":"Crisis","at":["scenario"],"values":[],"cells":["11.7","-300.25","450"]}
+      ]
+    },
+    {
+      "id": "reasons-for-the-fall",
+      "title": "Why the capital falls in the crisis, and whether the reasons add up",
+      "shows": "The parts of the fall in capital with their reasons, once for reasons that explain the whole fall and once for reasons that leave a part unexplained.",
+      "doesNotShow": "It does not prove that these are the true causes, because the reasons are given to the model.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "percentage points",
+          "stated": [
+            {
+              "text": "percentage_point",
+              "source": "reference",
+              "place": "cases[0].observed.scenarioPayload.facts[1].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Reason",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-observed.json",
+          "sha256": "1272619b4f41e9de56779a3cb643b02cf33c884cb4e68ab54eb03cdfb517df08"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/scenario-comparison-1.1.0.json",
+          "sha256": "62508e26d5b4cd4a8a5f383362f775af7deb547b599df7814826baf60c8c78cb"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.scenarioPayload.facts",
+          "recorded": 14,
+          "kept": 4,
+          "subset": "only the reasons and the part without a reason."
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.scenarioPayload.facts",
+          "recorded": 14,
+          "kept": 4,
+          "subset": "only the reasons and the part without a reason."
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "complete",
+          "label": "Reasons that add up",
+          "role": "result",
+          "unit": "percentage points",
+          "list": 0,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "complete-importance",
+          "label": "Importance, reasons that add up",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "severity",
+          "value": "text"
+        },
+        {
+          "id": "incomplete",
+          "label": "Reasons that do not add up",
+          "role": "result",
+          "unit": "percentage points",
+          "list": 1,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "incomplete-importance",
+          "label": "Importance, reasons that do not add up",
+          "role": "result",
+          "unit": null,
+          "list": 1,
+          "field": "severity",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "scenario-comparison-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "scenario-comparison-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"contributor-credit_losses","name":"Losses on loans","at":[10,10],"values":[],"cells":["-1.8","normal","-1.8","normal"]},
+        {"order":"contributor-market_risk","name":"Losses on markets","at":[11,11],"values":[],"cells":["-0.5","normal","-0.5","normal"]},
+        {"order":"contributor-rwa_inflation","name":"Assets count as more risky","at":[12,12],"values":[],"cells":["-0.2","normal","0","normal"]},
+        {"order":"attribution-residual","name":"Part without a reason","at":[13,13],"values":[],"cells":["0","normal","-0.2","critical"]}
+      ]
+    },
+    {
+      "id": "changes-by-case",
+      "title": "Changes between the two years, by tested case",
+      "shows": "For each made-up case, the change of the capital, the profit and the money set aside for losses, and whether the capital falls below the lowest amount allowed.",
+      "doesNotShow": "It does not tell the story in words, because the model only prepares the figures for a text.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "percentage points",
+          "stated": [
+            {
+              "text": "percentage_point",
+              "source": "reference",
+              "place": "cases[0].observed.scenarioPayload.facts[1].unit"
+            }
+          ]
+        },
+        {
+          "label": "euros",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.scenarioPayload.facts[3].currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-observed.json",
+          "sha256": "1272619b4f41e9de56779a3cb643b02cf33c884cb4e68ab54eb03cdfb517df08"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/scenario-comparison-1.1.0.json",
+          "sha256": "62508e26d5b4cd4a8a5f383362f775af7deb547b599df7814826baf60c8c78cb"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "capital",
+          "label": "Change of the capital",
+          "role": "result",
+          "unit": "percentage points",
+          "list": 0,
+          "field": "observed.deltas[0].delta",
+          "value": "fraction"
+        },
+        {
+          "id": "limit",
+          "label": "Check against the lowest capital allowed",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.thresholds[0].status",
+          "value": "text"
+        },
+        {
+          "id": "unexplained",
+          "label": "Part without a reason",
+          "role": "result",
+          "unit": "percentage points",
+          "list": 0,
+          "field": "observed.attribution.residual",
+          "value": "fraction"
+        },
+        {
+          "id": "profit",
+          "label": "Change of the profit",
+          "role": "result",
+          "unit": "euros",
+          "list": 0,
+          "field": "observed.deltas[1].delta",
+          "value": "fraction"
+        },
+        {
+          "id": "losses",
+          "label": "Change of the money set aside",
+          "role": "result",
+          "unit": "euros",
+          "list": 0,
+          "field": "observed.deltas[2].delta",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped or refused case has no result, because the model does not compare it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "scenario-comparison-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "scenario-comparison-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-adverse","name":"Crisis with complete reasons","at":[0],"values":[],"cells":["-5/2","breached_in_scenario","0/1","-6003/4","450/1"]},
+        {"order":"contradictory-attribution","name":"Reasons do not add up","at":[1],"values":[],"cells":["-5/2","breached_in_scenario","-1/5","-6003/4","450/1"]},
+        {"order":"milder-cet1","name":"Milder crisis","at":[2],"values":[],"cells":["-17/10","within_both","4/5","-6003/4","450/1"]},
+        {"order":"incomplete-run-blocked","name":"Stopped: one calculation is not finished","at":[3],"values":[],"cells":[null,null,null,null,null]},
+        {"order":"horizon-mixing-rejected","name":"Input refused: the two calculations cover different lengths of time","at":[4],"values":[],"cells":[null,null,null,null,null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[5],"values":[],"cells":[null,null,null,null,null]}
+      ]
+    }
+  ]
+}

@@ -129,16 +129,18 @@ unset TOK
 
 ### `gefi-auth` Worker
 
-The private verifier in `workers/auth` checks GitHub OAuth app user tokens on
-every request. Provision a separate OAuth app per environment and set its
-credentials on **gefi-auth only**, using interactive secret input:
+The private verifier in `workers/auth` checks Google ID tokens in every
+environment, and GitHub OAuth app user tokens in `dev` only (owner decision on
+#1256, 23 December 2026). Use a separate Google OAuth client per environment and
+set its id, the same one the web app uses:
 
 ```bash
-pnpm --filter @gefi/worker-auth exec wrangler secret put GITHUB_OAUTH_CLIENT_ID --env staging
-pnpm --filter @gefi/worker-auth exec wrangler secret put GITHUB_OAUTH_CLIENT_SECRET --env staging
+pnpm --filter @gefi/worker-auth exec wrangler secret put GOOGLE_OAUTH_CLIENT_ID --env staging
 ```
 
-Repeat with `--env prod` for production. Local credentials belong in the ignored
+Repeat with `--env prod` for production. `GITHUB_OAUTH_CLIENT_ID` and
+`GITHUB_OAUTH_CLIENT_SECRET` have no effect in staging or production and should
+not be set there. Local credentials belong in the ignored
 `workers/auth/.dev.vars`; do not reuse old, historically exposed OAuth secrets.
 `AUTH_USER_AUDIENCE` is public configuration and must match the API deployment.
 No JWT signing key or Auth0 credentials are consumed by this verifier.

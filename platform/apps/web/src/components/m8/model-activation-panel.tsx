@@ -17,7 +17,7 @@ export function ModelActivationPanel({ activations }: { activations: ActivationV
   return (
     <section className="col" aria-label="Model capability activations">
       <h3 className="b">Project activation and its evidence</h3>
-      <p className="sm mu">This is the owner API&apos;s current authorization for the exact version and capability. An activation does not execute a new case. Exact cash availability below is a separate execution contract; the runway model&apos;s hiring and funding run interface is not integrated here.</p>
+      <p className="sm mu">This is the service&apos;s current authorization for the exact version and capability. An activation does not execute a new case. Exact cash availability below is a separate execution contract; the runway model&apos;s hiring and funding run interface is not integrated here.</p>
       {activations.map((view) => {
         const summary = summarizeActivation(view);
         const record = view.record;

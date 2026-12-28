@@ -29,7 +29,10 @@ All six cases passed the registered tolerances at source
 The [retained attempt](results/credit-concentration/attempt-1.json) includes
 all 600,000 paths as exact frequency histograms, plus the per-case seeds,
 acceptance decisions, runtime and pins. The receipt SHA-256 is
-`8d7fb67a6e4048c35f0c724f47d71ec836085f980a22222141a42f1fd425c07b`.
+`9401d67e09eebff284323bbd5aed7d7b920ee1e29b32d3c9c8377b69cbd9bd76`.
+It was `8d7fb67a6e4048c35f0c724f47d71ec836085f980a22222141a42f1fd425c07b` until
+commit `a3f33d158` added the experiment id to the protocol and updated the
+protocol digest named in the attempt. No case figure changed.
 
 From `platform/`:
 

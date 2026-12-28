@@ -1,6 +1,6 @@
 // PF-01 paper rebalance (#107): proposal, review inputs, reconciliation and simulated order receipt.
 // Pure and deterministic. Nothing here reaches a broker, price feed or account: prices are frozen fixture values.
-import { PF_01 } from "./fixtures.ts";
+import { PF_01, usd } from "./fixtures.ts";
 
 export const CURRENCY = "USD";
 export const PRICE_DATE = "2026-11-30";
@@ -58,11 +58,14 @@ export function parseFee(raw: string): { ok: true; bps: number } | { ok: false; 
   return { ok: true, bps };
 }
 
+// Up to nine whole digits. Grouping is checked while the commas are still present, so "10,50" is refused, not read as 1050.
+const reserveEntry = /^(?:\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/;
+
 export function parseReserve(raw: string): { ok: true; usd: number } | { ok: false; error: FieldError } {
-  const text = raw.trim().replaceAll(",", "");
-  if (!text || !/^\d{1,9}(\.\d{1,2})?$/.test(text))
-    return { ok: false, error: { field: "reserve", message: "Enter the cash to keep after the rebalance in USD, 0 or more (for example 0 or 5000)." } };
-  return { ok: true, usd: Number(text) };
+  const text = raw.trim();
+  if (!reserveEntry.test(text))
+    return { ok: false, error: { field: "reserve", message: "Enter the cash to keep after the rebalance in USD, from 0 to 999,999,999.99 (for example 0 or 5000). Use a period for decimals, and commas only to group digits in threes." } };
+  return { ok: true, usd: Number(text.replaceAll(",", "")) };
 }
 
 export type ProposalRow = {
@@ -80,6 +83,12 @@ export type Proposal = {
 export type Blocked = {
   ok: false; fieldErrors: FieldError[]; holdingBlockers: HoldingBlocker[]; cashShortfall?: { endCash: number; reserve: number; buys: number; sells: number; fees: number };
 };
+
+/** Why cash blocks the proposal. Adds decimals only when both amounts would otherwise read the same. */
+export function shortfallMessage({ endCash, reserve }: { endCash: number; reserve: number }) {
+  const digits = [2, 4, 8].find(d => usd(endCash, d) !== usd(reserve, d)) ?? 8;
+  return `Ending cash would be ${CURRENCY} ${usd(endCash, digits)}, below the ${CURRENCY} ${usd(reserve, digits)} you asked to keep.`;
+}
 
 /**
  * Whole-share rebalance toward target weights of the starting total, rounding each change toward zero, at frozen prices.

@@ -1,0 +1,444 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M91",
+  "slug": "underwriting-pricing-engine",
+  "views": [
+    {
+      "id": "parts-of-the-price",
+      "title": "What the yearly price of a home insurance is made of",
+      "shows": "For three made-up groups of homes, the parts that add up to the yearly price for one home.",
+      "doesNotShow": "It does not show an approved price, because the record calls the result a technical indication only.",
+      "form": "bars",
+      "unit": "US cents for one insured home and year",
+      "units": [
+        {
+          "label": "US cents for one insured home and year",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[1].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[1].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Part of the price",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/underwriting-pricing-2026-12-04-observed.json",
+          "sha256": "a2dd9e022a1e772c0d08854b9fead0c682592bda88228321edea35f0b72cc99d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.cells[0].components",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.cells[1].components",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.cells[2].components",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "city",
+          "label": "Homes in the city",
+          "role": "result",
+          "unit": "US cents for one insured home and year",
+          "list": 0,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "country",
+          "label": "Homes in the country",
+          "role": "result",
+          "unit": "US cents for one insured home and year",
+          "list": 1,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "coast",
+          "label": "Homes at the coast, no claims so far",
+          "role": "result",
+          "unit": "US cents for one insured home and year",
+          "list": 2,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"cappedCredibilityRiskPremium","name":"Normal claims","at":["cappedCredibilityRiskPremium","cappedCredibilityRiskPremium","cappedCredibilityRiskPremium"],"values":["521875/44","28125/4","15625/2"],"cells":[]},
+        {"order":"largeLossLoad","name":"Very large claims","at":["largeLossLoad","largeLossLoad","largeLossLoad"],"values":["313125/44","16875/4","9375/2"],"cells":[]},
+        {"order":"fixedExpense","name":"Fixed costs","at":["fixedExpense","fixedExpense","fixedExpense"],"values":["1000/1","1000/1","1000/1"],"cells":[]},
+        {"order":"variableExpense","name":"Costs that grow with the price","at":["variableExpense","variableExpense","variableExpense"],"values":["329625/88","18375/8","10125/4"],"cells":[]},
+        {"order":"riskMargin","name":"Extra for uncertainty","at":["riskMargin","riskMargin","riskMargin"],"values":["109875/88","6125/8","3375/4"],"cells":[]}
+      ]
+    },
+    {
+      "id": "price-by-case",
+      "title": "Price of one insurance for about half a year, by tested case",
+      "shows": "For each made-up case, the price that the model works out for one home.",
+      "doesNotShow": "It does not show an approved price or whether the price is fair to every customer.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/underwriting-pricing-2026-12-04-observed.json",
+          "sha256": "a2dd9e022a1e772c0d08854b9fead0c682592bda88228321edea35f0b72cc99d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "price",
+          "label": "Price",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.quote.premiumMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped or refused case has no price, because the model does not guess one.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-experience","name":"Home in the city, with past claims","at":[0],"values":["13101"],"cells":[]},
+        {"order":"zero-claim-cell","name":"Home at the coast, no claims so far","at":[1],"values":["8368"],"cells":[]},
+        {"order":"no-losses","name":"Stopped: no claims at all to learn from","at":[2],"values":[null],"cells":[]},
+        {"order":"forbidden-factor","name":"Input refused: price by a forbidden trait of the customer","at":[3],"values":[null],"cells":[]},
+        {"order":"coverage-mismatch","name":"Input refused: insurance with other terms in the list","at":[4],"values":[null],"cells":[]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[5],"values":[null],"cells":[]}
+      ]
+    },
+    {
+      "id": "own-claims-or-all-claims",
+      "title": "How much the claims of a group itself count in its price",
+      "shows": "For three made-up groups of homes, the weight of the group's own past claims, where the rest comes from all groups together.",
+      "doesNotShow": "It does not show whether the weight fits real insurance data.",
+      "form": "bars",
+      "unit": "share, from 0 to 1",
+      "units": [
+        {
+          "label": "share, from 0 to 1",
+          "stated": []
+        },
+        {
+          "label": "claims",
+          "stated": []
+        },
+        {
+          "label": "insured homes times years",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Group of homes",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "cellId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/underwriting-pricing-2026-12-04-observed.json",
+          "sha256": "a2dd9e022a1e772c0d08854b9fead0c682592bda88228321edea35f0b72cc99d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.cells",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "weight",
+          "label": "Weight of the group's own claims",
+          "role": "result",
+          "unit": "share, from 0 to 1",
+          "list": 0,
+          "field": "credibility",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "claims",
+          "label": "Past claims of the group",
+          "role": "result",
+          "unit": "claims",
+          "list": 0,
+          "field": "claimCount",
+          "value": "decimal"
+        },
+        {
+          "id": "size",
+          "label": "Size of the group",
+          "role": "result",
+          "unit": "insured homes times years",
+          "list": 0,
+          "field": "earnedExposureYears",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"A","name":"Homes in the city","at":[0],"values":["1/2"],"cells":["3","11/5"]},
+        {"order":"B","name":"Homes in the country","at":[1],"values":["1/4"],"cells":["1","16/5"]},
+        {"order":"C","name":"Homes at the coast","at":[2],"values":["0/1"],"cells":["0","1/1"]}
+      ]
+    },
+    {
+      "id": "large-claims-are-split",
+      "title": "How a very large claim is split before the price is worked out",
+      "shows": "For four made-up claims, the amount expected in the end, split into the part that counts for the group itself and the part above the limit, which all groups share.",
+      "doesNotShow": "It does not show a fifth claim, which the model leaves out because it falls outside the chosen year.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Claim",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "claimId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/underwriting-pricing-2026-12-04-observed.json",
+          "sha256": "a2dd9e022a1e772c0d08854b9fead0c682592bda88228321edea35f0b72cc99d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.claims",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "own",
+          "label": "Part that counts for the group",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cappedMinor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "shared",
+          "label": "Part that all groups share",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "excessMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "all",
+          "label": "Amount expected in the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "ultimateMinor",
+          "value": "fraction"
+        }
+      ],
+      "levels": [
+        {
+          "id": "limit",
+          "label": "Limit for one claim",
+          "unit": "US cents",
+          "value": "20000",
+          "source": "reference",
+          "place": "cases[0].observed.largeLossThresholdMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"C1","name":"First claim in the city","at":[0],"values":["10000/1","0/1"],"cells":["10000/1"]},
+        {"order":"C2","name":"Second claim in the city","at":[1],"values":["20000/1","30000/1"],"cells":["50000/1"]},
+        {"order":"C3","name":"Third claim in the city","at":[2],"values":["5000/1","0/1"],"cells":["5000/1"]},
+        {"order":"C4","name":"Claim in the country","at":[3],"values":["15000/1","0/1"],"cells":["15000/1"]}
+      ]
+    }
+  ]
+}

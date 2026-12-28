@@ -1,0 +1,401 @@
+{
+ "schema": "gefi.pilot-readiness-plan.v1",
+ "statement": "Which decisions each commercial action of the first pilot needs (#2329). This file records no answer. The answers are in docs/architecture/decisions.md.",
+ "terms": {
+  "home_jurisdiction": "The home jurisdiction, as a country code",
+  "entity": "The contracting entity, as a private reference",
+  "service_region": "The region of the service",
+  "permitted_use": "The permitted use",
+  "data_class": "The class of data the pilot takes",
+  "pilot_template": "The commit of the pilot terms",
+  "privacy_terms": "The commit of the privacy and data terms",
+  "fee_basis": "The approved fee, as a private reference",
+  "contact": "The responsible contact, as a private reference",
+  "candidate": "The commit of the build"
+ },
+ "conditions": [
+  {
+   "id": "synthetic-only",
+   "title": "Only fictional or invented figures are used",
+   "reviewers": [
+    "owner"
+   ],
+   "terms": [
+    "permitted_use",
+    "data_class"
+   ],
+   "register": [
+    "1257-1"
+   ],
+   "issues": [
+    1257
+   ],
+   "ask": "Confirm that the pilot uses fictional or invented figures only."
+  },
+  {
+   "id": "research-use",
+   "title": "Research and technology use only",
+   "reviewers": [
+    "owner",
+    "counsel"
+   ],
+   "terms": [
+    "permitted_use",
+    "home_jurisdiction"
+   ],
+   "register": [
+    "1254-3"
+   ],
+   "issues": [
+    1254
+   ],
+   "ask": "Confirm that this use needs no licence in the home jurisdiction."
+  },
+  {
+   "id": "jurisdiction",
+   "title": "The home jurisdiction is named",
+   "reviewers": [
+    "owner",
+    "counsel"
+   ],
+   "terms": [
+    "home_jurisdiction"
+   ],
+   "register": [
+    "1254-2"
+   ],
+   "issues": [
+    1254
+   ],
+   "ask": "Name the home jurisdiction."
+  },
+  {
+   "id": "entity",
+   "title": "The contracting entity exists",
+   "reviewers": [
+    "owner",
+    "counsel"
+   ],
+   "terms": [
+    "entity",
+    "home_jurisdiction"
+   ],
+   "register": [
+    "1254-1"
+   ],
+   "issues": [
+    1254
+   ],
+   "ask": "Register the entity and record its private reference."
+  },
+  {
+   "id": "pilot-terms",
+   "title": "Counsel reviewed the pilot terms",
+   "reviewers": [
+    "counsel"
+   ],
+   "terms": [
+    "pilot_template",
+    "home_jurisdiction"
+   ],
+   "register": [
+    "1254-6"
+   ],
+   "issues": [
+    1254,
+    1251
+   ],
+   "ask": "Review one named revision of the pilot terms."
+  },
+  {
+   "id": "fee",
+   "title": "A private fixed fee is approved",
+   "reviewers": [
+    "owner",
+    "counsel"
+   ],
+   "terms": [
+    "fee_basis"
+   ],
+   "register": [
+    "1255-2a",
+    "1255-2b"
+   ],
+   "issues": [
+    1255
+   ],
+   "ask": "Approve one fixed fee. Keep the amount in the private store."
+  },
+  {
+   "id": "contact",
+   "title": "A responsible contact is named",
+   "reviewers": [
+    "owner"
+   ],
+   "terms": [
+    "contact"
+   ],
+   "register": [],
+   "issues": [
+    1527
+   ],
+   "ask": "Name who answers a partner and record a private reference."
+  },
+  {
+   "id": "privacy-terms",
+   "title": "Counsel reviewed the privacy and data terms",
+   "reviewers": [
+    "counsel"
+   ],
+   "terms": [
+    "privacy_terms",
+    "home_jurisdiction",
+    "service_region"
+   ],
+   "register": [
+    "1257-1",
+    "1257-2"
+   ],
+   "issues": [
+    1257,
+    1253
+   ],
+   "ask": "Review one named revision of the privacy and data terms."
+  },
+  {
+   "id": "service-region",
+   "title": "The production region is named",
+   "reviewers": [
+    "owner"
+   ],
+   "terms": [
+    "service_region",
+    "home_jurisdiction"
+   ],
+   "register": [
+    "1256-1",
+    "1256-5"
+   ],
+   "issues": [
+    1256
+   ],
+   "ask": "Name the provider and the region."
+  },
+  {
+   "id": "security-gate",
+   "title": "The security gate review recorded go",
+   "reviewers": [
+    "owner",
+    "external security reviewer"
+   ],
+   "terms": [
+    "candidate",
+    "service_region",
+    "data_class"
+   ],
+   "register": [
+    "1258-7"
+   ],
+   "issues": [
+    1287
+   ],
+   "ask": "Hold the gate review. Only its own record can say go."
+  }
+ ],
+ "actions": [
+  {
+   "id": "internal_rehearsal",
+   "title": "Internal rehearsal with fictional figures",
+   "approver": "owner",
+   "needs": [
+    "synthetic-only"
+   ],
+   "data_class": [
+    "fictional",
+    "invented_by_partner"
+   ]
+  },
+  {
+   "id": "partner_demo",
+   "title": "Partner demonstration",
+   "approver": "owner",
+   "needs": [
+    "synthetic-only",
+    "contact"
+   ],
+   "data_class": [
+    "fictional",
+    "invented_by_partner"
+   ]
+  },
+  {
+   "id": "send_proposal",
+   "title": "Sending a proposal",
+   "approver": "owner",
+   "needs": [
+    "pilot-terms",
+    "research-use",
+    "jurisdiction",
+    "fee",
+    "contact"
+   ],
+   "data_class": [
+    "fictional",
+    "invented_by_partner"
+   ]
+  },
+  {
+   "id": "sign",
+   "title": "Signing",
+   "approver": "owner",
+   "needs": [
+    "pilot-terms",
+    "research-use",
+    "jurisdiction",
+    "entity",
+    "fee",
+    "contact"
+   ],
+   "data_class": [
+    "fictional",
+    "invented_by_partner"
+   ]
+  },
+  {
+   "id": "accept_payment",
+   "title": "Accepting an off-platform payment",
+   "approver": "owner",
+   "needs": [
+    "pilot-terms",
+    "research-use",
+    "jurisdiction",
+    "entity",
+    "fee"
+   ],
+   "data_class": [
+    "fictional",
+    "invented_by_partner"
+   ]
+  },
+  {
+   "id": "customer_data",
+   "title": "Accepting real financial data",
+   "approver": "owner",
+   "needs": [
+    "pilot-terms",
+    "research-use",
+    "jurisdiction",
+    "entity",
+    "privacy-terms",
+    "service-region",
+    "contact",
+    "security-gate"
+   ],
+   "data_class": [
+    "confidential_financial"
+   ]
+  },
+  {
+   "id": "production",
+   "title": "Production",
+   "approver": "owner",
+   "needs": [
+    "research-use",
+    "jurisdiction",
+    "entity",
+    "privacy-terms",
+    "service-region",
+    "contact",
+    "security-gate"
+   ],
+   "data_class": [
+    "confidential_financial"
+   ]
+  }
+ ],
+ "claims": {
+  "files": [
+   "apps/web/src/app/(public)/pricing/page.tsx",
+   "apps/web/src/app/(public)/privacy/page.tsx",
+   "apps/web/src/app/(public)/legal/page.tsx",
+   "apps/web/src/app/(public)/contact/page.tsx",
+   "apps/web/src/lib/site/pending-facts.ts",
+   "docs/commercial/pilot-template.md",
+   "docs/commercial/workflow-test-protocol.md",
+   "docs/commercial/continuation-comparison.md"
+  ],
+  "rules": [
+   {
+    "id": "trial",
+    "level": "conflict",
+    "register": "1255-2b",
+    "says": "There are no trials",
+    "pattern": "\\btrials?\\b",
+    "unless": "\\b(no|not|never|without|unavailable)\\b|is there a free trial|trial terms|trial eligibility"
+   },
+   {
+    "id": "trial-undecided",
+    "level": "outdated",
+    "register": "1255-2b",
+    "says": "The page still treats trials as undecided",
+    "pattern": "trial terms|trial eligibility"
+   },
+   {
+    "id": "public-price",
+    "level": "conflict",
+    "register": "1255-2b",
+    "says": "Prices are private",
+    "pattern": "[$€£] ?[0-9]|\\b(USD|EUR|GBP|CHF) ?[0-9]",
+    "unless": "\\$0(?![0-9.,])"
+   },
+   {
+    "id": "creator-reward",
+    "level": "conflict",
+    "register": "1255-2b",
+    "says": "There are no creator rewards",
+    "pattern": "\\b(creator|contributor|author)s?['’]? (reward|payout|earning|royalt)|\\brevenue share",
+    "unless": "\\b(no|not|never|without)\\b"
+   },
+   {
+    "id": "marketplace",
+    "level": "conflict",
+    "register": "1255-2c",
+    "says": "The marketplace is closed",
+    "pattern": "\\bmarketplace\\b",
+    "unless": "\\b(no|not|never|closed|without)\\b"
+   },
+   {
+    "id": "online-payment",
+    "level": "conflict",
+    "register": "1255-2a",
+    "says": "The fee is invoiced outside the site",
+    "pattern": "\\b(pay|buy|subscribe|check ?out|purchase) (now|online|here|by card)\\b",
+    "unless": "\\b(no|not|never|cannot)\\b"
+   },
+   {
+    "id": "advice-or-trading",
+    "level": "conflict",
+    "register": "1254-3",
+    "says": "Research and technology use only",
+    "pattern": "\\b(investment|financial|trading) advice\\b|\\b(execute|place|route)s? (your )?(trades?|orders?)\\b|\\border (execution|routing)\\b",
+    "unless": "\\b(no|not|never|without)\\b"
+   },
+   {
+    "id": "certification",
+    "level": "conflict",
+    "register": "1254-4",
+    "says": "GeFi is not certified",
+    "pattern": "\\b(is|are|fully) (soc ?2|iso ?27001|certified|compliant|accredited)\\b",
+    "unless": "\\b(no|not|never)\\b"
+   },
+   {
+    "id": "approved-by-counsel",
+    "level": "conflict",
+    "register": "1254-6",
+    "says": "Counsel has reviewed nothing yet",
+    "pattern": "\\b(approved|reviewed|confirmed) by (legal |our )?(counsel|lawyers?)\\b",
+    "unless": "\\b(no|not|never|before|until|after|once|unless)\\b"
+   }
+  ]
+ }
+}

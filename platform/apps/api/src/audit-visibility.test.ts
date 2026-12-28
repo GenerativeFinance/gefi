@@ -65,6 +65,31 @@ describe("subject-scoped audit feed", () => {
     ]);
   });
 
+  it("shows a project's old and new names only to administrators", () => {
+    const s = fixture();
+    s.auditEvents.push({ id: "renamed", organizationId: org, actorId: owner, kind: "project.renamed", subjectType: "organization", subjectId: org,
+      payload: { projectId: "alpha", revision: 2, name: "New", previousName: "Old" }, createdAt: at });
+    for (const role of ["viewer", "analyst", "developer", "regulator"]) expect(ids(s, principal(viewer, role))).not.toContain("renamed");
+    for (const role of ["owner", "admin"]) expect(ids(s, principal(owner, role))).toContain("renamed");
+  });
+
+  it("shows what a job costs only to people who may read its spending", () => {
+    const seen = (permissions: string[]) => {
+      const s = fixture();
+      s.durableJobs.push(row({ id: "job-1", organizationId: org, projectId: "alpha", body: {} }));
+      s.projectGrants[0]!.permissions = permissions;
+      for (const kind of ["job.cancel_requested", "spend.quoted", "spend.settled", "spend.cost_recorded", "spend.adjusted"]) {
+        s.auditEvents.push({ id: kind, organizationId: org, actorId: owner, kind, subjectType: "job", subjectId: "job-1", payload: {}, createdAt: at });
+      }
+      return visibleAuditEvents(s, principal(member, "analyst")).filter(event => event.subjectType === "job").map(event => event.kind);
+    };
+    expect(seen(["jobs:read"])).toEqual(["job.cancel_requested"]);
+    expect(seen(["jobs:read", "runs:read"])).toEqual(["job.cancel_requested", "spend.quoted", "spend.settled"]);
+    expect(seen(["runs:read"])).toEqual(["spend.quoted", "spend.settled"]);
+    expect(seen(["jobs:recover"])).toEqual(["spend.cost_recorded", "spend.adjusted"]);
+    expect(seen(["models:read"])).toEqual([]);
+  });
+
   it("withholds subjects whose grant was revoked, expired or narrowed", () => {
     const s = fixture();
     s.projectGrants[0]!.permissions = ["models:read"];

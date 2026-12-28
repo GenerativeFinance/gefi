@@ -426,6 +426,7 @@ API_CONTEXT = {
     "packages/schemas/package.json": dict((n, v) for n, _, v in API_INSTALL)["app/packages/schemas/package.json"],
     "packages/schemas/src/index.ts": dict((n, v) for n, _, v in API_INSTALL)["app/packages/schemas/src/index.ts"],
     "contracts/README.md": FILLER,
+    "patches/README.md": FILLER,
     "apps/api/package.json": dict((n, v) for n, _, v in API_APP)["app/apps/api/package.json"],
     "apps/api/src/serve.ts": dict((n, v) for n, _, v in API_APP)["app/apps/api/src/serve.ts"],
 }
@@ -438,6 +439,7 @@ WEB_CONTEXT = {
     "tsconfig.base.json": FILLER,
     "packages/README.md": FILLER,
     "contracts/README.md": FILLER,
+    "patches/README.md": FILLER,
     "domain/examples/README.md": FILLER,
     f"{STUDIES}/carve-out-2026-12-04-observed.json": FILLER,
     "evaluation/fixtures/carve-out-allocation-policies-v1.json": FILLER,
@@ -456,10 +458,19 @@ WEB_CONTEXT = {
     "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json": FILLER,
     "evaluation/results/gfm07-liquidity-readback/archived-attempts.json": FILLER,
     "docs/financial/model-evidence-register.json": FILLER,
+    "services/quant-engine/declarations/runway-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/startup-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/vc-valuation-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/accountability/runway-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/accountability/startup-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/accountability/vc-valuation-1.0.0.json": FILLER,
+    "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json": FILLER,
+    "services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json": FILLER,
+    "services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json": FILLER,
     "apps/api/src/model-results/project-finance-schedule-readback.ts": FILLER,
 }
 QUANT_CONTEXT = {
-    "services/quant-engine/requirements.txt": dict((n, v) for n, _, v in QUANT_APP)["app/requirements.txt"],
+    "services/quant-engine/requirements.lock": dict((n, v) for n, _, v in QUANT_APP)["app/requirements.txt"],
     "services/quant-engine/main.py": dict((n, v) for n, _, v in QUANT_APP)["app/main.py"],
 }
 CONTEXTS = {"api": API_CONTEXT, "web": WEB_CONTEXT, "quant": QUANT_CONTEXT}

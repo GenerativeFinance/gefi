@@ -26,6 +26,18 @@
   "recipient-dropout-two": {"outcome": "refused", "reason": "release_threshold_unmet", "detail": "valid=1 rejected=-", "privacy": "cancelled_before_dispatch"},
   "recipient-lying-and-one-dropout": {"outcome": "refused", "reason": "release_threshold_unmet", "detail": "valid=1 rejected=r2", "privacy": "cancelled_before_dispatch"},
   "malformed-release-share": {"outcome": "refused", "reason": "malformed_release_share", "detail": "r2", "privacy": "cancelled_before_dispatch"},
-  "unsupported-contract": {"outcome": "refused", "reason": "unsupported_contract", "detail": "gefi.oracle.federation-fixture.v0", "privacy": "not_charged"}
+  "unsupported-contract": {"outcome": "refused", "reason": "unsupported_contract", "detail": "gefi.oracle.federation-fixture.v0", "privacy": "not_charged"},
+  "cancelled-release-replayed": {"outcome": "refused", "reason": "operation_key_cancelled", "detail": "synthetic-release-0002", "privacy": "not_charged"},
+  "release-replayed-with-less-noise": {"outcome": "refused", "reason": "operation_key_conflict", "detail": "synthetic-release-0002", "privacy": "not_charged"},
+  "ledger-unknown-state": {"outcome": "refused", "reason": "malformed_ledger", "detail": "release[1]:state", "privacy": "not_charged"},
+  "ledger-zero-noise": {"outcome": "refused", "reason": "malformed_ledger", "detail": "release[0]:noise_multiplier", "privacy": "not_charged"},
+  "ledger-delta-above-one": {"outcome": "refused", "reason": "malformed_ledger", "detail": "delta", "privacy": "not_charged"},
+  "cohort-of-two": {"outcome": "refused", "reason": "cohort_below_minimum", "detail": "2<3", "privacy": "not_charged"},
+  "roster-duplicate-participant": {"outcome": "refused", "reason": "malformed_roster", "detail": "synthetic-p1:duplicate", "privacy": "not_charged"},
+  "roster-zero-weight": {"outcome": "refused", "reason": "malformed_roster", "detail": "synthetic-p1:weight", "privacy": "not_charged"},
+  "roster-weight-can-wrap-field": {"outcome": "refused", "reason": "aggregate_may_wrap", "detail": "weight_total", "privacy": "not_charged"},
+  "shared-nonce-in-round": {"outcome": "refused", "reason": "duplicate_nonce", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "share-superscript-digit": {"outcome": "refused", "reason": "malformed_share", "detail": "synthetic-p2:r2", "privacy": "not_charged"},
+  "release-missing": {"outcome": "refused", "reason": "malformed_fixture", "detail": "KeyError", "privacy": "not_charged"}
  }
 }

@@ -3,14 +3,14 @@
  * page only: nothing is stored or sent until Send request, and a reload loses them.
  */
 
-/** Same rule as the contact form and its server action. */
-export const CONTACT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { CONTACT_EMAIL, contactErrors, type ContactInput } from "./contact-request.ts";
 
-export type ContactDraftState = "empty" | "draft" | "offline";
+export type ContactDraftState = "empty" | "invalid" | "draft" | "offline";
 
-export function contactDraftState({ name, email, online }: { name: string; email: string; online: boolean }): ContactDraftState {
+export function contactDraftState(input: ContactInput, online: boolean): ContactDraftState {
   if (!online) return "offline";
-  return name.trim() && CONTACT_EMAIL.test(email.trim()) ? "draft" : "empty";
+  if (!input.name.trim() || !CONTACT_EMAIL.test(input.email.trim())) return "empty";
+  return Object.keys(contactErrors(input)).length ? "invalid" : "draft";
 }
 
 export const CONTACT_DRAFT_COPY: Record<ContactDraftState, { heading: string; message: string }> = {
@@ -21,6 +21,10 @@ export const CONTACT_DRAFT_COPY: Record<ContactDraftState, { heading: string; me
   empty: {
     heading: "Nothing has been sent.",
     message: "The form is empty or incomplete. Nothing leaves your browser until you choose Send request.",
+  },
+  invalid: {
+    heading: "Nothing has been sent.",
+    message: "A field needs a change before you can send. Choose Send request to see which one.",
   },
   offline: {
     heading: "You are offline.",

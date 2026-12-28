@@ -37,8 +37,17 @@ try {
     await page.goto(base + "/reports?run=RUN-2291");
     await rb.scrollIntoViewIfNeeded();
 
-    // Model-evidence report: blocked without a purpose; named recipients need a person.
+    // The form starts on the runs selected on the page and says what is missing before anything is attempted.
+    assert.equal(await rb.getByRole("radio", { name: /Scenario comparison report/ }).isChecked(), true);
     assert.equal(await exportState(), "blocked");
+    assert.match(await rb.getByTestId("rb-export").innerText(), /Not generated · no file exists yet · Still needed: a purpose\.$/);
+    assert.equal(await page.locator("#rb-field-purpose").evaluate((el) => document.getElementById(el.getAttribute("aria-describedby")).textContent),
+      "Needed before a preview can be made. It is printed on the report.");
+
+    // Model-evidence report: blocked without a purpose; named recipients need a person.
+    await rb.getByRole("radio", { name: /Model evidence report/ }).check();
+    assert.equal(await exportState(), "blocked");
+    assert.doesNotMatch(await rb.getByTestId("rb-export").innerText(), /Blocked/, "nothing is called blocked before the first attempt");
     assert.equal(await download.count(), 0, "no download before a preview exists");
     await rb.getByRole("radio", { name: /Named recipients/ }).check();
     await rb.getByRole("button", { name: "Generate preview" }).click();
@@ -47,12 +56,44 @@ try {
     assert.match(await issues.innerText(), /Say what decision or audience/);
     assert.match(await issues.innerText(), /Choose at least one named recipient/);
     assert.equal(await active(), "rb-issues", "focus moves to the issue summary");
+    assert.match(await rb.getByTestId("rb-export").innerText(), /Blocked · fix the items above · no download is offered\.$/);
     assert.equal(await rb.getByLabel("Purpose (required)").getAttribute("aria-invalid"), "true");
+
+    // Each summary item is a link to its field; the same correction sits beside the field.
+    const title = await rb.getByLabel("Title").inputValue();
+    const describedText = (field) => page.locator(`#rb-field-${field}`).evaluate((el) =>
+      document.getElementById(el.getAttribute("aria-describedby"))?.textContent ?? "");
+    const links = issues.getByRole("link");
+    assert.equal(await links.count(), 2);
+    for (const link of await links.all()) assert.ok((await link.boundingBox()).height >= 43.5, "issue link height");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "rb-field-purpose", "the first link opens Purpose");
+    assert.equal(await describedText("purpose"), "Say what decision or audience this report is for.");
+    await links.nth(1).focus();
+    await page.keyboard.press("Enter");
+    assert.ok(await page.evaluate(() => document.activeElement.matches("#rb-field-recipients input[type=checkbox]")), "the second link opens the recipients");
+    assert.equal(await describedText("recipients"), "Choose at least one named recipient, or pick another visibility.");
+    assert.ok(await rb.getByRole("radio", { name: /Named recipients/ }).isChecked(), "the visibility is kept");
+    assert.equal(await rb.getByLabel("Title").inputValue(), title, "the title is kept");
+    assert.ok(!page.url().includes("#"), "the links do not change the address");
+    assert.ok(await overflow() <= 0, `page overflow with errors at ${width}`);
+
+    // A required source that is not cited: the link opens that source, not the first one. Re-cited in the original order.
+    const cite = (id) => rb.locator(`[data-source="${id}"] input`);
+    await cite("EVAL-0440").uncheck();
+    await issues.getByRole("link", { name: /requires both MDL-0012 and its evaluation EVAL-0440/ }).press("Enter");
+    assert.ok(await cite("EVAL-0440").evaluate((el) => el === document.activeElement), "the link opens the source that is not cited");
+    await cite("REV-0058").uncheck();
+    await cite("EVAL-0440").check();
+    await cite("REV-0058").check();
 
     // Public is shown but refused.
     await rb.getByRole("radio", { name: /Public link/ }).check();
     await rb.getByRole("button", { name: "Generate preview" }).click();
     assert.match(await issues.innerText(), /A public link is not available/);
+    await issues.getByRole("link", { name: /A public link is not available/ }).press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.value), "public", "the link opens the current visibility choice");
 
     // Success.
     await rb.getByRole("radio", { name: /Named recipients/ }).check();
@@ -116,7 +157,11 @@ try {
     await rb.getByRole("button", { name: "Generate preview" }).click();
     assert.match(await issues.innerText(), /^The preview was not generated\. One item needs attention:\s+RB-0012 \(rebalance proposal\) no longer exists/);
     assert.equal(await exportState(), "blocked");
+    await issues.getByRole("link", { name: /^RB-0012/ }).press("Enter");
+    assert.ok(await page.evaluate(() => document.activeElement.matches('[data-source="RB-0012"] input')), "the link opens the missing source");
+    assert.match(await describedText("sources"), /^RB-0012 \(rebalance proposal\) no longer exists/);
     await rb.locator('[data-source="RB-0012"] input').uncheck();
+    assert.equal(await page.locator("#rb-field-sources").getAttribute("aria-describedby"), null, "a corrected field has no error");
     for (const id of ["VAR-10D-99", "VAR-1D-95-NVDA", "VAR-1D-95-VTI"]) await rb.locator(`[data-figure="${id}"]`).check();
     await rb.getByRole("button", { name: "Add a total of the selected figures" }).click();
     assert.match(await rb.getByTestId("rb-note").innerText(), /^Not added: these figures use different horizons or confidence levels \(1-day, 95% and 10-day, 99%\)/);

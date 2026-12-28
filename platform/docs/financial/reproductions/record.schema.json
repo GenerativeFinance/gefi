@@ -1,0 +1,787 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gefi.io/docs/financial/reproductions/record.schema.json",
+  "title": "GeFi venture round pack reproduction record (Refs #1270, #1565)",
+  "description": "One reproduction of the GF-M31, GF-M32 and GF-M38 exports. An AI rehearsal (#1270) is never the independent human reproduction (#1565). No field states predictive validity, customer readiness or certification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "kind",
+    "date",
+    "reproducer",
+    "producers",
+    "secondEngineerCriterion",
+    "environment",
+    "models",
+    "recalculations",
+    "negativeControls",
+    "undocumentedSteps",
+    "attempts",
+    "discrepancies",
+    "effortMinutes",
+    "decision",
+    "decisionReason"
+  ],
+  "properties": {
+    "version": {
+      "const": "gefi.reproduction-record.v1"
+    },
+    "kind": {
+      "enum": [
+        "ai_rehearsal",
+        "human_engineer"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+    },
+    "reproducer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "authoredRuns",
+        "authoredExports",
+        "requestedReview",
+        "statement"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "session": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "authoredRuns": {
+          "const": false
+        },
+        "authoredExports": {
+          "const": false
+        },
+        "requestedReview": {
+          "const": false
+        },
+        "authorization": {
+          "type": "string",
+          "pattern": "^https://github\\.com/GenerativeFinance/gefi/(issues|pull)/[0-9]+(#[A-Za-z0-9_-]+)?$"
+        },
+        "statement": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "producers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "secondEngineerCriterion": {
+      "enum": [
+        "open",
+        "met"
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "node",
+        "python",
+        "cleanCheckout",
+        "projectAccess",
+        "coaching"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "arch": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "node": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "python": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "cleanCheckout": {
+          "const": true
+        },
+        "projectAccess": {
+          "const": false
+        },
+        "coaching": {
+          "const": false
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "experimentId",
+          "exportSha256",
+          "contentsSha256",
+          "commit",
+          "commands",
+          "declaredReplayClass",
+          "outcome",
+          "differingItem",
+          "reason",
+          "recordedOutputSha256",
+          "observedOutputSha256",
+          "environmentDiffers"
+        ],
+        "properties": {
+          "experimentId": {
+            "enum": [
+              "GF-M31",
+              "GF-M32",
+              "GF-M38"
+            ]
+          },
+          "exportSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contentsSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 2
+          },
+          "declaredReplayClass": {
+            "enum": [
+              "exact_replay",
+              "approximate_rerun",
+              "not_declared"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "identical",
+              "different",
+              "not_reproducible",
+              "inconclusive"
+            ]
+          },
+          "differingItem": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recordedOutputSha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observedOutputSha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environmentDiffers": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "identical"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "recordedOutputSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "observedOutputSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "differingItem": {
+                  "type": "null"
+                },
+                "declaredReplayClass": {
+                  "const": "exact_replay"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "different"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "differingItem": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "not_reproducible",
+                    "inconclusive"
+                  ]
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "experimentId": {
+                "const": "GF-M31"
+              }
+            },
+            "required": [
+              "experimentId"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "experimentId": {
+                "const": "GF-M32"
+              }
+            },
+            "required": [
+              "experimentId"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "experimentId": {
+                "const": "GF-M38"
+              }
+            },
+            "required": [
+              "experimentId"
+            ]
+          }
+        }
+      ]
+    },
+    "recalculations": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "figure",
+            "method",
+            "inputs",
+            "unit",
+            "asOf",
+            "recorded",
+            "recalculated",
+            "matches"
+          ],
+          "properties": {
+            "figure": {
+              "const": "pricing"
+            },
+            "method": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "inputs": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "asOf": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+            },
+            "recorded": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "recalculated": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "matches": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "figure",
+            "method",
+            "inputs",
+            "unit",
+            "asOf",
+            "recorded",
+            "recalculated",
+            "matches"
+          ],
+          "properties": {
+            "figure": {
+              "const": "first_runway_breach"
+            },
+            "method": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "inputs": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "asOf": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+            },
+            "recorded": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "recalculated": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "matches": {
+              "type": "boolean"
+            }
+          }
+        }
+      ],
+      "items": false
+    },
+    "negativeControls": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "control",
+            "change",
+            "commands",
+            "refused",
+            "itemNamed"
+          ],
+          "properties": {
+            "control": {
+              "const": "changed_input"
+            },
+            "change": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1
+            },
+            "refused": {
+              "type": "boolean"
+            },
+            "itemNamed": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "control",
+            "change",
+            "commands",
+            "refused",
+            "itemNamed"
+          ],
+          "properties": {
+            "control": {
+              "const": "missing_dependency"
+            },
+            "change": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1
+            },
+            "refused": {
+              "type": "boolean"
+            },
+            "itemNamed": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "items": false
+    },
+    "undocumentedSteps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "issue"
+        ],
+        "properties": {
+          "step": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "issue": {
+            "type": "string",
+            "pattern": "^https://github\\.com/GenerativeFinance/gefi/(issues|pull)/[0-9]+(#[A-Za-z0-9_-]+)?$"
+          }
+        }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "outcome"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "outcome": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "discrepancies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "issue",
+          "resolved"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "issue": {
+            "type": "string",
+            "pattern": "^https://github\\.com/GenerativeFinance/gefi/(issues|pull)/[0-9]+(#[A-Za-z0-9_-]+)?$"
+          },
+          "resolved": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "effortMinutes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "decision": {
+      "enum": [
+        "reproduced",
+        "not_reproduced",
+        "incomplete"
+      ]
+    },
+    "decisionReason": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ai_rehearsal"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "secondEngineerCriterion": {
+            "const": "open"
+          },
+          "reproducer": {
+            "required": [
+              "session"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "human_engineer"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reproducer": {
+            "required": [
+              "authorization"
+            ],
+            "properties": {
+              "session": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "secondEngineerCriterion": {
+            "const": "met"
+          }
+        },
+        "required": [
+          "secondEngineerCriterion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "const": "reproduced"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "reproduced"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "models": {
+            "items": {
+              "properties": {
+                "outcome": {
+                  "const": "identical"
+                }
+              }
+            }
+          },
+          "recalculations": {
+            "minItems": 2,
+            "items": false,
+            "prefixItems": [
+              {
+                "properties": {
+                  "matches": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "matches": {
+                    "const": true
+                  }
+                }
+              }
+            ]
+          },
+          "negativeControls": {
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "properties": {
+                  "refused": {
+                    "const": true
+                  },
+                  "itemNamed": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "refused": {
+                    "const": true
+                  },
+                  "itemNamed": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              }
+            ]
+          },
+          "undocumentedSteps": {
+            "maxItems": 0
+          },
+          "discrepancies": {
+            "items": {
+              "properties": {
+                "resolved": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -56,6 +56,21 @@ class FinancialProvenanceTests(unittest.TestCase):
         self.assertEqual(run("check", self.path, SHA, "48531089979", "1")[0], 1)
         self.assertEqual(run("write", self.path, SHA, "1", "1", "no spaces allowed")[0], 2)
 
+    def test_the_numeric_job_id_is_recorded_and_must_match_when_the_runner_gives_it(self):
+        # #1223 part A: the job key is the same in every run; the id leads to the one job that wrote the set.
+        given = (self.path, SHA, "48531089979", "1", "financial")
+        self.assertEqual(run("write", *given, "160261940469")[0], 0)
+        self.assertEqual(json.loads(Path(self.path).read_text())["job_id"], "160261940469")
+        self.assertEqual(run("check", *given, "160261940469")[0], 0)
+        for other in (("160261940470",), ("",), ()):
+            with self.subTest(other=other):
+                code, err = run("check", *given, *other)
+                self.assertEqual(code, 1)
+                self.assertIn("job_id", err)
+        self.assertEqual(run("write", *given, "financial")[0], 2)
+        self.assertEqual(run("write", *given, "")[0], 0)
+        self.assertNotIn("job_id", json.loads(Path(self.path).read_text()))
+
     def test_unusable_identity_or_command_is_exit_2(self):
         for args in (("write", self.path, "abc", "1", "1"), ("write", self.path, SHA, "0", "1"),
                      ("write", self.path, SHA, "1", ""), ("check", self.path, SHA, "x", "1"),

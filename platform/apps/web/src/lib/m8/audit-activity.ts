@@ -1,6 +1,7 @@
 // #112 / #83: read GET /v1/audit exactly as the server returns it. The server decides which events the caller may
 // see (Session 02 contract, #1085). This module never filters, re-orders or supplements the items it is given.
 import { z } from "zod";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 export const AUDIT_FEED_LIMIT = 100;
 
@@ -29,10 +30,7 @@ export type AuditView =
 export type RefusalNext = { label: string; href: string; detail: string };
 
 const REFUSAL: Record<string, { title: string; detail: string; next?: RefusalNext }> = {
-  unauthorized: {
-    title: "Sign in to read activity",
-    detail: "The request carried no valid credential. Nothing about this organization's activity was returned.",
-  },
+  unauthorized: { title: "Sign in to read activity", detail: SIGNED_OUT.text },
   membership_required: {
     title: "You are not a member of this organization",
     detail: "Activity is only available to members. This is an access refusal, not a missing record.",
@@ -56,7 +54,7 @@ export function auditView(status: number, body: unknown): AuditView {
     const parsed = auditResponse.safeParse(body);
     if (!parsed.success)
       return { phase: "unavailable", status, title: "Activity unavailable",
-        detail: "The server's answer did not match the activity contract, so none of it is shown." };
+        detail: "The answer did not have the expected form, so none of it is shown." };
     return parsed.data.items.length ? { phase: "loaded", items: parsed.data.items } : { phase: "empty" };
   }
   const error = typeof (body as { error?: unknown } | null)?.error === "string" ? (body as { error: string }).error : "";
@@ -68,6 +66,6 @@ export function auditView(status: number, body: unknown): AuditView {
     phase: "unavailable", status, title: "Activity unavailable",
     detail: error === "identity_verifier_unavailable"
       ? "The identity service did not answer, so the server could not check your access. Try again shortly."
-      : "The activity service did not answer. Try again; no earlier or other-role activity is shown meanwhile.",
+      : `${NO_ANSWER.readText} No earlier activity is shown meanwhile.`,
   };
 }

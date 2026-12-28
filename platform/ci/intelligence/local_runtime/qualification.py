@@ -33,6 +33,7 @@ from . import runtime
 
 SUITE_SCHEMA = "gefi.intel-local.qualification-suite.v1"
 TASK_DOMAIN = "gefi.intel-local.qualification-task.v1"
+CONTENT_DOMAIN = "gefi.intel-local.qualification-task-content.v1"
 EXPOSURE_SCHEMA = "gefi.intel-local.exposure-attestation.v1"
 RECEIPT_SCHEMA = "gefi.intel-local.benchmark-receipt.v1"
 CANARY = re.compile(r"^GEFI-CANARY-[a-f0-9]{16,64}$")
@@ -83,6 +84,11 @@ def task_digest(task):
     return digest(TASK_DOMAIN, {key: task[key] for key in ("task_id", "prompt", "expected")})
 
 
+def content_digest(task):
+    """A task without its id, so that renaming an exposed task does not make it look new."""
+    return digest(CONTENT_DOMAIN, {key: task[key] for key in ("prompt", "expected")})
+
+
 def _exposure(raw, entry_digest, suite):
     """Return (state, attestation_digest, reasons). Missing or foreign attestations never count as clean."""
     if raw is None:
@@ -99,7 +105,7 @@ def _exposure(raw, entry_digest, suite):
     hits = []
     if suite_digest(suite) in exposed:
         hits.append("suite_exposed")
-    hits += [f"task_exposed:{t['task_id']}" for t in suite["tasks"] if task_digest(t) in exposed]
+    hits += [f"task_exposed:{t['task_id']}" for t in suite["tasks"] if task_digest(t) in exposed or content_digest(t) in exposed]
     return ("contaminated" if hits else "attested_clean"), attestation, hits
 
 

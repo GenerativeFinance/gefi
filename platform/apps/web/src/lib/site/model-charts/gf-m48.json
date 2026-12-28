@@ -1,0 +1,262 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M48",
+  "slug": "debt-schedule-engine",
+  "views": [
+    {
+      "id": "loans-over-a-month",
+      "title": "What a company owes on two loans before and after one month",
+      "shows": "For a made-up company with a fixed loan and a credit line, what it owes at the start and at the end of the month.",
+      "doesNotShow": "It does not show whether the company keeps the promises made to its lenders, because these terms are not given.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Loan",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "facilityId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/debt-2026-12-04-observed.json",
+          "sha256": "f4f6fc14609f35dec60e1189c92a82ae184291b2f528fda3c6aa611ec80fb0bc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.periods[0].facilities",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "start",
+          "label": "Owed at the start",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "openingPrincipalMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "end",
+          "label": "Owed at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingPrincipalMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "new",
+          "label": "New money taken",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "drawMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "interest",
+          "label": "Interest paid",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "interestPaidMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "fees",
+          "label": "Fees paid",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "feesPaidMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "planned",
+          "label": "Planned repayment",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "mandatoryPrincipalPaidMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "extra",
+          "label": "Extra repayment from spare cash",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "sweepPrincipalPaidMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"senior","name":"Fixed loan, paid first","at":[0],"values":["360000","343993"],"cells":["0","4700","0","5000","11007"]},
+        {"order":"revolver","name":"Credit line, paid second","at":[1],"values":["40000","50000"],"cells":["10000","155","131","0","0"]}
+      ]
+    },
+    {
+      "id": "cash-by-case",
+      "title": "Cash paid to the lenders and cash that is left, by tested case",
+      "shows": "For each made-up month, how much cash goes to the lenders, how much is left and how much is missing for the payments and the reserve.",
+      "doesNotShow": "It does not show what the lenders do when money is missing.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/debt-2026-12-04-observed.json",
+          "sha256": "f4f6fc14609f35dec60e1189c92a82ae184291b2f528fda3c6aa611ec80fb0bc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "paid",
+          "label": "Paid to the lenders",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[0].cashPaidMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "left",
+          "label": "Cash left",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[0].closingCashMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "missing",
+          "label": "Missing for payments and reserve",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[0].fundingShortfallMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no payments, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-two-facility-waterfall","name":"Half of the spare cash repays the loan","at":[0],"values":["20993","12007","0"],"cells":[]},
+        {"order":"no-cash-sweep","name":"No extra repayment","at":[1],"values":["9986","23014","0"],"cells":[]},
+        {"order":"rate-reset-at-period-end","name":"Interest rate rises only after the month","at":[2],"values":["20193","12807","0"],"cells":[]},
+        {"order":"reserve-above-cash","name":"Reserve larger than the cash","at":[3],"values":["9986","23014","6986"],"cells":[]},
+        {"order":"opening-overdraft-arrears","name":"Account below zero at the start","at":[4],"values":["8000","0","2986"],"cells":[]},
+        {"order":"maturity-inside-period","name":"Input refused: loan ends inside the month","at":[5],"values":[null,null,null],"cells":[]},
+        {"order":"ambiguous-priority","name":"Input refused: two loans with the same rank","at":[6],"values":[null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}

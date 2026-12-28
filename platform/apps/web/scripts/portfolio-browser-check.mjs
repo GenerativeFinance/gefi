@@ -101,11 +101,29 @@ try {
     await previewButton.click();
     assert.equal((await active()).id, "pf-reserve");
     assert.equal(await reserve.getAttribute("aria-invalid"), "true");
-    assert.match(await region.locator("#pf-reserve-help").innerText(), /^Ending cash would be USD 5,433\.99, below the USD 6,000\.00 you asked to keep\./);
+    assert.match(await region.locator("#pf-reserve-help").innerText(), /^Ending cash would be USD 5,433\.99, below the USD 6,000\.00 you asked to keep\. Buys 10,703\.70 − sells 3,401\.80 \+ fees 14\.11 would leave too little/);
     assert.equal(await fee.inputValue(), "10");
     assert.equal(await reserve.inputValue(), "6000");
     if (width === 1440) await page.screenshot({ path: `${output}/1440-insufficient-cash.png`, fullPage: true });
     ok(`${width}: insufficient cash focuses the cash field, states the shortfall and keeps both inputs`);
+
+    // Recovery 2b (#1535): a decimal comma is refused as typed, not read as a larger amount or reported as a shortfall.
+    const reserveReading = region.locator("#pf-reserve-reading");
+    await reserve.fill("10,50");
+    assert.equal(await reserveReading.count(), 0);
+    await previewButton.click();
+    assert.equal((await active()).id, "pf-reserve");
+    assert.equal(await reserve.inputValue(), "10,50");
+    assert.equal(await reserve.getAttribute("aria-invalid"), "true");
+    const refused = await region.locator("#pf-reserve-help").innerText();
+    assert.match(refused, /Use a period for decimals, and commas only to group digits in threes\.$/);
+    assert.ok(!refused.includes("would leave too little"), refused);
+    assert.equal(await previewHeading.count(), 0);
+    await reserve.fill("1,050");
+    assert.equal(await reserveReading.innerText(), "Read as USD 1,050.00");
+    assert.equal(await reserve.getAttribute("aria-describedby"), "pf-reserve-help pf-reserve-reading");
+    await noPageOverflow(width);
+    ok(`${width}: a decimal comma in cash to keep is refused with its text kept; a grouped amount shows its reading`);
 
     // Recovery 3 and 4: unavailable price and unsupported asset name the holding; inputs are retained.
     await reserve.fill("0");

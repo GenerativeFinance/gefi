@@ -37,7 +37,8 @@ def _constraint(error: sqlite3.Error) -> StoreError:
     for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable",
                  "rights_history_preserved", "dedup_decision_final", "crosswalk_target_missing",
                  "crosswalk_immutable", "register_history_preserved", "merge_decision_final",
-                 "source_history_preserved", "artifact_withdrawn_final", "project_immutable"):
+                 "source_history_preserved", "artifact_withdrawn_final", "project_immutable", "delivery_immutable",
+                 "delivery_kept", "nonce_immutable", "nonce_in_use", "dead_letter_immutable", "dead_letter_kept"):
         if code in text:
             return StoreError(code, text)
     if "FOREIGN KEY" in text:

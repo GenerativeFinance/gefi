@@ -10,6 +10,14 @@ Independent history: revenue600/400, direct costs300/200 and100 shared cost reco
 
 Remaining: transferred balance-sheet/debt perimeter, distribution ownership, accrual statements and tax/legal/finance approvals, richer separation-delay experiment; #81/#73/#67/API/UI integration. GF-M25 not_run; proof unsupported. Historical allocations are not empirical evidence of future spend.
 
+## `spin-off-1.2.0`: separation-date funding (#138)
+
+`gefi_quant.spin_off_funding.spin_off_separation_funding` takes the 1.1.0 input and returns the 1.1.0 output verbatim under `spinOffPerimeter`. It adds the funding gap of each entity on the separation date and blocks on it (`blocked_separation_funding`). 1.0.0 and 1.1.0 test only period closes, so an entity that starts short and recovers inside period one is `computed` there with a zero gap. In the declared example SpinCo holds 82, borrows 100 and distributes 212: 1.0.0 says `computed`, 1.2.0 reports a gap of 30.
+
+When no entity is short but a balance-sheet line is unmapped, the status is `blocked_unmapped_balance`, not `computed`. A funding gap keeps its own status, and `spinOffPerimeter.perimeterStatus` still names the unmapped block.
+
+The version is declared, not dispatched. The routed version stays `spin-off-1.0.0`, and the registered GF-M25 result does not cover this one.
+
 ## Statement roll-forward (`spin-off-statements-1.0.0`)
 
 `gefi_quant.spin_off_statements` starts from the `spin-off-1.1.0` separation balance sheet and rolls each entity forward one forecast period at a time. `spin-off-1.0.0` and `1.1.0` are called unchanged.

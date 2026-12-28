@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { Fragment, type ReactNode } from "react";
 import Form from "next/form";
 import Link from "next/link";
@@ -68,7 +69,7 @@ export function PurchaseReview({ view, observation, revision }: { view?: string 
     </nav>
     {measurement && <PurchaseMeasurementReview revision={revision} archive={allocationReceipt} />}
     {archive && <section className="card col" aria-label="Purchase allocation case">
-      <Form className="row" key={study + "/" + (row?.id ?? "")} action="/evaluation/owner-reference#ppa-case">
+      <Form className="row" action="/evaluation/owner-reference#ppa-case">
         <input type="hidden" name="profile" value="purchase-price-allocation" />
         <input type="hidden" name="view" value={study} />
         <label className="col">Reference case
@@ -78,6 +79,7 @@ export function PurchaseReview({ view, observation, revision }: { view?: string 
           </select>
         </label>
         <button className="btn p">Read case</button>
+        <FieldsFollowPage values={{ observation: row?.id ?? "" }} />
       </Form>
       <h2 id="ppa-case" tabIndex={-1} className="b">{row ? row.id.replaceAll("-", " ") : "Case unavailable"}</h2>
       {result?.kind === "refused" && <StatePanel title="Recorded input rejected" tone="warning">

@@ -10,7 +10,7 @@ const reportIndex = process.argv.indexOf("--report");
 const output = reportIndex >= 0 ? resolve(process.argv[reportIndex + 1]) : resolve(root, "ci-results/release-assessment.json");
 const planPath = process.argv[2];
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
-let report: unknown;
+let report: Record<string, unknown>;
 try {
   if (execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).trim()) throw new Error("candidate_checkout_dirty");
   const brokerPath = process.env.GEFI_RELEASE_BROKER_MODULE;
@@ -29,13 +29,22 @@ try {
     // current policy, scoped artifacts and actual immutable execution evidence.
     const { approvedPlan, admission, ports } = await broker.loadReleaseContext(requested.id);
     if (requested.sourceRevision !== revision || await digest("release-plan", requested) !== await digest("release-plan", ReleasePlan.parse(approvedPlan))) throw new Error("candidate_plan_not_approved_or_stale");
-    report = await assessRelease(requested, admission, ports, new Date().toISOString());
-    if ((report as { status: string }).status !== "eligible_for_review") process.exitCode = 1;
+    report = { ...await assessRelease(requested, admission, ports, new Date().toISOString()) };
+    if (report.status !== "eligible_for_review") process.exitCode = 1;
   }
 } catch {
   report = { status: "blocked", revision, reason: "release broker/plan validation failed", publication: "not_run", deployment: "not_run", financialUseApproval: "not_run" };
   process.exitCode = 1;
 }
+// #1220: the lanes that `Platform / Required` read in this run, with its verdict and the digest of each report, so a reviewer sees
+// them also while the assessment is blocked. They decide nothing here.
+let lanes: { lane: string; status: string; reason: string | null; sha256: string | null }[] | "not_reported" = "not_reported";
+try {
+  const required = JSON.parse(readFileSync(process.env.GEFI_RELEASE_REQUIRED_REPORT ?? resolve(root, "ci-results/required.json"), "utf8"));
+  if (required.lane === "required" && required.revision === revision) lanes = required.checks.filter((check: object) => "report_sha256" in check)
+    .map((check: { name: string; status: string; reason?: string; report_sha256: string | null }) => ({ lane: check.name, status: check.status, reason: check.reason ?? null, sha256: check.report_sha256 }));
+} catch { /* No report of this run: it stays not_reported. */ }
+report = { ...report, lanes };
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report));

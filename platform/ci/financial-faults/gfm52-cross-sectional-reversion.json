@@ -1,0 +1,892 @@
+{
+ "model": "GF-M52",
+ "module": "gefi_quant/cross_sectional_reversion.py",
+ "producerVersion": "cross-sectional-reversion-1.0.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes. acceptedEscape gives the proposed reason why a fault cannot change a result. The owner has not accepted it.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "panel-limit",
+   "universe-limit",
+   "duplicate",
+   "status",
+   "borrowable-type",
+   "delisting-return",
+   "factor-limit",
+   "form-start",
+   "form-active",
+   "form-missing",
+   "form-compound",
+   "side",
+   "rank-tie",
+   "ic-minimum",
+   "realised-start",
+   "realised-end",
+   "realised-missing",
+   "realised-delisted",
+   "factor-missing",
+   "short-candidates",
+   "exhausted",
+   "drawdown",
+   "ic-mean",
+   "hl-minimum",
+   "hl-threshold",
+   "hl-group",
+   "hl-relative",
+   "hl-break",
+   "hl-mean",
+   "hl-dof",
+   "hl-t",
+   "hl-range",
+   "hl-formula",
+   "wf-limits",
+   "wf-folds",
+   "wf-test-end",
+   "wf-best",
+   "wf-tie",
+   "wf-test-start",
+   "grid-cells"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "rank-tie",
+   "factor-missing"
+  ]
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_cross_sectional_reversion",
+   "test_cross_sectional_reversion_exit",
+   "test_cross_sectional_reversion_universe",
+   "test_directional_sensitivity",
+   "test_position_accounting",
+   "test_reversion_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "cross_sectional_reversion.py",
+   "old": "if c[\"returnPolicy\"] != \"total_return_adjusted_simple_single_currency\":",
+   "new": "if c[\"returnPolicy\"] != \"total_return_adjusted_simple_single_currency\":",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "return-policy",
+   "rule": "the kind of return is known",
+   "file": "cross_sectional_reversion.py",
+   "old": "if c[\"returnPolicy\"] != \"total_return_adjusted_simple_single_currency\":",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_policies_and_assurance"
+   ]
+  },
+  {
+   "id": "panel-limit",
+   "rule": "the panel has a size limit",
+   "file": "cross_sectional_reversion.py",
+   "old": "not 3 <= len(c[\"panel\"]) <= 520",
+   "new": "not 3 <= len(c[\"panel\"])",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_limits"
+   ]
+  },
+  {
+   "id": "universe-limit",
+   "rule": "at most 500 assets on a date",
+   "file": "cross_sectional_reversion.py",
+   "old": "len(snap[\"assets\"]) > 500",
+   "new": "len(snap[\"assets\"]) > 5000",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_limits"
+   ]
+  },
+  {
+   "id": "duplicate",
+   "rule": "an asset appears once on a date",
+   "file": "cross_sectional_reversion.py",
+   "old": "            if aid in out:",
+   "new": "            if False:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_limits"
+   ]
+  },
+  {
+   "id": "after-delisting",
+   "rule": "a delisted asset does not return",
+   "file": "cross_sectional_reversion.py",
+   "old": "            if aid in delisted:",
+   "new": "            if False:",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_delisting_and_unavailable_history"
+   ]
+  },
+  {
+   "id": "status",
+   "rule": "the status is known",
+   "file": "cross_sectional_reversion.py",
+   "old": "a[\"status\"] not in STATUSES or ",
+   "new": "",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_limits"
+   ]
+  },
+  {
+   "id": "borrowable-type",
+   "rule": "borrowable is true or false",
+   "file": "cross_sectional_reversion.py",
+   "old": " or type(a[\"borrowable\"]) is not bool",
+   "new": "",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_limits"
+   ]
+  },
+  {
+   "id": "total-loss",
+   "rule": "a return is not below minus one",
+   "file": "cross_sectional_reversion.py",
+   "old": "if r is not None and r < -1:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_policies_and_assurance"
+   ]
+  },
+  {
+   "id": "total-loss-equal",
+   "rule": "a return of minus one is allowed",
+   "file": "cross_sectional_reversion.py",
+   "old": "if r is not None and r < -1:",
+   "new": "if r is not None and r <= -1:",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_total_loss_leaves_the_half_life_fit_and_nothing_else",
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_reversion_rules_and_limits.Equity.test_losing_everything_is_refused"
+   ]
+  },
+  {
+   "id": "delisting-return",
+   "rule": "a delisting needs its return",
+   "file": "cross_sectional_reversion.py",
+   "old": "                if r is None:\n                    raise NumericalError(\"DELISTING_RETURN_REQUIRED\", aid)\n",
+   "new": "",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_limits"
+   ]
+  },
+  {
+   "id": "factor-limit",
+   "rule": "at most eight factors",
+   "file": "cross_sectional_reversion.py",
+   "old": "len(a[\"factorLoadings\"]) > 8",
+   "new": "len(a[\"factorLoadings\"]) > 80",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_limits"
+   ]
+  },
+  {
+   "id": "form-start",
+   "rule": "the first formation has a full window",
+   "file": "cross_sectional_reversion.py",
+   "old": "if t - lookback + 1 < 1:",
+   "new": "if t - lookback + 1 < 0:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Panels.test_no_formation_before_a_full_window"
+   ]
+  },
+  {
+   "id": "form-active",
+   "rule": "only active assets are formed",
+   "file": "cross_sectional_reversion.py",
+   "old": "        if a[\"status\"] != \"active\":\n            continue\n        window",
+   "new": "        window",
+   "expectedFailingTests": [],
+   "acceptedEscape": "The window includes the formation date, and the next check leaves out a name that is not active on any date of the window."
+  },
+  {
+   "id": "form-window",
+   "rule": "the window ends at the formation date",
+   "file": "cross_sectional_reversion.py",
+   "old": "range(t - lookback + 1, t + 1)]",
+   "new": "range(t - lookback + 1, t)]",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_formation_before_the_exit_is_unchanged",
+    "test_cross_sectional_reversion_universe.CausalPeriods.test_lookback_reads_exactly_dates_t_minus_l_plus_1_to_t",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.Equity.test_losing_everything_is_refused",
+    "test_reversion_rules_and_limits.Equity.test_the_drawdown_is_from_the_highest_equity",
+    "test_reversion_rules_and_limits.Formation.test_a_missing_loading_is_named",
+    "test_reversion_rules_and_limits.Formation.test_returns_compound_and_an_unavailable_date_excludes_a_name",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.Formation.test_ties_share_a_rank",
+    "test_reversion_rules_and_limits.Panels.test_no_formation_before_a_full_window",
+    "test_reversion_rules_and_limits.RankCorrelation.test_a_delisting_ends_the_return_of_a_name",
+    "test_reversion_rules_and_limits.RankCorrelation.test_covers_the_holding_period_after_the_trade",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "form-start-window",
+   "rule": "the window starts `lookback` dates back",
+   "file": "cross_sectional_reversion.py",
+   "old": "range(t - lookback + 1, t + 1)]",
+   "new": "range(t - lookback, t + 1)]",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_delisting_and_unavailable_history",
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_formation_before_the_exit_is_unchanged",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_remaining_weights_are_not_renormalised_until_the_next_rebalance",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_the_exiting_name_earns_its_delisting_return_then_leaves",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_the_next_rebalance_trades_from_the_reduced_book",
+    "test_cross_sectional_reversion_universe.CausalPeriods.test_lookback_reads_exactly_dates_t_minus_l_plus_1_to_t",
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_finding_a_delisting_inside_the_signal_to_trade_lag_refuses_the_run",
+    "test_cross_sectional_reversion_universe.UniverseConstruction.test_a_name_listed_mid_panel_joins_only_after_a_complete_lookback",
+    "test_cross_sectional_reversion_universe.UniverseConstruction.test_names_not_active_on_the_formation_date_are_not_eligible",
+    "test_cross_sectional_reversion_universe.UniverseConstruction.test_the_formation_universe_is_point_in_time_not_survivor_filtered",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.Equity.test_losing_everything_is_refused",
+    "test_reversion_rules_and_limits.Equity.test_the_drawdown_is_from_the_highest_equity",
+    "test_reversion_rules_and_limits.Formation.test_a_missing_loading_is_named",
+    "test_reversion_rules_and_limits.Formation.test_returns_compound_and_an_unavailable_date_excludes_a_name",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.Formation.test_ties_share_a_rank",
+    "test_reversion_rules_and_limits.Panels.test_no_formation_before_a_full_window",
+    "test_reversion_rules_and_limits.RankCorrelation.test_a_delisting_ends_the_return_of_a_name",
+    "test_reversion_rules_and_limits.RankCorrelation.test_covers_the_holding_period_after_the_trade",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "form-missing",
+   "rule": "an incomplete history is left out",
+   "file": "cross_sectional_reversion.py",
+   "old": "w is None or w[\"status\"] != \"active\" or w[\"r\"] is None for w in window",
+   "new": "w is None or w[\"r\"] is None for w in window",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Formation.test_returns_compound_and_an_unavailable_date_excludes_a_name"
+   ]
+  },
+  {
+   "id": "form-compound",
+   "rule": "returns compound over the window",
+   "file": "cross_sectional_reversion.py",
+   "old": "            v *= 1 + w[\"r\"]\n        cum",
+   "new": "            v += w[\"r\"]\n        cum",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Formation.test_returns_compound_and_an_unavailable_date_excludes_a_name"
+   ]
+  },
+  {
+   "id": "min-group",
+   "rule": "a small group is left out",
+   "file": "cross_sectional_reversion.py",
+   "old": "if len(members) < min_group:",
+   "new": "if len(members) <= min_group:",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.Equity.test_losing_everything_is_refused",
+    "test_reversion_rules_and_limits.Equity.test_the_drawdown_is_from_the_highest_equity",
+    "test_reversion_rules_and_limits.Formation.test_returns_compound_and_an_unavailable_date_excludes_a_name",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.Panels.test_no_formation_before_a_full_window"
+   ]
+  },
+  {
+   "id": "demean",
+   "rule": "the deviation is from the group mean",
+   "file": "cross_sectional_reversion.py",
+   "old": "deviation[a] = cum[a] - mean",
+   "new": "deviation[a] = cum[a]",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_reversion_rules_and_limits.Formation.test_returns_compound_and_an_unavailable_date_excludes_a_name",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.Panels.test_no_formation_before_a_full_window"
+   ]
+  },
+  {
+   "id": "weight-sign",
+   "rule": "losers are bought and winners sold",
+   "file": "cross_sectional_reversion.py",
+   "old": "w = {a: -deviation[a] for a in members}",
+   "new": "w = {a: deviation[a] for a in members}",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_formation_before_the_exit_is_unchanged",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.Equity.test_losing_everything_is_refused",
+    "test_reversion_rules_and_limits.Formation.test_a_missing_loading_is_named",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.Formation.test_ties_share_a_rank",
+    "test_reversion_rules_and_limits.RankCorrelation.test_needs_three_names_with_a_return"
+   ]
+  },
+  {
+   "id": "unborrowable",
+   "rule": "a name that cannot be borrowed is not sold short",
+   "file": "cross_sectional_reversion.py",
+   "old": "if w[a] < 0 and not rows[t][a][\"borrowable\"]",
+   "new": "if False",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_group_and_dollar_neutral_every_rebalance",
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.RankCorrelation.test_needs_three_names_with_a_return"
+   ]
+  },
+  {
+   "id": "neutral-pair",
+   "rule": "a group without both sides is not held",
+   "file": "cross_sectional_reversion.py",
+   "old": "if longs == 0 or shorts == 0:",
+   "new": "if longs == 0 and shorts == 0:",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases"
+   ]
+  },
+  {
+   "id": "side",
+   "rule": "both sides use the smaller side",
+   "file": "cross_sectional_reversion.py",
+   "old": "side = min(longs, shorts)",
+   "new": "side = max(longs, shorts)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group"
+   ]
+  },
+  {
+   "id": "side-scale",
+   "rule": "each side is scaled to be equal",
+   "file": "cross_sectional_reversion.py",
+   "old": "v * side / (longs if v > 0 else shorts)",
+   "new": "v",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_group_and_dollar_neutral_every_rebalance",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group"
+   ]
+  },
+  {
+   "id": "gross-one",
+   "rule": "gross exposure is one",
+   "file": "cross_sectional_reversion.py",
+   "old": "{a: v / gross for a, v in raw.items() if v}",
+   "new": "{a: v for a, v in raw.items() if v}",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_group_and_dollar_neutral_every_rebalance",
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_formation_before_the_exit_is_unchanged",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.Equity.test_losing_everything_is_refused",
+    "test_reversion_rules_and_limits.Equity.test_the_drawdown_is_from_the_highest_equity",
+    "test_reversion_rules_and_limits.Formation.test_a_missing_loading_is_named",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group"
+   ]
+  },
+  {
+   "id": "rank-tie",
+   "rule": "equal values share the average rank",
+   "file": "cross_sectional_reversion.py",
+   "old": "ranks[order[k]] = Fraction(i + j + 2, 2)",
+   "new": "ranks[order[k]] = Fraction(k + 1)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Formation.test_ties_share_a_rank"
+   ]
+  },
+  {
+   "id": "ic-minimum",
+   "rule": "a rank correlation needs three names",
+   "file": "cross_sectional_reversion.py",
+   "old": "if len(keys) < 3:",
+   "new": "if len(keys) < 2:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.RankCorrelation.test_needs_three_names_with_a_return",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "trade-end",
+   "rule": "a rebalance needs a return after its trade",
+   "file": "cross_sectional_reversion.py",
+   "old": "if t >= next_form and t + lag < n - 1:",
+   "new": "if t >= next_form and t + lag < n:",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_universe.CausalPeriods.test_formation_and_trade_schedule",
+    "test_position_accounting.ReversionTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_reversion_rules_and_limits.RankCorrelation.test_a_delisting_ends_the_return_of_a_name",
+    "test_reversion_rules_and_limits.RankCorrelation.test_covers_the_holding_period_after_the_trade",
+    "test_reversion_rules_and_limits.RankCorrelation.test_needs_three_names_with_a_return",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "signal-sign",
+   "rule": "the signal is minus the deviation",
+   "file": "cross_sectional_reversion.py",
+   "old": "signal = {a: -d for a, d in (deviation or {}).items()}",
+   "new": "signal = {a: d for a, d in (deviation or {}).items()}",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_reversion_rules_and_limits.RankCorrelation.test_a_delisting_ends_the_return_of_a_name",
+    "test_reversion_rules_and_limits.RankCorrelation.test_covers_the_holding_period_after_the_trade",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "trade-lag",
+   "rule": "the trade follows after the lag",
+   "file": "cross_sectional_reversion.py",
+   "old": "trade_t = t + lag",
+   "new": "trade_t = t + 1",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_signal_to_trade_lag_and_no_post_formation_information",
+    "test_cross_sectional_reversion_universe.CausalPeriods.test_formation_and_trade_schedule",
+    "test_cross_sectional_reversion_universe.CausalPeriods.test_truncating_after_the_trade_date_leaves_the_formation_unchanged"
+   ]
+  },
+  {
+   "id": "realised-start",
+   "rule": "the realised return starts after the trade",
+   "file": "cross_sectional_reversion.py",
+   "old": "for s in range(trade_t + 1, end + 1):",
+   "new": "for s in range(trade_t, end + 1):",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.RankCorrelation.test_covers_the_holding_period_after_the_trade"
+   ]
+  },
+  {
+   "id": "realised-end",
+   "rule": "the realised return covers the holding period",
+   "file": "cross_sectional_reversion.py",
+   "old": "end = min(n - 1, trade_t + hold)",
+   "new": "end = min(n - 1, trade_t + 1)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.RankCorrelation.test_covers_the_holding_period_after_the_trade",
+    "test_reversion_rules_and_limits.RankCorrelation.test_needs_three_names_with_a_return"
+   ]
+  },
+  {
+   "id": "realised-missing",
+   "rule": "a missing return gives no realised return",
+   "file": "cross_sectional_reversion.py",
+   "old": "                        ok = False\n                        break",
+   "new": "                        break",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.RankCorrelation.test_needs_three_names_with_a_return"
+   ]
+  },
+  {
+   "id": "realised-delisted",
+   "rule": "nothing is earned after a delisting",
+   "file": "cross_sectional_reversion.py",
+   "old": "                    if rec[\"status\"] == \"delisted\":\n                        break\n                if ok",
+   "new": "                if ok",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.RankCorrelation.test_a_delisting_ends_the_return_of_a_name"
+   ]
+  },
+  {
+   "id": "group-net",
+   "rule": "group exposure adds its weights",
+   "file": "cross_sectional_reversion.py",
+   "old": "groups[rows[t][a][\"group\"]] += w",
+   "new": "groups[rows[t][a][\"group\"]] += abs(w)",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_group_and_dollar_neutral_every_rebalance",
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases"
+   ]
+  },
+  {
+   "id": "factor-weight",
+   "rule": "factor exposure is weight times loading",
+   "file": "cross_sectional_reversion.py",
+   "old": "factors.get(f, Fraction(0)) + w * v",
+   "new": "factors.get(f, Fraction(0)) + v",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_reversion_rules_and_limits.Formation.test_a_missing_loading_is_named"
+   ]
+  },
+  {
+   "id": "factor-missing",
+   "rule": "a missing loading is named",
+   "file": "cross_sectional_reversion.py",
+   "old": "if f not in rows[t][a][\"loads\"]})",
+   "new": "if False})",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Formation.test_a_missing_loading_is_named"
+   ]
+  },
+  {
+   "id": "short-candidates",
+   "rule": "candidates for a short have gained on their group",
+   "file": "cross_sectional_reversion.py",
+   "old": "for d in (deviation or {}).values() if d > 0)",
+   "new": "for d in (deviation or {}).values() if d < 0)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Formation.test_ties_share_a_rank"
+   ]
+  },
+  {
+   "id": "shorts-held",
+   "rule": "held shorts are negative weights",
+   "file": "cross_sectional_reversion.py",
+   "old": "sum(1 for w in target.values() if w < 0)",
+   "new": "sum(1 for w in target.values() if w)",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.Formation.test_ties_share_a_rank"
+   ]
+  },
+  {
+   "id": "next-form",
+   "rule": "the next formation comes after the holding period",
+   "file": "cross_sectional_reversion.py",
+   "old": "next_form = t + hold",
+   "new": "next_form = t + hold + 1",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_delisting_and_unavailable_history",
+    "test_cross_sectional_reversion_universe.CausalPeriods.test_formation_and_trade_schedule",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "turnover",
+   "rule": "turnover is absolute",
+   "file": "cross_sectional_reversion.py",
+   "old": "trade = sum(abs(target.get(a, 0) - held.get(a, 0))",
+   "new": "trade = sum((target.get(a, 0) - held.get(a, 0))",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_the_next_rebalance_trades_from_the_reduced_book",
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_turnover_cost_and_borrow_follow_the_held_book_through_a_delisting",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_position_accounting.ReversionTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "held-missing",
+   "rule": "a held name needs its return",
+   "file": "cross_sectional_reversion.py",
+   "old": "                raise NumericalError(\"HELD_RETURN_MISSING\", f\"{a}@{when[t + 1]}\")",
+   "new": "                continue",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_finding_a_delisting_inside_the_signal_to_trade_lag_refuses_the_run"
+   ]
+  },
+  {
+   "id": "fee-shorts",
+   "rule": "only shorts pay a borrow fee",
+   "file": "cross_sectional_reversion.py",
+   "old": "-sum(w for w in held.values() if w < 0)",
+   "new": "sum(abs(w) for w in held.values())",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_turnover_cost_and_borrow_follow_the_held_book_through_a_delisting",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports"
+   ]
+  },
+  {
+   "id": "exhausted",
+   "rule": "equity of zero is refused",
+   "file": "cross_sectional_reversion.py",
+   "old": "if curve <= 0:",
+   "new": "if curve < 0:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Equity.test_losing_everything_is_refused"
+   ]
+  },
+  {
+   "id": "drawdown",
+   "rule": "the drawdown is from the peak",
+   "file": "cross_sectional_reversion.py",
+   "old": "max_dd = max(max_dd, 1 - curve / peak)",
+   "new": "max_dd = max(max_dd, 1 - curve)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Equity.test_the_drawdown_is_from_the_highest_equity"
+   ]
+  },
+  {
+   "id": "delisted-out",
+   "rule": "a delisted name leaves the holding",
+   "file": "cross_sectional_reversion.py",
+   "old": "            held.pop(a)",
+   "new": "            pass",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_delisting_and_unavailable_history",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_formation_before_the_exit_is_unchanged",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_remaining_weights_are_not_renormalised_until_the_next_rebalance",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_the_exiting_name_earns_its_delisting_return_then_leaves",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_the_next_rebalance_trades_from_the_reduced_book",
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_finding_a_delisting_inside_the_signal_to_trade_lag_refuses_the_run",
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_turnover_cost_and_borrow_follow_the_held_book_through_a_delisting",
+    "test_cross_sectional_reversion_universe.UniverseConstruction.test_names_not_active_on_the_formation_date_are_not_eligible",
+    "test_cross_sectional_reversion_universe.UniverseConstruction.test_the_formation_universe_is_point_in_time_not_survivor_filtered",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target",
+    "test_reversion_rules_and_limits.RankCorrelation.test_a_delisting_ends_the_return_of_a_name"
+   ]
+  },
+  {
+   "id": "ic-mean",
+   "rule": "the mean leaves out missing correlations",
+   "file": "cross_sectional_reversion.py",
+   "old": "sum(ics) / len(ics)",
+   "new": "sum(ics) / len(rebalances)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "hl-minimum",
+   "rule": "the fit needs its minimum of observations",
+   "file": "cross_sectional_reversion.py",
+   "old": "if n < minimum:",
+   "new": "if n <= minimum:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "hl-threshold",
+   "rule": "the threshold is negative",
+   "file": "cross_sectional_reversion.py",
+   "old": "if threshold >= 0:",
+   "new": "if threshold > 0:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_no_half_life_without_support"
+   ]
+  },
+  {
+   "id": "hl-group",
+   "rule": "a group of one has no relative level",
+   "file": "cross_sectional_reversion.py",
+   "old": "            if len(members) < 2:\n                continue\n            mean",
+   "new": "            mean",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_half_of_the_value_is_not_a_total_loss",
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "hl-relative",
+   "rule": "the level is relative to the group",
+   "file": "cross_sectional_reversion.py",
+   "old": "math.log(float(1 + rows[t][a][\"r\"])) - math.log(float(1 + mean))",
+   "new": "math.log(float(1 + rows[t][a][\"r\"]))",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "hl-lagged",
+   "rule": "the change is fitted on the level before it",
+   "file": "cross_sectional_reversion.py",
+   "old": "                    xs.append(level[a])",
+   "new": "                    xs.append(level[a] + rel)",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_half_life_estimated_only_when_stationarity_supported",
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "hl-break",
+   "rule": "a gap in the history restarts the level",
+   "file": "cross_sectional_reversion.py",
+   "old": "                level.pop(a)",
+   "new": "                pass",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_half_of_the_value_is_not_a_total_loss",
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "hl-mean",
+   "rule": "the fit has an intercept",
+   "file": "cross_sectional_reversion.py",
+   "old": "beta = sum((x - mx) * (y - my)",
+   "new": "beta = sum(x * y",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "hl-dof",
+   "rule": "the residual variance has n - 2 degrees of freedom",
+   "file": "cross_sectional_reversion.py",
+   "old": "/ (n - 2) / sxx) if n > 2",
+   "new": "/ n / sxx) if n > 2",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "hl-t",
+   "rule": "the t statistic must be below the threshold",
+   "file": "cross_sectional_reversion.py",
+   "old": "or not tstat < threshold",
+   "new": "",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_no_half_life_without_support"
+   ]
+  },
+  {
+   "id": "hl-range",
+   "rule": "a coefficient outside -1 to 0 has no half-life",
+   "file": "cross_sectional_reversion.py",
+   "old": "if not (-1 < beta < 0) or",
+   "new": "if not (-1 < beta) or",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_no_half_life_without_support"
+   ]
+  },
+  {
+   "id": "hl-formula",
+   "rule": "the half-life is log 2 over the decay",
+   "file": "cross_sectional_reversion.py",
+   "old": "-math.log(2) / math.log(1 + beta)",
+   "new": "-math.log(2) / beta",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression"
+   ]
+  },
+  {
+   "id": "neutralisation",
+   "rule": "the neutralisation is known",
+   "file": "cross_sectional_reversion.py",
+   "old": "raise NumericalError(\"NEUTRALISATION_POLICY\", \"neutralisation\")\n    when, rows = _panel(c)\n    lookback = integer(c[\"lookbackDates\"], 1, 260, \"lookbackDates\")\n    hold = integer(c[\"holdingDates\"], 1, 260, \"holdingDates\")\n    run",
+   "new": "        pass\n    when, rows = _panel(c)\n    lookback = integer(c[\"lookbackDates\"], 1, 260, \"lookbackDates\")\n    hold = integer(c[\"holdingDates\"], 1, 260, \"holdingDates\")\n    run",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_policies_and_assurance"
+   ]
+  },
+  {
+   "id": "wf-limits",
+   "rule": "at most 12 candidates",
+   "file": "cross_sectional_reversion.py",
+   "old": "<= len(wf[\"candidates\"]) <= 12",
+   "new": "<= len(wf[\"candidates\"]) <= 120",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_limits"
+   ]
+  },
+  {
+   "id": "wf-folds",
+   "rule": "at most 12 folds",
+   "file": "cross_sectional_reversion.py",
+   "old": "<= len(wf[\"folds\"]) <= 12",
+   "new": "<= len(wf[\"folds\"]) <= 120",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_limits"
+   ]
+  },
+  {
+   "id": "wf-test-end",
+   "rule": "a test ends after its training",
+   "file": "cross_sectional_reversion.py",
+   "old": "integer(fold[\"testEndIndex\"], train_end + 1,",
+   "new": "integer(fold[\"testEndIndex\"], 0,",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_limits"
+   ]
+  },
+  {
+   "id": "wf-visible",
+   "rule": "training sees nothing later",
+   "file": "cross_sectional_reversion.py",
+   "old": "train = rows[:train_end + 1]",
+   "new": "train = rows",
+   "expectedFailingTests": [
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_nested_walk_forward_does_not_see_test_period",
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_reversion_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "wf-best",
+   "rule": "the best training result is chosen",
+   "file": "cross_sectional_reversion.py",
+   "old": "best = max(range(len(candidates))",
+   "new": "best = min(range(len(candidates))",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_reversion_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "wf-tie",
+   "rule": "the earlier candidate wins a tie",
+   "file": "cross_sectional_reversion.py",
+   "old": "(scores[i], -i)",
+   "new": "(scores[i], i)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "wf-test-start",
+   "rule": "the test starts after the training end",
+   "file": "cross_sectional_reversion.py",
+   "old": "if d[\"date\"] > when[train_end]:",
+   "new": "if d[\"date\"] >= when[train_end]:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested"
+   ]
+  },
+  {
+   "id": "grid-cells",
+   "rule": "the grid has at most 100 cells",
+   "file": "cross_sectional_reversion.py",
+   "old": "if len(costs) * len(fees) > 100:",
+   "new": "if len(costs) * len(fees) > 10_000:",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_grid_limit"
+   ]
+  },
+  {
+   "id": "grid-fee",
+   "rule": "each cell uses its own borrow fee",
+   "file": "cross_sectional_reversion.py",
+   "old": "\"borrowFeeBpsPerDate\": fee}, when",
+   "new": "\"borrowFeeBpsPerDate\": 0}, when",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even"
+   ]
+  },
+  {
+   "id": "break-even-fee",
+   "rule": "the break-even keeps the borrow fee",
+   "file": "cross_sectional_reversion.py",
+   "old": "float(1 + d[\"grossReturn\"] - d[\"borrowFee\"])",
+   "new": "float(1 + d[\"grossReturn\"])",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even"
+   ]
+  }
+ ]
+}

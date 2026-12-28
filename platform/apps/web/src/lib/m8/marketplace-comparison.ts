@@ -10,12 +10,13 @@ export function marketplaceComparisonHref(state: MarketState, first = "0.5", sec
   return "/marketplace/compare?" + query.toString();
 }
 
+/** `chosen` is what the address asks for, for the two menus. `pair` is null when there is nothing to compare. */
 export function marketplaceComparison(query: URLSearchParams) {
   const listing = { ...marketQuery(query.toString()), model: LISTING.model };
   const first = VERSIONS.find((version) => version.version === (query.get("first") ?? "0.5"));
   const second = VERSIONS.find((version) => version.version === (query.get("second") ?? "0.6"));
   const pair: Pair | null = first && second && first !== second ? { first, second } : null;
-  return { listing, pair };
+  return { listing, pair, chosen: { first: first?.version ?? "0.5", second: second?.version ?? "0.6" } };
 }
 
 export function comparisonEvidence(version: ModelVersion): string {

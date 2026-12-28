@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { exportMismatch, formatMinor, recoveryFor, sha256Hex, reviewResponse, recordedCashContext } from "./authorized-cash.ts";
+import { cashReviewStanding, exportMismatch, formatMinor, recoveryFor, sha256Hex, reviewResponse, recordedCashContext } from "./authorized-cash.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 test("retained result context survives loss of current execution availability and uses recorded units", () => {
   const listed = { runId: crypto.randomUUID(), modelId: crypto.randomUUID(), scenarioId: crypto.randomUUID(), status: "passed" };
@@ -77,6 +78,24 @@ test("a refused decision asks for current authority without asserting that read 
   assert.equal(recoveryFor(401, "unauthorized", "portfolio", "decision").kind, "sign_in");
   assert.equal(recoveryFor(403, "assigned_independent_reviewer_required", "portfolio", "decision").kind, "invalid");
   assert.equal(recoveryFor(403, "cash_review_not_approved", "portfolio", "decision").kind, "pending_approval");
+});
+
+test("a missing answer is worded without its code, and a lost decision claims nothing about what was recorded", () => {
+  for (const [status, error] of [[0, "control_api_unavailable"], [503, "control_api_unavailable"], [503, "runtime_not_configured"]]) {
+    const read = recoveryFor(status, error);
+    assert.equal(read.kind, "unavailable");
+    assert.deepEqual([read.title, read.detail, read.action], [NO_ANSWER.title, NO_ANSWER.readText, "Try again"]);
+    const decision = recoveryFor(status, error, "portfolio", "decision");
+    assert.equal(decision.kind, "unavailable");
+    assert.match(decision.detail, /may or may not have been recorded/);
+    assert.doesNotMatch(decision.detail, /nothing was changed|did not answer|no usable answer/i);
+  }
+  const answered = recoveryFor(503, "cash_artifact_integrity_failed");
+  assert.match(answered.detail, /service answered.*cash_artifact_integrity_failed.*Nothing was downloaded/);
+  const signedOut = recoveryFor(401, "unauthorized");
+  assert.equal(signedOut.title, SIGNED_OUT.title);
+  assert.equal(signedOut.detail, `${SIGNED_OUT.text} Nothing was downloaded.`);
+  assert.equal(recoveryFor(401, "unauthorized", "portfolio", "decision").detail, `${SIGNED_OUT.text} No decision was recorded.`);
 });
 
 test("review projection rejects an unknown status", () => {
@@ -320,4 +339,165 @@ test("matched stale or undated evidence retains its revision status and simulati
   assert.equal("states" in simulated, false);
   const privacy = privacyAnswers({ ...input, text: "", review: null }).find(({ id }) => id === "protections");
   assert.match(privacy.summary, /Simulation requested/);
+});
+
+import { compareCashAmount, currentCashAmount, runEntryFor } from "./authorized-cash.ts";
+
+test("a run outside the listed history is identified from its own record, and only for the selected project", () => {
+  const input = { projectId: "portfolio", modelId: crypto.randomUUID(), scenarioId: crypto.randomUUID(), modelVersion: 1 };
+  const record = { runId: crypto.randomUUID(), input, manifest: { body: { scope: { projectId: "portfolio" } } }, wire: { status: "passed" } };
+  assert.deepEqual(runEntryFor(record, "portfolio"), { state: "found",
+    entry: { runId: record.runId, modelId: input.modelId, scenarioId: input.scenarioId, status: "passed" } });
+  assert.equal(runEntryFor(record, "other").state, "other_project");
+  assert.equal(runEntryFor({ ...record, input: { ...input, projectId: "other" } }, "portfolio").state, "other_project");
+  assert.equal(runEntryFor({ ...record, manifest: { body: { scope: { projectId: "other" } } } }, "portfolio").state, "other_project");
+  assert.equal(runEntryFor({ ...record, manifest: {} }, "portfolio").state, "unconfirmed");
+  assert.equal(runEntryFor({ ...record, input: undefined }, "portfolio").state, "unconfirmed");
+});
+
+test("the current amount says whether the model version records it, and unusable records give no amount", () => {
+  const modelId = "33333333-3333-4333-8333-333333333333", scenarioId = "44444444-4444-4444-8444-444444444444";
+  const input = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6, openingCashMinor: "1000000", thresholdMinor: "0",
+    monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000", growthPpm: 0, collectionDelayDays: 0, events: [] };
+  const payments = { scenarioId, key: "monthly_payments", value: 300000, unit: "currency", source: "Plan" };
+  const amount = (assumptions, key) => currentCashAmount(input, { model: { id: modelId, version: 2 }, assumptions }, scenarioId, key);
+  assert.deepEqual(amount([payments], "monthly_payments"), { state: "recorded", minor: "300000" });
+  assert.deepEqual(amount([payments], "monthly_receipts"), { state: "carried", minor: "100000" });
+  assert.deepEqual(amount([{ ...payments, scenarioId: modelId }], "monthly_payments"), { state: "carried", minor: "250000" });
+  assert.deepEqual(amount([payments, payments], "monthly_payments"), { state: "unavailable" });
+  assert.deepEqual(amount([payments, payments], "monthly_receipts"), { state: "unavailable" });
+  assert.deepEqual(currentCashAmount(null, { model: { id: modelId, version: 2 }, assumptions: [] }, scenarioId, "monthly_payments"), { state: "unavailable" });
+});
+
+test("equivalent decimal text is the same amount; unreadable text says why", () => {
+  for (const text of ["2500", "2500.0", " 2500.00 "]) assert.deepEqual(compareCashAmount(text, 2, "250000"), { state: "same" });
+  assert.deepEqual(compareCashAmount("2500.01", 2, "250000"), { state: "different" });
+  assert.deepEqual(compareCashAmount("1000", 0, "1000"), { state: "same" });
+  assert.deepEqual(compareCashAmount("  ", 2, "250000"), { state: "blank" });
+  assert.match(compareCashAmount("2,500", 2, "250000").message, /without commas/);
+});
+
+test("privacy answers do not say that no review was requested when reviews are listed but none is open", () => {
+  const run = { runId: "r", manifest: { manifestId: "m" }, receipt: null };
+  const details = (reviewsListed) => privacyAnswers({ projectId: "p", run, receiptSha: "0".repeat(64), text: "{}", document: {}, review: null, reviewsListed })
+    .find((answer) => answer.id === "recipients").details.join(" ");
+  assert.match(details(2), /none is open/);
+  assert.doesNotMatch(details(2), /No review has been requested/);
+  assert.match(details(0), /No review has been requested/);
+});
+
+import { cashAmountText, cashChangeRecord, cashChangeResponse, recordedTime } from "./authorized-cash.ts";
+
+test("#1559 an input change reads with its reason and dates, and an older record reads as not reported", () => {
+  const modelId = "11111111-1111-4111-8111-111111111111", scenarioId = "22222222-2222-4222-8222-222222222222";
+  const older = { id: "33333333-3333-4333-8333-333333333333", tool: "add_assumption", modelId, args: { modelId, scenarioId, key: "monthly_payments", value: 300000, unit: "currency" },
+    state: "approved", expectedVersion: 1, proposedBy: "user-a", reviewedBy: "user-b", source: "Board pack" };
+  const full = cashChangeResponse.parse({ ...older, reason: "Checked against the contract", createdAt: "2026-12-05T10:30:34.000Z", updatedAt: "2026-12-06T08:00:00.000Z", inputHash: "x" });
+  assert.deepEqual([full.reason, full.createdAt, full.updatedAt], ["Checked against the contract", "2026-12-05T10:30:34.000Z", "2026-12-06T08:00:00.000Z"]);
+  assert.equal(cashChangeResponse.parse({ ...older, reason: null }).reason, null);
+  const read = cashChangeResponse.parse(older);
+  assert.ok(!("reason" in read) && !("createdAt" in read));
+  const record = cashChangeRecord(read, { input: null, snapshot: null, scenarioId });
+  assert.deepEqual([record.proposedOn, record.updatedOn, record.review.text], ["not reported", "not reported", "not reported"]);
+  assert.equal(recordedTime("2026-12-05T10:30:34.000Z"), "2026-12-05 10:30 UTC");
+  for (const bad of [undefined, "", "yesterday", "2026-13-45T99:99:00Z"]) assert.equal(recordedTime(bad), "not reported");
+});
+
+test("#1559 before, after and the exact difference; the original is withheld when the version differs", () => {
+  const modelId = "11111111-1111-4111-8111-111111111111", scenarioId = "22222222-2222-4222-8222-222222222222";
+  const input = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 3, openingCashMinor: "1000000", thresholdMinor: "0",
+    monthlyReceiptsMinor: "200000", monthlyPaymentsMinor: "250000", growthPpm: 0, collectionDelayDays: 0, events: [] };
+  const snapshot = (version, assumptions = []) => ({ model: { id: modelId, version }, assumptions });
+  const change = (extra = {}) => ({ id: "33333333-3333-4333-8333-333333333333", tool: "add_assumption", modelId,
+    args: { modelId, scenarioId, key: "monthly_payments", value: 300000, unit: "currency" }, state: "proposed", expectedVersion: 1,
+    proposedBy: "user-a", reviewedBy: null, source: "Board pack", reason: null, ...extra });
+  const carried = cashChangeRecord(change(), { input, snapshot: snapshot(1), scenarioId });
+  assert.deepEqual(carried.original, { state: "shown", minor: "250000", basis: "carried" });
+  assert.deepEqual([carried.proposedMinor, carried.differenceMinor, carried.outOfDate, carried.canCopy], ["300000", "50000", false, false]);
+  const recorded = cashChangeRecord(change({ args: { modelId, scenarioId, key: "monthly_payments", value: 100000, unit: "currency" } }),
+    { input, snapshot: snapshot(1, [{ scenarioId, key: "monthly_payments", value: 275000, unit: "currency", source: null }]), scenarioId });
+  assert.deepEqual([recorded.original, recorded.differenceMinor], [{ state: "shown", minor: "275000", basis: "recorded" }, "-175000"]);
+  // The model moved on: no original, no difference, and the change is out of date while it is still open.
+  for (const state of ["proposed", "approved"]) {
+    const stale = cashChangeRecord(change({ state, reviewedBy: state === "approved" ? "user-b" : null }), { input, snapshot: snapshot(2), scenarioId });
+    assert.equal(stale.original.state, "withheld");
+    assert.match(stale.original.reason, /written for version 1\. The verified inputs are version 2/);
+    assert.deepEqual([stale.differenceMinor, stale.outOfDate, stale.writtenFor, stale.currentVersion, stale.canCopy], [null, true, 1, 2, true]);
+  }
+  // A change written for a later version than the page verified: the page is behind, the change is not out of date.
+  const ahead = cashChangeRecord(change({ state: "approved", reviewedBy: "user-b", expectedVersion: 3 }), { input, snapshot: snapshot(2), scenarioId });
+  assert.deepEqual([ahead.outOfDate, ahead.pageBehind, ahead.canCopy, ahead.original.state, ahead.differenceMinor], [false, true, false, "withheld", null]);
+  assert.equal(cashChangeRecord(change({ state: "approved", reviewedBy: "user-b" }), { input, snapshot: snapshot(2), scenarioId }).pageBehind, false);
+  assert.equal(cashChangeRecord(change({ state: "applied", reviewedBy: "user-b", expectedVersion: 3 }), { input, snapshot: snapshot(2), scenarioId }).pageBehind, false);
+  const applied = cashChangeRecord(change({ state: "applied", reviewedBy: "user-b", reason: "Agreed" }), { input, snapshot: snapshot(2), scenarioId });
+  assert.deepEqual([applied.outOfDate, applied.canCopy, applied.original.state, applied.review.label, applied.review.text], [false, false, "withheld", "Reason recorded at approval", "Agreed"]);
+  // Nothing is verified yet: nothing is called out of date, and no amount is shown.
+  const unread = cashChangeRecord(change({ state: "approved", reviewedBy: "user-b" }), { input, snapshot: null, scenarioId });
+  assert.deepEqual([unread.outOfDate, unread.original.state, unread.currentVersion], [false, "withheld", null]);
+  // An ambiguous record gives no amount.
+  const twice = [1, 2].map(() => ({ scenarioId, key: "monthly_payments", value: 1, unit: "currency", source: null }));
+  assert.equal(cashChangeRecord(change(), { input, snapshot: snapshot(1, twice), scenarioId }).original.state, "withheld");
+  // A value the form cannot hold is neither compared nor copied.
+  for (const args of [{ key: "receipts_growth_ppm", value: 5, unit: "ppm" }, { key: "monthly_payments", value: "300000", unit: "currency" }, { key: "monthly_payments", value: -1, unit: "currency" }]) {
+    const other = cashChangeRecord(change({ state: "cancelled", args: { modelId, scenarioId, ...args } }), { input, snapshot: snapshot(1), scenarioId });
+    assert.deepEqual([other.editable, other.proposedMinor, other.differenceMinor, other.canCopy], [false, null, null, false]);
+  }
+});
+
+test("#1559 a cancelled change does not claim to know whether it was rejected", () => {
+  const modelId = "11111111-1111-4111-8111-111111111111", scenarioId = "22222222-2222-4222-8222-222222222222";
+  const base = { id: "33333333-3333-4333-8333-333333333333", tool: "add_assumption", modelId, args: { modelId, scenarioId, key: "monthly_payments", value: 300000, unit: "currency" },
+    expectedVersion: 1, proposedBy: "user-a", source: null };
+  const context = { input: null, snapshot: null, scenarioId };
+  const reviewed = cashChangeRecord({ ...base, state: "cancelled", reviewedBy: "user-b", reason: "Looked fine" }, context).review;
+  assert.deepEqual([reviewed.label, reviewed.text], ["Reason recorded at review", "Looked fine"]);
+  assert.match(reviewed.note, /does not say whether that review rejected the change, or approved it before a later cancellation/);
+  const unreviewed = cashChangeRecord({ ...base, state: "cancelled", reviewedBy: null, reason: null }, context).review;
+  assert.match(unreviewed.text, /No review was recorded, so this change was cancelled before any review/);
+  assert.match(unreviewed.note, /audit log/);
+  assert.equal(cashChangeRecord({ ...base, state: "proposed", reviewedBy: null, reason: null }, context).review.text, "No review has been recorded.");
+  assert.equal(cashChangeRecord({ ...base, state: "cancelled", reviewedBy: null, reason: null }, context).canCopy, true);
+});
+
+test("#1559 an amount copied into the form is the exact entry text", async () => {
+  const { cashAmountMinor } = await import("./authorized-cash.ts");
+  for (const [minor, digits, text] of [["300000", 2, "3000.00"], ["5", 2, "0.05"], ["0", 2, "0.00"], ["1234", 0, "1234"], ["9007199254740991", 3, "9007199254740.991"]]) {
+    assert.equal(cashAmountText(minor, digits), text);
+    assert.equal(String(cashAmountMinor(text, digits)), minor);
+  }
+  for (const bad of ["-1", "1.5", "01", ""]) assert.throws(() => cashAmountText(bad, 2));
+  assert.throws(() => cashAmountText("1", 7));
+});
+
+test("#1551 a decision the owner does not count explains why a pending review is short", () => {
+  const [one, two, three] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  const decision = (reviewerId, value, counted) => ({ reviewerId, decision: value, reason: "r", counted });
+  const standing = (reviewerIds, decisions, effectiveStatus = "pending") => cashReviewStanding({ effectiveStatus, reviewerIds, decisions });
+  assert.equal(standing([one, two], []), null);
+  assert.equal(standing([one, two], [decision(one, "approve", true)]), null, "an ordinary wait");
+  assert.equal(standing([one], [decision(one, "reject", true)], "rejected"), null);
+
+  const approval = standing([one, two], [decision(one, "approve", false), decision(two, "approve", true)]);
+  assert.equal(approval.open, false);
+  assert.equal(approval.headline, "Pending · every assigned reviewer has decided, but an approval is recorded and not counted now");
+  assert.ok(approval.detail[0].includes(one) && !approval.detail[0].includes(two), "only the uncounted reviewer is named");
+  assert.match(approval.detail.join(" "), /counts again, or request a new review/);
+
+  const rejection = standing([one], [decision(one, "reject", false)]);
+  assert.match(rejection.headline, /a rejection is recorded and not counted now/);
+  assert.match(rejection.detail.join(" "), /stays recorded\. If it counts again, the review becomes rejected/);
+
+  const partial = standing([one, two, three], [decision(one, "approve", false)]);
+  assert.equal(partial.open, true, "undecided reviewers keep the decision form");
+  assert.match(partial.headline, /2 assigned reviewers have not decided/);
+  assert.match(partial.detail.join(" "), /Approval cannot complete while a recorded decision is not counted/);
+});
+
+test("the review projection keeps the decision time when the owner sends it", () => {
+  const sha = "a".repeat(64), reviewerId = crypto.randomUUID();
+  const base = { reviewId: crypto.randomUUID(), runId: crypto.randomUUID(), projectId: "p", bindingDigest: sha, binding: { artifact: { sha256: sha } },
+    reviewerIds: [reviewerId], reason: "r", export: null, effectiveStatus: "pending" };
+  const read = (extra) => reviewResponse.parse({ ...base, decisions: [{ reviewerId, decision: "approve", reason: "r", counted: false, ...extra }] }).decisions[0].createdAt;
+  assert.equal(read({ createdAt: "2026-12-20T10:00:00.000Z" }), "2026-12-20T10:00:00.000Z");
+  assert.equal(read({}), undefined);
 });

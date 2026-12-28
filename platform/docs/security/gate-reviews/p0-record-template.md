@@ -75,11 +75,12 @@ The full report may stay private.
 
 ## Approvers
 
-List roles only, as #1258 decision 7 records them. If the default was applied, write "default applied, not
-decided" and the #1250 entry.
+List roles only. Both rows are required (#1258 decision 7), and the reviewer's row links their written findings.
 
-| Role | Decision (go / no-go) | Date |
-|---|---|---|
+| Role | Decision (go / no-go) | Date | Written findings |
+|---|---|---|---|
+| founder | | | |
+| external security reviewer | | | |
 
 ## Conditions (go only)
 

@@ -1,7 +1,12 @@
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LegendReturn } from "@/components/site/legend-return";
 import { EvidenceLegend } from "@/components/site/model-evidence";
+import { INVENTORY } from "@/lib/site/inventory";
+import { LEGEND_PATH } from "@/lib/site/model-evidence";
+
+const MODELS = INVENTORY.map(({ slug, name }) => ({ slug, name }));
 
 /**
  * Evidence-labels legend (#1280 PR 1, #1259 G11-S01). Every evidence chip on a model page links here. The body is
@@ -26,11 +31,14 @@ export default function EvidenceLabelsPage() {
             Each label on a GeFi model page is listed here with its meaning. A label describes recorded evidence; it is not a
             rating and does not mean a model runs, is accurate on market data or is approved for use.
           </p>
+          <LegendReturn models={MODELS} legendPath={LEGEND_PATH} />
         </div>
       </section>
       <section className="sec" style={{ paddingTop: 8 }}>
         <div className="wrap">
           <EvidenceLegend />
+          {/* Repeated here because a label link lands far down the page. */}
+          <LegendReturn models={MODELS} legendPath={LEGEND_PATH} />
           <p className="sm" style={{ marginTop: 32 }}><Link href="/explore/models">Back to the model catalogue</Link></p>
         </div>
       </section>

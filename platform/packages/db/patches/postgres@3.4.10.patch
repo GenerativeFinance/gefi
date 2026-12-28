@@ -1,0 +1,249 @@
+diff --git a/cf/src/connection.js b/cf/src/connection.js
+index f4ee205eea39ded1589b56e2c46d65afea70393a..4e41d1ca60c9561bdd788d09b60e76b8838e8493 100644
+--- a/cf/src/connection.js
++++ b/cf/src/connection.js
+@@ -456,6 +456,9 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+       return reconnect()
+ 
+     !hadError && (query || sent.length) && error(Errors.connection('CONNECTION_CLOSED', options, socket))
++    // GeFi: an error or unsent bytes left here would reach the next user of this connection
++    query = results = errorResponse = chunk = nextWriteTimer = null
++    result = new Result()
+     closedTime = performance.now()
+     hadError && options.shared.retries++
+     delay = (typeof backoff === 'function' ? backoff(options.shared.retries) : backoff) * 1000
+@@ -566,7 +569,8 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+ 
+       if (needsTypes) {
+         initial.reserve && (initial = null)
+-        return fetchArrayTypes()
++        // GeFi: nobody awaits this, so a connection lost here must not become an unhandled rejection
++        return fetchArrayTypes().catch(() => {})
+       }
+ 
+       initial && !initial.reserve && execute(initial)
+diff --git a/cf/src/index.js b/cf/src/index.js
+index ffbe7aef075d6037c540cbd5e8f7e298d4345cc3..5ff72db83fe4b60ae49f7f28357839f252ba6ff2 100644
+--- a/cf/src/index.js
++++ b/cf/src/index.js
+@@ -238,12 +238,20 @@ function Postgres(a, b) {
+     let savepoints = 0
+       , connection
+       , prepare = null
++      , lost = null
++      , last = null
+ 
+     try {
+       await sql.unsafe('begin ' + options.replace(/[^a-z ]/ig, ''), [], { onexecute }).execute()
+       return await Promise.race([
+         scope(connection, fn),
+-        new Promise((_, reject) => connection.onclose = reject)
++        new Promise((_, reject) => connection.onclose = e => {
++          // GeFi: the connection object is reused, so nothing of this transaction may reach it again
++          lost = e
++          while (queries.length)
++            queries.shift().reject(e)
++          reject(e)
++        })
+       ])
+     } catch (error) {
+       throw error
+@@ -268,15 +276,16 @@ function Postgres(a, b) {
+       } catch (e) {
+         await (name
+           ? sql`rollback to ${ sql(name) }`
+-          : sql`rollback`
++          : last = sql`rollback`
+         )
+         throw e instanceof PostgresError && e.code === '25P02' && uncaughtError || e
+       }
+ 
+       if (!name) {
+-        prepare
+-          ? await sql`prepare transaction '${ sql.unsafe(prepare) }'`
+-          : await sql`commit`
++        await (last = prepare
++          ? sql`prepare transaction '${ sql.unsafe(prepare) }'`
++          : sql`commit`
++        )
+       }
+ 
+       return result
+@@ -291,6 +300,11 @@ function Postgres(a, b) {
+ 
+       function handler(q) {
+         q.catch(e => uncaughtError || (uncaughtError = e))
++        if (lost)
++          return q.reject(lost)
++        // GeFi: once COMMIT or ROLLBACK is on its way, the connection belongs to whoever uses it next
++        if (last && q !== last)
++          return q.reject(Errors.generic('TRANSACTION_ENDED', 'The transaction has already ended'))
+         c.queue === full
+           ? queries.push(q)
+           : c.execute(q) || move(c, full)
+diff --git a/cjs/src/connection.js b/cjs/src/connection.js
+index ed8e9a8e8cb6096700e2a929cdc8b74d6f1ec094..5410396fcf66b602f79b131293992c2c780694d5 100644
+--- a/cjs/src/connection.js
++++ b/cjs/src/connection.js
+@@ -454,6 +454,9 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+       return reconnect()
+ 
+     !hadError && (query || sent.length) && error(Errors.connection('CONNECTION_CLOSED', options, socket))
++    // GeFi: an error or unsent bytes left here would reach the next user of this connection
++    query = results = errorResponse = chunk = nextWriteTimer = null
++    result = new Result()
+     closedTime = performance.now()
+     hadError && options.shared.retries++
+     delay = (typeof backoff === 'function' ? backoff(options.shared.retries) : backoff) * 1000
+@@ -564,7 +567,8 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+ 
+       if (needsTypes) {
+         initial.reserve && (initial = null)
+-        return fetchArrayTypes()
++        // GeFi: nobody awaits this, so a connection lost here must not become an unhandled rejection
++        return fetchArrayTypes().catch(() => {})
+       }
+ 
+       initial && !initial.reserve && execute(initial)
+diff --git a/cjs/src/index.js b/cjs/src/index.js
+index f09c61c7e998f411560b95c9a8e1ed6a97972c11..0c9bb519ab278c9f5bc82bfd312f6e762b109bc6 100644
+--- a/cjs/src/index.js
++++ b/cjs/src/index.js
+@@ -237,12 +237,20 @@ function Postgres(a, b) {
+     let savepoints = 0
+       , connection
+       , prepare = null
++      , lost = null
++      , last = null
+ 
+     try {
+       await sql.unsafe('begin ' + options.replace(/[^a-z ]/ig, ''), [], { onexecute }).execute()
+       return await Promise.race([
+         scope(connection, fn),
+-        new Promise((_, reject) => connection.onclose = reject)
++        new Promise((_, reject) => connection.onclose = e => {
++          // GeFi: the connection object is reused, so nothing of this transaction may reach it again
++          lost = e
++          while (queries.length)
++            queries.shift().reject(e)
++          reject(e)
++        })
+       ])
+     } catch (error) {
+       throw error
+@@ -267,15 +275,16 @@ function Postgres(a, b) {
+       } catch (e) {
+         await (name
+           ? sql`rollback to ${ sql(name) }`
+-          : sql`rollback`
++          : last = sql`rollback`
+         )
+         throw e instanceof PostgresError && e.code === '25P02' && uncaughtError || e
+       }
+ 
+       if (!name) {
+-        prepare
+-          ? await sql`prepare transaction '${ sql.unsafe(prepare) }'`
+-          : await sql`commit`
++        await (last = prepare
++          ? sql`prepare transaction '${ sql.unsafe(prepare) }'`
++          : sql`commit`
++        )
+       }
+ 
+       return result
+@@ -290,6 +299,11 @@ function Postgres(a, b) {
+ 
+       function handler(q) {
+         q.catch(e => uncaughtError || (uncaughtError = e))
++        if (lost)
++          return q.reject(lost)
++        // GeFi: once COMMIT or ROLLBACK is on its way, the connection belongs to whoever uses it next
++        if (last && q !== last)
++          return q.reject(Errors.generic('TRANSACTION_ENDED', 'The transaction has already ended'))
+         c.queue === full
+           ? queries.push(q)
+           : c.execute(q) || move(c, full)
+diff --git a/src/connection.js b/src/connection.js
+index bceefe862713d30cf878bed9444be3f971a102be..4f950f6762dbed8aa0a6a5b571c33001bf9a63fc 100644
+--- a/src/connection.js
++++ b/src/connection.js
+@@ -454,6 +454,9 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+       return reconnect()
+ 
+     !hadError && (query || sent.length) && error(Errors.connection('CONNECTION_CLOSED', options, socket))
++    // GeFi: an error or unsent bytes left here would reach the next user of this connection
++    query = results = errorResponse = chunk = nextWriteTimer = null
++    result = new Result()
+     closedTime = performance.now()
+     hadError && options.shared.retries++
+     delay = (typeof backoff === 'function' ? backoff(options.shared.retries) : backoff) * 1000
+@@ -564,7 +567,8 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+ 
+       if (needsTypes) {
+         initial.reserve && (initial = null)
+-        return fetchArrayTypes()
++        // GeFi: nobody awaits this, so a connection lost here must not become an unhandled rejection
++        return fetchArrayTypes().catch(() => {})
+       }
+ 
+       initial && !initial.reserve && execute(initial)
+diff --git a/src/index.js b/src/index.js
+index c7fba3dace20173f4cb13f3f138bb6d213b43683..f1918539efb74f5f64c7642fa25a307f9cd3ad82 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -237,12 +237,20 @@ function Postgres(a, b) {
+     let savepoints = 0
+       , connection
+       , prepare = null
++      , lost = null
++      , last = null
+ 
+     try {
+       await sql.unsafe('begin ' + options.replace(/[^a-z ]/ig, ''), [], { onexecute }).execute()
+       return await Promise.race([
+         scope(connection, fn),
+-        new Promise((_, reject) => connection.onclose = reject)
++        new Promise((_, reject) => connection.onclose = e => {
++          // GeFi: the connection object is reused, so nothing of this transaction may reach it again
++          lost = e
++          while (queries.length)
++            queries.shift().reject(e)
++          reject(e)
++        })
+       ])
+     } catch (error) {
+       throw error
+@@ -267,15 +275,16 @@ function Postgres(a, b) {
+       } catch (e) {
+         await (name
+           ? sql`rollback to ${ sql(name) }`
+-          : sql`rollback`
++          : last = sql`rollback`
+         )
+         throw e instanceof PostgresError && e.code === '25P02' && uncaughtError || e
+       }
+ 
+       if (!name) {
+-        prepare
+-          ? await sql`prepare transaction '${ sql.unsafe(prepare) }'`
+-          : await sql`commit`
++        await (last = prepare
++          ? sql`prepare transaction '${ sql.unsafe(prepare) }'`
++          : sql`commit`
++        )
+       }
+ 
+       return result
+@@ -290,6 +299,11 @@ function Postgres(a, b) {
+ 
+       function handler(q) {
+         q.catch(e => uncaughtError || (uncaughtError = e))
++        if (lost)
++          return q.reject(lost)
++        // GeFi: once COMMIT or ROLLBACK is on its way, the connection belongs to whoever uses it next
++        if (last && q !== last)
++          return q.reject(Errors.generic('TRANSACTION_ENDED', 'The transaction has already ended'))
+         c.queue === full
+           ? queries.push(q)
+           : c.execute(q) || move(c, full)

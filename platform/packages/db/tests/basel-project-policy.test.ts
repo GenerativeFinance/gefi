@@ -85,7 +85,7 @@ if (database) it("binds the computed model, permitted pack snapshot and currency
     permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact"], existingArtifactAction: "quarantine" };
   const headers = { Authorization: "Bearer gho_baselfixture" };
   const security: ApiSecurity = {
-    mode: "authenticated", audience: scope.projectId,
+    mode: "authenticated", identityEnvironment: "dev", audience: scope.projectId,
     async verifyIdentity(request) {
       if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
       const now = Math.floor(Date.now() / 1000);
