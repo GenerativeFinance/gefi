@@ -14,7 +14,7 @@ it("runs PostgreSQL insert/select/update/delete and quotes identifiers safely", 
     // transaction and is dropped on commit. No persistent schema is modified.
     await tx.execute(sql`create temporary table organizations (
       id uuid primary key default gen_random_uuid(), name text not null,
-      slug text not null unique, created_at timestamptz not null default now()
+      slug text not null unique, created_at timestamptz not null default now(), frozen_at timestamptz
     ) on commit drop`);
     const slug = "acme'); DROP TABLE organizations; --";
     const [created] = await tx.insert(organizations).values({ name: "Acme", slug }).returning();
