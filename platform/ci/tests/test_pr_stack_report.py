@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import random
+import re
 import subprocess
 import tempfile
 import unittest
@@ -138,6 +139,44 @@ class CheckTests(unittest.TestCase):
                          {10: "failed", 11: "pending", 20: "success", 22: "absent", 24: "unknown", 25: "absent", 29: "stale", 30: "cancelled"})
         self.assertEqual(rows[11]["checks"]["required"]["attempt"], 2)  # a rerun replaces the earlier success
         self.assertEqual(rows[25]["checks"]["ignored_sources"], ["look-alike"])
+
+    def scan(self, findings="success", drop=(), **languages):
+        """The report on #20 after a code scan that ended as given. Languages that are not named passed (#2333)."""
+        def change(s, p):
+            ran = {**{n: ("completed", "success", None) for n in stack.LANGUAGES if n not in drop}, **languages}
+            p[20]["checks"] += [{"name": f"Analyze ({n})", "app": stack.APP, "workflow": "CodeQL", "event": "pull_request", "status": status, "conclusion": end, "head_sha": p[20]["head"]["sha"],
+                                 "run_id": 9, "job_id": 90, "attempt": 1, "started_at": None, "url": "u", **({"why": why} if why else {})} for n, (status, end, why) in ran.items()]
+            p[20]["checks"].append({"name": "CodeQL", "app": stack.SCANNER, "status": "completed", "conclusion": findings, "head_sha": p[20]["head"]["sha"], "started_at": None, "url": "u"})
+        found, rows = report(change)
+        return rows[20]["checks"], stack.markdown(found, [20])
+
+    def test_a_language_that_was_not_analysed_leaves_the_scan_incomplete(self):
+        self.assertEqual(self.scan()[0]["scan"]["complete"], "yes")
+        ends = {"cancelled": ("completed", "cancelled", "no runner took the job"), "pending": ("queued", None, None), "failed": ("completed", "failure", None), "skipped": ("completed", "skipped", None)}
+        for state, end in ends.items():
+            with self.subTest(state):
+                scan = self.scan(swift=end)[0]["scan"]
+                self.assertEqual((scan["complete"], scan["languages"]["swift"], scan["languages"]["python"], scan["findings"]), ("no", state, "success", "success"))
+        self.assertEqual(self.scan(drop=("swift",))[0]["scan"]["languages"]["swift"], "absent")
+        self.assertEqual(self.scan(drop=("swift",))[0]["scan"]["complete"], "no")
+
+    def test_a_finding_is_not_an_incomplete_scan_and_an_incomplete_scan_is_not_a_finding(self):
+        self.assertEqual({k: self.scan(findings="failure")[0]["scan"][k] for k in ("complete", "findings")}, {"complete": "yes", "findings": "failed"})
+        checks, text = self.scan(swift=("completed", "cancelled", "no runner took the job"))
+        self.assertIn({"name": "Analyze (swift)", "state": "cancelled", "why": "no runner took the job", "url": "u"}, checks["not_passed"])
+        self.assertIn("[Analyze (swift)](u) cancelled (no runner took the job)", text)
+        self.assertIn(f"| #20 | `{report()[1][20]['head']['sha'][:12]}` | no | success | success | success | success | success | cancelled | success |", text)
+
+    def test_the_reason_for_a_cancelled_job_comes_from_github_or_stays_unknown(self):
+        slow = "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+        self.assertEqual(stack.why_cancelled(["The job was not acquired by Runner of type hosted even after multiple attempts", slow]), "no runner took the job")
+        self.assertEqual(stack.why_cancelled(["Canceling since a higher priority waiting request for codeql-pull_request-refs/pull/1/merge exists"]), "replaced by a newer run")
+        for messages in (None, [], [slow], ["The operation was canceled."]):
+            self.assertEqual(stack.why_cancelled(messages), "unknown")
+
+    def test_the_languages_are_those_of_the_scan_workflow(self):
+        workflow = (PLATFORM.parent / ".github/workflows/codeql.yml").read_text()
+        self.assertEqual(sorted(re.findall(r"- language: (\S+)", workflow)), sorted(stack.LANGUAGES))
 
     def test_the_tested_merge_commit_is_unknown_and_the_head_is_exact(self):
         _, rows = report()
@@ -285,11 +324,14 @@ class CollectTests(unittest.TestCase):
                 return 200, {}, {"total_count": 1, "workflow_runs": [{"id": 5, "check_suite_id": 6, "run_attempt": 2, "name": "CI", "event": "pull_request"}]}
             if path.startswith("actions/runs/5/jobs"):
                 return 200, {}, {"total_count": 2, "jobs": [{"id": 70, "run_attempt": 1}, {"id": 71, "run_attempt": 2}]}
+            if path.startswith("check-runs/72/annotations?"):
+                return 200, {}, [{"message": "The job was not acquired by Runner of type hosted even after multiple attempts"}]
             if "/check-runs" in path:
                 sha = path.split("/")[1]
-                runs = [{"id": i, "name": stack.REQUIRED, "app": {"slug": "github-actions"}, "check_suite": {"id": 6}, "status": "completed", "conclusion": c, "head_sha": sha,
-                         "started_at": f"2026-01-01T1{i - 70}:00:00Z", "details_url": "u"} for i, c in ((70, "failure"), (71, "success"))]
-                return 200, {}, {"total_count": 2, "check_runs": runs}
+                names = {72: "Analyze (swift)"}
+                runs = [{"id": i, "name": names.get(i, stack.REQUIRED), "app": {"slug": "github-actions"}, "check_suite": {"id": 6}, "status": "completed", "conclusion": c, "head_sha": sha,
+                         "started_at": f"2026-01-01T1{i - 70}:00:00Z", "details_url": "u"} for i, c in ((70, "failure"), (71, "success"), (72, "cancelled"))]
+                return 200, {}, {"total_count": 3, "check_runs": runs}
             raise AssertionError(path)
         return get, pulls
 
@@ -303,6 +345,7 @@ class CollectTests(unittest.TestCase):
         rows = {r["pr"]: r for r in stack.analyse(snapshot)["prs"]}
         self.assertEqual(rows[2]["behind_child"], [{"pr": 1, "head": self.a2, "included_commit": self.a1, "missing_commits": 1}])
         self.assertEqual((rows[2]["checks"]["required"]["state"], rows[2]["checks"]["required"]["attempt"]), ("success", 2))
+        self.assertEqual(rows[2]["checks"]["not_passed"], [{"name": "Analyze (swift)", "state": "cancelled", "why": "no runner took the job", "url": "u"}])
         self.assertEqual({p["number"]: p["files"] for p in snapshot["prs"]}, {1: ["a.txt", "x.txt"], 2: ["a.txt", "x.txt"]})
         both = stack.collect("o/r", stack.Clone(self.clone), [1, 2], get=self.table()[0])
         self.assertEqual(both["conflicts"], [{"a": 1, "b": 2, "paths": ["x.txt"]}])

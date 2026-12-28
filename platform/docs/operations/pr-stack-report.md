@@ -50,6 +50,10 @@ A branch's own line is its first parents, down to its recorded base commit or to
 | absent | The commit has no such check from GitHub Actions. A check of the same name from another app is listed as ignored. |
 | unknown | The checks could not be read in full. |
 
+For a cancelled check the report adds the reason that GitHub gives: `no runner took the job`, `replaced by a newer run`, or unknown.
+
+**Code scan by language.** A scan is complete only when all six languages of `codeql.yml` were analysed on this head. One that is cancelled, pending or absent leaves it incomplete, even when the other five passed. The findings check is a separate column: it covers only the languages that were analysed.
+
 Same titles, mentions, equal patches and equal trees are listed as hints. They never change an answer.
 
 ## What it cannot know

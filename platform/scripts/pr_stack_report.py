@@ -32,6 +32,8 @@ import urllib.parse
 SNAPSHOT, REPORT = "gefi.pr-stack-snapshot.v1", "gefi.pr-stack-report.v1"
 REQUIRED = "Platform / Required"
 APP = "github-actions"
+SCANNER = "github-advanced-security"
+LANGUAGES = ("actions", "javascript-typescript", "python", "ruby", "rust", "swift")  # As in codeql.yml; a test compares them.
 YES, NO, UNKNOWN = "yes", "no", "unknown"
 MIGRATION = re.compile(r"packages/db/drizzle/(\d{4})_[^/]+\.sql$")
 HOLD_LABELS = ("state:blocked", "state:needs-decision", "security")
@@ -220,7 +222,7 @@ def _base(n, pr, prs, heads, by_ref, graph, chains, snapshot, moved, missing, me
 def _checks(pr, required):
     head, checks = pr["head"]["sha"], pr.get("checks")
     if checks is None:
-        return {"required": {"name": required, "state": UNKNOWN}, "counts": None, "not_passed": [], "ignored_sources": []}
+        return {"required": {"name": required, "state": UNKNOWN}, "counts": None, "not_passed": [], "ignored_sources": [], "scan": {"complete": UNKNOWN, "languages": {}, "findings": UNKNOWN}}
     latest, ignored = {}, set()
     for c in checks:
         if c["name"] == required and c["app"] != APP:
@@ -240,8 +242,26 @@ def _checks(pr, required):
     else:
         found = {"name": required, "state": "absent"}
     skip = ("success", "skipped", "neutral")
-    return {"required": found, "counts": dict(sorted(counts.items())), "ignored_sources": sorted(ignored),
-            "not_passed": sorted(({"name": key[2], "state": s, "url": latest[key].get("url")} for key, s in states.items() if s not in skip), key=lambda x: (x["name"], x["state"], x["url"] or ""))}
+    return {"required": found, "counts": dict(sorted(counts.items())), "ignored_sources": sorted(ignored), "scan": _scan(states),
+            "not_passed": sorted(({"name": key[2], "state": s, **({"why": latest[key].get("why") or UNKNOWN} if s == "cancelled" else {}), "url": latest[key].get("url")} for key, s in states.items() if s not in skip), key=lambda x: (x["name"], x["state"], x["url"] or ""))}
+
+
+def _scan(states):
+    """Whether every language was analysed. A scan that did not run says nothing about the code, whatever the others say."""
+    ran = {key[2][9:-1]: s for key, s in states.items() if key[0] == APP and re.fullmatch(r"Analyze \(.+\)", key[2])}
+    languages = {name: ran.get(name, "absent") for name in sorted({*LANGUAGES, *ran})}
+    return {"complete": YES if all(s == "success" for s in languages.values()) else NO, "languages": languages,
+            "findings": next((s for key, s in states.items() if key[0] == SCANNER and key[2] == "CodeQL"), "absent")}
+
+
+def why_cancelled(messages: list[str] | None) -> str:
+    """The reason that GitHub gives on a cancelled job. A reason that it does not give stays unknown."""
+    text = " ".join(messages or [])
+    if "was not acquired by Runner" in text:
+        return "no runner took the job"
+    if "higher priority waiting request" in text:
+        return "replaced by a newer run"
+    return UNKNOWN
 
 
 def _age(check):
@@ -444,6 +464,14 @@ def markdown(report: dict, only: list[int] | None = None) -> str:
     if done:
         lines += ["", "## Already on main", ""] + [f"- #{r['pr']} `{r['head']['sha'][:12]}`, {r['state']}" + (f", merge commit `{r['merge_commit'][:12]}`" if r["merge_commit"] else "") for r in done]
     open_rows = [r for r in report["prs"] if show(r["pr"]) and r["state"] == "open"]
+    if failing := [r for r in open_rows if r["checks"]["not_passed"]]:
+        lines += ["", "## Checks on these heads that did not pass", "", "A cancelled check is not a pass, whatever the reason.", ""]
+        lines += [f"- #{r['pr']}: " + "; ".join(f"[{cell(c['name'])}]({c['url']}) {c['state']}" + (f" ({c['why']})" if c.get("why") else "") for c in r["checks"]["not_passed"]) for r in failing]
+    if scanned := [r for r in open_rows if r["checks"]["scan"]["complete"] != UNKNOWN]:
+        names = sorted({n for r in scanned for n in r["checks"]["scan"]["languages"]})
+        lines += ["", "## Code scan by language", "", "Complete means that every language was analysed on this head. Findings is the scanner's own result, and covers only what was analysed.", "",
+                  "| Pull request | Head | Complete | " + " | ".join(names) + " | Findings check |", "|---" * (len(names) + 4) + "|"]
+        lines += [f"| #{r['pr']} | `{r['head']['sha'][:12]}` | {r['checks']['scan']['complete']} | " + " | ".join(r["checks"]["scan"]["languages"].get(n, "absent") for n in names) + f" | {r['checks']['scan']['findings']} |" for r in scanned]
     if behind := [(r, c) for r in open_rows for c in r["behind_child"]]:
         lines += ["", "## Holds an older commit", "", "A check on the holder did not test the missing commits.", "",
                   "| Holder | Holder head | Child | Commit held | Child head | Missing |", "|---|---|---|---|---|---|"]
@@ -554,9 +582,13 @@ def read_checks(reader: Reader, number: int, head: str):
     for c in found:
         run = by_suite.get(c["check_suite"]["id"])
         job = c["id"] if c["app"]["slug"] == APP else None
+        why = None
+        if c["conclusion"] == "cancelled" and job:
+            notes = reader.pages(f"check-runs/{job}/annotations", f"#{number} reason for the cancelled {c['name']}")
+            why = why_cancelled(None if notes is None else [n["message"] or "" for n in notes])
         checks.append({"name": c["name"], "app": c["app"]["slug"], "workflow": run["name"] if run else None, "event": run["event"] if run else None, "status": c["status"],
                        "conclusion": c["conclusion"], "head_sha": c["head_sha"], "run_id": run["id"] if run else None, "job_id": job,
-                       "attempt": (attempts.get(job) if run["run_attempt"] > 1 else 1) if run else None, "started_at": c["started_at"], "url": c["details_url"]})
+                       "attempt": (attempts.get(job) if run["run_attempt"] > 1 else 1) if run else None, "started_at": c["started_at"], "url": c["details_url"], **({"why": why} if why else {})})
     return checks
 
 
