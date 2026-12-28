@@ -326,6 +326,42 @@ function patternText(pattern: string) {
   return `Use the form ${pattern}.`;
 }
 
+const NONE = /^(none|null)$/i;
+const simple = (node: FormNode) => ["text", "number", "boolean", "enum"].includes(node.kind);
+/** Whether the values of a list can be written one per line: single values, or single values that may be missing. */
+export const isColumn = (item: FormNode): boolean => simple(item)
+  || item.kind === "choice" && item.options.filter(option => simple(option.node)).length === 1 && item.options.every(option => simple(option.node) || option.node.kind === "fixed" && option.node.value === null);
+
+/** The entries of such a list as text, one per line. A missing value reads "none". */
+export const columnText = (item: FormNode, entries: Draft[]): string => entries.map(entry => {
+  if (item.kind !== "choice") return typeof entry === "string" ? entry : "";
+  const chosen = entry as { option: number; value: Draft };
+  return item.options[chosen.option]?.node.kind === "fixed" ? "none" : typeof chosen.value === "string" ? chosen.value : "";
+}).join("\n");
+
+/** The entries for a pasted column or row of a spreadsheet. A line that could be read in two ways is refused with its number, never guessed. */
+export function readColumn(list: Extract<FormNode, { kind: "list" }>, text: string): { items: Draft[] } | { error: string } {
+  const lines = text.replace(/\s+$/, "").split(/\r\n|\n|\r|\t/).map(line => line.trim());
+  if (lines.length === 1 && lines[0] === "") return { error: "There is nothing to read." };
+  if (list.max !== null && lines.length > list.max) return { error: `These are ${lines.length} values. Use at most ${list.max}.` };
+  const missing = list.item.kind === "choice" ? list.item.options.findIndex(option => option.node.kind === "fixed") : -1;
+  const single = list.item.kind === "choice" ? list.item.options.findIndex(option => simple(option.node)) : -1;
+  const node = list.item.kind === "choice" ? list.item.options[single]!.node : list.item, items: Draft[] = [];
+  for (const [index, line] of lines.entries()) {
+    const at = `Value ${index + 1}`;
+    if (line === "") return { error: `${at} is empty. ${missing < 0 ? "Every value is needed." : 'Write "none" where there is no value.'}` };
+    if (missing >= 0 && NONE.test(line)) { items.push({ option: missing, value: "" }); continue; }
+    if (line.includes(",") && (node.kind === "number" || node.kind === "text" && node.format === "amount")) {
+      return { error: `${at} has a comma. Write one value per line, with a point for decimals and no other separators.` };
+    }
+    const entry = node.kind === "boolean" ? ({ yes: "true", no: "false" } as Record<string, string>)[line.toLowerCase()] ?? line.toLowerCase() : line;
+    const [problem] = valueOf(node, entry).problems;
+    if (problem) return { error: `${at} is "${line.slice(0, 40)}". ${problem.text}` };
+    items.push(single < 0 ? entry : { option: single, value: entry });
+  }
+  return { items };
+}
+
 /** The place in the form that holds a place of the input. They differ in a table, whose rows the form counts and the input names. A name may hold points. */
 function placeIn(node: FormNode, draft: Draft | undefined, path: string): string {
   if (path === "") return "";

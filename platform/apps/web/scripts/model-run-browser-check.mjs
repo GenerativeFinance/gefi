@@ -284,6 +284,26 @@ try {
       await run.waitFor();
       await files.setInputFiles(asFile(example.input));
       await message.getByText("Nothing was run", { exact: false }).waitFor();
+      if (id === "pairs-financing-ledger-1_1_0") {
+        // A column of a spreadsheet goes in at once. One line that cannot be read changes nothing.
+        const { y } = example.input.signal, list = page.locator("#run-input-signal-y"), first = page.locator("#run-input-signal-y-0");
+        const paste = async values => {
+          await list.getByRole("button", { name: "Paste or edit y as text" }).click();
+          assert.equal(await list.getByLabel("Y, one value per line").inputValue(), y.join("\n"));
+          await list.getByLabel("Y, one value per line").fill(values.join("\r\n"));
+          await list.getByRole("button", { name: "Use these values" }).click();
+        };
+        await paste([...y.slice(0, -1), "1,234"]);
+        await list.getByText(`Value ${y.length} has a comma.`, { exact: false }).waitFor();
+        await noOverflow();
+        if (evidence) await list.screenshot({ path: join(evidence, `model-run-paste-${width}.png`) });
+        await list.getByRole("button", { name: "Cancel" }).click();
+        await paste(["999", ...y]);
+        await list.getByText(`The list now has ${y.length + 1} values.`).waitFor();
+        assert.equal(await first.inputValue(), "999");
+        await list.getByRole("button", { name: "Remove Y 1", exact: true }).click();
+        assert.equal(await first.inputValue(), y[0]);
+      }
       await run.click();
       await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
       const kept = page.waitForEvent("download");
