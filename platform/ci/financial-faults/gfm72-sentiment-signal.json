@@ -1,0 +1,486 @@
+{
+  "model": "GF-M72",
+  "module": "gefi_quant/sentiment_signal.py",
+  "producerVersion": "sentiment-signal-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "sentiment_signal.py",
+      "old": "for ch in text.lower() if",
+      "new": "for ch in text.lower() if",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "case",
+      "rule": "case makes no difference",
+      "file": "sentiment_signal.py",
+      "old": "for ch in text.lower() if",
+      "new": "for ch in text if",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_largest_change_without_one_source",
+        "test_sentiment_limits.SignalRules.test_majority_and_neutral_labels",
+        "test_sentiment_limits.SignalRules.test_split_at_the_cutoff",
+        "test_sentiment_limits.SplitRules.test_any_copy_can_be_held_out",
+        "test_sentiment_limits.SplitRules.test_the_same_text_on_both_sides_is_refused",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_matches_slice1_when_no_near_duplicates_and_fixes_its_edit_leak",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_near_duplicate_group_moves_to_test",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_shingles_and_exact_jaccard_by_hand",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_threshold_compared_exactly",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_signal.SentimentSignalTests.test_edit_after_decision_time_ignored_and_counted",
+        "test_sentiment_signal.SentimentSignalTests.test_holdout_split_moves_duplicates_together",
+        "test_sentiment_signal.SentimentSignalTests.test_publication_delay_changes_visible_documents",
+        "test_sentiment_signal.SentimentSignalTests.test_source_removal_sensitivity",
+        "test_sentiment_signal.SentimentSignalTests.test_syndicated_duplicate_counted_once_and_contradictory"
+      ]
+    },
+    {
+      "id": "license-flag",
+      "rule": "a license is yes or no",
+      "file": "sentiment_signal.py",
+      "old": "        if type(d['license']['licensed']) is not bool:\n            raise NumericalError('LICENSE_FLAG', 'license')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_signal"
+      ]
+    },
+    {
+      "id": "empty-text",
+      "rule": "a version has text",
+      "file": "sentiment_signal.py",
+      "old": "or not v['text'].strip() or",
+      "new": "or",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_signal"
+      ]
+    },
+    {
+      "id": "version-twice",
+      "rule": "a version appears once",
+      "file": "sentiment_signal.py",
+      "old": "            raise NumericalError('DUPLICATE_VERSION', 'versionId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_signal"
+      ]
+    },
+    {
+      "id": "version-same-time",
+      "rule": "versions have their own time",
+      "file": "sentiment_signal.py",
+      "old": "if any(a[1] >= b[1] for",
+      "new": "if any(a[1] > b[1] for",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_signal"
+      ]
+    },
+    {
+      "id": "delay-version",
+      "rule": "a delay moves every version",
+      "file": "sentiment_signal.py",
+      "old": "(v, t + lag, x) for",
+      "new": "(v, t, x) for",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_a_delay_can_change_the_version",
+        "test_sentiment_signal.SentimentSignalTests.test_publication_delay_changes_visible_documents"
+      ]
+    },
+    {
+      "id": "unknown-doc",
+      "rule": "a label belongs to a document",
+      "file": "sentiment_signal.py",
+      "old": "            raise NumericalError('UNKNOWN_DOCUMENT', 'labels.documentId')",
+      "new": "            continue",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_signal"
+      ]
+    },
+    {
+      "id": "threshold-one",
+      "rule": "full agreement can be required",
+      "file": "sentiment_signal.py",
+      "old": "if not 0 < p['threshold'] <= 1:",
+      "new": "if not 0 < p['threshold'] < 1:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_limits_count_as_inside"
+      ]
+    },
+    {
+      "id": "threshold-high",
+      "rule": "agreement is at most one",
+      "file": "sentiment_signal.py",
+      "old": "if not 0 < p['threshold'] <= 1:",
+      "new": "if not 0 < p['threshold']:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_signal"
+      ]
+    },
+    {
+      "id": "visible-now",
+      "rule": "a version of this second is known",
+      "file": "sentiment_signal.py",
+      "old": "visible = [v for v in d['versions'] if v[1] <= at]",
+      "new": "visible = [v for v in d['versions'] if v[1] < at]",
+      "expectedFailingTests": [
+        "test_sentiment_signal.SentimentSignalTests.test_publication_delay_changes_visible_documents"
+      ]
+    },
+    {
+      "id": "unlicensed",
+      "rule": "unlicensed text is not used",
+      "file": "sentiment_signal.py",
+      "old": "reason = 'unlicensed' if not d['licensed'] else (",
+      "new": "reason = (",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_signal.SentimentSignalTests.test_stale_exclusions_and_no_sources"
+      ]
+    },
+    {
+      "id": "version-first",
+      "rule": "the newest version is used",
+      "file": "sentiment_signal.py",
+      "old": "vid, published, text = visible[-1]",
+      "new": "vid, published, text = visible[0]",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_a_delay_can_change_the_version",
+        "test_sentiment_signal.SentimentSignalTests.test_edit_after_decision_time_ignored_and_counted"
+      ]
+    },
+    {
+      "id": "member-order",
+      "rule": "the first publication represents a group",
+      "file": "sentiment_signal.py",
+      "old": "members.sort(key=lambda m: (m['first'], m['documentId']))\n        clusters.append({'clusterId': 'cluster:' + key[:24], 'textSha256'",
+      "new": "members.sort(key=lambda m: m['documentId'], reverse=True)\n        clusters.append({'clusterId': 'cluster:' + key[:24], 'textSha256'",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_largest_change_without_one_source",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_signal.SentimentSignalTests.test_edit_after_decision_time_ignored_and_counted",
+        "test_sentiment_signal.SentimentSignalTests.test_information_coefficient_and_coverage",
+        "test_sentiment_signal.SentimentSignalTests.test_publication_delay_changes_visible_documents",
+        "test_sentiment_signal.SentimentSignalTests.test_source_removal_sensitivity",
+        "test_sentiment_signal.SentimentSignalTests.test_syndicated_duplicate_counted_once_and_contradictory"
+      ]
+    },
+    {
+      "id": "lookback-boundary",
+      "rule": "the first second of the window counts",
+      "file": "sentiment_signal.py",
+      "old": "'outside_lookback' if c['first'] < start",
+      "new": "'outside_lookback' if c['first'] <= start",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_limits_count_as_inside"
+      ]
+    },
+    {
+      "id": "label-missing",
+      "rule": "a group without a label is not used",
+      "file": "sentiment_signal.py",
+      "old": "('missing_representative_label' if label is None else 'included')",
+      "new": "'included'",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_a_source_without_a_label_is_not_used"
+      ]
+    },
+    {
+      "id": "agreement-min",
+      "rule": "agreement is the largest share",
+      "file": "sentiment_signal.py",
+      "old": "agreement = F(max(counts.values()), n)",
+      "new": "agreement = F(min(counts.values()), n)",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_majority_and_neutral_labels",
+        "test_sentiment_limits.SignalRules.test_the_newest_source_sets_the_age",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_signal.SentimentSignalTests.test_stale_exclusions_and_no_sources",
+        "test_sentiment_signal.SentimentSignalTests.test_syndicated_duplicate_counted_once_and_contradictory"
+      ]
+    },
+    {
+      "id": "stale-oldest",
+      "rule": "the newest group sets the age",
+      "file": "sentiment_signal.py",
+      "old": "newest = max(r['first'] for r in mine)",
+      "new": "newest = min(r['first'] for r in mine)",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_the_newest_source_sets_the_age"
+      ]
+    },
+    {
+      "id": "stale-boundary",
+      "rule": "the age limit itself is fresh",
+      "file": "sentiment_signal.py",
+      "old": "if p['at'] - newest > timedelta(hours=p['stale']):",
+      "new": "if p['at'] - newest >= timedelta(hours=p['stale']):",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_limits_count_as_inside",
+        "test_sentiment_limits.SignalRules.test_the_newest_source_sets_the_age"
+      ]
+    },
+    {
+      "id": "contradict-neutral",
+      "rule": "a neutral label contradicts nothing",
+      "file": "sentiment_signal.py",
+      "old": "if counts['positive'] and counts['negative'] and agreement",
+      "new": "if agreement",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_majority_and_neutral_labels"
+      ]
+    },
+    {
+      "id": "majority",
+      "rule": "every tied label is listed",
+      "file": "sentiment_signal.py",
+      "old": "if counts[k] == max(counts.values())], 'flags'",
+      "new": "if counts[k] == max(counts.values())][:1], 'flags'",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_majority_and_neutral_labels"
+      ]
+    },
+    {
+      "id": "split-first-text",
+      "rule": "a split uses the first text",
+      "file": "sentiment_signal.py",
+      "old": "groups.setdefault(digest(d['versions'][0][2]), []).append(d)\n    clusters, usable",
+      "new": "groups.setdefault(digest(d['versions'][-1][2]), []).append(d)\n    clusters, usable",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_matches_slice1_when_no_near_duplicates_and_fixes_its_edit_leak"
+      ]
+    },
+    {
+      "id": "split-cutoff",
+      "rule": "the cutoff itself is a test",
+      "file": "sentiment_signal.py",
+      "old": "if members[0]['first'] >= cutoff else []\n        side",
+      "new": "if members[0]['first'] > cutoff else []\n        side",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_split_at_the_cutoff"
+      ]
+    },
+    {
+      "id": "split-late-text",
+      "rule": "training leaves later versions out",
+      "file": "sentiment_signal.py",
+      "old": "kept = [v for v in m['versions'] if side == 'test' or v[1] < cutoff]",
+      "new": "kept = list(m['versions'])",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_split_at_the_cutoff",
+        "test_sentiment_signal.SentimentSignalTests.test_holdout_split_moves_duplicates_together"
+      ]
+    },
+    {
+      "id": "split-cutoff-text",
+      "rule": "a version at the cutoff is left out",
+      "file": "sentiment_signal.py",
+      "old": "if side == 'test' or v[1] < cutoff]",
+      "new": "if side == 'test' or v[1] <= cutoff]",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SignalRules.test_split_at_the_cutoff"
+      ]
+    },
+    {
+      "id": "item-twice",
+      "rule": "an item appears once",
+      "file": "sentiment_signal.py",
+      "old": "            raise NumericalError('DUPLICATE_ITEM', 'itemId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_evaluation"
+      ]
+    },
+    {
+      "id": "class-label",
+      "rule": "classes are known",
+      "file": "sentiment_signal.py",
+      "old": "            raise NumericalError('INVALID_LABEL', 'classifications')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_evaluation"
+      ]
+    },
+    {
+      "id": "f1-weight",
+      "rule": "a hit counts twice",
+      "file": "sentiment_signal.py",
+      "old": "F(2 * tp, 2 * tp + fp + fn)",
+      "new": "F(tp, tp + fp + fn)",
+      "expectedFailingTests": [
+        "test_sentiment_signal.SentimentSignalTests.test_macro_f1_hand_computed"
+      ]
+    },
+    {
+      "id": "f1-support",
+      "rule": "classes without cases are left out",
+      "file": "sentiment_signal.py",
+      "old": "if tp + fn else None\n        if f1",
+      "new": "if tp + fn + fp else None\n        if f1",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_precision_and_missing_classes"
+      ]
+    },
+    {
+      "id": "precision",
+      "rule": "precision uses the predictions",
+      "file": "sentiment_signal.py",
+      "old": "float(F(tp, tp + fp)) if tp + fp else None",
+      "new": "float(F(tp, tp + fn)) if tp + fn else None",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_precision_and_missing_classes"
+      ]
+    },
+    {
+      "id": "ranks-tie",
+      "rule": "equal values share a rank",
+      "file": "sentiment_signal.py",
+      "old": "out[order[k]] = F(i + j, 2) + 1",
+      "new": "out[order[k]] = F(k) + 1",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_equal_ranks"
+      ]
+    },
+    {
+      "id": "constant",
+      "rule": "equal ranks have no correlation",
+      "file": "sentiment_signal.py",
+      "old": "return None if not va or not vb else",
+      "new": "return 0.0 if not va or not vb else",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_equal_ranks"
+      ]
+    },
+    {
+      "id": "lost",
+      "rule": "a lost signal is counted",
+      "file": "sentiment_signal.py",
+      "old": "sum(base[i] is not None and other[i] is None for i in issuers)",
+      "new": "sum(other[i] is None for i in issuers)",
+      "expectedFailingTests": [
+        "test_sentiment_signal.SentimentSignalTests.test_source_removal_sensitivity"
+      ]
+    },
+    {
+      "id": "unknown-issuer",
+      "rule": "a return belongs to an issuer",
+      "file": "sentiment_signal.py",
+      "old": "            raise NumericalError('UNKNOWN_ISSUER', 'forwardReturns.issuerId')",
+      "new": "            continue",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_evaluation"
+      ]
+    },
+    {
+      "id": "return-twice",
+      "rule": "an issuer has one return",
+      "file": "sentiment_signal.py",
+      "old": "            raise NumericalError('DUPLICATE_RETURN', 'forwardReturns.issuerId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_evaluation"
+      ]
+    },
+    {
+      "id": "look-ahead",
+      "rule": "a return starts after the decision",
+      "file": "sentiment_signal.py",
+      "old": "if start <= p['at']:",
+      "new": "if start < p['at']:",
+      "expectedFailingTests": [
+        "test_sentiment_signal.SentimentSignalTests.test_look_ahead_and_horizon_mismatch"
+      ]
+    },
+    {
+      "id": "three-pairs",
+      "rule": "three pairs are enough",
+      "file": "sentiment_signal.py",
+      "old": "if len(paired) >= 3 else None",
+      "new": "if len(paired) >= 4 else None",
+      "expectedFailingTests": [
+        "test_sentiment_signal.SentimentSignalTests.test_information_coefficient_and_coverage"
+      ]
+    },
+    {
+      "id": "coverage",
+      "rule": "coverage is over all issuers",
+      "file": "sentiment_signal.py",
+      "old": "float(F(covered, len(p['issuers'])))",
+      "new": "float(F(covered, max(1, len(paired))))",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_coverage_does_not_depend_on_returns"
+      ]
+    },
+    {
+      "id": "hidden-names",
+      "rule": "newly hidden documents are listed",
+      "file": "sentiment_signal.py",
+      "old": "sorted(set(visible) - set(late_visible))",
+      "new": "sorted(set(late_visible) - set(visible))",
+      "expectedFailingTests": [
+        "test_sentiment_signal.SentimentSignalTests.test_publication_delay_changes_visible_documents"
+      ]
+    },
+    {
+      "id": "version-changes",
+      "rule": "changed versions are listed",
+      "file": "sentiment_signal.py",
+      "old": "if late_visible[k] != visible.get(k, late_visible[k]))",
+      "new": "if False)",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_a_delay_can_change_the_version"
+      ]
+    },
+    {
+      "id": "removal-worst",
+      "rule": "the largest change is shown",
+      "file": "sentiment_signal.py",
+      "old": "max(worst_removal) if worst_removal",
+      "new": "min(worst_removal) if worst_removal",
+      "expectedFailingTests": [
+        "test_sentiment_limits.EvaluationRules.test_largest_change_without_one_source"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "license-flag",
+      "empty-text",
+      "version-twice",
+      "version-same-time",
+      "unknown-doc",
+      "threshold-one",
+      "threshold-high",
+      "lookback-boundary",
+      "label-missing",
+      "stale-oldest",
+      "stale-boundary",
+      "contradict-neutral",
+      "majority",
+      "split-cutoff",
+      "split-cutoff-text",
+      "item-twice",
+      "class-label",
+      "f1-support",
+      "precision",
+      "ranks-tie",
+      "constant",
+      "unknown-issuer",
+      "return-twice",
+      "coverage",
+      "version-changes",
+      "removal-worst"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_sentiment_limits",
+      "test_sentiment_signal",
+      "test_sentiment_outcomes"
+    ]
+  }
+}
