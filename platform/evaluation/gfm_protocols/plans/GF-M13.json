@@ -1,0 +1,2875 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-28",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed document texts; no real document, company or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Values are whole numbers, exact fractions, dates and texts, so every reported value must agree exactly. The numbers of documents, values and doubts are descriptive.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M13",
+  "issue": 126,
+  "modelDefinitionId": "model-trade-finance-doc-ai",
+  "engine": "gefi_quant.trade_doc_120",
+  "population": {
+    "study": "trade-doc-recon-120-2026-12-28",
+    "inputSha256": "f6bad66ed414ee8fad753e1936c7443c27ff7a6af4bdcece2b084dbc964ab513",
+    "caseIds": [
+      "three_documents_that_agree",
+      "one_cent_too_much",
+      "one_cent_too_little",
+      "another_currency",
+      "goods_that_left_a_day_late",
+      "three_days_allowed",
+      "weight_in_pounds",
+      "a_date_that_can_be_read_two_ways",
+      "a_reading_just_sure_enough",
+      "a_reading_that_is_not_sure",
+      "too_many_decimals",
+      "commas_in_the_wrong_place",
+      "a_comma_after_zero",
+      "zero_without_a_comma",
+      "yen_have_no_decimals",
+      "an_unknown_currency_and_unit",
+      "names_with_accents",
+      "a_name_in_other_letters",
+      "another_seller",
+      "a_document_that_came_later",
+      "a_field_that_is_missing",
+      "nothing_to_compare_with",
+      "two_invoices_rejected",
+      "an_amount_compared_with_a_name_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "three_documents_that_agree",
+      "texts": {
+        "money": [
+          "USD 1,000.00",
+          "1000 USD",
+          "usd1,050",
+          "USD 1,050.01",
+          "949.99 USD",
+          "EUR 1,000.00",
+          "JPY 1000",
+          "JPY 1,000.5",
+          "USD 10,00",
+          "USD 1,000.001",
+          "CHF 1,000.00",
+          "USD",
+          "USD -5",
+          "0 USD",
+          "USD 1.000,00",
+          "1,000.00",
+          "US D 1000",
+          "KWD 1.234",
+          "USD 0,999"
+        ],
+        "quantity": [
+          "1000 KG",
+          "1 MT",
+          "1.05MT",
+          "1,000.5 kg",
+          "2204.62262185 LB",
+          "2,205 LB",
+          "950 KG",
+          "949.999 KG",
+          "1 T",
+          "1000",
+          "KG 1000",
+          "0 KG",
+          "1.0000001 MT",
+          "1,00 KG",
+          "1000  KG",
+          "1 M T",
+          "0,500 KG",
+          "0500 KG"
+        ],
+        "date": [
+          "2026-06-15",
+          "20260615",
+          "15 JUN 2026",
+          "15-jun-2026",
+          "5 Jun 2026",
+          "2026-06-18",
+          "18 JUN 2026",
+          "15/06/2026",
+          "15.06.26",
+          "2026-02-29",
+          "2028-02-29",
+          "31 JUN 2026",
+          "15 JUNE 2026",
+          "June 15, 2026",
+          "2026-6-15",
+          "2026-06-22"
+        ],
+        "party": [
+          "Acme Exports Ltd",
+          "ACME EXPORTS CO., LTD.",
+          "Acme-Exports",
+          "Acmé Exports GmbH",
+          "Acme Imports Ltd",
+          "Ltd",
+          "...",
+          "Экспорт",
+          "Straße Handel GmbH",
+          "Strasse Handel",
+          "Ａｃｍｅ Exports",
+          "Limited Acme Exports",
+          "A.C.M.E. Exports"
+        ],
+        "code": [
+          "CNSHA",
+          "cn sha",
+          "CN-SHA",
+          "LC/2026.001",
+          "lc / 2026.001",
+          "-CNSHA",
+          "NLRTM",
+          "nl\trtm",
+          "LC#1",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "."
+        ]
+      },
+      "lastDay": "2026-06-30",
+      "bundles": [
+        {
+          "id": "set-0",
+          "documents": [
+            [
+              "commercial_invoice",
+              3,
+              [
+                [
+                  "amount",
+                  0,
+                  "0.97"
+                ],
+                [
+                  "beneficiary",
+                  0,
+                  "0.95"
+                ],
+                [
+                  "applicant",
+                  1,
+                  "0.99"
+                ],
+                [
+                  "quantity",
+                  0,
+                  "0.95"
+                ],
+                [
+                  "invoiceDate",
+                  0,
+                  "0.5"
+                ],
+                [
+                  "invoiceNumber",
+                  0,
+                  "0.99"
+                ],
+                [
+                  "lcNumber",
+                  1,
+                  "0.9"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              3,
+              [
+                [
+                  "shipper",
+                  2,
+                  "0.5"
+                ],
+                [
+                  "consignee",
+                  3,
+                  "0.899999999999"
+                ],
+                [
+                  "notifyParty",
+                  4,
+                  "0.96"
+                ],
+                [
+                  "quantity",
+                  1,
+                  "0.96"
+                ],
+                [
+                  "shipmentDate",
+                  1,
+                  "0.95"
+                ],
+                [
+                  "portOfLoading",
+                  2,
+                  "0.899999999999"
+                ],
+                [
+                  "portOfDischarge",
+                  3,
+                  "0.96"
+                ],
+                [
+                  "blNumber",
+                  4,
+                  "0.9"
+                ],
+                [
+                  "lcNumber",
+                  5,
+                  "0.5"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              0,
+              [
+                [
+                  "amount",
+                  3,
+                  "0.899999999999"
+                ],
+                [
+                  "beneficiary",
+                  3,
+                  "0.99"
+                ],
+                [
+                  "applicant",
+                  4,
+                  "0.96"
+                ],
+                [
+                  "quantity",
+                  0,
+                  "0.95"
+                ],
+                [
+                  "expiryDate",
+                  2,
+                  "0.99"
+                ],
+                [
+                  "portOfLoading",
+                  2,
+                  "0.9"
+                ],
+                [
+                  "portOfDischarge",
+                  2,
+                  "0.5"
+                ],
+                [
+                  "lcNumber",
+                  2,
+                  "0.899999999999"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              3,
+              [
+                [
+                  "quantity",
+                  0,
+                  "0.96"
+                ],
+                [
+                  "inspectionDate",
+                  0,
+                  "0.98"
+                ],
+                [
+                  "shipper",
+                  1,
+                  "0.99"
+                ],
+                [
+                  "blNumber",
+                  2,
+                  "0.9"
+                ],
+                [
+                  "amount",
+                  2,
+                  "0.98"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-1",
+          "documents": [
+            [
+              "commercial_invoice",
+              -1,
+              [
+                [
+                  "amount",
+                  1,
+                  "0.99"
+                ],
+                [
+                  "beneficiary",
+                  5,
+                  "0.99"
+                ],
+                [
+                  "applicant",
+                  6,
+                  "0.9"
+                ],
+                [
+                  "quantity",
+                  2,
+                  "0.95"
+                ],
+                [
+                  "invoiceDate",
+                  2,
+                  "0.99"
+                ],
+                [
+                  "lcNumber",
+                  6,
+                  "0.96"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              5,
+              [
+                [
+                  "shipper",
+                  7,
+                  "0.5"
+                ],
+                [
+                  "consignee",
+                  8,
+                  "0.99"
+                ],
+                [
+                  "notifyParty",
+                  9,
+                  "0.99"
+                ],
+                [
+                  "quantity",
+                  3,
+                  "0.899999999999"
+                ],
+                [
+                  "shipmentDate",
+                  3,
+                  "1"
+                ],
+                [
+                  "portOfLoading",
+                  7,
+                  "0.95"
+                ],
+                [
+                  "portOfDischarge",
+                  8,
+                  "0.95"
+                ],
+                [
+                  "blNumber",
+                  9,
+                  "0.95"
+                ],
+                [
+                  "lcNumber",
+                  10,
+                  "0.96"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              -1,
+              [
+                [
+                  "amount",
+                  2,
+                  "0.9"
+                ],
+                [
+                  "beneficiary",
+                  4,
+                  "0.9"
+                ],
+                [
+                  "applicant",
+                  0,
+                  "0.98"
+                ],
+                [
+                  "quantity",
+                  0,
+                  "0.899999999999"
+                ],
+                [
+                  "latestShipmentDate",
+                  0,
+                  "0.899999999999"
+                ],
+                [
+                  "expiryDate",
+                  3,
+                  "0.899999999999"
+                ],
+                [
+                  "portOfDischarge",
+                  2,
+                  "0.95"
+                ],
+                [
+                  "lcNumber",
+                  1,
+                  "0.5"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              -1,
+              [
+                [
+                  "quantity",
+                  4,
+                  "0.899999999999"
+                ],
+                [
+                  "inspectionDate",
+                  4,
+                  "0.96"
+                ],
+                [
+                  "shipper",
+                  0,
+                  "0.97"
+                ],
+                [
+                  "blNumber",
+                  1,
+                  "0.5"
+                ],
+                [
+                  "amount",
+                  3,
+                  "0.899999999999"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-2",
+          "documents": [
+            [
+              "commercial_invoice",
+              12,
+              [
+                [
+                  "beneficiary",
+                  10,
+                  "0.5"
+                ],
+                [
+                  "applicant",
+                  11,
+                  "0.5"
+                ],
+                [
+                  "quantity",
+                  4,
+                  "0.96"
+                ],
+                [
+                  "invoiceDate",
+                  4,
+                  "0.9"
+                ],
+                [
+                  "invoiceNumber",
+                  11,
+                  "0.96"
+                ],
+                [
+                  "lcNumber",
+                  0,
+                  "0.899999999999"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              12,
+              [
+                [
+                  "shipper",
+                  12,
+                  "0.98"
+                ],
+                [
+                  "consignee",
+                  0,
+                  "0.98"
+                ],
+                [
+                  "notifyParty",
+                  1,
+                  "0.9"
+                ],
+                [
+                  "quantity",
+                  5,
+                  "0.9"
+                ],
+                [
+                  "portOfDischarge",
+                  1,
+                  "0.98"
+                ],
+                [
+                  "blNumber",
+                  2,
+                  "0.9"
+                ],
+                [
+                  "lcNumber",
+                  3,
+                  "0.97"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              0,
+              [
+                [
+                  "amount",
+                  4,
+                  "0.97"
+                ],
+                [
+                  "beneficiary",
+                  3,
+                  "0.9"
+                ],
+                [
+                  "applicant",
+                  3,
+                  "0.9"
+                ],
+                [
+                  "quantity",
+                  3,
+                  "0.97"
+                ],
+                [
+                  "latestShipmentDate",
+                  2,
+                  "1"
+                ],
+                [
+                  "expiryDate",
+                  4,
+                  "0.98"
+                ],
+                [
+                  "portOfLoading",
+                  3,
+                  "0.9"
+                ],
+                [
+                  "lcNumber",
+                  1,
+                  "0.97"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              0,
+              [
+                [
+                  "quantity",
+                  3,
+                  "1"
+                ],
+                [
+                  "inspectionDate",
+                  2,
+                  "1"
+                ],
+                [
+                  "shipper",
+                  2,
+                  "0.899999999999"
+                ],
+                [
+                  "blNumber",
+                  3,
+                  "0.99"
+                ],
+                [
+                  "amount",
+                  5,
+                  "0.5"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-3",
+          "documents": [
+            [
+              "commercial_invoice",
+              5,
+              [
+                [
+                  "beneficiary",
+                  2,
+                  "0.97"
+                ],
+                [
+                  "applicant",
+                  3,
+                  "0.9"
+                ],
+                [
+                  "quantity",
+                  6,
+                  "1"
+                ],
+                [
+                  "invoiceDate",
+                  5,
+                  "0.9"
+                ],
+                [
+                  "invoiceNumber",
+                  4,
+                  "0.899999999999"
+                ],
+                [
+                  "lcNumber",
+                  5,
+                  "0.5"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              -1,
+              [
+                [
+                  "amount",
+                  6,
+                  "0.5"
+                ],
+                [
+                  "beneficiary",
+                  4,
+                  "1"
+                ],
+                [
+                  "applicant",
+                  5,
+                  "0.9"
+                ],
+                [
+                  "quantity",
+                  7,
+                  "0.99"
+                ],
+                [
+                  "latestShipmentDate",
+                  6,
+                  "0.99"
+                ],
+                [
+                  "expiryDate",
+                  7,
+                  "0.95"
+                ],
+                [
+                  "portOfLoading",
+                  6,
+                  "0.9"
+                ],
+                [
+                  "portOfDischarge",
+                  7,
+                  "0.899999999999"
+                ],
+                [
+                  "lcNumber",
+                  8,
+                  "0.899999999999"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              5,
+              [
+                [
+                  "quantity",
+                  0,
+                  "0.95"
+                ],
+                [
+                  "inspectionDate",
+                  2,
+                  "0.9"
+                ],
+                [
+                  "shipper",
+                  0,
+                  "0.99"
+                ],
+                [
+                  "blNumber",
+                  4,
+                  "0.96"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-4",
+          "documents": [
+            [
+              "commercial_invoice",
+              3,
+              [
+                [
+                  "amount",
+                  7,
+                  "0.9"
+                ],
+                [
+                  "beneficiary",
+                  6,
+                  "0.96"
+                ],
+                [
+                  "applicant",
+                  7,
+                  "0.98"
+                ],
+                [
+                  "quantity",
+                  8,
+                  "0.99"
+                ],
+                [
+                  "invoiceNumber",
+                  9,
+                  "0.96"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              12,
+              [
+                [
+                  "shipper",
+                  8,
+                  "0.97"
+                ],
+                [
+                  "consignee",
+                  9,
+                  "0.5"
+                ],
+                [
+                  "notifyParty",
+                  10,
+                  "0.95"
+                ],
+                [
+                  "quantity",
+                  9,
+                  "0.95"
+                ],
+                [
+                  "shipmentDate",
+                  8,
+                  "0.9"
+                ],
+                [
+                  "portOfLoading",
+                  10,
+                  "0.96"
+                ],
+                [
+                  "blNumber",
+                  11,
+                  "0.96"
+                ],
+                [
+                  "lcNumber",
+                  0,
+                  "0.95"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              0,
+              [
+                [
+                  "quantity",
+                  2,
+                  "0.95"
+                ],
+                [
+                  "inspectionDate",
+                  1,
+                  "0.97"
+                ],
+                [
+                  "shipper",
+                  1,
+                  "0.5"
+                ],
+                [
+                  "blNumber",
+                  1,
+                  "0.96"
+                ],
+                [
+                  "amount",
+                  8,
+                  "0.9"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-5",
+          "documents": [
+            [
+              "commercial_invoice",
+              0,
+              [
+                [
+                  "amount",
+                  9,
+                  "0.9"
+                ],
+                [
+                  "beneficiary",
+                  11,
+                  "0.899999999999"
+                ],
+                [
+                  "applicant",
+                  12,
+                  "0.96"
+                ],
+                [
+                  "quantity",
+                  10,
+                  "0.98"
+                ],
+                [
+                  "invoiceNumber",
+                  1,
+                  "0.96"
+                ],
+                [
+                  "lcNumber",
+                  2,
+                  "0.96"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              0,
+              [
+                [
+                  "shipper",
+                  0,
+                  "0.98"
+                ],
+                [
+                  "consignee",
+                  1,
+                  "0.9"
+                ],
+                [
+                  "quantity",
+                  11,
+                  "0.99"
+                ],
+                [
+                  "shipmentDate",
+                  9,
+                  "0.96"
+                ],
+                [
+                  "portOfLoading",
+                  3,
+                  "0.96"
+                ],
+                [
+                  "portOfDischarge",
+                  4,
+                  "0.99"
+                ],
+                [
+                  "blNumber",
+                  5,
+                  "0.95"
+                ],
+                [
+                  "lcNumber",
+                  6,
+                  "0.99"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              -1,
+              [
+                [
+                  "amount",
+                  10,
+                  "0.5"
+                ],
+                [
+                  "beneficiary",
+                  0,
+                  "0.97"
+                ],
+                [
+                  "applicant",
+                  4,
+                  "1"
+                ],
+                [
+                  "quantity",
+                  4,
+                  "0.95"
+                ],
+                [
+                  "latestShipmentDate",
+                  3,
+                  "0.95"
+                ],
+                [
+                  "expiryDate",
+                  0,
+                  "1"
+                ],
+                [
+                  "portOfLoading",
+                  3,
+                  "1"
+                ],
+                [
+                  "portOfDischarge",
+                  2,
+                  "0.95"
+                ],
+                [
+                  "lcNumber",
+                  0,
+                  "0.97"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              -1,
+              [
+                [
+                  "quantity",
+                  2,
+                  "0.98"
+                ],
+                [
+                  "inspectionDate",
+                  1,
+                  "0.9"
+                ],
+                [
+                  "shipper",
+                  1,
+                  "0.95"
+                ],
+                [
+                  "blNumber",
+                  1,
+                  "0.95"
+                ],
+                [
+                  "amount",
+                  11,
+                  "1"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-6",
+          "documents": [
+            [
+              "commercial_invoice",
+              12,
+              [
+                [
+                  "amount",
+                  12,
+                  "0.96"
+                ],
+                [
+                  "beneficiary",
+                  2,
+                  "0.5"
+                ],
+                [
+                  "quantity",
+                  12,
+                  "0.95"
+                ],
+                [
+                  "invoiceDate",
+                  10,
+                  "0.98"
+                ],
+                [
+                  "invoiceNumber",
+                  7,
+                  "0.899999999999"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              0,
+              [
+                [
+                  "shipper",
+                  3,
+                  "0.5"
+                ],
+                [
+                  "consignee",
+                  4,
+                  "0.98"
+                ],
+                [
+                  "notifyParty",
+                  5,
+                  "0.899999999999"
+                ],
+                [
+                  "quantity",
+                  13,
+                  "0.97"
+                ],
+                [
+                  "shipmentDate",
+                  11,
+                  "0.95"
+                ],
+                [
+                  "portOfLoading",
+                  8,
+                  "0.98"
+                ],
+                [
+                  "portOfDischarge",
+                  9,
+                  "0.5"
+                ],
+                [
+                  "blNumber",
+                  10,
+                  "1"
+                ],
+                [
+                  "lcNumber",
+                  11,
+                  "0.97"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              12,
+              [
+                [
+                  "amount",
+                  2,
+                  "0.96"
+                ],
+                [
+                  "beneficiary",
+                  3,
+                  "0.97"
+                ],
+                [
+                  "applicant",
+                  2,
+                  "0.98"
+                ],
+                [
+                  "quantity",
+                  0,
+                  "0.9"
+                ],
+                [
+                  "latestShipmentDate",
+                  2,
+                  "0.99"
+                ],
+                [
+                  "expiryDate",
+                  3,
+                  "0.97"
+                ],
+                [
+                  "portOfLoading",
+                  4,
+                  "0.9"
+                ],
+                [
+                  "portOfDischarge",
+                  2,
+                  "0.96"
+                ],
+                [
+                  "lcNumber",
+                  4,
+                  "0.99"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-7",
+          "documents": [
+            [
+              "bill_of_lading",
+              5,
+              [
+                [
+                  "shipper",
+                  6,
+                  "0.97"
+                ],
+                [
+                  "consignee",
+                  7,
+                  "0.97"
+                ],
+                [
+                  "notifyParty",
+                  8,
+                  "0.95"
+                ],
+                [
+                  "quantity",
+                  14,
+                  "0.96"
+                ],
+                [
+                  "shipmentDate",
+                  12,
+                  "0.96"
+                ],
+                [
+                  "portOfLoading",
+                  0,
+                  "0.96"
+                ],
+                [
+                  "portOfDischarge",
+                  1,
+                  "0.96"
+                ],
+                [
+                  "blNumber",
+                  2,
+                  "0.97"
+                ],
+                [
+                  "lcNumber",
+                  3,
+                  "1"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              0,
+              [
+                [
+                  "amount",
+                  13,
+                  "1"
+                ],
+                [
+                  "applicant",
+                  9,
+                  "0.5"
+                ],
+                [
+                  "quantity",
+                  15,
+                  "0.5"
+                ],
+                [
+                  "latestShipmentDate",
+                  13,
+                  "0.5"
+                ],
+                [
+                  "expiryDate",
+                  14,
+                  "0.5"
+                ],
+                [
+                  "portOfLoading",
+                  4,
+                  "0.899999999999"
+                ],
+                [
+                  "portOfDischarge",
+                  5,
+                  "0.96"
+                ],
+                [
+                  "lcNumber",
+                  6,
+                  "0.99"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              -1,
+              [
+                [
+                  "quantity",
+                  2,
+                  "0.899999999999"
+                ],
+                [
+                  "inspectionDate",
+                  2,
+                  "0.9"
+                ],
+                [
+                  "shipper",
+                  2,
+                  "1"
+                ],
+                [
+                  "blNumber",
+                  4,
+                  "0.9"
+                ],
+                [
+                  "amount",
+                  14,
+                  "0.9"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-8",
+          "documents": [
+            [
+              "commercial_invoice",
+              3,
+              [
+                [
+                  "amount",
+                  15,
+                  "0.99"
+                ],
+                [
+                  "beneficiary",
+                  10,
+                  "0.95"
+                ],
+                [
+                  "applicant",
+                  11,
+                  "0.98"
+                ],
+                [
+                  "quantity",
+                  16,
+                  "0.97"
+                ],
+                [
+                  "invoiceDate",
+                  15,
+                  "0.97"
+                ],
+                [
+                  "invoiceNumber",
+                  7,
+                  "0.96"
+                ],
+                [
+                  "lcNumber",
+                  8,
+                  "0.96"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              3,
+              [
+                [
+                  "shipper",
+                  12,
+                  "0.96"
+                ],
+                [
+                  "notifyParty",
+                  0,
+                  "0.97"
+                ],
+                [
+                  "quantity",
+                  17,
+                  "1"
+                ],
+                [
+                  "shipmentDate",
+                  0,
+                  "0.95"
+                ],
+                [
+                  "portOfLoading",
+                  9,
+                  "1"
+                ],
+                [
+                  "portOfDischarge",
+                  10,
+                  "0.899999999999"
+                ],
+                [
+                  "blNumber",
+                  11,
+                  "0.5"
+                ],
+                [
+                  "lcNumber",
+                  0,
+                  "0.899999999999"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              -1,
+              [
+                [
+                  "amount",
+                  16,
+                  "0.95"
+                ],
+                [
+                  "beneficiary",
+                  3,
+                  "0.9"
+                ],
+                [
+                  "applicant",
+                  2,
+                  "0.96"
+                ],
+                [
+                  "quantity",
+                  1,
+                  "0.96"
+                ],
+                [
+                  "expiryDate",
+                  1,
+                  "0.95"
+                ],
+                [
+                  "portOfLoading",
+                  4,
+                  "1"
+                ],
+                [
+                  "portOfDischarge",
+                  2,
+                  "0.95"
+                ],
+                [
+                  "lcNumber",
+                  0,
+                  "0.98"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              12,
+              [
+                [
+                  "quantity",
+                  1,
+                  "0.96"
+                ],
+                [
+                  "inspectionDate",
+                  0,
+                  "0.899999999999"
+                ],
+                [
+                  "shipper",
+                  0,
+                  "0.9"
+                ],
+                [
+                  "blNumber",
+                  4,
+                  "0.899999999999"
+                ],
+                [
+                  "amount",
+                  17,
+                  "0.5"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-9",
+          "documents": [
+            [
+              "letter_of_credit",
+              0,
+              [
+                [
+                  "amount",
+                  18,
+                  "1"
+                ],
+                [
+                  "beneficiary",
+                  1,
+                  "0.899999999999"
+                ],
+                [
+                  "applicant",
+                  2,
+                  "0.95"
+                ],
+                [
+                  "latestShipmentDate",
+                  1,
+                  "1"
+                ],
+                [
+                  "expiryDate",
+                  2,
+                  "0.899999999999"
+                ],
+                [
+                  "portOfLoading",
+                  1,
+                  "0.97"
+                ],
+                [
+                  "portOfDischarge",
+                  2,
+                  "0.97"
+                ],
+                [
+                  "lcNumber",
+                  3,
+                  "0.9"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              -1,
+              [
+                [
+                  "quantity",
+                  0,
+                  "0.5"
+                ],
+                [
+                  "inspectionDate",
+                  3,
+                  "1"
+                ],
+                [
+                  "shipper",
+                  3,
+                  "0.9"
+                ],
+                [
+                  "blNumber",
+                  4,
+                  "0.899999999999"
+                ],
+                [
+                  "amount",
+                  0,
+                  "0.98"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-10",
+          "documents": [
+            [
+              "commercial_invoice",
+              0,
+              [
+                [
+                  "amount",
+                  1,
+                  "0.99"
+                ],
+                [
+                  "beneficiary",
+                  4,
+                  "0.98"
+                ],
+                [
+                  "applicant",
+                  5,
+                  "0.96"
+                ],
+                [
+                  "quantity",
+                  1,
+                  "0.9"
+                ],
+                [
+                  "invoiceDate",
+                  4,
+                  "0.99"
+                ],
+                [
+                  "invoiceNumber",
+                  5,
+                  "0.98"
+                ],
+                [
+                  "lcNumber",
+                  6,
+                  "0.899999999999"
+                ]
+              ]
+            ],
+            [
+              "bill_of_lading",
+              5,
+              [
+                [
+                  "shipper",
+                  6,
+                  "0.99"
+                ],
+                [
+                  "consignee",
+                  7,
+                  "0.95"
+                ],
+                [
+                  "notifyParty",
+                  8,
+                  "0.96"
+                ],
+                [
+                  "quantity",
+                  2,
+                  "0.95"
+                ],
+                [
+                  "shipmentDate",
+                  5,
+                  "0.97"
+                ],
+                [
+                  "portOfLoading",
+                  7,
+                  "0.9"
+                ],
+                [
+                  "portOfDischarge",
+                  8,
+                  "0.95"
+                ],
+                [
+                  "blNumber",
+                  9,
+                  "0.98"
+                ]
+              ]
+            ],
+            [
+              "letter_of_credit",
+              0,
+              [
+                [
+                  "amount",
+                  2,
+                  "0.5"
+                ],
+                [
+                  "beneficiary",
+                  2,
+                  "0.9"
+                ],
+                [
+                  "applicant",
+                  0,
+                  "0.899999999999"
+                ],
+                [
+                  "quantity",
+                  4,
+                  "0.99"
+                ],
+                [
+                  "latestShipmentDate",
+                  2,
+                  "0.97"
+                ],
+                [
+                  "expiryDate",
+                  2,
+                  "0.899999999999"
+                ],
+                [
+                  "portOfLoading",
+                  4,
+                  "1"
+                ],
+                [
+                  "portOfDischarge",
+                  2,
+                  "0.97"
+                ],
+                [
+                  "lcNumber",
+                  4,
+                  "0.96"
+                ]
+              ]
+            ],
+            [
+              "inspection_certificate",
+              5,
+              [
+                [
+                  "quantity",
+                  0,
+                  "0.5"
+                ],
+                [
+                  "inspectionDate",
+                  3,
+                  "0.98"
+                ],
+                [
+                  "shipper",
+                  2,
+                  "1"
+                ],
+                [
+                  "blNumber",
+                  1,
+                  "0.96"
+                ],
+                [
+                  "amount",
+                  3,
+                  "0.97"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "set-11",
+          "documents": [
+            [
+              "bill_of_lading",
+              -1,
+              [
+                [
+                  "shipper",
+                  9,
+                  "0.9"
+                ],
+                [
+                  "consignee",
+                  10,
+                  "1"
+                ],
+                [
+                  "notifyParty",
+                  11,
+                  "0.5"
+                ],
+                [
+                  "quantity",
+                  3,
+                  "1"
+                ],
+                [
+                  "portOfLoading",
+                  10,
+                  "0.99"
+                ],
+                [
+                  "portOfDischarge",
+                  11,
+                  "0.96"
+                ],
+                [
+                  "blNumber",
+                  0,
+                  "0.5"
+                ],
+                [
+                  "lcNumber",
+                  1,
+                  "0.96"
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "settings": [
+        {
+          "minConfidence": "0.9",
+          "currencyMinorDigits": {
+            "USD": 2,
+            "EUR": 2,
+            "JPY": 0
+          },
+          "quantityUnits": {
+            "KG": "1",
+            "MT": "1000",
+            "LB": "0.45359237"
+          },
+          "partySuffixes": [
+            "LTD",
+            "LIMITED",
+            "GMBH",
+            "CO"
+          ],
+          "requiredTypes": [
+            "commercial_invoice",
+            "bill_of_lading",
+            "letter_of_credit"
+          ],
+          "checks": [
+            {
+              "ruleId": "amount",
+              "type": "within_tolerance",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "amount"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "amount"
+              },
+              "tolerance": {
+                "lower": "0.05",
+                "upper": "0.05"
+              }
+            },
+            {
+              "ruleId": "weight",
+              "type": "within_tolerance",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "quantity"
+              },
+              "right": {
+                "documentType": "commercial_invoice",
+                "field": "quantity"
+              },
+              "tolerance": {
+                "lower": "0",
+                "upper": "0.05"
+              }
+            },
+            {
+              "ruleId": "weight-checked",
+              "type": "within_tolerance",
+              "left": {
+                "documentType": "inspection_certificate",
+                "field": "quantity"
+              },
+              "right": {
+                "documentType": "bill_of_lading",
+                "field": "quantity"
+              },
+              "tolerance": {
+                "lower": "0.05",
+                "upper": "0"
+              }
+            },
+            {
+              "ruleId": "shipped",
+              "type": "not_after",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "shipmentDate"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "latestShipmentDate"
+              },
+              "tolerance": {
+                "days": 0
+              }
+            },
+            {
+              "ruleId": "invoiced",
+              "type": "not_after",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "invoiceDate"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "expiryDate"
+              },
+              "tolerance": {
+                "days": 3
+              }
+            },
+            {
+              "ruleId": "amount-same",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "amount"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "amount"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "seller",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "beneficiary"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "buyer",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "applicant"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "applicant"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "sender",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "shipper"
+              },
+              "right": {
+                "documentType": "inspection_certificate",
+                "field": "shipper"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "sender-seller",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "shipper"
+              },
+              "right": {
+                "documentType": "commercial_invoice",
+                "field": "beneficiary"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "loading",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "portOfLoading"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "portOfLoading"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "discharge",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "portOfDischarge"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "portOfDischarge"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "credit-number",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "lcNumber"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "lcNumber"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "credit-number-2",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "lcNumber"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "lcNumber"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "weight-same",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "quantity"
+              },
+              "right": {
+                "documentType": "inspection_certificate",
+                "field": "quantity"
+              },
+              "tolerance": null
+            }
+          ]
+        },
+        {
+          "minConfidence": "0.96",
+          "currencyMinorDigits": {
+            "USD": 3,
+            "CHF": 2,
+            "KWD": 3,
+            "JPY": 0
+          },
+          "quantityUnits": {
+            "KG": "0.001",
+            "MT": "1",
+            "T": "1"
+          },
+          "partySuffixes": [],
+          "requiredTypes": [
+            "inspection_certificate",
+            "letter_of_credit",
+            "bill_of_lading",
+            "commercial_invoice"
+          ],
+          "checks": [
+            {
+              "ruleId": "amount-same",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "amount"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "amount"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "seller",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "beneficiary"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "buyer",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "applicant"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "applicant"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "sender",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "shipper"
+              },
+              "right": {
+                "documentType": "inspection_certificate",
+                "field": "shipper"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "sender-seller",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "shipper"
+              },
+              "right": {
+                "documentType": "commercial_invoice",
+                "field": "beneficiary"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "loading",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "portOfLoading"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "portOfLoading"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "discharge",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "portOfDischarge"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "portOfDischarge"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "credit-number",
+              "type": "equal",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "lcNumber"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "lcNumber"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "credit-number-2",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "lcNumber"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "lcNumber"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "weight-same",
+              "type": "equal",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "quantity"
+              },
+              "right": {
+                "documentType": "inspection_certificate",
+                "field": "quantity"
+              },
+              "tolerance": null
+            },
+            {
+              "ruleId": "shipped",
+              "type": "not_after",
+              "left": {
+                "documentType": "bill_of_lading",
+                "field": "shipmentDate"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "latestShipmentDate"
+              },
+              "tolerance": {
+                "days": 7
+              }
+            },
+            {
+              "ruleId": "checked",
+              "type": "not_after",
+              "left": {
+                "documentType": "inspection_certificate",
+                "field": "inspectionDate"
+              },
+              "right": {
+                "documentType": "bill_of_lading",
+                "field": "shipmentDate"
+              },
+              "tolerance": {
+                "days": 366
+              }
+            },
+            {
+              "ruleId": "amount",
+              "type": "within_tolerance",
+              "left": {
+                "documentType": "inspection_certificate",
+                "field": "amount"
+              },
+              "right": {
+                "documentType": "commercial_invoice",
+                "field": "amount"
+              },
+              "tolerance": {
+                "lower": "1",
+                "upper": "0.0001"
+              }
+            },
+            {
+              "ruleId": "weight",
+              "type": "within_tolerance",
+              "left": {
+                "documentType": "commercial_invoice",
+                "field": "quantity"
+              },
+              "right": {
+                "documentType": "letter_of_credit",
+                "field": "quantity"
+              },
+              "tolerance": {
+                "lower": "0.001",
+                "upper": "1"
+              }
+            }
+          ]
+        }
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "partySuffixes"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "note"
+              ],
+              "x"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "day-that-does-not-exist",
+          "set": [
+            [
+              [
+                "informationCutoff"
+              ],
+              "2026-06-31"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "confidence-of-zero",
+          "set": [
+            [
+              [
+                "minConfidence"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CONFIDENCE_THRESHOLD_RANGE"
+        },
+        {
+          "id": "no-currencies",
+          "set": [
+            [
+              [
+                "currencyMinorDigits"
+              ],
+              {}
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURRENCY_TABLE"
+        },
+        {
+          "id": "no-units",
+          "set": [
+            [
+              [
+                "quantityUnits"
+              ],
+              {}
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNIT_TABLE"
+        },
+        {
+          "id": "unit-in-small-letters",
+          "set": [
+            [
+              [
+                "quantityUnits"
+              ],
+              {
+                "kg": "1"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_UNIT"
+        },
+        {
+          "id": "unit-of-zero",
+          "set": [
+            [
+              [
+                "quantityUnits",
+                "KG"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNIT_FACTOR_RANGE"
+        },
+        {
+          "id": "legal-form-in-small-letters",
+          "set": [
+            [
+              [
+                "partySuffixes"
+              ],
+              [
+                "ltd"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_PARTY_SUFFIX"
+        },
+        {
+          "id": "unknown-document-needed",
+          "set": [
+            [
+              [
+                "requiredDocuments",
+                "documentTypes"
+              ],
+              [
+                "passport"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DOCUMENT_TYPE"
+        },
+        {
+          "id": "document-needed-twice",
+          "set": [
+            [
+              [
+                "requiredDocuments",
+                "documentTypes"
+              ],
+              [
+                "bill_of_lading",
+                "bill_of_lading"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_DOCUMENT_TYPE"
+        },
+        {
+          "id": "no-comparisons",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CHECK_COUNT"
+        },
+        {
+          "id": "unknown-comparison",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                0,
+                "type"
+              ],
+              "similar"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_CHECK_TYPE"
+        },
+        {
+          "id": "comparison-of-an-unknown-field",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                0,
+                "left",
+                "field"
+              ],
+              "colour"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNKNOWN_FIELD"
+        },
+        {
+          "id": "comparison-of-other-kinds",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                0,
+                "right",
+                "field"
+              ],
+              "beneficiary"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CHECK_KIND_MISMATCH"
+        },
+        {
+          "id": "names-within-a-tolerance",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                1,
+                "type"
+              ],
+              "within_tolerance"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CHECK_KIND_MISMATCH"
+        },
+        {
+          "id": "tolerance-for-equal",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                1,
+                "tolerance"
+              ],
+              {
+                "days": 1
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TOLERANCE_NOT_ALLOWED"
+        },
+        {
+          "id": "tolerance-above-one",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                0,
+                "tolerance",
+                "upper"
+              ],
+              "1.1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TOLERANCE_RANGE"
+        },
+        {
+          "id": "too-many-days",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                3,
+                "tolerance",
+                "days"
+              ],
+              367
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "rule-name-twice",
+          "set": [
+            [
+              [
+                "ruleSet",
+                "checks",
+                0,
+                "ruleId"
+              ],
+              "seller"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_RULE_ID"
+        },
+        {
+          "id": "no-documents",
+          "set": [
+            [
+              [
+                "documents"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DOCUMENT_COUNT"
+        },
+        {
+          "id": "unknown-document",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "documentType"
+              ],
+              "passport"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DOCUMENT_TYPE"
+        },
+        {
+          "id": "field-twice",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "fields",
+                1,
+                "field"
+              ],
+              "amount"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_FIELD"
+        },
+        {
+          "id": "list-as-a-field-name",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "fields",
+                0,
+                "field"
+              ],
+              [
+                "amount"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNKNOWN_FIELD"
+        },
+        {
+          "id": "empty-text",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "fields",
+                0,
+                "rawValue"
+              ],
+              ""
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_RAW_VALUE"
+        },
+        {
+          "id": "confidence-above-one",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "fields",
+                0,
+                "confidence"
+              ],
+              "1.1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CONFIDENCE_RANGE"
+        },
+        {
+          "id": "page-that-does-not-exist",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "fields",
+                0,
+                "source",
+                "page"
+              ],
+              3
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SOURCE_PAGE_RANGE"
+        },
+        {
+          "id": "place-outside-the-page",
+          "set": [
+            [
+              [
+                "documents",
+                0,
+                "fields",
+                0,
+                "source",
+                "bbox"
+              ],
+              [
+                "0.5",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_SOURCE_BBOX"
+        },
+        {
+          "id": "document-name-twice",
+          "set": [
+            [
+              [
+                "documents",
+                1,
+                "documentId"
+              ],
+              "inv"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_DOCUMENT_ID"
+        },
+        {
+          "id": "two-invoices",
+          "set": [
+            [
+              [
+                "documents",
+                1,
+                "documentType"
+              ],
+              "commercial_invoice"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_DOCUMENT_TYPE"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m13.py from the declared rules: texts read sign by sign, amounts and weights in whole parts of one common number, days counted; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 97,
+      "description": "Every hand-derived check of the frozen trade-doc-recon-120-2026-12-28 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose name, day, rules or limit do not belong to the input"
+    },
+    {
+      "id": "reading-mismatch-count",
+      "metricId": "reading-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Values read from a text, their source, or the reasons why a text is left to a person, that differ from the recomputation"
+    },
+    {
+      "id": "check-mismatch-count",
+      "metricId": "check-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Results, reasons, sides, limits, deviations or days of a comparison that differ from the recomputation"
+    },
+    {
+      "id": "difference-mismatch-count",
+      "metricId": "difference-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Listed differences or the overall result that differ from the recomputation"
+    },
+    {
+      "id": "queue-mismatch-count",
+      "metricId": "queue-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Items in the list for a person that differ from the recomputation"
+    },
+    {
+      "id": "document-mismatch-count",
+      "metricId": "document-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Documents used, missing or received later that differ from the recomputation"
+    },
+    {
+      "id": "count-mismatch-count",
+      "metricId": "count-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Counts that differ from the recomputation"
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "metricId": "list-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which documents and values in reverse order change the answer"
+    },
+    {
+      "id": "later-document-mismatch-count",
+      "metricId": "later-document-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions with a document that came later, in which other texts in that document change the answer"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "read-text-count",
+      "unit": "texts",
+      "method": "texts read over all executions"
+    },
+    {
+      "metricId": "texts-left-to-a-person-count",
+      "unit": "texts",
+      "method": "texts that are not used, because they cannot be read or the reading is not sure enough"
+    },
+    {
+      "metricId": "comparison-count",
+      "unit": "comparisons",
+      "method": "comparisons over all executions"
+    },
+    {
+      "metricId": "found-difference-count",
+      "unit": "comparisons",
+      "method": "comparisons that find a difference"
+    },
+    {
+      "metricId": "page-reading-accuracy",
+      "unit": "ratio",
+      "availability": "unavailable: the study holds no pages, and the texts are supplied"
+    }
+  ]
+}
