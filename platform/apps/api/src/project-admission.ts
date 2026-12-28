@@ -2,7 +2,7 @@ import type { MemoryStore, Repository } from "@gefi/db";
 import { digest } from "@gefi/schemas/domain/common";
 import { createDatasetRepository, currentDatasetUse, type DatasetServices } from "./dataset-rights.js";
 import type { DomainGrants, VerifiedDomainPrincipal } from "./domain-access.js";
-import type { RunManifest } from "@gefi/schemas/domain/manifests";
+import { verifyManifest, type RunManifest } from "@gefi/schemas/domain/manifests";
 import { pinnedCashProducer } from "./cash-producer.js";
 import type { CashIdentity, CashRunOptions } from "./cash-runs.js";
 import type { Principal } from "./authorization.js";
@@ -81,6 +81,14 @@ export async function currentCashManifestPolicy(state: MemoryStore, actor: Pick<
     projectId: row.projectId, modelId: row.modelId, scenarioId: row.scenarioId, modelVersion,
   });
   return policy !== undefined && await digest("cash-policy-v1", policy) === policyIdentity;
+}
+
+/** Whether figures taken from this cash run may still be shown inside its project: the policy it was made under still holds, so its data
+ * was not withdrawn, no provider ended its permission, and its model was not recalled. Whether it is approved is another question. */
+export async function cashFiguresPermitted(state: MemoryStore, organizationId: string, projectId: string, runId: string) {
+  const row = state.cashRuns.find(run => run.id === runId && run.organizationId === organizationId && run.projectId === projectId);
+  const manifest = await verifyManifest(state.runManifests.find(entry => entry.organizationId === organizationId && entry.id === row?.manifestId)?.manifest).catch(() => null);
+  return manifest !== null && await currentCashManifestPolicy(state, { organizationId }, manifest);
 }
 
 export async function cashOptionsFromEnvironment(env: NodeJS.ProcessEnv): Promise<CashRunOptions | undefined> {

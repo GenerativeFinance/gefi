@@ -71,6 +71,14 @@ same run. The preparer is told which figure it is. It does not compare different
 The database repeats the order of the history, the panel, expiry, rejection and error rules. It cannot check who a direct writer claims to be, or whether a
 person still has access; the service does.
 
+### When the right to the data ends
+
+A report, a revision or a prepared copy shows amounts only while the policy its run was made under still holds. After a withdrawal, an ended
+provider permission or a model recall, the report keeps its history, its reviewers and its reason, and every amount is replaced by
+"The permission to use this data has ended". A funding application withholds its amounts in the same way. What was agreed with the funder stays,
+so the award and its duties can still be recorded. A report that only waits for an approval keeps its amounts, because its reviewers need them.
+Files a reader has already saved cannot be recalled.
+
 ## Limits
 
 - Only cash runs feed a report, for at most 24 months. Valuation, portfolio and risk-model results have no path yet.
@@ -85,3 +93,8 @@ person still has access; the service does.
 
 `scripts/test-institutional-reports.sh` starts and removes its own PostgreSQL. It needs the server binaries and an absolute `TEST_REPORT_PYTHON`.
 `apps/web/scripts/institutional-reports-browser-check.mjs` runs the same journey in a browser.
+
+`apps/web/scripts/institutional-rehearsal-browser-check.mjs` takes one synthetic institution through its whole case in a browser (#1579): upload,
+comparison, second person, plan and challenger, reviews, report, corrected version, audit export, a reviewer who leaves, withdrawal, exit
+package and restore, with a second institution that must not change. It writes `rehearsal.json` with each step's time, each refusal, the steps
+that have no page and what was not measured. Its times are a script's, not a person's. It sets no threshold and makes no release decision.
