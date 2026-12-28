@@ -6,6 +6,7 @@
     "packages/schemas/src/domain/catalogue.v1.json",
     "ci/financial-owner-reference-plans.json",
     "services/quant-engine/declarations/",
+    "services/quant-engine/declarations/accountability/",
     "apps/api/src/valuation-producer.ts"
   ],
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
@@ -29,7 +30,9 @@
     "versionsOwnerAssigned": 5,
     "versionsOwnerUnassigned": 207,
     "versionsOwnerConflicting": 0,
-    "versionsOwnerStale": 0
+    "versionsOwnerStale": 0,
+    "modelsWithOwner": 2,
+    "modelsWithSomeVersionsOwned": 3
   },
   "models": [
     {
