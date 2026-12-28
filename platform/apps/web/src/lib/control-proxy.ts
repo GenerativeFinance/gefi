@@ -37,6 +37,8 @@ async function readControlBody(request: Request, signal: AbortSignal): Promise<A
   }
 }
 
+const jsonRequired = () => Response.json({ error: "json_required" }, { status: 415, headers: { "Cache-Control": "no-store" } });
+
 export async function forwardControlRequest(request: Request, path: string[], env: Record<string, string | undefined> = process.env): Promise<Response> {
   let config;
   try { config = readWebConfig(env); }
@@ -50,6 +52,7 @@ export async function forwardControlRequest(request: Request, path: string[], en
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  let mustBeEmpty = false;
   if (!headers.has("authorization") && config.mode !== "demo" && path[0] === "v1"
       && new URL(config.apiUrl).protocol === "https:") {
     const session = await readGoogleSession(request, env);
@@ -57,10 +60,13 @@ export async function forwardControlRequest(request: Request, path: string[], en
       if (!["GET", "HEAD"].includes(request.method) && request.headers.get("origin") !== new URL(request.url).origin) {
         return Response.json({ error: "cross_origin_request" }, { status: 403, headers: { "Cache-Control": "no-store" } });
       }
-      // A plain HTML form cannot send JSON, so it can never act with this person's session.
-      if (!["GET", "HEAD"].includes(request.method) && request.body
-          && request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-        return Response.json({ error: "json_required" }, { status: 415, headers: { "Cache-Control": "no-store" } });
+      // A plain HTML form cannot send JSON, so it can never act with this person's session. A form names its type even when
+      // it is empty. A request without a type may pass only if it turns out to have no content: a server hands over a body
+      // stream for those too, so `request.body` does not tell.
+      const type = request.headers.get("content-type");
+      if (!["GET", "HEAD"].includes(request.method) && type?.split(";")[0].trim().toLowerCase() !== "application/json") {
+        if (type !== null) return jsonRequired();
+        mustBeEmpty = true;
       }
       headers.set("authorization", `Bearer ${session.token}`);
       headers.set("x-gefi-session", session.id);
@@ -74,6 +80,7 @@ export async function forwardControlRequest(request: Request, path: string[], en
     if (body === null) {
       return Response.json({ error: "request_too_large" }, { status: 413, headers: { "cache-control": "no-store" } });
     }
+    if (mustBeEmpty && body?.byteLength) return jsonRequired();
     const upstream = await fetch(target, {
       method: request.method, headers, body, redirect: "error", cache: "no-store", signal,
     });
