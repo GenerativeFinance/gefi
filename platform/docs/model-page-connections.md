@@ -4,8 +4,8 @@ Written by `apps/web/scripts/build-model-connections.mjs`. Do not edit it by han
 
 Of 92 catalogue models:
 
-- 10 have a version that the API can run for an approved project. The other 82 have none, so their pages say that nothing can be started.
-- 6 of those versions have a page that starts and saves a run. For the other 4 the route `POST /v1/projects/:projectId/model-registry/:versionId/runs` exists, and no page starts a first run.
+- 11 have a version that the API can run for an approved project. The other 81 have none, so their pages say that nothing can be started.
+- 6 of those versions have a page that starts and saves a run. For the other 5 the route `POST /v1/projects/:projectId/model-registry/:versionId/runs` exists, and no page starts a first run.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs, or no page exists.
 - 3 have a guide that matches the declared version.
 - 71 declare their inputs with types or units, and 20 give names only.
@@ -64,7 +64,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M45 | RE Development Modeler (`/models/re-development-modeler`) | none | none | none | declared | 3 |
 | GF-M46 | RE Acquisition Underwriter (`/models/re-acquisition-underwriter`) | none | none | none | declared | 2 |
 | GF-M47 | Lease vs. Buy Analyzer (`/models/lease-vs-buy-analyzer`) | none | none | none | declared | 2 |
-| GF-M48 | Debt Schedule Engine (`/models/debt-schedule-engine`) | none | none | none | declared | 2 |
+| GF-M48 | Debt Schedule Engine (`/models/debt-schedule-engine`) | `debt-1_0_0` | no page | none | declared | 2 |
 | GF-M49 | Working Capital Forecaster (`/models/working-capital-forecaster`) | none | none | none | declared | 4 |
 | GF-M50 | Securitization Modeler (`/models/securitization-modeler`) | none | none | none | declared | 4 |
 | GF-M51 | Trend Following Engine (`/models/trend-following-engine`) | none | none | none | declared | 5 |

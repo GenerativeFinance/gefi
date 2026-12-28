@@ -232,10 +232,10 @@ test("a routed version names the page that saves its runs and its guide, or says
   assert.deepEqual(at("/workspace/datasets"), [...datasetRunVersions].sort());
   assert.deepEqual(at("/workspace/models"), ["fund-cash-model-1_0_0"]);
   assert.match(readFileSync(new URL("../../components/m8/project-model-registry.tsx", import.meta.url), "utf8"), /detail\.version\.id === "fund-cash-model-1_0_0" && <FundCashRunner/);
-  assert.deepEqual(paths.filter(({ page }) => !page).map(({ versionId }) => versionId), ["spin-off-1_0_0", "carve-out-1_0_0", "recapitalization-1_0_0", "irrbb-1_0_0"]);
+  assert.deepEqual(paths.filter(({ page }) => !page).map(({ versionId }) => versionId), ["spin-off-1_0_0", "carve-out-1_0_0", "recapitalization-1_0_0", "debt-1_0_0", "irrbb-1_0_0"]);
   assert.deepEqual(paths.filter(({ guide }) => guide).map(({ guide }) => guide),
     ["startup", "vc-valuation", "runway"].map((name) => `/resources/model-guides/${name}-1-0-0`));
-  assert.equal(paths.length, 10);
+  assert.equal(paths.length, 11);
   // A guide written for another declaration is not offered.
   const record = registerRecordFor("startup-financial-model");
   assert.equal(runPaths({ ...record, versions: record.versions.map((version) => ({ ...version, sha256: "0".repeat(64) })) })[0].guide, null);
