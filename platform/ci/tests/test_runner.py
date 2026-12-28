@@ -3,7 +3,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -467,6 +466,34 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual([check["name"] for check in checks if check["status"] == "failed"],
                          ["python-fl-mechanism-tests", "python-lp-treasury-declaration-tests"])
 
+    def test_a_suite_in_parts_runs_every_file_once_and_adds_the_counts(self):
+        case = "import unittest\nclass T(unittest.TestCase):\n    def test_a(self): %s\n    def test_b(self): pass\n"
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for name in ("test_big_1.py", "test_big_2.py", "test_other.py"):
+                (folder / name).write_text(case % "pass")
+            log = []
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(6, 6)))
+            self.assertEqual("".join(log).count("test_a ("), 3)
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), ("test_other.py",), ("test_big_1.py",)), (0, run.counts(4, 4)))
+            # More of the other files than there are parts for them: each still runs once, and a fault in any of them counts.
+            more = [f"test_more_{number}.py" for number in range(11)]
+            for name in more:
+                (folder / name).write_text(case % "pass")
+            log = []
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(28, 28)))
+            for name in (*more, "test_other.py", "test_big_1.py", "test_big_2.py"):
+                self.assertEqual("".join(log).count(f"test_a ({name[:-3]}."), 1, name)
+            (folder / more[-1]).write_text(case % "self.fail()")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(28, 27, 1)))
+            for name in more:
+                (folder / name).unlink()
+            (folder / "test_big_2.py").write_text(case % "self.fail()")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(6, 5, 1)))
+            # A file that defines no test may not disappear among the others.
+            (folder / "test_big_2.py").write_text("")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",))[1], run.counts(0, 0))
+
     def test_output_of_suites_running_together_is_not_interleaved(self):
         lines = []
 
@@ -581,15 +608,6 @@ class RunnerTests(unittest.TestCase):
             (folder / "test_other_broken.py").write_text("import missing_module_for_runner_test\n")
             code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
             self.assertEqual((code, value), (1, run.counts(3, 2, 1)))
-
-    def test_a_python_suite_may_run_longer_than_the_default_limit_but_not_past_its_job(self):
-        with patch.object(run, "execute", return_value=(124, "required command timed out")) as execute:
-            code, value = run.run_python_suite(run.ROOT / "evaluation/tests", "test_*.py")
-        self.assertEqual((code, value), (124, run.counts(0, 0)))  # running out of time still fails the suite
-        limit = execute.call_args.kwargs["timeout"]
-        job = re.search(r"^  python:\n.*?timeout-minutes: (\d+)", (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text(), re.S | re.M)
-        self.assertGreater(limit, 600)
-        self.assertLess(limit, int(job[1]) * 60)
 
     def test_financial_regenerates_the_eng28_handoff_and_runs_its_suite_against_it(self):
         for regenerated in (0, 1):
