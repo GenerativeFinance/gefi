@@ -1,0 +1,392 @@
+{
+  "input": {
+    "intervals": [
+      {
+        "paymentId": "P1",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z"
+      },
+      {
+        "paymentId": "P2",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z"
+      },
+      {
+        "paymentId": "P3",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T10:30:00Z"
+      },
+      {
+        "paymentId": "P4",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T09:01:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z"
+      },
+      {
+        "paymentId": "P5",
+        "corridorId": "C2",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z"
+      },
+      {
+        "paymentId": "P6",
+        "corridorId": "C2",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z"
+      }
+    ],
+    "observations": [
+      {
+        "paymentId": "P1",
+        "settledAt": "2026-03-04T10:30:00Z"
+      },
+      {
+        "paymentId": "P2",
+        "settledAt": "2026-03-04T11:20:00Z"
+      },
+      {
+        "paymentId": "P3",
+        "settledAt": "2026-03-04T09:50:00Z"
+      },
+      {
+        "paymentId": "P4",
+        "settledAt": "2026-03-04T10:30:00Z"
+      },
+      {
+        "paymentId": "P5",
+        "settledAt": "2026-03-04T11:00:00Z"
+      }
+    ],
+    "nominalCoverage": "0.9",
+    "baseline": "upper_bound_only",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M14",
+    "modelVersion": "payment-route-eval-1.0.0",
+    "configurationSha256": "70fc7da8dd3fe3008b2686a6ef1b50b8612e1baba5346b7e1349212735af1cac",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "paymentInitiation": "not_supported_recommendation_only",
+    "units": {
+      "instants": "UTC instants YYYY-MM-DDTHH:MM:SSZ",
+      "shares": "exact {numerator, denominator} ratios of requests",
+      "rates": "exact {numerator, denominator} ratios of scored payments",
+      "lateness": "integer seconds beyond the declared latestSettlement (0 when not late)",
+      "earliness": "integer seconds before the declared earliestSettlement (0 when not early)",
+      "width": "integer seconds latestSettlement - earliestSettlement",
+      "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+      "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample"
+    },
+    "rules": {
+      "routing": "each availability case is routed by payment-router-1.0.0 unchanged (enumeration, fees, FX, quote validity, cut-offs, eligibility, liquidity and deadline rules as declared there)",
+      "outageTarget": "targetKind 'hop' matches hopId; 'provider' matches the hop provider",
+      "outageWindow": "outage active on [startsAt, endsAt) UTC; endsAt > startsAt",
+      "outageHit": "a leg of a feasible route is affected when legStart < endsAt and legArrival >= startsAt (its activity interval [legStart, legArrival] meets the window); a feasible route with any affected leg becomes infeasible (declared_outage); routes already infeasible stay infeasible; outages never make a route feasible",
+      "chosenRoute": "first remaining feasible route in the slice-1 ranking order of the case objective (ranking keys do not depend on outages, so the order is unchanged)",
+      "caseStatus": "available if at least one feasible route; otherwise undetermined_search_truncated when the slice-1 search was not exhaustive; otherwise unavailable",
+      "availabilityShare": "available cases / cases, per corridor and pooled; undetermined cases are counted in the denominator and never counted as available",
+      "availabilityBaseline": "no_outage: the same cases routed with no outage applied",
+      "outageUnknownTarget": "an outage whose target matches no hop in any case -> OUTAGE_UNKNOWN_TARGET",
+      "intervalPointInTime": "an interval declared after its requestTime is withheld (declared_after_request), counted and not scored",
+      "intervalPosition": "inside when earliest <= settledAt <= latest (both ends inclusive); early when settledAt < earliest; late when settledAt > latest",
+      "coverageRate": "inside / scored; scored = current intervals with an observation",
+      "latenessBeyondInterval": "settledAt - latestSettlement in seconds for late payments, else 0",
+      "nominalCoverage": "optional caller-declared nominal coverage; coverageMinusNominal = coverageRate - nominal; no threshold or pass/fail is inferred",
+      "settlementBaseline": "upper_bound_only: covered when settledAt <= latestSettlement (one-sided, the slice-1 on-or-before rule); modelMinusBaseline = coverageRate - baselineCoverageRate",
+      "selectionLatency": "latency_probe.measure over payment_router.recommend_route on the declared routers, after validating every router; reported as environment_dependent, never asserted",
+      "ordering": "cases, corridors, outages and payments by id; lateness lists ascending"
+    },
+    "nominalCoverage": {
+      "numerator": "9",
+      "denominator": "10"
+    },
+    "payments": [
+      {
+        "paymentId": "P1",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z",
+        "settledAt": "2026-03-04T10:30:00Z",
+        "widthSeconds": 3600,
+        "position": "inside",
+        "latenessBeyondSeconds": 0,
+        "earlinessBeforeSeconds": 0,
+        "status": "scored"
+      },
+      {
+        "paymentId": "P2",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z",
+        "settledAt": "2026-03-04T11:20:00Z",
+        "widthSeconds": 3600,
+        "position": "late",
+        "latenessBeyondSeconds": 1200,
+        "earlinessBeforeSeconds": 0,
+        "status": "scored"
+      },
+      {
+        "paymentId": "P3",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T10:30:00Z",
+        "settledAt": "2026-03-04T09:50:00Z",
+        "widthSeconds": 1800,
+        "position": "early",
+        "latenessBeyondSeconds": 0,
+        "earlinessBeforeSeconds": 600,
+        "status": "scored"
+      },
+      {
+        "paymentId": "P4",
+        "corridorId": "C1",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T09:01:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z",
+        "settledAt": "2026-03-04T10:30:00Z",
+        "widthSeconds": 3600,
+        "position": null,
+        "latenessBeyondSeconds": null,
+        "earlinessBeforeSeconds": null,
+        "status": "withheld_declared_after_request"
+      },
+      {
+        "paymentId": "P5",
+        "corridorId": "C2",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z",
+        "settledAt": "2026-03-04T11:00:00Z",
+        "widthSeconds": 3600,
+        "position": "inside",
+        "latenessBeyondSeconds": 0,
+        "earlinessBeforeSeconds": 0,
+        "status": "scored"
+      },
+      {
+        "paymentId": "P6",
+        "corridorId": "C2",
+        "requestTime": "2026-03-04T09:00:00Z",
+        "declaredAt": "2026-03-04T08:59:00Z",
+        "earliestSettlement": "2026-03-04T10:00:00Z",
+        "latestSettlement": "2026-03-04T11:00:00Z",
+        "settledAt": null,
+        "widthSeconds": 3600,
+        "position": null,
+        "latenessBeyondSeconds": null,
+        "earlinessBeforeSeconds": null,
+        "status": "unobserved"
+      }
+    ],
+    "byCorridor": {
+      "C1": {
+        "intervals": 4,
+        "withheld": 1,
+        "unobserved": 0,
+        "scored": 3,
+        "inside": 1,
+        "early": 1,
+        "late": 1,
+        "coverageRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "lateRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "earlyRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "latenessBeyondIntervalSeconds": [
+          1200
+        ],
+        "meanLatenessGivenLateSeconds": {
+          "numerator": "1200",
+          "denominator": "1"
+        },
+        "meanLatenessAllScoredSeconds": {
+          "numerator": "400",
+          "denominator": "1"
+        },
+        "maxLatenessSeconds": 1200,
+        "earlinessBeforeIntervalSeconds": [
+          600
+        ],
+        "meanEarlinessGivenEarlySeconds": {
+          "numerator": "600",
+          "denominator": "1"
+        },
+        "meanIntervalWidthSeconds": {
+          "numerator": "3000",
+          "denominator": "1"
+        },
+        "coverageMinusNominal": {
+          "numerator": "-17",
+          "denominator": "30"
+        },
+        "baseline": {
+          "rule": "upper_bound_only",
+          "covered": 2,
+          "coverageRate": {
+            "numerator": "2",
+            "denominator": "3"
+          }
+        },
+        "modelMinusBaselineCoverage": {
+          "numerator": "-1",
+          "denominator": "3"
+        }
+      },
+      "C2": {
+        "intervals": 2,
+        "withheld": 0,
+        "unobserved": 1,
+        "scored": 1,
+        "inside": 1,
+        "early": 0,
+        "late": 0,
+        "coverageRate": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "lateRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "earlyRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "latenessBeyondIntervalSeconds": [],
+        "meanLatenessGivenLateSeconds": null,
+        "meanLatenessAllScoredSeconds": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "maxLatenessSeconds": null,
+        "earlinessBeforeIntervalSeconds": [],
+        "meanEarlinessGivenEarlySeconds": null,
+        "meanIntervalWidthSeconds": {
+          "numerator": "3600",
+          "denominator": "1"
+        },
+        "coverageMinusNominal": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "baseline": {
+          "rule": "upper_bound_only",
+          "covered": 1,
+          "coverageRate": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "modelMinusBaselineCoverage": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    "pooled": {
+      "intervals": 6,
+      "withheld": 1,
+      "unobserved": 1,
+      "scored": 4,
+      "inside": 2,
+      "early": 1,
+      "late": 1,
+      "coverageRate": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "lateRate": {
+        "numerator": "1",
+        "denominator": "4"
+      },
+      "earlyRate": {
+        "numerator": "1",
+        "denominator": "4"
+      },
+      "latenessBeyondIntervalSeconds": [
+        1200
+      ],
+      "meanLatenessGivenLateSeconds": {
+        "numerator": "1200",
+        "denominator": "1"
+      },
+      "meanLatenessAllScoredSeconds": {
+        "numerator": "300",
+        "denominator": "1"
+      },
+      "maxLatenessSeconds": 1200,
+      "earlinessBeforeIntervalSeconds": [
+        600
+      ],
+      "meanEarlinessGivenEarlySeconds": {
+        "numerator": "600",
+        "denominator": "1"
+      },
+      "meanIntervalWidthSeconds": {
+        "numerator": "3150",
+        "denominator": "1"
+      },
+      "coverageMinusNominal": {
+        "numerator": "-2",
+        "denominator": "5"
+      },
+      "baseline": {
+        "rule": "upper_bound_only",
+        "covered": 3,
+        "coverageRate": {
+          "numerator": "3",
+          "denominator": "4"
+        }
+      },
+      "modelMinusBaselineCoverage": {
+        "numerator": "-1",
+        "denominator": "4"
+      }
+    },
+    "baselineRule": "upper_bound_only: upper_bound_only: covered when settledAt <= latestSettlement (one-sided, the slice-1 on-or-before rule); modelMinusBaseline = coverageRate - baselineCoverageRate",
+    "thresholds": "none_declared: metrics are descriptive only",
+    "limitations": [
+      "Recommendation only: no payment is authorised, initiated or transmitted.",
+      "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+      "No sanctions screening is performed; sanctionsCleared is an input flag.",
+      "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+      "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+      "Outages are caller-declared scenario inputs (hop or provider, UTC window); no live availability is observed.",
+      "Settlement intervals and observed settlements are caller-supplied replay fixtures; coverage describes those fixtures only and is not a settlement guarantee, a calibrated probability or a delay model.",
+      "Selection latency is a single-environment wall-clock measurement; it depends on machine, load and Python build and is not a service-level objective or a cross-machine comparison."
+    ]
+  }
+}

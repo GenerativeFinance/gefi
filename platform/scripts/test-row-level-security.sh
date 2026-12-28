@@ -54,3 +54,8 @@ PG_DUMP="$clients/pg_dump" PG_RESTORE="$clients/pg_restore" \
 docker exec "$fixture" createdb -U gefi gefi_restricted_routes_test
 TEST_AUTH_DATABASE_URL="postgres://gefi@127.0.0.1:$GEFI_RLS_PORT/gefi_restricted_routes_test" \
   TEST_AUTH_APPLICATION_ROLE=1 run_suite postgres-row-level-security-routes tests/route-authorization.test.ts --reporter=verbose
+
+# #1524 many, stopped and abandoned requests, and lost connections, against one institution's lock through the restricted role.
+docker exec "$fixture" createdb -U gefi gefi_database_load_test
+TEST_DATABASE_LOAD_URL="postgres://gefi@127.0.0.1:$GEFI_RLS_PORT/gefi_database_load_test" \
+  run_suite postgres-database-load tests/database-load.test.ts --reporter=verbose

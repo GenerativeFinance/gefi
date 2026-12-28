@@ -1,5 +1,5 @@
 /* GeFi.DEMO — the single canonical demo dataset for every /app/ surface
- * (UI-FOLLOWUP-LEDGER task 201; figures fixed by tasks/design-system-v2.md §4).
+ * (UI-FOLLOWUP-LEDGER task 201; figures fixed by tasks/archive/2026-08-claude-design-queue/design-system-v2.md §4).
  *
  * Rules: deterministic (series derive from GeFi.seed, never Math.random);
  * every app page reads ONLY from here so two surfaces can never disagree;

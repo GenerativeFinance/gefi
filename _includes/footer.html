@@ -40,12 +40,6 @@
       </a>
       <p class="muted">{{ site.tagline }}</p>
 
-      <ul class="badge-row" aria-label="Compliance posture">
-        {%- for badge in site.compliance_badges -%}
-          <li><span class="badge badge--compliance">{{ badge.label }}</span></li>
-        {%- endfor -%}
-      </ul>
-
       <ul class="site-footer__social" aria-label="Social channels">
         {%- for s in site.social -%}
           <li>

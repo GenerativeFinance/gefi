@@ -41,6 +41,8 @@ const VERSIONED_ATTEMPT = /^v\d+-attempt-\d+\.json$/;
 const CONTRACT = /^((?:(?:development|final)-)?attempt-\d+)\.contract\.json$/;
 /** #1225: an input-only file kept beside a protocol (`<id>-v<N>-inputs.json`) is not a protocol. It is listed, not read. */
 const INPUT_ONLY = /-inputs\.json$/;
+/** The version suffix is optional (#1225): `study.json` is study `study`, never `study.json`. */
+const studyIdOf = (protocolFile: string) => protocolFile.replace(/(?:-v\d+)?\.json$/, "");
 
 export type StudyAttempt = {
   file: string; stage: "development" | "final" | "single"; ordinal: number; sha256: string;
@@ -162,8 +164,7 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
     const fail = (code: string, detail = "") => new Error(`${code}:${name}${detail ? `:${detail}` : ""}`);
     let protocol: Record<string, unknown>;
     try { protocol = JSON.parse(bytes.toString("utf8")); } catch { throw fail("study_protocol_invalid"); }
-    // The version suffix is optional (#1225): `study.json` is study `study`, never `study.json`.
-    const studyId = name.replace(/(?:-v\d+)?\.json$/, "");
+    const studyId = studyIdOf(name);
     // The experiment id is declared; a protocol that omits it is named after its catalogue experiment (`gfm13-...`).
     const declared = typeof protocol.experimentId === "string" ? protocol.experimentId : null;
     const derived = studyId.match(/^gfm(\d{2})-/)?.[1];
@@ -259,11 +260,15 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
       // Entries named exactly for the study come first: its id or its protocol file's name (`<id>-v1`), as a folder or as
       // one `.json` report. Failing that, a folder counts only when a JSON file in it records this protocol's digest
       // (#1225, #1226): that is a recorded binding. A folder with any other name and no binding is not guessed at.
+      // A folder of another registered study is that study's evidence: its receipt may name this protocol as a predecessor.
       const named = [studyId, name.replace(/\.json$/, "")].flatMap(stem => [stem, `${stem}.json`]);
       const contents = (entry: string) => !directories.includes(entry) ? [entry]
         : readdirSync(join(opts.results, entry), { withFileTypes: true }).map(file => `${entry}/${file.name}${file.isDirectory() ? "/" : ""}`).sort();
       const byName = retained.filter(entry => named.includes(entry)).flatMap(contents);
-      const byDigest = byName.length ? [] : directories.filter(entry => !folders.includes(entry) &&
+      const others = protocolFiles.filter(other => other !== name);
+      const ofAnother = (entry: string) => others.some(other => entry === studyIdOf(other) || `${entry}.json` === other) ||
+        (!studyId.startsWith(`${entry}-`) && others.some(other => studyIdOf(other).startsWith(`${entry}-`)));
+      const byDigest = byName.length ? [] : directories.filter(entry => !folders.includes(entry) && !ofAnother(entry) &&
         records(join(opts.results, entry), [protocolSha256, protocolCanonicalSha256])).flatMap(contents);
       const unread = [...byName, ...byDigest];
       studiesWithoutAttempts.push({ protocolFile: name, studyId, experimentId, state: unread.length ? "results_unread" : "no_results", unread,

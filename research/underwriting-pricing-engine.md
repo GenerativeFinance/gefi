@@ -453,7 +453,7 @@ Do not start by adding an opaque deep-learning model. First specify the actuaria
 ## 11. Source register
 
 ### GeFi repository (primary evidence)
-- [Model page: `_models/underwriting-pricing-engine.md`](https://github.com/GenerativeFinance/gefi/blob/main/_models/underwriting-pricing-engine.md)
+- [Model page: `_models/underwriting-pricing-engine.md`](https://github.com/GenerativeFinance/gefi/blob/main/archive/2026-jekyll-claims/_models/underwriting-pricing-engine.md)
 - [GF-M91 model engine](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/gefi_quant/underwriting_pricing.py)
 - [GF-M91 unit tests](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/tests/test_underwriting_pricing.py)
 - [GF-M91 pre-registered protocol](https://github.com/GenerativeFinance/gefi/blob/main/platform/evaluation/gfm_protocols/GF-M91.json)

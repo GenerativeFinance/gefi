@@ -8,9 +8,9 @@
   "version": "filing-sentiment-1.0.0",
   "file": "filing-sentiment-1.0.0.json",
   "source": 0,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. This one marks the tone of a filing, and a recorded check of its input and output was run on it. The other version checks whether the probabilities of another classifier agree with the labels of reviewers.",
+  "others": [{"file":"sentiment-calibration-1.0.0.json","example":"sentiment-calibration-1.0.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/filing_sentiment.py","entry":"gefi_quant.filing_sentiment.analyse_filing"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
@@ -56,7 +56,7 @@
   "rules": [
    {"text":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit.","source":0,"place":"units.netTone"},
    {"text":"1000*category hit count/ASCII-token count; null if no token.","source":0,"place":"units.per1000Words"},
-   {"text":"A negation within negationWindow tokens before a positive term flips it to negative.","source":2,"place":"GF-M03 filing sentiment"}
+   {"text":"A negation within negationWindow tokens before a positive term flips it to negative.","source":3,"place":"GF-M03 filing sentiment"}
   ]
  },
  "example": {
@@ -107,6 +107,15 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["sentiment-calibration-1.0.0"],
+   "items": [
+    {"text":"Evidence that a sentiment score predicts returns or has investment value.","source":2,"place":"prohibitedUses[0]"},
+    {"text":"Release or approval of a classifier without a registered experiment on a permitted corpus.","source":2,"place":"prohibitedUses[1]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -133,6 +142,7 @@
  "sources": [
   {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json","sha256":"d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c"},
   {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json","sha256":"c0f1055098dd6c70b47ed3859159e167df325eddb2a1da156dc3e73543a2de3d"},
+  {"path":"platform/services/quant-engine/declarations/sentiment-calibration-1.0.0.json","sha256":"03a5660d6e9136278192d07069ed4b3683dd84afd7adc1fedf4424d19cb00374"},
   {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"fd4a88bbdc877b47e9afed362a07a058efea3e35c02512143f5f3aa478059a83"}
  ]
 }

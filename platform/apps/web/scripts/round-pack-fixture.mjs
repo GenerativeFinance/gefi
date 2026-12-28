@@ -44,6 +44,8 @@ export const PILOT_REVIEWER = [...READ, "results:review", "replay:read", "replay
 const GRANTS = { analyst: [...READ, "models:write", "models:activate", "runs:write", "evidence:write", "replay:read", "replay:run"],
   partner: PILOT_REVIEWER, second: PILOT_REVIEWER, reader: READ };
 const ROLES = { analyst: "owner", partner: "reviewer", second: "reviewer", reader: "viewer", outsider: "analyst", admin: "admin" };
+/** A person Google knows and GeFi does not: no user, no membership, and an address Google has verified. */
+export const NEWCOMER = { name: "newcomer", email: "newcomer@example.test", subject: "google|7099" };
 const VERSIONS = [["GF-M31", "startup-1_0_0"], ["GF-M32", "vc-valuation-1_0_0"], ["GF-M38", "runway-1_0_0"]];
 
 /** `mode: "staging"` serves the same project with the synthetic-data notice required (#1293); people then sign in with `signIn`. */
@@ -54,10 +56,11 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
     verifyIdentity: async (request) => {
       const header = request.headers.get("authorization") ?? "";
       // A browser token, as `signIn` makes it: unsigned claims, then the person. Its session decides whether it works.
-      const browser = people[/^Bearer e30\.[\w-]+\.([a-z]+)$/.exec(header)?.[1]]?.subject.replace("github", "google");
+      const who = /^Bearer e30\.[\w-]+\.([a-z]+)$/.exec(header)?.[1], invited = who === NEWCOMER.name;
+      const browser = invited ? NEWCOMER.subject : people[who]?.subject.replace("github", "google");
       const subject = browser ?? subjects.get(header);
       const iat = Math.floor(Date.now() / 1000);
-      return subject ? { active: true, credential_type: "user", claims: { iss: browser ? "https://accounts.google.com" : "https://github.com", sub: subject, aud: "round-pack-fixture", iat, exp: iat + 60 } }
+      return subject ? { active: true, credential_type: "user", claims: { iss: browser ? "https://accounts.google.com" : "https://github.com", sub: subject, aud: "round-pack-fixture", iat, exp: iat + 60, ...(invited ? { email: NEWCOMER.email, email_verified: true } : {}) } }
         : { active: false };
     } };
   const sql = postgres(databaseUrl, { onnotice: () => {} });
@@ -107,10 +110,10 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
     }
   };
   await equip(project, model);
+  const browserToken = (name) => `Bearer e30.${Buffer.from(JSON.stringify({ sub: name, nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.${name}`;
   /** Opens a browser session (#1273) and returns the headers the web proxy adds for it. */
   const signIn = async (name) => {
-    const claims = { sub: name, nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 };
-    const authorization = `Bearer e30.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.${name}`;
+    const authorization = browserToken(name);
     const opened = await api.request("/v1/browser-sessions", { method: "POST", headers: { authorization } });
     assert.equal(opened.status, 201, await opened.clone().text());
     return { authorization, "x-gefi-session": (await opened.json()).id };
@@ -142,7 +145,7 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
   const setRevoked = (name, revoked) => sql`update domain_project_grants set revoked_at=case when ${revoked} then now() end
     where organization_id=${org} and project_id=${project} and user_id=${ids[name]}`;
   const close = async () => { server.close(); await Promise.allSettled([sql.end(), repository.close()]); };
-  return { url: `http://127.0.0.1:${server.address().port}`, app: api, sql, call, run, equip, signIn, setGrant, setRevoked, grants: GRANTS, close };
+  return { url: `http://127.0.0.1:${server.address().port}`, app: api, sql, call, run, equip, signIn, browserToken, setGrant, setRevoked, grants: GRANTS, close };
 }
 
 export const startFromEnvironment = () => startRoundPackApi({ databaseUrl: process.env.GEFI_PACK_DATABASE_URL, python: process.env.GEFI_PACK_PYTHON,

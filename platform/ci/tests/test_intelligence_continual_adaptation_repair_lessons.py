@@ -1,8 +1,12 @@
 """#1638 to #1661: repair lessons reach the curriculum, and leave it when their evidence is withdrawn."""
 
 from dataclasses import replace
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
+from intelligence import manifest
 from intelligence.canonical import digest
 from intelligence.continual_adaptation import repair_lessons
 from intelligence.continual_adaptation.consolidation import consolidate, recheck, select
@@ -10,22 +14,39 @@ from intelligence.continual_adaptation.contracts import AdmittedInput, Refused
 from intelligence.continual_adaptation.curriculum import build_curriculum
 from intelligence.continual_adaptation.paired import Case, Observation, Plan, assess
 from intelligence.repair import benchmark, retrieval
-from intelligence.repair.history import repair, replay
+from intelligence.repair.history import observe, repair, replay
 
 FIX, OTHER_FIX = "9" * 40, "8" * 40
 EVIDENCE = {"before log": "1" * 64, "after log": "2" * 64, "fixture": "a" * 64, "environment": "b" * 64,
             "merge record": "c" * 64, "cause": "d" * 64}
 
 
-def attempt(passed=True, log="2", revision=FIX, reviewer="fixture-review"):
+def attempt(passed=True, log="2", revision=FIX, reviewer="fixture-review", author="fixture-author"):
     def run(commit, ok, evidence):
         return replay(target=benchmark.TARGET, revision=commit, fixture_sha256="a" * 64, environment_sha256="b" * 64,
                       evidence_sha256=evidence * 64, executor="fixture-replay",
                       counts={"collected": 1, "passed": int(ok), "failed": int(not ok), "skipped": 0})
-    return repair(run(benchmark.REVISION, False, "1"), candidate_revision=revision, author="fixture-author",
+    return repair(run(benchmark.REVISION, False, "1"), candidate_revision=revision, author=author,
                   after=run(revision, passed, log), reviewer=reviewer,
                   merge={"revision": revision, "pull_request": 1, "record_sha256": "c" * 64},
                   cause={"category": "timing", "evidence_sha256": "d" * 64} if reviewer else None)
+
+
+def observed(revision, conclusion):
+    """A CI run of the benchmark target at `revision`."""
+    identity = {"repository": "GenerativeFinance/gefi", "sha": revision, "run_id": "100", "run_attempt": 1,
+                "job": benchmark.TARGET.lane}
+    failed = conclusion == "failure"
+    report = {"lane": benchmark.TARGET.lane, "revision": revision, "status": "failed" if failed else "passed",
+              "dirty": False, "source_sha256": "e" * 64,
+              "producer": {"run_id": "100", "run_attempt": "1", "job": benchmark.TARGET.lane},
+              "checks": [{"name": benchmark.TARGET.check, "status": "failed" if failed else "passed",
+                          "reason": "test_failed" if failed else ""}]}
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / f"{benchmark.TARGET.lane}.json").write_text(json.dumps(report))
+        (root / manifest.MANIFEST_NAME).write_text(json.dumps(manifest.build(root, benchmark.TARGET.lane, identity)))
+        return observe(root, identity, benchmark.TARGET, conclusion=conclusion)
 
 
 def admission(receipt, skill="credit", **changes):
@@ -71,14 +92,17 @@ class Issued:
 
     def __init__(self, receipts):
         self.receipts, converted, reports = receipts, convert(receipts), gap_reports()
+        self.reports = reports
         context = {"reproduced_receipts": converted["reproduced_receipts"], "reviewers": {"evaluator", "curator"},
                    "revoked": withdrawn(receipts), "holdout": set()}
         self.curriculum = build_curriculum(reports, converted["lessons"], admitted_reports={r["digest"] for r in reports}, **context)
         self.experience = consolidate(converted["lessons"], **context)
-        self.selection = select(self.curriculum, self.experience, per_skill=2, revoked=context["revoked"], holdout=set())
+        self.selection = select(self.curriculum, self.experience, gap_reports=reports, per_skill=2,
+                                revoked=context["revoked"], holdout=set())
 
     def recheck(self, revoked):
-        return recheck(self.selection, self.curriculum, self.experience, revoked=revoked, holdout=set())
+        return recheck(self.selection, self.curriculum, self.experience, gap_reports=self.reports,
+                       revoked=revoked, holdout=set())
 
 
 class RepairLessons(unittest.TestCase):
@@ -114,6 +138,30 @@ class RepairLessons(unittest.TestCase):
         self.assertNotIn(identity, withdrawn([fixed, failed], admitted={identity}))
         self.assertIn(identity, withdrawn([fixed], admitted=set()))
         self.assertEqual(convert([fixed, failed])["excluded"], {"contested_correction": 1, "unsuccessful_repair": 1})
+
+    def test_a_follow_up_repair_that_starts_from_the_failing_fix_contests_it(self):
+        fixed = attempt()
+        follow_up = repair(replay(target=benchmark.TARGET, revision=FIX, fixture_sha256="a" * 64, environment_sha256="b" * 64,
+                                  evidence_sha256="3" * 64, executor="fixture-replay",
+                                  counts={"collected": 1, "passed": 0, "failed": 1, "skipped": 0}),
+                           candidate_revision=OTHER_FIX, author="someone")
+        served = serve([fixed, follow_up])
+        self.assertEqual((served["correction"], served["contested"]), (None, [fixed["receipt_sha256"]]))
+        self.assertEqual(Issued([fixed]).recheck(withdrawn([fixed, follow_up]))["state"], "stale")
+
+    def test_an_observed_failure_at_the_fix_revision_contests_it(self):
+        fixed, identity = attempt(), attempt()["receipt_sha256"]
+        for conclusion, contested in (("failure", True), ("success", False)):
+            seen = observed(FIX, conclusion)
+            served = serve([fixed, seen])
+            self.assertEqual((served["correction"] is None, identity in withdrawn([fixed, seen])), (contested, contested))
+        failure = observed(FIX, "failure")
+        self.assertNotIn(identity, withdrawn([fixed, failure], {failure["manifest_sha256"]}))
+        self.assertNotIn(identity, withdrawn([fixed, failure], admitted={identity}))
+
+    def test_an_author_in_other_letter_case_cannot_admit_their_own_repair(self):
+        receipt = attempt(author="Curator")
+        self.assertEqual(convert([receipt])["excluded"], {"admitted_by_repair_author": 1})
 
     def test_only_admitted_independent_corrections_become_lessons(self):
         receipt, unreviewed = attempt(), attempt(reviewer=None)
