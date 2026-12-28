@@ -333,7 +333,7 @@ export async function admitGfmExperiments(opts: {
   runs: ManifestRepository; evidence: EvidenceRepository; context: Admission;
   scope: { tenantId: string; projectId: string }; sourceRevision: string; sourceDigest: string; environmentDigest: string; policy: string;
   /** The experiment runner (evaluation/gfm_experiments.py); recorded in the manifest parameters. */
-  runner: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string; pythonVersion: string;
+  runner: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string | Promise<string>; pythonVersion: string;
   referencePlans: ReferencePlan[]; producerRoot: string; evaluationRoot: string;
   /** Before execution: each experiment's measurement module, relative to evaluationRoot (the runner's --measures). */
   measures: () => Record<string, Identity>;
@@ -366,7 +366,7 @@ export async function admitGfmExperiments(opts: {
       manifestId: manifest.manifestId, parentAttemptId: null, createdAt: startedAt });
     frozen.push({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement });
   }
-  const reports = opts.observe();
+  const reports = await opts.observe();
   return Promise.all(frozen.map(async ({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement }) => {
     const bytes = readFileSync(join(reports, `${protocol.experimentId}.json`));
     const report = JSON.parse(bytes.toString("utf8")) as Report;
