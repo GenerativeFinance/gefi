@@ -1,0 +1,769 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M50",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-securitization-modeler",
+    "modelVersionId": "securitization-1_2_0",
+    "module": "gefi_quant.securitization_120",
+    "path": "services/quant-engine/gefi_quant/securitization_120.py",
+    "version": "securitization-1.2.0",
+    "entry": "gefi_quant.securitization_120.model_securitization",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-securitization_120",
+      "sha256": "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",
+      "mediaType": "text/x-python",
+      "bytes": 13129
+    }
+  },
+  "source": {
+    "revision": "6a729ae962b3ad8b281f6d2d6912bffa243e8c5b",
+    "digest": "ec88b671930056828c487b7d7e4fd42415be599860db58533192702ba038c7d5"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "c2d4d378d8500f13b888cd36dda5c75746712154be50013272f64b3375990302",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-securitization-modeler",
+      "modelVersionId": "securitization-1_2_0",
+      "sourceRevision": "6a729ae962b3ad8b281f6d2d6912bffa243e8c5b",
+      "sourceDigest": "ec88b671930056828c487b7d7e4fd42415be599860db58533192702ba038c7d5",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-securitization_120",
+        "sha256": "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",
+        "mediaType": "text/x-python",
+        "bytes": 13129
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M50",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M50",
+        "experimentVersion": "v1",
+        "protocolSha256": "e41cb98a3ffc860ca0ee3957f5078e2391476ec5ff1644667c2a252b7018c1fd",
+        "populationInputSha256": "753513d3a224e59a35f1c61447148033b159968645a56e0f5882ed25da272a1a",
+        "population": [
+          "a_prepayment_is_not_a_loss",
+          "a_loss_fails_the_test",
+          "a_failed_senior_test_cuts_the_junior_interest",
+          "a_recovery_counts_as_cash",
+          "cover_exactly_at_the_limit",
+          "cover_one_millionth_below_the_limit",
+          "the_reserve_pays_fees_and_interest",
+          "shares_until_a_test_fails",
+          "losses_at_and_above_their_limit",
+          "a_price_at_par_earns_the_coupon",
+          "a_pool_from_constant_rates",
+          "notes_above_the_pool_rejected",
+          "a_loss_recovered_twice_rejected",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "securitization-120-2026-12-27",
+        "producer": {
+          "module": "gefi_quant.securitization_120",
+          "path": "services/quant-engine/gefi_quant/securitization_120.py",
+          "version": "securitization-1.2.0",
+          "entry": "gefi_quant.securitization_120.model_securitization",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m50.py",
+          "sha256": "3b8196f9da13d89dde0481c60e15821f085912e78dd8ef5ed07be67013d9e867",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M50",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "c2d4d378d8500f13b888cd36dda5c75746712154be50013272f64b3375990302",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 104,
+        "description": "Every hand-derived check of the frozen securitization-120-2026-12-27 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose currency, rules, dates or notes do not belong to the input"
+      },
+      {
+        "id": "pool-mismatch-count",
+        "metricId": "pool-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Collections, losses, recoveries or balances of the pool that differ from the input or from the declared constant rates"
+      },
+      {
+        "id": "test-mismatch-count",
+        "metricId": "test-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Numerators, denominators, ratios or states of a test, or the test that diverts interest, that differ from the recomputation"
+      },
+      {
+        "id": "payment-mismatch-count",
+        "metricId": "payment-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Fees, interest, principal, unpaid interest, paid-back losses, moves of the reserve or cash left over that differ from the recomputation"
+      },
+      {
+        "id": "balance-mismatch-count",
+        "metricId": "balance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Opening and closing balances, unpaid interest, losses or credit support of a note that differ from the recomputation"
+      },
+      {
+        "id": "summary-mismatch-count",
+        "metricId": "summary-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Totals, average lives, cash multiples, first diversion or totals of the pool that differ from the recomputation"
+      },
+      {
+        "id": "yield-mismatch-count",
+        "metricId": "yield-mismatch-count",
+        "unit": "notes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Notes whose yield does not discount the receipts to the price, or whose reason for having no yield is not the declared one"
+      },
+      {
+        "id": "cash-mismatch-count",
+        "metricId": "cash-mismatch-count",
+        "unit": "payment dates",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Payment dates on which the cash that comes in differs from the cash that goes out, summed from the reported amounts alone"
+      },
+      {
+        "id": "shorter-pool-mismatch-count",
+        "metricId": "shorter-pool-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the same deal without its last period changes a payment date before its own last one"
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "metricId": "list-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the notes and tests in reverse order give another result, apart from the order of the tests"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "cae3b6b1f9656dc6f81c57485fe3b6876149344a72b7d4d19e60419cc5d49ff9",
+  "attempt": {
+    "id": "GF-M50-attempt-1",
+    "runId": "GF-M50",
+    "manifestId": "c2d4d378d8500f13b888cd36dda5c75746712154be50013272f64b3375990302",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-28T00:27:35.589Z"
+  },
+  "receipt": {
+    "id": "GF-M50-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M50",
+    "attemptId": "GF-M50-attempt-1",
+    "manifestId": "c2d4d378d8500f13b888cd36dda5c75746712154be50013272f64b3375990302",
+    "modelVersionId": "securitization-1_2_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M50",
+      "sha256": "ea7e0bca7bb30c1c4230692c4585848bfcbe20fe5e1e7ec65e029e9c4dc8a720",
+      "mediaType": "application/json",
+      "bytes": 10512
+    },
+    "createdAt": "2026-12-28T00:28:26.629Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M50-result-1",
+    "experimentId": "GF-M50",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M50",
+      "status": "passed",
+      "sourceRevision": "6a729ae962b3ad8b281f6d2d6912bffa243e8c5b"
+    },
+    "attemptId": "GF-M50-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "c2d4d378d8500f13b888cd36dda5c75746712154be50013272f64b3375990302",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "f093587db4fbf790da9829b1922899ba332b5255838858ff074bd640dd87bdd0",
+    "criteriaDigest": "cae3b6b1f9656dc6f81c57485fe3b6876149344a72b7d4d19e60419cc5d49ff9",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 104,
+        "unit": "checks",
+        "denominator": 104,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 131,
+        "interval": null
+      },
+      {
+        "id": "pool-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 7974,
+        "interval": null
+      },
+      {
+        "id": "test-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 8764,
+        "interval": null
+      },
+      {
+        "id": "payment-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 16714,
+        "interval": null
+      },
+      {
+        "id": "balance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 6154,
+        "interval": null
+      },
+      {
+        "id": "summary-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 4704,
+        "interval": null
+      },
+      {
+        "id": "yield-mismatch-count",
+        "value": 0,
+        "unit": "notes",
+        "denominator": 380,
+        "interval": null
+      },
+      {
+        "id": "cash-mismatch-count",
+        "value": 0,
+        "unit": "payment dates",
+        "denominator": 886,
+        "interval": null
+      },
+      {
+        "id": "shorter-pool-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 31,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 131,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "failed-test-count",
+        "value": 328,
+        "unit": "tests",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "diverted-date-count",
+        "value": 200,
+        "unit": "payment dates",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "written-down-note-count",
+        "value": 100,
+        "unit": "notes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "yield-count",
+        "value": 68,
+        "unit": "notes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "default-forecast-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 405,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M50-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-28T00:27:35.589Z",
+    "completedAt": "2026-12-28T00:28:26.629Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric default-forecast-error has no value (protocol): unavailable: no permitted record of real loans is part of this study"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M50",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M50-attempt-1",
+    "status": "passed",
+    "sourceRevision": "6a729ae962b3ad8b281f6d2d6912bffa243e8c5b",
+    "manifestId": "c2d4d378d8500f13b888cd36dda5c75746712154be50013272f64b3375990302",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "f093587db4fbf790da9829b1922899ba332b5255838858ff074bd640dd87bdd0",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 104,
+        "description": "Every hand-derived check of the frozen securitization-120-2026-12-27 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose currency, rules, dates or notes do not belong to the input"
+      },
+      {
+        "id": "pool-mismatch-count",
+        "metricId": "pool-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Collections, losses, recoveries or balances of the pool that differ from the input or from the declared constant rates"
+      },
+      {
+        "id": "test-mismatch-count",
+        "metricId": "test-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Numerators, denominators, ratios or states of a test, or the test that diverts interest, that differ from the recomputation"
+      },
+      {
+        "id": "payment-mismatch-count",
+        "metricId": "payment-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Fees, interest, principal, unpaid interest, paid-back losses, moves of the reserve or cash left over that differ from the recomputation"
+      },
+      {
+        "id": "balance-mismatch-count",
+        "metricId": "balance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Opening and closing balances, unpaid interest, losses or credit support of a note that differ from the recomputation"
+      },
+      {
+        "id": "summary-mismatch-count",
+        "metricId": "summary-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Totals, average lives, cash multiples, first diversion or totals of the pool that differ from the recomputation"
+      },
+      {
+        "id": "yield-mismatch-count",
+        "metricId": "yield-mismatch-count",
+        "unit": "notes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Notes whose yield does not discount the receipts to the price, or whose reason for having no yield is not the declared one"
+      },
+      {
+        "id": "cash-mismatch-count",
+        "metricId": "cash-mismatch-count",
+        "unit": "payment dates",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Payment dates on which the cash that comes in differs from the cash that goes out, summed from the reported amounts alone"
+      },
+      {
+        "id": "shorter-pool-mismatch-count",
+        "metricId": "shorter-pool-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the same deal without its last period changes a payment date before its own last one"
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "metricId": "list-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the notes and tests in reverse order give another result, apart from the order of the tests"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 104,
+        "unit": "checks",
+        "denominator": 104,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 131,
+        "interval": null
+      },
+      {
+        "id": "pool-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 7974,
+        "interval": null
+      },
+      {
+        "id": "test-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 8764,
+        "interval": null
+      },
+      {
+        "id": "payment-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 16714,
+        "interval": null
+      },
+      {
+        "id": "balance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 6154,
+        "interval": null
+      },
+      {
+        "id": "summary-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 4704,
+        "interval": null
+      },
+      {
+        "id": "yield-mismatch-count",
+        "value": 0,
+        "unit": "notes",
+        "denominator": 380,
+        "interval": null
+      },
+      {
+        "id": "cash-mismatch-count",
+        "value": 0,
+        "unit": "payment dates",
+        "denominator": 886,
+        "interval": null
+      },
+      {
+        "id": "shorter-pool-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 31,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 131,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "failed-test-count",
+        "value": 328,
+        "unit": "tests",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "diverted-date-count",
+        "value": 200,
+        "unit": "payment dates",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "written-down-note-count",
+        "value": 100,
+        "unit": "notes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "yield-count",
+        "value": 68,
+        "unit": "notes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "default-forecast-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 405,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric default-forecast-error has no value (protocol): unavailable: no permitted record of real loans is part of this study"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "ea7e0bca7bb30c1c4230692c4585848bfcbe20fe5e1e7ec65e029e9c4dc8a720"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M50.json",
+    "sha256": "ea7e0bca7bb30c1c4230692c4585848bfcbe20fe5e1e7ec65e029e9c4dc8a720",
+    "bytes": 10512,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M50\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 162,\n  \"modelDefinitionId\": \"model-securitization-modeler\",\n  \"protocolSha256\": \"e41cb98a3ffc860ca0ee3957f5078e2391476ec5ff1644667c2a252b7018c1fd\",\n  \"population\": {\n    \"study\": \"securitization-120-2026-12-27\",\n    \"inputSha256\": \"753513d3a224e59a35f1c61447148033b159968645a56e0f5882ed25da272a1a\",\n    \"referenceCases\": 14,\n    \"modelExecutions\": 405\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m50.py from the declared rules: a list of claims in order of payment is met from three purses (interest, reserve and principal), and the account of each note is rebuilt from its receipts; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 104,\n      \"description\": \"Every hand-derived check of the frozen securitization-120-2026-12-27 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"metricId\": \"status-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions of the study and grid that return no result, or whose currency, rules, dates or notes do not belong to the input\"\n    },\n    {\n      \"id\": \"pool-mismatch-count\",\n      \"metricId\": \"pool-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Collections, losses, recoveries or balances of the pool that differ from the input or from the declared constant rates\"\n    },\n    {\n      \"id\": \"test-mismatch-count\",\n      \"metricId\": \"test-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Numerators, denominators, ratios or states of a test, or the test that diverts interest, that differ from the recomputation\"\n    },\n    {\n      \"id\": \"payment-mismatch-count\",\n      \"metricId\": \"payment-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Fees, interest, principal, unpaid interest, paid-back losses, moves of the reserve or cash left over that differ from the recomputation\"\n    },\n    {\n      \"id\": \"balance-mismatch-count\",\n      \"metricId\": \"balance-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Opening and closing balances, unpaid interest, losses or credit support of a note that differ from the recomputation\"\n    },\n    {\n      \"id\": \"summary-mismatch-count\",\n      \"metricId\": \"summary-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Totals, average lives, cash multiples, first diversion or totals of the pool that differ from the recomputation\"\n    },\n    {\n      \"id\": \"yield-mismatch-count\",\n      \"metricId\": \"yield-mismatch-count\",\n      \"unit\": \"notes\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Notes whose yield does not discount the receipts to the price, or whose reason for having no yield is not the declared one\"\n    },\n    {\n      \"id\": \"cash-mismatch-count\",\n      \"metricId\": \"cash-mismatch-count\",\n      \"unit\": \"payment dates\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Payment dates on which the cash that comes in differs from the cash that goes out, summed from the reported amounts alone\"\n    },\n    {\n      \"id\": \"shorter-pool-mismatch-count\",\n      \"metricId\": \"shorter-pool-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which the same deal without its last period changes a payment date before its own last one\"\n    },\n    {\n      \"id\": \"list-order-mismatch-count\",\n      \"metricId\": \"list-order-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which the notes and tests in reverse order give another result, apart from the order of the tests\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"status-mismatch-count\": \"passed\",\n    \"pool-mismatch-count\": \"passed\",\n    \"test-mismatch-count\": \"passed\",\n    \"payment-mismatch-count\": \"passed\",\n    \"balance-mismatch-count\": \"passed\",\n    \"summary-mismatch-count\": \"passed\",\n    \"yield-mismatch-count\": \"passed\",\n    \"cash-mismatch-count\": \"passed\",\n    \"shorter-pool-mismatch-count\": \"passed\",\n    \"list-order-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m50.py\",\n    \"sha256\": \"3b8196f9da13d89dde0481c60e15821f085912e78dd8ef5ed07be67013d9e867\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 104.0,\n      \"unit\": \"checks\",\n      \"denominator\": 104,\n      \"interval\": null\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 131,\n      \"interval\": null\n    },\n    {\n      \"id\": \"pool-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 7974,\n      \"interval\": null\n    },\n    {\n      \"id\": \"test-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 8764,\n      \"interval\": null\n    },\n    {\n      \"id\": \"payment-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 16714,\n      \"interval\": null\n    },\n    {\n      \"id\": \"balance-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 6154,\n      \"interval\": null\n    },\n    {\n      \"id\": \"summary-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 4704,\n      \"interval\": null\n    },\n    {\n      \"id\": \"yield-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"notes\",\n      \"denominator\": 380,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cash-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"payment dates\",\n      \"denominator\": 886,\n      \"interval\": null\n    },\n    {\n      \"id\": \"shorter-pool-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 120,\n      \"interval\": null\n    },\n    {\n      \"id\": \"list-order-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 120,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 31,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 131.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"failed-test-count\",\n      \"value\": 328.0,\n      \"unit\": \"tests\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"diverted-date-count\",\n      \"value\": 200.0,\n      \"unit\": \"payment dates\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"written-down-note-count\",\n      \"value\": 100.0,\n      \"unit\": \"notes\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"yield-count\",\n      \"value\": 68.0,\n      \"unit\": \"notes\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"default-forecast-error\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 405,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"default-forecast-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted record of real loans is part of this study\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
