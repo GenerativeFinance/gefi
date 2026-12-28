@@ -113,6 +113,13 @@
       "basis": "registered_text",
       "derivation": "24 checks on the 7 frozen reference cases. 7 reference executions plus 8: 2 dilution rounds by 2 exit multiples, and 2 exit dates on each of 2 cases."
     },
+    "GF-M36": {
+      "protocolSha256": "3f1c881ff0f7faca91c2245c9be36101a58258211bbf2e0cd13b41de941369c6",
+      "referenceChecks": 21,
+      "modelExecutions": 368,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "21 checks on the 7 frozen reference cases. 7 reference executions plus 361: 3 kinds x 5 round prices x 3 discounts x 6 caps = 270, 5 instrument sets at 3 round prices = 15 and the same 15 in reverse order, 9 interest cases, 7 pairs of post-money SAFEs, 2 money scales on the 3 study cases and 12 set cases without interest = 30, and 15 refusals."
+    },
     "GF-M38": {
       "protocolSha256": "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1",
       "referenceChecks": 24,

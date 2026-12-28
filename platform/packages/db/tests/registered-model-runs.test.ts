@@ -12,7 +12,7 @@ import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 
-// Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #195, #202). Each needs
+// Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #173, #177, #195, #198, #201, #202). Each needs
 // its adopted evidence, its version and an activation, in that order. scripts/test-project-evidence.sh starts the database.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path));
@@ -21,6 +21,10 @@ type Input = Record<string, unknown>;
 type Case = { id: string; input: Input; observed: Record<string, unknown> };
 type Model = { experiment: string; versionId: string; tag: string; declaration?: string; study: string; passes?: string;
   entry?: (recorded: Case) => Case;
+  /** The last digits differ between computers, and so does the digest of the whole result. */
+  rounded?: true;
+  /** How a run ends that the model stopped, when it is not `blocked`. */
+  stops?: "inconclusive";
   blocked?: { input: (cases: Case[]) => Input; reason: string } };
 const MODELS: Model[] = [
   { experiment: "GF-M29", versionId: "growth-equity-1_0_0", tag: "growth-equity-1.0.0", study: "growth-equity-2026-12-04",
@@ -58,7 +62,19 @@ const MODELS: Model[] = [
     blocked: { input: cases => cases.find(entry => entry.id === "blocked-funding")!.input, reason: "blocked_insufficient_funding" } },
   { experiment: "GF-M23", versionId: "lbo-1_0_0", tag: "lbo-1.0.0", study: "lbo-2026-12-04",
     blocked: { input: cases => cases.find(entry => entry.id === "unfunded-entry")!.input, reason: "blocked_entry_funding" } },
+  { experiment: "GF-M61", versionId: "merger-arbitrage-spread-1_0_0", tag: "merger-arbitrage-spread-1.0.0", study: "merger-arbitrage-2026-12-04",
+    blocked: { input: cases => cases.find(entry => entry.id === "stale-quote-suspends")!.input, reason: "signal_suspended" } },
+  { experiment: "GF-M65", versionId: "avellaneda-stoikov-replay-1_0_0", tag: "avellaneda-stoikov-replay-1.0.0", study: "market-making-2026-12-04", passes: "computed_provisional" },
+  { experiment: "GF-M86", versionId: "depeg-monitor-1_0_0", tag: "depeg-monitor-1.0.0", study: "depeg-monitor-2026-12-04", passes: "computed_observed", stops: "inconclusive",
+    blocked: { input: cases => cases.find(entry => entry.id === "venue-outage")!.input, reason: "insufficient_coverage" } },
+  { experiment: "GF-M89", versionId: "quote-iv-black76-1_0_0", tag: "quote-iv-black76-1.0.0", study: "quote-iv-2026-12-03", passes: "computed_provisional", stops: "inconclusive", rounded: true,
+    blocked: { input: cases => cases.find(entry => entry.id === "bounded-nonconvergence")!.input, reason: "unavailable_no_identifiable_quotes" } },
+  // It has no result that stops halfway: contracts that cannot be converted are refused.
+  { experiment: "GF-M36", versionId: "conversion-1_0_0", tag: "conversion-1.0.0", study: "conversion-s04-2026-12-04" },
 ];
+/** Every number to 11 decimals, so that two computers agree on it. */
+const rounded = (value: unknown): unknown => typeof value === "number" ? Math.round(value * 1e11) / 1e11 + 0 : Array.isArray(value) ? value.map(rounded)
+  : typeof value === "object" && value !== null ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== "artifactSha256").map(([key, item]) => [key, rounded(item)])) : value;
 const casesOf = ({ study, entry }: Model): Case[] => {
   const { cases } = JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()) as { cases: Case[] };
   return entry ? cases.map(entry) : cases;
@@ -149,15 +165,18 @@ if (!database) {
           continue;
         }
         const { wire, output } = await outputOf(response);
-        expect(output, id).toEqual(observed);
-        expect(wire, id).toMatchObject((observed.computationStatus ?? "computed") === (member.passes ?? "computed") ? { status: "passed" } : { status: "blocked", reason: observed.code ?? observed.computationStatus });
-        seen[wire.status as "passed" | "blocked"]++;
+        if (member.rounded) expect(rounded(output), id).toEqual(rounded(observed)); else expect(output, id).toEqual(observed);
+        // GF-M61 states no computation status. It says whether its signal is suspended.
+        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : member.stops ?? "blocked", reason: observed.code ?? state });
+        seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
       if (member.blocked) {
         const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;
-        expect(wire).toMatchObject({ status: "blocked", reason });
-        expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] } : { computationStatus: reason });
+        expect(wire).toMatchObject({ status: member.stops ?? "blocked", reason });
+        expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] }
+          : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : { computationStatus: reason });
       }
       expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       return seen;
@@ -204,6 +223,21 @@ if (!database) {
     }, 120_000);
     it("GF-M23 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[13]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M61 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[14]!)).toEqual({ passed: 8, blocked: 3, refused: 1 });
+    }, 120_000);
+    it("GF-M65 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[15]!)).toEqual({ passed: 2, blocked: 0, refused: 0 });
+    }, 120_000);
+    it("GF-M86 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[16]!)).toEqual({ passed: 8, blocked: 5, refused: 1 });
+    }, 120_000);
+    it("GF-M89 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[17]!)).toEqual({ passed: 15, blocked: 17, refused: 0 });
+    }, 120_000);
+    it("GF-M36 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[18]!)).toEqual({ passed: 4, blocked: 0, refused: 3 });
     }, 120_000);
   });
 }

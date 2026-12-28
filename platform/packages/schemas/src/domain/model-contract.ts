@@ -64,7 +64,12 @@ function kindOf(schema: Schema): ResultField["kind"] | null {
   }
   if (has(schema, "integer")) return "integer";
   if (has(schema, "number")) return "decimal";
-  if (object(schema.properties)) return "numerator" in schema.properties && "denominator" in schema.properties ? "fraction" : null;
+  if (object(schema.properties)) {
+    const { exact, value, ...rest } = schema.properties;
+    // Some producers send an exact ratio together with its rounded number.
+    const ratio = object(exact) && value !== undefined && !Object.keys(rest).length ? exact.properties : schema.properties;
+    return object(ratio) && "numerator" in ratio && "denominator" in ratio ? "fraction" : null;
+  }
   if (has(schema, "string")) {
     // Exact amounts travel as digit strings. A free-text field also accepts a letter; a date does not accept "1".
     if (!matches(schema, "1") || matches(schema, "a")) return "text";
@@ -164,6 +169,7 @@ export type Series = { group: string; field: string; unit: FieldUnit; points: Se
 
 function exactValue(value: unknown): { exact: string | null; plot: number | null } {
   if (object(value)) {
+    if (object(value.exact)) return exactValue(value.exact);
     const [top, bottom] = [value.numerator, value.denominator].map(part => typeof part === "number" ? String(part) : part);
     if (typeof top !== "string" || typeof bottom !== "string" || Number(bottom) === 0) return { exact: null, plot: null };
     const plot = Number(top) / Number(bottom);
@@ -174,6 +180,9 @@ function exactValue(value: unknown): { exact: string | null; plot: number | null
 }
 
 /** The drawable series of one table in one stored result. Rows of separate parents stay in separate groups. */
+/** One field of a row. A dotted name reads a value inside a group of the row, such as "pnl.total". */
+export const rowField = (row: Schema, name: string): unknown => name.split(".").reduce<unknown>((value, step) => object(value) ? value[step] : undefined, row);
+
 export function resultSeries(table: ResultTable, output: unknown): Series[] {
   if (!table.axis) return [];
   const groups: { group: string; rows: Schema[] }[] = [];
@@ -190,7 +199,7 @@ export function resultSeries(table: ResultTable, output: unknown): Series[] {
   const { field: axis } = table.axis;
   return groups.flatMap(({ group, rows }) => table.fields.filter(field => field.kind !== "text" && field.name !== axis)
     .map(field => ({ group, field: field.name, unit: field.unit,
-      points: rows.map(row => ({ x: typeof row[axis] === "string" || typeof row[axis] === "number" ? row[axis] : null, ...exactValue(row[field.name]) })) }))
+      points: rows.map(row => ({ x: typeof row[axis] === "string" || typeof row[axis] === "number" ? row[axis] : null, ...exactValue(rowField(row, field.name)) })) }))
     .filter(series => series.points.length > 0));
 }
 

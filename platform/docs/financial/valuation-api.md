@@ -11,6 +11,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M26 Carve-out | `carve-out-1_0_0` | `carve-out-1.0.0.json` |
 | GF-M29 Growth equity | `growth-equity-1_0_0` | `growth-equity-1.0.0.json` |
 | GF-M30 IPO | `ipo-1_0_0` | `ipo-1.0.0.json` |
+| GF-M36 SAFE and note conversion | `conversion-1_0_0` | `conversion-1.0.0.json` |
 | GF-M42 Project finance | `project-finance-1_0_0` | `project-finance-1.0.0.json` |
 | GF-M43 Infrastructure | `infrastructure-1_0_0` | `infrastructure-1.0.0.json` |
 | GF-M45 Property development | `re-development-1_0_0` | `re-development-1.0.0.json` |
@@ -21,7 +22,11 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M23 LBO | `lbo-1_0_0` | `lbo-1.0.0.json` |
 | GF-M28 Purchase price allocation | `purchase-allocation-1_0_0` | `purchase-allocation-1.0.0.json` |
 | GF-M49 Working capital | `working-capital-1_0_0` | `working-capital-accounting-1.0.0.json` |
+| GF-M61 Merger arbitrage | `merger-arbitrage-spread-1_0_0` | `merger-arbitrage-spread-1.0.0.json` |
+| GF-M65 Market making | `avellaneda-stoikov-replay-1_0_0` | `avellaneda-stoikov-replay-1.0.0.json` |
 | GF-M83 Deposit behaviour | `deposit-behavior-1_0_0` | `deposit-behavior-1.0.0.json` |
+| GF-M86 Stablecoin peg monitor | `depeg-monitor-1_0_0` | `depeg-monitor-1.0.0.json` |
+| GF-M89 Implied volatility | `quote-iv-black76-1_0_0` | `quote-iv-black76-1.0.0.json` |
 | GF-M90 LP treasury | `lp-treasury-1_0_0` | `lp-treasury-1.0.0.json` |
 | GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
@@ -63,6 +68,7 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 
 | Model | `blocked` when | What `passed` does not say |
 | --- | --- | --- |
+| GF-M36 | Never. Terms that it cannot convert are refused, for example `QUALIFIED_FINANCING_NOT_MET` or `CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION` | Nobody has compared the terms with a signed contract. Shares are fractions, and no share is issued |
 | GF-M43 | Debt is left at handback (`blocked_terminal_debt`), or a payment is missed without default terms (`blocked_default_terms_required`) | Its scenarios are not calibrated |
 | GF-M45 | The debt or the cash reserve is not covered (`blocked_funding`) | Homes may be unsold or money uncollected: read `realizationStatus`. Profit is then null |
 | GF-M46 | The sources do not cover the acquisition or exit (`unfunded_scenario`), or a payment is missed without default terms (`blocked_default_terms_required`) | No comparable sales were checked |
@@ -71,7 +77,11 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M23 | Sources and uses differ at entry (`blocked_entry_funding`), or the debt cannot be paid before the exit (`blocked_debt_funding`) | The exit value is supplied, and lenders may still lose money: read `solvencyStatus` before the return |
 | GF-M28 | A supplied value is unresolved (`blocked_unresolved_valuations`), or the price is below the net assets (`bargain_review_required`) | The allocation is provisional. Nobody has checked the fair values, useful lives or deferred tax |
 | GF-M49 | Never | Every flow is supplied, so it is not a forecast. The separate GF-M49 forecast study failed |
+| GF-M61 | The quote or the terms are stale, no public terms exist by the cutoff, or the outcome is already known (`signal_suspended`; the result lists the reasons), or the input asks for a proof | The gap is not a probability that the deal closes. Prices and sources are supplied and not checked. Dividends, borrowing, tax and trading costs are not modelled |
+| GF-M65 | The input asks for a proof | A simulation on supplied events. No order is sent, and queue position, fees and funding are not modelled, so its profit is not a trading result |
 | GF-M83 | The input asks for a proof (`UNSUPPORTED_CAPABILITY`) | It measures past accounts. Read `forecastAccuracy`: no balance forecast is supported |
+| GF-M86 | The input asks for a proof. With too few usable quotes the run is `inconclusive` (`insufficient_coverage`), and never normal | Quotes and documents are supplied and not checked. How well it finds real depegs is not measured, and no alert is sent |
+| GF-M89 | The input asks for a proof. When no price has a volatility that fits, the run is `inconclusive` (`unavailable_no_identifiable_quotes`) | Some prices can be left out: read `excludedCount` and the status of each. It is no volatility surface and no forecast. The last digits can differ between computers |
 | GF-M90 | The cash plan breaks a floor or misses an obligation before any proposal is added (`infeasible_scenario_constraints`), or the input asks for a proof | The plan is not the best one, and no transfer is made. Rejected proposals are listed in the result |
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.

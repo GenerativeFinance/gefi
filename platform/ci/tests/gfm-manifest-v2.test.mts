@@ -65,7 +65,7 @@ test("every registered protocol is classified, and the summary names each invali
   const checks = await Promise.all(protocols.map(({ protocol, bytes }) => check(protocol as unknown as GfmProtocol, bytes)));
   const summary = summarizeManifestV2(checks);
   assert.equal(summary.checked, protocols.length);
-  assert.deepEqual(summary, { checked: 47, valid: 47, invalid: {} });
+  assert.deepEqual(summary, { checked: 48, valid: 48, invalid: {} });
   // Five v1 protocols mention simulation, seeds, pseudo-random paths or a stochastic model. Their newest version states the
   // randomness in a typed field (#1835); without it, v1 is refused as before.
   const folder = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;
@@ -162,6 +162,45 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
     cpSync(registered, folder, { recursive: true });
     writeFileSync(join(folder, "GF-M88.json"), readFileSync(join(registered, "GF-M88.json"), "utf8") + " ");
     assert.throws(() => loadProtocols(folder), /gfm_protocol_revision_supersedes:GF-M88:v2$/);
+  } finally { rmSync(folder, { recursive: true, force: true }); }
+});
+
+test("a first version in the closed format executes its pinned plan, and a plan that differs is refused by name", () => {
+  const [only, ...later] = protocolVersions<Document>(registered, "GF-M36");
+  const plan = readFileSync(join(registered, "plans/GF-M36.json")), document = JSON.parse(only.bytes.toString("utf8")) as Document;
+  assert.equal(later.length, 0);
+  assert.equal(document.cataloguePlan.sha256, sha(plan));
+  const { randomness, ...executed } = only.protocol;
+  assert.deepEqual(executed, JSON.parse(plan.toString("utf8")));
+  assert.deepEqual(randomness, { kind: "deterministic" });
+  // It had already run when it was written, and says so.
+  assert.deepEqual([document.data.priorAccess.kind, document.data.priorAccess.designation], ["previously_viewed", "exploratory"]);
+  assert.ok(sameExecutedProtocol(only.protocol, only.protocol));
+  assert.ok(!sameExecutedProtocol(only.protocol, { ...only.protocol, issue: 1 }));
+
+  const folder = mkdtempSync(join(tmpdir(), "gfm-plan-"));
+  try {
+    const refused = (reason: string, edit: (d: Document) => void, change = () => {}) => {
+      cpSync(registered, folder, { recursive: true });
+      const copy = structuredClone(document);
+      edit(copy);
+      writeFileSync(join(folder, "GF-M36.json"), JSON.stringify(copy));
+      change();
+      assert.throws(() => loadProtocols(folder), new RegExp(`^Error: ${reason}$`), reason);
+    };
+    const v1 = (reason: string) => `gfm_protocol_revision_${reason}:GF-M36:v1`;
+    refused(v1("plan"), () => {}, () => writeFileSync(join(folder, "plans/GF-M36.json"), Buffer.concat([plan, Buffer.from(" ")])));
+    refused(v1("undeclared"), d => { delete d.cataloguePlan; });
+    refused(v1("invalid_cataloguePlan.path"), d => { d.cataloguePlan.path = "evaluation/gfm_protocols/plans/GF-M35.json"; });
+    refused(v1("identity"), d => { d.version = "v2"; });
+    refused(v1("sources"), d => { d.data.sources[0].snapshotSha256 = "0".repeat(64); });
+    refused(v1("criteria"), d => { d.criteria[0].threshold = 20; });
+    refused(v1("metrics"), d => { d.metrics.pop(); });
+    refused(v1("randomness"), d => { d.environment.randomness = { kind: "seeded", seeds: [1], generator: "x" }; });
+    // A plan runs only through a closed protocol. One for a protocol in the older format is refused.
+    cpSync(registered, folder, { recursive: true });
+    writeFileSync(join(folder, "plans/GF-M19.json"), plan);
+    assert.throws(() => loadProtocols(folder), /^Error: gfm_protocol_unregistered:plans\/GF-M19\.json$/);
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 

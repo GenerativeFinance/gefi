@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { csvCell, exactText, factDifferences, modelRunBody, openModelRun, readable, readModelContract, replayModelRun, resultFacts, startModelRun, tableCsv, tableRows } from "./model-run.ts";
+import { csvCell, exactText, factDifferences, modelRunBody, openModelRun, readable, readModelContract, replayModelRun, resultFacts, shownOutput, startModelRun, tableCsv, tableRows } from "./model-run.ts";
 
 const scope = { tenantId: "10000000-0000-4000-8000-000000000001", projectId: "alpha" }, versionId = "growth-equity-1_0_0";
 const digest = letter => letter.repeat(64), signal = () => new AbortController().signal;
@@ -101,6 +101,9 @@ test("writes values for reading without losing a digit", () => {
     ["−1,234,567,890,123,456.78 USD", "0.05 USD", "1,500 minor units", "5.25%", "−0.0005%"]);
   assert.deepEqual([readable("dscr", { status: "finite", numerator: "5", denominator: "4" }, usd), readable("dscr", { status: "no_debt", numerator: null, denominator: null }, usd), readable("x", null, usd), exactText({ numerator: 1, denominator: 3 })],
     ["5/4 (about 1.25)", "No debt", "No value", "1/3"]);
+  // A price of 100 cents never reads as 100 dollars.
+  assert.deepEqual([readable("conversionPriceExactMinorPerShare", { numerator: "100", denominator: "1" }, usd), readable("payoutExactMinor", { numerator: "1", denominator: "2" }, usd)],
+    ["100 minor units", "1/2 (about 0.5) minor units"]);
 });
 
 test("exports every row of a table, with its parent, and no formula", () => {
@@ -117,4 +120,10 @@ test("a list of ratios is one single value and shows in a comparison", () => {
   const ratios = (...tops) => ({ coverage: tops.map(top => ({ numerator: top, denominator: "2" })), rows: [{ a: "1" }] });
   assert.deepEqual(resultFacts(ratios("1", "3")), [{ path: "coverage", name: "coverage", value: "1/2, 3/2" }]);
   assert.deepEqual(factDifferences(ratios("1"), ratios("5")).map(row => [row.before, row.after]), [["1/2", "5/2"]]);
+});
+
+test("shows the exact ratio of a value sent with its rounded number, and leaves the echoed inputs to the form", () => {
+  const half = { numerator: "1", denominator: "2" };
+  assert.deepEqual(shownOutput({ input: { a: 1 }, spread: { exact: half, value: 0.5 }, rows: [{ level: { exact: half, value: 0.5 }, gone: null }], own: { exact: "yes", value: 1 } }),
+    { spread: half, rows: [{ level: half, gone: null }], own: { exact: "yes", value: 1 } });
 });
