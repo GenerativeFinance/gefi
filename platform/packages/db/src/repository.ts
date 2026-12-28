@@ -12,6 +12,8 @@ export interface Repository {
   administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
   /** The same unit of work, also allowed to write which data a cash model may use (#1536). Only the cash data service uses it. */
   administerCashData?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  /** The same unit of work, also allowed to write who may send an institution's own files (#1536). Only the dataset setup service uses it. */
+  administerDataSenders?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
   /** The same unit of work, with the bytes of uploaded files (#1536). They commit or roll back with the upload's history. */
   withUploadObjects?<T>(tenantId: string | null, work: (state: MemoryStore, objects: UploadObjects) => Promise<T>): Promise<T>;
   personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
@@ -91,7 +93,7 @@ const administered = new Set<Key>(["domainProjects", "projectGrants"]);
 /** Who belongs to an organisation. Only `administerMembers` writes these; users are never written from request state. */
 const memberAuthority = new Set<Key>(["memberships", "invitations"]);
 const memberAdministered = new Set<Key>([...memberAuthority, "projectGrants"]);
-const cashDataAdministered = new Set<Key>(["cashPolicies"]);
+const cashDataAdministered = new Set<Key>(["cashPolicies"]), dataSendersAdministered = new Set<Key>(["datasetProviderGrants"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources",
@@ -197,6 +199,7 @@ export function postgresRepository(connectionString: string): Repository {
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
     administerCashData: unitOfWork(cashDataAdministered),
+    administerDataSenders: unitOfWork(dataSendersAdministered),
     withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
     personal: personalUnitOfWork(client),
     async close() { await client.end(); },

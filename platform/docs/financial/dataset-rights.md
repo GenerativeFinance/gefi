@@ -323,3 +323,19 @@ records are true, representative or lawfully held.
 
 This is a repository description. The provider UI that shows it is S13's,
 and #85 criterion 4 stays open until that UI exists.
+
+## An institution's own datasets
+
+`/data/setup` and these routes let an institution set up datasets for files about its own business. Their provider is always `own-data`, and the source is `tenant-supplied`. An operator still sets up the datasets of any other provider.
+
+| Step | Route | Who |
+|---|---|---|
+| Read | `GET /v1/projects/:projectId/dataset-setup` | `datasets:read` |
+| Say who may send files, or stop them | `POST …/dataset-setup/senders` | an owner or admin with a current grant on the project |
+| Create a dataset with its first terms | `POST …/dataset-setup/datasets` | a named sender with `datasets:write` |
+| Change the terms | `POST …/dataset-setup/datasets/:datasetId/terms` | a named sender with `datasets:write` |
+| End the permission | the same route with `terms: null` | a named sender, or an owner or admin with a grant on the project |
+
+Being named as a sender adds to `datasets:write` and never replaces it. Terms wider than the source register allows are refused before anything is stored. They last at most five years.
+
+A result names the exact version of the terms it was made under. Any new version, also a longer expiry, withholds the results made under the earlier one. The page says so before the change.
