@@ -737,7 +737,8 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
                 expect(replay.status).toBe(200);
                 expect((await replay.json()).executionState).toBe('identity_mismatch');
             }
-        });
+            // Eight releases, each reviewed and authorised first: the slowest test here, and too slow for the default 5 s on a slow runner.
+        }, 30_000);
         it('executes paper promotion, rollback and retirement with their own action and target', async () => {
             const research = await authorized('exec-lineage-research');
             const paper = await authorized('exec-lineage-paper', 'paper', research.authorization.id, 'promote', research.reviewId);
