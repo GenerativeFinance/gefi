@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 63,
-    "experimentPassed": 62,
+    "withExperiment": 64,
+    "experimentPassed": 63,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 6,
-    "noAdmittedEvidence": 23,
+    "noAdmittedEvidence": 22,
     "declaredVersions": 166,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
-    "studyOutcomeDisagreementModels": 7,
-    "studyOutcomeDisagreementPairs": 8,
-    "modelsWithRoutedApiVersion": 45,
+    "studyOutcomeDisagreementModels": 8,
+    "studyOutcomeDisagreementPairs": 9,
+    "modelsWithRoutedApiVersion": 46,
     "ownersAssigned": 0
   },
   "models": [
@@ -488,23 +488,39 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "e5b65cea88bcdac44d218ca9135b19843ab00fb6e8def88ee33a7b03010ea9f0",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "mortgage-path-hand-2026-12-27",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "mortgage-path-hand-2026-12-27"
+      ],
       "declaredVersions": [
         {
           "version": "mortgage-hazard-1.0.0",
           "file": "mortgage-hazard-1.0.0.json",
           "sha256": "178350489ac1dd30bda0051db717a73afc13a17f1ef64b350275b79bbbae6caf",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "not_pinned"
         },
         {
           "version": "mortgage-hazard-1.1.0",
           "file": "mortgage-hazard-1.1.0.json",
           "sha256": "82c5e998a833861e8b0ec3ed7e96d50f17ab9860eb9a03ea052a0fe22e9896b7",
-          "relation": "no_registered_experiment",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
@@ -534,8 +550,20 @@
           }
         }
       ],
-      "disagreements": [],
-      "routedApiVersions": [],
+      "disagreements": [
+        {
+          "studyId": "gfm08-mortgage-competing-risk",
+          "studyExperimentId": "GF-M08",
+          "studyProtocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+          "studyStatus": "failed",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "e5b65cea88bcdac44d218ca9135b19843ab00fb6e8def88ee33a7b03010ea9f0",
+          "direction": "experiment_passed_study_failed"
+        }
+      ],
+      "routedApiVersions": [
+        "mortgage-hazard-1_1_0"
+      ],
       "issue": 121,
       "owner": "unassigned"
     },
