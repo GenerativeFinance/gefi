@@ -91,11 +91,17 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
 const depegOutput = z.object({ model: z.literal("GF-M86"), modelVersion: z.string(), stablecoin: z.string(), asOf: z.string(),
   computationStatus: z.enum(["computed_observed", "insufficient_coverage"]) });
 
+// GF-M36 either converts every contract or refuses the input, so it states no computation status.
+const conversionInput = z.object({ instruments: z.array(z.object({ id: z.string() })) });
+const conversionOutput = moneyContext.extend({ model: z.literal("GF-M36"), modelVersion: z.string(), unresolvedClauseCount: z.literal(0),
+  instruments: z.array(z.object({ id: z.string() })).min(1) });
+
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
   "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
 
-function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
+/** The outcome of a producer's output. It throws when the output is of another version, money or input. */
+export function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   if (versionId === "runway-1_0_0") {
     const expected = moneyContext.parse(input.cash);
     const summary = runwayIdentity.parse(output);
@@ -143,6 +149,14 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     const startup = startupIdentity.parse(output);
     if (startup.modelVersion !== tag || startup.currency !== expected.currency || startup.minorDigits !== expected.minorDigits
         || startup.scenarioId !== input.scenarioId) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "conversion-1_0_0") {
+    const converted = conversionOutput.parse(output), sent = conversionInput.parse(input).instruments;
+    if (converted.modelVersion !== tag || converted.currency !== expected.currency || converted.minorDigits !== expected.minorDigits
+        || canonical(converted.instruments.map(({ id }) => id)) !== canonical(sent.map(({ id }) => id))) {
       throw new Error("valuation_output_identity_mismatch");
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;

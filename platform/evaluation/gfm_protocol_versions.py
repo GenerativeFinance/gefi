@@ -4,11 +4,12 @@
 
 ``gfm_protocols/GF-M88.json`` is v1. A later version is ``v2.GF-M88.json`` beside it, and is what runs here; ``@v1``
 selects an earlier one, to replay evidence made under it. A later version types the randomness and executes everything
-else of the version it supersedes unchanged.
+else of the version it supersedes unchanged. An experiment registered since the protocol schema closed (#1268), such as
+GF-M36, has a closed document as v1 too: its ``cataloguePlan`` pins the bytes in ``plans/`` that hold what is executed.
 
 This selects the protocol; gfm_experiments.py still executes and measures it. That file stays byte-identical because its
 digest is part of the measurement identity of every result already retained, and reproducing one compares the digest.
-Run directly, it knows only v1.
+Run directly, it knows only v1, and no experiment that has a plan.
 """
 import contextlib
 import json
@@ -67,12 +68,29 @@ def revise(experiment, version, previous, previous_name, previous_sha, document,
     if (document['experimentId'], document['version']) != (experiment, version) or supersedes != {
             'path': f'evaluation/gfm_protocols/{previous_name}', 'version': previous['version'], 'sha256': previous_sha}:
         raise RuntimeError(f'{experiment}: protocol {version} does not supersede the registered {previous["version"]}')
+    if document['data']['priorAccess']['kind'] != 'previously_viewed':
+        raise RuntimeError(f'{experiment}: protocol {version} hides that {previous["version"]} was already executed')
+    return typed(experiment, version, previous, document, document_sha, previous['version'])
+
+
+def planned(experiment, document, document_sha):
+    """What the pinned plan executes, with the closed document's registration and typed randomness (#1268)."""
+    path = PROTOCOLS / 'plans' / f'{experiment}.json'
+    plan = json.loads(path.read_text())
+    if (document.get('cataloguePlan') != {'path': f'evaluation/gfm_protocols/plans/{experiment}.json', 'sha256': gfm.sha256(path.read_bytes())}
+            or {(d['experimentId'], d['version']) for d in (document, plan)} != {(experiment, 'v1')}):
+        raise RuntimeError(f'{experiment}: the protocol does not pin the plan in {path.name}')
+    studies = [plan['population'], *plan['population'].get('additionalStudies', [])]
+    if [(s['name'], s['snapshotSha256']) for s in document['data']['sources']] != [(s['study'], s['inputSha256']) for s in studies]:
+        raise RuntimeError(f'{experiment}: the protocol names other studies than its plan')
+    return typed(experiment, 'v1', plan, document, document_sha, 'its plan')
+
+
+def typed(experiment, version, previous, document, document_sha, source):
     criteria = [{k: v for k, v in c.items() if k not in ('basis', 'rationale')} for c in document['criteria']]
     metrics = [(m['metricId'], m['unit']) for m in previous['criteria'] + previous['descriptiveMetrics']]
     if criteria != previous['criteria'] or [(m['id'], m['unit']) for m in document['metrics']] != metrics:
-        raise RuntimeError(f'{experiment}: protocol {version} changes the criteria or metrics of {previous["version"]}')
-    if document['data']['priorAccess']['kind'] != 'previously_viewed':
-        raise RuntimeError(f'{experiment}: protocol {version} hides that {previous["version"]} was already executed')
+        raise RuntimeError(f'{experiment}: protocol {version} changes the criteria or metrics of {source}')
     randomness = document['environment']['randomness']
     check_randomness(experiment, randomness, previous['population'], document_sha)
     return {**previous, 'version': version, 'registeredAt': document['registeredAt'][:10],
@@ -86,6 +104,8 @@ def load_protocol(experiment, version=None):
     if any(not (PROTOCOLS / f'v{n}.{experiment}.json').is_file() for n in range(2, later_files + 2)):
         raise RuntimeError(f'{experiment}: a registered protocol version is missing')
     protocol, digest, number = json.loads(path.read_text()), gfm.sha256(path.read_bytes()), 1
+    if 'schemaVersion' in protocol:
+        protocol = planned(experiment, protocol, digest)
     while protocol['version'] != version:
         number += 1
         later = PROTOCOLS / f'v{number}.{experiment}.json'

@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 47,
-    "experimentPassed": 46,
+    "withExperiment": 48,
+    "experimentPassed": 47,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
-    "noAdmittedEvidence": 31,
-    "declaredVersions": 156,
+    "noAdmittedEvidence": 30,
+    "declaredVersions": 157,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 29,
+    "modelsWithRoutedApiVersion": 30,
     "ownersAssigned": 0
   },
   "models": [
@@ -2108,15 +2108,41 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "3f1c881ff0f7faca91c2245c9be36101a58258211bbf2e0cd13b41de941369c6",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "conversion-s04-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "conversion-s04-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "conversion-1.0.0",
+          "file": "conversion-1.0.0.json",
+          "sha256": "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "conversion-1_0_0"
+      ],
+      "issue": 149,
       "owner": "unassigned"
     },
     {

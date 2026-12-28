@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import gfm_experiments as gfm
+import gfm_protocol_versions as versions
 
 EXPERIMENTS = gfm.experiments()
 # Registered outcomes that are not `passed`, kept as measured (#176): each names exactly the criteria that failed,
@@ -16,8 +17,8 @@ RECORDED_FAILURES = {'GF-M64': {'controlled-refusal-mismatch-count'}}
 class GfmExperimentTests(unittest.TestCase):
     def test_every_registered_experiment_passes_its_preregistered_criteria(self):
         for experiment in EXPERIMENTS:
-            report = gfm.run_experiment(experiment)
-            protocol, digest = gfm.load_protocol(experiment)
+            report = versions.run_experiment(experiment, 'v1')
+            protocol, digest = versions.load_protocol(experiment, 'v1')
             failed = {k for k, v in report['criterionOutcomes'].items() if v != 'passed'}
             self.assertEqual(failed, RECORDED_FAILURES.get(experiment, set()), (experiment, report['criterionOutcomes']))
             self.assertEqual(report['status'], 'failed' if failed else 'passed', experiment)
@@ -136,7 +137,7 @@ class GfmExperimentTests(unittest.TestCase):
             external = gfm.importlib.util.find_spec(module) is not None
             self.assertTrue(builtin != external, experiment)
             sources[experiment] = gfm.measure_for(experiment)
-        self.assertEqual(len(sources), 47)
+        self.assertEqual(len(sources), 48)
         with patch.dict(gfm.MEASURES, {'GF-M85': gfm.MEASURES['GF-M19']}):
             with self.assertRaisesRegex(RuntimeError, 'measured both'):
                 gfm.measure_for('GF-M85')

@@ -55,10 +55,10 @@ async function valuationRun(): Promise<EvidenceRecords> {
 }
 
 /** The pinned GF-M31 admission bundle, exported by the financial tier, with its registered protocol. */
-function gfmExperiment(): EvidenceRecords {
-  const { manifest, plan, attempt, result, receipt, report } = json("ci/fixtures/gfm-admission-GF-M31.json");
+function gfmExperiment(id = "GF-M31", protocol = `${id}.json`): EvidenceRecords {
+  const { manifest, plan, attempt, result, receipt, report } = json(`ci/fixtures/gfm-admission-${id}.json`);
   return { kind: "gfm_experiment", createdBy: "financial-conformance", manifest, plan, attempt, result, receipt, artifact: bytes(report.content),
-    protocol: read("evaluation/gfm_protocols/GF-M31.json"), reproduction: { replayClass: "exact_replay", command: "python3 ci/run.py financial" }, reviews: [], replays: [] };
+    protocol: read(`evaluation/gfm_protocols/${protocol}`), reproduction: { replayClass: "exact_replay", command: "python3 ci/run.py financial" }, reviews: [], replays: [] };
 }
 
 const absentItems = (bundle: EvidenceBundle) => Object.fromEntries(EVIDENCE_ITEMS.flatMap((name) => {
@@ -92,6 +92,14 @@ describe("evidence bundle for each run kind", () => {
     const protocol = json("evaluation/gfm_protocols/GF-M31.json");
     expect(bundle.items.cutoffAndSplit).toEqual({ bound: [{ kind: "protocol", id: "GF-M31", sha256: await bytesDigest(read("evaluation/gfm_protocols/GF-M31.json")) }] });
     expect(bundle.items.baseline).toEqual({ bound: [{ kind: "baseline", id: "GF-M31", sha256: await bytesDigest(bytes(canonical(protocol.baseline))) }] });
+  });
+
+  it("binds the closed protocol of a later version, and its baselines", async () => {
+    const { items } = await buildEvidenceBundle(gfmExperiment("GF-M65", "v2.GF-M65.json"));
+    const file = "evaluation/gfm_protocols/v2.GF-M65.json";
+    expect(items.cutoffAndSplit).toEqual({ bound: [{ kind: "protocol", id: "GF-M65", sha256: await bytesDigest(read(file)) }] });
+    expect(items.baseline).toEqual({ bound: [{ kind: "baseline", id: "GF-M65", sha256: await bytesDigest(bytes(canonical(json(file).baselines))) }] });
+    await expect(buildEvidenceBundle(gfmExperiment("GF-M65"))).rejects.toThrow("evidence_bundle_protocol_digest");
   });
 
   it("does not bind a split without a cutoff, and shows changed limitations in the outcome", async () => {

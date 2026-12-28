@@ -62,6 +62,13 @@ const CatalogueRevision = z.object({
   change: Text,
 }).strict();
 
+/**
+ * Present only on the first version of a GF-M catalogue protocol registered since the schema closed (#1268). The runner
+ * executes the population, baseline, descriptive metrics, compute bounds and producer of the plan named here, from
+ * exactly these bytes. The same two loaders resolve it, and refuse a plan whose criteria, metrics or studies differ.
+ */
+const CataloguePlan = z.object({ path: z.string().regex(/^evaluation\/gfm_protocols\/plans\/GF-M\d+\.json$/), sha256: Digest }).strict();
+
 const Dependencies = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("stdlib_only") }).strict(),
   z.object({ kind: z.literal("lockfile"), path: Text, sha256: Digest }).strict(),
@@ -101,6 +108,7 @@ export const ResearchProtocol = z.object({
   /** `onEarlyStop` is the outcome an early stop records. A study stopped early never passes. */
   stoppingRule: z.object({ rule: Text, onEarlyStop: Status.extract(["blocked", "failed", "inconclusive"]) }).strict(),
   catalogueRevision: CatalogueRevision.optional(),
+  cataloguePlan: CataloguePlan.optional(),
 }).strict().superRefine((p, ctx) => {
   // Cross-field rules. JSON Schema cannot state these, so the exported schema omits them; CI validates with this one.
   const reject = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
@@ -123,8 +131,13 @@ export const ResearchProtocol = z.object({
   if (p.data.informationCutoff.kind !== "timestamp" && p.data.sources.some(s => s.origin === "source_snapshot")) {
     reject(["data", "informationCutoff"], "a source snapshot needs a dated information cutoff");
   }
+  const { randomness } = p.environment;
+  if (p.catalogueRevision && p.cataloguePlan) reject(["cataloguePlan"], "a later version executes what it supersedes, not a plan of its own");
+  if (p.cataloguePlan && p.cataloguePlan.path !== `evaluation/gfm_protocols/plans/${p.experimentId}.json`) reject(["cataloguePlan", "path"], "the plan of another experiment");
+  if (p.cataloguePlan && randomness.kind === "seeded" && randomness.generator === undefined) {
+    reject(["environment", "randomness", "generator"], "a seeded catalogue protocol names its generator");
+  }
   if (p.catalogueRevision) {
-    const { randomness } = p.environment;
     if (p.catalogueRevision.supersedes.version === p.version) reject(["catalogueRevision", "supersedes", "version"], "a revision needs a new version");
     if (p.data.priorAccess.kind !== "previously_viewed") reject(["data", "priorAccess", "kind"], "the superseded version has already been executed");
     if (randomness.kind === "seeded" && randomness.generator === undefined) reject(["environment", "randomness", "generator"], "a seeded catalogue revision names its generator");

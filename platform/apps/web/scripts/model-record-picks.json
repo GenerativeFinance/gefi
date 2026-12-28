@@ -1469,19 +1469,21 @@
    ]
   },
   "GF-M36": {
+   "version": {"file":"conversion-1.0.0.json","chosenBy":"admitted"},
+   "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M36.json","at":"researchQuestion.question"}],
    "outputs": [
-    {"path":"instruments[0].conversionShares","label":"Shares each contract turns into","kind":"number","exampleLabel":"Shares the contract turns into"},
-    {"path":"instruments[0].conversionPriceExactMinorPerShare","label":"Price for each share","kind":"number","exampleLabel":"Price for one share"},
+    {"path":"instruments[0].conversionShares","label":"Shares each contract turns into","kind":"shares","unit":"units.shares","exampleLabel":"Shares the contract turns into"},
+    {"path":"instruments[0].conversionPriceExactMinorPerShare","label":"Price for each share","kind":"minor_units","unit":"units.price","exampleLabel":"Price for one share"},
     {"path":"instruments[0].bindingRule","label":"Rule that set the price","kind":"status"},
-    {"path":"newMoneyOwnership","label":"Share the new investors own","kind":"number"}
+    {"path":"newMoneyOwnership","label":"Share the new investors own","kind":"ratio","unit":"units.ownership"}
    ],
    "inputs": [
     {"path":"instruments","label":"Contracts to convert","kind":"rows"},
-    {"path":"instruments[0].principalMinor","label":"Amount of each contract","kind":"number","exampleLabel":"Amount of the contract"},
-    {"path":"instruments[0].capMinor","label":"Cap on the company value","kind":"number"},
-    {"path":"instruments[0].discountPpm","label":"Discount on the price of the round, in millionths","kind":"number"},
-    {"path":"roundPriceExactMinorPerShare","label":"Price of the new round","kind":"number"},
-    {"path":"baseCapitalizationShares","label":"Shares before the round","kind":"number"}
+    {"path":"instruments[0].principalMinor","label":"Amount of each contract","kind":"minor_units","unit":"units.money","exampleLabel":"Amount of the contract"},
+    {"path":"instruments[0].capMinor","label":"Cap on the company value","kind":"minor_units","unit":"units.money"},
+    {"path":"instruments[0].discountPpm","label":"Discount on the price of the round","kind":"parts_per_million","unit":"units.rates"},
+    {"path":"roundPriceExactMinorPerShare","label":"Price of the new round","kind":"minor_units","unit":"units.price"},
+    {"path":"baseCapitalizationShares","label":"Shares before the round","kind":"shares","unit":"units.shares"}
    ],
    "method": {
     "give": "You give the shares before the round, the price and size of the round, and every contract with its amount, cap, discount and interest.",
@@ -1498,8 +1500,8 @@
     "input": "cases[cap_binds].input",
     "output": "cases[cap_binds].observed",
     "working": ["cases[cap_binds].reference"],
-    "inputs": [{"path":"newInvestmentMinor","label":"New money in the round","kind":"number"}],
-    "outputs": [{"path":"instruments[0].postFinancingOwnership","label":"Share the contract holder owns after the round","kind":"number"}],
+    "inputs": [{"path":"newInvestmentMinor","label":"New money in the round","kind":"minor_units"}],
+    "outputs": [{"path":"instruments[0].postFinancingOwnership","label":"Share the contract holder owns after the round","kind":"ratio"}],
     "origin": {"at":"scope"}
    },
    "limits": [

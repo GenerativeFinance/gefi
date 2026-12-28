@@ -45,7 +45,7 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
   if (Array.isArray(value)) return value.map(item => mainText({ name, kind, value: item }, money)).join(" · ") || "None";
   const text = readable(name, value, money), number = kind === "rate" ? plotOf(value) : null;
   if (number !== null) return `${text} (about ${Number((number * 100).toPrecision(6))}%)`;
-  if (kind === "minor_units" && isFraction(value) && value.numerator !== null) return `${text} minor units`;
+  if (kind === "minor_units" && isFraction(value) && value.numerator !== null && !text.endsWith("minor units")) return `${text} minor units`;
   if (kind === "basis_points" && value !== null) return `${text} basis points`;
   return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : text;
 }
