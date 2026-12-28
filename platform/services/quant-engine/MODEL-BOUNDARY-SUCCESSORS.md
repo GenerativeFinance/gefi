@@ -129,3 +129,19 @@ Two more rules concern the previous filing. If one of the two filings could not 
 An abbreviation such as "U.S. sales" still ends a sentence, and a negation still turns only positive words.
 
 **Not yet approved.** The rules need the repository owner's review (#116). Version 1.0.0, its declaration, tests and evaluators stay unchanged.
+
+## GF-M05 commodity flows 1.1.0
+
+`gefi_quant.commodity_flow_110.estimate_observed_flows` takes the input of `commodity-flow-interface-1.0.0` and returns the same fields. Three rules differ.
+
+| Case | Version 1.0.0 | Version 1.1.0 |
+| --- | --- | --- |
+| A record is revised twice, and the first revision has no confirmed arrival | The first and the last record both count. One ship with 100 tonnes gives 200 | Only the last record received counts: 100 |
+| The last record received says that the ship has not arrived yet | The older record still counts | Nothing counts until the arrival is confirmed. The record is listed as `provisionalArrival` |
+| A supplied factor contradicts a fixed one, such as 0.01 tonnes in a kilogram | The supplied factor is used | Refused (`CONVERSION_CONTRADICTS_DEFINITION`) |
+
+Dates at the end of the year 9999 stopped version 1.0.0 without an error code. They no longer do.
+
+Records of one voyage are still not added up. If a ship's cargo is declared in several parts under the same cargo class, only one part counts, and `mergedRecordIds` names the others.
+
+**Not yet approved.** The rules need the repository owner's review (#118). Version 1.0.0, its declaration, tests and evaluators stay unchanged.

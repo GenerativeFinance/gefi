@@ -1,0 +1,2755 @@
+{
+ "profile": "commodity-flow-110-2026-12-28",
+ "module": "commodity_flow_110",
+ "entry": "estimate_observed_flows",
+ "cases": [
+  {
+   "id": "two_records_of_one_ship",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "a1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "1000",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     },
+     {
+      "recordId": "c1",
+      "sourceId": "customs-feed",
+      "sourceType": "customs",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "950000",
+      "unit": "kg",
+      "revisionOf": null,
+      "receivedAt": "2026-01-09T00:00:00Z",
+      "relativeError": "0.02"
+     },
+     {
+      "recordId": "a2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-2",
+      "loadPort": "A",
+      "dischargePort": "Q",
+      "departedAt": "2026-01-03T00:00:00Z",
+      "arrivedAt": "2026-01-08T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "400",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0.25"
+     },
+     {
+      "recordId": "a3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-3",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-07T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "700",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "Week 2 of 2026 is 5 to 11 January. AIS and customs saw ship 1 on one voyage. Customs speak first: 950,000 kg are 950 tonnes, not 1,950. With 400 tonnes of ship 2 that is 1,350. The errors are 950 x 0.02 = 19 and 400 x 0.25 = 100, together 119. Ship 3 arrived in week 3 in the south, where the share of ships seen is unknown.",
+   "checks": [
+    {
+     "path": "cells.0.observedQuantity",
+     "expected": "1350.000000000000"
+    },
+    {
+     "path": "cells.0.estimate",
+     "expected": "1350.000000000000"
+    },
+    {
+     "path": "cells.0.voyages",
+     "expected": 2
+    },
+    {
+     "path": "cells.0.interval.lower",
+     "expected": "1231.000000000000"
+    },
+    {
+     "path": "cells.0.interval.upper",
+     "expected": "1469.000000000000"
+    },
+    {
+     "path": "cells.0.coverageFlag",
+     "expected": "sufficient"
+    },
+    {
+     "path": "cells.0.coverage",
+     "expected": "0.900000000000"
+    },
+    {
+     "path": "cells.2.coverageFlag",
+     "expected": "insufficient_coverage"
+    },
+    {
+     "path": "cells.2.estimate",
+     "expected": null
+    },
+    {
+     "path": "cells.6.coverageFlag",
+     "expected": "coverage_unavailable"
+    },
+    {
+     "path": "cells.6.coverage",
+     "expected": null
+    },
+    {
+     "path": "cells.6.observedQuantity",
+     "expected": "700.000000000000"
+    },
+    {
+     "path": "cells.6.estimate",
+     "expected": null
+    },
+    {
+     "path": "cells.6.interval",
+     "expected": null
+    },
+    {
+     "path": "cells.1.estimate",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "cells.1.unit",
+     "expected": "barrels"
+    },
+    {
+     "path": "voyages.0.voyageId",
+     "expected": "c1"
+    },
+    {
+     "path": "voyages.0.mergedRecordIds.0",
+     "expected": "a1"
+    },
+    {
+     "path": "voyages.0.mergedRecordIds.1",
+     "expected": "c1"
+    },
+    {
+     "path": "voyages.0.quantity.numerator",
+     "expected": "950"
+    },
+    {
+     "path": "voyages.0.quantity.denominator",
+     "expected": "1"
+    },
+    {
+     "path": "voyages.0.relativeError.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "voyages.0.relativeError.denominator",
+     "expected": "50"
+    },
+    {
+     "path": "voyages.0.conversion",
+     "expected": "definitional"
+    },
+    {
+     "path": "voyages.0.source",
+     "expected": "customs"
+    },
+    {
+     "path": "counts.mergedDuplicates",
+     "expected": 1
+    },
+    {
+     "path": "priceImpact.status",
+     "expected": "unavailable"
+    }
+   ]
+  },
+  {
+   "id": "one_ship_whose_record_changes_twice",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": "x1",
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": "x2",
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "The last record received says: port R, 14 January, 100 tonnes. The first two do not count, so the total is 100 and not 200.",
+   "checks": [
+    {
+     "path": "cells.0.observedQuantity",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "cells.6.observedQuantity",
+     "expected": "100.000000000000"
+    },
+    {
+     "path": "counts.supersededRevisions",
+     "expected": 2
+    },
+    {
+     "path": "counts.provisionalArrival",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "between_the_two_changes",
+   "input": {
+    "asOf": "2026-01-10T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": "x1",
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": "x2",
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "On 10 January the last record says that the ship arrives on the 14th. Nothing has arrived.",
+   "checks": [
+    {
+     "path": "cells.0.observedQuantity",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "cells.6.observedQuantity",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "counts.supersededRevisions",
+     "expected": 1
+    },
+    {
+     "path": "counts.provisionalArrival",
+     "expected": 1
+    },
+    {
+     "path": "counts.notYetReceived",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "before_the_first_change",
+   "input": {
+    "asOf": "2026-01-07T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": "x1",
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": "x2",
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "On 7 January only the first record is there, and the day of receipt counts.",
+   "checks": [
+    {
+     "path": "cells.0.observedQuantity",
+     "expected": "100.000000000000"
+    },
+    {
+     "path": "counts.notYetReceived",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_quantity_that_is_corrected",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "customs-feed",
+      "sourceType": "customs",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "customs-feed",
+      "sourceType": "customs",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "80",
+      "unit": "tonnes",
+      "revisionOf": "x1",
+      "receivedAt": "2026-01-20T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "The correction replaces 100 by 80.",
+   "checks": [
+    {
+     "path": "cells.0.estimate",
+     "expected": "80.000000000000"
+    },
+    {
+     "path": "counts.supersededRevisions",
+     "expected": 1
+    },
+    {
+     "path": "counts.mergedDuplicates",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "a_ship_that_has_not_arrived",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-08T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "Received a day before the arrival it states. Later nobody confirmed it.",
+   "checks": [
+    {
+     "path": "cells.0.estimate",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "counts.provisionalArrival",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "received_at_the_moment_of_arrival",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-08T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "That confirms the arrival.",
+   "checks": [
+    {
+     "path": "cells.0.estimate",
+     "expected": "100.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "two_voyages_a_day_apart",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-05T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-05T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-06T00:00:00Z",
+      "arrivedAt": "2026-01-10T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "60",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-10T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "24 hours lie between them, and 24 count as one voyage. The later receipt speaks: 60.",
+   "checks": [
+    {
+     "path": "cells.0.estimate",
+     "expected": "60.000000000000"
+    },
+    {
+     "path": "cells.0.voyages",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "two_voyages_with_a_shorter_limit",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 23,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-05T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-05T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-06T00:00:00Z",
+      "arrivedAt": "2026-01-10T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "60",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-10T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "With a limit of 23 hours they are two voyages: 160.",
+   "checks": [
+    {
+     "path": "cells.0.estimate",
+     "expected": "160.000000000000"
+    },
+    {
+     "path": "cells.0.voyages",
+     "expected": 2
+    },
+    {
+     "path": "counts.mergedDuplicates",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "the_same_source_twice",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "b",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "90",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "a",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "Same source and same receipt. The first name decides.",
+   "checks": [
+    {
+     "path": "voyages.0.voyageId",
+     "expected": "a"
+    },
+    {
+     "path": "cells.0.estimate",
+     "expected": "100.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "ais_before_satellites",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "s",
+      "sourceId": "satellite-feed",
+      "sourceType": "satellite",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "90",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-09T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "The kind of source goes before the time of receipt.",
+   "checks": [
+    {
+     "path": "voyages.0.source",
+     "expected": "ais"
+    },
+    {
+     "path": "cells.0.estimate",
+     "expected": "100.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "a_sunday_and_a_monday",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-05T00:00:00Z",
+      "arrivedAt": "2026-01-11T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-11T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-2",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-05T00:00:00Z",
+      "arrivedAt": "2026-01-12T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "60",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-12T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "11 January 2026 is a Sunday, the last day of week 2. The Monday belongs to week 3.",
+   "checks": [
+    {
+     "path": "cells.0.observedQuantity",
+     "expected": "100.000000000000"
+    },
+    {
+     "path": "cells.2.observedQuantity",
+     "expected": "60.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "a_week_that_begins_in_the_old_year",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [],
+    "weeks": [
+     "2026-W01"
+    ],
+    "minCoverage": "0",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2025-12-20T00:00:00Z",
+      "arrivedAt": "2025-12-29T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-05T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "Monday 29 December 2025 begins week 1 of 2026. Without a share of ships seen there is no estimate, also when any share would do.",
+   "checks": [
+    {
+     "path": "cells.0.observedQuantity",
+     "expected": "100.000000000000"
+    },
+    {
+     "path": "cells.0.coverageFlag",
+     "expected": "coverage_unavailable"
+    },
+    {
+     "path": "cells.0.estimate",
+     "expected": null
+    },
+    {
+     "path": "voyages.0.week",
+     "expected": "2026-W01"
+    }
+   ]
+  },
+  {
+   "id": "cubic_metres_of_oil",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "oil",
+      "quantity": "158.987294928",
+      "unit": "m3",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "A barrel is 0.158987294928 cubic metres, so these are 1,000 barrels.",
+   "checks": [
+    {
+     "path": "cells.1.estimate",
+     "expected": "1000.000000000000"
+    },
+    {
+     "path": "cells.1.interval.lower",
+     "expected": "900.000000000000"
+    },
+    {
+     "path": "cells.1.interval.upper",
+     "expected": "1100.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "one_cubic_metre",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "oil",
+      "quantity": "1",
+      "unit": "m3",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "1 / 0.158987294928 = 6.289810770432...",
+   "checks": [
+    {
+     "path": "cells.1.estimate",
+     "expected": "6.289810770432"
+    },
+    {
+     "path": "voyages.0.quantity.numerator",
+     "expected": "62500000000"
+    },
+    {
+     "path": "voyages.0.quantity.denominator",
+     "expected": "9936705933"
+    }
+   ]
+  },
+  {
+   "id": "tonnes_of_oil",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [
+     {
+      "cargoClass": "oil",
+      "fromUnit": "tonnes",
+      "toUnit": "barrels",
+      "factor": "7.33",
+      "sourceId": "density-table"
+     }
+    ],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "oil",
+      "quantity": "10",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "The supplied factor gives 73.3 barrels.",
+   "checks": [
+    {
+     "path": "cells.1.estimate",
+     "expected": "73.300000000000"
+    },
+    {
+     "path": "voyages.0.conversion",
+     "expected": "declared:density-table"
+    }
+   ]
+  },
+  {
+   "id": "tonnes_of_oil_without_a_factor",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "oil",
+      "quantity": "10",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "Weight does not say volume. Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "CROSS_DIMENSION_CONVERSION_UNDECLARED"
+    }
+   ]
+  },
+  {
+   "id": "a_factor_that_cannot_be_right",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [
+     {
+      "cargoClass": "grain",
+      "fromUnit": "kg",
+      "toUnit": "tonnes",
+      "factor": "0.01",
+      "sourceId": "typo"
+     }
+    ],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "a1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "1000",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     },
+     {
+      "recordId": "c1",
+      "sourceId": "customs-feed",
+      "sourceType": "customs",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "950000",
+      "unit": "kg",
+      "revisionOf": null,
+      "receivedAt": "2026-01-09T00:00:00Z",
+      "relativeError": "0.02"
+     },
+     {
+      "recordId": "a2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-2",
+      "loadPort": "A",
+      "dischargePort": "Q",
+      "departedAt": "2026-01-03T00:00:00Z",
+      "arrivedAt": "2026-01-08T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "400",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0.25"
+     },
+     {
+      "recordId": "a3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-3",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-07T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "700",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "A tonne has 1,000 kg. Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "CONVERSION_CONTRADICTS_DEFINITION"
+    }
+   ]
+  },
+  {
+   "id": "a_factor_that_repeats_the_definition",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [
+     {
+      "cargoClass": "grain",
+      "fromUnit": "kg",
+      "toUnit": "tonnes",
+      "factor": "0.001",
+      "sourceId": "table"
+     }
+    ],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "a1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "1000",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     },
+     {
+      "recordId": "c1",
+      "sourceId": "customs-feed",
+      "sourceType": "customs",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "950000",
+      "unit": "kg",
+      "revisionOf": null,
+      "receivedAt": "2026-01-09T00:00:00Z",
+      "relativeError": "0.02"
+     },
+     {
+      "recordId": "a2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-2",
+      "loadPort": "A",
+      "dischargePort": "Q",
+      "departedAt": "2026-01-03T00:00:00Z",
+      "arrivedAt": "2026-01-08T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "400",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0.25"
+     },
+     {
+      "recordId": "a3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-3",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-07T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "700",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "Same result as without it.",
+   "checks": [
+    {
+     "path": "cells.0.estimate",
+     "expected": "1350.000000000000"
+    },
+    {
+     "path": "voyages.0.conversion",
+     "expected": "declared:table"
+    }
+   ]
+  },
+  {
+   "id": "a_port_outside_every_corridor",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "B",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "Nobody loads in B. It is counted as not placed.",
+   "checks": [
+    {
+     "path": "counts.unmappedLane",
+     "expected": 1
+    },
+    {
+     "path": "cells.0.observedQuantity",
+     "expected": "0.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "exactly_the_lowest_share",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.9",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "a1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "1000",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     },
+     {
+      "recordId": "c1",
+      "sourceId": "customs-feed",
+      "sourceType": "customs",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "950000",
+      "unit": "kg",
+      "revisionOf": null,
+      "receivedAt": "2026-01-09T00:00:00Z",
+      "relativeError": "0.02"
+     },
+     {
+      "recordId": "a2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-2",
+      "loadPort": "A",
+      "dischargePort": "Q",
+      "departedAt": "2026-01-03T00:00:00Z",
+      "arrivedAt": "2026-01-08T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "400",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0.25"
+     },
+     {
+      "recordId": "a3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-3",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-07T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "700",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "0.9 is enough when 0.9 is asked for.",
+   "checks": [
+    {
+     "path": "cells.0.coverageFlag",
+     "expected": "sufficient"
+    }
+   ]
+  },
+  {
+   "id": "the_last_day_of_the_calendar",
+   "input": {
+    "asOf": "9999-12-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "9999-12-30T00:00:00Z",
+      "arrivedAt": "9999-12-31T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "9999-12-31T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "9999-12-30T00:00:00Z",
+      "arrivedAt": "9999-12-31T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "9999-12-31T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "Two records of one voyage.",
+   "checks": [
+    {
+     "path": "counts.mergedDuplicates",
+     "expected": 1
+    },
+    {
+     "path": "voyages.0.week",
+     "expected": "9999-W52"
+    }
+   ]
+  },
+  {
+   "id": "two_corrections_of_one_record",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "90",
+      "unit": "tonnes",
+      "revisionOf": "x1",
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "80",
+      "unit": "tonnes",
+      "revisionOf": "x1",
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "Nobody can tell which one holds. Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "REVISION_FORK"
+    }
+   ]
+  },
+  {
+   "id": "a_correction_of_another_ship",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+     {
+      "recordId": "x1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "100",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0"
+     },
+     {
+      "recordId": "x2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-2",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "90",
+      "unit": "tonnes",
+      "revisionOf": "x1",
+      "receivedAt": "2026-01-07T00:00:00Z",
+      "relativeError": "0"
+     }
+    ]
+   },
+   "reference": "Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "REVISION_CHAIN"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+     "grain": "tonnes",
+     "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+     {
+      "id": "north",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "P",
+       "Q"
+      ]
+     },
+     {
+      "id": "south",
+      "loadPorts": [
+       "A"
+      ],
+      "dischargePorts": [
+       "R"
+      ]
+     }
+    ],
+    "coverage": [
+     {
+      "corridorId": "north",
+      "week": "2026-W02",
+      "fraction": "0.9"
+     },
+     {
+      "corridorId": "north",
+      "week": "2026-W03",
+      "fraction": "0.5"
+     },
+     {
+      "corridorId": "south",
+      "week": "2026-W02",
+      "fraction": "1"
+     }
+    ],
+    "weeks": [
+     "2026-W02",
+     "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "proof_required",
+    "observations": [
+     {
+      "recordId": "a1",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "1000",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-06T00:00:00Z",
+      "relativeError": "0.1"
+     },
+     {
+      "recordId": "c1",
+      "sourceId": "customs-feed",
+      "sourceType": "customs",
+      "vesselId": "ship-1",
+      "loadPort": "A",
+      "dischargePort": "P",
+      "departedAt": "2026-01-01T00:00:00Z",
+      "arrivedAt": "2026-01-06T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "950000",
+      "unit": "kg",
+      "revisionOf": null,
+      "receivedAt": "2026-01-09T00:00:00Z",
+      "relativeError": "0.02"
+     },
+     {
+      "recordId": "a2",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-2",
+      "loadPort": "A",
+      "dischargePort": "Q",
+      "departedAt": "2026-01-03T00:00:00Z",
+      "arrivedAt": "2026-01-08T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "400",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-08T00:00:00Z",
+      "relativeError": "0.25"
+     },
+     {
+      "recordId": "a3",
+      "sourceId": "ais-feed",
+      "sourceType": "ais",
+      "vesselId": "ship-3",
+      "loadPort": "A",
+      "dischargePort": "R",
+      "departedAt": "2026-01-07T00:00:00Z",
+      "arrivedAt": "2026-01-14T00:00:00Z",
+      "cargoClass": "grain",
+      "quantity": "700",
+      "unit": "tonnes",
+      "revisionOf": null,
+      "receivedAt": "2026-01-15T00:00:00Z",
+      "relativeError": "0.1"
+     }
+    ]
+   },
+   "reference": "No proof exists for this model.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
