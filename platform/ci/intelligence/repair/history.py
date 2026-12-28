@@ -75,6 +75,8 @@ def _classify(check, conclusion):
         return ("observed_pass" if type(exit_code) is int and exit_code == 0
                 and counts and counts["passed"] > 0 and not counts["failed"] and not counts["skipped"]
                 else "evidence_missing"), None
+    if conclusion == "cancelled":  # a cancelled job stops its running check, which then reports a failure
+        return "cancelled", None
     return "observed_failure", reason_code if reason_code in FAILURE_CODES else "unclassified"
 
 
@@ -165,11 +167,11 @@ def repair(before, *, candidate_revision, author, after=None, merge=None, cause=
             state = "unsuccessful_repair"
         elif (reproduced["state"] == "passed" and reviewer is not None
               and (merge is None or reproduced["revision"] == merge["revision"])
-              and failure["executor"] != author and reproduced["executor"] != author):
+              and author.casefold() not in {failure["executor"].casefold(), reproduced["executor"].casefold()}):
             state = "independently_reproduced_correction"
 
     if reviewer is not None:
-        _require(_matches(KEY, reviewer) and reviewer != author, "reviewer_not_independent")
+        _require(_matches(KEY, reviewer) and reviewer.casefold() != author.casefold(), "reviewer_not_independent")
     if cause is not None:
         _require(reviewer is not None and isinstance(cause, dict) and set(cause) == {"category", "evidence_sha256"}
                  and isinstance(cause["category"], str) and cause["category"] in CAUSAL_CATEGORIES
@@ -185,6 +187,13 @@ def verify_repair(receipt):
     args = {key: value for key, value in body.items() if key not in ("target", "state")}
     _require(repair(**args) == receipt, "repair_state_invalid")
     return body
+
+
+def failing_revisions(body):
+    """Revisions where this verified repair or observation saw its own target fail."""
+    if "attribution" in body:
+        return {body["attribution"]["sha"]} if body["state"] == "observed_failure" else set()
+    return {run["revision"] for run in (body["before"], body["after"]) if run is not None and run["state"] == "failed"}
 
 
 def verify_observation(receipt):

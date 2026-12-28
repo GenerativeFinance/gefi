@@ -47,7 +47,7 @@ export function changedLine(run: Pick<RunSnapshot, "assumptions">) {
 }
 
 export const BASELINE_CLOSING = BASELINE[BASELINE.length - 1].cash;
-const BASELINE_GROWTH = ASM_0007_V4.find((a) => a.id === "A-03")!.value;
+export const BASELINE_GROWTH = ASM_0007_V4.find((a) => a.id === "A-03")!.value;
 const LAST_LABEL = periodLabel(HORIZON_MONTHS);
 
 export const monthsText = (n: number) => `${n} ${n === 1 ? "month" : "months"}`;

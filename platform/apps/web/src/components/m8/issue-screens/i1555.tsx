@@ -1563,7 +1563,8 @@ function View({ v }: { v: Values }) {
                           entityId, activity, region, framework, frameworkVersion, applicability, rationale, reviewer, nextReviewOn
                           <br />
                           <span style={st.muted}>
-                            Demo data. Rules from control-register.ts in open pull request #1892, revision 81f0d7739. Not on main.
+                            Demo data. Rules from control-register.ts, revision 81f0d7739, merged in pull request #1892 as an
+                            offline reference. Nothing in the product calls it.
                           </span>
                         </li>
                         <li style={st.logEntry}>

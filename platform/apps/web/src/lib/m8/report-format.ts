@@ -64,7 +64,7 @@ export type ReportResult = {
   staticRunway?: Runway;
   thresholdCrossing: Crossing;
   zeroCashCrossing: Crossing;
-  periods: ReadonlyArray<{ startDate: string; endExclusive: string; closingMinor: string }>;
+  periods: ReadonlyArray<{ startDate: string; endExclusive: string; openingMinor: string; closingMinor: string }>;
 };
 
 export function runwayText(runway: Runway | undefined): string {
@@ -80,9 +80,10 @@ export function growthText(growthPpm: number): string {
 
 /**
  * The report's financial conclusion, from the result alone. The wording follows the
- * calculator's definitions (packages/calc/src/cash-flow.ts `crossing`): the zero-cash crossing
- * is the first closing balance at or below zero; the threshold crossing is the first closing
- * balance strictly below the threshold.
+ * calculator's definitions (packages/calc/src/cash-flow.ts `crossing`), which look at every
+ * recorded balance (the opening balance, then the balance after each day's postings) and not at
+ * month ends: the zero-cash crossing is the first balance at or below zero; the threshold
+ * crossing is the first balance strictly below the threshold.
  */
 export function reportConclusion(result: ReportResult, thresholdMinor?: string): string {
   const money = (minor: string) => formatMinor(minor, result.minorDigits, result.currency);
@@ -103,6 +104,104 @@ export function reportConclusion(result: ReportResult, thresholdMinor?: string):
   return lines.join(" ");
 }
 
+export type FigureSource = {
+  figure: string;
+  /** Paths in the output artifact; the downloaded report keeps the same `result` paths. */
+  fields: readonly string[];
+  unit: string;
+  rule: string;
+  exact: string;
+};
+
+/** Where each key figure comes from, for the print preview (#1552). Values are copied, not rounded. */
+export function figureSources(result: ReportResult, thresholdMinor?: string): FigureSource[] {
+  const last = result.periods.length - 1;
+  const runway = result.staticRunway;
+  const limit = thresholdMinor === undefined
+    ? "the threshold"
+    : `the ${formatMinor(thresholdMinor, result.minorDigits, result.currency)} threshold`;
+  const crossingDate = (crossing: Crossing) => crossing.date ?? "No date: not reached in the horizon";
+  return [
+    {
+      figure: "Closing cash",
+      fields: [`result.periods[${last}].closingMinor`],
+      unit: `${result.currency} minor units, ${result.minorDigits} decimal places`,
+      rule: "Closing balance of the last month. Each month closes at opening plus inflows minus outflows.",
+      exact: `${result.periods[last].closingMinor} minor units`,
+    },
+    {
+      figure: "Static runway",
+      fields: runway?.status === "finite"
+        ? ["result.staticRunway.numerator", "result.staticRunway.denominator"]
+        : runway ? ["result.staticRunway.status"] : [],
+      unit: "Months",
+      rule: "Opening cash divided by current net burn (monthly payments minus monthly receipts, before growth). Shown to one decimal place; an exact half rounds to the even digit.",
+      exact: !runway
+        ? "Not in this artifact"
+        : runway.status === "finite"
+          ? `${runway.numerator} ÷ ${runway.denominator}`
+          : "Unbounded: current net burn is zero or negative",
+    },
+    {
+      figure: "Threshold crossing",
+      fields: ["result.thresholdCrossing.date"],
+      unit: "Date, UTC",
+      rule: `First recorded balance strictly below ${limit}. Recorded balances are the opening balance and the balance after each day's postings, not only month ends.`,
+      exact: crossingDate(result.thresholdCrossing),
+    },
+    {
+      figure: "First zero cash or below",
+      fields: ["result.zeroCashCrossing.date"],
+      unit: "Date, UTC",
+      rule: "First recorded balance at or below zero. Recorded balances are the opening balance and the balance after each day's postings, not only month ends.",
+      exact: crossingDate(result.zeroCashCrossing),
+    },
+  ];
+}
+
+/**
+ * Notes that belong beside a month in the cash table. A crossing is a balance during a month, so a
+ * note says when that month closes back above the limit. `startDate` is null when the recorded date
+ * is in no listed month: the note is then printed on its own instead of being placed by guesswork.
+ */
+export function crossingNotes(
+  result: ReportResult,
+  thresholdMinor?: string,
+): { id: "threshold" | "zero"; startDate: string | null; text: string }[] {
+  const limit = thresholdMinor === undefined
+    ? "the threshold"
+    : formatMinor(thresholdMinor, result.minorDigits, result.currency);
+  const opening = BigInt(result.periods[0].openingMinor);
+  const crossings = [
+    {
+      id: "threshold" as const,
+      crossing: result.thresholdCrossing,
+      crossed: (balance: bigint) => thresholdMinor !== undefined && balance < BigInt(thresholdMinor),
+      atOpening: (date: string) => `The opening balance on ${date} is already below ${limit}.`,
+      later: (date: string) => `Balance first fell below ${limit} on ${date}.`,
+      recovered: ` The month closes back at or above ${limit}.`,
+      known: thresholdMinor !== undefined,
+    },
+    {
+      id: "zero" as const,
+      crossing: result.zeroCashCrossing,
+      crossed: (balance: bigint) => balance <= 0n,
+      atOpening: (date: string) => `The opening balance on ${date} is already at or below zero.`,
+      later: (date: string) => `Balance first reached zero or below on ${date}.`,
+      recovered: " The month closes back above zero.",
+      known: true,
+    },
+  ];
+  return crossings.flatMap(({ id, crossing, crossed, atOpening, later, recovered, known }) => {
+    if (crossing.status !== "observed") return [];
+    const { date } = crossing;
+    const period = result.periods.find((row) => row.startDate <= date && date < row.endExclusive);
+    const text = date === result.startDate && crossed(opening) ? atOpening(date) : later(date);
+    const closesAbove = period !== undefined && known && !crossed(BigInt(period.closingMinor));
+    return [{ id, startDate: period?.startDate ?? null, text: text + (closesAbove ? recovered : "") }];
+  });
+}
+
 /**
  * Field categories disclosed for the local report. Both audience labels use the same
  * local content; neither implies a recipient or sharing authorization. The JSON retains
@@ -114,6 +213,7 @@ export const REPORT_CONTENTS = [
   "Reporting period in UTC",
   "Readable assumption summary; complete supplied assumptions in the JSON download",
   "Cash by period: opening, inflows, outflows and closing for every month",
+  "Where the key figures come from: artifact field, unit, rule and exact value (print preview only)",
   "Method and limitations",
   "Provenance: run, receipt, model version, scenario, manifest, artifact digest and source revision",
 ] as const;

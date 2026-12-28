@@ -1,0 +1,64 @@
+/* "At a glance", "What was measured", "Tests and studies on record", "Statistics", "Contributors and ratings" and "Where
+   it runs". The colours and text sizes come from `.page` in model-page.module.css, which knows both themes. */
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
+
+/* ---------- at a glance ---------- */
+
+.glance { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--mp-ln); }
+.glance > li { display: grid; grid-template-columns: 13em minmax(0, 1fr) 15em; align-items: baseline; gap: 2px 18px; max-width: none; padding: 10px 0; border-bottom: 1px solid var(--mp-ln); }
+.glance > li:last-child { border-bottom: 0; }
+.glance h3 { margin: 0; font-size: var(--mp-text); }
+.glance p + p { margin-top: 4px; }
+
+/* ---------- what was measured ---------- */
+
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.group + .group, .against + .group { padding-top: 20px; border-top: 1px solid var(--mp-ln); }
+.test { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.test + .test { margin-top: 10px; }
+.head { display: grid; gap: 6px; padding-left: 14px; border-left: 3px solid var(--mp-ln); }
+.measure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.measure + .measure { padding-top: 10px; border-top: 1px solid var(--mp-ln); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.against { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.sides > li { display: grid; align-content: start; justify-items: start; gap: 6px; padding: 14px 16px; border: 1px solid var(--mp-ctl); border-radius: 10px; }
+
+/* Two columns that fit a phone: the figure with its drawing and range, and the recorded value. */
+.figures { width: 100%; max-width: 900px; border-collapse: collapse; table-layout: fixed; font-size: inherit; }
+.figures caption { padding: 4px 0 8px; text-align: left; font-size: var(--mp-small); color: var(--mp-mu); }
+.figures th, .figures td { padding: 7px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--mp-ln); overflow-wrap: break-word; }
+.figures th:first-child { padding-right: 14px; }
+.figures thead th:last-child { width: 36%; }
+.figures thead th { font-size: var(--mp-small); font-weight: 600; color: var(--mp-mu); }
+.figures tbody th { font-weight: 400; }
+.figures .case { padding: 12px 0 8px; font-weight: 600; border-top: 1px solid var(--mp-ctl); }
+.case .chips { margin-top: 6px; }
+.value { font-family: var(--m); font-variant-numeric: tabular-nums; }
+.under { display: block; font-size: var(--mp-small); font-weight: 400; color: var(--mp-mu); }
+.drawing { display: block; width: 100%; max-width: 380px; height: 12px; margin-top: 6px; overflow: visible; }
+.drawing rect { stroke: var(--mp-tx); stroke-width: 1; fill: none; }
+.drawing .own { fill: var(--mp-link); stroke: var(--mp-link); }
+.drawing line { stroke: var(--mp-tx); stroke-width: 2; }
+.drawing .zero { stroke: var(--mp-mu); stroke-width: 1; }
+.drawing circle { fill: var(--mp-link); stroke: var(--mp-tx); }
+
+/* ---------- statistics and people ---------- */
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px; margin: 0; }
+.tiles > div { display: grid; align-content: start; gap: 6px; padding: 14px 16px; border: 1px solid var(--mp-ln); border-radius: 10px; }
+.tiles dt { font-size: var(--mp-small); color: var(--mp-mu); }
+.tiles dd { margin: 0; font-weight: 600; }
+.tiles dd .chips { margin: 8px 0; }
+.tiles dd .chips > span { white-space: normal; }
+.tiles dd .under { margin-top: 2px; }
+
+@media (max-width: 700px) {
+  .glance > li { grid-template-columns: minmax(0, 1fr); padding: 12px 0 4px; }
+  .figures th:first-child { padding-right: 6px; }
+  .head { padding-left: 10px; }
+  /* Room for the short form of a number on one line. */
+  .figures thead th:last-child { width: 98px; }
+  .figures td { font-size: 13px; }
+}

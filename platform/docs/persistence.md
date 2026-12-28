@@ -37,6 +37,16 @@ probe. `/ready` reports the selected storage and `/live` reports process livenes
 Tests inject their memory adapter explicitly. `GEFI_MODE=production` remains blocked
 pending authenticated startup and genuine verification.
 
+## One turn at a time for each organisation
+
+PostgreSQL runs one transaction of an organisation at a time, under a lock. The repository therefore lets a unit of work wait for its
+organisation's turn **before** it takes one of its ten database connections, so an organisation holds one connection and not all of them.
+
+- An API process serves one organisation today, so this shortens its queue and leaves database connections free. It would also keep one
+  organisation from blocking the others in a process that served several.
+- Work of one organisation runs in the order in which it arrived, and a failure does not hold up the next.
+- The queue has no length limit, and slow work still delays the rest of its own organisation.
+
 ## Transaction and storage contract
 
 The repository is a request-scoped unit of work over normalized PostgreSQL tables.
@@ -50,6 +60,24 @@ the lock. The tenant setting is local to the transaction and database triggers r
 cross-scope writes. Foreign keys, participant ownership checks and unique indexes
 provide additional constraints for non-API writes. These are not a substitute for
 using a restricted database role and authenticated application access.
+
+PostgreSQL limits every API connection (`packages/db/src/connection-limits.ts`), so nothing holds a tenant's lock for ever:
+
+| Limit | Value | What happens |
+| --- | --- | --- |
+| Wait for a lock | 15 seconds | `503 database_busy` with `Retry-After: 5` |
+| One statement | 30 seconds | `503 database_busy` with `Retry-After: 5` |
+| Pause between two statements of a transaction | 30 seconds | PostgreSQL closes the connection and frees the lock |
+
+The same 15 seconds apply to a request that waits for its organisation's turn inside one API process. The API also answers
+`503 database_busy` when PostgreSQL accepts no more connections, is not reachable, or ends a deadlock. A connection lost during the
+commit is answered with a plain `500`, because nobody knows whether it was stored: retry with the same `Idempotency-Key`. A caller who
+leaves while waiting gets nothing done.
+
+`tests/database-load.test.ts` proves this through the restricted role, with two repositories standing for two API processes.
+
+Each one rolls the transaction back, so nothing of it is stored. Migrations, restores and exports use their own connections, without
+these limits. A connection pooler must accept these settings when a connection opens, or the API cannot connect.
 
 All mutations are committed before the HTTP response returns. Handler exceptions,
 HTTP errors and constraint errors roll back the unit of work. Memory tests use the
@@ -140,7 +168,7 @@ Migration `0035_row_level_security` enables and **forces** row-level security on
 - The repository already sets the tenant per transaction with `set_config(..., true)`.
 - On a pooled connection the setting reads `''` once the transaction ends. `nullif` turns that into `NULL`, so a role without `BYPASSRLS` then sees no rows, can write none, and raises no cast error.
 
-`platform/packages/db/scripts/setup-database-roles.sql` creates three roles. Run it as a superuser after the migrations. It is idempotent and sets no password: the operator provides credentials outside the repository.
+`platform/packages/db/scripts/setup-database-roles.sql` creates three roles. Run it after the migrations, as a superuser or as the administrator of a managed database (see below). It is idempotent and sets no password: the operator provides credentials outside the repository.
 
 | Role | Attributes | Grants |
 |---|---|---|
@@ -164,6 +192,19 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 `organizations` and `users` also carry restrictive `gefi_tenant_no_insert` and `gefi_tenant_no_delete` policies. `gefi_app` can therefore never create or delete an organisation or a user, even under a matching tenant setting. Those are provisioning actions for `gefi_operator`, or `gefi_migrator` in a migration; both bypass row-level security. The repository refuses changes to `users` from any request, and changes to `memberships` outside the member routes, with `identity_administration_requires_dedicated_repository`.
 
 **The one exception (#1276, migration `0047`).** An invited person's account is created when they first sign in. The function `gefi_invited_user` does this as its owner, `gefi_migrator`, so the API needs no operator credentials. It creates an account only for an open invitation of the current organisation, with the invited email. It finds an existing account by verified identity, never by email. `PUBLIC` may not execute it; `setup-database-roles.sql` grants it to `gefi_app`, so run that script after the migration.
+
+**Managed PostgreSQL.** A provider's administrator is no superuser. The script then needs PostgreSQL 16 or later and an administrator that owns the database and has `CREATEROLE` and `BYPASSRLS`. Without `BYPASSRLS` it stops and changes nothing when run in one transaction, as the command below does. The command also checks the right before the migrations and stops with `database_deployment_role_needs_bypassrls`. Whether a provider gives that right is a fact to check on a throwaway instance.
+
+**Without development packages.** `drizzle-kit` is a development tool, so a production image migrates with this command instead, from `apps/api`, with `DATABASE_URL` set. It applies the same files and journal:
+
+```bash
+node node_modules/tsx/dist/cli.mjs ../../packages/db/scripts/deploy-database.ts setup    # once, on a new database, as its administrator
+node node_modules/tsx/dist/cli.mjs ../../packages/db/scripts/deploy-database.ts migrate  # every later release, as gefi_migrator
+```
+
+`setup` may be repeated to renew the roles and grants. It sets no password. `GEFI_OPERATOR_MEMBER` names one role that may use `gefi_operator`. `GEFI_ENABLE_PGAUDIT=1` also creates the pgAudit extension.
+
+`domain_holdout_labels` (migration `0049_holdout_studies`, #1547) carries one more restrictive policy, `gefi_holdout_labels_after_exposure`: a label row is readable only after a transaction that recorded the read has committed.
 
 **Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. CI runs it as the PostgreSQL check `postgres-row-level-security` (`scripts/test-row-level-security.sh`).
 

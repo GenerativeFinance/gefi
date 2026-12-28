@@ -56,8 +56,9 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/layout --out c
 - **Known gap.** A CPython built from source into `usr/local`, as in the official `python` images, is listed by
   no package database. Its files therefore belong to the image component, whose licence and notices the owner
   has to resolve.
-- **First-party.** `app/main.py` and `app/requirements.txt` are verbatim copies of `quant/context/`, so they form
-  `first-party-quant-fixture` (`LicenseRef-GeFi-Proprietary`); CPython stays in the image component.
+- **First-party.** `app/main.py` is a verbatim copy of `quant/context/`, so it forms `first-party-quant-fixture`
+  (`LicenseRef-GeFi-Proprietary`); CPython stays in the image component. So does `app/requirements.txt`: the real
+  Dockerfile now reads it only in its build stage, so no instruction accounts for it in the image.
 
 Regenerate with:
 
@@ -151,6 +152,8 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/api/layout --o
 ```
 
 ### Fifth image: `verifier/` (shaped like `infra/docker/Dockerfile.verifier`)
+
+The real image no longer installs `curl`; the fixture keeps that layer to cover installed packages.
 
 `build_layout.py ... verifier` writes three layers: a `debian:bookworm-slim`-like base; `apt-get install curl
 ca-certificates` with the apt lists removed; and a `COPY` of `usr/local/bin/gefi-zk-verifier` (synthetic bytes, not

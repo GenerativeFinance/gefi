@@ -29,8 +29,15 @@ becomes available. These constructed values support checks of revision timing an
 calculation. They qualify no empirical forecasting performance, trading returns,
 market-data rights, corporate-action coverage, or production admission.
 
+`tests/test_int08_vintage_regression_independent.py` repeats the check on 200 seeded random
+vintage populations. Selection is compared with a replay that applies deliveries in order. The fit
+is compared exactly with the raw-sum normal equations, and within 1e-9 with
+`statistics.linear_regression`. Changing, adding or removing records delivered after the cutoff
+leaves the fit unchanged. The same session wrote these checks after reading the reference, so they
+are independent calculations and not an independent human review.
+
 Run from the repository root.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/evaluation python3 -m unittest discover -s platform/evaluation/tests -p test_int08_vintage_regression_oracle.py -v
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/evaluation python3 -m unittest discover -s platform/evaluation/tests -p 'test_int08_vintage_regression_*.py' -v
 ```

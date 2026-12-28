@@ -20,6 +20,8 @@ export const PROJECT_PERMISSIONS = [
 ] as const;
 
 const ProjectCreate = z.strictObject({ name: ProjectName });
+/** `expectedRevision` is the version of the name the caller saw. Without it, the project is archived under any name. */
+const ProjectArchive = z.strictObject({ expectedRevision: z.number().int().min(0).optional() });
 const IdempotencyKey = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);
 
 const createdProjectId = (principal: Principal, key: string) => "prj_" +
@@ -61,12 +63,16 @@ export function registerProjectRoutes(app: Hono<AppEnv>) {
     return c.json(view(state, project), 201);
   });
 
-  app.post("/v1/projects/:projectId/archive", c => {
+  app.post("/v1/projects/:projectId/archive", async c => {
     const state = c.get("store"), principal = c.get("principal"), projectId = Id.safeParse(c.req.param("projectId"));
     if (!principal) return c.json({ error: "project_access_unavailable" }, 503);
     const project = projectId.success ? administeredProject(state, principal, projectId.data) : undefined;
     // An archived project is closed to every reader, so archiving it again is also not found.
     if (!project) return c.json({ error: "not_found" }, 404);
+    const body = ProjectArchive.safeParse(await c.req.text().then(text => text ? JSON.parse(text) : {}).catch(() => null));
+    if (!body.success) return c.json({ error: "validation_failed" }, 400);
+    const { expectedRevision } = body.data, revision = projectNameHistory(state, project.organizationId, project.id).at(-1)?.revision ?? 0;
+    if (expectedRevision !== undefined && expectedRevision !== revision) return c.json({ error: "name_revision_conflict", revision }, 409);
     project.archivedAt = new Date();
     appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId, kind: "project.archived",
       subjectType: "project", subjectId: project.id, payload: {}, createdAt: project.archivedAt });

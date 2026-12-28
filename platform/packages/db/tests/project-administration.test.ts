@@ -100,6 +100,22 @@ describe.skipIf(!url)("project administration against PostgreSQL", () => {
     expect((await db`select count(*)::int as n from domain_project_names where project_id=${project}`)[0]!.n).toBe(1);
   });
 
+  it("archives a project only under the name the caller saw, also when both requests arrive together", async () => {
+    const project = await create("owner"), path = `/v1/projects/${project}/archive`;
+    for (const body of ["{", "[]", "null", { expectedRevision: -1 }, { expectedRevision: "1" }, { expectedRevision: 1, name: "Harbour bridge" }])
+      expect(await call("owner", "POST", path, body), JSON.stringify(body)).toEqual({ status: 400, body: { error: "validation_failed" } });
+    expect((await call("owner", "PUT", `/v1/projects/${project}/name`, { name: "Renamed", expectedRevision: 1 })).status).toBe(200);
+    expect(await call("owner", "POST", path, { expectedRevision: 1 })).toEqual({ status: 409, body: { error: "name_revision_conflict", revision: 2 } });
+    expect(await discovered("owner")).toContain(project);
+    expect(await events(project)).toEqual(["project.created"]);
+    // A rename and an archive at the same moment: one of them wins, and the other one is refused.
+    const [renamed, archived] = await Promise.all([
+      call("owner", "PUT", `/v1/projects/${project}/name`, { name: "Renamed again", expectedRevision: 2 }), call("owner", "POST", path, { expectedRevision: 2 }) ]);
+    expect([[200, 409], [404, 200]]).toContainEqual([renamed.status, archived.status]);
+    if (archived.status === 409) expect(await call("owner", "POST", path, { expectedRevision: 3 })).toMatchObject({ status: 200, body: { name: "Renamed again" } });
+    expect(await events(project)).toEqual(["project.created", "project.archived"]);
+  });
+
   it("grants, changes, revokes and reopens one member's access, including review permissions", async () => {
     const project = await create("owner"), path = grantPath(project, "reviewer");
     expect(await call("owner", "PUT", path, { permissions: ["results:review", "runs:read"] })).toMatchObject({ status: 201, body: { permissions: ["results:review", "runs:read"], expiresAt: null, revokedAt: null } });

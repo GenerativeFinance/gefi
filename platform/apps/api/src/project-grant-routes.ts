@@ -8,6 +8,7 @@ import type { MemoryStore } from "@gefi/db";
 import { Id } from "@gefi/schemas/domain/common";
 import type { AppEnv } from "./index.js";
 import type { Principal } from "./authorization.js";
+import type { AccessRefusal } from "./member-routes.js";
 import { administeredProject, PROJECT_PERMISSIONS } from "./project-routes.js";
 
 const GrantRequest = z.strictObject({
@@ -26,15 +27,30 @@ const view = (grant: Grant) => ({ projectId: grant.projectId, userId: grant.user
 const grantsOf = (state: MemoryStore, principal: Principal, projectId: string) =>
   state.projectGrants.filter(row => row.organizationId === principal.organizationId && row.projectId === projectId);
 
+/** The current grants of the owners and admins who can manage a project now. */
+export function projectManagers(state: MemoryStore, organizationId: string, projectId: string, now: Date) {
+  return state.projectGrants.filter(row => row.organizationId === organizationId && row.projectId === projectId && !row.revokedAt && (!row.expiresAt || row.expiresAt > now) &&
+    state.users.some(user => user.id === row.userId && !user.disabledAt) &&
+    state.memberships.some(m => m.organizationId === organizationId && m.userId === row.userId && ["owner", "admin"].includes(m.role)));
+}
+
 /** True if the change would leave nobody to manage the project, now or once the remaining grants expire (#1517). Only owners
  * and admins with a current grant manage it, so without one the project could be neither shared nor archived again. */
 function removesLastAdministrator(state: MemoryStore, principal: Principal, target: Grant, expiresAt: Date | null | "revoked", now: Date) {
-  const manages = (row: Grant) => state.users.some(user => user.id === row.userId && !user.disabledAt) &&
-    state.memberships.some(m => m.organizationId === row.organizationId && m.userId === row.userId && ["owner", "admin"].includes(m.role));
-  const managers = grantsOf(state, principal, target.projectId).filter(row => !row.revokedAt && (!row.expiresAt || row.expiresAt > now) && manages(row));
+  const managers = projectManagers(state, principal.organizationId, target.projectId, now);
   if (!managers.includes(target)) return false;
   const others = managers.filter(row => row !== target), after = expiresAt === "revoked" ? others : [...others, { ...target, expiresAt }];
   return managers.some(row => !row.expiresAt) ? !after.some(row => !row.expiresAt) : after.length === 0;
+}
+
+export function revokeProjectGrant(state: MemoryStore, principal: Principal, projectId: string, userId: string, now: Date): AccessRefusal | { grant: Grant } {
+  const grant = administeredProject(state, principal, projectId) ? grantsOf(state, principal, projectId).find(row => row.userId === userId && !row.revokedAt) : undefined;
+  if (!grant) return { error: "not_found", status: 404 };
+  if (removesLastAdministrator(state, principal, grant, "revoked", now)) return { error: "last_project_administrator", status: 409 };
+  grant.revokedAt = now;
+  appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId, kind: "project_grant.revoked",
+    subjectType: "project", subjectId: projectId, payload: { userId, previous: terms(grant) }, createdAt: now });
+  return { grant };
 }
 
 export function registerProjectGrantRoutes(app: Hono<AppEnv>) {
@@ -76,14 +92,7 @@ export function registerProjectGrantRoutes(app: Hono<AppEnv>) {
   app.post("/v1/projects/:projectId/grants/:userId/revocations", c => {
     const state = c.get("store"), principal = c.get("principal"), path = Path.safeParse(c.req.param());
     if (!principal) return c.json({ error: "project_access_unavailable" }, 503);
-    const grant = path.success && administeredProject(state, principal, path.data.projectId)
-      ? grantsOf(state, principal, path.data.projectId).find(row => row.userId === path.data.userId && !row.revokedAt) : undefined;
-    if (!grant) return c.json({ error: "not_found" }, 404);
-    const now = new Date();
-    if (removesLastAdministrator(state, principal, grant, "revoked", now)) return c.json({ error: "last_project_administrator" }, 409);
-    grant.revokedAt = now;
-    appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId, kind: "project_grant.revoked",
-      subjectType: "project", subjectId: grant.projectId, payload: { userId: grant.userId, previous: terms(grant) }, createdAt: grant.revokedAt });
-    return c.json(view(grant));
+    const result = path.success ? revokeProjectGrant(state, principal, path.data.projectId, path.data.userId, new Date()) : { error: "not_found", status: 404 as const };
+    return "error" in result ? c.json({ error: result.error }, result.status) : c.json(view(result.grant));
   });
 }

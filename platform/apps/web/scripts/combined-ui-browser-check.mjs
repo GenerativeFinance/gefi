@@ -15,6 +15,9 @@ const errors = [];
 // Amounts are written with a true minus sign (U+2212), never a hyphen (#96).
 const amount = (text) => Number(text.replace(/\u2212/g, "-").replace(/[^0-9-]/g, ""));
 const params = (page) => Object.fromEntries(new URL(page.url()).searchParams);
+// A run calculated in the tab is called by its name in sentences; its exact ID stays in addresses and files.
+const names = new Map();
+const nameOf = (id) => names.get(id) ?? id;
 async function delta(page) {
   const { run, compare } = params(page);
   await page.waitForFunction(
@@ -22,7 +25,7 @@ async function delta(page) {
       const t = document.querySelector('[data-testid="comparison-delta"]')?.textContent.replace(/\s+/g, " ") ?? "";
       return t.includes(`Base ${r} closes`) && t.includes(`comparison ${c} closes`);
     },
-    [run, compare],
+    [nameOf(run), nameOf(compare)],
   );
   return (await page.getByTestId("comparison-signed").first().innerText()).replace(/^USD\s*/, "");
 }
@@ -39,6 +42,7 @@ async function calculate(page, percent) {
   const before = params(page).run;
   await page.keyboard.press("Enter");
   await page.waitForURL((url) => url.searchParams.get("run") !== before && /^LOCAL-RUN-/.test(url.searchParams.get("run") ?? ""));
+  names.set(params(page).run, `Custom ${percent}% growth`);
   return params(page).run;
 }
 try {
@@ -99,7 +103,7 @@ try {
     assert.equal(await page.getByLabel("Reason and remaining conditions").inputValue(), rationale);
     steps.push("typed rationale, followed A-03 citation to the builder, returned: text intact");
     await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
-    await page.getByRole("status").filter({ hasText: `Draft saved in this session for ${first}. Not submitted. No one was notified.` }).waitFor();
+    await page.getByRole("status").filter({ hasText: `Draft saved in this session for ${nameOf(first)}. Not submitted. No one was notified.` }).waitFor();
 
     // 8. Export twice: default (draft excluded) and opt-in (keyboard Space).
     await page.getByRole("navigation", { name: "Financial journey" }).getByRole("link", { name: "Reports" }).click();

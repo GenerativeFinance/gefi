@@ -20,6 +20,9 @@
         "pull_request": [
           "platform/services/zk-verifier/**",
           "platform/packages/service-contracts/**",
+          "platform/packages/db/drizzle/**",
+          "platform/apps/api/src/run-manifests.ts",
+          "platform/ci/current_owner.py",
           ".github/workflows/admitted-native-artifact.yml"
         ]
       },
@@ -28,6 +31,11 @@
           "decision": "informational",
           "gated_by_required": false,
           "reason": "Native workflow: informational on PRs, in Required for genuine/release tiers."
+        },
+        "current-owner-artifact": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "#1222: the candidate as its own API owner, beside the frozen-owner job. Not run in the genuine/release tiers until the owner decides whether it gates."
         }
       }
     },
@@ -181,6 +189,14 @@
           "platform/scripts/test-transport-coordinator.sh",
           "platform/scripts/test-transport-netns.sh",
           "platform/ci/bounded_checks.py",
+          "platform/packages/db/drizzle/**",
+          "platform/packages/db/tests/fixtures/supervised-ledger.ts",
+          "platform/apps/api/src/run-manifests.ts",
+          "platform/apps/api/src/durable-jobs.ts",
+          "platform/apps/api/src/job-worker-routes.ts",
+          "platform/apps/api/src/job-privacy-exposures.ts",
+          "platform/apps/api/src/privacy-ledger.ts",
+          "platform/ci/current_owner.py",
           ".github/workflows/durable-native-job.yml"
         ]
       },
@@ -189,6 +205,11 @@
           "decision": "informational",
           "gated_by_required": false,
           "reason": "Native workflow: informational on PRs, in Required for genuine/release tiers."
+        },
+        "current-owner-job": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "#1222: the candidate as its own API owner, beside the frozen-owner job. Not run in the genuine/release tiers until the owner decides whether it gates."
         }
       }
     },
@@ -257,6 +278,47 @@
           "decision": "informational",
           "gated_by_required": false,
           "reason": "Native workflow: informational on PRs, in Required for release tier."
+        }
+      }
+    },
+    "browser-ci.yml": {
+      "triggers": [
+        "pull_request"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/apps/web/**",
+          "platform/packages/schemas/**",
+          "platform/contracts/**",
+          "platform/ci/browser/**",
+          "platform/infra/pages/**",
+          "platform/package.json",
+          "platform/pnpm-lock.yaml",
+          "platform/pnpm-workspace.yaml",
+          ".github/workflows/browser-ci.yml",
+          "!platform/apps/web/docs/**",
+          "!platform/apps/web/**/*.md"
+        ]
+      },
+      "jobs": {
+        "browser": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Browser smoke and journeys on synthetic data (#1230). Promotion needs the owner, after a 30-PR pilot."
+        }
+      }
+    },
+    "browser-nightly.yml": {
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "paths": {},
+      "jobs": {
+        "batches": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Nightly browser checks on synthetic data (#1230). They never run on a pull request."
         }
       }
     },
@@ -518,6 +580,43 @@
           "decision": "informational",
           "gated_by_required": false,
           "reason": "Duplicate of canonical lanes on Node 22 (#968 parity matrix)."
+        }
+      }
+    },
+    "postgres-image-fallback.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/ci/fetch-postgres-image.sh",
+          ".github/workflows/postgres-image-fallback.yml"
+        ]
+      },
+      "jobs": {
+        "docker-hub-unreachable": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Evidence that the database suites' image survives a Docker Hub refusal (#1216). The suites are gated in platform-ci."
+        }
+      }
+    },
+    "staging-infrastructure.yml": {
+      "triggers": [
+        "pull_request"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/infra/staging/**",
+          ".github/workflows/staging-infrastructure.yml"
+        ]
+      },
+      "jobs": {
+        "check": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Credential-free checks of the staging definitions (#1283); informational until #966 makes it a lane."
         }
       }
     }

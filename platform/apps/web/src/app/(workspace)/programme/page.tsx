@@ -2,6 +2,7 @@ export const metadata = {"title": "One workspace for building, evaluating and go
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { ReadWebMode } from "@/components/web-mode";
 import { CAPABILITY_TRUTH, OWNER_API_READERS } from "@/lib/m8/capability-truth";
 import { buildIdentity } from "@/lib/site/build-id.mjs";
 import { ADDED_TEMPLATES, DECEMBER_4_TEMPLATES, DESIGN_ISSUES, PENDING_TEMPLATES, templateOf } from "@/lib/m8/template-coverage";
@@ -14,6 +15,7 @@ const BUILD = buildIdentity(process.env);
 export default function ProgrammePage() {
   return (
     <Shell active="home" crumbs={["Northwind Analytics", "Programme map"]}>
+<ReadWebMode />
 <div className="ph">
 <div><div className="sec">DESIGN-00 · Shared product brief</div><h1 style={{marginTop: "6px"}}>One workspace for building, evaluating and governing financial models</h1>
 <p>The information architecture, object model and truth rules every M8 module reuses. Target: <span className="mono">platform/apps/web</span> (Next.js / React / TS). Legacy Jekyll <span className="mono">app/</span> is reference only.</p></div>

@@ -42,6 +42,13 @@ Breadcrumbs use an ordered list and real mapped ancestors; unmapped ancestors ar
 plain text. Tables use horizontal overflow where comparison requires columns.
 Focused content must not be obscured by sticky actions. No fixed viewport height
 may constrain a shared form/page to fit a table.
+A form that opens another address of its own page shows what the page shows, also
+after Back and Forward. A choice made after the form was sent stays, even when the
+page of the earlier choice arrives later. `FieldsFollowPage` does both; a test
+requires it in every such form.
+When a page has just loaded, nothing takes the focus from a control the reader has
+already reached. A page title may take the focus when its page opens; it is not a
+control, so it shows no ring (`FocusHeading`, `focus-on-mount.tsx`).
 
 The public runway journey starts at `/explore/models?job=forecast-cash` or
 `/use-cases/forecast-cash-runway`. Its model page is
@@ -49,6 +56,10 @@ The public runway journey starts at `/explore/models?job=forecast-cash` or
 region. The legacy `/explore/models/startup-runway-tracker` URL permanently
 redirects there, preserving the query and fragment. Keyboard activation of a
 `#try` link focuses the region. Tab then reaches the first calculator input.
+Coming back from the save step, by its link or by the browser's Back, shows the
+calculation sent there again and focuses its result heading. Until a reload, Back
+from any other page of the site does the same for the result its address names.
+A result kept in this browser comes back as after a reload: focus does not move to it.
 
 ## State and resilience
 

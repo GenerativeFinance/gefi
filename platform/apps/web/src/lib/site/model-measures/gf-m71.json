@@ -1,0 +1,18 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M71",
+ "slug": "gradient-boosted-alpha-engine",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/boosted-alpha-2026-12-04-observed.json","sha256":"3efc29e93ee6360274bc07165ea95c23a036b9c1a6989c1d1ce2e2afda2932f6"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/boosted-alpha-evaluation-2026-12-04-observed.json","sha256":"9f58e5c64498055ed2ee76b917281702f87e8e601073a30165b47b2b3e979f5c"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"boosted-alpha-2026-12-04","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"boosted-alpha-evaluation-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

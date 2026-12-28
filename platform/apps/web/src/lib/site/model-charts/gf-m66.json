@@ -1,0 +1,312 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M66",
+  "slug": "hft-signal-research-engine",
+  "views": [
+    {
+      "id": "error-by-delay",
+      "title": "Error of the short-term price signal by delay, compared with expecting no change",
+      "shows": "The average squared error of the price signal when the model sees the orders at once and when it sees them later, where a lower error is better.",
+      "doesNotShow": "It does not show whether the signal earns money, because the test makes no trades.",
+      "form": "bars",
+      "unit": "squared price units",
+      "units": [
+        {
+          "label": "squared price units",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Delay",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "observationDelayNs",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm66-exact-clock-benchmark-v1.json",
+          "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "deterministic.observed.signalByDelay",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "signal",
+          "label": "Price signal of the model",
+          "role": "result",
+          "unit": "squared price units",
+          "list": 0,
+          "field": "meanSquaredError.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "no-change",
+          "label": "Expecting no change",
+          "role": "comparison",
+          "unit": "squared price units",
+          "list": 0,
+          "field": "zeroForecastMeanSquaredError.value",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on made-up orders with exact times",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test checks only that the calculation is exact, and in it the price signal was further off than expecting no change, both without and with the delay.",
+        "because": [
+          {
+            "text": "passed",
+            "source": "result",
+            "place": "criterionOutcomes.accuracyMismatches"
+          },
+          {
+            "text": "empirical predictive loss and calibration",
+            "source": "result",
+            "place": "unmeasured[0]"
+          },
+          {
+            "text": "0.11198585634412779",
+            "source": "result",
+            "place": "deterministic.observed.signalByDelay[0].meanSquaredError.value"
+          },
+          {
+            "text": "0.07954545454545454",
+            "source": "result",
+            "place": "deterministic.observed.signalByDelay[0].zeroForecastMeanSquaredError.value"
+          },
+          {
+            "text": "0.32346790990754065",
+            "source": "result",
+            "place": "deterministic.observed.signalByDelay[1].meanSquaredError.value"
+          },
+          {
+            "text": "0.25",
+            "source": "result",
+            "place": "deterministic.observed.signalByDelay[1].zeroForecastMeanSquaredError.value"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_seeded",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"0","name":"No delay","at":[0],"values":["0.11198585634412779","0.07954545454545454"],"cells":[]},
+        {"order":"1","name":"Delay of one nanosecond","at":[1],"values":["0.32346790990754065","0.25"],"cells":[]}
+      ]
+    },
+    {
+      "id": "prices-in-first-block",
+      "title": "Price in the middle of the order book and price weighted by order size, by time",
+      "shows": "The prices that the model works out from the made-up order book at each time of the first block.",
+      "doesNotShow": "It does not show the other blocks, which are separate short tests.",
+      "form": "line",
+      "unit": "price units, currency not recorded",
+      "units": [
+        {
+          "label": "price units, currency not recorded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Time",
+        "kind": "step",
+        "unit": "nanosecond",
+        "from": "field",
+        "field": "sampleTimeNs",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm66-exact-clock-benchmark-v1.json",
+          "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "deterministic.observed.signalByDelay[0].samples",
+          "recorded": 64,
+          "kept": 8,
+          "subset": "only the times of the first block, without delay."
+        }
+      ],
+      "series": [
+        {
+          "id": "middle",
+          "label": "Middle price",
+          "role": "result",
+          "unit": "price units, currency not recorded",
+          "list": 0,
+          "field": "mid.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "weighted",
+          "label": "Price weighted by order size",
+          "role": "result",
+          "unit": "price units, currency not recorded",
+          "list": 0,
+          "field": "microprice.value",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "state",
+          "label": "State of the order book",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A time has no price where the order book was incomplete or its best prices crossed, because the model gives no signal then.",
+      "test": {
+        "name": "Test on made-up orders with exact times",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_seeded",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"9007199254740994","at":[0],"values":["133.5","133.65573770491804"],"cells":["emitted"]},
+        {"order":"9007199254740995","at":[1],"values":["133.5","133.65573770491804"],"cells":["emitted"]},
+        {"order":"9007199254740996","at":[2],"values":[null,null],"cells":["unreliable_book_awaiting_snapshot"]},
+        {"order":"9007199254740997","at":[3],"values":[null,null],"cells":["unreliable_book_awaiting_snapshot"]},
+        {"order":"9007199254740998","at":[4],"values":["133.0","133.37313432835822"],"cells":["emitted"]},
+        {"order":"9007199254740999","at":[5],"values":[null,null],"cells":["crossed_book_suppressed"]},
+        {"order":"9007199254741000","at":[6],"values":["133.0","133.37313432835822"],"cells":["emitted"]},
+        {"order":"9007199254741001","at":[7],"values":["132.5","132.5974025974026"],"cells":["emitted"]}
+      ]
+    },
+    {
+      "id": "run-times",
+      "title": "Time of each timed run of the whole test",
+      "shows": "How long one run of the whole made-up order stream took on the test computer.",
+      "doesNotShow": "It does not show how long a visitor waits, because it times only the calculation, on one test computer and without a network.",
+      "form": "bars",
+      "unit": "nanoseconds",
+      "units": [
+        {
+          "label": "nanoseconds",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Run",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm66-exact-clock-benchmark-v1.json",
+          "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "performance.throughput",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "time",
+          "label": "Run time",
+          "role": "result",
+          "unit": "nanoseconds",
+          "list": 0,
+          "field": "wallNs",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "median",
+          "label": "Middle value of the runs",
+          "unit": "nanoseconds",
+          "value": "30857759",
+          "source": "result",
+          "place": "performance.medianWallNs"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on made-up orders with exact times",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_seeded",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"First run","at":[0],"values":["30857759"],"cells":[]},
+        {"order":"2","name":"Second run","at":[1],"values":["31688348"],"cells":[]},
+        {"order":"3","name":"Third run","at":[2],"values":["29602291"],"cells":[]}
+      ]
+    }
+  ]
+}

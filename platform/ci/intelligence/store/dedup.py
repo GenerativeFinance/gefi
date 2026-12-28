@@ -3,8 +3,9 @@
 Three cases, from strongest to weakest:
 
 1. **Identical bytes.** Content addressing already folds these into one artifact (#1621). Nothing is decided here.
-2. **Same URL, different revision.** Both are kept as separate artifacts, each with an `artifact_sources` row. A
-   `same_url_new_revision` candidate pairs them so a person can record which is newer.
+2. **Same URL.** Different bytes are kept as separate artifacts, each with its `artifact_sources` rows. At another
+   revision a `same_url_new_revision` candidate pairs them, so a person can record which is newer. At the same
+   revision the observations contradict each other, and the candidate is a `same_revision_conflict`.
 3. **Similar content.** Word-shingle Jaccard similarity at or above a threshold proposes a `similar_content`
    candidate. Similarity is a hint, never a merge.
 
@@ -72,24 +73,30 @@ def _pair(a: str, b: str) -> tuple[str, str]:
 
 def _propose(writer: Writer, a: str, b: str, reason: str, score: float) -> bool:
     left, right = _pair(a, b)
+    if writer._conn.execute("SELECT 1 FROM dedup_candidates WHERE project_id = ? AND left_id = ? AND right_id = ?",
+                            (writer.project_id, left, right)).fetchone():
+        return False
     return writer.execute(
         "INSERT INTO dedup_candidates (project_id, left_id, right_id, reason, score, status) "
-        "VALUES (?, ?, ?, ?, ?, 'pending') ON CONFLICT DO NOTHING",
+        "VALUES (?, ?, ?, ?, ?, 'pending')",
         (writer.project_id, left, right, reason, round(score, 6))) == 1
 
 
 def record_source(writer: Writer, artifact_id: str, url: str, revision: str) -> list[str]:
-    """Records where an artifact came from, and proposes a candidate against every other revision of the same URL.
+    """Records where an artifact came from, and proposes a candidate against every other artifact seen at the same URL:
+    `same_revision_conflict` when the revision is the same but the bytes differ, else `same_url_new_revision`. One
+    artifact can have several sources, because the same bytes may be served at more than one revision or URL.
     Returns the artifact ids it was paired with."""
     url = canonical_url(url)
     writer.execute("INSERT INTO artifact_sources (project_id, artifact_id, canonical_url, revision) VALUES (?, ?, ?, ?)",
                    (writer.project_id, artifact_id, url, revision))
-    others = [row[0] for row in writer._conn.execute(
-        "SELECT artifact_id FROM artifact_sources WHERE project_id = ? AND canonical_url = ? AND artifact_id <> ? "
-        "ORDER BY artifact_id", (writer.project_id, url, artifact_id))]
-    for other in others:
-        _propose(writer, artifact_id, other, "same_url_new_revision", 1.0)
-    return others
+    others = writer._conn.execute(
+        "SELECT artifact_id, max(revision = ?) FROM artifact_sources WHERE project_id = ? AND canonical_url = ? "
+        "AND artifact_id <> ? GROUP BY artifact_id ORDER BY artifact_id",
+        (revision, writer.project_id, url, artifact_id)).fetchall()
+    for other, same_revision in others:
+        _propose(writer, artifact_id, other, "same_revision_conflict" if same_revision else "same_url_new_revision", 1.0)
+    return [other for other, _ in others]
 
 
 def propose_similar(writer: Writer, artifact_id: str, text: str, others: dict[str, str], *,

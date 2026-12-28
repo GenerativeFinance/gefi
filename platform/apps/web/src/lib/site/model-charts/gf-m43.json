@@ -1,0 +1,236 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M43",
+  "slug": "infrastructure-investment-modeler",
+  "views": [
+    {
+      "id": "cash-by-year",
+      "title": "Cash of a toll road and who gets it, year by year",
+      "shows": "For a made-up toll road, the cash left after running costs in each year, the part due to the lenders and the part paid to the owners.",
+      "doesNotShow": "It does not show real traffic, because the number of trips is an assumption.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Year that starts on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/infrastructure-2026-12-04-observed.json",
+          "sha256": "5ab348bcee39f5b8accc0e3437dec550b1f190029214d633aef0a6c4c78fcfa0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.projectFinance.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash after running costs",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cfadsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "lenders",
+          "label": "Due to the lenders",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "debtServiceDueMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "owners",
+          "label": "Paid to the owners",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "sponsorDistributionMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "phase",
+          "label": "Phase of the project",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "phase",
+          "value": "text"
+        },
+        {
+          "id": "end",
+          "label": "Cash at the end of the year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingCashMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["0","0","0"],"cells":["construction","10"]},
+        {"order":"2027-01-01","at":[1],"values":["60","40","20"],"cells":["operation","10"]},
+        {"order":"2028-01-01","at":[2],"values":["50","40","10"],"cells":["operation","10"]}
+      ]
+    },
+    {
+      "id": "worth-by-case",
+      "title": "Worth of the toll road today, by tested case",
+      "shows": "For each made-up version of the project, its worth today over its whole life, where a bar below zero means that it costs more than it brings.",
+      "doesNotShow": "It does not show the worth of a real road, because the traffic, the toll and the costs are assumptions.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/infrastructure-2026-12-04-observed.json",
+          "sha256": "5ab348bcee39f5b8accc0e3437dec550b1f190029214d633aef0a6c4c78fcfa0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "worth",
+          "label": "Worth today",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectNpvMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "unpaid",
+          "label": "Loan left unpaid at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectFinance.debtTailMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no worth, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-capped-toll-handback","name":"Toll limited by the contract","at":[0],"values":["10/1"],"cells":["0"]},
+        {"order":"mid-year-completion","name":"Road opens half a year later","at":[1],"values":["-20/1"],"cells":["0"]},
+        {"order":"tariff-cap-removed","name":"Toll without a limit","at":[2],"values":["70/1"],"cells":["0"]},
+        {"order":"final-year-zero-utilisation","name":"Stopped: no traffic in the last year, loan not repaid","at":[3],"values":["-50/1"],"cells":["20"]},
+        {"order":"ten-percent-period-discount","name":"Later money counts less than money today","at":[4],"values":["-5000/1331"],"cells":["0"]},
+        {"order":"compensation-without-termination","name":"Input refused: payment for an early end without an end date","at":[5],"values":[null],"cells":[null]},
+        {"order":"mid-period-termination","name":"Input refused: contract ends inside a period","at":[6],"values":[null],"cells":[null]}
+      ]
+    }
+  ]
+}

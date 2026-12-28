@@ -1,4 +1,5 @@
 """GF-M68 1.1.0: a period whose outcome overlaps one already scored is refused."""
+from datetime import date
 import unittest
 
 from gefi_quant.cash import NumericalError
@@ -39,6 +40,19 @@ class SeparatePeriodTests(unittest.TestCase):
         # The owner's rule is about the next rebalance date, not only about two outcome windows.
         c = with_periods(('p1', '2027-03-01', '2027-03-02', '2027-03-03'), ('p2', '2027-03-02', '2027-03-04', '2027-03-05'), ('p3', '2027-03-03', '2027-03-04', '2027-03-05'))
         self.assertEqual([p['periodId'] for p in momentum_walk_forward(c)['refusedPeriods']], ['p2'])
+
+    def test_an_irregular_calendar_is_compared_with_the_latest_scored_outcome(self):
+        c = with_periods(('p1', '2027-03-01', '2027-03-02', '2027-03-10'), ('p2', '2027-03-04', '2027-03-05', '2027-03-20'),
+                         ('p3', '2027-03-09', '2027-03-10', '2027-03-11'),  # after p2, still inside p1
+                         ('p4', '2027-03-10', '2027-03-11', '2027-03-20'),  # on the day p1 ends, so it is scored
+                         ('p5', '2027-03-19', '2027-03-20', '2027-03-21'),  # one day before p4 ends
+                         ('p6', '2027-03-29', '2027-03-30', '2027-12-31'))  # the last one has no next rebalance to overlap
+        for p in c['periods']:
+            later = (date.fromisoformat(p['config']['asOfDate']) - date(2027, 3, 1)).days
+            p['config'].update(lookbackDays=365 + later, skipDays=28 + later)  # keep the fixture's price window
+        result = momentum_walk_forward(c)
+        self.assertEqual([(p['periodId'], p['overlaps']) for p in result['refusedPeriods']], [('p2', 'p1'), ('p3', 'p1'), ('p5', 'p4')])
+        self.assertEqual([p['periodId'] for p in result['rankings']['combined']['periods']], ['p1', 'p4', 'p6'])
 
     def test_too_few_separate_periods_and_invalid_refused_periods(self):
         with self.assertRaisesRegex(NumericalError, 'INSUFFICIENT_SEPARATE_PERIODS'):

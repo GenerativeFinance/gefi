@@ -10,12 +10,13 @@ export default async function OrganizationSignInPage({ searchParams }: {
   const { return: raw } = await searchParams;
   return (
     <section className="max-w-3xl min-w-0 flex flex-col gap-6">
-      <h1 className="text-3xl font-semibold">Sign in through your organization</h1>
-      <p className="text-slate-300">
-        GeFi does not keep passwords. Enter your work e-mail to find your organization’s sign-in page; after signing in
-        there you come back to the page you asked for. Organization sign-in is not connected yet, so this page explains
-        the steps and signs nobody in.
-      </p>
+      <div className="ph"><div>
+        <h1>Sign in through your organization</h1>
+        <p>
+          GeFi does not keep passwords. Once organization sign-in is connected, you sign in on your organization’s own
+          page and come back to the page you asked for.
+        </p>
+      </div></div>
       <OrganizationSignIn returnPath={safeReturnPath(raw)} />
     </section>
   );

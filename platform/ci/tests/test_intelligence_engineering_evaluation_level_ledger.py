@@ -168,6 +168,15 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(Denied, "level_evidence_already_recorded"):
             self.ledger.record(evaluator="evaluator", subject="other", plan=target, observation=observation)
 
+    def test_the_same_results_in_another_order_are_not_new_evidence(self):
+        target = plan(population())
+        first = observe(target)
+        body = {**{k: v for k, v in first.items() if k != "evidence_digest"}, "rows": first["rows"][::-1]}
+        reordered = {**body, "evidence_digest": digest(body)}
+        self.assertEqual(assess(target, first)["state"], "criteria_met_for_review")
+        self.assertEqual((assess(target, reordered)["state"], assess(target, reordered)["reason"]),
+                         ("blocked", "qualification_observation_order_invalid"))
+
     def test_regression_demotes_and_missing_evidence_suspends_without_a_human(self):
         self.promote(self.record())
 

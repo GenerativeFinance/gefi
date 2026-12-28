@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import definitions from "./catalogue-definitions.json" with { type: "json" };
+import { findEntry } from "../site/inventory.ts";
 import { ACCESS_HREF, missingObject, missingState, suggestModels } from "./missing-object.ts";
 
 const models = definitions.map(({ slug, name, experimentId }) => ({ slug, name, experimentId }));
@@ -18,6 +19,18 @@ test("an unknown model is named, with catalogue suggestions that exist", () => {
   for (const link of copy.links.slice(0, -1)) assert.ok(models.some(model => link.href === `/models/${model.slug}`));
   assert.equal(missingObject("/models/zz/compare", models).kind, "unknown_model");
   assert.deepEqual(suggestModels("x-1", models), []);
+});
+
+test("a public model address offers that model first, before models that share a word with it", () => {
+  const named = models.map(model => ({ ...model, publicSlug: findEntry(model.slug).slug }));
+  const runway = models.find(model => model.slug === "startup-runway-tracker");
+  assert.notEqual(suggestModels("cash-flow-runway", models)[0].slug, runway.slug, "shared words alone pick another model");
+  for (const path of ["/models/cash-flow-runway", "/models/cash-flow-runway/results"]) {
+    const copy = missingState(missingObject(path, named));
+    assert.deepEqual(copy.links[0], { href: `/models/${runway.slug}`, label: `Open ${runway.name} (${runway.experimentId})` });
+    assert.match(copy.detail, /^“cash-flow-runway” is the public site’s address for Startup Runway Tracker \(GF-M38\)\./);
+    assert.ok(copy.links.length <= 4);
+  }
 });
 
 test("a known model with a malformed version keeps the model and offers its page first", () => {

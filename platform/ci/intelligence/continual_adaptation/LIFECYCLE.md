@@ -28,7 +28,9 @@ content into one record and keeps every source. A shared reproduction receipt
 counts once. Excluded lessons are counted by reason. `select` orders gaps by
 the number of failed populations and picks the best-reproduced clean records.
 `recheck` compares an issued selection with current revocations and holdouts,
-and returns the replacement when it is stale. A record survives on its other
+and returns the replacement when it is stale. Both need the gap reports the
+curriculum was built from, because the curriculum leaves out task and series
+digests: withdrawing one of those also refuses the selection. A record survives on its other
 sources when only one source is revoked.
 
 Limits: records merge on exact content digests, so reworded lessons stay
@@ -44,8 +46,8 @@ receipt the curriculum authority has admitted, and never one admitted by the rep
 merged and failed repairs, and repairs resting on held-out evidence, are counted by reason and left out.
 
 A curriculum knows a repair only by its receipt digest. `repair_lessons.withdrawals` therefore adds that
-digest to the revocation set when any evidence behind the repair is revoked, when a later admitted
-attempt records the same fix revision failing, or when its evidence becomes held out. Pass its result as
+digest to the revocation set when any evidence behind the repair is revoked, when an admitted attempt,
+follow-up repair or CI observation records the same fix revision failing, or when its evidence becomes held out. Pass its result as
 `revoked` to every curriculum call. Without it, `recheck` reports such a selection as current.
 
 Limits: the caller supplies the complete repair catalog and authenticated admissions. An omitted failed
@@ -59,7 +61,8 @@ A separate reviewer first registers the design with independently
 admitted input records and a current holdout registry. Only the designated
 proposer can stage that exact registered design against the active parent. Each candidate pins the changed component plus its source versions,
 content and admissions. Inherited admission and source dependencies survive
-a generation change.
+a generation change. The parent and its registered design are dependencies too: withdrawing either one also
+withdraws every generation built on it.
 
 Authenticated evaluators register their exact reports with the authority.
 A separate reviewer can switch the reference pointer only after the
@@ -74,6 +77,10 @@ than it gains. A registered report for the same series cannot be left out of
 the approval; only an independent withdrawal removes it. Withdrawing a task
 digest or a series digest has the same effect as withdrawing each report
 scored on it.
+
+A report counts for one approval. A generation that was withdrawn or rolled
+back cannot return on the reports it already used, and a generation built from
+one of its own evaluation tasks is refused.
 
 Limits: a report filed under a renamed series is not linked to the candidate
 here, so the evaluator must keep series unique. A child generation keeps its

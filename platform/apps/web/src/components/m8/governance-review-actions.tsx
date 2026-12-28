@@ -184,7 +184,7 @@ export function GovernanceReviewActions({ record, refresh, notice: shown, onNoti
     await finish(result, "execute");
   }
 
-  const reasonField = (form: string, label: string) => (
+  const reasonField = (form: string, label: string, noteId?: string) => (
     <label className="col">
       {label}
       <textarea
@@ -194,7 +194,7 @@ export function GovernanceReviewActions({ record, refresh, notice: shown, onNoti
         maxLength={2048}
         required
         aria-invalid={inputError?.form === form || undefined}
-        aria-describedby={inputError?.form === form ? form + "-error" : undefined}
+        aria-describedby={[noteId, inputError?.form === form && form + "-error"].filter(Boolean).join(" ") || undefined}
       />
       {inputError?.form === form && <span id={form + "-error"} role="alert">{inputError.message}</span>}
     </label>
@@ -255,12 +255,25 @@ export function GovernanceReviewActions({ record, refresh, notice: shown, onNoti
                 Decisions apply to the submitted scope and cannot be changed once recorded.
                 {!offered.approve && " Approval is unavailable while blocking findings are open."}
               </p>
-              {reasonField("decision", "Decision reason")}
+              {offered.approve && (
+                <p id="decision-limits">
+                  Approve is unconditional. This service has no conditional approval: a condition written in the reason
+                  is kept as text and is not checked. If a condition must be met first, an assigned reviewer can record a
+                  blocking finding instead. Approval then waits until that reviewer resolves it.
+                </p>
+              )}
+              {reasonField("decision", "Decision reason", offered.approve ? "decision-limits" : undefined)}
               <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
                 {offered.approve && <button className="btn p" value="approve" disabled={busy !== null}>{actionLabels.approve}</button>}
                 <button className="btn" value="reject" disabled={busy !== null}>{actionLabels.reject}</button>
               </div>
             </form>
+          )}
+          {offered.decisionClosed && (
+            <section className="card col" aria-labelledby="decision-closed-title">
+              <h4 id="decision-closed-title">No further decision can be recorded</h4>
+              <p>{offered.decisionClosed}</p>
+            </section>
           )}
         </>
       )}
