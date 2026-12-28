@@ -6,7 +6,7 @@
 
 **Contracts:** `packages/schemas/src/domain/evidence-bundle.ts` (#1262) and `apps/web/src/lib/m8/run-record.ts` (#1292). Tables marked "generated" come from [`data/g11-run-record.json`](data/g11-run-record.json). Change the source or `apps/web/scripts/run-record-board.mjs`, then run it with `--write`; do not edit them here.
 
-**Decisions open:** #1255 part 3 (result-origin words and the design closure rule). Nothing here records an owner answer.
+**Decided:** the result-origin words and what closes a design issue ([#1255 part 3](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201), 24 December 2026).
 
 ## Who uses it
 

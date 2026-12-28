@@ -54,6 +54,7 @@ POSTGRES_FIXTURES = {
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
+        "postgres-token-allowance": "tests/token-allowance.test.ts",
         "postgres-spend-cap": "tests/spend-cap.test.ts",
         "postgres-service-report": "tests/service-report.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",

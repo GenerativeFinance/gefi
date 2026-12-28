@@ -111,13 +111,13 @@ function View({ v }: { v: Values }) {
                       <div style={st.pairRow}>
                         <dt style={st.muted}>Recorded now</dt>
                         <dd className={css.num} style={st.pairValue}>
-                          Nothing recorded
+                          Not in an approval yet. The owner of GeFi allows public and synthetic data only
                         </dd>
                       </div>
                       <div style={st.pairRow}>
                         <dt style={st.muted}>Who decides</dt>
                         <dd className={css.num} style={st.pairValue}>
-                          M. Haddad and A. Okafor, #1257
+                          M. Haddad and A. Okafor, within the limit the owner of GeFi set on 25 Dec 2026 (#1257). Counsel has not reviewed the limit
                         </dd>
                       </div>
                     </dl>
@@ -253,10 +253,10 @@ function View({ v }: { v: Values }) {
                     Permitted data classes
                   </th>
                   <td className={css.num} style={st.cellPlain}>
-                    Nothing recorded
+                    Not in an approval yet. The owner of GeFi allows public and synthetic data only
                   </td>
                   <td className={css.num} style={st.cellPlain}>
-                    M. Haddad and A. Okafor, #1257
+                    M. Haddad and A. Okafor, within the limit the owner of GeFi set on 25 Dec 2026 (#1257). Counsel has not reviewed the limit
                   </td>
                 </tr>
                 <tr>

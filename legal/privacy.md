@@ -17,7 +17,7 @@ controller of personal data processed via the marketing site
 (`gefi.io`) and the application (`app.gefi.io`). When we process
 personal data on behalf of a customer (for example, end-user data
 submitted to a model), we do so as a processor under our
-[Data Processing Agreement](/dpa/).
+Data Processing Agreement.
 
 ## What we collect
 
@@ -127,7 +127,7 @@ We rely on the following lawful bases under GDPR / UK GDPR Article 6:
 We use a small, intentional set of subprocessors. The current list is on
 the [Compliance & Trust](/compliance/#subprocessors) page, and the
 contractual terms under which they process personal data are set out in
-our [Data Processing Agreement](/dpa/).
+our Data Processing Agreement.
 
 ## Your rights
 

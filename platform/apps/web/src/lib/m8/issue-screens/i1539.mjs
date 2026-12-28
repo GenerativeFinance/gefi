@@ -1796,7 +1796,7 @@ export class Screen extends ScreenLogic {
         kes: LI([
           [PL(c.connector.count, "invoice") + " read, and the history of decisions"],
           [kpN ? kpN + ", readable with every row" : "No snapshot exists yet, so none is kept"],
-          ["For how long is not decided (#1253)"],
+          ["For the life of the project plus 90 days, or until a deletion request. Decided by the owner on 23 Dec 2026 (#1257), not built, not reviewed by counsel"],
         ]),
         sps: LI([
           ["Reading from the source"],

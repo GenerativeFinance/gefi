@@ -1511,9 +1511,7 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            Proposed: open pull request #1850, revision e09a95e84, checked on 24 Dec 2026. Not wired to anything. According
-                            to its text, the owner answered rows 1 and 2 of #1257 (data classes, first sources and licence routing) on 23
-                            Dec 2026.
+                            Proposed: open pull request #1850, revision e09a95e84, checked on 24 Dec 2026. Not wired to anything. The owner answered all six rows of #1257 (data classes, first sources and licence routing) on 23 and 25 Dec 2026. Counsel has not reviewed the answers.
                           </span>
                         </li>
                         <li style={st.logEntry}>
