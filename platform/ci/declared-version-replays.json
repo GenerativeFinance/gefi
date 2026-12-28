@@ -1117,6 +1117,13 @@
    "test": "evaluation/tests/test_vendor_risk_coverage_declaration.py::VendorRiskCoverageDeclaration.test_the_example_replays_and_conforms"
   },
   {
+   "version": "vendor-risk-1.2.0",
+   "entry": "gefi_quant.vendor_risk_120.assess_vendors",
+   "evidence": "services/quant-engine/tests/reference_studies/vendor-risk-120-2026-12-28-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_vendor_risk_120_declaration.py::VendorRisk120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "vol-arb-black76-residual-1.0.0",
    "entry": "gefi_quant.vol_arb.vol_arb",
    "evidence": "services/quant-engine/tests/reference_studies/vol-arb-2026-12-04-observed.json",
