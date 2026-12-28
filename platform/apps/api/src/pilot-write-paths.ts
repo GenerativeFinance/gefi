@@ -56,6 +56,9 @@ export const WRITE_PATHS: readonly Group[] = [
   { title: "Audit exports", checks: "An auditor needs a grant from an administrator, with a period and subjects.", rows: [
     [`POST ${audit}`, "choice", "off"], [`POST ${audit}/grants`, "text", "off"], [`POST ${audit}/grants/:grantId/revocation`, "text", "open"], [`POST ${audit}/protections`, "text", "off"], [`POST ${audit}/:exportId/pages`, "choice", "off"]] },
   { title: "Jobs", checks: "Project permission. A cancellation is final.", rows: [[`POST ${project}/jobs/:jobId/cancellation`, "choice", "open"], [`POST ${project}/jobs/:jobId/observations`, "machine", "off"]] },
+  { title: "Spending limits and costs", checks: "Owner or administrator for a limit, and a project permission for a job. These routes record amounts and never charge anyone.", rows: [
+    ["PUT /v1/spending-budgets/:currency", "amounts", "off"], [`POST ${project}/jobs/:jobId/spending/quotes`, "amounts", "off"], [`POST ${project}/jobs/:jobId/spending/approvals`, "amounts", "off"], [`POST ${project}/jobs/:jobId/spending/costs`, "amounts", "off"],
+    [`POST ${project}/jobs/:jobId/spending/settlement`, "choice", "off"], [`POST ${project}/jobs/:jobId/spending/invoice-comparisons`, "amounts", "off"]] },
   { title: "Model approval and release", checks: "Named reviewers and a configured deployment identity. Without that configuration the API refuses.", rows: [
     [`POST ${reviews}`, "text", "off"], [`POST ${reviews}/:id/decisions`, "text", "off"], [`POST ${reviews}/:id/findings`, "text", "off"], [`POST ${reviews}/:id/remediation`, "text", "off"],
     ["POST /v1/governance/releases", "text", "off"], ["POST /v1/governance/releases/:id/executions", "machine", "off"]] },

@@ -8,9 +8,9 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 ## What staging does today
 
-- **The notice covers 11 of 114 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
+- **The notice covers 11 of 120 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
 - **A file can be uploaded without the notice.** The API checks permission, source right, size and SHA-256. It does not check that the file is synthetic.
-- **Of the routes without the notice, 8 accept amounts, 2 accept a file and 45 accept free text.**
+- **Of the routes without the notice, 13 accept amounts, 2 accept a file and 45 accept free text.**
 - **Pages outside the pilot only leave the menu.** They still open by address, with the label "Prototype". The browser relay forwards any `/v1` route, so the API alone decides.
 - **A person can accept the notice and still type real figures.** No check here can tell whether a number is real. Someone has to supervise free entry.
 
@@ -21,7 +21,7 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 | always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 22 |
 | after the notice | The same check as for a run today | 23 |
 | listed synthetic files only | The declared SHA-256 must be on a reviewed list. The API checks it before it takes the first byte, for each part and at completion | 4 |
-| not in this pilot | Refused in staging, before anything is written | 65 |
+| not in this pilot | Refused in staging, before anything is written | 71 |
 
 The proposal follows the pilot's path: sign in, open a project, run GF-M32 and GF-M38, have another person review the result, export the evidence, and leave.
 
@@ -223,6 +223,19 @@ Project permission. A cancellation is final.
 |---|---|---|---|---|
 | `POST /v1/projects/:projectId/jobs/:jobId/cancellation` | choices only | owner, admin, analyst, developer | no | always |
 | `POST /v1/projects/:projectId/jobs/:jobId/observations` | a program's message | owner, admin, developer | no | not in this pilot |
+
+### Spending limits and costs
+
+Owner or administrator for a limit, and a project permission for a job. These routes record amounts and never charge anyone.
+
+| Route | May carry | Who may send it | Notice today | Proposal |
+|---|---|---|---|---|
+| `PUT /v1/spending-budgets/:currency` | amounts | owner, admin | no | not in this pilot |
+| `POST /v1/projects/:projectId/jobs/:jobId/spending/quotes` | amounts | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/jobs/:jobId/spending/approvals` | amounts | owner, admin | no | not in this pilot |
+| `POST /v1/projects/:projectId/jobs/:jobId/spending/costs` | amounts | owner, admin, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/jobs/:jobId/spending/settlement` | choices only | owner, admin, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/jobs/:jobId/spending/invoice-comparisons` | amounts | owner, admin, developer | no | not in this pilot |
 
 ### Model approval and release
 
