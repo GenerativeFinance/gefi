@@ -1,0 +1,2136 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-28",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed releases, expectations and returns; no statistics office or market data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. The recomputation uses exact fractions. A reported number must be the binary64 number nearest to the exact value. For a rank correlation, a standard error and a sum over events, which the engine takes with 50 digits, a difference of one unit in the last place is allowed. The returns are descriptive.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M55",
+  "issue": 167,
+  "modelDefinitionId": "model-global-macro-signal-engine",
+  "engine": "gefi_quant.macro_signal_120",
+  "population": {
+    "study": "macro-signal-120-2026-12-28",
+    "inputSha256": "7ff5713a3040410fd1ee5eb18984a8a3d6a1936f7882e90b7da190e4f5e4385e",
+    "caseIds": [
+      "two_surprises",
+      "two_events",
+      "a_late_number_for_an_older_month",
+      "a_revision_that_is_known",
+      "a_revision_that_is_not_known_yet",
+      "positions_at_the_limit",
+      "an_old_number_is_left_out",
+      "nothing_is_recent",
+      "no_expected_number_for_the_latest_month",
+      "two_numbers_in_one_theme",
+      "equal_positions_share_a_rank",
+      "a_number_for_a_quarter",
+      "two_assets",
+      "a_number_from_before_its_month_rejected",
+      "months_and_quarters_mixed_rejected",
+      "an_expected_number_from_the_same_day_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "two_surprises",
+      "firstMonth": "2023-11",
+      "worlds": [
+        {
+          "id": "one-theme",
+          "step": 1,
+          "series": [
+            [
+              "growth",
+              1,
+              "0.7"
+            ],
+            [
+              "growth",
+              -1,
+              "3"
+            ]
+          ],
+          "assets": [
+            {
+              "growth": "1"
+            },
+            {
+              "growth": "0.5"
+            },
+            {
+              "growth": "1"
+            },
+            {}
+          ],
+          "releases": [
+            [
+              0,
+              0,
+              [
+                40,
+                52
+              ],
+              [
+                "1.9",
+                "3.6"
+              ],
+              "3.0"
+            ],
+            [
+              0,
+              1,
+              [
+                71
+              ],
+              [
+                "-2.9"
+              ],
+              "0.1"
+            ],
+            [
+              0,
+              2,
+              [
+                77
+              ],
+              [
+                "-3.5"
+              ],
+              "4.0"
+            ],
+            [
+              0,
+              3,
+              [
+                40,
+                52
+              ],
+              [
+                "2.5",
+                "2.2"
+              ],
+              "-3.1"
+            ],
+            [
+              0,
+              4,
+              [
+                34,
+                46
+              ],
+              [
+                "1.0",
+                "-0.3"
+              ],
+              "3.6"
+            ],
+            [
+              0,
+              5,
+              [
+                38,
+                63,
+                98
+              ],
+              [
+                "0.2",
+                "-1.6",
+                "2.7"
+              ],
+              "2.4"
+            ],
+            [
+              0,
+              6,
+              [
+                71
+              ],
+              [
+                "-1.6"
+              ],
+              null
+            ],
+            [
+              0,
+              7,
+              [
+                74
+              ],
+              [
+                "2.7"
+              ],
+              "-1.3"
+            ],
+            [
+              0,
+              8,
+              [
+                74
+              ],
+              [
+                "2.3"
+              ],
+              "2.3"
+            ],
+            [
+              0,
+              9,
+              [
+                71
+              ],
+              [
+                "0.0"
+              ],
+              "-0.4"
+            ],
+            [
+              0,
+              10,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "2.8",
+                "-1.3",
+                "-0.3"
+              ],
+              "0.1"
+            ],
+            [
+              0,
+              11,
+              [
+                40,
+                52
+              ],
+              [
+                "1.0",
+                "-1.5"
+              ],
+              "0.6"
+            ],
+            [
+              1,
+              0,
+              [
+                74
+              ],
+              [
+                "-0.2"
+              ],
+              "2.3"
+            ],
+            [
+              1,
+              1,
+              [
+                38,
+                63,
+                98
+              ],
+              [
+                "2.8",
+                "2.9",
+                "1.7"
+              ],
+              "2.9"
+            ],
+            [
+              1,
+              2,
+              [
+                77
+              ],
+              [
+                "-0.9"
+              ],
+              "-2.0"
+            ],
+            [
+              1,
+              3,
+              [
+                77
+              ],
+              [
+                "2.1"
+              ],
+              "-3.8"
+            ],
+            [
+              1,
+              4,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "-2.1",
+                "-2.8",
+                "3.0"
+              ],
+              "-3.4"
+            ],
+            [
+              1,
+              5,
+              [
+                37,
+                49
+              ],
+              [
+                "-0.7",
+                "-0.9"
+              ],
+              "1.5"
+            ],
+            [
+              1,
+              6,
+              [
+                34,
+                46
+              ],
+              [
+                "1.5",
+                "-0.4"
+              ],
+              "1.3"
+            ],
+            [
+              1,
+              7,
+              [
+                71
+              ],
+              [
+                "0.1"
+              ],
+              "-2.7"
+            ],
+            [
+              1,
+              8,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "3.3",
+                "2.2",
+                "-3.6"
+              ],
+              "1.8"
+            ],
+            [
+              1,
+              9,
+              [
+                74
+              ],
+              [
+                "-0.4"
+              ],
+              "0.1"
+            ],
+            [
+              1,
+              10,
+              [
+                37,
+                49
+              ],
+              [
+                "-0.1",
+                "-3.8"
+              ],
+              null
+            ],
+            [
+              1,
+              11,
+              [
+                37,
+                49
+              ],
+              [
+                "1.0",
+                "-2.6"
+              ],
+              "1.3"
+            ]
+          ],
+          "events": [
+            [
+              50,
+              [
+                "-0.051",
+                "0.052",
+                "-0.013",
+                "0.015"
+              ]
+            ],
+            [
+              90,
+              [
+                "-0.027",
+                "-0.06",
+                "-0.005",
+                "-0.025"
+              ]
+            ],
+            [
+              105,
+              [
+                "-0.041",
+                "-0.034",
+                "0.014",
+                "0.001"
+              ]
+            ],
+            [
+              145,
+              [
+                "0.006",
+                "-0.013",
+                "0.023",
+                "-0.049"
+              ]
+            ],
+            [
+              178,
+              [
+                "-0.029",
+                "-0.019",
+                "0.06",
+                "-0.016"
+              ]
+            ],
+            [
+              213,
+              [
+                "0.014",
+                "-0.013",
+                "0.043",
+                "0.018"
+              ]
+            ],
+            [
+              239,
+              [
+                "-0.008",
+                "-0.017",
+                "-0.05",
+                "0.031"
+              ]
+            ],
+            [
+              265,
+              [
+                "0.004",
+                "0.008",
+                "0.001",
+                "-0.059"
+              ]
+            ],
+            [
+              299,
+              [
+                "-0.032",
+                "0.04",
+                "0.054",
+                "-0.032"
+              ]
+            ],
+            [
+              331,
+              [
+                "-0.017",
+                "-0.004",
+                "-0.035",
+                "0.03"
+              ]
+            ],
+            [
+              350,
+              [
+                "-0.033",
+                "-0.024",
+                "0.016",
+                "0.044"
+              ]
+            ]
+          ],
+          "unchanged": [
+            "0.25",
+            "0.25",
+            "0.25",
+            "-1"
+          ]
+        },
+        {
+          "id": "three-themes",
+          "step": 1,
+          "series": [
+            [
+              "growth",
+              1,
+              "0.3"
+            ],
+            [
+              "prices",
+              1,
+              "0.9"
+            ],
+            [
+              "prices",
+              -1,
+              "1"
+            ],
+            [
+              "money",
+              -1,
+              "0.07"
+            ],
+            [
+              "growth",
+              1,
+              "11"
+            ]
+          ],
+          "assets": [
+            {
+              "growth": "1",
+              "prices": "-0.4"
+            },
+            {
+              "money": "2.5"
+            },
+            {
+              "prices": "0.333",
+              "money": "-1"
+            },
+            {
+              "growth": "-1",
+              "prices": "0.4"
+            },
+            {
+              "growth": "0.1",
+              "prices": "0.1",
+              "money": "0.1"
+            }
+          ],
+          "releases": [
+            [
+              0,
+              0,
+              [
+                77
+              ],
+              [
+                "3.5"
+              ],
+              "0.4"
+            ],
+            [
+              0,
+              1,
+              [
+                77
+              ],
+              [
+                "-2.6"
+              ],
+              "2.7"
+            ],
+            [
+              0,
+              2,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "1.8",
+                "-1.8",
+                "-2.8"
+              ],
+              "2.7"
+            ],
+            [
+              0,
+              3,
+              [
+                34,
+                46
+              ],
+              [
+                "-2.5",
+                "-2.7"
+              ],
+              "1.5"
+            ],
+            [
+              0,
+              4,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "1.7",
+                "-0.6",
+                "-3.3"
+              ],
+              null
+            ],
+            [
+              0,
+              5,
+              [
+                37,
+                49
+              ],
+              [
+                "0.6",
+                "3.8"
+              ],
+              null
+            ],
+            [
+              0,
+              6,
+              [
+                77
+              ],
+              [
+                "3.4"
+              ],
+              null
+            ],
+            [
+              0,
+              7,
+              [
+                40,
+                52
+              ],
+              [
+                "0.6",
+                "-2.0"
+              ],
+              "2.2"
+            ],
+            [
+              0,
+              8,
+              [
+                77
+              ],
+              [
+                "2.4"
+              ],
+              "-0.9"
+            ],
+            [
+              0,
+              9,
+              [
+                34,
+                46
+              ],
+              [
+                "-3.7",
+                "1.8"
+              ],
+              "-0.9"
+            ],
+            [
+              1,
+              0,
+              [
+                77
+              ],
+              [
+                "-1.3"
+              ],
+              "-2.8"
+            ],
+            [
+              1,
+              1,
+              [
+                77
+              ],
+              [
+                "-0.7"
+              ],
+              "2.7"
+            ],
+            [
+              1,
+              2,
+              [
+                38,
+                63,
+                98
+              ],
+              [
+                "-4.0",
+                "1.0",
+                "-2.3"
+              ],
+              "-2.6"
+            ],
+            [
+              1,
+              3,
+              [
+                74
+              ],
+              [
+                "0.4"
+              ],
+              "-3.8"
+            ],
+            [
+              1,
+              4,
+              [
+                40,
+                52
+              ],
+              [
+                "-3.3",
+                "-1.8"
+              ],
+              "-2.9"
+            ],
+            [
+              1,
+              5,
+              [
+                40,
+                52
+              ],
+              [
+                "-3.7",
+                "0.9"
+              ],
+              "-1.4"
+            ],
+            [
+              1,
+              6,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "2.8",
+                "2.3",
+                "0.2"
+              ],
+              "1.9"
+            ],
+            [
+              1,
+              7,
+              [
+                71
+              ],
+              [
+                "-1.6"
+              ],
+              "2.2"
+            ],
+            [
+              1,
+              8,
+              [
+                41,
+                66,
+                101
+              ],
+              [
+                "-3.3",
+                "-0.4",
+                "-0.7"
+              ],
+              null
+            ],
+            [
+              1,
+              9,
+              [
+                41,
+                66,
+                101
+              ],
+              [
+                "-1.6",
+                "1.6",
+                "-2.4"
+              ],
+              "3.9"
+            ],
+            [
+              2,
+              0,
+              [
+                40,
+                52
+              ],
+              [
+                "-3.7",
+                "0.2"
+              ],
+              "3.0"
+            ],
+            [
+              2,
+              1,
+              [
+                77
+              ],
+              [
+                "3.9"
+              ],
+              "3.4"
+            ],
+            [
+              2,
+              2,
+              [
+                71
+              ],
+              [
+                "3.0"
+              ],
+              "1.6"
+            ],
+            [
+              2,
+              3,
+              [
+                38,
+                63,
+                98
+              ],
+              [
+                "0.1",
+                "1.0",
+                "-3.8"
+              ],
+              "0.9"
+            ],
+            [
+              2,
+              4,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "-4.0",
+                "0.7",
+                "-2.1"
+              ],
+              "-1.1"
+            ],
+            [
+              2,
+              5,
+              [
+                41,
+                66,
+                101
+              ],
+              [
+                "-3.9",
+                "1.5",
+                "-0.8"
+              ],
+              "-3.8"
+            ],
+            [
+              2,
+              6,
+              [
+                74
+              ],
+              [
+                "-1.1"
+              ],
+              "-3.0"
+            ],
+            [
+              2,
+              7,
+              [
+                77
+              ],
+              [
+                "-0.9"
+              ],
+              "0.9"
+            ],
+            [
+              2,
+              8,
+              [
+                38,
+                63,
+                98
+              ],
+              [
+                "3.9",
+                "3.6",
+                "0.0"
+              ],
+              "3.0"
+            ],
+            [
+              2,
+              9,
+              [
+                71
+              ],
+              [
+                "1.7"
+              ],
+              "-3.4"
+            ],
+            [
+              3,
+              0,
+              [
+                37,
+                49
+              ],
+              [
+                "3.9",
+                "-3.5"
+              ],
+              "-2.1"
+            ],
+            [
+              3,
+              1,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "-0.7",
+                "-1.5",
+                "-2.1"
+              ],
+              "-2.2"
+            ],
+            [
+              3,
+              2,
+              [
+                40,
+                52
+              ],
+              [
+                "-1.3",
+                "-3.2"
+              ],
+              "-1.5"
+            ],
+            [
+              3,
+              3,
+              [
+                71
+              ],
+              [
+                "-1.3"
+              ],
+              "-0.1"
+            ],
+            [
+              3,
+              4,
+              [
+                40,
+                52
+              ],
+              [
+                "0.8",
+                "-0.8"
+              ],
+              "0.3"
+            ],
+            [
+              3,
+              5,
+              [
+                71
+              ],
+              [
+                "-1.6"
+              ],
+              null
+            ],
+            [
+              3,
+              6,
+              [
+                38,
+                63,
+                98
+              ],
+              [
+                "-2.1",
+                "-0.1",
+                "1.5"
+              ],
+              "-3.0"
+            ],
+            [
+              3,
+              7,
+              [
+                74
+              ],
+              [
+                "2.2"
+              ],
+              "3.5"
+            ],
+            [
+              3,
+              8,
+              [
+                34,
+                46
+              ],
+              [
+                "2.2",
+                "-2.3"
+              ],
+              "-2.9"
+            ],
+            [
+              3,
+              9,
+              [
+                41,
+                66,
+                101
+              ],
+              [
+                "-3.8",
+                "-3.8",
+                "-2.1"
+              ],
+              "-3.6"
+            ],
+            [
+              4,
+              0,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "-0.7",
+                "0.6",
+                "-3.0"
+              ],
+              "0.2"
+            ],
+            [
+              4,
+              1,
+              [
+                77
+              ],
+              [
+                "-2.6"
+              ],
+              "-1.4"
+            ],
+            [
+              4,
+              2,
+              [
+                74
+              ],
+              [
+                "-2.6"
+              ],
+              "0.0"
+            ],
+            [
+              4,
+              3,
+              [
+                35,
+                60,
+                95
+              ],
+              [
+                "-1.9",
+                "0.4",
+                "1.9"
+              ],
+              "1.6"
+            ],
+            [
+              4,
+              4,
+              [
+                34,
+                46
+              ],
+              [
+                "1.9",
+                "-3.2"
+              ],
+              "0.2"
+            ],
+            [
+              4,
+              5,
+              [
+                40,
+                52
+              ],
+              [
+                "-2.9",
+                "-0.1"
+              ],
+              null
+            ],
+            [
+              4,
+              6,
+              [
+                74
+              ],
+              [
+                "1.8"
+              ],
+              "2.3"
+            ],
+            [
+              4,
+              7,
+              [
+                37,
+                49
+              ],
+              [
+                "0.0",
+                "0.1"
+              ],
+              "1.5"
+            ],
+            [
+              4,
+              8,
+              [
+                71
+              ],
+              [
+                "2.5"
+              ],
+              "2.3"
+            ],
+            [
+              4,
+              9,
+              [
+                71
+              ],
+              [
+                "-3.7"
+              ],
+              null
+            ]
+          ],
+          "events": [
+            [
+              58,
+              [
+                "0.057",
+                "-0.056",
+                "0.026",
+                "-0.041",
+                "-0.057"
+              ]
+            ],
+            [
+              85,
+              [
+                "0.057",
+                "-0.044",
+                "-0.038",
+                "-0.028",
+                "0.005"
+              ]
+            ],
+            [
+              108,
+              [
+                "-0.042",
+                "-0.029",
+                "0.002",
+                "-0.052",
+                "0.01"
+              ]
+            ],
+            [
+              135,
+              [
+                "-0.036",
+                "0.01",
+                "0.046",
+                "0.03",
+                "-0.02"
+              ]
+            ],
+            [
+              175,
+              [
+                "0.036",
+                "0.035",
+                "0.056",
+                "0.057",
+                "0.057"
+              ]
+            ],
+            [
+              197,
+              [
+                "-0.047",
+                "0.006",
+                "0.053",
+                "0.052",
+                "0.021"
+              ]
+            ],
+            [
+              230,
+              [
+                "0.04",
+                "0.006",
+                "0.059",
+                "-0.025",
+                "0.015"
+              ]
+            ],
+            [
+              263,
+              [
+                "0.016",
+                "0.057",
+                "0.035",
+                "0.03",
+                "0.0"
+              ]
+            ],
+            [
+              285,
+              [
+                "0.023",
+                "-0.002",
+                "0.003",
+                "0.057",
+                "-0.003"
+              ]
+            ]
+          ],
+          "unchanged": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "id": "quarters",
+          "step": 3,
+          "series": [
+            [
+              "growth",
+              1,
+              "0.7"
+            ],
+            [
+              "prices",
+              -1,
+              "0.2"
+            ]
+          ],
+          "assets": [
+            {
+              "growth": "1"
+            },
+            {
+              "prices": "1"
+            }
+          ],
+          "releases": [
+            [
+              0,
+              0,
+              [
+                77
+              ],
+              [
+                "2.3"
+              ],
+              "2.3"
+            ],
+            [
+              0,
+              1,
+              [
+                37,
+                49
+              ],
+              [
+                "-1.0",
+                "3.6"
+              ],
+              "-1.5"
+            ],
+            [
+              0,
+              2,
+              [
+                40,
+                52
+              ],
+              [
+                "1.2",
+                "-1.7"
+              ],
+              "3.6"
+            ],
+            [
+              0,
+              3,
+              [
+                37,
+                49
+              ],
+              [
+                "-2.4",
+                "-1.8"
+              ],
+              "2.3"
+            ],
+            [
+              0,
+              4,
+              [
+                74
+              ],
+              [
+                "1.8"
+              ],
+              "3.4"
+            ],
+            [
+              1,
+              0,
+              [
+                71
+              ],
+              [
+                "1.0"
+              ],
+              "-3.7"
+            ],
+            [
+              1,
+              1,
+              [
+                40,
+                52
+              ],
+              [
+                "-1.7",
+                "1.1"
+              ],
+              "-2.3"
+            ],
+            [
+              1,
+              2,
+              [
+                38,
+                63,
+                98
+              ],
+              [
+                "-2.8",
+                "-0.6",
+                "0.5"
+              ],
+              "1.9"
+            ],
+            [
+              1,
+              3,
+              [
+                34,
+                46
+              ],
+              [
+                "-0.9",
+                "-1.4"
+              ],
+              "-2.6"
+            ],
+            [
+              1,
+              4,
+              [
+                74
+              ],
+              [
+                "3.0"
+              ],
+              "-3.8"
+            ]
+          ],
+          "events": [
+            [
+              47,
+              [
+                "-0.016",
+                "-0.043"
+              ]
+            ],
+            [
+              81,
+              [
+                "0.005",
+                "0.024"
+              ]
+            ],
+            [
+              111,
+              [
+                "0.034",
+                "-0.008"
+              ]
+            ],
+            [
+              145,
+              [
+                "-0.022",
+                "0.01"
+              ]
+            ],
+            [
+              172,
+              [
+                "0.046",
+                "0.044"
+              ]
+            ],
+            [
+              201,
+              [
+                "0.023",
+                "-0.059"
+              ]
+            ],
+            [
+              242,
+              [
+                "-0.002",
+                "-0.03"
+              ]
+            ],
+            [
+              262,
+              [
+                "0.058",
+                "-0.023"
+              ]
+            ],
+            [
+              291,
+              [
+                "-0.011",
+                "-0.01"
+              ]
+            ],
+            [
+              317,
+              [
+                "0.06",
+                "0.036"
+              ]
+            ],
+            [
+              350,
+              [
+                "-0.003",
+                "0.022"
+              ]
+            ],
+            [
+              378,
+              [
+                "-0.052",
+                "-0.025"
+              ]
+            ],
+            [
+              410,
+              [
+                "0.001",
+                "0.044"
+              ]
+            ],
+            [
+              436,
+              [
+                "0.002",
+                "-0.046"
+              ]
+            ]
+          ],
+          "unchanged": [
+            "1",
+            "-1"
+          ]
+        }
+      ],
+      "policies": [
+        {
+          "id": "loose",
+          "tradeLagDays": 1,
+          "maxStalenessDays": 400,
+          "positionScale": "0.01",
+          "maxGrossPosition": "100",
+          "costPerUnitTurnover": "0"
+        },
+        {
+          "id": "usual",
+          "tradeLagDays": 2,
+          "maxStalenessDays": 35,
+          "positionScale": "0.1",
+          "maxGrossPosition": "1",
+          "costPerUnitTurnover": "0.0005"
+        },
+        {
+          "id": "tight",
+          "tradeLagDays": 0,
+          "maxStalenessDays": 9,
+          "positionScale": "7",
+          "maxGrossPosition": "0.3",
+          "costPerUnitTurnover": "0.1"
+        }
+      ],
+      "simpleSeries": [
+        0,
+        1
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "policy",
+              "tradeLagDays"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "releases",
+                0,
+                "source"
+              ],
+              "x"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "no-series",
+          "set": [
+            [
+              [
+                "series"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SERIES_COUNT"
+        },
+        {
+          "id": "sign-of-zero",
+          "set": [
+            [
+              [
+                "series",
+                0,
+                "sign"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SERIES_SIGN"
+        },
+        {
+          "id": "series-twice",
+          "set": [
+            [
+              [
+                "series",
+                1,
+                "id"
+              ],
+              "prices"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_ID"
+        },
+        {
+          "id": "scale-of-zero",
+          "set": [
+            [
+              [
+                "series",
+                0,
+                "scale"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "no-releases",
+          "set": [
+            [
+              [
+                "releases"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "RELEASE_COUNT"
+        },
+        {
+          "id": "release-of-an-unknown-series",
+          "set": [
+            [
+              [
+                "releases",
+                0,
+                "series"
+              ],
+              "wages"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNKNOWN_SERIES"
+        },
+        {
+          "id": "release-twice",
+          "set": [
+            [
+              [
+                "releases",
+                2
+              ],
+              {
+                "series": "prices",
+                "period": "2025-01",
+                "value": "1",
+                "publishedOn": "2025-02-12"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_VINTAGE"
+        },
+        {
+          "id": "period-as-a-word",
+          "set": [
+            [
+              [
+                "releases",
+                0,
+                "period"
+              ],
+              "January"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PERIOD_FORMAT"
+        },
+        {
+          "id": "release-before-its-period",
+          "set": [
+            [
+              [
+                "releases",
+                0,
+                "publishedOn"
+              ],
+              "2024-12-31"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "RELEASE_BEFORE_PERIOD"
+        },
+        {
+          "id": "months-and-quarters",
+          "set": [
+            [
+              [
+                "releases",
+                2,
+                "period"
+              ],
+              "2025-Q1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MIXED_PERIODS"
+        },
+        {
+          "id": "value-as-a-number",
+          "set": [
+            [
+              [
+                "releases",
+                0,
+                "value"
+              ],
+              3.2
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "expected-number-twice",
+          "set": [
+            [
+              [
+                "consensus",
+                2,
+                "period"
+              ],
+              "2025-01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_CONSENSUS"
+        },
+        {
+          "id": "expected-number-from-the-same-day",
+          "set": [
+            [
+              [
+                "consensus",
+                0,
+                "snapshotOn"
+              ],
+              "2025-02-12"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CONSENSUS_NOT_BEFORE_RELEASE"
+        },
+        {
+          "id": "impossible-day",
+          "set": [
+            [
+              [
+                "consensus",
+                0,
+                "snapshotOn"
+              ],
+              "2025-02-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "no-assets",
+          "set": [
+            [
+              [
+                "assets"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSET_COUNT"
+        },
+        {
+          "id": "exposure-to-an-unknown-theme",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "exposures"
+              ],
+              {
+                "weather": "1"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSET_EXPOSURES"
+        },
+        {
+          "id": "exposure-too-large",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "exposures",
+                "inflation"
+              ],
+              "101"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "cost-above-a-tenth",
+          "set": [
+            [
+              [
+                "policy",
+                "costPerUnitTurnover"
+              ],
+              "0.11"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "delay-too-long",
+          "set": [
+            [
+              [
+                "policy",
+                "tradeLagDays"
+              ],
+              91
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "position-missing",
+          "set": [],
+          "remove": [
+            [
+              "baselines",
+              "unchangedExposure",
+              "dollar"
+            ]
+          ],
+          "expectedErrorCode": "BASELINE_EXPOSURE"
+        },
+        {
+          "id": "simple-rule-on-an-unknown-series",
+          "set": [
+            [
+              [
+                "baselines",
+                "simpleSurpriseSeries"
+              ],
+              "wages"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNKNOWN_SERIES"
+        },
+        {
+          "id": "no-events",
+          "set": [
+            [
+              [
+                "events"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "EVENT_COUNT"
+        },
+        {
+          "id": "trade-on-another-day",
+          "set": [
+            [
+              [
+                "events",
+                0,
+                "tradeOn"
+              ],
+              "2025-02-16"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TRADE_LAG_MISMATCH"
+        },
+        {
+          "id": "return-missing",
+          "set": [],
+          "remove": [
+            [
+              "events",
+              0,
+              "forwardReturns",
+              "bonds"
+            ]
+          ],
+          "expectedErrorCode": "RETURN_ASSETS"
+        },
+        {
+          "id": "loss-of-more-than-everything",
+          "set": [
+            [
+              [
+                "events",
+                0,
+                "forwardReturns",
+                "bonds"
+              ],
+              "-1.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "events-out-of-order",
+          "set": [
+            [
+              [
+                "events"
+              ],
+              [
+                {
+                  "id": "a",
+                  "signalOn": "2025-02-14",
+                  "tradeOn": "2025-02-15",
+                  "forwardReturns": {
+                    "dollar": "0",
+                    "bonds": "0",
+                    "shares": "0"
+                  }
+                },
+                {
+                  "id": "b",
+                  "signalOn": "2025-02-14",
+                  "tradeOn": "2025-02-15",
+                  "forwardReturns": {
+                    "dollar": "0",
+                    "bonds": "0",
+                    "shares": "0"
+                  }
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "EVENTS_NOT_CHRONOLOGICAL"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m55.py from the declared rules: a calendar that is read one day after the other and keeps the newest known period of each series, positions from one table of series and assets, rank correlations from comparisons of pairs, and drawdowns from all pairs of events; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 82,
+      "description": "Every hand-derived check of the frozen macro-signal-120-2026-12-28 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose events do not belong to the input"
+    },
+    {
+      "id": "release-mismatch-count",
+      "metricId": "release-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Numbers used at a signal, their periods, days, expectations, surprises or coverage that differ from the recomputation"
+    },
+    {
+      "id": "position-mismatch-count",
+      "metricId": "position-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Theme scores, scale factors, positions or exposures that differ from the recomputation"
+    },
+    {
+      "id": "return-mismatch-count",
+      "metricId": "return-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Returns, amounts traded, costs or parts by theme that differ from the recomputation"
+    },
+    {
+      "id": "rank-mismatch-count",
+      "metricId": "rank-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Rank correlations that differ from the recomputation"
+    },
+    {
+      "id": "comparison-mismatch-count",
+      "metricId": "comparison-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Results of the two simple rules that differ from the recomputation"
+    },
+    {
+      "id": "summary-mismatch-count",
+      "metricId": "summary-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Totals, means, standard errors or drawdowns that differ from the recomputation"
+    },
+    {
+      "id": "later-number-mismatch-count",
+      "metricId": "later-number-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which numbers published after a signal change its event"
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "metricId": "list-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which releases and expectations in reverse order change the events"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "compared-signal-count",
+      "unit": "signals",
+      "method": "signals compared over all executions"
+    },
+    {
+      "metricId": "late-old-number-count",
+      "unit": "signals",
+      "method": "signals at which the newest publication belongs to an older period than the one that is used"
+    },
+    {
+      "metricId": "real-market-return",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of real releases, expectations and returns is part of this study"
+    }
+  ]
+}
