@@ -1,0 +1,301 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M72",
+  "version": "v1",
+  "title": "Signal of each company from labelled reports that were published in time, on made-up reports",
+  "registeredAt": "2026-12-28T03:26:35Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "From made-up reports with their versions, supplied labels and a day of decision, are the groups of equal texts, the reports in time, the signals, the flags, the counts and the refusals those of a separate calculation?",
+    "rationale": "A copied report that counts twice, a report that counts too early or a report that is lost changes the signal without a trace."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, group-mismatch-count, signal-mismatch-count, attribution-mismatch-count, exclusion-mismatch-count, list-order-mismatch-count, later-text-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one group, signal, share, flag, count or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic reports.",
+    "prohibited": [
+      "Claims that news predicts a price or a return",
+      "Claims about how well a classifier reads a text",
+      "Claims about real companies, sources or reports"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "news-signal-110-2026-12-28",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed reports and labels; no licensed text and no customer data",
+        "snapshotSha256": "cecfc65a5de5440198982ededa7a8dbd98d1862092398305eac6aec43219afb4"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 114 checks of the reference study were known to pass. The engine was written in the same session, and the refusal codes had been looked up. Version 1.0.0 was known to merge texts that differ in a sign or a decimal point; it was not measured."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen news-signal-110-2026-12-28 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions of the study and grid that return no result, or whose settings or classifier do not belong to the input",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "group-mismatch-count",
+      "unit": "fields",
+      "description": "Groups of equal texts, their first report, times, companies, sources and versions that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "signal-mismatch-count",
+      "unit": "fields",
+      "description": "Signals, agreements, label counts, times and flags that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "attribution-mismatch-count",
+      "unit": "fields",
+      "description": "Reports, scores and weights behind a signal that differ from the recomputation or do not add up to it",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "exclusion-mismatch-count",
+      "unit": "fields",
+      "description": "Reports left out and counts of unused labels that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which reports, labels and companies in reverse order change the answer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "later-text-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which other texts and labels after the decision change a signal or a group",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "report-count",
+      "unit": "reports",
+      "description": "reports over all executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "group-count",
+      "unit": "groups",
+      "description": "groups of equal texts over all executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "copy-count",
+      "unit": "reports",
+      "description": "reports that repeat the text of an earlier one",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "signal-count",
+      "unit": "signals",
+      "description": "signals that rest on at least one report",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "macro-f1",
+      "unit": "fraction",
+      "description": "unavailable: the study holds no texts that people labelled",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "information-coefficient",
+      "unit": "correlation",
+      "description": "unavailable: the study holds no returns",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m72.py from the declared rules: it compares every pair of texts sign by sign instead of preparing and hashing them, and adds up the scores report by report; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 114,
+      "description": "Every hand-derived check of the frozen news-signal-110-2026-12-28 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose settings or classifier do not belong to the input",
+      "basis": "exact_invariant",
+      "rationale": "The answer must belong to the question."
+    },
+    {
+      "id": "group-mismatch-count",
+      "metricId": "group-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Groups of equal texts, their first report, times, companies, sources and versions that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "A copy may not count twice, and two different reports may not become one."
+    },
+    {
+      "id": "signal-mismatch-count",
+      "metricId": "signal-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Signals, agreements, label counts, times and flags that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "They are the main result."
+    },
+    {
+      "id": "attribution-mismatch-count",
+      "metricId": "attribution-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Reports, scores and weights behind a signal that differ from the recomputation or do not add up to it",
+      "basis": "exact_invariant",
+      "rationale": "A reader must be able to follow each signal to its reports."
+    },
+    {
+      "id": "exclusion-mismatch-count",
+      "metricId": "exclusion-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Reports left out and counts of unused labels that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "What was left out must stay visible."
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "metricId": "list-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which reports, labels and companies in reverse order change the answer",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list has no meaning."
+    },
+    {
+      "id": "later-text-mismatch-count",
+      "metricId": "later-text-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other texts and labels after the decision change a signal or a group",
+      "basis": "exact_invariant",
+      "rationale": "What was not known yet may not be used."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Data that contradict themselves must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M72@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic data only: a passed criterion says nothing about whether news is useful",
+    "Labels and scores are taken as supplied; no text is read for its meaning",
+    "Reports that say the same in other words count as different reports",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M72.json",
+    "sha256": "bcf063d3882d01a7f46e4925bbd3dde73b629974bef2aecd2f4d3da51bc6595f"
+  }
+}
