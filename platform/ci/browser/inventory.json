@@ -2268,6 +2268,19 @@
       "last_true_pass": null
     },
     {
+      "script": "session-journey-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "SESSION_JOURNEY_DATABASE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs SESSION_JOURNEY_DATABASE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "startup-funding-browser-check.mjs",
       "package_script": [],
       "needs": [],
