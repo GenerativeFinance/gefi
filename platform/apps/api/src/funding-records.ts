@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { CashRunRow, FundingRecordRow, MemoryStore, Repository } from "@gefi/db";
 import { canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
+import type { AwardOnRecord } from "@gefi/schemas/domain/award-accounts";
 import { AwardObligation, checkObligations, dayIn, fundingStage, gapProblems, obligationStates, recordObligation, type ObligationEvent } from "@gefi/schemas/domain/funding-lifecycle";
 import { Application, exportApplication, previewApplication, recordSubmission, submissionView, type SubmissionEvent } from "@gefi/schemas/domain/funding-workflow";
 import { RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
@@ -212,7 +213,20 @@ export function createFundingRecords(repository: Repository, principal: Verified
   const refuse = (result: string) => { if (result !== "recorded") throw new Error(`funding_${result}`); };
   const open = (rows: readonly FundingRecordRow[]) => { if (rows.some(row => row.kind === "withdrawal")) throw new Error("funding_application_withdrawn"); };
 
+  /** This project's awards inside another service's transaction (award-accounts.ts). One whose history does not verify stops it. */
+  async function awardsIn(tx: Tx, projectId: string): Promise<AwardOnRecord[]> {
+    const ids = [...new Set(tx.state.fundingRecords.filter(row => row.organizationId === organizationId && row.projectId === projectId).map(row => row.applicationId))].sort(), found: AwardOnRecord[] = [];
+    for (const applicationId of ids) {
+      const rows = history(tx.state, projectId, applicationId);
+      if (rows.some(row => row.record === null)) continue;
+      const { award, terms, obligations, events: under, current } = duties(await verified(rows));
+      if (award?.award && ["conditional_award", "confirmed_award", "award_disputed"].includes(award.state)) found.push({ applicationId, currency: award.award.currency, minor: award.award.minor, disputed: award.state === "award_disputed", termsDigest: terms, obligations: current ? obligationStates(obligations, under, tx.now.toISOString()) : [] });
+    }
+    return found;
+  }
+
   return {
+    awardsIn,
     inspect: (projectId: string, applicationId: string) => run(projectId, READ, tx => view(tx, projectId, applicationId)),
     /** What remains readable after retention deleted the content: who did what, when, and the digests. */
     auditTrail: (projectId: string, applicationId: string) => run(projectId, READ, async tx => {

@@ -51,7 +51,19 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 - Each obligation names the time zone in which its due day ends.
 - An obligation is met when all its evidence is present and its reviewer, who is not its owner, accepts it. Corrected or withdrawn evidence cancels that acceptance.
 - Only a document from the funder moves a date or waives a duty. Accepted late evidence stays marked late, even if it is recorded again with an earlier day.
-- Meeting an obligation records no payment. Spending and receipts stay in the merged award reconciliation (#1573).
+- Meeting an obligation records no payment. Spending and receipts have their own entries (below).
+
+## Money under an award (#1573)
+
+`/funding/awards` and `/v1/projects/:projectId/funding/awards/**`. Every entry is a new version in `domain_award_records` (migration 0082); nothing is overwritten.
+
+- **Terms.** Someone copies the money terms from the accepted document: days, kinds of cost with budgets, and what is paid only at the end. The amount comes from the funder's recorded answer. New accepted terms stop the figures until they are entered again. A different amount is a dispute, and nothing counts until it is settled.
+- **Receipts and costs.** Each names its document. A bank reference counts once, and so does an invoice. A cost can be split between awards up to the part an award may pay.
+- **What stops counting.** A corrected invoice, a document that may no longer be used, a day or a kind of cost outside the terms, another currency. The page names each one.
+- **Reports.** A report keeps the figures of its last day. A reviewer with no entry of their own in it approves or returns it. If an entry behind it changes, the report is out of date and gets no more files; the old version and the list of known recipients stay.
+- **Files.** A file is made for one fictional recipient and names what was left out. It never names people of the project. Making it sends nothing.
+- **Cash.** The page never adds an award to available cash. Money that arrived and is not spent has to be entered by hand as restricted cash in a funding gap.
+- One document is one cost, so an invoice with several kinds of cost needs one document for each.
 
 ## Not done
 
