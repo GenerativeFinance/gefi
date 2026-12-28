@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 70,
-    "experimentPassed": 69,
+    "withExperiment": 71,
+    "experimentPassed": 70,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 5,
-    "noAdmittedEvidence": 17,
-    "declaredVersions": 169,
+    "noAdmittedEvidence": 16,
+    "declaredVersions": 170,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 52,
+    "modelsWithRoutedApiVersion": 53,
     "ownersAssigned": 0
   },
   "models": [
@@ -193,22 +193,47 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "7639400dedd8e6dfdd480a2696a7a6541803b89052dd69586174370246e638ce",
+        "registeredAt": "2026-12-28",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "filing-language-110-2026-12-28",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "filing-language-110-2026-12-28"
+      ],
       "declaredVersions": [
         {
           "version": "filing-sentiment-1.0.0",
           "file": "filing-sentiment-1.0.0.json",
           "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "filing-sentiment-1.1.0",
+          "file": "filing-sentiment-1.1.0.json",
+          "sha256": "14decd3fdce61f44da543f68393a6ae05414002ca29456fb8ded0efbac256977",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "filing-sentiment-1_1_0"
+      ],
       "issue": 116,
       "owner": "unassigned"
     },
