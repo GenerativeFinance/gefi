@@ -25,7 +25,7 @@ Prepared 24 December 2026 for the owner to give to a tester. **No tester is chos
 | **AI tools, and the agent interface if it is enabled** (#2196) | Use a tool on another project or with fewer rights. Apply a change that the same person proposed. Put instructions in names, notes and documents. Reuse a key for another request. |
 | **Limits** | Request and spending limits avoided by many accounts, organisations or parallel requests. Agree the request rate first. |
 
-`packages/db/tests/route-authorization.test.ts` lists every API route and how it is protected. Give it to the tester as the inventory.
+`packages/db/tests/route-authorization.test.ts` lists every API route and how it is protected. Give it to the tester as the inventory. The server adds some routes only when they are configured, so that list lacks them: job submission and results (`apps/api/src/calculation-jobs.ts`), the worker and supervisor commands (`job-worker-routes.ts`) and `transport-dispatch-routes.ts`.
 
 ## Out of scope
 

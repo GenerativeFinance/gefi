@@ -5,6 +5,7 @@
 // that was just loaded, focus that the reader has already moved to any control stays there: moving it would also lose the
 // key they are pressing.
 import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { lastControlIsGone } from "./last-control";
 
 const never = () => () => {};
 /** True for a part that came with the loaded page, false for one that a later choice in the page has brought. */
@@ -32,10 +33,10 @@ export function FocusOnMount({ id, within }: { id: string; within?: string }) {
 /**
  * Focuses a result or a message that a request put on the page, but only when an action of the reader left them on nothing:
  * "Try again" removes itself, and a link takes its page with it. On a page that was just loaded the focus stays at the top, so
- * the skip link and the menu are still the first stops. `role="alert"` or the heading order tells a reader what appeared.
+ * the skip link and the menu are still the first stops, however late the message comes. `role="alert"` or the heading order tells a reader what appeared.
  */
 export function useFocusAfterAction(target: RefObject<HTMLElement | null>, shown = "") {
   useEffect(() => {
-    if ((navigator.userActivation?.hasBeenActive ?? true) && !readerHasFocus()) target.current?.focus();
+    if (lastControlIsGone() && !readerHasFocus()) target.current?.focus();
   }, [target, shown]);
 }

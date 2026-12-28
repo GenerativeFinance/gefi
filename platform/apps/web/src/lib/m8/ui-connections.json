@@ -1642,8 +1642,8 @@
   },
   {
    "need": "Submit a durable job",
-   "api": null,
-   "state": "No page and no public route. /workspace/jobs reopens and stops jobs; dispatch waits for #1521."
+   "api": "POST /v1/projects/:projectId/jobs",
+   "state": "No page calls it. The service offers it, and GET /v1/projects/:projectId/jobs/:jobId/result for the outcome, only where an operator has configured calculations (#1521). /workspace/jobs lists, reopens and stops jobs."
   },
   {
    "need": "Federation rounds, privacy budget and proof checks",

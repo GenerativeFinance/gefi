@@ -237,7 +237,7 @@ These are the words on the page, or the start of them.
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
 | Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example. |
 | Resume work that the person left unfinished themselves | none | Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529). |
-| Submit a durable job | none | No page and no public route. /workspace/jobs reopens and stops jobs; dispatch waits for #1521. |
+| Submit a durable job | `POST /v1/projects/:projectId/jobs` | No page calls it. The service offers it, and GET /v1/projects/:projectId/jobs/:jobId/result for the outcome, only where an operator has configured calculations (#1521). /workspace/jobs lists, reopens and stops jobs. |
 | Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
 | Billing | `POST /v1/billing/checkout` | No page, on purpose: billing and prices are not approved. |
 | Create an organization | `POST /v1/organizations` | No page, on purpose: the service refuses it outside the local demo. An operator sets one up. |

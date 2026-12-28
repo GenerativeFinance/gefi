@@ -352,10 +352,10 @@
       "expectedFailingTests": [
         "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
         "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
-        "test_runway.RunwayTests.test_independent_proration_and_conservation",
         "test_runway.RunwayTests.test_inputs_are_not_mutated",
         "test_runway.RunwayTests.test_versioned_reference_study_replays"
-      ]
+      ],
+      "note": "test_runway.RunwayTests.test_independent_proration_and_conservation also fails when an earlier test in the same process has changed the shared input, so it is not listed"
     }
   ],
   "measured": "23 Dec 2026, Python 3.13, local, on main f6d2c1396 plus this change: every quant-engine test file that has the module loaded after it runs, or that starts a process.",
