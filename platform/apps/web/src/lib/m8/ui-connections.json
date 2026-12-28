@@ -463,6 +463,14 @@
    "test": "run-record-browser-check.mjs"
   },
   {
+   "route": "/workspace/runs",
+   "action": "Read the model's own warnings, kept with the run",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "runs:read + the right to use the stored output",
+   "source": "stored output",
+   "test": "run-record-browser-check.mjs"
+  },
+  {
    "route": "/workspace/jobs",
    "action": "List a project's jobs",
    "call": "GET /v1/projects/:projectId/jobs",
@@ -1135,6 +1143,22 @@
    "test": null
   },
   {
+   "route": "/reports/institutional",
+   "action": "Read and save the files of a version",
+   "call": "GET /v1/projects/:projectId/reports/:reportId/files",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "See which reports and funding applications use a run",
+   "call": "GET /v1/projects/:projectId/run-impacts/:runId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "report and funding records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
    "route": "/admin/access",
    "action": "List the organisation's people",
    "call": "GET /v1/members",
@@ -1602,5 +1626,342 @@
   "/reports/cash-receipt": "Compares two files on the reader's device. It shares a file with the cash review and sends no request.",
   "/integration-review": "Prints the capability register, which names service routes. It sends no request to them.",
   "/programme/recovery-check": "A test page. It asks a fixture route of the web app, which answers only when GEFI_RECOVERY_CHECK=1."
- }
+ },
+ "designs": [
+  {
+   "issue": 82,
+   "pages": [
+    "/workspace/models",
+    "/workspace/runs"
+   ],
+   "missing": "Any model but the ones with a fixed form; saved scenarios. /models and /scenarios show examples.",
+   "waitsFor": "an open pull request",
+   "detail": "#2200"
+  },
+  {
+   "issue": 83,
+   "pages": [
+    "/reviews/record",
+    "/reviews/bundle"
+   ],
+   "missing": "Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure.",
+   "waitsFor": "can be built now",
+   "detail": "after #2200, which changes the same page"
+  },
+  {
+   "issue": 85,
+   "pages": [
+    "/data/uploads",
+    "/workspace/datasets"
+   ],
+   "missing": "Allow an accepted file for a cash model. /data/rights is a preview in the browser.",
+   "waitsFor": "an open pull request",
+   "detail": "#2240, #2243, #2220"
+  },
+  {
+   "issue": 90,
+   "pages": [
+    "/funding/payouts"
+   ],
+   "missing": "Reward receipts, contribution evaluation and payouts.",
+   "waitsFor": "an owner decision",
+   "detail": "payment operation, approver and rail"
+  },
+  {
+   "issue": 92,
+   "pages": [],
+   "missing": "Rights decisions for the source register; no reviewer is named.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 94,
+   "pages": [
+    "/venture-round-pack",
+    "/workspace/runs",
+    "/reviews/bundle"
+   ],
+   "missing": "The older journey from the model builder to the report keeps its runs in the browser tab.",
+   "waitsFor": "an open pull request",
+   "detail": "#2169"
+  },
+  {
+   "issue": 95,
+   "pages": [
+    "/workspace/access",
+    "/sign-in"
+   ],
+   "missing": "Accept an invitation; say why access was refused. /onboarding shows an example.",
+   "waitsFor": "an open pull request",
+   "detail": "#2143, #1879"
+  },
+  {
+   "issue": 96,
+   "pages": [
+    "/design-system"
+   ],
+   "missing": "No service is needed. Keyboard focus and lost addresses remain.",
+   "waitsFor": "an open pull request",
+   "detail": "#2208, #1937"
+  },
+  {
+   "issue": 98,
+   "pages": [
+    "/reviews/bundle",
+    "/reviews/cash",
+    "/reviews/record"
+   ],
+   "missing": "The packet and the AI findings on /reviews are examples. No review provider is configured.",
+   "waitsFor": "a service route",
+   "detail": "for AI findings"
+  },
+  {
+   "issue": 99,
+   "pages": [
+    "/reports/scenario-narratives"
+   ],
+   "missing": "Set up and sample generated scenarios; quantiles and paths.",
+   "waitsFor": "a service route",
+   "detail": "comparison of stored runs is in #2200"
+  },
+  {
+   "issue": 100,
+   "pages": [
+    "/data/uploads"
+   ],
+   "missing": "Register a provider, connect it, renew its credentials, share and measure use.",
+   "waitsFor": "a service route",
+   "detail": null
+  },
+  {
+   "issue": 101,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "/evidence calls no service. Proof receipts and the privacy budget are not shown.",
+   "waitsFor": "an owner decision",
+   "detail": "federation and privacy claims are deferred"
+  },
+  {
+   "issue": 102,
+   "pages": [
+    "/federations"
+   ],
+   "missing": "Setup, readiness, rounds and recovery.",
+   "waitsFor": "an owner decision",
+   "detail": "deferred until a consortium exists"
+  },
+  {
+   "issue": 103,
+   "pages": [
+    "/evaluation",
+    "/evaluation/evidence"
+   ],
+   "missing": "Backtests of a project; the recorded experiment results of a project.",
+   "waitsFor": "an open pull request",
+   "detail": "#2051, #2237; the experiment list can be built now"
+  },
+  {
+   "issue": 106,
+   "pages": [
+    "/marketplace"
+   ],
+   "missing": "Listings, licences, entitlements and publishing.",
+   "waitsFor": "an owner decision",
+   "detail": "the marketplace is closed for now"
+  },
+  {
+   "issue": 108,
+   "pages": [
+    "/reports/institutional",
+    "/reports/documents"
+   ],
+   "missing": "Save a corrected draft. The builder on /reports works in the browser tab only.",
+   "waitsFor": "can be built now",
+   "detail": null
+  },
+  {
+   "issue": 112,
+   "pages": [
+    "/admin",
+    "/admin/access",
+    "/admin/activity",
+    "/admin/activity/exports"
+   ],
+   "missing": "Moderation, appeals, support and security cases.",
+   "waitsFor": "a service route",
+   "detail": null
+  },
+  {
+   "issue": 1259,
+   "pages": [
+    "/resources/evidence-labels"
+   ],
+   "missing": "Correct the design board.",
+   "waitsFor": "an open pull request",
+   "detail": "#2199"
+  },
+  {
+   "issue": 1260,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "The page exists. Its design board is out of date and the hand check is not recorded.",
+   "waitsFor": "an open pull request",
+   "detail": "#2193"
+  },
+  {
+   "issue": 1261,
+   "pages": [
+    "/venture-round-pack"
+   ],
+   "missing": "The page exists. Its design board is out of date; the trace of each figure and the hand check are not recorded.",
+   "waitsFor": "an open pull request",
+   "detail": "#2193"
+  },
+  {
+   "issue": 1280,
+   "pages": [
+    "/resources/evidence-labels"
+   ],
+   "missing": "The claims lint on the model cards.",
+   "waitsFor": "an open pull request",
+   "detail": "#2117, #2156"
+  },
+  {
+   "issue": 1281,
+   "pages": [],
+   "missing": "Owners and evidence for the most urgent security rows.",
+   "waitsFor": "a person or reviewer",
+   "detail": "inventory in #2234"
+  },
+  {
+   "issue": 1282,
+   "pages": [],
+   "missing": "A published security contact and response time, and a practice run.",
+   "waitsFor": "an owner decision",
+   "detail": "mailbox and commitment"
+  },
+  {
+   "issue": 1283,
+   "pages": [],
+   "missing": "A plan made with real credentials, and its review.",
+   "waitsFor": "infrastructure",
+   "detail": "cloud project, credentials and spending"
+  },
+  {
+   "issue": 1284,
+   "pages": [],
+   "missing": "Deployment, sign-in and a run on staging.",
+   "waitsFor": "infrastructure",
+   "detail": "job record in #2154"
+  },
+  {
+   "issue": 1286,
+   "pages": [],
+   "missing": "Somebody to sign for findings without a fix.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 1287,
+   "pages": [],
+   "missing": "An external test and the decision to open.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 1291,
+   "pages": [],
+   "missing": "Archive old claims and the old task list.",
+   "waitsFor": "an open pull request",
+   "detail": "#2158"
+  },
+  {
+   "issue": 1292,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "A browser check that opens a second model.",
+   "waitsFor": "an open pull request",
+   "detail": "#2163"
+  },
+  {
+   "issue": 1294,
+   "pages": [
+    "/venture-round-pack"
+   ],
+   "missing": "The browser check still uses the mouse in places.",
+   "waitsFor": "can be built now",
+   "detail": "tests only"
+  },
+  {
+   "issue": 1295,
+   "pages": [
+    "/reviews/bundle"
+   ],
+   "missing": "The page exists. Two of its design documents are missing.",
+   "waitsFor": "can be built now",
+   "detail": "documents only"
+  },
+  {
+   "issue": 1529,
+   "pages": [
+    "/home",
+    "/workspace/access"
+   ],
+   "missing": "What waits for the person is listed. Work they left unfinished themselves is not.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review"
+  },
+  {
+   "issue": 1530,
+   "pages": [
+    "/models/builder",
+    "/scenarios"
+   ],
+   "missing": "Metrics, drafts and comparisons that belong to stored runs.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review and a rounding rule"
+  },
+  {
+   "issue": 1531,
+   "pages": [
+    "/reviews/record"
+   ],
+   "missing": "Study sessions with people.",
+   "waitsFor": "a person or reviewer",
+   "detail": "research owner and participants"
+  },
+  {
+   "issue": 1532,
+   "pages": [
+    "/learn",
+    "/learn/paths",
+    "/learn/cash-timing"
+   ],
+   "missing": "Saved progress, attempts, scores and the check after seven days.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review, then a service route"
+  },
+  {
+   "issue": 1533,
+   "pages": [
+    "/resources/model-guides",
+    "/workspace/models"
+   ],
+   "missing": "The guide of the time beside each stored result.",
+   "waitsFor": "an owner decision",
+   "detail": "eligible workflow and reviewer; inventory in #2202"
+  },
+  {
+   "issue": 1534,
+   "pages": [
+    "/publications"
+   ],
+   "missing": "Corrections and withdrawals that reach every copy; search by kind.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review and a reviewer"
+  }
+ ]
 }

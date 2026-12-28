@@ -48,6 +48,7 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/runs` | List a model's runs to compare two | `GET /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read | domain_run_manifests | `run-record-browser-check.mjs` | connected |
 | `/workspace/runs` | Ask for a new run | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests | `run-record-browser-check.mjs` | connected |
 | `/workspace/runs` | Ask for an exact replay | `POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays` | models:read + runs:read + evidence:read + replay:read + replay:run + runs:write | domain_valuation_replays | `run-record-browser-check.mjs` | connected |
+| `/workspace/runs` | Read the model's own warnings, kept with the run | `GET /v1/projects/:projectId/:resource/:resourceId/:view?` | runs:read + the right to use the stored output | stored output | `run-record-browser-check.mjs` | connected |
 | `/workspace/jobs` | List a project's jobs | `GET /v1/projects/:projectId/jobs` | jobs:read | domain_jobs, domain_job_events | `project-jobs-browser-check.mjs` | connected |
 | `/workspace/jobs` | Open a job and its history | `GET /v1/projects/:projectId/jobs/:jobId` | jobs:read | domain_jobs, domain_job_events | `project-jobs-browser-check.mjs` | connected |
 | `/workspace/jobs` | Ask for a running job to stop | `POST /v1/projects/:projectId/jobs/:jobId/cancellation` | owner, admin, analyst, developer; jobs:read + jobs:write | domain_jobs, domain_job_events | `project-jobs-browser-check.mjs` | connected |
@@ -132,6 +133,8 @@ wherever a permission such as `runs:read` is named.
 | `/reports/institutional` | Prepare one month's report | `POST /v1/projects/:projectId/report-schedules/:scheduleId/periods` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
 | `/reports/institutional` | Prepare the due months that one approved run covers | `POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
 | `/reports/institutional` | Prepare the copies of a scheduled report | `POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
+| `/reports/institutional` | Read and save the files of a version | `GET /v1/projects/:projectId/reports/:reportId/files` | runs:read + evidence:read + models:read | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | See which reports and funding applications use a run | `GET /v1/projects/:projectId/run-impacts/:runId` | runs:read + evidence:read + models:read | report and funding records | `institutional-reports-browser-check.mjs` | connected |
 | `/admin/access` | List the organisation's people | `GET /v1/members` | owner or administrator | memberships | `access-control-browser-check.mjs` | connected |
 | `/admin/access` | List access changes | `GET /v1/access-changes` | owner or administrator | domain_access_change_receipts | `access-control-browser-check.mjs` | connected |
 | `/admin/access` | List requests for temporary access | `GET /v1/access-elevations` | owner or administrator | domain_access_elevations | `access-control-browser-check.mjs` | connected |
@@ -233,6 +236,51 @@ These are the words on the page, or the start of them.
 | Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
 | Billing | `POST /v1/billing/checkout` | No page, on purpose: billing and prices are not approved. |
 | Create an organization | `POST /v1/organizations` | No page, on purpose: the service refuses it outside the local demo. An operator sets one up. |
+
+## Designs that are not complete
+
+One row for each design issue that was open on 27 December 2026. "Waits for" says what has to happen first. The script checks that each page
+exists. It does not check the rest of a row, so read the issue before you start.
+
+| Issue | Pages | Still missing | Waits for |
+| --- | --- | --- | --- |
+| #82 | `/workspace/models`, `/workspace/runs` | Any model but the ones with a fixed form; saved scenarios. /models and /scenarios show examples. | an open pull request: #2200 |
+| #83 | `/reviews/record`, `/reviews/bundle` | Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure. | can be built now: after #2200, which changes the same page |
+| #85 | `/data/uploads`, `/workspace/datasets` | Allow an accepted file for a cash model. /data/rights is a preview in the browser. | an open pull request: #2240, #2243, #2220 |
+| #90 | `/funding/payouts` | Reward receipts, contribution evaluation and payouts. | an owner decision: payment operation, approver and rail |
+| #92 | none | Rights decisions for the source register; no reviewer is named. | a person or reviewer |
+| #94 | `/venture-round-pack`, `/workspace/runs`, `/reviews/bundle` | The older journey from the model builder to the report keeps its runs in the browser tab. | an open pull request: #2169 |
+| #95 | `/workspace/access`, `/sign-in` | Accept an invitation; say why access was refused. /onboarding shows an example. | an open pull request: #2143, #1879 |
+| #96 | `/design-system` | No service is needed. Keyboard focus and lost addresses remain. | an open pull request: #2208, #1937 |
+| #98 | `/reviews/bundle`, `/reviews/cash`, `/reviews/record` | The packet and the AI findings on /reviews are examples. No review provider is configured. | a service route: for AI findings |
+| #99 | `/reports/scenario-narratives` | Set up and sample generated scenarios; quantiles and paths. | a service route: comparison of stored runs is in #2200 |
+| #100 | `/data/uploads` | Register a provider, connect it, renew its credentials, share and measure use. | a service route |
+| #101 | `/workspace/runs` | /evidence calls no service. Proof receipts and the privacy budget are not shown. | an owner decision: federation and privacy claims are deferred |
+| #102 | `/federations` | Setup, readiness, rounds and recovery. | an owner decision: deferred until a consortium exists |
+| #103 | `/evaluation`, `/evaluation/evidence` | Backtests of a project; the recorded experiment results of a project. | an open pull request: #2051, #2237; the experiment list can be built now |
+| #106 | `/marketplace` | Listings, licences, entitlements and publishing. | an owner decision: the marketplace is closed for now |
+| #108 | `/reports/institutional`, `/reports/documents` | Save a corrected draft. The builder on /reports works in the browser tab only. | can be built now |
+| #112 | `/admin`, `/admin/access`, `/admin/activity`, `/admin/activity/exports` | Moderation, appeals, support and security cases. | a service route |
+| #1259 | `/resources/evidence-labels` | Correct the design board. | an open pull request: #2199 |
+| #1260 | `/workspace/runs` | The page exists. Its design board is out of date and the hand check is not recorded. | an open pull request: #2193 |
+| #1261 | `/venture-round-pack` | The page exists. Its design board is out of date; the trace of each figure and the hand check are not recorded. | an open pull request: #2193 |
+| #1280 | `/resources/evidence-labels` | The claims lint on the model cards. | an open pull request: #2117, #2156 |
+| #1281 | none | Owners and evidence for the most urgent security rows. | a person or reviewer: inventory in #2234 |
+| #1282 | none | A published security contact and response time, and a practice run. | an owner decision: mailbox and commitment |
+| #1283 | none | A plan made with real credentials, and its review. | infrastructure: cloud project, credentials and spending |
+| #1284 | none | Deployment, sign-in and a run on staging. | infrastructure: job record in #2154 |
+| #1286 | none | Somebody to sign for findings without a fix. | a person or reviewer |
+| #1287 | none | An external test and the decision to open. | a person or reviewer |
+| #1291 | none | Archive old claims and the old task list. | an open pull request: #2158 |
+| #1292 | `/workspace/runs` | A browser check that opens a second model. | an open pull request: #2163 |
+| #1294 | `/venture-round-pack` | The browser check still uses the mouse in places. | can be built now: tests only |
+| #1295 | `/reviews/bundle` | The page exists. Two of its design documents are missing. | can be built now: documents only |
+| #1529 | `/home`, `/workspace/access` | What waits for the person is listed. Work they left unfinished themselves is not. | an owner decision: the #1250 review |
+| #1530 | `/models/builder`, `/scenarios` | Metrics, drafts and comparisons that belong to stored runs. | an owner decision: the #1250 review and a rounding rule |
+| #1531 | `/reviews/record` | Study sessions with people. | a person or reviewer: research owner and participants |
+| #1532 | `/learn`, `/learn/paths`, `/learn/cash-timing` | Saved progress, attempts, scores and the check after seven days. | an owner decision: the #1250 review, then a service route |
+| #1533 | `/resources/model-guides`, `/workspace/models` | The guide of the time beside each stored result. | an owner decision: eligible workflow and reviewer; inventory in #2202 |
+| #1534 | `/publications` | Corrections and withdrawals that reach every copy; search by kind. | an owner decision: the #1250 review and a reviewer |
 
 ## Pages that call no service for their records
 

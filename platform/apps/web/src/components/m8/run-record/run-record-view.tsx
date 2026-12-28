@@ -12,6 +12,7 @@ import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, 
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
+import { ReceiptWarnings } from "../receipt-warnings";
 import { EvidenceItems } from "./evidence-items";
 
 type RecordState = Extract<RunRecordState, { kind: "record" }>;
@@ -127,6 +128,8 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
             <li key={stage.name} style={{ padding: "4px 0" }}><span className="b">{stage.name}</span>: {stage.done ? "done" : "not done"}. <span className="mu">{stage.text}</span></li>))}
         </ol>
       </section>
+
+      {first.receipts[0] && <ReceiptWarnings receipt={first.receipts[0]} level="h2" className="btn" />}
 
       <section className="col" aria-labelledby="items-h">
         <h2 id="items-h" className="h3s">Evidence items</h2>
