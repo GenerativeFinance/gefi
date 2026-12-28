@@ -528,6 +528,13 @@
    "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "macro-signal-1.2.0",
+   "entry": "gefi_quant.macro_signal_120.macro_signal",
+   "evidence": "services/quant-engine/tests/reference_studies/macro-signal-120-2026-12-28-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_macro_signal_120_declaration.py::MacroSignal120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "mbo-1.1.0",
    "entry": "gefi_quant.mbo.mbo_dated_vesting",
    "evidence": "services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
@@ -1040,6 +1047,13 @@
    "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
   },
   {
+   "version": "trade-doc-recon-1.2.0",
+   "entry": "gefi_quant.trade_doc_120.reconcile_documents",
+   "evidence": "services/quant-engine/tests/reference_studies/trade-doc-recon-120-2026-12-28-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_trade_doc_120_declaration.py::TradeDoc120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "trade-document-review-1.0.0",
    "entry": "gefi_quant.trade_document_review.review_documents",
    "evidence": "services/quant-engine/declarations/trade-document-review-1.0.0-example.json",
@@ -1122,6 +1136,13 @@
    "evidence": "services/quant-engine/declarations/vendor-risk-1.1.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_vendor_risk_coverage_declaration.py::VendorRiskCoverageDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "vendor-risk-1.2.0",
+   "entry": "gefi_quant.vendor_risk_120.assess_vendors",
+   "evidence": "services/quant-engine/tests/reference_studies/vendor-risk-120-2026-12-28-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_vendor_risk_120_declaration.py::VendorRisk120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "vol-arb-black76-residual-1.0.0",
