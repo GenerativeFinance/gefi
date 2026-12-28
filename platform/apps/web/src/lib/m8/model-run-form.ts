@@ -17,8 +17,8 @@ export type FormNode =
   | { kind: "enum"; values: (string | number | null)[] }
   | { kind: "boolean" }
   | { kind: "number"; integer: boolean }
-  /** `decimal` is there when an amount may have decimals. */
-  | { kind: "text"; format: "amount" | "date" | "text"; decimal?: true }
+  /** `decimal` is there when an amount may have decimals, and `shape` when a text is a moment or a time of day. */
+  | { kind: "text"; format: "amount" | "date" | "text"; decimal?: true; shape?: string }
   /** A shape this form cannot draw. It is typed as JSON, and still checked. */
   | { kind: "json" };
 
@@ -68,6 +68,9 @@ const accepts = (pattern: unknown, value: string) => {
   try { return new RegExp(pattern, "u").test(value); } catch { return false; }
 };
 
+/** How a moment or a time of day is written, when the pattern takes only that. */
+const timeShape = (pattern: unknown) => accepts(pattern, "a") ? null : accepts(pattern, "2028-02-01T09:30:00Z") ? "YYYY-MM-DDTHH:MM:SSZ" : accepts(pattern, "09:30") ? "HH:MM" : null;
+
 function labelOf(node: FormNode): string {
   if (node.kind === "fixed") return node.value === null ? "Not supplied" : humanize(String(node.value));
   if (node.kind === "object") {
@@ -108,6 +111,8 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
   let own: Schema;
   try { own = flat(schema, defs); } catch { return { kind: "json" }; }
   if (Object.hasOwn(own, "const")) return { kind: "fixed", value: own.const as Json };
+  // A field of more than one type, such as a text or nothing, is a choice between them.
+  if (Array.isArray(own.type)) return formNode({ anyOf: own.type.map(type => ({ ...own, type })) }, defs, depth + 1);
   if (Array.isArray(own.enum)) {
     return own.enum.every(value => value === null || typeof value === "string" || typeof value === "number") ? { kind: "enum", values: own.enum } : { kind: "json" };
   }
@@ -137,7 +142,10 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
   if (own.type === "string") {
     const date = own.format === "date" || accepts(own.pattern, "2028-02-01") && !accepts(own.pattern, "1") && !accepts(own.pattern, "a");
     if (date) return { kind: "text", format: "date" };
-    if (!accepts(own.pattern, "1") || accepts(own.pattern, "a")) return { kind: "text", format: "text" };
+    if (!accepts(own.pattern, "1") || accepts(own.pattern, "a")) {
+      const shape = timeShape(own.pattern);
+      return { kind: "text", format: "text", ...(shape && { shape }) };
+    }
     return { kind: "text", format: "amount", ...(accepts(own.pattern, "1.5") && { decimal: true as const }) };
   }
   return { kind: "json" };
@@ -323,6 +331,9 @@ export function schemaProblems(schema: unknown, value: unknown, defs: Schema = d
 function patternText(pattern: string) {
   if (accepts(pattern, "USD") && !accepts(pattern, "usd") && !accepts(pattern, "1")) return "Use a three-letter currency code, such as USD.";
   if (accepts(pattern, "1") && !accepts(pattern, "a")) return accepts(pattern, "-1") ? "Use a whole number without leading zeros." : "Use zero or a positive number without leading zeros or a sign.";
+  const shape = timeShape(pattern);
+  if (shape) return shape === "HH:MM" ? "Enter a time of day as HH:MM, such as 09:30." : "Enter a moment in UTC as YYYY-MM-DDTHH:MM:SSZ, such as 2028-02-01T09:30:00Z.";
+  if (accepts(pattern, "a-b_1.c:d") && !accepts(pattern, "a b") && !accepts(pattern, "a/b")) return "Use only letters, digits and the signs - _ . : without spaces.";
   return `Use the form ${pattern}.`;
 }
 
