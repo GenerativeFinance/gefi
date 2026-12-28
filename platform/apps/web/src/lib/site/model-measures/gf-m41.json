@@ -1,0 +1,24 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M41",
+ "slug": "capital-budgeting-engine",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/capital-budgeting-observed.json","sha256":"92996661ea4f0c1378a5003273f311081856e8aceac76d07f18209e2c5155783"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/capital-budgeting-101-2026-12-15-observed.json","sha256":"5e0c4438c69e85b77ac2de96b7f515f8b2158284aee0a4c82778a3e251823165"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json","sha256":"245cb7ec6af912cc8b35a2170d730e2a992c1df61f2ec7efd8247c4d0eeb1738"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/capital-budgeting-s04-2026-12-04-observed.json","sha256":"51fd9b20f29a5520945494b0048b33e5fa795dbd699f5f154d04edfb934b1036"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/capital-budgeting-sensitivity-2026-12-04-observed.json","sha256":"d1d8de390b278ea23e56e4032b4acf5cdb8006950d5995beb2d6bb2faf1ead71"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"capital-budgeting","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"capital-budgeting-101-2026-12-15","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"capital-budgeting-dates-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"capital-budgeting-s04-2026-12-04","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null},
+  {"id":"capital-budgeting-sensitivity-2026-12-04","name":null,"text":"passed","source":4,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

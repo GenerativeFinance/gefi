@@ -1,0 +1,190 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M63",
+ "slug": "calendar-spread-optimizer",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm63-fixed-calendar-replay/final-attempt-1.json","sha256":"647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c"},
+  {"path":"platform/evaluation/protocols/gfm63-fixed-calendar-replay-v1.json","sha256":"70381ccf1cf6948cec0833d72e812bf9b4270a1332c90639114f4b1d0eac570c"},
+  {"path":"platform/evaluation/results/gfm63-fixed-calendar-replay/verification/legacy-strict-archive-diagnostic.json","sha256":"e79d5931fc8d3fc621cf5e4d6cf02bb1d9bb053145fb7ba029a43a2ee945750f"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "contract-periods",
+   "title": "Result of holding two contracts of different length, after costs",
+   "meaning": "What was gained or lost after all charged costs. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm63-fixed-calendar-replay",
+    "name": "Paper trading test on made-up futures prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [
+     {"label":"Older worked examples, compared digit by digit","text":"failed","source":2,"place":"strictArchiveStatus"},
+     {"label":"The same examples in the usual check","text":"passed","source":2,"place":"canonicalOwnerStatus"}
+    ],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the trades. Older worked examples were also calculated again and compared digit by digit. Five values differed by less than a billionth, so this stricter repeat is kept as failed. The usual check of the same examples passed."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public synthetic authored fixtures; no market/customer records","source":1,"place":"dataRights.dataset"}},
+   "units": [{"label":"US cents","stated":[{"text":"USD","source":1,"place":"rule.currency"},{"text":"2","source":1,"place":"rule.minorDigits"}]}],
+   "rows": [
+    {
+     "label": "Practice period, steady prices",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":"39200","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[0].strategy.summary.netMinor","missing":null},
+      {"role":"baseline","label":"The first two contracts are kept","value":"42600","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[0].baseline.summary.netMinor","missing":null}
+     ],
+     "about": [
+      {"label":"Period","text":"2026-01-04/2026-01-07","source":1,"place":"partitions.development.dates[0]"},
+      {"label":"State of the trade, as recorded","text":"completed","source":0,"place":"evaluation.observations[0].status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Practice period, sudden price jump",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":"-10800","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[1].strategy.summary.netMinor","missing":null},
+      {"role":"baseline","label":"The first two contracts are kept","value":"-7400","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[1].baseline.summary.netMinor","missing":null}
+     ],
+     "about": [
+      {"label":"Period","text":"2026-07-04/2026-07-07","source":1,"place":"partitions.development.dates[1]"},
+      {"label":"State of the trade, as recorded","text":"completed","source":0,"place":"evaluation.observations[1].status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Seasonal prices turn round",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":"-310800","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[2].strategy.summary.netMinor","missing":null},
+      {"role":"baseline","label":"The first two contracts are kept","value":"-607400","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[2].baseline.summary.netMinor","missing":null}
+     ],
+     "about": [
+      {"label":"Period","text":"2027-01-04/2027-01-07","source":1,"place":"partitions.heldout.dates[0]"},
+      {"label":"State of the trade, as recorded","text":"completed","source":0,"place":"evaluation.observations[2].status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Contracts of different sizes",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":"187600","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[3].strategy.summary.netMinor","missing":null},
+      {"role":"baseline","label":"The first two contracts are kept","value":"192200","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[3].baseline.summary.netMinor","missing":null}
+     ],
+     "about": [
+      {"label":"Period","text":"2027-03-04/2027-03-07","source":1,"place":"partitions.heldout.dates[1]"},
+      {"label":"State of the trade, as recorded","text":"completed","source":0,"place":"evaluation.observations[3].status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Contract too close to delivery",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":null,"unit":"US cents","range":null,"source":0,"place":"evaluation.observations[4].strategy","missing":"The rules of the test did not allow the trade, so the record gives no result."},
+      {"role":"baseline","label":"The first two contracts are kept","value":null,"unit":"US cents","range":null,"source":0,"place":"evaluation.observations[4].baseline","missing":"The rules of the test did not allow the trade, so the record gives no result."}
+     ],
+     "about": [
+      {"label":"Period","text":"2027-05-04/2027-05-07","source":1,"place":"partitions.heldout.dates[2]"},
+      {"label":"State of the trade, as recorded","text":"excluded_contract","source":0,"place":"evaluation.observations[4].status"},
+      {"label":"Reason, as recorded","text":"exclusive_cutoff_or_contract_window","source":0,"place":"evaluation.observations[4].reason"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices at and below zero",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":"189200","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[5].strategy.summary.netMinor","missing":null},
+      {"role":"baseline","label":"The first two contracts are kept","value":"-207400","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[5].baseline.summary.netMinor","missing":null}
+     ],
+     "about": [
+      {"label":"Period","text":"2027-07-04/2027-07-07","source":1,"place":"partitions.heldout.dates[3]"},
+      {"label":"State of the trade, as recorded","text":"completed","source":0,"place":"evaluation.observations[5].status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Too little trade at the start",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":null,"unit":"US cents","range":null,"source":0,"place":"evaluation.observations[6].strategy","missing":"The rules of the test did not allow the trade, so the record gives no result."},
+      {"role":"baseline","label":"The first two contracts are kept","value":null,"unit":"US cents","range":null,"source":0,"place":"evaluation.observations[6].baseline","missing":"The rules of the test did not allow the trade, so the record gives no result."}
+     ],
+     "about": [
+      {"label":"Period","text":"2027-09-04/2027-09-07","source":1,"place":"partitions.heldout.dates[4]"},
+      {"label":"State of the trade, as recorded","text":"excluded_entry_liquidity","source":0,"place":"evaluation.observations[6].status"},
+      {"label":"Reason, as recorded","text":"entry_action_floor","source":0,"place":"evaluation.observations[6].reason"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Too little trade when a contract had to be replaced",
+     "figures": [
+      {"role":"model","label":"The contract that ends first is replaced in time","value":null,"unit":"US cents","range":null,"source":0,"place":"evaluation.observations[7].strategy","missing":"The trade had started. Too little was traded when the first contract had to be replaced, so the positions stayed open and the record gives no result."},
+      {"role":"baseline","label":"The first two contracts are kept","value":"-7400","unit":"US cents","range":null,"source":0,"place":"evaluation.observations[7].baseline.summary.netMinor","missing":null}
+     ],
+     "about": [
+      {"label":"Period","text":"2027-11-04/2027-11-07","source":1,"place":"partitions.heldout.dates[5]"},
+      {"label":"State of the trade, as recorded","text":"blocked_roll_liquidity","source":0,"place":"evaluation.observations[7].status"},
+      {"label":"Reason, as recorded","text":"future_action_floor_no_liquidation_assumption","source":0,"place":"evaluation.observations[7].reason"},
+      {"label":"Day on which the replacement failed","text":"2027-11-06","source":0,"place":"evaluation.observations[7].blockedAt"},
+      {"label":"Costs up to that day, in US dollars","text":"38/1","source":0,"place":"evaluation.observations[7].knownCostsThroughBlockMajor"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Keeping the first two contracts until the end.",
+    "facts": [
+     {"label":"In the test plan","text":"Hold original unit-neutral NEAR/FAR to same exit, identical entry/exit cost/funding/liquidity rules, only if dates and actions are safe. No-roll price path kept separate from rolled leg substitution.","source":1,"place":"baselines.primary"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Amount of oil in each position, in barrels","text":"1000","source":1,"place":"rule.targetUnderlyingUnits"},
+     {"label":"Unit of that amount, as recorded (barrels)","text":"bbl","source":1,"place":"rule.underlyingUnit"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T23:08:25Z","source":1,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Passing means exact synthetic mechanics/reference checks only, not strategy utility or full GF-M63 acceptance.","source":1,"place":"statusMeaning"},
+    {"text":"Unavailable: four authored heldout-period stress panels are not a random empirical sample.","source":1,"place":"heldoutStability.uncertainty"}
+   ],
+   "notMeasured": [{"text":"real historical out-of-sample performance","source":1,"place":"unavailableMetrics[0]"}],
+   "costs": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Fee for each contract and trade, in US dollars","text":"2","source":1,"place":"rule.costs.feeMajorPerContractPerTrade"},
+     {"label":"Gap between buying and selling price for each barrel, in US dollars","text":"0.02","source":1,"place":"rule.costs.quotedBidAskWidthMajorPerUnit"},
+     {"label":"Worse price when trading for each barrel, in US dollars","text":"0.005","source":1,"place":"rule.costs.additionalSlippageMajorPerUnderlyingUnitPerTrade"},
+     {"label":"Interest for each day, in US dollars","text":"2","source":1,"place":"rule.costs.fundingMajorPerCalendarDay"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"First period","text":"2026-01-04/2026-01-07","source":1,"place":"partitions.development.dates[0]"},
+     {"label":"Last period","text":"2027-11-04/2027-11-07","source":1,"place":"partitions.heldout.dates[5]"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": ["The result file also describes how much the gap between the two contract prices changed from day to day. This is a property of the made-up prices and not a forecast of the model, so it is not shown as accuracy."]
+}

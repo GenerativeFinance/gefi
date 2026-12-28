@@ -129,9 +129,11 @@ class Outcomes(unittest.TestCase):
         for updates, expected in (((1, 2), 2), ((1, 4), 2), ((3, 4), 4), ((-1, -2), -2)):
             with self.subTest(updates):
                 fixture = copy.deepcopy(ROUNDS["positive-reference"])
-                pids = ("synthetic-p1", "synthetic-p3")
-                fixture["roster"] = [p | {"weight": 1} for p in fixture["roster"] if p["participant"] in pids]
-                fixture["submissions"] = [build_fixtures.submission(pid, u, 1, tag="ties") for pid, u in zip(pids, updates)]
+                weights = {"synthetic-p1": 1, "synthetic-p2": 1, "synthetic-p3": 2}
+                fixture["roster"] = [p | {"weight": weights[p["participant"]]} for p in fixture["roster"]]
+                contributions = (*updates, 0)  # the weights total 4, so doubling the first two gives a half
+                fixture["submissions"] = [build_fixtures.submission(pid, 2 * u, w, tag="ties")
+                                          for (pid, w), u in zip(weights.items(), contributions)]
                 fixture["previously_seen_nonces"] = []
                 result = o.evaluate_round(fixture)
                 self.assertEqual(result["aggregate"]["released_value"], expected)

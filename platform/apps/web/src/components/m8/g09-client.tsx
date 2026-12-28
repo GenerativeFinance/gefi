@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { readerHasFocus, useCameWithPage } from "./focus-on-mount";
 import styles from "./g09-board.module.css";
 
 /** True while the browser reports it is offline; follows the online and offline events. */
@@ -86,11 +87,15 @@ export function ExactValuesChart({ title, period, labels, series, format, note, 
   );
 }
 
-/** Moves focus to the page heading when the page opens without a fragment, so keyboard users start at the h1. */
+/**
+ * Moves focus to the page heading when the page opens without a fragment, so keyboard users start at the h1. On a page
+ * that was just loaded, a reader who is on a control already stays there.
+ */
 export function FocusHeadingOnMount({ id }: { id: string }) {
+  const cameWithPage = useCameWithPage();
   useEffect(() => {
-    if (window.location.hash) return;
+    if (window.location.hash || (cameWithPage && readerHasFocus())) return;
     document.getElementById(id)?.focus({ preventScroll: true });
-  }, [id]);
+  }, [id, cameWithPage]);
   return null;
 }

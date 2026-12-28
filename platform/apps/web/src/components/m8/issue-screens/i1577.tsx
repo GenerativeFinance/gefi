@@ -762,7 +762,7 @@ function View({ v }: { v: Values }) {
                     <div style={st.factRow}>
                       <dt style={st.factLabel}>Undecided</dt>
                       <dd className={css.num} style={st.factValue}>
-                        Where a receipt is stored, for how long, and how Northwind can take it back. No receipt store is built.
+                        Where a receipt is stored, and how Northwind can take it back. How long is decided: the life of the project plus 90 days, or until a deletion request (owner, 23 Dec 2026, #1257; not reviewed by counsel). No receipt store is built.
                       </dd>
                     </div>
                   </dl>
@@ -1292,8 +1292,8 @@ function View({ v }: { v: Values }) {
                           assurance, code, gaps, outcome, differences
                           <br />
                           <span style={st.muted}>
-                            #2049 receipt check, proposed, revision 7d663b376, checked on 24 Dec 2026. Reference code with its own tests. It
-                            has no route, store or screen.
+                            #2049 receipt check, on main since 25 Dec 2026, revision 7d663b376, checked on 24 Dec 2026.
+                            Reference code with its own tests. It has no route, store or screen.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1337,7 +1337,8 @@ function View({ v }: { v: Values }) {
                           None here
                           <br />
                           <span style={st.muted}>
-                            #1947, proposed, revision 315867a65, checked on 24 Dec 2026. One type of computer only.
+                            #1947, on main since 25 Dec 2026, revision 315867a65, checked on 24 Dec 2026. Rehearsed once with a
+                            throwaway key and invented inputs, on one type of computer only.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1345,7 +1346,7 @@ function View({ v }: { v: Values }) {
                           <br />
                           None yet
                           <br />
-                          <span style={st.muted}>Proposed by this board only. Data classes and first sources belong to #1257.</span>
+                          <span style={st.muted}>Proposed by this board only. The owner answered data classes and first sources on 23 and 25 Dec 2026 (#1257). Counsel has not reviewed them.</span>
                         </li>
                       </ul>
                     </>

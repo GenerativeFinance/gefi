@@ -1,0 +1,339 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M64",
+ "slug": "options-vol-arb-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm64-svi-synthetic-holdout/final-attempt-1.json","sha256":"e12250ba7a9137a2225f8ba806c25b642f82e18cce2faf637186bff08073119f"},
+  {"path":"platform/evaluation/protocols/gfm64-svi-synthetic-holdout-v1.json","sha256":"3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0"},
+  {"path":"platform/evaluation/results/gfm64-dated-paper-hedge/final-attempt-1.json","sha256":"d850aad15bb8f242d9e19aff823aa0505c01bcfc6fd9bc3450ad18a3f5fba026"},
+  {"path":"platform/evaluation/protocols/gfm64-dated-paper-hedge-v1.json","sha256":"8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3"},
+  {"path":"platform/services/quant-engine/VOL-ARB-EMPTY-PRICED-HANDOFF.md","sha256":"ee70ee14ed85e806678e641f1ca6050eaa8930ebdba1cb79bbe38a6de0f2e4a9"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "price-error",
+   "title": "Error of option prices from the fitted curve",
+   "meaning": "The typical distance between the price from the fitted curve and the price in the test. Large misses count more.",
+   "better": {"side":"lower","because":"Zero would mean that every price was met exactly."},
+   "test": {
+    "id": "gfm64-svi-synthetic-holdout",
+    "name": "Test on made-up option prices that were held back",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"contract.states.computation"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Entirely generated fictional quotes, no market/vendor/private data. Dates are synthetic logical clocks, not claims of observed quotes.","source":1,"place":"dataRights"}
+   },
+   "units": [
+    {"label":"US dollars for one unit of the underlying asset","stated":[{"text":"USD_per_unit","source":0,"place":"contract.metrics[3].unit"}]},
+    {"label":"times the error of the comparison","stated":[{"text":"ratio","source":0,"place":"contract.metrics[5].unit"}]}
+   ],
+   "rows": [
+    {
+     "label": "Prices with noise, both sets together",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.017534109922226697","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"contract.metrics[3].value","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.15","unit":"US dollars for one unit of the underlying asset","range":null,"source":1,"place":"criteria[3].threshold","missing":null},
+      {"role":"ratio","label":"Error compared with one flat volatility (below 1: the curve did better)","value":"0.02380840369407165","unit":"times the error of the comparison","range":null,"source":0,"place":"contract.metrics[5].value","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"30","source":0,"place":"contract.metrics[3].denominator"}],
+     "outcome": {"text":"passed","source":0,"place":"contract.criterionOutcomes[\"noisy-price-rmse\"]"},
+     "note": null
+    },
+    {
+     "label": "Prices without noise",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"5.1040125415702144e-11","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[0].errors.priceError.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"0.7397248078968971","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[0].errors.baselinePriceError.rmse","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.0001","unit":"US dollars for one unit of the underlying asset","range":null,"source":1,"place":"criteria[1].threshold","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[0].errors.priceError.count"}],
+     "outcome": {"text":"passed","source":0,"place":"contract.criterionOutcomes[\"clean-price-rmse\"]"},
+     "note": null
+    },
+    {
+     "label": "Prices with noise, first set",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.011039230199735253","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[1].errors.priceError.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"0.7434149866656333","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[1].errors.baselinePriceError.rmse","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[1].errors.priceError.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices with noise, second set",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.022204175691223273","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[2].errors.priceError.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"0.7294533697758326","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[2].errors.baselinePriceError.rmse","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[2].errors.priceError.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices with wrong quotes among them",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.24164171922317515","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[3].errors.priceError.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"0.6983499516159213","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[3].errors.baselinePriceError.rmse","missing":null},
+      {"role":"detail","label":"Fitted curve against the right prices","value":"5.102227587229224e-11","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[3].errors.truthPriceError.rmse","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[3].errors.priceError.count"}],
+     "outcome": null,
+     "note": "The wrong quotes stand among the held-back prices, so the distance to them counts as an error of the curve."
+    },
+    {
+     "label": "Prices that contradict each other between two dates",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"6.6234832681864e-11","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[4].errors.priceError.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"0.4890716662827352","unit":"US dollars for one unit of the underlying asset","range":null,"source":0,"place":"profiles[4].errors.baselinePriceError.rmse","missing":null}
+     ],
+     "about": [
+      {"label":"Prices compared","text":"15","source":0,"place":"profiles[4].errors.priceError.count"},
+      {"label":"Contradictions that the model reported","text":"201","source":0,"place":"contract.metrics[10].value"}
+     ],
+     "outcome": null,
+     "note": "The model reports such contradictions. It does not repair them."
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "One volatility for all strike prices of the same date.",
+    "facts": [
+     {"label":"In the test plan","text":"fixed ATM-flat rule: use the eligible calibration K=100 implied volatility for every strike of the same tenor; no holdout access","source":1,"place":"engine.baseline"}
+    ]
+   },
+   "sample": {"state":"recorded","text":"Option prices that the curve had not seen.","facts":[{"label":"Prices compared in each set","text":"15","source":0,"place":"profiles[0].errors.priceError.count"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T21:48:03Z","source":1,"place":"registeredAt"}]},
+   "notes": ["The made-up prices come from the same kind of curve that the model fits. This makes the test easier than real prices would.","In the recorded digits, e-11 means that the decimal point moves 11 places to the left."],
+   "limits": [
+    {"text":"Same-family SVI-generated truth favors raw-SVI fitting (inverse crime); does not establish real-market calibration quality.","source":1,"place":"limitations[0]"},
+    {"text":"Held-out strikes share expiries, underlying and generator; no independent expiry, time or market validation.","source":1,"place":"limitations[1]"},
+    {"text":"No statistical generalization claim.","source":1,"place":"measurements.uncertainty"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "volatility-error",
+   "title": "Error of the volatility from the fitted curve",
+   "meaning": "The typical distance between the volatility from the fitted curve and the volatility in the test. Large misses count more.",
+   "better": {"side":"lower","because":"Zero would mean that every volatility was met exactly."},
+   "test": {
+    "id": "gfm64-svi-synthetic-holdout",
+    "name": "Test on made-up option prices that were held back",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"contract.states.computation"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Entirely generated fictional quotes, no market/vendor/private data. Dates are synthetic logical clocks, not claims of observed quotes.","source":1,"place":"dataRights"}
+   },
+   "units": [
+    {"label":"percentage points of yearly volatility","stated":[{"text":"volatility_points","source":0,"place":"contract.metrics[4].unit"}]},
+    {"label":"times the error of the comparison","stated":[{"text":"ratio","source":0,"place":"contract.metrics[6].unit"}]}
+   ],
+   "rows": [
+    {
+     "label": "Prices with noise, both sets together",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.06771393386065824","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"contract.metrics[4].value","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.5","unit":"percentage points of yearly volatility","range":null,"source":1,"place":"criteria[4].threshold","missing":null},
+      {"role":"ratio","label":"Error compared with one flat volatility (below 1: the curve did better)","value":"0.021933056771242496","unit":"times the error of the comparison","range":null,"source":0,"place":"contract.metrics[6].value","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"30","source":0,"place":"contract.metrics[4].denominator"}],
+     "outcome": {"text":"passed","source":0,"place":"contract.criterionOutcomes[\"noisy-vol-rmse\"]"},
+     "note": null
+    },
+    {
+     "label": "Prices without noise",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"4.878487665868387e-10","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[0].errors.volErrorPoints.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"3.097776635959469","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[0].errors.baselineVolErrorPoints.rmse","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.002","unit":"percentage points of yearly volatility","range":null,"source":1,"place":"criteria[2].threshold","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[0].errors.volErrorPoints.count"}],
+     "outcome": {"text":"passed","source":0,"place":"contract.criterionOutcomes[\"clean-vol-rmse\"]"},
+     "note": null
+    },
+    {
+     "label": "Prices with noise, first set",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.04175622842083858","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[1].errors.volErrorPoints.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"3.114683337271656","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[1].errors.baselineVolErrorPoints.rmse","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[1].errors.volErrorPoints.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices with noise, second set",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.08617871585164141","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[2].errors.volErrorPoints.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"3.0596723057797237","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[2].errors.baselineVolErrorPoints.rmse","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[2].errors.volErrorPoints.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices with wrong quotes among them",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"0.8944271911277175","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[3].errors.volErrorPoints.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"2.963300538434494","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[3].errors.baselineVolErrorPoints.rmse","missing":null},
+      {"role":"detail","label":"Fitted curve against the right prices","value":"2.3812753746335225e-10","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[3].errors.truthVolErrorPoints.rmse","missing":null}
+     ],
+     "about": [{"label":"Prices compared","text":"15","source":0,"place":"profiles[3].errors.volErrorPoints.count"}],
+     "outcome": null,
+     "note": "The wrong quotes stand among the held-back prices, so the distance to them counts as an error of the curve."
+    },
+    {
+     "label": "Prices that contradict each other between two dates",
+     "figures": [
+      {"role":"model","label":"Fitted curve","value":"8.137698269101485e-10","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[4].errors.volErrorPoints.rmse","missing":null},
+      {"role":"baseline","label":"One flat volatility","value":"2.6527774244336557","unit":"percentage points of yearly volatility","range":null,"source":0,"place":"profiles[4].errors.baselineVolErrorPoints.rmse","missing":null}
+     ],
+     "about": [
+      {"label":"Prices compared","text":"15","source":0,"place":"profiles[4].errors.volErrorPoints.count"},
+      {"label":"Contradictions that the model reported","text":"201","source":0,"place":"contract.metrics[10].value"}
+     ],
+     "outcome": null,
+     "note": "The model reports such contradictions. It does not repair them."
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "One volatility for all strike prices of the same date.",
+    "facts": [
+     {"label":"In the test plan","text":"fixed ATM-flat rule: use the eligible calibration K=100 implied volatility for every strike of the same tenor; no holdout access","source":1,"place":"engine.baseline"}
+    ]
+   },
+   "sample": {"state":"recorded","text":"Option prices that the curve had not seen.","facts":[{"label":"Prices compared in each set","text":"15","source":0,"place":"profiles[0].errors.volErrorPoints.count"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T21:48:03Z","source":1,"place":"registeredAt"}]},
+   "notes": ["The made-up prices come from the same kind of curve that the model fits. This makes the test easier than real prices would.","In the recorded digits, e-10 means that the decimal point moves 10 places to the left."],
+   "limits": [
+    {"text":"Same-family SVI-generated truth favors raw-SVI fitting (inverse crime); does not establish real-market calibration quality.","source":1,"place":"limitations[0]"},
+    {"text":"Held-out strikes share expiries, underlying and generator; no independent expiry, time or market validation.","source":1,"place":"limitations[1]"},
+    {"text":"No statistical generalization claim.","source":1,"place":"measurements.uncertainty"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "portfolio",
+   "id": "hedged-option",
+   "title": "Result of a sold option with and without a hedge, after costs",
+   "meaning": "What was gained or lost after all charged costs. Below zero is a loss.",
+   "better": {"side":null,"because":"The rows are made-up scenarios. A loss shows what the scenario would cost, not how good the model is."},
+   "test": {
+    "id": "gfm64-dated-paper-hedge",
+    "name": "Paper trading test on made-up daily prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the trades."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Independently authored synthetic spot and implied-volatility paths, with invented spreads. No market feed, licensed data or actual orders.","source":3,"place":"population.rights"}
+   },
+   "units": [{"label":"US dollars","stated":[{"text":"USD","source":3,"place":"book.currency"}]}],
+   "rows": [
+    {
+     "label": "Quiet prices",
+     "figures": [
+      {"role":"model","label":"Hedged every day","value":"10.36983458806539453822106221632778197944","unit":"US dollars","range":null,"source":2,"place":"paths.quiet.hedged.totals.netPnlUsd","missing":null},
+      {"role":"baseline","label":"Not hedged","value":"9.6878844225167046927617777208207001272","unit":"US dollars","range":null,"source":2,"place":"paths.quiet.unhedged.totals.netPnlUsd","missing":null},
+      {"role":"detail","label":"Trading cost with the hedge","value":"10.60588635603124746146281592722263936770","unit":"US dollars","range":null,"source":2,"place":"paths.quiet.hedged.totals.costsUsd","missing":null},
+      {"role":"detail","label":"Trading cost without the hedge","value":"9.000","unit":"US dollars","range":null,"source":2,"place":"paths.quiet.unhedged.totals.costsUsd","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Sudden price jump",
+     "figures": [
+      {"role":"model","label":"Hedged every day","value":"-407.2193487185260158908405667535604268725","unit":"US dollars","range":null,"source":2,"place":"paths.gap.hedged.totals.netPnlUsd","missing":null},
+      {"role":"baseline","label":"Not hedged","value":"-978.3751203743575653072382222791792998728","unit":"US dollars","range":null,"source":2,"place":"paths.gap.unhedged.totals.netPnlUsd","missing":null},
+      {"role":"detail","label":"Trading cost with the hedge","value":"11.72594534085797689955957265011224319149","unit":"US dollars","range":null,"source":2,"place":"paths.gap.hedged.totals.costsUsd","missing":null},
+      {"role":"detail","label":"Trading cost without the hedge","value":"9.000","unit":"US dollars","range":null,"source":2,"place":"paths.gap.unhedged.totals.costsUsd","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Sudden price jump and dearer trading",
+     "figures": [
+      {"role":"model","label":"Hedged every day","value":"-478.5139908732157126943714261115105715747","unit":"US dollars","range":null,"source":2,"place":"paths[\"gap-wide\"].hedged.totals.netPnlUsd","missing":null},
+      {"role":"baseline","label":"Not hedged","value":"-1014.375120374357565307238222279179299873","unit":"US dollars","range":null,"source":2,"place":"paths[\"gap-wide\"].unhedged.totals.netPnlUsd","missing":null},
+      {"role":"detail","label":"Trading cost with the hedge","value":"83.01949208502571427789420531375740738323","unit":"US dollars","range":null,"source":2,"place":"paths[\"gap-wide\"].hedged.totals.costsUsd","missing":null},
+      {"role":"detail","label":"Trading cost without the hedge","value":"45.000","unit":"US dollars","range":null,"source":2,"place":"paths[\"gap-wide\"].unhedged.totals.costsUsd","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same sold option without any hedge.",
+    "facts": [
+     {"label":"In the test plan","text":"Hold the same short call with no spot trades. Use identical option executions, date grid, starting cash, carry rules, and fees.","source":3,"place":"book.baseline"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Options held (below zero means sold)","text":"-1","source":3,"place":"book.quantityContracts"},
+     {"label":"Shares for each option","text":"100","source":3,"place":"book.underlyingUnitsPerContract"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Reconcile a dated discrete delta hedge and unhedged control on engineered closing paths. Profit signs are descriptive.","source":3,"place":"purpose"},
+    {"text":"Three engineered paths and one fictional position.","source":3,"place":"limitations[0]"},
+    {"text":"Covers the fixed declared spread, fee and cash conventions. Margin, stock borrow, dividends, slippage, impact, partial fills and assignment are outside the example.","source":3,"place":"limitations[1]"}
+   ],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Fee for each option trade, in US dollars","text":"0.50","source":3,"place":"costs.optionFeeUsdPerContractPerFill"},
+     {"label":"Fee for each share traded, in US dollars","text":"0.004","source":3,"place":"costs.spotFeeUsdPerUnitPerFill"},
+     {"label":"Yearly interest on borrowed money, as a fraction","text":"0.05","source":3,"place":"costs.debitAnnualRate"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The prices are made up.",
+    "facts": [{"label":"First day","text":"2026-09-16","source":3,"place":"population.dates[0]"},{"label":"Last day","text":"2026-09-22","source":3,"place":"population.dates[4]"}]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [
+  {
+   "id": "GF-M64",
+   "name": "Fixed calculation checks on made-up option quotes",
+   "note": "The test failed: one wrong input was not refused as a whole, although the test plan asks for it. In that input the buying price and the selling price of one option were the wrong way round. The model left this option out and calculated the rest. The other wrong inputs were refused as planned.",
+   "stated": {"text":"Only `crossed-quote` mismatches: it is computed, with `c90` excluded as `CROSSED_QUOTE`.","source":4,"place":"What this slice proves"}
+  }
+ ],
+ "leftOut": []
+}

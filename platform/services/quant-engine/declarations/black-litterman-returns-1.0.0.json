@@ -1,0 +1,603 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-portfolio-optimiser",
+ "experimentId": "GF-M02",
+ "issue": 115,
+ "producer": {
+  "version": "black-litterman-returns-1.0.0",
+  "modelVersionId": "black-litterman-returns-1_0_0",
+  "module": "gefi_quant.black_litterman_returns",
+  "entry": "gefi_quant.black_litterman_returns.black_litterman_returns",
+  "path": "services/quant-engine/gefi_quant/black_litterman_returns.py",
+  "sha256": "c347bbac6528a7b7aed1088e5796185a4377f9b221636aff1ffb995332730cff",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/portfolio_math.py",
+    "sha256": "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/reference_common.py",
+    "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "units": {
+  "returns": "Simple returns for the stated period, as decimals. Views and the prior are excess over riskFreeReturn; posteriorTotalReturn and optimiserExpectedReturns add it back.",
+  "covariance": "Squared simple return for the same period. View covariance is in the same squared units as each view's return.",
+  "scales": "priorScale (tau) in (0, 1] multiplies the return covariance. viewCovarianceScales multiply the view covariance; a larger scale means less confident views."
+ },
+ "horizon": "One supplied period with 1 to 4 aligned assets and 0 to 4 views. No annualisation. Weights, covariance and views must be dated on or before market.asOfDate.",
+ "rounding": "Exact rational arithmetic. optimiserExpectedReturns alone is rounded, half-even to 12 decimal places.",
+ "missingValues": "Every field is required. No views returns the prior unchanged. Nothing is imputed.",
+ "refusals": {
+  "typed": "NumericalError codes: EQUILIBRIUM_BUDGET, EQUILIBRIUM_DIMENSION, EQUILIBRIUM_RISK_AVERSION, FUTURE_EQUILIBRIUM, PRIOR_SCALE_RANGE, VIEW_LIMIT, VIEW_ID, VIEW_DIMENSION, VIEW_WITHOUT_EXPOSURE, FUTURE_VIEW, VIEW_COVARIANCE_DIMENSION, VIEW_COVARIANCE_ASYMMETRIC, VIEW_COVARIANCE_NOT_PSD, VIEW_SYSTEM_SINGULAR, VIEW_SCALE_LIMIT, VIEW_SCALE_ORDER, SIMPLE_RETURN_RANGE, POSTERIOR_RETURN_RANGE, and the portfolio-optimiser-1.0.0 market codes.",
+  "assurance": "proof_required returns a blocked result."
+ },
+ "permittedUse": [
+  "Research comparison of expected-return assumptions with and without supplied investor views, on synthetic or permitted data."
+ ],
+ "prohibitedUses": [
+  "Presenting a posterior return as a validated forecast or as investment advice.",
+  "Pooling views from several institutions.",
+  "Use on real portfolios, or in a production or automated workflow, without separate authorization."
+ ],
+ "limitations": [
+  "Views, their covariance, risk aversion and priorScale are caller assumptions; none is estimated or checked against outcomes.",
+  "The equilibrium portfolio is long-only and fully invested, matching portfolio-optimiser-1.0.0.",
+  "meanEstimateCovariance is the uncertainty of the mean and is not added to the return covariance.",
+  "The registered GF-M02 studies used minimum variance without views. No study was run on this version."
+ ],
+ "evidence": {
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_black_litterman_returns.py",
+   "evaluation/tests/test_black_litterman_returns_declaration.py"
+  ]
+ },
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+   "period": {
+    "type": "object",
+    "required": [
+     "start",
+     "endExclusive",
+     "returnType"
+    ],
+    "properties": {
+     "start": {
+      "type": "string",
+      "format": "date"
+     },
+     "endExclusive": {
+      "type": "string",
+      "format": "date"
+     },
+     "returnType": {
+      "const": "simple"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "market",
+   "equilibrium",
+   "views",
+   "viewCovarianceScales",
+   "requestedAssurance"
+  ],
+  "properties": {
+   "market": {
+    "type": "object",
+    "required": [
+     "currency",
+     "minorDigits",
+     "asOfDate",
+     "period",
+     "covarianceAsOfDate",
+     "covariancePeriod",
+     "returnUnit",
+     "covarianceUnit",
+     "assetIds",
+     "assetCurrencies",
+     "covarianceAssetIds",
+     "covariance",
+     "covarianceSourceId"
+    ],
+    "properties": {
+     "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "minorDigits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "asOfDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "period": {
+      "$ref": "#/$defs/period"
+     },
+     "covarianceAsOfDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "covariancePeriod": {
+      "$ref": "#/$defs/period"
+     },
+     "returnUnit": {
+      "const": "decimal_return"
+     },
+     "covarianceUnit": {
+      "const": "decimal_return_squared"
+     },
+     "assetIds": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "maxItems": 4
+     },
+     "assetCurrencies": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$"
+      },
+      "minItems": 1,
+      "maxItems": 4
+     },
+     "covarianceAssetIds": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "maxItems": 4
+     },
+     "covariance": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+       },
+       "minItems": 1,
+       "maxItems": 4
+      },
+      "minItems": 1,
+      "maxItems": 4
+     },
+     "covarianceSourceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+     }
+    },
+    "additionalProperties": false
+   },
+   "equilibrium": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "weights",
+     "weightsAsOfDate",
+     "weightsSourceId",
+     "riskAversion",
+     "priorScale",
+     "riskFreeReturn"
+    ],
+    "properties": {
+     "weights": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+       "type": "string",
+       "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      }
+     },
+     "weightsAsOfDate": {
+      "type": "string",
+      "format": "date"
+     },
+     "weightsSourceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+     },
+     "riskAversion": {
+      "type": "string",
+      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+     },
+     "priorScale": {
+      "type": "string",
+      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+     },
+     "riskFreeReturn": {
+      "type": "string",
+      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+     }
+    }
+   },
+   "views": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "items",
+     "covariance"
+    ],
+    "properties": {
+     "items": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "asOfDate",
+        "exposures",
+        "excessReturn"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "asOfDate": {
+         "type": "string",
+         "format": "date"
+        },
+        "exposures": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 4,
+         "items": {
+          "type": "string",
+          "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+         }
+        },
+        "excessReturn": {
+         "type": "string",
+         "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+        }
+       }
+      }
+     },
+     "covariance": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 4,
+       "items": {
+        "type": "string",
+        "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+       }
+      }
+     }
+    }
+   },
+   "viewCovarianceScales": {
+    "type": "array",
+    "minItems": 0,
+    "maxItems": 8,
+    "items": {
+     "type": "string",
+     "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+    },
+    "uniqueItems": true
+   },
+   "requestedAssurance": {
+    "enum": [
+     "none",
+     "proof_required"
+    ]
+   }
+  }
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+   "period": {
+    "type": "object",
+    "required": [
+     "start",
+     "endExclusive",
+     "returnType"
+    ],
+    "properties": {
+     "start": {
+      "type": "string",
+      "format": "date"
+     },
+     "endExclusive": {
+      "type": "string",
+      "format": "date"
+     },
+     "returnType": {
+      "const": "simple"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ratio": {
+    "type": "object",
+    "required": [
+     "numerator",
+     "denominator"
+    ],
+    "properties": {
+     "numerator": {
+      "type": "string",
+      "pattern": "^(?:0|-?[1-9][0-9]*)$"
+     },
+     "denominator": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "oneOf": [
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "currency",
+     "period",
+     "computationStatus",
+     "assets",
+     "views",
+     "meanEstimateCovariance",
+     "viewCovarianceSensitivity",
+     "optimiserExpectedReturns",
+     "viewStatus"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M02"
+     },
+     "modelVersion": {
+      "const": "black-litterman-returns-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "period": {
+      "$ref": "#/$defs/period"
+     },
+     "computationStatus": {
+      "const": "computed"
+     },
+     "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "assetId",
+        "equilibriumWeight",
+        "priorExcessReturn",
+        "posteriorExcessReturn",
+        "posteriorTotalReturn",
+        "changeByView"
+       ],
+       "properties": {
+        "assetId": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "equilibriumWeight": {
+         "$ref": "#/$defs/ratio"
+        },
+        "priorExcessReturn": {
+         "$ref": "#/$defs/ratio"
+        },
+        "posteriorExcessReturn": {
+         "$ref": "#/$defs/ratio"
+        },
+        "posteriorTotalReturn": {
+         "$ref": "#/$defs/ratio"
+        },
+        "changeByView": {
+         "type": "array",
+         "minItems": 0,
+         "maxItems": 4,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "viewId",
+           "change"
+          ],
+          "properties": {
+           "viewId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+           },
+           "change": {
+            "$ref": "#/$defs/ratio"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "views": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "viewId",
+        "viewExcessReturn",
+        "priorExcessReturn",
+        "posteriorExcessReturn"
+       ],
+       "properties": {
+        "viewId": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "viewExcessReturn": {
+         "$ref": "#/$defs/ratio"
+        },
+        "priorExcessReturn": {
+         "$ref": "#/$defs/ratio"
+        },
+        "posteriorExcessReturn": {
+         "$ref": "#/$defs/ratio"
+        }
+       }
+      }
+     },
+     "meanEstimateCovariance": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 4,
+       "items": {
+        "$ref": "#/$defs/ratio"
+       }
+      }
+     },
+     "viewCovarianceSensitivity": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "scale",
+        "posteriorExcessReturns"
+       ],
+       "properties": {
+        "scale": {
+         "type": "string",
+         "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+        },
+        "posteriorExcessReturns": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 4,
+         "items": {
+          "$ref": "#/$defs/ratio"
+         }
+        }
+       }
+      }
+     },
+     "optimiserExpectedReturns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+       "type": "string",
+       "pattern": "^-?(?:0|[1-9][0-9]{0,5})\\.[0-9]{12}$"
+      }
+     },
+     "viewStatus": {
+      "const": "caller_supplied_not_validated_forecasts"
+     }
+    }
+   },
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "code"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M02"
+     },
+     "modelVersion": {
+      "const": "black-litterman-returns-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "blocked"
+     },
+     "code": {
+      "const": "UNSUPPORTED_CAPABILITY"
+     }
+    }
+   }
+  ]
+ }
+}

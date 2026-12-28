@@ -20,6 +20,7 @@ import { draftSignature, type LocalDraft } from "@/lib/m8/module-workflows";
 import type { Licence } from "@/lib/m8/demo-licence";
 import { startPublication, type Publication } from "@/lib/m8/listing-publication";
 import { LOCAL_RUN_MARKER } from "@/lib/m8/home-start";
+import "./last-control";
 type Decision = { choice: string; reason: string };
 const WorkspaceContext = createContext<{
   /** Demo records survive workspace route changes; a full reload starts a new session. */

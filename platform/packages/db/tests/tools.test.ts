@@ -10,7 +10,7 @@ const url=process.env.TEST_TOOL_DATABASE_URL,restore=process.env.RESTORE_TOOL_DA
 const org=randomUUID(),foreignOrg=randomUUID(),writer=randomUUID(),reviewer=randomUUID(),outsider=randomUUID();
 let admin:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
 let changeId:string,modelId:string,scenarioId:string,artifactId:string;
-const security={mode:'authenticated' as const,audience:'canonical:test',verifyIdentity:async(req:Request)=>{
+const security={mode:'authenticated' as const,identityEnvironment:'dev',audience:'canonical:test',verifyIdentity:async(req:Request)=>{
  const sub:Record<string,string>={'Bearer gho_writer':'github|1','Bearer gho_reviewer':'github|2','Bearer gho_other':'github|3'};
  return {active:!!sub[req.headers.get('authorization')??''],credential_type:'user',claims:{iss:'https://github.com',sub:sub[req.headers.get('authorization')??'']??'github|0',aud:'canonical:test',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}};
 }};

@@ -112,6 +112,13 @@ export async function verifyEvidenceExport(archive: Uint8Array, options: { expec
   return { ok: true, contentsSha256, sha256: await bytesDigest(archive), contents };
 }
 
+/** The verified contents and the bytes of each included member. Throws `<item>|<code>` when the archive does not verify. */
+export async function readEvidenceExport(archive: Uint8Array): Promise<{ contents: ContentsManifest; files: Map<string, Uint8Array> }> {
+  const verified = await verifyEvidenceExport(archive);
+  if (!verified.ok) throw new Error(`${verified.item}|${verified.error}`);
+  return { contents: verified.contents, files: new Map(readUstar(archive).slice(1).map(({ path, bytes }) => [path, bytes])) };
+}
+
 const BLOCK = 512;
 const equalBytes = (a: Uint8Array, b: Uint8Array) => a.byteLength === b.byteLength && a.every((v, i) => v === b[i]);
 const octal = (value: number, width: number) => value.toString(8).padStart(width - 1, "0") + "\0";

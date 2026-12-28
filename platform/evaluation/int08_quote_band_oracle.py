@@ -6,7 +6,7 @@ from fractions import Fraction
 from itertools import combinations
 from typing import Literal
 
-VERSION = "int08-quote-band-1.0.0"
+VERSION = "int08-quote-band-1.1.0"
 MAX_STRIKES = 64
 
 
@@ -82,13 +82,16 @@ def check_quote_bands(scope: QuoteScope, quotes: tuple[OptionQuote, ...]) -> Quo
 
     # For each slope the highest line below all upper quotes has this intercept.
     # Its maximum at a fixed strike is attained at a slope endpoint or line crossing.
+    # A strike-zero call is the prepaid forward, so it joins the shape constraints without being a quote.
+    prepaid = scope.discount * scope.forward
+    grid = (CallBand(Fraction(0), prepaid, prepaid), *bands)
     slopes = {Fraction(0), -scope.discount}
-    for left, right in combinations(bands, 2):
+    for left, right in combinations(grid, 2):
         slope = (right.high - left.high) / (right.strike - left.strike)
         if -scope.discount < slope < 0:
             slopes.add(slope)
     supports = tuple(
-        (slope, min(band.high - slope * band.strike for band in bands)) for slope in slopes
+        (slope, min(band.high - slope * band.strike for band in grid)) for slope in slopes
     )
     envelope = tuple(max(b + slope * band.strike for slope, b in supports) for band in bands)
     violated = tuple(band.strike for band, call in zip(bands, envelope) if call < band.low)

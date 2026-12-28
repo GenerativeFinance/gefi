@@ -99,6 +99,7 @@ def basel():
         'nothing here re-binds them.',
         NOT_ACTIVATED]
     example = replaced(load(f'{parent}-example.json'), parent, basel_rwa_101.VERSION)
+    example['entry'] = d['producer']['entry']
     example['output'] = basel_rwa_101.basel_rwa(example['input'])
     example['scope'] = ('Observed basel-rwa-1.0.1 output on the authored synthetic basel-rwa-1.0.0 example input; '
                         'the hand derivation is 1.0.0\'s and is unchanged by 1.0.1. Not an independent oracle.')
@@ -132,6 +133,7 @@ def kyb():
         'entities where 1.0.0 showed one.',
         NOT_ACTIVATED]
     example = replaced(load(f'{parent}-example.json'), parent, kyb_graph_110.VERSION)
+    example['entry'] = d['producer']['entry']
     example['output'] = kyb_graph_110.analyse_kyb_graph(example['input'])
     example['scope'] = ('Observed kyb-graph-1.1.0 output on the authored synthetic kyb-graph-1.0.0 example input, '
                         'which holds no equal-score tie, so every value but modelVersion and rules is 1.0.0\'s. '

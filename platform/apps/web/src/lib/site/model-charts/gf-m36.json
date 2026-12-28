@@ -1,0 +1,203 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M36",
+  "slug": "safe-note-conversion",
+  "views": [
+    {
+      "id": "two-readings",
+      "title": "Who owns which part of a company under two readings of the same contract",
+      "shows": "For one made-up company, the part that each group owns after new money comes in, when an early investor contract is read as written and when it is read in another way.",
+      "doesNotShow": "It does not show which reading is right, because a lawyer has to decide that.",
+      "form": "bars",
+      "unit": "share of the company, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Group of owners",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/conversion-scenarios-2026-12-04-observed.json",
+          "sha256": "db7ee014197576ae0a163f0716f7014d0ca1fd48e32c77bc07773ba9b4fcfa7e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.primary.ownership",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.scenarios[0].ownership",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "written",
+          "label": "Contract as written",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "other",
+          "label": "Contract read in another way",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 1,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"baseCapitalization","name":"Owners before the new money","at":["baseCapitalization","baseCapitalization"],"values":["90/119","10/13"],"cells":[]},
+        {"order":"newMoney","name":"New investors","at":["newMoney","newMoney"],"values":["9/119","1/13"],"cells":[]},
+        {"order":"instrument:s","name":"Early investor with a clear contract","at":["instrument:s","instrument:s"],"values":["9/119","1/13"],"cells":[]},
+        {"order":"instrument:p","name":"Early investor with the contract in question","at":["instrument:p","instrument:p"],"values":["11/119","1/13"],"cells":[]}
+      ]
+    },
+    {
+      "id": "old-owners-by-case",
+      "title": "Part that the old owners keep under two readings, by tested case",
+      "shows": "For each made-up contract, the part of the company that the old owners keep when the contract is read as written and when it is read in another way.",
+      "doesNotShow": "It does not show further readings, although one case holds more than one.",
+      "form": "bars",
+      "unit": "share of the company, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "What the other reading changes",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/conversion-scenarios-2026-12-04-observed.json",
+          "sha256": "db7ee014197576ae0a163f0716f7014d0ca1fd48e32c77bc07773ba9b4fcfa7e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "written",
+          "label": "Contract as written",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "observed.primary.ownership.baseCapitalization",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "other",
+          "label": "Contract read in another way",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "observed.scenarios[0].ownership.baseCapitalization",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "largest",
+          "label": "Largest change for any owner",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "observed.scenarios[0].maxAbsOwnershipDelta",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A reading that the model stops has no result, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"cap_to_discount_switch","name":"Higher price limit","at":[0],"values":["5/6","80/93"],"cells":["11/372"]},
+        {"order":"post_money_read_as_pre_money_with_simultaneous_safe","name":"Price limit without the new shares","at":[1],"values":["90/119","10/13"],"cells":["24/1547"]},
+        {"order":"kind_changed_without_denominator_policy_blocks","name":"Stopped: other reading leaves a question open","at":[2],"values":["90/119",null],"cells":[null]},
+        {"order":"note_day_count_readings","name":"Interest with fewer days in a year","at":[3],"values":["1/2","1000000/2000003"],"cells":["12261/10000015000"]},
+        {"order":"identical_discount_reading","name":"Smaller discount that changes nothing","at":[4],"values":["5/6","5/6"],"cells":["0/1"]},
+        {"order":"primary_qualified_financing_not_met","name":"Stopped: new money below the agreed minimum","at":[5],"values":[null,"5/6"],"cells":[null]},
+        {"order":"financing_fact_override_rejected","name":"Input refused: a fact changed instead of a reading","at":[6],"values":[null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

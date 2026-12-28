@@ -18,6 +18,11 @@ test("a duplicated or unknown version yields no comparison", () => {
   }
 });
 
+test("the menus show the versions of the address, also when there is nothing to compare", () => {
+  assert.deepEqual(marketplaceComparison(new URLSearchParams({ first: "0.6", second: "0.6" })).chosen, { first: "0.6", second: "0.6" });
+  assert.deepEqual(marketplaceComparison(new URLSearchParams({ first: "9.9" })).chosen, { first: "0.5", second: "0.6" });
+});
+
 test("a prior version's evidence ID remains visible without inheriting its result", () => {
   const { pair } = marketplaceComparison(new URLSearchParams({ first: "0.5", second: "0.6" }));
   assert.match(comparisonEvidence(pair.first), /EVAL-0440 · AUC 0\.781/);

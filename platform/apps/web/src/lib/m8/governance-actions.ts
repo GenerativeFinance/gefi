@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { everyReviewerDecided } from "./governance-review";
+import { SIGNED_OUT } from "./service-state-copy";
 
 /**
  * Review actions on one loaded governance record (#98). The browser does not
@@ -10,7 +12,8 @@ export type ReviewAction = "finding" | "remediate" | "resolve" | "approve" | "re
 
 type Event = { id: string; kind: string; actorId: string; reason: string; payload: Record<string, unknown> };
 type Record_ = {
-  review: { id: string; requestedBy: string };
+  review: { id: string; requestedBy: string; reviewerIds?: readonly string[] };
+  decisions?: readonly { actorId: string; decision: "approve" | "reject"; createdAt: string }[];
   effectiveStatus: "pending" | "approved" | "rejected" | "stale" | "blocked" | "findings_open";
   events: Event[];
   openFindings: string[];
@@ -19,7 +22,7 @@ type Record_ = {
 const uuid = z.uuid();
 const reason = z.string().trim().min(1).max(2048);
 
-export type NoticeAction = ReviewAction | "authorize" | "execute";
+export type NoticeAction = ReviewAction | "authorize" | "execute" | "request";
 
 export const actionLabels: Record<NoticeAction, string> = {
   finding: "Record finding",
@@ -29,6 +32,7 @@ export const actionLabels: Record<NoticeAction, string> = {
   reject: "Record rejection",
   authorize: "Authorize release",
   execute: "Execute release",
+  request: "Request a new review",
 };
 
 /** Which forms the record's current state can accept. Authorization stays with the service. */
@@ -44,19 +48,27 @@ export function offeredActions(record: Record_) {
         (later) => later.kind === "finding.remediated" && later.payload.findingId === event.id,
       ),
     }));
-  const decide = status === "pending" || status === "findings_open";
+  const open = status === "pending" || status === "findings_open";
+  const { decisions, review: { reviewerIds } } = record;
+  const allDecided = !!reviewerIds?.length && !!decisions && everyReviewerDecided({ review: { reviewerIds }, decisions });
+  const decide = open && !allDecided;
   return {
     finding: status === "pending" || status === "findings_open" || status === "approved",
     findings: findingsOpen,
-    approve: status === "pending",
+    approve: status === "pending" && decide,
     reject: decide,
+    /** Replaces the decision form only; a finding can still be recorded. */
+    decisionClosed: !open || !allDecided ? null
+      : status === "pending"
+        ? "Every assigned reviewer has already approved, and a recorded decision cannot be changed. The service does not count all of those approvals now. Restore the reviewer's access, or request a new review."
+        : "Every assigned reviewer has already recorded a decision, and a recorded decision cannot be changed. The open findings can still be resolved by their owners.",
     closedReason:
       status === "stale"
-        ? "This review is stale. Its scope no longer matches the current policy or evidence, so no new finding, remediation or decision can apply to it. Submit a new review."
+        ? "This review is stale. Its scope no longer matches the current policy or evidence, so no new finding, remediation or decision can apply to it. Request a new review below."
         : status === "blocked"
           ? "Required evidence is unavailable or failed. Actions on this review stay closed until the evidence owner restores it."
           : status === "rejected"
-            ? "This review was rejected. Recorded decisions are immutable; the model author requests a new review."
+            ? "This review was rejected. Recorded decisions are immutable; a new review can be requested below."
             : null,
   };
 }
@@ -86,7 +98,7 @@ const refusals: Record<string, string> = {
   review_submitter_required: "Only the person who requested this review can record remediation.",
   finding_scope_required: "That finding does not belong to this review.",
   review_scope_required: "Your current membership or assignment does not include this review.",
-  authenticated_governance_required: "An authenticated session is required. Sign in through the configured service before retrying.",
+  authenticated_governance_required: SIGNED_OUT.text,
   owned_artifact_required: "The reviewed model or artifact is no longer available in this organization.",
   immutable_decision: "You already recorded a different decision. Recorded decisions cannot be changed.",
   review_findings_open: "Approval was refused because blocking findings are open. The refusal was recorded in the history.",

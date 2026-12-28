@@ -50,7 +50,7 @@ try {
     await page.waitForURL(/run=LOCAL-RUN-/);
     const savedRun = new URL(page.url()).searchParams.get("run");
     const result = await page.getByTestId("result-sentence").textContent();
-    await openWithKeyboard(page.getByRole("link", { name: `How runway is calculated for ${savedRun}` }));
+    await openWithKeyboard(page.getByRole("link", { name: "How runway is calculated for Custom 3% growth" }));
     await page.waitForURL(/\/learn\?guide=runway&from-run=LOCAL-RUN-/);
     const help = page.getByTestId("origin-help");
     const link = help.getByRole("link", { name: "Read the full runway method" });

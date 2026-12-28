@@ -1,0 +1,657 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M04",
+  "slug": "yield-curve-forecaster",
+  "views": [
+    {
+      "id": "curve-by-maturity",
+      "title": "Interest rate by time to maturity: at the start, one month later and in some model scenarios",
+      "shows": "For the first tested month, the rates known at that time as input, the rates one month later, the first different curves of the many that the model generated, and simple forecasts.",
+      "doesNotShow": "It does not show a single best forecast, because the model gives many possible curves and the record holds no middle curve.",
+      "form": "line",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": [
+            {
+              "text": "basis points",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Months to maturity",
+        "kind": "size",
+        "unit": "months",
+        "from": "field",
+        "field": "",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm04-joint-scenarios/final-attempt-1.json",
+          "sha256": "211affd618ff9f7e98d2990ed65993c54d21dda599909680c0ca3fb638b90d19"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm04-joint-scenarios-v1.json",
+          "sha256": "0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64"
+        }
+      ],
+      "lists": [
+        {
+          "source": "protocol",
+          "place": "tenors",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[0].origin.currentBp",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[0].actualBp",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[0].generatedFullCurvesBp.conditionalJoint[0]",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[0].generatedFullCurvesBp.conditionalJoint[1]",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[0].generatedFullCurvesBp.conditionalJoint[3]",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[0].benchmarksBp.unchanged[0]",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[0].benchmarksBp.forwardImplied[0]",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "today",
+          "label": "Input: rates known at that time",
+          "role": "input",
+          "unit": "basis points, hundredths of a percent",
+          "list": 1,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "later",
+          "label": "Rates one month later",
+          "role": "actual",
+          "unit": "basis points, hundredths of a percent",
+          "list": 2,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "scenario-1",
+          "label": "Model scenario 1",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 3,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "scenario-2",
+          "label": "Model scenario 2",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 4,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "scenario-4",
+          "label": "Model scenario 4",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 5,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unchanged",
+          "label": "Simple forecast: rates do not change",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 6,
+          "field": "",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "forward",
+          "label": "Simple forecast: rates implied by today's curve",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 7,
+          "field": "",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "The simple forecasts were recorded for the shortest maturities only.",
+      "test": {
+        "name": "Forecast test on made-up interest rate curves that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "This evaluates a synthetic joint target, where scenario class is known ahead of time. Forecasting market regimes and authentic point-in-time yield calibration remain unmeasured.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"12","at":[0,0,0,0,0,0,0,0],"values":["-33","-47","-47","-28","-23","-33","-28.833333333333332"],"cells":[]},
+        {"order":"60","at":[1,1,1,1,1,1,1,1],"values":["7","-6","1","10","12","7","8.333333333333334"],"cells":[]},
+        {"order":"120","at":[2,2,2,2,2,2,2,2],"values":["27","15","27","21","21","27","28.0"],"cells":[]},
+        {"order":"240","at":[3,3,3,3,3,3,null,null],"values":["57","50","58","47","42",null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "error-by-maturity",
+      "title": "Forecast error by time to maturity and method",
+      "shows": "The error score of the whole forecast range (CRPS) for each maturity, averaged by the test over all tested months, where a lower score is better.",
+      "doesNotShow": "It does not show the longest maturity, because the test did not score it.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": [
+            {
+              "text": "basis points",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Months to maturity",
+        "kind": "size",
+        "unit": "months",
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm04-joint-scenarios/final-attempt-1.json",
+          "sha256": "211affd618ff9f7e98d2990ed65993c54d21dda599909680c0ca3fb638b90d19"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm04-joint-scenarios-v1.json",
+          "sha256": "0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary.conditionalJoint.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.pooledJoint.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.unchanged.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.forwardImplied.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.conditionalIndependent.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "crpsBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "all-months",
+          "label": "Draws from all past months",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 1,
+          "field": "crpsBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unchanged",
+          "label": "Rates do not change",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 2,
+          "field": "crpsBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "forward",
+          "label": "Rates implied by today's curve",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 3,
+          "field": "crpsBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "apart",
+          "label": "Same market state, maturities drawn separately",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 4,
+          "field": "crpsBp",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up interest rate curves that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "This evaluates a synthetic joint target, where scenario class is known ahead of time. Forecasting market regimes and authentic point-in-time yield calibration remain unmeasured.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"12","at":["12","12","12","12","12"],"values":["16.812984664351852","17.079217303240743","21.133333333333333","21.6","17.65915798611111"],"cells":[]},
+        {"order":"60","at":["60","60","60","60","60"],"values":["14.893721064814816","14.809201388888889","18.666666666666668","18.77777777777778","14.995363136574074"],"cells":[]},
+        {"order":"120","at":["120","120","120","120","120"],"values":["14.349558738425925","14.89623119212963","19.666666666666668","19.766666666666666","13.873697916666666"],"cells":[]}
+      ]
+    },
+    {
+      "id": "middle-forecast-error",
+      "title": "Error of the middle forecast alone, by time to maturity and method",
+      "shows": "How far the middle one of the forecasts of each method was from the real rate, by maturity and over all tested months, where a lower number is better.",
+      "doesNotShow": "It does not show how good the range around the middle forecast is, which the error scores of the other views measure.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": [
+            {
+              "text": "basis points",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            }
+          ]
+        },
+        {
+          "label": "share of the tested months, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Months to maturity",
+        "kind": "size",
+        "unit": "months",
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm04-joint-scenarios/final-attempt-1.json",
+          "sha256": "211affd618ff9f7e98d2990ed65993c54d21dda599909680c0ca3fb638b90d19"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm04-joint-scenarios-v1.json",
+          "sha256": "0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary.conditionalJoint.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.pooledJoint.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.unchanged.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.forwardImplied.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.conditionalIndependent.tenors",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "rmseBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "all-months",
+          "label": "Draws from all past months",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 1,
+          "field": "rmseBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unchanged",
+          "label": "Rates do not change",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 2,
+          "field": "rmseBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "forward",
+          "label": "Rates implied by today's curve",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 3,
+          "field": "rmseBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "apart",
+          "label": "Same market state, maturities drawn separately",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 4,
+          "field": "rmseBp",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "inside",
+          "label": "Real rate inside the range of the model",
+          "role": "result",
+          "unit": "share of the tested months, from 0 to 1",
+          "list": 0,
+          "field": "coverage80",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up interest rate curves that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test was passed on the error score of the whole forecast range, while the middle forecast of the model alone was further off at every tested maturity than assuming that rates do not change.",
+        "because": [
+          {
+            "text": "passed",
+            "source": "result",
+            "place": "contract.criterionOutcomes[\"joint-energy-difference\"]"
+          },
+          {
+            "text": "35.14043255283008",
+            "source": "result",
+            "place": "summary.conditionalJoint.tenors[\"12\"].rmseBp"
+          },
+          {
+            "text": "31.222854876943373",
+            "source": "result",
+            "place": "summary.unchanged.tenors[\"12\"].rmseBp"
+          },
+          {
+            "text": "31.042444061853978",
+            "source": "result",
+            "place": "summary.conditionalJoint.tenors[\"60\"].rmseBp"
+          },
+          {
+            "text": "26.697690287114103",
+            "source": "result",
+            "place": "summary.unchanged.tenors[\"60\"].rmseBp"
+          },
+          {
+            "text": "30.802056208420026",
+            "source": "result",
+            "place": "summary.conditionalJoint.tenors[\"120\"].rmseBp"
+          },
+          {
+            "text": "27.031463149448644",
+            "source": "result",
+            "place": "summary.unchanged.tenors[\"120\"].rmseBp"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "This evaluates a synthetic joint target, where scenario class is known ahead of time. Forecasting market regimes and authentic point-in-time yield calibration remain unmeasured.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"12","at":["12","12","12","12","12"],"values":["35.14043255283008","32.07413287993925","31.222854876943373","31.631647303153706","35.56262082580529"],"cells":["0.7833333333333333"]},
+        {"order":"60","at":["60","60","60","60","60"],"values":["31.042444061853978","27.149892571917604","26.697690287114103","26.774158353822358","30.98763194136224"],"cells":["0.8"]},
+        {"order":"120","at":["120","120","120","120","120"],"values":["30.802056208420026","27.44448942866309","27.031463149448644","27.112727638509558","27.294382816494192"],"cells":["0.8166666666666667"]}
+      ]
+    },
+    {
+      "id": "error-of-whole-curve",
+      "title": "Forecast error of the whole interest rate curve, by method",
+      "shows": "One error score for all scored maturities together (the energy score), averaged by the test over all tested months, where a lower score is better.",
+      "doesNotShow": "It does not show how well the model would do with real interest rates, because the curves are made up and the market state was known.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": [
+            {
+              "text": "basis points",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm04-joint-scenarios/final-attempt-1.json",
+          "sha256": "211affd618ff9f7e98d2990ed65993c54d21dda599909680c0ca3fb638b90d19"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm04-joint-scenarios-v1.json",
+          "sha256": "0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "energy-score",
+          "label": "Error score of the whole curve",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "energyBp",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up interest rate curves that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "This evaluates a synthetic joint target, where scenario class is known ahead of time. Forecasting market regimes and authentic point-in-time yield calibration remain unmeasured.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"pooledJoint","name":"Draw from all past months","at":["pooledJoint"],"values":["29.476584793078874"],"cells":[]},
+        {"order":"conditionalJoint","name":"Model: draw from past months in the same market state","at":["conditionalJoint"],"values":["28.750678077103647"],"cells":[]},
+        {"order":"conditionalIndependent","name":"Same market state, maturities drawn separately","at":["conditionalIndependent"],"values":["29.783197954725708"],"cells":[]},
+        {"order":"unchanged","name":"Rates do not change","at":["unchanged"],"values":["37.86014700335908"],"cells":[]},
+        {"order":"forwardImplied","name":"Rates implied by today's curve","at":["forwardImplied"],"values":["38.27313839648659"],"cells":[]}
+      ]
+    }
+  ]
+}

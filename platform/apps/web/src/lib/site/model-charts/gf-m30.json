@@ -1,0 +1,337 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M30",
+  "slug": "ipo-model",
+  "views": [
+    {
+      "id": "price-from-similar-companies",
+      "title": "Price of one share, worked out from similar companies on the market",
+      "shows": "For a made-up company that wants to sell shares to the public, the price of one share when it is valued like the lowest, the middle or the highest of similar companies.",
+      "doesNotShow": "It does not show the price that buyers will really pay on the first day.",
+      "form": "bars",
+      "unit": "US cents for one share",
+      "units": [
+        {
+          "label": "US cents for one share",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "comparables",
+              "place": "observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "comparables",
+              "place": "observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "times the yearly earnings",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Valued like",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "name",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "comparables",
+          "path": "platform/services/quant-engine/tests/reference_studies/ipo-comparables-2026-12-07-observed.json",
+          "sha256": "47112e83db8feae7275ac448126a4d68875e512a30bdfc051b1ae8a14e1013b9"
+        }
+      ],
+      "lists": [
+        {
+          "source": "comparables",
+          "place": "observed.comparableScenarios",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "price",
+          "label": "Price of one share",
+          "role": "result",
+          "unit": "US cents for one share",
+          "list": 0,
+          "field": "postedPriceMinorPerShare",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "multiple",
+          "label": "Worth of the company divided by its earnings",
+          "role": "result",
+          "unit": "times the yearly earnings",
+          "list": 0,
+          "field": "evToEbitda",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Known answers for one made-up company",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "comparables",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "comparables",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"downside","name":"The lowest similar company","at":[0],"values":["4"],"cells":["4/1"]},
+        {"order":"base","name":"The middle similar company","at":[1],"values":["8"],"cells":["6/1"]},
+        {"order":"upside","name":"The highest similar company","at":[2],"values":["16"],"cells":["10/1"]}
+      ]
+    },
+    {
+      "id": "money-raised",
+      "title": "Money that the sale of shares brings in after all costs",
+      "shows": "For the same three prices, how much money the company gets for its new shares and how much the old owners get for theirs, after the costs of the sale.",
+      "doesNotShow": "It does not show the price of the shares after the first day.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "comparables",
+              "place": "observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "comparables",
+              "place": "observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Valued like",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "name",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "comparables",
+          "path": "platform/services/quant-engine/tests/reference_studies/ipo-comparables-2026-12-07-observed.json",
+          "sha256": "47112e83db8feae7275ac448126a4d68875e512a30bdfc051b1ae8a14e1013b9"
+        }
+      ],
+      "lists": [
+        {
+          "source": "comparables",
+          "place": "observed.comparableScenarios",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "company",
+          "label": "For the company",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "offeringAtComparablePrice.issuerNetProceedsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "owners",
+          "label": "For the old owners",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "offeringAtComparablePrice.sellerNetProceedsMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Known answers for one made-up company",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "comparables",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "comparables",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"downside","name":"The lowest similar company","at":[0],"values":["81","43"],"cells":[]},
+        {"order":"base","name":"The middle similar company","at":[1],"values":["166","87"],"cells":[]},
+        {"order":"upside","name":"The highest similar company","at":[2],"values":["337","177"],"cells":[]}
+      ]
+    },
+    {
+      "id": "public-share",
+      "title": "Share of the company that the public owns after the sale, by tested case",
+      "shows": "For each made-up sale of shares, the part of the company that belongs to the new public owners and the part that new shares take from the old owners.",
+      "doesNotShow": "It does not show when the old owners may sell the rest of their shares.",
+      "form": "bars",
+      "unit": "share of the company, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "comparables",
+              "place": "observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "comparables",
+              "place": "observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested sale",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/ipo-2026-12-04-observed.json",
+          "sha256": "6bc3266c0dccd1c7adb9067acd8f1cdaf18697133d4597b9f98cdba1a476958b"
+        },
+        {
+          "id": "comparables",
+          "path": "platform/services/quant-engine/tests/reference_studies/ipo-comparables-2026-12-07-observed.json",
+          "sha256": "47112e83db8feae7275ac448126a4d68875e512a30bdfc051b1ae8a14e1013b9"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "public",
+          "label": "Owned by the public",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "observed.publicOwnership",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "dilution",
+          "label": "Taken by new shares",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "observed.primaryDilutionFraction",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "low",
+          "label": "Money for the company at the lower price",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.priceSensitivity[0].issuerNetProceedsMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "high",
+          "label": "Money for the company at the higher price",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.priceSensitivity[1].issuerNetProceedsMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-conversion-shoe-range","name":"Sale as planned","at":[0],"values":["35/123","23/123"],"cells":["209","423"]},
+        {"order":"half-even-underwriting-fee","name":"Lower fee for the banks","at":[1],"values":["35/123","23/123"],"cells":["213","432"]},
+        {"order":"issuer-fixed-fee-gap","name":"Very high fixed costs, too little money at the lower price","at":[2],"values":["35/123","23/123"],"cells":["-86","128"]},
+        {"order":"two-for-one-split","name":"Each old share split in two","at":[3],"values":["35/223","23/223"],"cells":["209","423"]},
+        {"order":"fractional-conversion","name":"Input refused: part of a share","at":[4],"values":[null,null],"cells":[null,null]},
+        {"order":"secondary-oversale","name":"Input refused: more old shares sold than there are","at":[5],"values":[null,null],"cells":[null,null]},
+        {"order":"descending-price-points","name":"Input refused: prices in the wrong order","at":[6],"values":[null,null],"cells":[null,null]}
+      ]
+    }
+  ]
+}

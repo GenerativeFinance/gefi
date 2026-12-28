@@ -1,0 +1,34 @@
+/* The model tables on /models and the record tables on a model page. Wide: words stay whole, the table scrolls inside
+   its region and the row's name stays in view. Below 640 px each row of the long list is one short card. */
+:global(.app) .names th, :global(.app) .names :global(.chip) { font-size: 12px; }
+:global(.app) .names th[scope="row"] { font-size: 13px; font-weight: 600; color: var(--tx); white-space: normal; vertical-align: top; }
+:global(.app) .names tr:last-child th[scope="row"] { border-bottom: 0; }
+.name { max-width: 260px; font-weight: 400; color: var(--mu); }
+.target { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 641px) {
+  :global(.app) .names th, :global(.app) .names td, :global(.app) .names td :global(.btn) { overflow-wrap: normal; }
+  :global(.app) .names th[scope="row"] { position: sticky; left: 0; z-index: 1; min-width: 180px; box-shadow: 1px 0 0 var(--ln); }
+  :global(.app) .names td :global(.mono) { white-space: normal; }
+  /* The result kind is the column after the results link. Its chips may wrap, so the table fits a 1440 px window. */
+  .names .results { min-width: 208px; }
+  .names .results + td :global(.chip) { height: auto; min-height: 22px; padding-block: 2px; border-radius: 11px; white-space: normal; }
+}
+
+@media (max-width: 640px) {
+  :global(.app) .names td :global(.btn) { min-height: 44px; }
+  .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  :global(.app) .list, .list caption, .list tbody { display: block; min-width: 0; }
+  .list tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 12px; border-bottom: 1px solid var(--ln); }
+  :global(.app) .list th, :global(.app) .list td { border: 0; padding: 0; }
+  :global(.app) .list th { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; flex: 1 1 100%; }
+  .name { flex-basis: 100%; max-width: none; }
+  .list .evidence, .list .results { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+  .list .results { flex: 1 1 100%; }
+  /* Both links of a card keep a 44 px target. It reaches over the text line beside it, so the card stays short. */
+  :global(.app) .list th > a, .list .results > a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px; padding-block: 12px; margin-block: -10px; }
+  :global(.app) .list th > a { font-size: 14px; }
+  /* The results link follows text on the same line here, so it needs more than its colour. */
+  .list .results > a { text-decoration: underline; }
+  .list .none { display: none; }
+}

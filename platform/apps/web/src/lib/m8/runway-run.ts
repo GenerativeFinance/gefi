@@ -19,7 +19,7 @@ const staticRunway = z.discriminatedUnion("status", [
   z.object({ status: z.literal("finite"), numerator: minor, denominator: minor, unit: z.literal("months") }),
   z.object({ status: z.literal("unbounded"), numerator: z.null(), denominator: z.null(), unit: z.literal("months") }),
 ]);
-const output = z.object({
+export const output = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.literal("runway-1.0.0"),
   experimentStatus: z.literal("not_run"),
@@ -143,7 +143,7 @@ export async function reopenRunway(scope: RunwayScope, receiptId: string, signal
   return { receipt, output: data.data.output };
 }
 
-function reconciles(value: z.infer<typeof output>) {
+export function reconciles(value: z.infer<typeof output>) {
   const p = value.projection;
   const first = p.points[0];
   if (first.kind !== "opening" || first.date !== p.startDate || first.inflowsMinor !== "0" || first.outflowsMinor !== "0" ||

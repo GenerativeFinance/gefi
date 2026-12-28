@@ -21,7 +21,7 @@ const actors = ['developer', 'reviewer', 'admin'].map((role, index) => {
 let identityExpired = false, adapterUnavailable = false;
 const observations = new Map<string, GovernanceObservation>();
 const api = createApp({ kind: 'memory', transaction<T>(tenant: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T> { assert.equal(tenant, organizationId); return memory.transaction(null, work); }, close: () => memory.close() }, organizationId,
-  { mode: 'authenticated', audience: 'local-browser-fixture', async verifyIdentity(request) {
+  { mode: 'authenticated', identityEnvironment: 'dev', audience: 'local-browser-fixture', async verifyIdentity(request) {
     const actor = actors.find(a => a.token === request.headers.get('authorization'));
     if (!actor) return { active: false };
     const now = Math.floor(Date.now() / 1000);

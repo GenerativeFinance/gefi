@@ -1368,6 +1368,7 @@ function View({ v }: { v: Values }) {
                           <h4 style={st.h14}>{v.dcH}</h4>
                           {v.dcQ ? <p style={st.tinyMutedText}>{v.dcQ}</p> : null}
                           <p style={st.tinyMutedText}>A decision is final here unless it is challenged.</p>
+                          {v.dcR ? <p style={st.small}>{v.dcR}</p> : null}
                           <div role="group" aria-label="Conflict of interest" style={st.wrap8}>
                             {(v.cfs ?? []).map((o: Values, i0: number) => (
                               <button
@@ -2513,8 +2514,8 @@ function View({ v }: { v: Values }) {
                         <li style={st.logEntry}>
                           <strong>
                             Three-way comparison of drafts, agreement by both parties, the second reviewer, the kept conflict, the ownership
-                            check against the revision agreed at the time, work built from a challenged file, the successor’s acceptance,
-                            similar project names, who sees what
+                            check against the revision agreed at the time, work built from a challenged file, a milestone reopened after an
+                            upheld rights challenge, the successor’s acceptance, similar project names, who sees what
                           </strong>
                           <br />
                           None yet

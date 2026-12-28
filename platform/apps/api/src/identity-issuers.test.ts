@@ -20,10 +20,15 @@ const jwt = new Request("https://api.test", { headers: { authorization: "Bearer 
 const gho = new Request("https://api.test", { headers: { authorization: "Bearer gho_synthetic" } });
 
 describe("accepted issuers from configuration", () => {
-  it("accepts the configured Google and GitHub envelopes in every environment and with none set", async () => {
+  it("accepts Google in every environment and with none set, and GitHub in dev only (#1256)", async () => {
     for (const environment of [undefined, "dev", "staging", "prod"]) {
       expect(await verifiedSubject(jwt, security(envelope("https://accounts.google.com", "google|4242"), environment))).toBe("google|4242");
-      expect(await verifiedSubject(gho, security(envelope("https://github.com", "github|7"), environment))).toBe("github|7");
+    }
+    const github = envelope("https://github.com", "github|7");
+    expect(await verifiedSubject(gho, security(github, "dev"))).toBe("github|7");
+    // Even if a misconfigured verifier vouches for it.
+    for (const environment of [undefined, "staging", "prod"]) {
+      await expect(verifiedSubject(gho, security(github, environment))).rejects.toMatchObject({ status: 401, message: "unauthorized" });
     }
   });
   it("refuses an issuer that no configuration lists, or one used with the other credential kind", async () => {
@@ -32,14 +37,14 @@ describe("accepted issuers from configuration", () => {
       [jwt, envelope("https://github.com", "github|7")],
       [gho, envelope("https://accounts.google.com", "google|4242")],
     ] as const) {
-      await expect(verifiedSubject(request, security(value))).rejects.toMatchObject({ status: 401, message: "unauthorized" });
+      await expect(verifiedSubject(request, security(value, "dev"))).rejects.toMatchObject({ status: 401, message: "unauthorized" });
     }
   });
   it("refuses a subject without the issuer's configured prefix and pattern", async () => {
     for (const sub of ["github|4242", "google|", "google|abc", "4242"]) {
       await expect(verifiedSubject(jwt, security(envelope("https://accounts.google.com", sub)))).rejects.toMatchObject({ status: 401 });
     }
-    await expect(verifiedSubject(gho, security(envelope("https://github.com", "github|0")))).rejects.toMatchObject({ status: 401 });
+    await expect(verifiedSubject(gho, security(envelope("https://github.com", "github|0"), "dev"))).rejects.toMatchObject({ status: 401 });
   });
   it("fails closed with 503 for an unknown identity environment", async () => {
     await expect(verifiedSubject(jwt, security(envelope("https://accounts.google.com", "google|1"), "production-typo")))

@@ -13,6 +13,7 @@ import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { evidenceBundleFile } from "../../../scripts/evidence-reproduce.mjs";
 import { canonical } from "../../schemas/src/domain/common.js";
+import { modelContract, MODEL_RUN_ERRORS, resultSeries } from "../../schemas/src/domain/model-contract.js";
 import { postgresRepository } from "../src/repository.js";
 import frozen from "./fixtures/venture-round-pack.json" with { type: "json" };
 
@@ -85,7 +86,7 @@ if (!database) {
       if (!python || !bundles) throw new Error("TEST_VENTURE_ROUND_PACK_PYTHON and TEST_VENTURE_ROUND_PACK_BUNDLES are required");
       producers = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: python }))!;
       const security: ApiSecurity = {
-        mode: "authenticated", audience: "venture-round-pack-test",
+        mode: "authenticated", identityEnvironment: "dev", audience: "venture-round-pack-test",
         verifyIdentity: async req => [token, analystHeaders.Authorization].includes(req.headers.get("authorization")!)
           ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: req.headers.get("authorization") === token ? subject : "github|12792", aud: "venture-round-pack-test",
             iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }
@@ -148,6 +149,27 @@ if (!database) {
         attempt: state.runAttempts.find(row => row.id === result.attemptId)!.attempt };
     });
 
+    /** The version's contract is its published declaration, and it finds the chart rows of the stored result. */
+    async function contractDescribes({ versionId, declaration }: Member, output: Record<string, unknown>) {
+      const path = `/v1/projects/${projectId}/model-registry/${versionId}/contract`;
+      const response = await app.request(path, { headers });
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      const published = modelContract(json(`services/quant-engine/declarations/${declaration}.json`), producers.get(versionId)!.dataRequirement);
+      expect(body).toMatchObject({ id: versionId, version: declaration, evidenceStatus: "bound", execution: { status: "available" }, contract: published,
+        run: { path: path.replace(/contract$/, "runs"), idempotencyKeyRequired: true, errors: MODEL_RUN_ERRORS } });
+      const drawn = published.result.tables.filter(table => table.axis).flatMap(table => resultSeries(table, output));
+      expect(drawn.flatMap(series => series.points).filter(point => point.exact !== null).length, declaration).toBeGreaterThan(0);
+      const refused = async (target: string, as: Record<string, string> = headers, on = app) => {
+        const answer = await on.request(target, { headers: as });
+        return { status: answer.status, error: (await answer.json()).error };
+      };
+      expect((await app.request(path)).status).toBe(401);
+      expect(await refused(path, headers, unconfigured)).toEqual({ status: 503, error: "valuation_runtime_unavailable" });
+      expect(await refused(path.replace(versionId, "not-in-project"))).toEqual({ status: 404, error: "not_found" });
+      expect(await refused(path.replace(projectId, "unknown-project"))).toEqual({ status: 404, error: "not_found" });
+    }
+
     async function runAndReproduce(member: Member) {
       const { experiment, versionId } = member;
       await activate(member);
@@ -162,7 +184,9 @@ if (!database) {
       expect(download.status).toBe(200);
       const artifact = new Uint8Array(await download.arrayBuffer());
       // The artifact names its run, so its digest differs on every run. The committed digest is of the model's output.
-      const outputSha256 = hash(canonical(JSON.parse(new TextDecoder().decode(artifact)).output));
+      const output = JSON.parse(new TextDecoder().decode(artifact)).output;
+      const outputSha256 = hash(canonical(output));
+      await contractDescribes(member, output);
 
       const records = await storedRecords(created.runId);
       const { declarationSha256, admission, replay } = registered(member);

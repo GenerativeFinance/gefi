@@ -59,16 +59,25 @@ const DOCUMENTATION: [string, string, string][] = [
 const LONG_TEXT = new Set(["nm", "why", "reason", "note", "ask", "fix"]);
 const NUMERIC = new Set(["lr", "rounds", "depth", "seed"]);
 
+const draftOrExample = (screenKey: ScreenKey, fields: BoardField[] | undefined): FormValues =>
+  DRAFTS.get(screenKey) ?? Object.fromEntries((fields ?? []).map(([id, , , example]) => [id, example]));
+
 function initialValues(screenKey: ScreenKey, fields: BoardField[] | undefined, stateKey: string): FormValues {
-  const values = DRAFTS.get(screenKey) ?? Object.fromEntries((fields ?? []).map(([id, , , example]) => [id, example]));
+  const values = draftOrExample(screenKey, fields);
   // "Preset applied: Last 36 months" shows that preset's months, also in the server-rendered form.
   if (screenKey === "coverage" && stateKey === "preset") return { ...values, wp: LAST_36_PRESET, ...WINDOW_PRESETS[LAST_36_PRESET] };
   return values;
 }
 
+/** `values` with the window of `before` in place of the example's months. A window that the person chose since then stays. */
+const withOwnWindow = (values: FormValues, before: FormValues | null): FormValues => before && values.wp === LAST_36_PRESET
+  ? { ...values, ...Object.fromEntries(["wp", ...WINDOW_FIELDS].map((id) => [id, before[id]])) } : values;
+
 export function DeveloperBoardView({ screenKey, screen, state, unknownState, view, keep }: DeveloperBoardViewProps) {
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(() => initialValues(screenKey, screen.fields, state.key));
+  /** The form as it was before the "Preset applied" example filled in its own months. Null when nothing was replaced. */
+  const beforePreset = useRef(screenKey === "coverage" && state.key === "preset" ? draftOrExample(screenKey, screen.fields) : null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [savedFor, setSavedFor] = useState<string | null>(null);
   const [exported, setExported] = useState<string | null>(null);
@@ -83,7 +92,8 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
   const fieldId = (id: string) => `${uid}-f-${id}`;
   const href = (to: ScreenKey, st?: string) => screenHref(to, st, keep);
 
-  useEffect(() => { DRAFTS.set(screenKey, values); }, [screenKey, values]);
+  const latest = useRef(values);
+  useEffect(() => { latest.current = values; DRAFTS.set(screenKey, withOwnWindow(values, beforePreset.current)); }, [screenKey, values]);
   useEffect(() => {
     // Moving to another board screen puts focus on its heading (a first page load leaves focus where the browser puts it).
     const navigated = boardShown;
@@ -103,8 +113,18 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
   useEffect(() => { if (Object.keys(errors).length) errorSummary.current?.focus(); }, [errors]);
   useEffect(() => {
     // "Preset applied: Last 36 months" shows that preset's months in the form, not the previous window.
-    if (screenKey !== "coverage" || state.key !== "preset") return;
-    setValues((current) => current.wp === LAST_36_PRESET ? current : { ...current, wp: LAST_36_PRESET, ...WINDOW_PRESETS[LAST_36_PRESET] });
+    // Looking at the example must not cost the person their window: it returns when they leave, unless they chose another there.
+    if (screenKey !== "coverage") return;
+    const now = latest.current;
+    if (state.key === "preset") {
+      if (now.wp !== LAST_36_PRESET) {
+        beforePreset.current = now;
+        setValues({ ...now, wp: LAST_36_PRESET, ...WINDOW_PRESETS[LAST_36_PRESET] });
+      }
+    } else if (beforePreset.current) {
+      setValues(withOwnWindow(now, beforePreset.current));
+      beforePreset.current = null;
+    }
   }, [screenKey, state.key]);
 
   const setValue = (id: string, value: string) => {
@@ -456,25 +476,28 @@ function ChartView({ chart, screenKey }: { chart: BoardChart; screenKey: ScreenK
     <section className="card col" aria-labelledby={`${id}-chart`}>
       <h2 id={`${id}-chart`} className="sm b">{chart.title}</h2>
       {!showTable && (
-        <svg className={styles.chart} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${chart.title}. ${chart.note ?? ""}`}>
-          {values.map((value, index) => {
-            const x = gap + index * (bar + gap);
-            const h = value === null ? 0 : ((height - top - bottom) * value) / max;
-            const y = height - bottom - h;
-            const first = index === 0, last = index === values.length - 1;
-            return (
-              <g key={chart.labels[index]}>
-                {value === null
-                  ? <text x={x + bar / 2} y={height - bottom - 6} textAnchor="middle">?</text>
-                  : <rect x={x} y={y} width={bar} height={Math.max(h, value === 0 ? 1 : 0)} rx={2} fill="var(--pri)" />}
-                {(first || last || values.length <= 6) && (
-                  <text x={x + bar / 2} y={height - 18} textAnchor="middle">{chart.labels[index].replace(/ \(attempt (\d)\)/, " a$1")}</text>
-                )}
-              </g>
-            );
-          })}
-          <line x1={0} x2={width} y1={height - bottom} y2={height - bottom} stroke="var(--ln2)" />
-        </svg>
+        // The drawing never shrinks below its own width, so its labels stay readable; a narrow screen scrolls it.
+        <div className="tw" role="region" aria-label={`${chart.title}: chart`} tabIndex={0}>
+          <svg className={styles.chart} style={{ minWidth: width }} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${chart.title}. ${chart.note ?? ""}`}>
+            {values.map((value, index) => {
+              const x = gap + index * (bar + gap);
+              const h = value === null ? 0 : ((height - top - bottom) * value) / max;
+              const y = height - bottom - h;
+              const first = index === 0, last = index === values.length - 1;
+              return (
+                <g key={chart.labels[index]}>
+                  {value === null
+                    ? <text x={x + bar / 2} y={height - bottom - 6} textAnchor="middle">?</text>
+                    : <rect x={x} y={y} width={bar} height={Math.max(h, value === 0 ? 1 : 0)} rx={2} fill="var(--pri)" />}
+                  {(first || last || values.length <= 6) && (
+                    <text x={x + bar / 2} y={height - 18} textAnchor="middle">{chart.labels[index].replace(/ \(attempt (\d)\)/, " a$1")}</text>
+                  )}
+                </g>
+              );
+            })}
+            <line x1={0} x2={width} y1={height - bottom} y2={height - bottom} stroke="var(--ln2)" />
+          </svg>
+        </div>
       )}
       {chart.note && <p className="sm mu">{chart.note}</p>}
       {summary && <p className="sm">{summary}</p>}

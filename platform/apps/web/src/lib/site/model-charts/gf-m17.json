@@ -1,0 +1,215 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M17",
+  "slug": "regulatory-change-summariser",
+  "views": [
+    {
+      "id": "days-until-valid",
+      "title": "Days until a new rule applies, by tested document",
+      "shows": "For versions of one made-up rule, the number of days between the day of the check and the day the rule starts to apply, where a bar below zero is a rule that already applies.",
+      "doesNotShow": "It does not show whether a rule applies to a certain company, because a person has to confirm that.",
+      "form": "bars",
+      "unit": "days",
+      "units": [
+        {
+          "label": "days",
+          "stated": [
+            {
+              "text": "Effective 2026-09-01 precedes adoption 2026-09-15 -> effective_before_adoption finding; 2026-09-01 - 2026-10-01 = -30 days.",
+              "source": "reference",
+              "place": "cases[4].reference"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested document",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json",
+          "sha256": "a738a3201db41a42899ac294de1f90f50577c410435e3f45526bcb18248c67cf"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "days",
+          "label": "Days until the rule applies",
+          "role": "result",
+          "unit": "days",
+          "list": 0,
+          "field": "observed.daysUntilEffective",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "status",
+          "label": "Status of the document",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.status",
+          "value": "text"
+        },
+        {
+          "id": "adopted",
+          "label": "Date of adoption",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "observed.dates.adoptionDate",
+          "value": "text"
+        },
+        {
+          "id": "applies",
+          "label": "Date from which the rule applies",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "observed.dates.effectiveDate",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A draft and a withdrawn rule name no date from which they apply, and a refused input or request has no result.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-consultation-to-final","name":"Draft that became final","at":[0],"values":["92"],"cells":["final","2026-09-15","2027-01-01"]},
+        {"order":"withdrawn-no-policy-update","name":"Draft that was withdrawn","at":[1],"values":[null],"cells":["withdrawn",null,null]},
+        {"order":"duplicate-events-suppressed","name":"Final rule, some changes already reported","at":[2],"values":["92"],"cells":["final","2026-09-15","2027-01-01"]},
+        {"order":"still-consultation-monitor","name":"Draft that is still open for comments","at":[3],"values":[null],"cells":["consultation",null,null]},
+        {"order":"retroactive-effective-date","name":"Final rule that applies to the past","at":[4],"values":["-30"],"cells":["final","2026-09-15","2026-09-01"]},
+        {"order":"status-regression-rejected","name":"Input refused: withdrawn rule back to draft","at":[5],"values":[null],"cells":[null,null,null]},
+        {"order":"snapshot-after-asof-rejected","name":"Input refused: document newer than the check","at":[6],"values":[null],"cells":[null,null,null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[7],"values":[null],"cells":[null,null,null]}
+      ]
+    },
+    {
+      "id": "changes-found",
+      "title": "Changes found between a draft and the final rule",
+      "shows": "Every change that the model found between the draft and the final version of one made-up rule, with the old and the new wording.",
+      "doesNotShow": "It is not a chart, because the rows hold words and no amounts.",
+      "form": "table",
+      "unit": null,
+      "units": [],
+      "order": {
+        "label": "Change",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "kind",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json",
+          "sha256": "a738a3201db41a42899ac294de1f90f50577c410435e3f45526bcb18248c67cf"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.events",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "passage",
+          "label": "Paragraph",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "passageId",
+          "value": "text"
+        },
+        {
+          "id": "old",
+          "label": "Old wording",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "beforeText",
+          "value": "text"
+        },
+        {
+          "id": "new",
+          "label": "New wording",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "afterText",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Only a changed paragraph has an old wording, and changes of the status or of a date have no paragraph.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"passage_modified","name":"Paragraph changed","at":[0],"values":[],"cells":["p1","Firms must report X quarterly.","Firms must report X monthly."]},
+        {"order":"passage_added","name":"Paragraph added","at":[1],"values":[],"cells":["p5",null,"Firms must publish a liquidity disclosure."]},
+        {"order":"passage_renumbered","name":"Paragraph given another number","at":[2],"values":[],"cells":["p4",null,null]},
+        {"order":"status_changed","name":"Status changed","at":[3],"values":[],"cells":[null,null,null]},
+        {"order":"adoption_date_changed","name":"Date of adoption set","at":[4],"values":[],"cells":[null,null,null]},
+        {"order":"effective_date_changed","name":"Date from which the rule applies set","at":[5],"values":[],"cells":[null,null,null]}
+      ]
+    }
+  ]
+}

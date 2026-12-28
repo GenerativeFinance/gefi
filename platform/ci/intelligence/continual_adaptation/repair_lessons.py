@@ -8,13 +8,12 @@ digest, so `withdrawals` translates a revoked or contested piece of repair evide
 from collections import Counter
 from dataclasses import dataclass
 
-from ..repair.history import REPAIR, verify_repair
+from ..repair.history import OBSERVATION, REPAIR, failing_revisions, verify_observation, verify_repair
 from .contracts import AdmittedInput, Refused, token
 from .curriculum import Lesson
 
 KIND = "benign-engineering-repair"
 CORRECTION = "independently_reproduced_correction"
-FAILED = "unsuccessful_repair"
 
 
 @dataclass(frozen=True)
@@ -27,13 +26,15 @@ class Admission:
 
 def _verified(receipt):
     try:
-        return verify_repair(receipt)
+        return verify_observation(receipt) if receipt.get("schema") == OBSERVATION else verify_repair(receipt)
     except (AttributeError, KeyError, TypeError, ValueError) as error:
         raise Refused("repair_receipt_invalid") from error
 
 
 def _evidence(body):
-    """Every digest the repair rests on, apart from its own."""
+    """Every digest the receipt rests on, apart from its own."""
+    if "attribution" in body:
+        return {body["manifest_sha256"], body["report_sha256"]} - {None}
     found = {(body["merge"] or {}).get("record_sha256"), (body["cause"] or {}).get("evidence_sha256")}
     for run in (body["before"], body["after"]):
         if run is not None:
@@ -64,7 +65,7 @@ def practice_lessons(served, *, admissions, holdout):
                 reason = "curriculum_admission_missing"
             elif admission.practice.content_digest != identity:
                 reason = "admission_for_other_content"
-            elif admission.practice.reviewer == body["author"]:
+            elif admission.practice.reviewer.casefold() == body["author"].casefold():
                 reason = "admitted_by_repair_author"
             elif not _evidence(body).isdisjoint(holdout):
                 reason = "heldout_evidence"
@@ -80,9 +81,9 @@ def practice_lessons(served, *, admissions, holdout):
 def withdrawals(receipts, *, admitted, revoked, holdout):
     """Return `revoked` plus the digest of each repair receipt that no longer supports practice.
 
-    `receipts` is the whole repair catalog, including failed attempts, so that a later failure at the
-    same fix revision withdraws the correction. Pass the result as `revoked` to `build_curriculum`,
-    `consolidate`, `select` and `recheck`.
+    `receipts` is the whole repair catalog, including failed attempts and observed failures. A failure at
+    the fix revision withdraws the correction, also when it is the starting point of a follow-up repair.
+    Pass the result as `revoked` to `build_curriculum`, `consolidate`, `select` and `recheck`.
     """
     if admitted is None or revoked is None or holdout is None:
         raise Refused("repair_catalog_authority_unavailable")
@@ -93,12 +94,10 @@ def withdrawals(receipts, *, admitted, revoked, holdout):
         if identity in revoked or identity not in admitted or not rests_on.isdisjoint(revoked):
             withdrawn.add(identity)
             continue
-        if body["after"] is not None:
-            attempt = (tuple(sorted(body["target"].items())), body["before"]["revision"], body["after"]["revision"])
-            if body["state"] == FAILED:
-                failed.add(attempt)
-            elif body["state"] == CORRECTION:
-                corrections[identity] = attempt
+        target = tuple(sorted(body["target"].items()))
+        failed |= {(target, revision) for revision in failing_revisions(body)}
+        if body["state"] == CORRECTION:
+            corrections[identity] = (target, body["after"]["revision"])
         if not rests_on.isdisjoint(holdout):
             withdrawn.add(identity)
     return set(revoked) | withdrawn | {identity for identity, attempt in corrections.items() if attempt in failed}

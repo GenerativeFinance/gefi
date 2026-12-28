@@ -48,3 +48,16 @@ Money in and out are compared as well as closes, because a receipt and a payment
 Open invoices use only records known by the start date. Each current promise is scheduled once. A balance with no promise is shown as `missing_due_date` and brings no cash, and a written-off amount brings none either.
 
 Limits: synthetic inputs, one entity and one currency, monthly billing. The entity name is the caller's label, since GF-M31 and GF-M38 inputs do not carry one. The plan route is `startup-1.0.0`, which has no debt. Forecast accuracy is reported as `unassessed`.
+
+## Payments, approvals and settlements
+
+`gefi_quant/cash_payments.py` turns payment records into events for `cash_need` or the ledger route of `cash_bridge`.
+
+- A payment stays an obligation until its settlement is observed. A missing approval is reported but never lowers the need.
+- A settlement observed by the start date is already in the opening cash, so it brings no event. One observed later is not used.
+- An overdue payment is placed on the start date and named, because its real date is unknown.
+- One approval may cover several payments. A settlement observation covers one.
+
+`compare_settlements` sets the forecast made at the start against what was observed by a later date: `as_expected`, `early`, `late`, `before_start` or `not_observed`. `before_start` means the money had left before the start and was seen only later, so the opening cash was too high. `not_observed` does not mean unpaid.
+
+Limits: full payments only, since a settlement record carries no amount of its own; one currency per call; the caller must supply opening cash that reflects every settlement observed by the start date.
