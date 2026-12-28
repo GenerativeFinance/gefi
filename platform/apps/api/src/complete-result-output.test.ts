@@ -213,3 +213,79 @@ describe("output rule of strategy-joint-lots-1.0.0 (#187)", () => {
     expect(() => check("two_assets_and_a_gross_limit", { computationStatus: "computed_provisional" })).toThrow();
   });
 });
+
+describe("output rule of paper-book-execution-1.0.0 (#185)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/paper-book-execution-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("paper-book-execution-1_0_0", "paper-book-execution-1.0.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const { runs } = recorded("buy_in_a_rising_market_at_two_delays").observed;
+  const withPlan = (name: string, change: Record<string, unknown>) => ({ runs: [{ ...runs[0], schedules: { ...runs[0].schedules, [name]: { ...runs[0].schedules[name], ...change } } }, runs[1]] });
+
+  it.each([
+    ["buy_in_a_rising_market_at_two_delays", "passed", "valuation_output_recorded"],
+    ["everything_arrives_too_late", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "execution-sim-1.0.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another side", { side: "sell" }],
+    ["another order size", { orderQuantity: 11 }],
+    ["another period", { horizonBuckets: 5 }],
+    ["other position limits", { positionLimits: { openingShares: 0, minimumShares: -20, maximumShares: 21 } }],
+    ["delays in another order", { runs: [runs[1], runs[0]] }],
+    ["a missing delay", { runs: runs.slice(1) }],
+    ["a delay in another unit of time", { runs: [runs[0], { ...runs[1], latencyMs: 1 }] }],
+    ["another plan than the supplied one", withPlan("supplied", { schedule: [5, 4, 1, 0] })],
+    ["shares that are neither filled nor missing", withPlan("vwap", { unfilledShares: 1 })],
+    ["a plan without all its buckets", withPlan("twap", { buckets: [] })],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check("buy_in_a_rising_market_at_two_delays", change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and an unknown status", () => {
+    expect(() => check("buy_in_a_rising_market_at_two_delays", { model: "GF-M75" })).toThrow();
+    expect(() => check("buy_in_a_rising_market_at_two_delays", { computationStatus: "computed" })).toThrow();
+  });
+});
+
+describe("output rule of pairs-financing-ledger-1.1.0 (#170)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/pairs-financing-110-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("pairs-financing-ledger-1_1_0", "pairs-financing-ledger-1.1.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "sell_the_spread_when_it_is_too_wide", { rows, decisions, summary, formation } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["no_loan_at_the_entry", "passed", "valuation_output_recorded"],
+    ["a_price_that_never_moves", "passed", "valuation_output_recorded"],
+    ["unit_root_diagnostic", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "pairs-financing-ledger-1.0.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another limit for the unit-root test", { formation: { ...formation, declaredCriticalValue: "-3" } }],
+    ["a missing bar", { rows: rows.slice(1) }],
+    ["bars in another order", { rows: [...rows].reverse() }],
+    ["a decision outside the replayed range", { decisions: [{ ...decisions[0], bar: 5 }] }],
+    ["a decision that can no longer be filled", { decisions: [{ ...decisions[0], bar: 8 }] }],
+    ["the same decision twice", { decisions: [decisions[0], decisions[0]] }],
+    ["a control pair that nobody supplied", { falseDiscovery: { controls: [{ id: "other", adfStatistic: null, rejectsUnitRoot: false }], controlRejectionRate: 0 } }],
+    ["a trade that is missing", { trades: [] }],
+    ["a refused trade that is not counted", { summary: { ...summary, acceptedTrades: 0, refusedTrades: 1 } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and an unknown status", () => {
+    expect(() => check(usual, { model: "GF-M57" })).toThrow();
+    expect(() => check(usual, { executionStatus: "executed" })).toThrow();
+  });
+});

@@ -3946,6 +3946,7 @@
      "title": "Average result after costs",
      "metric": "net-return",
      "test": "gfm58-frozen-pairs",
+     "notes": ["The test used the earlier version of the model."],
      "units": {"share of the money set aside for each pair":[]},
      "rows": [
       {
@@ -4054,7 +4055,7 @@
       "text": "The dates are made up.",
       "facts": {"First day scored":"result:cases[\"reversion-a\"].firstEvaluationUtc","Last day scored":"result:cases[\"reversion-a\"].lastEvaluationUtc"}
      },
-     "notes": ["The last two rows repeat the first pair under harder conditions. They do not count for the average."],
+     "notes": ["The test used the earlier version of the model.","The last two rows repeat the first pair under harder conditions. They do not count for the average."],
      "limits": [{"at":"plan:metrics.uncertainty","words":"The fixed synthetic case population is illustrative; the interval has no market coverage claim."}]
     },
     {
@@ -4063,6 +4064,7 @@
      "title": "Largest fall of each pair",
      "metric": "largest-fall",
      "test": "gfm58-frozen-pairs",
+     "notes": ["The test used the earlier version of the model."],
      "units": {"US dollars":["result:currency"]},
      "columns": [{"role":"model","label":"Rule of the model","value":"result:cases[\"{p}\"].metrics.maxDrawdown"}],
      "rows": [
@@ -5572,7 +5574,7 @@
       "text": "Two simple rules: equal slices over time, and slices by the expected trade.",
       "facts": {"First rule in the test plan":"learned:baselines[0]","Second rule in the test plan":"learned:baselines[1]"}
      },
-     "notes": [
+     "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing.",
       "The figures cover only the orders for which enough could be traded.",
       "Both simple rules trade in the same way in this test, because the expected trade is the same in every part of the trading time. So both differences are equal."
      ],
@@ -5584,6 +5586,7 @@
      "title": "Orders that were completed",
      "metric": "orders-completed",
      "test": "gfm73-synthetic-execution",
+     "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing."],
      "sample": {
       "facts": {
        "Orders in each run": "seed:measurement.descriptive.fullPopulationCaseCount",
@@ -5884,7 +5887,7 @@
       }
      },
      "period": {"absent":"The made-up markets carry no dates."},
-     "notes": [
+     "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing.",
       "The figures are recorded as exact fractions and are shown that way.",
       "Equal slices were cheapest in the first market. The learned rule was cheapest in the second."
      ],

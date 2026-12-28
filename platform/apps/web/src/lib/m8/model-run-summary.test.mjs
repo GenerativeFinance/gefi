@@ -64,11 +64,15 @@ test("rows and groups are no single result, and the tables start with the main f
   const fields = ["openingMinor", "id", "cashMinor"].map(name => ({ name, kind: "integer", unit: "currency_minor" }));
   const tables = ["other[]", "rows[]"].map(path => ({ path, axis: null, fields }));
   const names = shown => shown.map(table => [table.path, table.fields.map(field => field.name)]);
-  assert.deepEqual(names(orderedTables(summary, tables, {})), [["rows[]", ["id", "cashMinor", "openingMinor"]], ["other[]", ["openingMinor", "id", "cashMinor"]]]);
-  assert.deepEqual(names(orderedTables(null, tables, {})), names(tables));
+  assert.deepEqual(names(orderedTables(summary, tables, {})), [["rows[]", ["id", "cashMinor", "openingMinor"]], ["other[]", ["id", "openingMinor", "cashMinor"]]]);
+  // Every table starts with the column that names the row, also when it holds no main result.
+  const idFirst = tables.map(({ path }) => [path, ["id", "openingMinor", "cashMinor"]]);
+  assert.deepEqual(names(orderedTables(null, tables, {})), idFirst);
+  const asset = ["targetShares", "assetId", "sourceId"].map(name => ({ name, kind: "text", unit: null }));
+  assert.deepEqual(names(orderedTables(null, [{ path: "targets[]", axis: null, fields: asset }], {})), [["targets[]", ["assetId", "targetShares", "sourceId"]]]);
   assert.deepEqual(mainFields(null, tables[1]), []);
   // The echoed inputs are not in the shown output, so their tables would wrongly read as empty.
-  assert.deepEqual(names(orderedTables(null, [{ path: "input.events[]", axis: null, fields }, ...tables], {})), names(tables));
+  assert.deepEqual(names(orderedTables(null, [{ path: "input.events[]", axis: null, fields }, ...tables], {})), idFirst);
   // A main result inside a group of a row gets its own column, unless no row has it.
   const nested = { main: [{ path: "rows[].pnl.total", label: "Result", kind: "money" }], method: record.method };
   const half = { numerator: "1", denominator: "2" };

@@ -204,6 +204,20 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "pairs-financing-ledger-1_1_0": {
+    // GF-M58 replays trades on supplied prices. Version 1.0.0 trades on rounding noise, so it is not offered.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-pairs-trading-engine", module: "pairs_financing_110", entry: "pairs_financing", tag: "pairs-financing-ledger-1.1.0",
+    declarationDigest: "872a2a3a752272f46fe8d598cc1e539a37d9a3db256a3fdb1f6bac6166b8bb2e",
+    dependencies: ["reference_common", "strategy_common"],
+  },
+  "paper-book-execution-1_0_0": {
+    // GF-M73 replays fixed plans on supplied quotes. It learns nothing and sends no order.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-rl-execution-agent", module: "paper_book_execution", entry: "replay_paper_execution", tag: "paper-book-execution-1.0.0",
+    declarationDigest: "7cdbc4633fd4de2255033d381dd60af2506f553df9e6a13a985a90b0cff30f17",
+    dependencies: ["execution_sim", "reference_common"],
+  },
   "strategy-joint-lots-1_0_0": {
     // GF-M75 lists every allowed set of whole-lot positions of one to three assets. It proposes positions and sends no order.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -339,6 +353,9 @@ const moduleHashes: Record<string, string> = {
   merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
   market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
   conversion: "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b",
+  execution_sim: "fe5b812aab97930b31735801e2165bf4ca76067468bd9828a3899ab9d53537a1",
+  pairs_financing_110: "31b526d263163a59d327c49a9e87aedfb9be030803d4ce3921d647fc5379b88d",
+  paper_book_execution: "eb4dc8aa7348b379bb727bab89337ba1b5e873723639d27b9f8fa717c89e9be1",
   strategy_construction: "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16",
   strategy_joint_lots: "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
   strategy_nonlinear_costs: "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c",

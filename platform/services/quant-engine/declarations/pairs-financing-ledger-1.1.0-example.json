@@ -1,0 +1,265 @@
+{
+  "input": {
+    "currency": "USD",
+    "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+    "maxEntryGrossNotional": "1000",
+    "slippageBps": "10",
+    "requestedAssurance": "none",
+    "signal": {
+      "y": [
+        "35",
+        "35",
+        "38",
+        "40",
+        "41",
+        "45",
+        "43",
+        "45",
+        "42",
+        "40"
+      ],
+      "x": [
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "10",
+        "10",
+        "10",
+        "11"
+      ],
+      "formation": {
+        "start": 0,
+        "end": 6
+      },
+      "evaluation": {
+        "start": 6,
+        "end": 10
+      },
+      "lookbackBars": 6,
+      "thresholds": {
+        "entryZ": "2",
+        "exitZ": "0",
+        "stopZ": "50"
+      },
+      "fillDelayBars": 2,
+      "costPerUnitGross": "0.01",
+      "adfCriticalValue": "-4",
+      "controlPairs": [],
+      "requestedAssurance": "none"
+    },
+    "terms": {
+      "y": {
+        "borrowAvailable": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "borrowPerBar": [
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001"
+        ],
+        "fundingPerBar": [
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002"
+        ]
+      },
+      "x": {
+        "borrowAvailable": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "borrowPerBar": [
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001",
+          "0.001"
+        ],
+        "fundingPerBar": [
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002",
+          "0.002"
+        ]
+      }
+    }
+  },
+  "output": {
+    "model": "GF-M58",
+    "modelVersion": "pairs-financing-ledger-1.1.0",
+    "configurationSha256": "342444e762e2f25488d04eec2dbbcaa06d846827ae1c1cb9a33ab9276d2684d5",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "executionStatus": "simulated_only",
+    "currency": "USD",
+    "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+    "formation": {
+      "intercept": 20.0,
+      "hedgeRatio": 2.0,
+      "adfStatistic": -4.47213595499958,
+      "rejectsUnitRoot": true,
+      "declaredCriticalValue": "-4",
+      "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+    },
+    "relationshipStability": {
+      "decisions": 1,
+      "decisionsWithoutFit": 0,
+      "meanHedgeRatio": 2.0,
+      "hedgeRatioStd": null,
+      "minHedgeRatio": "2",
+      "maxHedgeRatio": "2"
+    },
+    "falseDiscovery": {
+      "controls": [],
+      "controlRejectionRate": null
+    },
+    "decisions": [
+      {
+        "bar": 6,
+        "zScore": 3.0,
+        "hedgeRatio": "2",
+        "action": "enter_short_spread"
+      }
+    ],
+    "trades": [
+      {
+        "decisionBar": 6,
+        "entryBar": 8,
+        "hedgeRatio": "2",
+        "direction": "short_spread",
+        "scheduledExitBar": 9,
+        "scheduledExitReason": "forced_end_of_evaluation",
+        "quantities": {
+          "y": "-1",
+          "x": "2"
+        },
+        "entryGrossNotional": "62",
+        "unavailableBorrowLegs": [],
+        "status": "simulated_closed",
+        "exitBar": 9,
+        "exitReason": "forced_end_of_evaluation",
+        "recalledLegs": [],
+        "barsHeld": 1,
+        "exitGrossNotional": "62",
+        "entryCost": "0.62",
+        "exitCost": "0.62",
+        "entrySlippage": "0.062",
+        "exitSlippage": "0.062",
+        "grossPnl": "4",
+        "borrowCost": "0.042",
+        "fundingCost": "0.04",
+        "netPnl": "2.554",
+        "netReturnOnEntryGross": 0.041193548387096775
+      }
+    ],
+    "rows": [
+      {
+        "bar": 6,
+        "grossPnl": "0",
+        "transactionCost": "0",
+        "slippageCost": "0",
+        "borrowCost": "0",
+        "fundingCost": "0",
+        "turnover": "0",
+        "netPnl": "0"
+      },
+      {
+        "bar": 7,
+        "grossPnl": "0",
+        "transactionCost": "0",
+        "slippageCost": "0",
+        "borrowCost": "0",
+        "fundingCost": "0",
+        "turnover": "0",
+        "netPnl": "0"
+      },
+      {
+        "bar": 8,
+        "grossPnl": "0",
+        "transactionCost": "0.62",
+        "slippageCost": "0.062",
+        "borrowCost": "0",
+        "fundingCost": "0",
+        "turnover": "62",
+        "netPnl": "-0.682"
+      },
+      {
+        "bar": 9,
+        "grossPnl": "4",
+        "transactionCost": "0.62",
+        "slippageCost": "0.062",
+        "borrowCost": "0.042",
+        "fundingCost": "0.04",
+        "turnover": "62",
+        "netPnl": "3.236"
+      }
+    ],
+    "summary": {
+      "scheduledTrades": 1,
+      "acceptedTrades": 1,
+      "refusedTrades": 0,
+      "recalledTrades": 0,
+      "grossPnl": "4",
+      "transactionCost": "1.24",
+      "slippageCost": "0.124",
+      "borrowCost": "0.042",
+      "fundingCost": "0.04",
+      "netPnl": "2.554",
+      "turnover": "124",
+      "barsInPosition": 1,
+      "perBarNetPnl": {
+        "count": 4,
+        "mean": 0.6385,
+        "standardError": 0.8806290838561565
+      },
+      "maxDrawdown": "0.682"
+    }
+  }
+}

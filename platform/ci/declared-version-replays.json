@@ -591,6 +591,13 @@
    "test": "evaluation/tests/test_pairs_financing_declaration.py::PairsFinancingDeclarationTests.test_closed_schema_and_observed_example"
   },
   {
+   "version": "pairs-financing-ledger-1.1.0",
+   "entry": "gefi_quant.pairs_financing_110.pairs_financing",
+   "evidence": "services/quant-engine/tests/reference_studies/pairs-financing-110-2026-12-27-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_pairs_financing_110_declaration.py::PairsFinancing110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "pairs-trading-1.0.0",
    "entry": "gefi_quant.pairs_trading.pairs_trading",
    "evidence": "services/quant-engine/declarations/pairs-trading-1.0.0-example.json",
@@ -600,9 +607,9 @@
   {
    "version": "paper-book-execution-1.0.0",
    "entry": "gefi_quant.paper_book_execution.replay_paper_execution",
-   "evidence": "services/quant-engine/declarations/paper-book-execution-1.0.0-example.json",
-   "kind": "worked-example",
-   "test": "evaluation/tests/test_paper_book_declaration.py::PaperBookDeclarationTests.test_complete_worked_interface_and_blocked_shape"
+   "evidence": "services/quant-engine/tests/reference_studies/paper-book-execution-2026-12-27-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_paper_book_declaration.py::PaperBookDeclarationTests.test_the_frozen_study_replays_exactly_and_conforms"
   },
   {
    "version": "payment-router-1.0.0",

@@ -97,6 +97,7 @@ test("gives an amount a currency only when the value states exactly one", () => 
   assert.equal(moneyOf({ currency: "EUR", minorDigits: 2, assetCurrency: "USD" }), null);
   assert.equal(moneyOf({ currency: "EUR" }), null);
   assert.deepEqual([humanize("openingCashMinor"), humanize("sponsorIrr"), humanize("endExclusive"), unitText("spreadPpm"), unitText("periods")], ["Opening cash", "Sponsor IRR", "End (not included)", "parts per million", null]);
+  assert.deepEqual(["assetIds", "netPnl", "vwap", "pnl", "idsOther"].map(humanize), ["Asset IDs", "Net P&L", "VWAP", "P&L", "IDs other"]);
 });
 
 test("reads past a comment in a schema, which states no rule", () => {

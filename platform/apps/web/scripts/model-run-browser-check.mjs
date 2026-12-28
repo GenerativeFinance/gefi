@@ -56,6 +56,8 @@ const EXAMPLES = [
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
   { id: "fixed-income-arb-1_0_1", experiment: "GF-M60", declaration: "fixed-income-arb-1.0.1" },
   { id: "strategy-joint-lots-1_0_0", experiment: "GF-M75", declaration: "strategy-joint-lots-1.0.0" },
+  { id: "paper-book-execution-1_0_0", experiment: "GF-M73", declaration: "paper-book-execution-1.0.0" },
+  { id: "pairs-financing-ledger-1_1_0", experiment: "GF-M58", declaration: "pairs-financing-ledger-1.1.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
@@ -286,7 +288,8 @@ try {
       const kept = page.waitForEvent("download");
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
       const { output } = JSON.parse(await readFile(await (await kept).path()));
-      assert.deepEqual(rounded ? near(output) : output, rounded ? near(example.output) : example.output, id);
+      const expected = example.output ?? example.observedOutput; // the first declarations use the second name
+      assert.deepEqual(rounded ? near(output) : output, rounded ? near(expected) : expected, id);
       if (id === "liquidity-stress-1_0_0") {
         // Free and restricted cash are groups of values in each day's row. The table shows them, and the free balance is drawn first.
         const days = result.getByRole("region", { name: "Periods, exact values" });
