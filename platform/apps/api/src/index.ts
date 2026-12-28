@@ -13,7 +13,7 @@ import { registerMemberRoutes } from "./member-routes.js";
 import { isPersonalRoute, registerPersonalRoutes } from "./personal/routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerJobRoutes } from "./job-routes.js";
-import { AGENT_PATH, registerAgentRoutes } from "./agent-routes.js";
+import { AGENT_PATH, RECEIPT_KIND, registerAgentRoutes, usageOf } from "./agent-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import type { RuntimeMode } from "./runtime-config.js";
 import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
@@ -234,7 +234,18 @@ export function createApp(
 
   registerBrowserSessionRoutes(app);
   registerPilotNoticeRoutes(app, staging);
-  registerAgentRoutes(app, { enabled: security?.mode === "authenticated" && security.agents === true, allowedOrigins });
+  // Each agent tool call leaves one receipt, visible only to its caller (subject type tool_call), with digests and no content.
+  registerAgentRoutes(app, { enabled: security?.mode === "authenticated" && security.agents === true, allowedOrigins,
+    record: async (principal, receipt) => {
+      const id = randomUUID();
+      await repository.transaction(tenantId, async store => {
+        appendAuditEvent(store, { id, organizationId: principal.organizationId, actorId: principal.userId, kind: RECEIPT_KIND, subjectType: "tool_call", subjectId: id, payload: receipt });
+      });
+      return id;
+    },
+    usage: (principal, since) => repository.transaction(tenantId, async store => usageOf(store.auditEvents, principal, since)),
+    ...(security?.mode === "authenticated" && security.agentBudget && { budget: security.agentBudget }),
+    ...(security?.mode === "authenticated" && security.agentClock && { now: security.agentClock }) });
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {

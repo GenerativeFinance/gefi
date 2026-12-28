@@ -14,6 +14,10 @@ export type ApiSecurity = { mode: "demo" } | {
   quota?: RequestQuota;
   /** Serves the Model Context Protocol for agents that act as a signed-in person. Off unless an operator turns it on. */
   agents?: boolean;
+  /** Daily tool calls and changes that agents may make for each person. Unset uses DEFAULT_AGENT_BUDGET. */
+  agentBudget?: { calls: number; changes: number };
+  /** The clock for that budget's UTC day. Tests only. */
+  agentClock?: () => number;
   /** Entry of `identity-issuers.json` (dev, staging or prod). Unset accepts only issuers common to every environment. */
   identityEnvironment?: string;
 };
@@ -220,6 +224,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   // Every member may connect an agent. Each tool call is authorized again as the route it stands for.
   if (method === "POST" && path === "/v1/mcp") return;
+  // Every member reads their own agent receipts; the route returns no one else's.
+  if (method === "GET" && path === "/v1/agent/receipts") return;
   if (path === "/v1/access-reviews") {
     if (method === "POST" && ["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
