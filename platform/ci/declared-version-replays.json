@@ -248,6 +248,13 @@
    "test": "evaluation/tests/test_gfm03_filing_declaration.py::FilingDeclarationTests.test_all_pins_complete_imports_schemas_and_worked_interfaces"
   },
   {
+   "version": "filing-sentiment-1.1.0",
+   "entry": "gefi_quant.filing_sentiment_110.analyse_filing",
+   "evidence": "services/quant-engine/tests/reference_studies/filing-language-110-2026-12-28-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_filing_sentiment_110_declaration.py::FilingSentiment110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "financed-startup-1.0.0",
    "entry": "gefi_quant.financed_startup.financed_startup_model",
    "evidence": "services/quant-engine/tests/reference_studies/financed-startup-2026-12-04-observed.json",
