@@ -712,7 +712,7 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             expect(calls).toHaveLength(3);
             expect((await rows(authorization.id)).map(r => r.kind)).toEqual(['completed', 'dispatched']);
         });
-        it('records failures and identity mismatches without accepting them as executed', async () => {
+        it('records failures without accepting them as executed', async () => {
             const failed = await authorized('exec-failed');
             behaviour = async (request) => report(request, { state: 'failed', deploymentRef: null, detailCode: 'runtime_health_check_failed' });
             const f = await execute(failed.authorization.id);
@@ -721,22 +721,23 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             const silent = await authorized('exec-no-ref');
             behaviour = async (request) => report(request, { deploymentRef: null });
             expect(await (await execute(silent.authorization.id)).json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'completed_without_deployment_ref' } });
-            for (const [key, patch] of [
-                ['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }],
-                ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }],
-                ['exec-other-policy', { monitoringPolicyDigest: sha('another policy') }], ['exec-other-target', { targetId: randomUUID() }],
-            ] as const) {
-                const { authorization } = await authorized(key);
-                behaviour = async (request) => report(request, patch as Partial<DeploymentReport>);
-                const response = await execute(authorization.id);
-                expect(response.status).toBe(502);
-                const body = await response.json();
-                expect(body).toMatchObject({ executionState: 'identity_mismatch', execution: { kind: 'identity_mismatch', detailCode: 'adapter_identity_mismatch', artifactDigest: fixtureDigest } });
-                behaviour = async (request) => report(request);
-                const replay = await execute(authorization.id);
-                expect(replay.status).toBe(200);
-                expect((await replay.json()).executionState).toBe('identity_mismatch');
-            }
+        });
+        // One test per field: each authorizes and executes a release, and all of them in one test came close to its time limit.
+        it.each([
+            ['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }],
+            ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }],
+            ['exec-other-policy', { monitoringPolicyDigest: sha('another policy') }], ['exec-other-target', { targetId: randomUUID() }],
+        ] as const)('records an identity mismatch without accepting it as executed: %s', async (key, patch) => {
+            const { authorization } = await authorized(key);
+            behaviour = async (request) => report(request, patch as Partial<DeploymentReport>);
+            const response = await execute(authorization.id);
+            expect(response.status).toBe(502);
+            const body = await response.json();
+            expect(body).toMatchObject({ executionState: 'identity_mismatch', execution: { kind: 'identity_mismatch', detailCode: 'adapter_identity_mismatch', artifactDigest: fixtureDigest } });
+            behaviour = async (request) => report(request);
+            const replay = await execute(authorization.id);
+            expect(replay.status).toBe(200);
+            expect((await replay.json()).executionState).toBe('identity_mismatch');
         });
         it('executes paper promotion, rollback and retirement with their own action and target', async () => {
             const research = await authorized('exec-lineage-research');

@@ -1,0 +1,781 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-cross-border-payment-router",
+  "experimentId": "GF-M14",
+  "issue": 127,
+  "producer": {
+    "version": "payment-route-eval-1.0.0",
+    "modelVersionId": "payment-route-eval-1_0_0",
+    "module": "gefi_quant.payment_route_eval",
+    "entry": "gefi_quant.payment_route_eval.evaluate_settlement_calibration",
+    "path": "services/quant-engine/gefi_quant/payment_route_eval.py",
+    "sha256": "18e64b94cedd9a62ecde5b609aa93f55b5cc3b34e70ed9d561a62c22a94e7719",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/payment_router.py",
+        "sha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": {
+    "instants": "UTC instants YYYY-MM-DDTHH:MM:SSZ",
+    "rates": "exact {numerator, denominator} ratios of scored payments",
+    "lateness": "integer seconds beyond the declared latestSettlement (0 when not late)",
+    "earliness": "integer seconds before the declared earliestSettlement (0 when not early)",
+    "width": "integer seconds latestSettlement - earliestSettlement"
+  },
+  "horizon": "One call covers 1 to 1000 payments, each with one declared interval and at most one observed settlement.",
+  "rounding": "None. Rates and means are exact ratios.",
+  "refusals": {
+    "typed": "Input that inputSchema accepts gives a result or one of the codes listed in errors. Check inputSchema first: some values it rejects, such as a list in place of an id, stop the producer with an untyped Python error.",
+    "assurance": "requestedAssurance proof_required returns a blocked result."
+  },
+  "missingValues": {
+    "observation": "An interval with no observation is counted as unobserved and not scored.",
+    "lateDeclaration": "An interval declared after its request is withheld, counted and not scored.",
+    "nominalCoverage": "null means no nominal coverage was declared, so coverageMinusNominal is null.",
+    "empty": "With nothing scored, every rate and mean is null."
+  },
+  "permittedUse": [
+    "Measure how often declared settlement intervals contained the observed settlement, on synthetic or permitted replay records."
+  ],
+  "prohibitedUses": [
+    "Authorising, starting or sending a payment.",
+    "Reporting the coverage rate as a calibrated probability for future payments.",
+    "Reading a positive or negative difference from nominal coverage as a pass or a fail. No threshold is registered."
+  ],
+  "limitations": [
+    "Recommendation only: no payment is authorised, initiated or transmitted.",
+    "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+    "No sanctions screening is performed; sanctionsCleared is an input flag.",
+    "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+    "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+    "Outages are caller-declared scenario inputs (hop or provider, UTC window); no live availability is observed.",
+    "Settlement intervals and observed settlements are caller-supplied replay fixtures; coverage describes those fixtures only and is not a settlement guarantee, a calibrated probability or a delay model.",
+    "Selection latency is a single-environment wall-clock measurement; it depends on machine, load and Python build and is not a service-level objective or a cross-machine comparison.",
+    "inputSchema admits only dates in years 1001 to 9998. Outside that range the producer can raise an untyped OverflowError, or print a year with fewer than four digits.",
+    "No uncertainty is given for the coverage rate. A small sample can match nominal coverage by chance.",
+    "The upper-bound baseline accepts early settlements, so it never covers fewer payments than the interval does.",
+    "The version string payment-route-eval-1.0.0 is shared by the entries of this module. Each declared entry has its own declaration name. measure_selection_latency is not declared: it reads a wall clock and cannot be replayed."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field). It is a refusal, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "BASELINE_POLICY",
+      "DUPLICATE_OBSERVATION",
+      "DUPLICATE_PAYMENT_ID",
+      "INTERVAL_BEFORE_REQUEST",
+      "INTERVAL_COUNT",
+      "INTERVAL_ORDER",
+      "NOMINAL_COVERAGE_RANGE",
+      "OBSERVATION_COUNT",
+      "OBSERVATION_UNKNOWN_PAYMENT",
+      "SETTLEMENT_BEFORE_REQUEST"
+    ],
+    "innerProducerCodes": [
+      "ASSURANCE_POLICY",
+      "DECIMAL_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_DECIMAL",
+      "INVALID_ID",
+      "INVALID_JSON_INPUT",
+      "INVALID_TIMESTAMP"
+    ]
+  },
+  "errorNotes": {
+    "INVALID_JSON_INPUT": "Raised only for a value JSON cannot represent, such as NaN. inputSchema excludes it."
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_payment_route_eval.py",
+      "evaluation/tests/test_evaluator_declarations_b.py"
+    ],
+    "retainedStudies": [],
+    "noRetainedStudy": "No retained study ran this entry. The gfm14-quote-decision receipt records these producer bytes and 11 of 11 passing unit tests in test_payment_route_eval.py. Its limitations state that it makes no new calibration claim.",
+    "unitTestReceipt": {
+      "path": "evaluation/results/gfm14-quote-decision/attempt-1/receipt.json",
+      "sha256": "7b2c5a8a1fbba763942ffdf4e1c7a9c0bde65e2e52a4cd79b0f60f1b47527d3d"
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "instant": {
+        "type": "string",
+        "pattern": "^(?!0|1000|9999)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+        "$comment": "years 1001 to 9998; see limitations"
+      },
+      "unitInterval": {
+        "type": "string",
+        "pattern": "^(?:1(?:\\.0{1,12})?|0\\.(?=[0-9]*[1-9])[0-9]{1,12})$",
+        "$comment": "decimal string in (0, 1] with at most 12 fractional digits"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "intervals",
+      "observations",
+      "nominalCoverage",
+      "baseline",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "intervals": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "paymentId",
+            "corridorId",
+            "requestTime",
+            "declaredAt",
+            "earliestSettlement",
+            "latestSettlement"
+          ],
+          "properties": {
+            "paymentId": {
+              "$ref": "#/$defs/id"
+            },
+            "corridorId": {
+              "$ref": "#/$defs/id"
+            },
+            "requestTime": {
+              "$ref": "#/$defs/instant"
+            },
+            "declaredAt": {
+              "$ref": "#/$defs/instant"
+            },
+            "earliestSettlement": {
+              "$ref": "#/$defs/instant"
+            },
+            "latestSettlement": {
+              "$ref": "#/$defs/instant"
+            }
+          }
+        }
+      },
+      "observations": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "paymentId",
+            "settledAt"
+          ],
+          "properties": {
+            "paymentId": {
+              "$ref": "#/$defs/id"
+            },
+            "settledAt": {
+              "$ref": "#/$defs/instant"
+            }
+          }
+        }
+      },
+      "nominalCoverage": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/unitInterval"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "baseline": {
+        "const": "upper_bound_only"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "calibration": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intervals",
+          "withheld",
+          "unobserved",
+          "scored",
+          "inside",
+          "early",
+          "late",
+          "coverageRate",
+          "lateRate",
+          "earlyRate",
+          "latenessBeyondIntervalSeconds",
+          "meanLatenessGivenLateSeconds",
+          "meanLatenessAllScoredSeconds",
+          "maxLatenessSeconds",
+          "earlinessBeforeIntervalSeconds",
+          "meanEarlinessGivenEarlySeconds",
+          "meanIntervalWidthSeconds",
+          "coverageMinusNominal",
+          "baseline",
+          "modelMinusBaselineCoverage"
+        ],
+        "properties": {
+          "intervals": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "withheld": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unobserved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scored": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inside": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "early": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "late": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coverageRate": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lateRate": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "earlyRate": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latenessBeyondIntervalSeconds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "meanLatenessGivenLateSeconds": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meanLatenessAllScoredSeconds": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxLatenessSeconds": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "earlinessBeforeIntervalSeconds": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "meanEarlinessGivenEarlySeconds": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meanIntervalWidthSeconds": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverageMinusNominal": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/signedRatio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "covered",
+              "coverageRate"
+            ],
+            "properties": {
+              "rule": {
+                "const": "upper_bound_only"
+              },
+              "covered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "coverageRate": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "modelMinusBaselineCoverage": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/signedRatio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "outInstant": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "paymentInitiation",
+          "units",
+          "rules",
+          "nominalCoverage",
+          "payments",
+          "byCorridor",
+          "pooled",
+          "baselineRule",
+          "thresholds",
+          "limitations"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M14"
+          },
+          "modelVersion": {
+            "const": "payment-route-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "paymentInitiation": {
+            "const": "not_supported_recommendation_only"
+          },
+          "units": {
+            "const": {
+              "instants": "UTC instants YYYY-MM-DDTHH:MM:SSZ",
+              "shares": "exact {numerator, denominator} ratios of requests",
+              "rates": "exact {numerator, denominator} ratios of scored payments",
+              "lateness": "integer seconds beyond the declared latestSettlement (0 when not late)",
+              "earliness": "integer seconds before the declared earliestSettlement (0 when not early)",
+              "width": "integer seconds latestSettlement - earliestSettlement",
+              "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+              "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample"
+            }
+          },
+          "rules": {
+            "const": {
+              "routing": "each availability case is routed by payment-router-1.0.0 unchanged (enumeration, fees, FX, quote validity, cut-offs, eligibility, liquidity and deadline rules as declared there)",
+              "outageTarget": "targetKind 'hop' matches hopId; 'provider' matches the hop provider",
+              "outageWindow": "outage active on [startsAt, endsAt) UTC; endsAt > startsAt",
+              "outageHit": "a leg of a feasible route is affected when legStart < endsAt and legArrival >= startsAt (its activity interval [legStart, legArrival] meets the window); a feasible route with any affected leg becomes infeasible (declared_outage); routes already infeasible stay infeasible; outages never make a route feasible",
+              "chosenRoute": "first remaining feasible route in the slice-1 ranking order of the case objective (ranking keys do not depend on outages, so the order is unchanged)",
+              "caseStatus": "available if at least one feasible route; otherwise undetermined_search_truncated when the slice-1 search was not exhaustive; otherwise unavailable",
+              "availabilityShare": "available cases / cases, per corridor and pooled; undetermined cases are counted in the denominator and never counted as available",
+              "availabilityBaseline": "no_outage: the same cases routed with no outage applied",
+              "outageUnknownTarget": "an outage whose target matches no hop in any case -> OUTAGE_UNKNOWN_TARGET",
+              "intervalPointInTime": "an interval declared after its requestTime is withheld (declared_after_request), counted and not scored",
+              "intervalPosition": "inside when earliest <= settledAt <= latest (both ends inclusive); early when settledAt < earliest; late when settledAt > latest",
+              "coverageRate": "inside / scored; scored = current intervals with an observation",
+              "latenessBeyondInterval": "settledAt - latestSettlement in seconds for late payments, else 0",
+              "nominalCoverage": "optional caller-declared nominal coverage; coverageMinusNominal = coverageRate - nominal; no threshold or pass/fail is inferred",
+              "settlementBaseline": "upper_bound_only: covered when settledAt <= latestSettlement (one-sided, the slice-1 on-or-before rule); modelMinusBaseline = coverageRate - baselineCoverageRate",
+              "selectionLatency": "latency_probe.measure over payment_router.recommend_route on the declared routers, after validating every router; reported as environment_dependent, never asserted",
+              "ordering": "cases, corridors, outages and payments by id; lateness lists ascending"
+            }
+          },
+          "nominalCoverage": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "paymentId",
+                "corridorId",
+                "requestTime",
+                "declaredAt",
+                "earliestSettlement",
+                "latestSettlement",
+                "settledAt",
+                "widthSeconds",
+                "position",
+                "latenessBeyondSeconds",
+                "earlinessBeforeSeconds",
+                "status"
+              ],
+              "properties": {
+                "paymentId": {
+                  "$ref": "#/$defs/id"
+                },
+                "corridorId": {
+                  "$ref": "#/$defs/id"
+                },
+                "requestTime": {
+                  "$ref": "#/$defs/outInstant"
+                },
+                "declaredAt": {
+                  "$ref": "#/$defs/outInstant"
+                },
+                "earliestSettlement": {
+                  "$ref": "#/$defs/outInstant"
+                },
+                "latestSettlement": {
+                  "$ref": "#/$defs/outInstant"
+                },
+                "settledAt": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/outInstant"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "widthSeconds": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "position": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "inside",
+                        "early",
+                        "late"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "latenessBeyondSeconds": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "earlinessBeforeSeconds": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "scored",
+                    "unobserved",
+                    "withheld_declared_after_request"
+                  ]
+                }
+              },
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "scored"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "position": {
+                    "type": "string"
+                  },
+                  "latenessBeyondSeconds": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "earlinessBeforeSeconds": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "position": {
+                    "type": "null"
+                  },
+                  "latenessBeyondSeconds": {
+                    "type": "null"
+                  },
+                  "earlinessBeforeSeconds": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "byCorridor": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/calibration"
+            }
+          },
+          "pooled": {
+            "$ref": "#/$defs/calibration"
+          },
+          "baselineRule": {
+            "const": "upper_bound_only: upper_bound_only: covered when settledAt <= latestSettlement (one-sided, the slice-1 on-or-before rule); modelMinusBaseline = coverageRate - baselineCoverageRate"
+          },
+          "thresholds": {
+            "const": "none_declared: metrics are descriptive only"
+          },
+          "limitations": {
+            "const": [
+              "Recommendation only: no payment is authorised, initiated or transmitted.",
+              "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+              "No sanctions screening is performed; sanctionsCleared is an input flag.",
+              "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+              "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+              "Outages are caller-declared scenario inputs (hop or provider, UTC window); no live availability is observed.",
+              "Settlement intervals and observed settlements are caller-supplied replay fixtures; coverage describes those fixtures only and is not a settlement guarantee, a calibrated probability or a delay model.",
+              "Selection latency is a single-environment wall-clock measurement; it depends on machine, load and Python build and is not a service-level objective or a cross-machine comparison."
+            ]
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M14"
+          },
+          "modelVersion": {
+            "const": "payment-route-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

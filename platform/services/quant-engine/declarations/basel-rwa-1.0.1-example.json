@@ -1,6 +1,6 @@
 {
   "description": "Fictional EUR book under a fictional rule pack written for this example; the weights resemble common standardised values only so the arithmetic is familiar, and nothing here is a regulatory parameter, filing or compliance result. Four standardised exposures exercise a CCF, cash collateral with an FX mismatch haircut, beneficial guarantee substitution, an LTV band boundary and a half-even tie; the fxHaircut citation is deliberately absent and is reported missing, not invented.",
-  "entry": "gefi_quant.basel_rwa.basel_rwa",
+  "entry": "gefi_quant.basel_rwa_101.basel_rwa",
   "handDerivation": [
     "corp-bbb: EAD = 1,000,000 + 0.4 x 250,000 = 1,100,000. Cash collateral with currency mismatch: 200,000 x (1 - 0 - 0.08) = 184,000. E* = 916,000; RWA = 0.75 x 916,000 = 687,000.",
     "corp-guaranteed: obligor 1.0 (unrated), guarantor bank A 0.3 is lower, covered = min(400,000, 250,000) = 250,000; RWA = 250,000 x 0.3 + 150,000 x 1 = 225,000.",

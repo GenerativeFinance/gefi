@@ -16,6 +16,15 @@ export const GenerateInput=z.object({capability:id,context:DraftContext,question
 export type GenerateInput=z.infer<typeof GenerateInput>;
 export type DraftPolicy={experimentId:string;authorize?:(admission:Admission,context:DraftContext,purpose:'draft'|'review'|'export')=>void;validate:(context:DraftContext,sources:GroundedSource[],plan:CitationPlan)=>Record<string,unknown>};
 export const copilotPolicy:DraftPolicy={experimentId:'GF-M76',validate:(c)=>{if(Object.keys(c.configuration).length)throw new Error('unknown_copilot_configuration');return {scope:'citation_grounding_only'};}};
+/**
+ * Two sources state different values for the same figure. A person can read the draft, but no version of it is approved
+ * until the sources agree. `12` and `12.0` agree; a value one source lacks is missing, not contradictory.
+ */
+export function contradictoryEvidence({sources,draft}:Pick<SavedDraft,'sources'|'draft'>){
+ const value=({sourceId,factId}:{sourceId:string;factId:string})=>sources.find(s=>s.sourceId===sourceId)?.payload.facts.find(f=>f.id===factId)?.value??null;
+ const plain=(text:string)=>(text.includes('.')?text.replace(/\.?0+$/,''):text).replace(/^-0$/,'0');
+ return draft.conflicts.some(({left,right})=>{const a=value(left),b=value(right);return a!==null&&b!==null&&plain(a)!==plain(b);});
+}
 export type ReadTool={access:'read';permission:string;execute:(state:MemoryStore,admission:Admission,input:{sourceIds:string[]})=>SourceBundle[]};
 export type GroundedOptions={
  sourceRevision:string;
@@ -61,6 +70,8 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
  async function status(s:MemoryStore,record:GroundedRecord){
   const events=s.groundedRecords.filter(r=>r.kind==='review'&&r.body.draftId===record.id&&r.body.draftDigest===record.sha256);
   if(events.some(e=>e.body.decision==='reject'))return 'rejected' as const;
+  // The review record stays; it no longer counts while the draft's own sources disagree.
+  if(contradictoryEvidence(record.body as unknown as SavedDraft))return 'draft' as const;
   for(const e of events.filter(e=>e.body.decision==='approve')){if(hash(e.body)!==e.sha256||e.createdBy===record.createdBy)continue;const u=s.users.find(u=>u.id===e.createdBy&&!u.disabledAt);if(!u)continue;try{const actor=currentPrincipal(s,u.identitySubject!,tenantId),a=options.resolveAdmission(s,actor,record.projectId);authorize(a,{tenantId,projectId:record.projectId},'drafts:review');const saved=record.body as unknown as SavedDraft;policies[saved.capability]?.authorize?.(a,saved.context,'review');if(a.subjectId===actor.userId)return 'approved' as const;}catch{}}
   return 'draft' as const;
  }
@@ -107,7 +118,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
   },
   async read(p:Principal,draftId:string){const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:read',async(s,a)=>{const r=owned(s,draftId,'draft'),body=r.body as unknown as SavedDraft;await current(s,a,body,'review');return {id:r.id,digest:r.sha256,...structuredClone(body),status:await status(s,r)};});},
   async revise(p:Principal,draftId:string,raw:unknown){const plan=CitationPlan.parse(raw),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:write',async(s,a)=>{const parent=owned(s,draftId,'draft'),body=parent.body as unknown as SavedDraft,rows=await current(s,a,body,'draft'),policy=policies[body.capability];if(!policy)throw new Error('unsupported_capability');const specific=policy.validate(body.context,rows,plan),next=save(s,p,body.context,'draft',{...body,sources:rows,plan,draft:assembleGroundedDraft(rows,plan),specific,parentDraftId:parent.id});return {id:next.id,digest:next.sha256,status:'draft'};});},
-  async review(p:Principal,draftId:string,input:{decision:'approve'|'reject';reason:string}){const decision=z.object({decision:z.enum(['approve','reject']),reason:z.string().min(1).max(2048)}).strict().parse(input),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:review',async(s,a)=>{const r=owned(s,draftId,'draft');if(r.createdBy===p.userId)throw new AccessError(403,'independent_reviewer_required');const body=r.body as unknown as SavedDraft;await current(s,a,body,'review');if(decision.decision==='approve'&&Array.isArray(body.specific.approvalBlockedReasons)&&body.specific.approvalBlockedReasons.length)throw new Error('unresolved_evidence_gaps');save(s,p,body.context,'review',{draftId:r.id,draftDigest:r.sha256,...decision});return {id:r.id,status:await status(s,r)};});},
+  async review(p:Principal,draftId:string,input:{decision:'approve'|'reject';reason:string}){const decision=z.object({decision:z.enum(['approve','reject']),reason:z.string().min(1).max(2048)}).strict().parse(input),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:review',async(s,a)=>{const r=owned(s,draftId,'draft');if(r.createdBy===p.userId)throw new AccessError(403,'independent_reviewer_required');const body=r.body as unknown as SavedDraft;await current(s,a,body,'review');if(decision.decision==='approve'&&Array.isArray(body.specific.approvalBlockedReasons)&&body.specific.approvalBlockedReasons.length)throw new Error('unresolved_evidence_gaps');if(decision.decision==='approve'&&contradictoryEvidence(body))throw new Error('contradictory_evidence');save(s,p,body.context,'review',{draftId:r.id,draftDigest:r.sha256,...decision});return {id:r.id,status:await status(s,r)};});},
   async export(p:Principal,draftId:string,recipientSubject:string,approvedOnly=true){
    const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));
    return tx(p,meta.projectId,'drafts:export',async(s,a)=>{
