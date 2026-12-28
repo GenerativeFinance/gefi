@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,6 +78,27 @@ function command(program: string, args: string[], env = pythonEnv, timeout = 120
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${program} failed with exit code ${result.status}: ${result.stdout}`);
   return result.stdout.trim();
+}
+/**
+ * Runs each GF-M experiment under its newest protocol version (#1835) as its own command, four at a time. The time limit
+ * of a command holds for one experiment, as its plan registers it, and not for the whole catalogue. The first failure
+ * stops the lane, and the log names the experiment.
+ */
+async function runExperiments(reports: string) {
+  const waiting = loadProtocols(join(root, "evaluation/gfm_protocols")).map(({ protocol }) => protocol.experimentId);
+  const runOne = (experimentId: string) => new Promise<void>((resolve, reject) => {
+    execFile(python, [join(root, "evaluation/gfm_protocol_versions.py"), reports, experimentId], { cwd: root, env: pythonEnv, timeout: 120_000, maxBuffer: 4 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        if (stderr) process.stderr.write(stderr);
+        if (!error) return resolve();
+        const failure = new Error(`${experimentId} ${error.killed ? "ran longer than 120 s" : `failed with exit code ${error.code}`}: ${stdout}`);
+        process.stderr.write(`${failure.message}\n`); // a replay reports only that it failed
+        reject(failure);
+      });
+  });
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift()) await runOne(next);
+  }));
 }
 
 function requirePassingSuite(value: Suite | null) {
@@ -257,8 +278,6 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   });
   stage = "gfm-experiments";
   const gfmRunner = join(root, "evaluation/gfm_experiments.py");
-  // Runs each experiment under its newest protocol version, through gfmRunner (#1835).
-  const gfmVersions = join(root, "evaluation/gfm_protocol_versions.py");
   const gfmRunnerBytes = readFileSync(gfmRunner);
   const gfmExperiments = await admitGfmExperiments({
     runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
@@ -267,10 +286,9 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     referencePlans: JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8")),
     producerRoot: join(root, "services/quant-engine"), evaluationRoot: join(root, "evaluation"),
     measures: () => JSON.parse(command(python, [gfmRunner, "--measures"])),
-    observe() {
+    async observe() {
       const reports = join(output, "gfm-reports");
-      // One command each, so the time limit of a command holds for one experiment, as its plan registers it, and not for the whole catalogue.
-      for (const { protocol } of loadProtocols(join(root, "evaluation/gfm_protocols"))) command(python, [gfmVersions, reports, protocol.experimentId]);
+      await runExperiments(reports);
       return reports;
     },
   });
@@ -287,6 +305,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   const replayEnvironment = await environmentIdentity(root, python);
   const replayPlans = JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8"));
   const replayReports = join(output, "gfm-replay-reports");
+  let replayed: Promise<void> | undefined;
   const gfmReplays = await replayGfmExperiments({
     runs, context, admitted: gfmExperiments,
     inputs: experimentId => ({ protocol: replayProtocols.find(({ protocol }) => protocol.experimentId === experimentId)!.bytes,
@@ -300,9 +319,9 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
         engine: producer.engine, modelVersionId: producer.modelVersionId,
         additional: producer.producer.additional.map(({ module, sha256 }) => ({ module, sha256 })) };
     },
-    execute(experimentId) {
-      // A fresh execution into a new folder, under its own time limit.
-      command(python, [gfmVersions, replayReports, experimentId]);
+    async execute(experimentId) {
+      // One fresh execution of every experiment, into a new folder, serves all replays of this run.
+      await (replayed ??= runExperiments(replayReports));
       return readFileSync(join(replayReports, `${experimentId}.json`));
     },
   });
