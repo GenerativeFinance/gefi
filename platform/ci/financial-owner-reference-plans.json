@@ -11689,5 +11689,258 @@
         }
       }
     }
+  },
+  {
+    "id": "trade-doc-recon-120-2026-12-28",
+    "modelDefinitionId": "model-trade-finance-doc-ai",
+    "producer": "gefi_quant.trade_doc_120.reconcile_documents",
+    "fixtureSha256": "f6bad66ed414ee8fad753e1936c7443c27ff7a6af4bdcece2b084dbc964ab513",
+    "protocolDigest": "33509b236773c1491de11f23735c4ce07eb67b847fdb0f72c043ccb81eb0d2e1",
+    "population": [
+      "a_comma_after_zero",
+      "a_date_that_can_be_read_two_ways",
+      "a_document_that_came_later",
+      "a_field_that_is_missing",
+      "a_name_in_other_letters",
+      "a_reading_just_sure_enough",
+      "a_reading_that_is_not_sure",
+      "an_amount_compared_with_a_name_rejected",
+      "an_unknown_currency_and_unit",
+      "another_currency",
+      "another_seller",
+      "commas_in_the_wrong_place",
+      "goods_that_left_a_day_late",
+      "names_with_accents",
+      "nothing_to_compare_with",
+      "one_cent_too_little",
+      "one_cent_too_much",
+      "proof_required_blocked",
+      "three_days_allowed",
+      "three_documents_that_agree",
+      "too_many_decimals",
+      "two_invoices_rejected",
+      "weight_in_pounds",
+      "yen_have_no_decimals",
+      "zero_without_a_comma"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "bundleStatus": {
+        "unit": "calculation outcome",
+        "denominator": 6
+      },
+      "checks.0.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      },
+      "checks.0.status": {
+        "unit": "calculation outcome",
+        "denominator": 8
+      },
+      "checks.1.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "checks.1.status": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      },
+      "checks.2.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "checks.2.status": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "checks.3.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "checks.3.status": {
+        "unit": "calculation outcome",
+        "denominator": 4
+      },
+      "checks.4.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "discrepancies.0.kind": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "reviewQueue.0.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 7
+      },
+      "reviewQueue.1.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "checks.0.bounds.lower.denominator": {
+        "unit": "minor units or base units",
+        "denominator": 1
+      },
+      "checks.0.bounds.lower.numerator": {
+        "unit": "minor units or base units",
+        "denominator": 1
+      },
+      "checks.0.bounds.upper.denominator": {
+        "unit": "minor units or base units",
+        "denominator": 1
+      },
+      "checks.0.bounds.upper.numerator": {
+        "unit": "minor units or base units",
+        "denominator": 1
+      },
+      "checks.2.bounds.upper.denominator": {
+        "unit": "minor units or base units",
+        "denominator": 1
+      },
+      "checks.2.bounds.upper.numerator": {
+        "unit": "minor units or base units",
+        "denominator": 1
+      },
+      "checks.0.deviation": {
+        "unit": "fraction of the right side",
+        "denominator": 2
+      },
+      "checks.0.deviation.denominator": {
+        "unit": "fraction of the right side",
+        "denominator": 2
+      },
+      "checks.0.deviation.numerator": {
+        "unit": "fraction of the right side",
+        "denominator": 2
+      },
+      "checks.2.deviation.denominator": {
+        "unit": "fraction of the right side",
+        "denominator": 1
+      },
+      "checks.2.deviation.numerator": {
+        "unit": "fraction of the right side",
+        "denominator": 1
+      },
+      "checks.0.left.canonical": {
+        "unit": "value as text",
+        "denominator": 3
+      },
+      "checks.0.right.canonical": {
+        "unit": "value as text",
+        "denominator": 1
+      },
+      "checks.1.left.canonical": {
+        "unit": "value as text",
+        "denominator": 2
+      },
+      "checks.1.right.canonical": {
+        "unit": "value as text",
+        "denominator": 1
+      },
+      "checks.2.left.canonical": {
+        "unit": "value as text",
+        "denominator": 3
+      },
+      "checks.2.right.canonical": {
+        "unit": "value as text",
+        "denominator": 1
+      },
+      "checks.3.left.canonical": {
+        "unit": "value as text",
+        "denominator": 2
+      },
+      "checks.4.left.canonical": {
+        "unit": "value as text",
+        "denominator": 1
+      },
+      "discrepancies.0.left.canonical": {
+        "unit": "value as text",
+        "denominator": 1
+      },
+      "fields.0.rawValue": {
+        "unit": "value as text",
+        "denominator": 1
+      },
+      "checks.3.daysAfter": {
+        "unit": "days",
+        "denominator": 3
+      },
+      "checks.4.right": {
+        "unit": "named rule, document or field",
+        "denominator": 1
+      },
+      "discrepancies.0.ruleId": {
+        "unit": "named rule, document or field",
+        "denominator": 1
+      },
+      "missingDocuments.0": {
+        "unit": "named rule, document or field",
+        "denominator": 1
+      },
+      "reviewQueue.0.field": {
+        "unit": "named rule, document or field",
+        "denominator": 1
+      },
+      "withheldAfterCutoff.documentIds.0": {
+        "unit": "named rule, document or field",
+        "denominator": 1
+      },
+      "counts.consistent": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "counts.discrepancies": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "counts.fields": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "counts.review": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "counts.reviewItems": {
+        "unit": "count",
+        "denominator": 5
+      },
+      "withheldAfterCutoff.count": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "reviewQueue.0.source.page": {
+        "unit": "page number",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "b0b6174b04ed499815d65a451f7edfb2b716ecbc14bc5c94d1bda868c29272f5",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M13",
+      "algorithmVersion": "trade-doc-recon-1.2.0",
+      "unitlessOutcomes": {
+        "two_invoices_rejected": {
+          "errorCode": "DUPLICATE_DOCUMENT_TYPE",
+          "field": "documents.documentType"
+        },
+        "an_amount_compared_with_a_name_rejected": {
+          "errorCode": "CHECK_KIND_MISMATCH",
+          "field": "ruleSet.checks[0]"
+        }
+      }
+    }
   }
 ]

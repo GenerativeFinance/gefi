@@ -580,3 +580,40 @@ describe("output rule of vendor-risk-1.2.0 (#122)", () => {
     expect(() => check(usual, { assuranceStatements: "certified" })).toThrow();
   });
 });
+
+describe("output rule of trade-doc-recon-1.2.0 (#126)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/trade-doc-recon-120-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("trade-doc-recon-1_2_0", "trade-doc-recon-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "one_cent_too_much", { checks, documents } = recorded(usual).observed;
+
+  it.each([
+    ["three_documents_that_agree", "passed", "valuation_output_recorded"],
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_document_that_came_later", "passed", "valuation_output_recorded"],
+    ["a_comma_after_zero", "inconclusive", "documents_need_review"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "trade-doc-recon-1.1.0" }],
+    ["another set of documents", { bundleId: "bundle-2" }],
+    ["another day", { informationCutoff: "2026-07-01" }],
+    ["other rules", { ruleSet: { ruleSetId: "rules", version: "v2" } }],
+    ["a comparison that is left out", { checks: checks.slice(0, 4) }],
+    ["a document that is left out", { documents: documents.slice(1) }],
+    ["a difference that is not listed", { discrepancies: [] }],
+    ["a difference that the overall result hides", { bundleStatus: "no_discrepancy_detected" }],
+    ["a comparison that agrees with a reason against it", { checks: [{ ...checks[0], status: "consistent" }, ...checks.slice(1)] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a document that came later and was used, and an export that nobody approved", () => {
+    expect(() => check(usual, {}, { informationCutoff: "2026-06-20" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { informationCutoff: "2026-06-20" }, { informationCutoff: "2026-06-20" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { exportStatus: "approved" })).toThrow();
+  });
+});

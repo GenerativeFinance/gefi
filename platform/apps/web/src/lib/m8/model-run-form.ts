@@ -68,6 +68,9 @@ const accepts = (pattern: unknown, value: string) => {
   try { return new RegExp(pattern, "u").test(value); } catch { return false; }
 };
 
+/** Whether a text may hold letters. Some fields take capital letters only. */
+const letters = (pattern: unknown) => accepts(pattern, "a") || accepts(pattern, "A");
+
 /** How a moment or a time of day is written, when the pattern takes only that. */
 const timeShape = (pattern: unknown) => accepts(pattern, "a") ? null : accepts(pattern, "2028-02-01T09:30:00Z") ? "YYYY-MM-DDTHH:MM:SSZ" : accepts(pattern, "09:30") ? "HH:MM" : null;
 
@@ -142,7 +145,7 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
   if (own.type === "string") {
     const date = own.format === "date" || accepts(own.pattern, "2028-02-01") && !accepts(own.pattern, "1") && !accepts(own.pattern, "a");
     if (date) return { kind: "text", format: "date" };
-    if (!accepts(own.pattern, "1") || accepts(own.pattern, "a")) {
+    if (!accepts(own.pattern, "1") || letters(own.pattern)) {
       const shape = timeShape(own.pattern);
       return { kind: "text", format: "text", ...(shape && { shape }) };
     }
@@ -329,8 +332,11 @@ export function schemaProblems(schema: unknown, value: unknown, defs: Schema = d
 }
 
 function patternText(pattern: string) {
-  if (accepts(pattern, "USD") && !accepts(pattern, "usd") && !accepts(pattern, "1")) return "Use a three-letter currency code, such as USD.";
-  if (accepts(pattern, "1") && !accepts(pattern, "a")) return accepts(pattern, "-1") ? "Use a whole number without leading zeros." : "Use zero or a positive number without leading zeros or a sign.";
+  if (accepts(pattern, "USD") && !accepts(pattern, "usd") && !accepts(pattern, "A B")) {
+    if (accepts(pattern, "A1")) return "Use only capital letters and digits, without spaces.";
+    if (!accepts(pattern, "1")) return accepts(pattern, "US") ? "Use only capital letters, without spaces." : "Use a three-letter currency code, such as USD.";
+  }
+  if (accepts(pattern, "1") && !letters(pattern)) return accepts(pattern, "-1") ? "Use a whole number without leading zeros." : "Use zero or a positive number without leading zeros or a sign.";
   const shape = timeShape(pattern);
   if (shape) return shape === "HH:MM" ? "Enter a time of day as HH:MM, such as 09:30." : "Enter a moment in UTC as YYYY-MM-DDTHH:MM:SSZ, such as 2028-02-01T09:30:00Z.";
   if (accepts(pattern, "a-b_1.c:d") && !accepts(pattern, "a b") && !accepts(pattern, "a/b")) return "Use only letters, digits and the signs - _ . : without spaces.";
