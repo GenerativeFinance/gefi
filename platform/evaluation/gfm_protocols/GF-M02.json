@@ -1,0 +1,309 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M02",
+  "version": "v1",
+  "title": "Portfolio weights against an exact test of optimality at every corner of the allowed set",
+  "registeredAt": "2026-12-27T15:08:31Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Are the weights of the portfolio optimiser allowed by the limits, and does no other allowed set of weights give a better value of the stated objective?",
+    "rationale": "Weights that break a limit, or that are called optimal while a better set exists, would mislead a reader about a portfolio."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, state-mismatch-count, limit-violation-count, optimality-gap-max, tie-rule-mismatch-count, amount-mismatch-count, asset-order-dependence-count, capital-homogeneity-mismatch-count, covariance-homogeneity-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one set of weights breaks a limit or can be improved, or one state, tie, amount, report or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent test of optimality on public synthetic markets.",
+    "prohibited": [
+      "Choosing a real portfolio",
+      "Evidence that a supplied return or covariance is a good forecast"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "portfolio-2026-12-03",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed returns, covariances and limits; no market or customer data",
+        "snapshotSha256": "8b1cb4b96d90d23da52422d462c4a215e140dfe65a5e95dcf747d524aac5a2ab"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any measuring code existed and before any grid case was run. The 15 checks of the reference study were known to pass, and the source of the engine had been read."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen portfolio-2026-12-03 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "state-mismatch-count",
+      "unit": "executions",
+      "description": "Computed executions called optimal while no allowed weights exist, or infeasible while they exist, or that carry weights without being optimal, or a case of the grid outside the refusal list that returns an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "limit-violation-count",
+      "unit": "limits",
+      "description": "Bounds, group caps, turnover limits or the sum of one that the reported weights break",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "optimality-gap-max",
+      "unit": "objective",
+      "description": "max over optimal executions and corners of the allowed set of the fall of the objective's slope from the reported weights towards that corner",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "tie-rule-mismatch-count",
+      "unit": "executions",
+      "description": "Optimal executions whose weights are not the lexicographically smallest among all optima: the smallest first weight, then the smallest second weight, and so on",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "amount-mismatch-count",
+      "unit": "fields",
+      "description": "Per optimal execution: objective, exposures, expected return, variance, effective variance, budget residual, turnover or a row of the limit report differing from the exact recomputation, or a volatility further than a relative 1e-15 from the root of the variance",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "asset-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which listing the assets in reverse order changes the state or the objective, or changes the weights when only one optimum exists",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "capital-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which multiplying the capital by k changes a weight or does not multiply every exposure by k",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "covariance-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which multiplying covariance and ridge by k and dividing the risk aversion by k changes a weight",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "optimal-count",
+      "unit": "executions",
+      "description": "computed executions with weights",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "infeasible-count",
+      "unit": "executions",
+      "description": "computed executions whose limits cannot all hold",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "several-optima-count",
+      "unit": "executions",
+      "description": "optimal executions with more than one optimum",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "held-out-performance",
+      "unit": "ratio",
+      "description": "unavailable: no permitted market history is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "approved-benchmark-comparison",
+      "unit": "ratio",
+      "description": "unavailable: no approved benchmark portfolio is supplied",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "certificate in gfm_measures/gf_m02.py from the declared conventions of portfolio-optimiser-1.0.0: the allowed set is the set of weights that sum to one and meet every bound, group cap and turnover limit, and it is the hull of its corners; a set of weights is optimal exactly when it is allowed and the slope of the convex objective at it does not fall towards any corner; the allowed set is empty exactly when it has no corner; among equal optima the lexicographically smallest is due, found among the corners of the set of all optima; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 15,
+      "description": "Every hand-derived check of the frozen portfolio-2026-12-03 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "state-mismatch-count",
+      "metricId": "state-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions called optimal while no allowed weights exist, or infeasible while they exist, or that carry weights without being optimal, or a case of the grid outside the refusal list that returns an error",
+      "basis": "exact_invariant",
+      "rationale": "An empty set is found exactly."
+    },
+    {
+      "id": "limit-violation-count",
+      "metricId": "limit-violation-count",
+      "unit": "limits",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Bounds, group caps, turnover limits or the sum of one that the reported weights break",
+      "basis": "exact_invariant",
+      "rationale": "Weights are exact fractions, so a limit holds or it does not."
+    },
+    {
+      "id": "optimality-gap-max",
+      "metricId": "optimality-gap-max",
+      "unit": "objective",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over optimal executions and corners of the allowed set of the fall of the objective's slope from the reported weights towards that corner",
+      "basis": "exact_invariant",
+      "rationale": "For a convex objective no fall towards any corner means that nothing better is allowed."
+    },
+    {
+      "id": "tie-rule-mismatch-count",
+      "metricId": "tie-rule-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Optimal executions whose weights are not the lexicographically smallest among all optima: the smallest first weight, then the smallest second weight, and so on",
+      "basis": "exact_invariant",
+      "rationale": "The rule for equal optima is stated exactly."
+    },
+    {
+      "id": "amount-mismatch-count",
+      "metricId": "amount-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per optimal execution: objective, exposures, expected return, variance, effective variance, budget residual, turnover or a row of the limit report differing from the exact recomputation, or a volatility further than a relative 1e-15 from the root of the variance",
+      "basis": "exact_invariant",
+      "rationale": "Every reported number follows from the weights and the inputs."
+    },
+    {
+      "id": "asset-order-dependence-count",
+      "metricId": "asset-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the assets in reverse order changes the state or the objective, or changes the weights when only one optimum exists",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list of assets has no meaning."
+    },
+    {
+      "id": "capital-homogeneity-mismatch-count",
+      "metricId": "capital-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which multiplying the capital by k changes a weight or does not multiply every exposure by k",
+      "basis": "exact_invariant",
+      "rationale": "Weights do not depend on the amount of money."
+    },
+    {
+      "id": "covariance-homogeneity-mismatch-count",
+      "metricId": "covariance-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which multiplying covariance and ridge by k and dividing the risk aversion by k changes a weight",
+      "basis": "exact_invariant",
+      "rationale": "The unit in which risk is counted cannot change the choice."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Records that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M02@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic records only: a passed criterion says nothing about whether a supplied return or covariance will come true",
+    "At most four assets, long only, without lots, taxes or trading costs",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M02.json",
+    "sha256": "615ad626b1a1b45f024447789465c1b1dd780375814b9c30212fcd2bd073e9b5"
+  }
+}

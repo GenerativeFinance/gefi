@@ -1,0 +1,420 @@
+{
+  "input": {
+    "market": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "asOfDate": "2026-12-31",
+      "period": {
+        "start": "2027-01-01",
+        "endExclusive": "2027-04-01",
+        "returnType": "simple"
+      },
+      "covarianceAsOfDate": "2026-12-31",
+      "covariancePeriod": {
+        "start": "2027-01-01",
+        "endExclusive": "2027-04-01",
+        "returnType": "simple"
+      },
+      "returnUnit": "decimal_return",
+      "covarianceUnit": "decimal_return_squared",
+      "assetIds": [
+        "shares",
+        "bonds",
+        "gold"
+      ],
+      "assetCurrencies": [
+        "USD",
+        "USD",
+        "USD"
+      ],
+      "expectedReturns": [
+        "0.025",
+        "0.01",
+        "0.012"
+      ],
+      "covarianceAssetIds": [
+        "shares",
+        "bonds",
+        "gold"
+      ],
+      "covariance": [
+        [
+          "0.04",
+          "0.002",
+          "0.004"
+        ],
+        [
+          "0.002",
+          "0.0025",
+          "0.0005"
+        ],
+        [
+          "0.004",
+          "0.0005",
+          "0.01"
+        ]
+      ],
+      "expectedReturnsSourceId": "made-up-returns",
+      "covarianceSourceId": "made-up-covariance",
+      "ridge": "0"
+    },
+    "capitalMinor": "100000000",
+    "objective": "mean_variance",
+    "riskAversion": "2",
+    "limits": {
+      "lower": [
+        "0",
+        "0",
+        "0"
+      ],
+      "upper": [
+        "0.5",
+        "0.7",
+        "0.5"
+      ],
+      "groups": [
+        {
+          "id": "not-bonds",
+          "assetIds": [
+            "shares",
+            "gold"
+          ],
+          "maxWeight": "0.6"
+        }
+      ],
+      "currentWeights": [
+        "0.4",
+        "0.4",
+        "0.2"
+      ],
+      "maxTurnover": "0.1"
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M02",
+    "modelVersion": "portfolio-optimiser-1.0.0",
+    "configurationSha256": "b93dc189ef26c1f033cbfda07c74138261229d2e44b7b27617e9f5e22cb322fd",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "period": {
+      "start": "2027-01-01",
+      "endExclusive": "2027-04-01",
+      "returnType": "simple"
+    },
+    "solver": "exact_rational_active_faces_max4",
+    "psdTolerance": "0",
+    "symmetryTolerance": "0",
+    "regularization": "0",
+    "objectiveKind": "mean_variance",
+    "feasibleCandidatesEvaluated": 10,
+    "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+    "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+    "computationStatus": "optimal",
+    "objective": {
+      "numerator": "-1819",
+      "denominator": "200000"
+    },
+    "weights": [
+      {
+        "assetId": "shares",
+        "weight": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "exposureMinor": {
+          "numerator": "30000000",
+          "denominator": "1"
+        }
+      },
+      {
+        "assetId": "bonds",
+        "weight": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "exposureMinor": {
+          "numerator": "50000000",
+          "denominator": "1"
+        }
+      },
+      {
+        "assetId": "gold",
+        "weight": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "exposureMinor": {
+          "numerator": "20000000",
+          "denominator": "1"
+        }
+      }
+    ],
+    "expectedReturn": {
+      "numerator": "149",
+      "denominator": "10000"
+    },
+    "variance": {
+      "numerator": "1161",
+      "denominator": "200000"
+    },
+    "effectiveVariance": {
+      "numerator": "1161",
+      "denominator": "200000"
+    },
+    "volatility": 0.07619055059520177,
+    "budgetResidual": {
+      "numerator": "0",
+      "denominator": "1"
+    },
+    "constraintReport": [
+      {
+        "id": "lower:shares",
+        "lhs": {
+          "numerator": "-3",
+          "denominator": "10"
+        },
+        "upper": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "binding": false
+      },
+      {
+        "id": "lower:bonds",
+        "lhs": {
+          "numerator": "-1",
+          "denominator": "2"
+        },
+        "upper": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "binding": false
+      },
+      {
+        "id": "lower:gold",
+        "lhs": {
+          "numerator": "-1",
+          "denominator": "5"
+        },
+        "upper": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "upper:shares",
+        "lhs": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "upper": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "upper:bonds",
+        "lhs": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "upper": {
+          "numerator": "7",
+          "denominator": "10"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "upper:gold",
+        "lhs": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "upper": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "slack": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "binding": false
+      },
+      {
+        "id": "group:not-bonds",
+        "lhs": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "upper": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:---",
+        "lhs": {
+          "numerator": "-1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "-4",
+          "denominator": "5"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:--+",
+        "lhs": {
+          "numerator": "-3",
+          "denominator": "5"
+        },
+        "upper": {
+          "numerator": "-2",
+          "denominator": "5"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:-+-",
+        "lhs": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "binding": true
+      },
+      {
+        "id": "turnover:-++",
+        "lhs": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "upper": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "slack": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "binding": true
+      },
+      {
+        "id": "turnover:+--",
+        "lhs": {
+          "numerator": "-2",
+          "denominator": "5"
+        },
+        "upper": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:+-+",
+        "lhs": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "slack": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:++-",
+        "lhs": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "upper": {
+          "numerator": "4",
+          "denominator": "5"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:+++",
+        "lhs": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "6",
+          "denominator": "5"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "binding": false
+      }
+    ],
+    "oneWayTurnover": {
+      "numerator": "1",
+      "denominator": "10"
+    }
+  }
+}

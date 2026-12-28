@@ -114,7 +114,7 @@ export async function replayGfmExperiments(opts: {
   /** The replay runner's own identity, measured by the caller at replay time; never copied from the original manifest. */
   runner: (experimentId: string) => Promise<ReplayRunnerIdentity>;
   /** Executes the experiment again and returns the new report bytes. */
-  execute: (experimentId: string) => Uint8Array;
+  execute: (experimentId: string) => Uint8Array | Promise<Uint8Array>;
   allowAccess?: (context: Admission, manifest: RunManifest, operation: "retrieve" | "rerun") => boolean;
   /** Refuse an invalid wall-clock value (true) or only record it (false). Defaults to GFM_REPLAY_WALL_CLOCK_ENFORCED. */
   enforceWallClockValues?: boolean;
@@ -155,7 +155,7 @@ export async function replayGfmExperiments(opts: {
     replays.registerRunner({ id: `gfm-replay-${experimentId}`, modelVersionId: runner.modelVersionId,
       sourceRevision: runner.sourceRevision, sourceDigest: runner.sourceDigest, environmentDigest: runner.environmentDigest,
       engine: runner.engine, deterministic,
-      execute: async () => (output = opts.execute(experimentId)) });
+      execute: async () => (output = await opts.execute(experimentId)) });
     const replay = await replays.rerun(opts.context, { mode: deterministic ? "exact_replay" : "approximate_rerun", receiptId: receipt.id,
       runnerId: `gfm-replay-${experimentId}`, newAttemptId: `${experimentId}-replay-1`, derivedRunId: `${experimentId}-replay`,
       now: new Date().toISOString() }, protocol, measurement);

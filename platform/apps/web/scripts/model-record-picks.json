@@ -36,14 +36,8 @@
    }
   },
   "GF-M02": {
-   "version": {
-    "file": "portfolio-optimiser-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded portfolio studies measured this one, which chooses the weights. The other version, black-litterman-returns-1.0.0, turns supplied views into expected returns and chooses no weights. Its file says that no study was run on it.",
-    "measuredIn": ["platform/evaluation/results/gfm02-min-variance/final-attempt-1.json", "platform/evaluation/results/gfm02-regime-distribution/final-attempt-1.json"],
-    "others": ["black-litterman-returns-1.0.0.json"]
-   },
-   "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm02-min-variance-v1.json"}],
+   "version": {"file":"portfolio-optimiser-1.0.0.json","chosenBy":"admitted","others":["black-litterman-returns-1.0.0.json"]},
+   "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M02.json","at":"researchQuestion.question"}],
    "outputs": [
     {"path":"weights[0].weight","label":"Share of the capital in each asset","kind":"ratio","unit":"units.weightsAndReturns","words":"Dimensionless fractions.","exampleLabel":"Share of the capital in the first asset"},
     {"path":"expectedReturn","label":"Expected return of the portfolio","kind":"ratio","unit":"units.weightsAndReturns","words":"Dimensionless fractions."},
@@ -2849,21 +2843,23 @@
    ]
   },
   "GF-M70": {
+   "version": {"file":"risk-parity-1.0.1.json","chosenBy":"admitted"},
    "question": [
+    {"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M70.json","at":"researchQuestion.question"},
     {"kind":"research","file":"_research/risk-parity-allocator.md","quote":"The most common asset-allocation implementation is equal risk contribution (ERC): portfolio weights are chosen so each asset or asset class contributes the same amount to a selected measure of portfolio risk."}
    ],
    "outputs": [
-    {"path":"weights[0].weight","label":"Weight of each asset","kind":"number","exampleLabel":"Weight of asset a"},
-    {"path":"candidate.requiredLeverage","label":"Money invested for each unit of your own capital","kind":"number"},
+    {"path":"weights[0].weight","label":"Weight of each asset","kind":"ratio","unit":"units.weights","exampleLabel":"Weight of asset a"},
+    {"path":"candidate.requiredLeverage","label":"Money invested for each unit of your own capital","kind":"ratio","unit":"units.leverage"},
     {"path":"candidate.exposuresMinor","label":"Amount for each asset","kind":"rows"}
    ],
    "inputs": [
-    {"path":"riskBudgets","label":"Part of the risk that each asset may carry","kind":"number"},
+    {"path":"riskBudgets","label":"Part of the risk that each asset may carry","kind":"ratio","unit":"units.weights"},
     {"path":"market.covariance","label":"How the asset returns move, alone and together","kind":"rows"},
-    {"path":"capitalMinor","label":"Your own capital, in the smallest unit of the currency","kind":"number"},
-    {"path":"limits.lower","label":"Smallest weight of each asset","kind":"number"},
-    {"path":"limits.upper","label":"Largest weight of each asset","kind":"number"},
-    {"path":"maxLeverage","label":"Largest amount invested for each unit of capital","kind":"number"}
+    {"path":"capitalMinor","label":"Your own capital","kind":"minor_units","unit":"units.money"},
+    {"path":"limits.lower","label":"Smallest weight of each asset","kind":"ratio","unit":"units.weights"},
+    {"path":"limits.upper","label":"Largest weight of each asset","kind":"ratio","unit":"units.weights"},
+    {"path":"maxLeverage","label":"Largest amount invested for each unit of capital","kind":"ratio","unit":"units.leverage"}
    ],
    "method": {
     "give": "You give one to four assets, a table that says how their returns move alone and together, the part of the risk that each asset may carry, your capital, and your limits.",
@@ -2883,8 +2879,8 @@
     "working": ["cases[diagonal_unequal].reference"],
     "inputs": [{"path":"market.assetIds","label":"Assets","kind":"text"}],
     "outputs": [
-     {"path":"weights[1].weight","label":"Weight of asset b","kind":"number"},
-     {"path":"comparisons.equalWeight.risk.volatility","label":"Movement of an equal split in the period","kind":"number"},
+     {"path":"weights[1].weight","label":"Weight of asset b","kind":"ratio","unit":"units.weights"},
+     {"path":"comparisons.equalWeight.risk.volatility","label":"Movement of an equal split in the period","kind":"ratio","unit":"units.covariance"},
      {"path":"solverStatus","label":"Was an answer found?","kind":"status"}
     ],
     "origin": {"at":"scope"}
@@ -2897,9 +2893,6 @@
    "missingValues": [
     {"file":"platform/services/quant-engine/RISK-PARITY-HANDOFF.md","quote":"Non-convergence returns solver_failed with null weights."},
     {"file":"platform/services/quant-engine/RISK-PARITY-HANDOFF.md","quote":"Singular/zero-risk covariance remains unavailable"}
-   ],
-   "units": [
-    {"file":"platform/services/quant-engine/RISK-PARITY-HANDOFF.md","quote":"Distinguish normalized diagnostic composition from gross asset weights, exact rational minor-unit exposures/borrowing/cash, fractional period volatility, risk-share and variance/stddev-contribution units."}
    ]
   },
   "GF-M71": {

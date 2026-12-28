@@ -7686,7 +7686,15 @@
             {"id": "half", "label": "Split in half", "list": 2, "field": "", "role": "comparison"},
             {"id": "calm", "label": "Smallest planned ups and downs", "list": 3, "field": "", "role": "comparison"}
           ],
-          "test": {"name": "Later months of small cases", "outcome": "later:status"},
+          "test": {
+            "name": "Later months of small cases",
+            "outcome": "later:status",
+            "note": "These cases were calculated with another version than the one that is declared today.",
+            "because": [
+              "later:cases[id=equal-weight-variance-drawdown].observed.modelVersion",
+              "later:cases[id=equal-weight-variance-drawdown].observed.baseModelVersion"
+            ]
+          },
           "data": {"label": "Made-up (synthetic) data", "stated": "later:cases[id=equal-weight-variance-drawdown].observed.returnsSourceId"}
         },
         {
@@ -7733,7 +7741,15 @@
             }
           ],
           "missing": "Without a split by risk only the two simple splits have a result, and a refused input is not calculated.",
-          "test": {"name": "Later months of small cases", "outcome": "later:status"},
+          "test": {
+            "name": "Later months of small cases",
+            "outcome": "later:status",
+            "note": "These cases were calculated with another version than the one that is declared today.",
+            "because": [
+              "later:cases[id=equal-weight-variance-drawdown].observed.modelVersion",
+              "later:cases[id=equal-weight-variance-drawdown].observed.baseModelVersion"
+            ]
+          },
           "data": {"label": "Made-up (synthetic) data", "stated": "later:scope"}
         }
       ]

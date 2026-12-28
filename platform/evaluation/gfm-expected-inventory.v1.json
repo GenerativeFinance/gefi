@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "experiments": {
+    "GF-M02": {
+      "protocolSha256": "fcc34c0fa27953e2ffbdd3f678ccae7c94a5cb1ede8197a53d7032bc019dcd10",
+      "referenceChecks": 15,
+      "modelExecutions": 188,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "15 checks on the 10 frozen reference cases. 10 reference executions plus 178: 13 markets x 3 objectives = 39, the same 39 with the assets in reverse order, with 1000 times the capital, and with another unit of risk, and 22 refusals."
+    },
     "GF-M17": {
       "protocolSha256": "4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0",
       "referenceChecks": 23,
@@ -278,6 +285,13 @@
           "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7"
         }
       ]
+    },
+    "GF-M70": {
+      "protocolSha256": "9a3902bc38a6addd1b8795c41edd8788368925e013b941086c8fce47b6a51483",
+      "referenceChecks": 10,
+      "modelExecutions": 231,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "10 checks on the 10 frozen reference cases. 10 reference executions plus 221: 12 markets x 5 scalings = 60, the same 60 with the assets in reverse order and with 1000 times the capital, the 24 without a target with 4 times the covariance, 3 with a limit of one step, and 14 refusals."
     },
     "GF-M77": {
       "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",

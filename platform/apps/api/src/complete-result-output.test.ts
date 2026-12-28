@@ -77,3 +77,42 @@ it("accepts classes that were sent in another order than their ids", () => {
   const { input, output } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/declarations/waterfall-1.0.0-example.json", import.meta.url), "utf8"));
   expect(checkedOutput("waterfall-1_0_0", "waterfall-1.0.0", { ...input, classes: [...input.classes].reverse() }, output)).toMatchObject({ status: "passed" });
 });
+
+describe.each([
+  { versionId: "portfolio-optimiser-1_0_0", tag: "portfolio-optimiser-1.0.0", found: "optimal", none: ["infeasible"], study: "portfolio-2026-12-03" },
+  { versionId: "risk-parity-1_0_1", tag: "risk-parity-1.0.1", found: "computed_provisional", study: "risk-parity-scaled-2026-12-03",
+    none: ["infeasible_exact_risk_budgets_under_limits", "infeasible_target_volatility_leverage", "unavailable_zero_target_risk_budget", "unavailable_original_zero_risk",
+      "unavailable_zero_risk", "unavailable_singular_covariance"] },
+])("output rule of $tag (#115, #182)", ({ versionId, tag, found, none, study }) => {
+  const { cases } = JSON.parse(readFileSync(new URL(`../../../services/quant-engine/tests/reference_studies/${study}-observed.json`, import.meta.url), "utf8"));
+  const { input, observed } = cases.find((entry: { observed: { computationStatus: string } }) => entry.observed.computationStatus === found);
+  const check = (change: Record<string, unknown> = {}) => checkedOutput(versionId, tag, input, { ...observed, ...change });
+
+  it("accepts a recorded result", () => {
+    expect(observed.weights.length).toBeGreaterThan(1);
+    expect(check()).toEqual({ status: "passed", reason: "valuation_output_recorded" });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "0.9.0" }],
+    ["the other model", { model: tag.startsWith("risk") ? "GF-M02" : "GF-M70" }],
+    ["another currency", { currency: "EUR" }],
+    ["another money unit", { minorDigits: 0 }],
+    ["another period", { period: { ...observed.period, endExclusive: "2030-01-01" } }],
+    ["a missing asset", { weights: observed.weights.slice(1) }],
+    ["assets in another order", { weights: [...observed.weights].reverse() }],
+    ["a result without weights", { weights: null }],
+    ["weights beside a reason why there are none", { computationStatus: none[0] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("blocks a run without weights, and calls an unfinished search inconclusive", () => {
+    for (const computationStatus of none) expect(check({ computationStatus, weights: null })).toEqual({ status: "blocked", reason: computationStatus });
+    expect(check({ computationStatus: "solver_failed", weights: null })).toEqual({ status: "inconclusive", reason: "solver_failed" });
+    expect(() => check({ computationStatus: "unknown", weights: null })).toThrow();
+    const refusal = { model: observed.model, modelVersion: tag, computationStatus: "blocked", code: "UNSUPPORTED_CAPABILITY" };
+    expect(checkedOutput(versionId, tag, input, refusal)).toEqual({ status: "blocked", reason: "UNSUPPORTED_CAPABILITY" });
+    expect(() => checkedOutput(versionId, tag, input, { ...refusal, modelVersion: "0.9.0" })).toThrow();
+  });
+});

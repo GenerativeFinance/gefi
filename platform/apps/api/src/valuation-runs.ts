@@ -81,6 +81,13 @@ const workingCapitalInput = z.object({ periods: z.array(z.object({ startDate: z.
 // GF-M83, GF-M89 and GF-M90 answer an input that asks for a proof with this result, which names no currency.
 const proofRefusal = z.object({ modelVersion: z.string(), computationStatus: z.literal("blocked"), code: z.literal("UNSUPPORTED_CAPABILITY") });
 
+// GF-M02 and GF-M70 give one weight for each supplied asset, in the same order, or no weights and a reason.
+const portfolioOutput = moneyContext.extend({ model: z.enum(["GF-M02", "GF-M70"]), modelVersion: z.string(), period: z.record(z.string(), z.json()),
+  weights: z.array(z.looseObject({ assetId: z.string() })).nullable(),
+  computationStatus: z.enum(["optimal", "infeasible", "computed_provisional", "infeasible_exact_risk_budgets_under_limits", "infeasible_target_volatility_leverage",
+    "unavailable_zero_target_risk_budget", "unavailable_original_zero_risk", "unavailable_zero_risk", "unavailable_singular_covariance", "solver_failed"]) });
+const portfolioInput = moneyContext.extend({ period: z.json(), assetIds: z.array(z.string()) });
+
 // GF-M61 and GF-M65 return the input they used, and no currency exponent or no currency at all.
 const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.string(), z.json()),
   permittedUse: z.enum(["research_signal_only_no_execution", "research_simulation_only"]) }).and(z.union([
@@ -149,6 +156,20 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     // A stale quote, missing terms or a known outcome suspends the signal. The result lists which.
     return "signalStatus" in summary && summary.signalStatus === "suspended" ? { status: "blocked", reason: "signal_suspended" } as const
       : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "portfolio-optimiser-1_0_0" || versionId === "risk-parity-1_0_1") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = portfolioOutput.parse(output), market = portfolioInput.parse(input.market);
+    const found = result.computationStatus === "optimal" || result.computationStatus === "computed_provisional";
+    if (result.model !== (versionId === "risk-parity-1_0_1" ? "GF-M70" : "GF-M02") || result.modelVersion !== tag || result.currency !== market.currency
+        || result.minorDigits !== market.minorDigits || canonical(result.period) !== canonical(market.period)
+        || canonical(result.weights && idsOf(result.weights, "assetId")) !== canonical(found ? market.assetIds : null)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // A search that ends before it is close enough says nothing about the portfolio. Limits that cannot be met do.
+    return found ? { status: "passed", reason: "valuation_output_recorded" } as const
+      : { status: result.computationStatus === "solver_failed" ? "inconclusive" : "blocked", reason: result.computationStatus } as const;
   }
   if (versionId === "depeg-monitor-1_0_0") {
     const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : depegOutput.parse(output);

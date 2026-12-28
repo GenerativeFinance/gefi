@@ -1,0 +1,793 @@
+{
+  "input": {
+    "market": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "asOfDate": "2026-12-31",
+      "period": {
+        "start": "2027-01-01",
+        "endExclusive": "2027-04-01",
+        "returnType": "simple"
+      },
+      "covarianceAsOfDate": "2026-12-31",
+      "covariancePeriod": {
+        "start": "2027-01-01",
+        "endExclusive": "2027-04-01",
+        "returnType": "simple"
+      },
+      "returnUnit": "decimal_return",
+      "covarianceUnit": "decimal_return_squared",
+      "assetIds": [
+        "shares",
+        "bonds",
+        "gold"
+      ],
+      "assetCurrencies": [
+        "USD",
+        "USD",
+        "USD"
+      ],
+      "expectedReturns": [
+        "0.02",
+        "0.01",
+        "0.01"
+      ],
+      "covarianceAssetIds": [
+        "shares",
+        "bonds",
+        "gold"
+      ],
+      "covariance": [
+        [
+          "0.04",
+          "0.002",
+          "0.004"
+        ],
+        [
+          "0.002",
+          "0.0025",
+          "0.0005"
+        ],
+        [
+          "0.004",
+          "0.0005",
+          "0.01"
+        ]
+      ],
+      "expectedReturnsSourceId": "made-up-returns",
+      "covarianceSourceId": "made-up-covariance",
+      "ridge": "0"
+    },
+    "capitalMinor": "100000000",
+    "riskBudgets": [
+      "0.25",
+      "0.25",
+      "0.5"
+    ],
+    "limits": {
+      "lower": [
+        "0",
+        "0",
+        "0"
+      ],
+      "upper": [
+        "0.5",
+        "0.7",
+        "0.5"
+      ],
+      "groups": [
+        {
+          "id": "not-bonds",
+          "assetIds": [
+            "shares",
+            "gold"
+          ],
+          "maxWeight": "0.6"
+        }
+      ],
+      "currentWeights": [
+        "0.4",
+        "0.4",
+        "0.2"
+      ],
+      "maxTurnover": "0.5"
+    },
+    "targetVolatility": "0.06",
+    "maxLeverage": "1.5",
+    "solver": {
+      "maxIterations": 10000,
+      "tolerance": "0.00000000001"
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M70",
+    "modelVersion": "risk-parity-1.0.1",
+    "configurationSha256": "0df804958096d55e8cbe9e899d19496716f27399613fdd3a00b6d52ad391b353",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "period": {
+      "start": "2027-01-01",
+      "endExclusive": "2027-04-01",
+      "returnType": "simple"
+    },
+    "covarianceForRiskBudget": "effective_after_explicit_ridge",
+    "regularization": "0",
+    "psdTolerance": "0",
+    "solverTolerance": 1e-11,
+    "constraintTolerance": 9.999999999999999e-11,
+    "riskBudgets": [
+      "0.25",
+      "0.25",
+      "0.5"
+    ],
+    "solver": "positive_coordinate_descent_quadratic_minus_budget_log",
+    "exposurePolicy": "rationalized_converged_coordinates_continuous_not_posted_trades",
+    "comparisons": {
+      "equalWeight": {
+        "weights": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "risk": {
+          "variance": 0.007277777777777777,
+          "volatility": 0.08530989261379818,
+          "varianceContributions": [
+            0.0051111111111111105,
+            0.0005555555555555554,
+            0.001611111111111111
+          ],
+          "volatilityContributions": [
+            0.059912290995949864,
+            0.006512205543038029,
+            0.018885396074810285
+          ],
+          "riskShares": [
+            0.7022900763358778,
+            0.07633587786259541,
+            0.2213740458015267
+          ]
+        },
+        "constraintReport": [
+          {
+            "id": "lower:shares",
+            "slack": 0.3333333333333333,
+            "withinTolerance": true
+          },
+          {
+            "id": "lower:bonds",
+            "slack": 0.3333333333333333,
+            "withinTolerance": true
+          },
+          {
+            "id": "lower:gold",
+            "slack": 0.3333333333333333,
+            "withinTolerance": true
+          },
+          {
+            "id": "upper:shares",
+            "slack": 0.16666666666666669,
+            "withinTolerance": true
+          },
+          {
+            "id": "upper:bonds",
+            "slack": 0.36666666666666664,
+            "withinTolerance": true
+          },
+          {
+            "id": "upper:gold",
+            "slack": 0.16666666666666669,
+            "withinTolerance": true
+          },
+          {
+            "id": "group:not-bonds",
+            "slack": -0.06666666666666665,
+            "withinTolerance": false
+          },
+          {
+            "id": "turnover:---",
+            "slack": 1.0,
+            "withinTolerance": true
+          },
+          {
+            "id": "turnover:--+",
+            "slack": 0.7333333333333334,
+            "withinTolerance": true
+          },
+          {
+            "id": "turnover:-+-",
+            "slack": 1.1333333333333333,
+            "withinTolerance": true
+          },
+          {
+            "id": "turnover:-++",
+            "slack": 0.8666666666666667,
+            "withinTolerance": true
+          },
+          {
+            "id": "turnover:+--",
+            "slack": 1.1333333333333333,
+            "withinTolerance": true
+          },
+          {
+            "id": "turnover:+-+",
+            "slack": 0.8666666666666667,
+            "withinTolerance": true
+          },
+          {
+            "id": "turnover:++-",
+            "slack": 1.2666666666666668,
+            "withinTolerance": true
+          },
+          {
+            "id": "turnover:+++",
+            "slack": 1.0,
+            "withinTolerance": true
+          }
+        ]
+      },
+      "constrainedMinimumVariance": {
+        "model": "GF-M02",
+        "modelVersion": "portfolio-optimiser-1.0.0",
+        "configurationSha256": "b7b7573cf9243f0f435797d5f56c6abd9346251bc30297e93cb9f360acc87aa4",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "minorDigits": 2,
+        "period": {
+          "start": "2027-01-01",
+          "endExclusive": "2027-04-01",
+          "returnType": "simple"
+        },
+        "solver": "exact_rational_active_faces_max4",
+        "psdTolerance": "0",
+        "symmetryTolerance": "0",
+        "regularization": "0",
+        "objectiveKind": "minimum_variance",
+        "feasibleCandidatesEvaluated": 8,
+        "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+        "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+        "computationStatus": "optimal",
+        "objective": {
+          "numerator": "13001",
+          "denominator": "5600000"
+        },
+        "weights": [
+          {
+            "assetId": "shares",
+            "weight": {
+              "numerator": "1",
+              "denominator": "56"
+            },
+            "exposureMinor": {
+              "numerator": "12500000",
+              "denominator": "7"
+            }
+          },
+          {
+            "assetId": "bonds",
+            "weight": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "exposureMinor": {
+              "numerator": "70000000",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "gold",
+            "weight": {
+              "numerator": "79",
+              "denominator": "280"
+            },
+            "exposureMinor": {
+              "numerator": "197500000",
+              "denominator": "7"
+            }
+          }
+        ],
+        "expectedReturn": {
+          "numerator": "57",
+          "denominator": "5600"
+        },
+        "variance": {
+          "numerator": "13001",
+          "denominator": "5600000"
+        },
+        "effectiveVariance": {
+          "numerator": "13001",
+          "denominator": "5600000"
+        },
+        "volatility": 0.04818305867062762,
+        "budgetResidual": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "constraintReport": [
+          {
+            "id": "lower:shares",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "56"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "56"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:bonds",
+            "lhs": {
+              "numerator": "-7",
+              "denominator": "10"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "binding": false
+          },
+          {
+            "id": "lower:gold",
+            "lhs": {
+              "numerator": "-79",
+              "denominator": "280"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "79",
+              "denominator": "280"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:shares",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "56"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "slack": {
+              "numerator": "27",
+              "denominator": "56"
+            },
+            "binding": false
+          },
+          {
+            "id": "upper:bonds",
+            "lhs": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "upper": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "slack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "binding": true
+          },
+          {
+            "id": "upper:gold",
+            "lhs": {
+              "numerator": "79",
+              "denominator": "280"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "slack": {
+              "numerator": "61",
+              "denominator": "280"
+            },
+            "binding": false
+          },
+          {
+            "id": "group:not-bonds",
+            "lhs": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "upper": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:---",
+            "lhs": {
+              "numerator": "-1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:--+",
+            "lhs": {
+              "numerator": "-61",
+              "denominator": "140"
+            },
+            "upper": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "117",
+              "denominator": "140"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:-+-",
+            "lhs": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:-++",
+            "lhs": {
+              "numerator": "27",
+              "denominator": "28"
+            },
+            "upper": {
+              "numerator": "6",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "33",
+              "denominator": "140"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:+--",
+            "lhs": {
+              "numerator": "-27",
+              "denominator": "28"
+            },
+            "upper": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "247",
+              "denominator": "140"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:+-+",
+            "lhs": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "upper": {
+              "numerator": "6",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "8",
+              "denominator": "5"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:++-",
+            "lhs": {
+              "numerator": "61",
+              "denominator": "140"
+            },
+            "upper": {
+              "numerator": "8",
+              "denominator": "5"
+            },
+            "slack": {
+              "numerator": "163",
+              "denominator": "140"
+            },
+            "binding": false
+          },
+          {
+            "id": "turnover:+++",
+            "lhs": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "slack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "binding": false
+          }
+        ],
+        "oneWayTurnover": {
+          "numerator": "107",
+          "denominator": "280"
+        }
+      }
+    },
+    "computationStatus": "computed_provisional",
+    "solverStatus": "converged",
+    "iterations": 7,
+    "stationarityResidual": 1.8418599978531347e-13,
+    "candidate": {
+      "composition": [
+        {
+          "assetId": "shares",
+          "weight": {
+            "numerator": "2017512104284416",
+            "denominator": "17146353811195819"
+          }
+        },
+        {
+          "assetId": "bonds",
+          "weight": {
+            "numerator": "8650428573244268",
+            "denominator": "17146353811195819"
+          }
+        },
+        {
+          "assetId": "gold",
+          "weight": {
+            "numerator": "6478413133667135",
+            "denominator": "17146353811195819"
+          }
+        }
+      ],
+      "grossWeights": [
+        {
+          "assetId": "shares",
+          "weight": {
+            "numerator": "8107728834008303550602310207",
+            "denominator": "66977944574983667968750000000"
+          }
+        },
+        {
+          "assetId": "bonds",
+          "weight": {
+            "numerator": "2224849634030159119948118873429",
+            "denominator": "4286588452798954750000000000000"
+          }
+        },
+        {
+          "assetId": "gold",
+          "weight": {
+            "numerator": "1332973964699632970736398066749",
+            "denominator": "3429270762239163800000000000000"
+          }
+        }
+      ],
+      "grossExposure": {
+        "numerator": "1028781228671887",
+        "denominator": "1000000000000000"
+      },
+      "effectiveRisk": {
+        "variance": 0.003401390057422212,
+        "volatility": 0.058321437374452736,
+        "varianceContributions": [
+          0.0008503475143551545,
+          0.000850347514355495,
+          0.0017006950287115628
+        ],
+        "volatilityContributions": [
+          0.01458035934360635,
+          0.014580359343612188,
+          0.029160718687234195
+        ],
+        "riskShares": [
+          0.24999999999988282,
+          0.24999999999998296,
+          0.5000000000001342
+        ]
+      },
+      "originalRisk": {
+        "variance": 0.003401390057422212,
+        "volatility": 0.058321437374452736,
+        "varianceContributions": [
+          0.0008503475143551545,
+          0.000850347514355495,
+          0.0017006950287115628
+        ],
+        "volatilityContributions": [
+          0.01458035934360635,
+          0.014580359343612188,
+          0.029160718687234195
+        ],
+        "riskShares": [
+          0.24999999999988282,
+          0.24999999999998296,
+          0.5000000000001342
+        ]
+      },
+      "riskBudgetResiduals": [
+        -1.1718404024918527e-13,
+        -1.7041923427996153e-14,
+        1.3422596367718143e-13
+      ],
+      "requiredLeverage": 1.028781228671887,
+      "maxLeverage": 1.5,
+      "leverageSlack": 0.4712187713281131,
+      "targetVolatility": 0.06,
+      "achievedVolatility": 0.05999999999999999,
+      "constraintReport": [
+        {
+          "id": "lower:shares",
+          "slack": 0.1176642058422397,
+          "withinTolerance": true
+        },
+        {
+          "id": "lower:bonds",
+          "slack": 0.5045054282967097,
+          "withinTolerance": true
+        },
+        {
+          "id": "lower:gold",
+          "slack": 0.37783036586105057,
+          "withinTolerance": true
+        },
+        {
+          "id": "upper:shares",
+          "slack": 0.3823357941577603,
+          "withinTolerance": true
+        },
+        {
+          "id": "upper:bonds",
+          "slack": 0.1954945717032902,
+          "withinTolerance": true
+        },
+        {
+          "id": "upper:gold",
+          "slack": 0.12216963413894943,
+          "withinTolerance": true
+        },
+        {
+          "id": "group:not-bonds",
+          "slack": 0.10450542829670972,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:---",
+          "slack": 1.0,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:--+",
+          "slack": 0.6443392682778989,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:-+-",
+          "slack": 0.7909891434065806,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:-++",
+          "slack": 0.43532841168447933,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:+--",
+          "slack": 1.5646715883155207,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:+-+",
+          "slack": 1.2090108565934194,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:++-",
+          "slack": 1.3556607317221012,
+          "withinTolerance": true
+        },
+        {
+          "id": "turnover:+++",
+          "slack": 1.0,
+          "withinTolerance": true
+        }
+      ],
+      "exposuresMinor": [
+        {
+          "numerator": "16215457668016607101204620414",
+          "denominator": "1339558891499673359375"
+        },
+        {
+          "numerator": "2224849634030159119948118873429",
+          "denominator": "42865884527989547500000"
+        },
+        {
+          "numerator": "1332973964699632970736398066749",
+          "denominator": "34292707622391638000000"
+        }
+      ],
+      "borrowingRequiredMinor": {
+        "numerator": "28781228671887",
+        "denominator": "10000000"
+      },
+      "uninvestedCashMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "fundingIdentityResidualMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "oneWayTurnover": 0.28233579415776033
+    },
+    "weights": [
+      {
+        "assetId": "shares",
+        "weight": {
+          "numerator": "8107728834008303550602310207",
+          "denominator": "66977944574983667968750000000"
+        }
+      },
+      {
+        "assetId": "bonds",
+        "weight": {
+          "numerator": "2224849634030159119948118873429",
+          "denominator": "4286588452798954750000000000000"
+        }
+      },
+      {
+        "assetId": "gold",
+        "weight": {
+          "numerator": "1332973964699632970736398066749",
+          "denominator": "3429270762239163800000000000000"
+        }
+      }
+    ],
+    "financingCost": "unavailable_borrowing_terms_required"
+  }
+}

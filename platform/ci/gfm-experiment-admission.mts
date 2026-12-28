@@ -23,12 +23,14 @@ export const SESSION03_EXPERIMENTS = ["GF-M17", "GF-M18", "GF-M25", "GF-M26", "G
   "GF-M81", "GF-M82", "GF-M83", "GF-M84"];
 /** Venture and corporate finance experiments over the frozen studies of December 2026 (#146, #147, #148, #149, #150, #152, #153). */
 export const VENTURE_EXPERIMENTS = ["GF-M33", "GF-M34", "GF-M35", "GF-M36", "GF-M37", "GF-M40", "GF-M41"];
+/** Portfolio experiments over the frozen studies of 3 December 2026 (#115, #182). */
+export const PORTFOLIO_EXPERIMENTS = ["GF-M02", "GF-M70"];
 /** Session 04 experiments over frozen, admitted reference studies (#174). */
 export const SESSION04_EXPERIMENTS = ["GF-M61", "GF-M62", "GF-M63", "GF-M64", "GF-M65", "GF-M66"];
 /** The required set. The protocol folder must equal it exactly: an omitted protocol and an unregistered one
  * both fail admission, so discovery can neither drop an experiment nor admit one nobody registered. */
 export const REGISTERED_EXPERIMENTS = [...SESSION02_EXPERIMENTS, ...SESSION02_SYNTHETIC_EXPERIMENTS, ...SESSION03_EXPERIMENTS,
-  ...SESSION04_EXPERIMENTS, ...VENTURE_EXPERIMENTS].sort();
+  ...SESSION04_EXPERIMENTS, ...VENTURE_EXPERIMENTS, ...PORTFOLIO_EXPERIMENTS].sort();
 if (new Set(REGISTERED_EXPERIMENTS).size !== REGISTERED_EXPERIMENTS.length) throw new Error("gfm_registry_duplicate");
 /** Whether an inconsistent report detail (reportDetailInconsistencies) refuses admission. false: it is only reported, in
  * summary.json gfmReportDetail, until hosted runs show no inconsistency on real reports; true makes it fail the stage. */
@@ -331,7 +333,7 @@ export async function admitGfmExperiments(opts: {
   runs: ManifestRepository; evidence: EvidenceRepository; context: Admission;
   scope: { tenantId: string; projectId: string }; sourceRevision: string; sourceDigest: string; environmentDigest: string; policy: string;
   /** The experiment runner (evaluation/gfm_experiments.py); recorded in the manifest parameters. */
-  runner: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string; pythonVersion: string;
+  runner: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string | Promise<string>; pythonVersion: string;
   referencePlans: ReferencePlan[]; producerRoot: string; evaluationRoot: string;
   /** Before execution: each experiment's measurement module, relative to evaluationRoot (the runner's --measures). */
   measures: () => Record<string, Identity>;
@@ -364,7 +366,7 @@ export async function admitGfmExperiments(opts: {
       manifestId: manifest.manifestId, parentAttemptId: null, createdAt: startedAt });
     frozen.push({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement });
   }
-  const reports = opts.observe();
+  const reports = await opts.observe();
   return Promise.all(frozen.map(async ({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement }) => {
     const bytes = readFileSync(join(reports, `${protocol.experimentId}.json`));
     const report = JSON.parse(bytes.toString("utf8")) as Report;

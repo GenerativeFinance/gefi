@@ -101,9 +101,14 @@ class Declared:
         self.assertEqual(report_with(self.declaration["experimentId"], look)["status"], "passed")
         self.assertGreater(len(computed), 40)
 
+    @staticmethod
+    def money(supplied):
+        """Where an input holds its currency and exponent."""
+        return supplied
+
     def check_structural(self, cases):
-        cases = {"extra key": lambda x: x.update(extra=1), "missing key": lambda x: x.pop("minorDigits"), "currency": lambda x: x.update(currency="usd"),
-                 "minor digits": lambda x: x.update(minorDigits=7), **cases}
+        cases = {"extra key": lambda x: x.update(extra=1), "missing key": lambda x: self.money(x).pop("minorDigits"), "currency": lambda x: self.money(x).update(currency="usd"),
+                 "minor digits": lambda x: self.money(x).update(minorDigits=7), **cases}
         for name, change in cases.items():
             with self.subTest(case=name):
                 supplied = self.changed(change)
