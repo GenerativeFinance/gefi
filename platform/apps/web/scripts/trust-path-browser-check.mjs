@@ -95,10 +95,10 @@ try {
   const message = page.locator("#c-msg");
   await message.fill("Fictional test message; please ignore.");
   await page.getByRole("button", { name: /send request|try again/i }).click();
-  const status = page.locator('[role="status"]').filter({ hasText: /accepted|connected/ });
+  const status = page.locator('[role="status"]').filter({ hasText: /arrived|connected/ });
   if (mode === "failing") {
-    await status.getByText("Your request wasn’t accepted.").waitFor();
-    assert.equal(await page.getByRole("button", { name: "Try again" }).count(), 1);
+    await status.getByText("We don’t know whether your request arrived.").waitFor();
+    assert.equal(await page.getByRole("button", { name: "Send again" }).count(), 1);
     assert.ok(webhookHits >= 1, "the failing endpoint was called");
   } else {
     await status.getByText("The contact form isn’t connected yet, so your request wasn’t forwarded.").waitFor();
