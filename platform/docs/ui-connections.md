@@ -275,7 +275,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #1287 | none | An external test and the decision to open. | a person or reviewer |
 | #1291 | none | Archive old claims and the old task list. | an open pull request: #2158 |
 | #1292 | `/workspace/runs` | A browser check that opens a second model. | an open pull request: #2163 |
-| #1294 | `/venture-round-pack` | The browser check still uses the mouse in places. | can be built now: tests only |
+| #1294 | `/venture-round-pack` | Nothing was found missing. The whole journey now runs by keyboard only. | an owner decision: whether the issue is accepted |
 | #1295 | `/reviews/bundle` | The page exists. Two of its design documents are missing. | can be built now: documents only |
 | #1529 | `/home`, `/workspace/access` | What waits for the person, and the files, reports and applications they left unfinished, are listed. An open calculation is not, and the start page keeps its present form. | an owner decision: the #1250 review |
 | #1530 | `/models/builder`, `/scenarios` | Metrics, drafts and comparisons that belong to stored runs. | an owner decision: the #1250 review and a rounding rule |

@@ -1,5 +1,5 @@
 // #1294: the venture round pack on the built web app, against the real owner API and PostgreSQL, through the whole journey:
-// enter inputs, calculate GF-M32, GF-M38 and GF-M31, compare, reopen, ask for a review, approve and export. Run it as
+// enter inputs, calculate GF-M32, GF-M38 and GF-M31, compare, reopen, ask for a review, approve and export. At 1,440 px every step uses the keyboard only. Run it as
 // run-record-browser-check.mjs describes. Identity path: fixture bearer tokens, not a login.
 import assert from "node:assert/strict";
 import { cashForm, roundForm } from "../src/lib/m8/round-pack-inputs.ts";
@@ -23,6 +23,8 @@ async function typeKeys(page, id, value) {
   if (/^\d{4}-/.test(value)) { const [year, month, day] = value.split("-"); await page.keyboard.type(`${month}${day}${year}`); } else await page.keyboard.type(value);
   assert.equal(await page.locator(`[id="${id}"]`).inputValue(), value, id);
 }
+const typeAll = async (page, values) => { for (const [id, value] of Object.entries(values)) await typeKeys(page, id, value); };
+const write = async (page, field, value) => { await pressKey(page, field, "Control+A"); await page.keyboard.type(value); };
 const rounds = Object.fromEntries(round.rounds.flatMap((entry, index) => [[`round-${index + 1}-date`, entry.date], [`round-${index + 1}-dilution`, entry.dilution]]));
 const plain = ({ investment, exitMetric, exitMultiple, exitNetDebt, valuationDate, exitDate, target }) => ({ investment, exitMetric, exitMultiple, exitNetDebt, valuationDate, exitDate, target });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -32,7 +34,7 @@ const cashText = Object.fromEntries(Object.entries(cash).filter(([name]) => !["h
 try {
   for (const width of WIDTHS) {
     const analyst = await person("analyst", width), { page } = analyst, keyboard = width === 1440;
-    const put = async (values) => { if (keyboard) for (const [id, value] of Object.entries(values)) await typeKeys(page, id, value); else await fill(page, values); };
+    const put = async (values) => { if (keyboard) await typeAll(page, values); else await fill(page, values); };
     await page.goto(home);
     await at(page, "valuation.empty").waitFor();
     assert.ok(await page.getByText("No dataset: every input entered by you").isVisible());
@@ -41,7 +43,7 @@ try {
     await at(page, "inputs-invalid").waitFor();
     await page.waitForFunction(() => document.activeElement?.id === "valuation-errors");
     assert.equal(await page.locator("#valuation-errors li").count(), 7);
-    await page.locator("#valuation-errors a").first().click();
+    await pressKey(page, page.locator("#valuation-errors a").first());
     assert.equal(await page.evaluate(() => document.activeElement?.id), "investment");
     assert.ok(!analyst.seen.some((request) => request.method === "POST"));
 
@@ -84,15 +86,15 @@ try {
 
   // GF-M31 on the same balance, beside GF-M38.
   const { analyst, accepted } = globalThis.first, { page } = analyst;
-  await fill(page, plan);
-  await button(page, "Calculate the customer plan").click();
+  await typeAll(page, plan);
+  await pressKey(page, button(page, "Calculate the customer plan"));
   await page.getByTestId("methods").waitFor();
   const startup = await runId(page, "plan");
   const stored = await (await api.call("analyst", `/v1/projects/${ids.project}/runs/${startup}`)).json();
   assert.deepEqual([stored.modelVersionId, stored.input.periods.length, stored.input.openingCashMinor], ["startup-1_0_0", 24, "650000000"]);
 
   // Range: a lost answer is repeated under its key and stored once; one cell stays "Not run"; every value has its own run.
-  await fill(page, { "range-1": "4", "range-2": "8", "range-date": grid.roundSchedule[2].date, "range-dilution": "10" });
+  await typeAll(page, { "range-1": "4", "range-2": "8", "range-date": grid.roundSchedule[2].date, "range-dilution": "10" });
   assert.equal(await page.locator("[data-cell]").count(), 12);
   const before = await runs();
   let lose = true;
@@ -111,7 +113,7 @@ try {
   await page.locator('[data-cell="4x0"] a').waitFor();
   assert.equal(await runs(), before + 1);
   for (const cell of grid.cells.filter((entry) => !entry.baseCase && !(entry.exitMultiplePpm === 4e6 && entry.roundCount === 0) && !(entry.exitMultiplePpm === 8e6 && entry.roundCount === 3)))
-    { await button(page, `Run this cell: ${cell.exitMultiplePpm / 1e6} times, ${cell.roundCount} future rounds`).click(); await page.locator(`[data-cell="${cell.exitMultiplePpm / 1e6}x${cell.roundCount}"] a`).waitFor(); }
+    { await pressKey(page, button(page, `Run this cell: ${cell.exitMultiplePpm / 1e6} times, ${cell.roundCount} future rounds`)); await page.locator(`[data-cell="${cell.exitMultiplePpm / 1e6}x${cell.roundCount}"] a`).waitFor(); }
   const table = async () => Object.fromEntries(await page.locator("[data-cell]").evaluateAll((nodes) => nodes.map((node) => [node.dataset.cell, node.innerText.split("\n")[0].replace(" (base case)", "")])));
   const dollars = (minor) => `USD ${(Number(minor) / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
   const expected = Object.fromEntries(grid.cells.map((cell) => [`${cell.exitMultiplePpm / 1e6}x${cell.roundCount}`, dollars(cell.output.impliedPreMoneyMinor)]));
@@ -126,32 +128,34 @@ try {
   await page.locator('[data-cell="8x2"] a').waitFor();
   assert.deepEqual(await table(), { ...expected, "8x3": "Not run" });
   assert.equal(await figure(page, "valuation", "Implied pre-money"), "USD 5,098,000.00");
-  await page.getByText("Open an earlier valuation").click();
+  await pressKey(page, page.getByText("Open an earlier valuation"));
   await page.getByTestId("saved-rounds").locator("li").nth(3).waitFor();
 
   // Changing the round date after the runway was made: the two are no longer compared. The stored label shows it.
   const shared = page.url();
   const reviewer = await person("partner");
-  await page.getByTestId("valuation-form").getByRole("button", { name: "Copy these inputs to a new round" }).click();
-  await fill(page, { "round-1-date": "2028-08-01" });
-  await button(page, "Calculate the valuation").click();
+  await pressKey(page, page.getByTestId("valuation-form").getByRole("button", { name: "Copy these inputs to a new round" }));
+  await typeAll(page, { "round-1-date": "2028-08-01" });
+  await pressKey(page, button(page, "Calculate the valuation"));
   await at(page, "G11-S24.datesdiffer").waitFor();
 
   // Session ended, no answer, then recovery.
   analyst.intercept = async (route, request) => request.method() === "POST" && (await route.abort("connectionreset"), true);
-  await button(page, "Calculate the valuation").click();
+  await pressKey(page, button(page, "Calculate the valuation"));
   await at(page, "G11-S22.unavailable").waitFor();
   assert.equal(await page.locator("#investment").inputValue(), "5000000");
   analyst.intercept = null;
-  await button(page, "Calculate the valuation").click();
+  await pressKey(page, button(page, "Calculate the valuation"));
   await at(page, "G11-S22.unavailable").waitFor({ state: "detached" });
 
   // Send the reopened pack for review; the reviewer approves the valuation and refuses the runway; the pack shows both.
   await page.goto(shared);
   await page.getByTestId("request-review").waitFor();
-  await page.getByTestId("request-review").getByLabel("Synthetic partner").check();
-  await page.getByLabel("What should they check?").fill("Check the exit multiple and the cash floor");
-  await button(page, "Ask for a review").click();
+  const partner = page.getByTestId("request-review").getByLabel("Synthetic partner");
+  await pressKey(page, partner, "Space");
+  assert.ok(await partner.isChecked());
+  await write(page, page.getByLabel("What should they check?"), "Check the exit multiple and the cash floor");
+  await pressKey(page, button(page, "Ask for a review"));
   await page.locator('[data-review-of="Runway"][data-state="review-pending"]').waitFor();
   await reviewer.page.goto(shared);
   await reviewer.page.getByTestId("read-only").waitFor();
@@ -159,16 +163,16 @@ try {
   assert.equal(await button(reviewer.page, "Calculate the valuation").count(), 0);
   for (const [name, press, state] of [["valuation", "Approve for numbers", "approved"], ["runway", "Reject", "rejected"]]) {
     await reviewer.page.goto(shared);
-    await reviewer.page.getByRole("link", { name: `Open the review of the ${name}` }).click();
-    await reviewer.page.getByLabel("Your reason").fill(`Decision on the ${name}`);
-    await button(reviewer.page, press).click();
+    await pressKey(reviewer.page, reviewer.page.getByRole("link", { name: `Open the review of the ${name}` }));
+    await write(reviewer.page, reviewer.page.getByLabel("Your reason"), `Decision on the ${name}`);
+    await pressKey(reviewer.page, button(reviewer.page, press));
     await reviewer.page.locator(`[data-scope="numerical_validation"][data-state="review-${state}"]`).waitFor();
   }
   await page.reload();
   await page.locator('[data-review-of="Valuation"][data-state="review-approved"]').waitFor();
   await page.locator('[data-review-of="Runway"][data-state="review-rejected"]').waitFor();
   assert.equal(await page.getByTestId("export-panel").count(), 1);
-  await button(page, "Download and check the pack").click();
+  await pressKey(page, button(page, "Download and check the pack"));
   await page.locator('[data-state="export-ready"]').waitFor();
   await checkLayout(page, "reviewed pack");
   await page.screenshot({ path: `${output}/round-pack-reviewed.png`, fullPage: true });
