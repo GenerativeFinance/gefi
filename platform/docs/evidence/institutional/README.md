@@ -104,9 +104,10 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "keeps the preparer, the reviewer, outsiders and the other organization apart"
   - "stops the export when the calculation, the notice, the reviewer or the package changes"
   - "stops reading a gap when a review, the source bytes or the data right changes"
+  - "compares ways to close a gap from its stored figures, and shows them only while the gap may be shown"
   - "keeps the list from other projects and institutions, and refuses writes that skip the service"
 - **Owner decides:** the home jurisdiction and counsel's review before a real funder is accepted (#1254). Whether a notice read 7 days ago still counts as current.
-- **Missing:** nothing reads a funder's website or submits anything. Fees, repayment and dilution are not calculated.
+- **Missing:** nothing reads a funder's website or submits anything. Interest is typed in, not calculated from a rate.
 
 ### Award money and reports (#1573)
 

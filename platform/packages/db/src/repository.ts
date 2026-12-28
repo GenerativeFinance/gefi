@@ -78,7 +78,7 @@ const tables = {
   cashReplays: "domain_cash_replays", valuationReplays: "domain_valuation_replays",
   evidenceReviews: "domain_evidence_reviews", evidenceReviewDecisions: "domain_evidence_review_decisions",
   fundingRecords: "domain_funding_records", reportRecords: "domain_report_records",
-  controlRecords: "domain_control_records", datasetUploadRecords: "domain_dataset_upload_records", auditExportRecords: "domain_audit_export_records", fundingGaps: "domain_funding_gaps", grantRecords: "domain_grant_records", awardRecords: "domain_award_records", sponsoredRecords: "domain_sponsored_records", datedViews: "domain_dated_views",
+  controlRecords: "domain_control_records", datasetUploadRecords: "domain_dataset_upload_records", auditExportRecords: "domain_audit_export_records", fundingGaps: "domain_funding_gaps", financingComparisons: "domain_financing_comparisons", grantRecords: "domain_grant_records", awardRecords: "domain_award_records", sponsoredRecords: "domain_sponsored_records", datedViews: "domain_dated_views",
   accessElevations: "domain_access_elevations", cashDataChanges: "domain_cash_data_changes", accessChangeReceipts: "domain_access_change_receipts",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
   projectNames: "domain_project_names",
@@ -100,7 +100,7 @@ const onlyEnds = (before: MemoryStore["datasetProviderGrants"], after: MemorySto
   JSON.stringify(row) === JSON.stringify(row.revokedAt === null && after[at]!.revokedAt ? { ...after[at], revokedAt: null } : after[at]));
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources",
-  "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes", "fundingRecords", "reportRecords", "controlRecords", "datasetUploadRecords", "auditExportRecords", "fundingGaps", "grantRecords", "awardRecords", "sponsoredRecords", "datedViews", "accessElevations", "accessChangeReceipts", "cashDataChanges"]);
+  "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes", "fundingRecords", "reportRecords", "controlRecords", "datasetUploadRecords", "auditExportRecords", "fundingGaps", "financingComparisons", "grantRecords", "awardRecords", "sponsoredRecords", "datedViews", "accessElevations", "accessChangeReceipts", "cashDataChanges"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 /** The table map and write rules, for a conformance check of another store (#1519). */
 export const repositoryRules = { tables, appendOnly,

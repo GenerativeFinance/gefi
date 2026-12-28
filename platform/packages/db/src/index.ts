@@ -144,6 +144,7 @@ export type MemoryStore = {
   datasetUploadRecords: DatasetUploadRecordRow[];
   auditExportRecords: AuditExportRecordRow[];
   fundingGaps: FundingGapRow[];
+  financingComparisons: FinancingComparisonRow[];
   grantRecords: GrantRecordRow[];
   awardRecords: AwardRecordRow[];
   sponsoredRecords: SponsoredRecordRow[];
@@ -245,6 +246,7 @@ export function createMemoryStore(): MemoryStore {
   datasetUploadRecords: [],
   auditExportRecords: [],
   fundingGaps: [],
+  financingComparisons: [],
   grantRecords: [],
   awardRecords: [],
   sponsoredRecords: [],
@@ -484,6 +486,11 @@ export type DatedViewRow = {
 /** One funding gap that the API calculated from two stored cash results (#1568). The content is null only after retention deleted it. */
 export type FundingGapRow = {
   id: string; organizationId: string; projectId: string; calculationSha256: string; datedRunId: string; planRunId: string;
+  request: unknown; result: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** Ways to close one stored funding gap, compared by the API (#1568). The content is null only after retention deleted it. */
+export type FinancingComparisonRow = {
+  id: string; organizationId: string; projectId: string; gapId: string; comparisonSha256: string;
   request: unknown; result: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
 };
 /** One version of a project's facts, of a call, of a shortlist entry or of a saved search (#1569). */

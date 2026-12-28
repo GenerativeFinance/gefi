@@ -235,6 +235,7 @@ POSTGRES_LIVE_CASES = {
         "agrees with Python on generated schedules, and on which ones it refuses",
         "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
         "lets a funding package cite only a gap that GeFi calculated",
+        "compares ways to close a gap from its stored figures, and shows them only while the gap may be shown",
         "stops reading a gap when a review, the source bytes or the data right changes",
     )),
     "postgres-award-accounts": tuple("award accounts on PostgreSQL " + case for case in (

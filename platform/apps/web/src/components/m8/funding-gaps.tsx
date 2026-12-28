@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { cashCall, formatMinor } from "@/lib/m8/authorized-cash";
 import { gapResponse, gapsResponse, INSTRUMENT, RECEIPT_STATE, runReceipts, toUnits, type Ladder, type RunReceipts, type StoredGap } from "@/lib/m8/funding-records";
 import { Table } from "./dataset-parts";
+import { FinancingComparison } from "./financing-comparison";
 import { Choice, Entries, field, submit, Text, useSend } from "./funding-parts";
 
 type Listed = z.infer<typeof gapsResponse>["gaps"];
@@ -17,7 +18,7 @@ export function FundingGaps({ base, gaps, gap, onGap, onChanged, onError }: Prop
   return <section className="card col" aria-labelledby="gaps" style={{ minWidth: 0 }}>
     <h2 className="b" id="gaps">How much is needed, and by when</h2>
     {gaps.length ? <ul className="sm col" aria-label="Calculations">{gaps.map(row => <li key={row.id}><button type="button" className="btn s wrap" aria-pressed={gap?.id === row.id} onClick={() => void open(row.id)}>Calculation {row.calculationSha256.slice(0, 8)} · {row.calculatedAt.slice(0, 10)}</button></li>)}</ul> : <p className="sm mu">No calculation yet.</p>}
-    {gap && <GapView stored={gap} />}
+    {gap && <><GapView stored={gap} /><FinancingComparison key={gap.id} base={base} gap={gap} onError={onError} onLost={() => onGap(null)} /></>}
     <details><summary className="sm b">Calculate from approved cash results</summary><GapForm base={base} onError={onError} onDone={async made => { onGap(made); await onChanged(); }} /></details>
   </section>;
 }

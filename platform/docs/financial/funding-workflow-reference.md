@@ -121,7 +121,19 @@ Limits:
 
 - The restricted amount and the receipt classes are the caller's statements. A reviewer has to check them.
 - With one run as both schedules, the monthly comparison only shows that the run agrees with itself. The answer says so in `planIsIndependent`.
-- A contribution is one receipt. Fees, repayment, debt limits and dilution are not calculated.
+- A contribution is one receipt without costs. The comparison below has the costs.
 - Project, infrastructure and renewable cases (GF-M42 to GF-M44) are not supported.
+
+### Ways to close a gap
+
+`GET` and `POST …/gaps/:gapId/comparisons` compare up to 12 options against one stored gap and keep the result in `domain_financing_comparisons` (migration `0085_financing_comparisons`). The rules are in `financing-comparison.ts`. The gap, its figures and its digest do not change, and an application cites only the gap.
+
+- **Terms.** A person types them in and names where they come from. Each option has an amount, the day it is paid out, the calendar days until it can be spent, and fees. A credit also has repayments, what is owed already and a debt limit. New shares have the number of shares before and after, and a limit.
+- **Days.** What is due on a day counts before that day's other amounts, and the new money after them. Money that arrives on the day of the shortfall is therefore too late.
+- **What stops an option.** Another currency or company (then no figures are given), arrival after the 91 days, a restricted grant, more debt or dilution than the limit, a repayment before the money arrives. Limits are compared exactly, before rounding.
+- **What stays open.** A grant nobody awarded, a missing limit, repayments that do not cover the amount, and payments after the 91 days. The page names each one.
+- **Reading** calculates the gap and the comparison again, so both disappear together when an approval or a data right ends.
+- An option without costs gives the same balances as the calculation that is checked against Python. The parts with fees, repayments and dilution are checked with amounts worked out by hand, not by a second program.
+- Interest is an amount from the term sheet. GeFi does not calculate it from a rate. Tax, share classes and covenants other than one debt limit are not covered.
 
 `scripts/test-institutional-reports.sh` runs the tests with real cash runs.
