@@ -1,0 +1,18 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M31",
+ "slug": "startup-financial-model",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/financed-startup-observed.json","sha256":"4fbfb4bf6be71b81bcb136622193598d139e4e14dec782b854d7d2878e5133f0"},
+  {"path":"platform/services/quant-engine/tests/startup-observed.json","sha256":"75a7b3d398370789b35b409a6c66eea5ff1ff8c5dac69810af807a71a7d10ca0"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"financed-startup","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"startup","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

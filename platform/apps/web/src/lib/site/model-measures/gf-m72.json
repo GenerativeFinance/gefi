@@ -1,0 +1,18 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M72",
+ "slug": "transformer-sentiment-alpha",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/sentiment-outcomes-2026-12-04-observed.json","sha256":"d34ca88faf31e6116dfbe76705d26823de73c3d01741e80b9ad50dc2fb23cea6"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/sentiment-signal-2026-12-04-observed.json","sha256":"80e862afb345811b1600bd44ef67c505705667404ed25c3b3ea5775a73146d55"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"sentiment-outcomes-2026-12-04","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"sentiment-signal-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

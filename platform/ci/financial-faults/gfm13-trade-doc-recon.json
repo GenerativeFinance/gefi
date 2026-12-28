@@ -1,0 +1,644 @@
+{
+  "model": "GF-M13",
+  "module": "gefi_quant/trade_doc_recon.py",
+  "producerVersion": "trade-doc-recon-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "trade_doc_recon.py",
+      "old": "F(int(whole + frac), 10 ** len(frac))",
+      "new": "F(int(whole + frac), 10 ** len(frac))",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "decimals-lost",
+      "rule": "a number keeps its decimals",
+      "file": "trade_doc_recon.py",
+      "old": "F(int(whole + frac), 10 ** len(frac))",
+      "new": "F(int(whole + frac), 1)",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates",
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_an_amount_has_a_limit_of_ten_to_the_eighteenth_minor_units",
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_the_lower_tolerance_is_below_and_the_upper_above"
+      ]
+    },
+    {
+      "id": "slash-date-read",
+      "rule": "a date with slashes is ambiguous",
+      "file": "trade_doc_recon.py",
+      "old": "        return None, 'ambiguous_date_format'\n",
+      "new": "        return None, 'unparseable'\n",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation",
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "month-off",
+      "rule": "months count from 1",
+      "file": "trade_doc_recon.py",
+      "old": "m: i + 1 for i, m",
+      "new": "m: i for i, m",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation",
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates"
+      ]
+    },
+    {
+      "id": "trailing-currency",
+      "rule": "the currency may come last",
+      "file": "trade_doc_recon.py",
+      "old": " or re.fullmatch(NUMBER + r' ?([A-Z]{3})', s)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_currency_mismatch_and_quantity_shortfall",
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation"
+      ]
+    },
+    {
+      "id": "undeclared-currency",
+      "rule": "a currency is declared",
+      "file": "trade_doc_recon.py",
+      "old": "        return None, 'undeclared_currency'\n",
+      "new": "        digits = {**digits, currency: 2}\n",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation"
+      ]
+    },
+    {
+      "id": "extra-decimals",
+      "rule": "more decimals than the currency has are reviewed",
+      "file": "trade_doc_recon.py",
+      "old": "        return None, 'excess_precision'\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation"
+      ]
+    },
+    {
+      "id": "minor-digits",
+      "rule": "minor units follow the currency",
+      "file": "trade_doc_recon.py",
+      "old": "int(value * 10 ** digits[currency])",
+      "new": "int(value * 100)",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation"
+      ]
+    },
+    {
+      "id": "huge-amount",
+      "rule": "an amount has a limit",
+      "file": "trade_doc_recon.py",
+      "old": "    if minor > MAX_MINOR:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_an_amount_has_a_limit_of_ten_to_the_eighteenth_minor_units"
+      ]
+    },
+    {
+      "id": "limit-refused",
+      "rule": "an amount at the limit is accepted",
+      "file": "trade_doc_recon.py",
+      "old": "    if minor > MAX_MINOR:",
+      "new": "    if minor >= MAX_MINOR:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_an_amount_has_a_limit_of_ten_to_the_eighteenth_minor_units"
+      ]
+    },
+    {
+      "id": "unit-factor",
+      "rule": "a quantity uses its unit factor",
+      "file": "trade_doc_recon.py",
+      "old": "_number(m.group(1))[0] * units[unit]",
+      "new": "_number(m.group(1))[0]",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_currency_mismatch_and_quantity_shortfall",
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation",
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates",
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "unit-case",
+      "rule": "unit names ignore case",
+      "file": "trade_doc_recon.py",
+      "old": "unit = m.group(2).upper()",
+      "new": "unit = m.group(2)",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_currency_mismatch_and_quantity_shortfall",
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation"
+      ]
+    },
+    {
+      "id": "foreign-letters",
+      "rule": "other scripts are reviewed",
+      "file": "trade_doc_recon.py",
+      "old": "        return None, 'unsupported_characters'\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation"
+      ]
+    },
+    {
+      "id": "one-suffix",
+      "rule": "every suffix at the end goes",
+      "file": "trade_doc_recon.py",
+      "old": "    while tokens and tokens[-1] in suffixes:",
+      "new": "    if tokens and tokens[-1] in suffixes:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_every_legal_form_at_the_end_of_a_name_is_removed"
+      ]
+    },
+    {
+      "id": "only-suffixes",
+      "rule": "a name of suffixes has no value",
+      "file": "trade_doc_recon.py",
+      "old": "    if not tokens:\n        return None, 'unparseable'\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation"
+      ]
+    },
+    {
+      "id": "code-spaces",
+      "rule": "spaces in a code do not count",
+      "file": "trade_doc_recon.py",
+      "old": "re.sub(r'\\s+', '', raw).upper()",
+      "new": "raw.strip().upper()",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_deterministic_normalisation",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "currency-in-label",
+      "rule": "money is compared with its currency",
+      "file": "trade_doc_recon.py",
+      "old": "return f\"{value['currency']}:{value['amountMinor']}\"",
+      "new": "return value['amountMinor']",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates"
+      ]
+    },
+    {
+      "id": "kinds-mixed",
+      "rule": "both sides have one kind",
+      "file": "trade_doc_recon.py",
+      "old": "if FIELD_KINDS[right[1]] != kind or kind not in",
+      "new": "if kind not in",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "kind-not-allowed",
+      "rule": "a check applies to its kinds",
+      "file": "trade_doc_recon.py",
+      "old": "!= kind or kind not in CHECK_KINDS[c['type']]:",
+      "new": "!= kind:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_a_check_refuses_a_kind_or_tolerance_it_cannot_use"
+      ]
+    },
+    {
+      "id": "equal-tolerance",
+      "rule": "an equality has no tolerance",
+      "file": "trade_doc_recon.py",
+      "old": "            _err('TOLERANCE_NOT_ALLOWED', f + '.tolerance')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_a_check_refuses_a_kind_or_tolerance_it_cannot_use"
+      ]
+    },
+    {
+      "id": "tolerance-over-one",
+      "rule": "a tolerance is 0 to 1",
+      "file": "trade_doc_recon.py",
+      "old": "if any(not 0 <= v <= 1 for v in tol.values()):",
+      "new": "if any(not 0 <= v for v in tol.values()):",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "zero-confidence",
+      "rule": "the confidence threshold is positive",
+      "file": "trade_doc_recon.py",
+      "old": "if not 0 < threshold <= 1:",
+      "new": "if not 0 <= threshold <= 1:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "zero-factor",
+      "rule": "a unit factor is positive",
+      "file": "trade_doc_recon.py",
+      "old": "if parsed_units[k] <= 0:",
+      "new": "if parsed_units[k] < 0:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "required-twice",
+      "rule": "a required type appears once",
+      "file": "trade_doc_recon.py",
+      "old": "        _err('DUPLICATE_DOCUMENT_TYPE', 'requiredDocuments.documentTypes')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_required_types_and_rule_ids_are_unique"
+      ]
+    },
+    {
+      "id": "rule-id-of-required",
+      "rule": "the document rule has its own id",
+      "file": "trade_doc_recon.py",
+      "old": "[x['ruleId'] for x in checks] + [req_id]",
+      "new": "[x['ruleId'] for x in checks]",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_required_types_and_rule_ids_are_unique"
+      ]
+    },
+    {
+      "id": "page-zero",
+      "rule": "a source page exists",
+      "file": "trade_doc_recon.py",
+      "old": "not 1 <= s['page'] <= pages:",
+      "new": "not 0 <= s['page'] <= pages:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_provenance_coordinates_validated"
+      ]
+    },
+    {
+      "id": "page-beyond",
+      "rule": "a source page exists",
+      "file": "trade_doc_recon.py",
+      "old": "not 1 <= s['page'] <= pages:",
+      "new": "not 1 <= s['page']:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_provenance_coordinates_validated"
+      ]
+    },
+    {
+      "id": "flat-box",
+      "rule": "a box has an area",
+      "file": "trade_doc_recon.py",
+      "old": "if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):",
+      "new": "if not (0 <= x0 <= x1 <= 1 and 0 <= y0 <= y1 <= 1):",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_a_source_box_has_a_width_and_a_height"
+      ]
+    },
+    {
+      "id": "confidence-range",
+      "rule": "a confidence is 0 to 1",
+      "file": "trade_doc_recon.py",
+      "old": "            if not 0 <= conf <= 1:",
+      "new": "            if not 0 <= conf:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "field-twice",
+      "rule": "a document has a field once",
+      "file": "trade_doc_recon.py",
+      "old": "            _err('DUPLICATE_FIELD', f + '.fields')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "document-twice",
+      "rule": "a document id appears once",
+      "file": "trade_doc_recon.py",
+      "old": "        _err('DUPLICATE_DOCUMENT_ID', 'documents.documentId')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "type-twice",
+      "rule": "a document type appears once",
+      "file": "trade_doc_recon.py",
+      "old": "        _err('DUPLICATE_DOCUMENT_TYPE', 'documents.documentType')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "future-document",
+      "rule": "a later document is withheld",
+      "file": "trade_doc_recon.py",
+      "old": "present = [d for d in cfg['documents'] if d['received'] <= cfg['cutoff']]",
+      "new": "present = list(cfg['documents'])",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_documents_after_cutoff_withheld_and_missing_cited",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates",
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_a_document_received_on_the_cutoff_day_is_used"
+      ]
+    },
+    {
+      "id": "document-today",
+      "rule": "a document of the day counts",
+      "file": "trade_doc_recon.py",
+      "old": "present = [d for d in cfg['documents'] if d['received'] <= cfg['cutoff']]",
+      "new": "present = [d for d in cfg['documents'] if d['received'] < cfg['cutoff']]",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_a_document_received_on_the_cutoff_day_is_used"
+      ]
+    },
+    {
+      "id": "confidence-exclusive",
+      "rule": "a confidence at the threshold passes",
+      "file": "trade_doc_recon.py",
+      "old": "if x['confidence'] < threshold else []",
+      "new": "if x['confidence'] <= threshold else []",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "reviewed-field-used",
+      "rule": "a field under review is not used",
+      "file": "trade_doc_recon.py",
+      "old": "        elif row['status'] != 'accepted':",
+      "new": "        elif False:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "tolerance-of-left",
+      "rule": "a tolerance is of the reference value",
+      "file": "trade_doc_recon.py",
+      "old": "low, high = rv * (1 - tol['lower']), rv * (1 + tol['upper'])",
+      "new": "low, high = lv * (1 - tol['lower']), lv * (1 + tol['upper'])",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_currency_mismatch_and_quantity_shortfall",
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_a_zero_reference_gives_a_result_without_a_deviation",
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_the_lower_tolerance_is_below_and_the_upper_above"
+      ]
+    },
+    {
+      "id": "tolerance-swapped",
+      "rule": "the lower tolerance is below",
+      "file": "trade_doc_recon.py",
+      "old": "rv * (1 - tol['lower']), rv * (1 + tol['upper'])",
+      "new": "rv * (1 - tol['upper']), rv * (1 + tol['lower'])",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_the_lower_tolerance_is_below_and_the_upper_above"
+      ]
+    },
+    {
+      "id": "tolerance-exclusive-high",
+      "rule": "a value at the upper limit fits",
+      "file": "trade_doc_recon.py",
+      "old": "ok = low <= lv <= high",
+      "new": "ok = low <= lv < high",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted",
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_the_lower_tolerance_is_below_and_the_upper_above"
+      ]
+    },
+    {
+      "id": "tolerance-exclusive-low",
+      "rule": "a value at the lower limit fits",
+      "file": "trade_doc_recon.py",
+      "old": "ok = low <= lv <= high",
+      "new": "ok = low < lv <= high",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted",
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_the_lower_tolerance_is_below_and_the_upper_above"
+      ]
+    },
+    {
+      "id": "currencies-compared",
+      "rule": "amounts in two currencies differ",
+      "file": "trade_doc_recon.py",
+      "old": "if check['kind'] == 'money' and sides[0]['_m']['currency'] != sides[1]['_m']['currency']:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_currency_mismatch_and_quantity_shortfall"
+      ]
+    },
+    {
+      "id": "deviation-sign",
+      "rule": "a deviation is left less right",
+      "file": "trade_doc_recon.py",
+      "old": "ratio((lv - rv) / rv)",
+      "new": "ratio((rv - lv) / rv)",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_currency_mismatch_and_quantity_shortfall",
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations"
+      ]
+    },
+    {
+      "id": "zero-reference",
+      "rule": "a zero reference has no deviation",
+      "file": "trade_doc_recon.py",
+      "old": "ratio((lv - rv) / rv) if rv else None",
+      "new": "ratio((lv - rv) / rv)",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_faults.TradeDocReconRules.test_a_zero_reference_gives_a_result_without_a_deviation"
+      ]
+    },
+    {
+      "id": "days-exclusive",
+      "rule": "a date at the limit fits",
+      "file": "trade_doc_recon.py",
+      "old": "ok = days <= tol['days']",
+      "new": "ok = days < tol['days']",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations"
+      ]
+    },
+    {
+      "id": "days-reversed",
+      "rule": "days count from the right date",
+      "file": "trade_doc_recon.py",
+      "old": "days = (lv - rv).days",
+      "new": "days = (rv - lv).days",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_clean_bundle_hand_computed",
+        "test_trade_doc_recon.TradeDocReconTests.test_discrepancies_with_rule_citations",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline",
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "missing-hidden",
+      "rule": "a missing required document is a discrepancy",
+      "file": "trade_doc_recon.py",
+      "old": "'reasons': ['missing_document']} for t in missing]",
+      "new": "'reasons': ['missing_document']} for t in missing[1:]]",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_documents_after_cutoff_withheld_and_missing_cited",
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates"
+      ]
+    },
+    {
+      "id": "review-as-clean",
+      "rule": "an open review is not clean",
+      "file": "trade_doc_recon.py",
+      "old": "else 'review_required' if queue else 'no_discrepancy_detected'",
+      "new": "else 'no_discrepancy_detected'",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "check-queue",
+      "rule": "a check without its fields is reviewed",
+      "file": "trade_doc_recon.py",
+      "old": "for ch in checks if ch['status'] == 'review_required'])",
+      "new": "for ch in checks if False])",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_low_confidence_routed_to_review_not_accepted"
+      ]
+    },
+    {
+      "id": "label-of-withheld",
+      "rule": "a label of a withheld document does not count",
+      "file": "trade_doc_recon.py",
+      "old": "if k[0] in present_ids}",
+      "new": "}",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates"
+      ]
+    },
+    {
+      "id": "correct-any-label",
+      "rule": "a correct field equals its label",
+      "file": "trade_doc_recon.py",
+      "old": "t['correct'] += label is not None and row['canonical'] == label",
+      "new": "t['correct'] += label is not None",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline"
+      ]
+    },
+    {
+      "id": "needless-review",
+      "rule": "a needless review had the right value",
+      "file": "trade_doc_recon.py",
+      "old": "unnecessary += label is not None and row['canonical'] == label",
+      "new": "unnecessary += label is not None",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline"
+      ]
+    },
+    {
+      "id": "precision-of-labels",
+      "rule": "precision is of accepted fields",
+      "file": "trade_doc_recon.py",
+      "old": "_rate(t['correct'], t['accepted'])",
+      "new": "_rate(t['correct'], t['labels'])",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline"
+      ]
+    },
+    {
+      "id": "recall-of-accepted",
+      "rule": "recall is of labels",
+      "file": "trade_doc_recon.py",
+      "old": "_rate(t['correct'], t['labels'])",
+      "new": "_rate(t['correct'], t['accepted'])",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline"
+      ]
+    },
+    {
+      "id": "label-twice",
+      "rule": "a field has one label",
+      "file": "trade_doc_recon.py",
+      "old": "                _err('DUPLICATE_LABEL', f + '.fieldLabels')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates"
+      ]
+    },
+    {
+      "id": "case-twice",
+      "rule": "a case appears once",
+      "file": "trade_doc_recon.py",
+      "old": "        _err('DUPLICATE_CASE_ID', 'cases.caseId')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_withholds_labels_and_validates"
+      ]
+    },
+    {
+      "id": "baseline-threshold",
+      "rule": "the baseline ignores confidence",
+      "file": "trade_doc_recon.py",
+      "old": "cfg['threshold'] if name == 'model' else F(0)",
+      "new": "cfg['threshold']",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline"
+      ]
+    },
+    {
+      "id": "last-case-only",
+      "rule": "cases add up",
+      "file": "trade_doc_recon.py",
+      "old": "                    t[kk] += v[kk]",
+      "new": "                    t[kk] = v[kk]",
+      "expectedFailingTests": [
+        "test_trade_doc_recon.TradeDocReconTests.test_evaluation_hand_computed_against_baseline"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "huge-amount",
+      "limit-refused",
+      "one-suffix",
+      "kind-not-allowed",
+      "equal-tolerance",
+      "required-twice",
+      "rule-id-of-required",
+      "flat-box",
+      "document-today",
+      "tolerance-swapped",
+      "zero-reference"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_trade_doc_recon_faults",
+      "test_trade_doc_recon"
+    ]
+  }
+}

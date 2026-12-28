@@ -167,7 +167,7 @@ def verify_generation(signed: Signed, members: Mapping[str, bytes], trust: Trust
         if (candidate.project != trust.policy.project or candidate.sha256 != entry["candidate_sha256"]
                 or not matches(HEX, entry["review_sha256"]) or not matches(ID, producer)
                 or not matches(ID, reviewer) or reviewer not in trust.policy.reviewers
-                or len({producer, reviewer, data["issuer"]}) != 3):
+                or len({actor.casefold() for actor in (producer, reviewer, data["issuer"])}) != 3):
             raise Refused("review_binding_invalid")
         candidates.append(candidate)
     ids = [candidate.id for candidate in candidates]

@@ -1,0 +1,469 @@
+{
+  "model": "GF-M49",
+  "module": "gefi_quant/working_capital.py",
+  "producerVersion": "working-capital-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "working_capital.py",
+      "old": "Fraction((a + b) * period_days, 2 * f)",
+      "new": "Fraction((a + b) * period_days, 2 * f)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "ratio-closing-only",
+      "rule": "days ratios use the average of opening and closing",
+      "file": "working_capital.py",
+      "old": "Fraction((a + b) * period_days, 2 * f)",
+      "new": "Fraction(b * period_days, f)",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "zero-denominator-finite",
+      "rule": "a zero flow gives no ratio",
+      "file": "working_capital.py",
+      "old": "if f == 0:",
+      "new": "if f == -1:",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_missing_and_undefined_are_not_zero_days",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r0_cash_effect_is_int64_max_and_parses",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r1_known_limitation_of_1_0_0_cash_effect_leaves_int64",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r2_change_leaves_int64_and_is_refused",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_forecast_cannot_return_a_period_with_an_unrepresentable_effect",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_preserves_the_highest_valid_effect_and_refuses_the_next_cent",
+        "test_working_capital_rules.WorkingCapitalRules.test_a_period_is_at_most_366_days",
+        "test_working_capital_rules.WorkingCapitalRules.test_each_balance_may_close_at_zero_but_not_below",
+        "test_working_capital_rules.WorkingCapitalRules.test_supplier_credit_above_assets_is_not_a_funding_gap"
+      ]
+    },
+    {
+      "id": "missing-as-zero",
+      "rule": "a missing observation is not zero",
+      "file": "working_capital.py",
+      "old": "n = None if value is None else amount(value, name)",
+      "new": "n = 0 if value is None else amount(value, name)",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_missing_and_undefined_are_not_zero_days"
+      ]
+    },
+    {
+      "id": "negative-ratio-input",
+      "rule": "a negative observation is refused in a ratio",
+      "file": "working_capital.py",
+      "old": "if n is not None and n < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_impossible_balances_and_denominator_domains"
+      ]
+    },
+    {
+      "id": "ratio-period-limit",
+      "rule": "a ratio period is at most 366 days",
+      "file": "working_capital.py",
+      "old": "integer(period_days, 1, 366, \"periodDays\")",
+      "new": "integer(period_days, 1, 3660, \"periodDays\")",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_a_period_is_at_most_366_days"
+      ]
+    },
+    {
+      "id": "period-length-limit",
+      "rule": "an accounting period is at most 366 days",
+      "file": "working_capital.py",
+      "old": "integer((b - a).days, 1, 366, \"periodDays\")",
+      "new": "integer((b - a).days, 1, 3660, \"periodDays\")",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_a_period_is_at_most_366_days"
+      ]
+    },
+    {
+      "id": "negative-flow",
+      "rule": "a negative flow or balance is refused",
+      "file": "working_capital.py",
+      "old": "if values[name] < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_every_negative_amount_is_refused"
+      ]
+    },
+    {
+      "id": "credit-purchases-limit",
+      "rule": "credit purchases cannot exceed purchases",
+      "file": "working_capital.py",
+      "old": "if v[\"creditPurchasesMinor\"] > v[\"inventoryPurchasesMinor\"]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_impossible_balances_and_denominator_domains",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "credit-purchases-equal",
+      "rule": "all purchases may be on credit",
+      "file": "working_capital.py",
+      "old": "if v[\"creditPurchasesMinor\"] > v[\"inventoryPurchasesMinor\"]:",
+      "new": "if v[\"creditPurchasesMinor\"] >= v[\"inventoryPurchasesMinor\"] > 0:",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r0_cash_effect_is_int64_max_and_parses",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r1_known_limitation_of_1_0_0_cash_effect_leaves_int64",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r2_change_leaves_int64_and_is_refused",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_forecast_cannot_return_a_period_with_an_unrepresentable_effect",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_preserves_the_highest_valid_effect_and_refuses_the_next_cent"
+      ]
+    },
+    {
+      "id": "writeoffs-ignored",
+      "rule": "write-offs reduce receivables",
+      "file": "working_capital.py",
+      "old": "        - v[\"collectionsMinor\"]\n        - v[\"receivableWriteoffsMinor\"]\n",
+      "new": "        - v[\"collectionsMinor\"]\n",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_linked_forecast_and_period_boundaries",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "writedowns-ignored",
+      "rule": "write-downs reduce inventory",
+      "file": "working_capital.py",
+      "old": "        - v[\"costOfSalesMinor\"]\n        - v[\"inventoryWritedownsMinor\"]\n    )\n    ap",
+      "new": "        - v[\"costOfSalesMinor\"]\n    )\n    ap",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_linked_forecast_and_period_boundaries",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "payables-total-purchases",
+      "rule": "only credit purchases raise payables",
+      "file": "working_capital.py",
+      "old": "v[\"payablesMinor\"] + v[\"creditPurchasesMinor\"]",
+      "new": "v[\"payablesMinor\"] + v[\"inventoryPurchasesMinor\"]",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_linked_forecast_and_period_boundaries",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "negative-closing",
+      "rule": "a balance cannot close below zero",
+      "file": "working_capital.py",
+      "old": "if min(ar, inv, ap) < 0:",
+      "new": "if min(ar, inv) < 0:",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_each_balance_may_close_at_zero_but_not_below"
+      ]
+    },
+    {
+      "id": "negative-inventory",
+      "rule": "inventory cannot close below zero",
+      "file": "working_capital.py",
+      "old": "if min(ar, inv, ap) < 0:",
+      "new": "if min(ar, ap) < 0:",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_each_balance_may_close_at_zero_but_not_below"
+      ]
+    },
+    {
+      "id": "zero-closing-refused",
+      "rule": "a balance may close at zero",
+      "file": "working_capital.py",
+      "old": "if min(ar, inv, ap) < 0:",
+      "new": "if min(ar, inv, ap) <= 0:",
+      "expectedFailingTests": [
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r0_cash_effect_is_int64_max_and_parses",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r1_known_limitation_of_1_0_0_cash_effect_leaves_int64",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r2_change_leaves_int64_and_is_refused",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_forecast_cannot_return_a_period_with_an_unrepresentable_effect",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_preserves_the_highest_valid_effect_and_refuses_the_next_cent",
+        "test_working_capital_rules.WorkingCapitalRules.test_each_balance_may_close_at_zero_but_not_below"
+      ]
+    },
+    {
+      "id": "dpo-on-cost-of-sales",
+      "rule": "payable days use credit purchases",
+      "file": "working_capital.py",
+      "old": "str(v[\"payablesMinor\"]), str(ap), str(v[\"creditPurchasesMinor\"]), days",
+      "new": "str(v[\"payablesMinor\"]), str(ap), str(v[\"costOfSalesMinor\"]), days",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cycle-adds-dpo",
+      "rule": "payable days shorten the cash cycle",
+      "file": "working_capital.py",
+      "old": "            - Fraction(int(dpo[\"numerator\"])",
+      "new": "            + Fraction(int(dpo[\"numerator\"])",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "payables-as-asset",
+      "rule": "payables reduce working capital",
+      "file": "working_capital.py",
+      "old": "closing_wc = checked(ar + inv - ap)",
+      "new": "closing_wc = checked(ar + inv + ap)",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r0_cash_effect_is_int64_max_and_parses",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r1_known_limitation_of_1_0_0_cash_effect_leaves_int64",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_forecast_cannot_return_a_period_with_an_unrepresentable_effect",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_preserves_the_highest_valid_effect_and_refuses_the_next_cent",
+        "test_working_capital_rules.WorkingCapitalRules.test_supplier_credit_above_assets_is_not_a_funding_gap"
+      ]
+    },
+    {
+      "id": "cash-purchases-omitted",
+      "rule": "cash purchases are paid in the period",
+      "file": "working_capital.py",
+      "old": "v[\"supplierPaymentsMinor\"] - cash_purchases)",
+      "new": "v[\"supplierPaymentsMinor\"])",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_hand_reconciled_balances_and_distinct_denominators",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cash-effect-sign",
+      "rule": "an increase in working capital uses cash",
+      "file": "working_capital.py",
+      "old": "\"workingCapitalCashEffectMinor\": str(-delta)",
+      "new": "\"workingCapitalCashEffectMinor\": str(delta)",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r0_cash_effect_is_int64_max_and_parses",
+        "test_working_capital_boundaries.WorkingCapitalInt64Boundary.test_r1_known_limitation_of_1_0_0_cash_effect_leaves_int64",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_forecast_cannot_return_a_period_with_an_unrepresentable_effect",
+        "test_working_capital_boundaries.WorkingCapitalRangeSuccessor.test_preserves_the_highest_valid_effect_and_refuses_the_next_cent"
+      ]
+    },
+    {
+      "id": "negative-funding-gap",
+      "rule": "surplus working capital is not a funding gap",
+      "file": "working_capital.py",
+      "old": "\"fundingGapLevelMinor\": str(max(0, closing_wc))",
+      "new": "\"fundingGapLevelMinor\": str(closing_wc)",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_supplier_credit_above_assets_is_not_a_funding_gap"
+      ]
+    },
+    {
+      "id": "funding-gap-from-opening",
+      "rule": "the funding gap uses the closing balance",
+      "file": "working_capital.py",
+      "old": "\"fundingGapLevelMinor\": str(max(0, closing_wc))",
+      "new": "\"fundingGapLevelMinor\": str(max(0, opening_wc))",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "negative-funding-need",
+      "rule": "a release of working capital is not a need",
+      "file": "working_capital.py",
+      "old": "\"incrementalFundingNeedMinor\": str(max(0, delta))",
+      "new": "\"incrementalFundingNeedMinor\": str(delta)",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cash-event-next-period",
+      "rule": "the cash event falls inside the period",
+      "file": "working_capital.py",
+      "old": "\"date\": (b - timedelta(days=1)).isoformat()",
+      "new": "\"date\": b.isoformat()",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays",
+        "test_working_capital.WorkingCapitalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "horizon-equal",
+      "rule": "a collection horizon has at least one day",
+      "file": "working_capital.py",
+      "old": "if end <= start:",
+      "new": "if end < start:",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_horizon_and_date_edges"
+      ]
+    },
+    {
+      "id": "duplicate-invoice",
+      "rule": "an invoice is counted once",
+      "file": "working_capital.py",
+      "old": "            or identity in seen\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_invoices_are_refused_when_they_cannot_be_added_up"
+      ]
+    },
+    {
+      "id": "currency-mismatch",
+      "rule": "an invoice in another currency is refused",
+      "file": "working_capital.py",
+      "old": "if invoice[\"currency\"] != config[\"currency\"]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_invoices_are_refused_when_they_cannot_be_added_up"
+      ]
+    },
+    {
+      "id": "negative-invoice",
+      "rule": "a negative unpaid amount is refused",
+      "file": "working_capital.py",
+      "old": "        value = amount(invoice[\"unpaidMinor\"], identity)\n        if value < 0:",
+      "new": "        value = amount(invoice[\"unpaidMinor\"], identity)\n        if False:",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_invoices_are_refused_when_they_cannot_be_added_up"
+      ]
+    },
+    {
+      "id": "delay-ignored",
+      "rule": "the collection delay moves the date",
+      "file": "working_capital.py",
+      "old": "due + timedelta(days=delay)",
+      "new": "due",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_collection_delay_ageing_and_missing_due_dates",
+        "test_working_capital_overdue.OverdueScheduleTests.test_current_missing_due_and_settled_rows_match_existing_schedule",
+        "test_working_capital_overdue.OverdueScheduleTests.test_independent_two_week_cash_gap_example",
+        "test_working_capital_rules.WorkingCapitalRules.test_horizon_and_date_edges"
+      ]
+    },
+    {
+      "id": "collected-on-horizon-end",
+      "rule": "the horizon end is excluded",
+      "file": "working_capital.py",
+      "old": "else \"deferred\" if collection >= end",
+      "new": "else \"deferred\" if collection > end",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_collection_delay_ageing_and_missing_due_dates",
+        "test_working_capital_rules.WorkingCapitalRules.test_horizon_and_date_edges"
+      ]
+    },
+    {
+      "id": "collected-on-start",
+      "rule": "a collection on the as-of date is scheduled",
+      "file": "working_capital.py",
+      "old": "if collection < start",
+      "new": "if collection <= start",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_horizon_and_date_edges"
+      ]
+    },
+    {
+      "id": "overdue-as-scheduled",
+      "rule": "overdue invoices are not assumed collected",
+      "file": "working_capital.py",
+      "old": "\"overdue_unresolved\"\n                    if collection < start\n                    else ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_collection_delay_ageing_and_missing_due_dates",
+        "test_working_capital_overdue.OverdueScheduleTests.test_independent_two_week_cash_gap_example",
+        "test_working_capital_overdue.OverdueScheduleTests.test_late_correction_is_ignored_at_earlier_origin",
+        "test_working_capital_overdue.OverdueScheduleTests.test_missing_or_unusable_estimates_keep_overdue_balance",
+        "test_working_capital_overdue.OverdueScheduleTests.test_receivable_promise_at_origin_and_exclusive_end",
+        "test_working_capital_overdue.OverdueScheduleTests.test_wide_minor_units_are_exact_and_reconcile",
+        "test_working_capital_rules.WorkingCapitalRules.test_horizon_and_date_edges"
+      ]
+    },
+    {
+      "id": "negative-age",
+      "rule": "age past due is never negative",
+      "file": "working_capital.py",
+      "old": "max(0, (start - due).days) if due",
+      "new": "(start - due).days if due",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_horizon_and_date_edges"
+      ]
+    },
+    {
+      "id": "date-overflow",
+      "rule": "a date beyond the calendar is refused by name",
+      "file": "working_capital.py",
+      "old": "except OverflowError as error:",
+      "new": "except KeyError as error:",
+      "expectedFailingTests": [
+        "test_working_capital_rules.WorkingCapitalRules.test_horizon_and_date_edges"
+      ]
+    },
+    {
+      "id": "gap-between-periods",
+      "rule": "periods must follow each other",
+      "file": "working_capital.py",
+      "old": "if prior_end is not None and period[\"startDate\"] != prior_end:",
+      "new": "if prior_end is not None and period[\"startDate\"] < prior_end:",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_linked_forecast_and_period_boundaries",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays"
+      ]
+    },
+    {
+      "id": "opening-not-rolled",
+      "rule": "each period opens on the last closing balance",
+      "file": "working_capital.py",
+      "old": "opening, prior_end = result[\"closing\"], result[\"endExclusive\"]",
+      "new": "prior_end = result[\"endExclusive\"]",
+      "expectedFailingTests": [
+        "test_working_capital.WorkingCapitalTests.test_linked_forecast_and_period_boundaries",
+        "test_working_capital.WorkingCapitalTests.test_versioned_forecast_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "ratio-period-limit",
+      "period-length-limit",
+      "negative-flow",
+      "negative-closing",
+      "negative-inventory",
+      "negative-funding-gap",
+      "horizon-equal",
+      "duplicate-invoice",
+      "currency-mismatch",
+      "negative-invoice",
+      "collected-on-start",
+      "negative-age",
+      "date-overflow"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "negative-flow",
+      "negative-closing",
+      "negative-inventory",
+      "duplicate-invoice",
+      "currency-mismatch",
+      "collected-on-start"
+    ]
+  }
+}

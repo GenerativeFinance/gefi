@@ -1,0 +1,648 @@
+{
+  "model": "GF-M28",
+  "module": "gefi_quant/purchase_allocation.py",
+  "producerVersion": "purchase-allocation-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "purchase_allocation.py",
+      "old": "total_liabilities = values[\"deferredTaxLiabilityMinor\"]",
+      "new": "total_liabilities = values[\"deferredTaxLiabilityMinor\"]",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "dtl-ignored",
+      "rule": "deferred tax lowers net assets",
+      "file": "purchase_allocation.py",
+      "old": "total_liabilities = values[\"deferredTaxLiabilityMinor\"]",
+      "new": "total_liabilities = 0",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_second_fault_batch.PurchaseAllocation.test_a_price_equal_to_net_assets_is_not_a_bargain",
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "dtl-as-asset",
+      "rule": "deferred tax is a liability",
+      "file": "purchase_allocation.py",
+      "old": "total_liabilities = values[\"deferredTaxLiabilityMinor\"]",
+      "new": "total_liabilities = -values[\"deferredTaxLiabilityMinor\"]",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_second_fault_batch.PurchaseAllocation.test_a_price_equal_to_net_assets_is_not_a_bargain",
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "stock-ignored",
+      "rule": "shares issued are consideration",
+      "file": "purchase_allocation.py",
+      "old": "        + values[\"stockFairValueMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "contingent-ignored",
+      "rule": "contingent consideration is at fair value",
+      "file": "purchase_allocation.py",
+      "old": "        + values[\"contingentFairValueMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "cash-ignored",
+      "rule": "cash is consideration",
+      "file": "purchase_allocation.py",
+      "old": "        values[\"cashConsiderationMinor\"]\n        + values[\"stock",
+      "new": "        values[\"stock",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_royalty_intangible.RoyaltyIntangibleTests.test_reviewed_value_slot_works_with_the_original_allocation_and_amortization",
+        "test_second_fault_batch.PurchaseAllocation.test_a_price_equal_to_net_assets_is_not_a_bargain",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "nci-ignored",
+      "rule": "noncontrolling interest is part of the measurement",
+      "file": "purchase_allocation.py",
+      "old": "        + values[\"noncontrollingFairValueMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns"
+      ]
+    },
+    {
+      "id": "previous-interest-ignored",
+      "rule": "an earlier holding is part of the measurement",
+      "file": "purchase_allocation.py",
+      "old": "        + values[\"previousInterestFairValueMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns"
+      ]
+    },
+    {
+      "id": "expense-in-consideration",
+      "rule": "transaction expense is not consideration",
+      "file": "purchase_allocation.py",
+      "old": "        + values[\"contingentFairValueMinor\"]\n",
+      "new": "        + values[\"contingentFairValueMinor\"] + values[\"transactionExpenseMinor\"]\n",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_royalty_intangible.RoyaltyIntangibleTests.test_reviewed_value_slot_works_with_the_original_allocation_and_amortization",
+        "test_second_fault_batch.PurchaseAllocation.test_a_price_equal_to_net_assets_is_not_a_bargain",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "liabilities-added",
+      "rule": "liabilities lower net assets",
+      "file": "purchase_allocation.py",
+      "old": "checked(total_assets - total_liabilities)",
+      "new": "checked(total_assets + total_liabilities)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_second_fault_batch.PurchaseAllocation.test_a_price_equal_to_net_assets_is_not_a_bargain",
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "residual-sign",
+      "rule": "goodwill is price less net assets",
+      "file": "purchase_allocation.py",
+      "old": "residual = checked(measurement - net)",
+      "new": "residual = checked(net - measurement)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_book_equity_perimeter_and_review_constraints",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_negative_increment_and_truncated_life_not_disguised",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_fee_money_and_extended_ownership_require_defined_contracts",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_missing_book_values_policy_and_financing_fees_remain_unavailable",
+        "test_purchase_journals.PurchaseJournalTests.test_tampered_content_context_duplicates_and_limits",
+        "test_purchase_journals.PurchaseJournalTests.test_valuation_and_policy_date_contexts_are_not_implicitly_approved",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_royalty_intangible.RoyaltyIntangibleTests.test_reviewed_value_slot_works_with_the_original_allocation_and_amortization",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "goodwill-negative",
+      "rule": "goodwill is never negative",
+      "file": "purchase_allocation.py",
+      "old": "str(max(0, residual))",
+      "new": "str(residual)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration"
+      ]
+    },
+    {
+      "id": "bargain-hidden",
+      "rule": "a bargain amount is shown",
+      "file": "purchase_allocation.py",
+      "old": "str(max(0, -residual))",
+      "new": "\"0\"",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration"
+      ]
+    },
+    {
+      "id": "bargain-status-zero",
+      "rule": "a zero residual is not a bargain",
+      "file": "purchase_allocation.py",
+      "old": "if residual < 0 else",
+      "new": "if residual <= 0 else",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_a_price_equal_to_net_assets_is_not_a_bargain"
+      ]
+    },
+    {
+      "id": "bargain-status-dropped",
+      "rule": "a bargain needs review",
+      "file": "purchase_allocation.py",
+      "old": "\"bargain_review_required\" if residual < 0 else \"computed_provisional\"",
+      "new": "\"computed_provisional\"",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_stepup.StepupTests.test_book_equity_perimeter_and_review_constraints",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "unresolved-computed",
+      "rule": "a missing value blocks the result",
+      "file": "purchase_allocation.py",
+      "old": "            \"blocked_unresolved_valuations\"\n            if unresolved",
+      "new": "            \"blocked_unresolved_valuations\"\n            if False",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_second_fault_batch.PurchaseAllocation.test_a_missing_liability_value_blocks_the_result"
+      ]
+    },
+    {
+      "id": "unresolved-goodwill-shown",
+      "rule": "goodwill is empty when a value is missing",
+      "file": "purchase_allocation.py",
+      "old": "\"goodwillMinor\": None if unresolved else",
+      "new": "\"goodwillMinor\": None if False else",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_second_fault_batch.PurchaseAllocation.test_a_missing_liability_value_blocks_the_result"
+      ]
+    },
+    {
+      "id": "unresolved-net-shown",
+      "rule": "net assets are empty when a value is missing",
+      "file": "purchase_allocation.py",
+      "old": "\"netIdentifiableAssetsMinor\": None if unresolved else",
+      "new": "\"netIdentifiableAssetsMinor\": None if False else",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unresolved-residual-shown",
+      "rule": "the residual is empty when a value is missing",
+      "file": "purchase_allocation.py",
+      "old": "\"signedResidualMinor\": None if unresolved else",
+      "new": "\"signedResidualMinor\": None if False else",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unresolved-bargain-shown",
+      "rule": "the bargain amount is empty when a value is missing",
+      "file": "purchase_allocation.py",
+      "old": "            None if unresolved else str(max(0, -residual))",
+      "new": "            None if False else str(max(0, -residual))",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unresolved-liability-ignored",
+      "rule": "a missing liability value is reported",
+      "file": "purchase_allocation.py",
+      "old": "        if liability[\"fairValueMinor\"] is None:\n            unresolved.append(identity)",
+      "new": "        if liability[\"fairValueMinor\"] is None:\n            pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_a_missing_liability_value_blocks_the_result"
+      ]
+    },
+    {
+      "id": "unresolved-asset-ignored",
+      "rule": "a missing asset value is reported",
+      "file": "purchase_allocation.py",
+      "old": "            unresolved.append(identity)\n            continue",
+      "new": "            continue",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities"
+      ]
+    },
+    {
+      "id": "duplicate-asset",
+      "rule": "an item appears once",
+      "file": "purchase_allocation.py",
+      "old": "        seen.add(identity)\n        _nonnegative(asset[\"taxBaseMinor\"]",
+      "new": "        _nonnegative(asset[\"taxBaseMinor\"]",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "duplicate-liability",
+      "rule": "an item appears once",
+      "file": "purchase_allocation.py",
+      "old": "        seen.add(identity)\n        if liability[\"fairValueMinor\"]",
+      "new": "        if liability[\"fairValueMinor\"]",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "tax-base-not-checked",
+      "rule": "the tax base is a nonnegative amount",
+      "file": "purchase_allocation.py",
+      "old": "        _nonnegative(asset[\"taxBaseMinor\"], \"taxBaseMinor\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "mid-month-start",
+      "rule": "amortization starts on the first of a month",
+      "file": "purchase_allocation.py",
+      "old": "start.day != 1",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_missing_life_and_wrong_dates_block",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "start-before-valuation",
+      "rule": "amortization does not start before the valuation",
+      "file": "purchase_allocation.py",
+      "old": "or start < valuation",
+      "new": "or False",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "start-on-valuation-refused",
+      "rule": "amortization may start on the valuation date",
+      "file": "purchase_allocation.py",
+      "old": "or start < valuation",
+      "new": "or start <= valuation",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_consideration_measurement_and_residual_identities",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_schedules_follow_declared_useful_lives",
+        "test_purchase_allocation_stepup.StepupTests.test_book_equity_perimeter_and_review_constraints",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_negative_increment_and_truncated_life_not_disguised",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_fee_money_and_extended_ownership_require_defined_contracts",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_missing_book_values_policy_and_financing_fees_remain_unavailable",
+        "test_purchase_journals.PurchaseJournalTests.test_valuation_and_policy_date_contexts_are_not_implicitly_approved",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_royalty_intangible.RoyaltyIntangibleTests.test_reviewed_value_slot_works_with_the_original_allocation_and_amortization",
+        "test_second_fault_batch.PurchaseAllocation.test_a_missing_liability_value_blocks_the_result",
+        "test_second_fault_batch.PurchaseAllocation.test_a_price_equal_to_net_assets_is_not_a_bargain",
+        "test_second_fault_batch.PurchaseAllocation.test_no_charge_after_a_one_month_life",
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "policy-not-checked",
+      "rule": "only supplied fair values are supported",
+      "file": "purchase_allocation.py",
+      "old": "        or config[\"measurementPolicy\"]\n        != \"supplied_fair_values_and_deferred_tax_no_jurisdiction_inference\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "life-with-none-policy",
+      "rule": "a life without a policy is refused",
+      "file": "purchase_allocation.py",
+      "old": "== \"none\" and asset[\"usefulLifeMonths\"] is None",
+      "new": "== \"none\"",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "amortize-past-life",
+      "rule": "no charge after the useful life",
+      "file": "purchase_allocation.py",
+      "old": "value * min(i + 1, life), life)",
+      "new": "value * (i + 1), life)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_cash_stock_equivalence_different_lives_and_expense_exclusion",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_schedules_follow_declared_useful_lives",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_second_fault_batch.PurchaseAllocation.test_no_charge_after_a_one_month_life"
+      ]
+    },
+    {
+      "id": "prior-past-life",
+      "rule": "the earlier total stops at the useful life",
+      "file": "purchase_allocation.py",
+      "old": "value * min(i, life), life)",
+      "new": "value * i, life)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_no_charge_after_a_one_month_life"
+      ]
+    },
+    {
+      "id": "charge-rounded-alone",
+      "rule": "charges are differences of rounded totals",
+      "file": "purchase_allocation.py",
+      "old": "str(cumulative - prior)",
+      "new": "str(round_even(value, life) if life and i < life else 0)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_schedules_follow_declared_useful_lives",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_negative_increment_and_truncated_life_not_disguised",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_royalty_intangible.RoyaltyIntangibleTests.test_reviewed_value_slot_works_with_the_original_allocation_and_amortization"
+      ]
+    },
+    {
+      "id": "floor-amortization",
+      "rule": "half-even rounding",
+      "file": "purchase_allocation.py",
+      "old": "cumulative = round_even(value * min(i + 1, life), life)",
+      "new": "cumulative = (value * min(i + 1, life) // life)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_schedules_follow_declared_useful_lives",
+        "test_purchase_allocation_stepup.StepupTests.test_hand_book_fair_incremental_and_missing_values",
+        "test_purchase_allocation_stepup.StepupTests.test_negative_increment_and_truncated_life_not_disguised",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_each_entry_balances_and_full_book_charges_are_not_expensed_twice",
+        "test_purchase_journals.PurchaseJournalTests.test_independent_journal_references_and_input_immutability",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning",
+        "test_royalty_intangible.RoyaltyIntangibleTests.test_reviewed_value_slot_works_with_the_original_allocation_and_amortization"
+      ]
+    },
+    {
+      "id": "month-start-date",
+      "rule": "a charge is dated at the month end",
+      "file": "purchase_allocation.py",
+      "old": "(month(start, i + 1) - timedelta(days=1))",
+      "new": "month(start, i)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "one-month-late",
+      "rule": "the first charge is at the end of the first month",
+      "file": "purchase_allocation.py",
+      "old": "month(start, i + 1) - timedelta",
+      "new": "month(start, i + 2) - timedelta",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "closing-before-charge",
+      "rule": "the closing value is after the charge",
+      "file": "purchase_allocation.py",
+      "old": "str(value - cumulative)",
+      "new": "str(value - prior)",
+      "expectedFailingTests": [
+        "test_purchase_allocation.PPATests.test_hand_goodwill_contingent_consideration_and_missing_values",
+        "test_purchase_allocation.PPATests.test_versioned_reference_study_replays",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_schedules_follow_declared_useful_lives",
+        "test_purchase_allocation_stepup.StepupTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_versioned_reference_study_replays",
+        "test_purchase_journals.PurchaseJournalTests.test_zero_incremental_charges_and_short_horizons_preserve_meaning"
+      ]
+    },
+    {
+      "id": "charges-last-asset-only",
+      "rule": "monthly charges add up over assets",
+      "file": "purchase_allocation.py",
+      "old": "charges[i] = checked(charges[i] + int(row[\"chargeMinor\"]))",
+      "new": "charges[i] = int(row[\"chargeMinor\"])",
+      "expectedFailingTests": [
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_declared_example_is_what_the_pinned_producer_returns",
+        "test_purchase_allocation_identities.PurchaseAllocationIdentities.test_schedules_follow_declared_useful_lives"
+      ]
+    },
+    {
+      "id": "horizon-limit",
+      "rule": "at most 600 months",
+      "file": "purchase_allocation.py",
+      "old": "config[\"horizonMonths\"], 1, 600",
+      "new": "config[\"horizonMonths\"], 1, 601",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "life-limit",
+      "rule": "at most 600 months of life",
+      "file": "purchase_allocation.py",
+      "old": "asset[\"usefulLifeMonths\"], 1, 600",
+      "new": "asset[\"usefulLifeMonths\"], 1, 601",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "item-limit",
+      "rule": "at most 100 items",
+      "file": "purchase_allocation.py",
+      "old": "> 100",
+      "new": "> 101",
+      "expectedFailingTests": [
+        "test_second_fault_batch.PurchaseAllocation.test_refusals_and_limits"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "bargain-status-zero",
+      "unresolved-liability-ignored",
+      "duplicate-asset",
+      "duplicate-liability",
+      "tax-base-not-checked",
+      "start-before-valuation",
+      "policy-not-checked",
+      "prior-past-life",
+      "horizon-limit",
+      "life-limit",
+      "item-limit"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "unresolved-liability-ignored",
+      "duplicate-asset",
+      "start-before-valuation",
+      "policy-not-checked",
+      "horizon-limit",
+      "item-limit"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_purchase_allocation",
+      "test_purchase_allocation_identities",
+      "test_royalty_intangible",
+      "test_transaction_owner_gaps",
+      "test_purchase_allocation_stepup",
+      "test_purchase_journals",
+      "test_second_fault_batch"
+    ]
+  }
+}

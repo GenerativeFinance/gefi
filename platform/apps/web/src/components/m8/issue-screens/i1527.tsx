@@ -57,7 +57,7 @@ function View({ v }: { v: Values }) {
               <Kpi label="On time" value={v.k1} note={v.k1s} />
               <Kpi label="Accepted receipts" value={v.k2} note={v.k2s} />
               <Kpi label="Attempts" value={v.k3} note={v.k3s} />
-              <Kpi label="Cost per accepted result" value={v.k4} note={v.k4s} />
+              <Kpi label="Cost per successful result" value={v.k4} note={v.k4s} />
             </div>
           ) : null}
         </>
@@ -717,7 +717,7 @@ function View({ v }: { v: Values }) {
                 </section>
                 <section style={st.panel}>
                   <div style={st.rowBetween}>
-                    <h3 style={st.h15}>What did each accepted result cost?</h3>
+                    <h3 style={st.h15}>What did each successful result cost?</h3>
                     <span style={st.pill}>Demo data</span>
                   </div>
                   <p id="ct1527" tabIndex={-1} role="status" style={st.answer}>
@@ -1795,7 +1795,8 @@ function View({ v }: { v: Values }) {
                           onTime, failures, unknown, due, onTimeRange
                           <br />
                           <span style={st.muted}>
-                            Proposed code of #1939 at 917613909, an open draft, checked on 24 Dec 2026. Tested on its own, not part of the
+                            Proposed code of #1939 at 917613909, checked on 24 Dec 2026. Not on main: it was merged into another
+                            branch, and open pull request #2113 would bring it to main. Tested on its own, not part of the
                             running product.
                           </span>
                         </li>
@@ -1825,8 +1826,9 @@ function View({ v }: { v: Values }) {
                           costPerAcceptedResult
                           <br />
                           <span style={st.muted}>
-                            The proposed code divides by results whose time is known. This page divides by every accepted receipt. All costs
-                            and test budgets are invented.
+                            The proposed code divides by results whose time is known. This page follows the owner’s rule: the total cost,
+                            with failed and cancelled runs, divided by the results that finished successfully. A result counts when its
+                            receipt was accepted. All costs and test budgets are invented.
                           </span>
                         </li>
                         <li style={st.logEntry}>

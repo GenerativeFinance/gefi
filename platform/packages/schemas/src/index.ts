@@ -27,3 +27,4 @@ export const PUBLIC_PRIVACY_CLAIM =
 
 export * from "./service-contracts";
 export * from "./evidence-status";
+export * from "./result-metrics";

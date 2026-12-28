@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Link from "next/link";
 import Form from "next/form";
 import { Shell } from "@/components/m8/shell";
@@ -44,7 +45,6 @@ export default async function RunwayReference({
         <label className="col">
           Reference case
           <select
-            key={String(selected)}
             className="btn"
             name="case"
             defaultValue={record?.id ?? ""}
@@ -60,6 +60,7 @@ export default async function RunwayReference({
           </select>
         </label>
         <button className="btn p">Open recorded case</button>
+        <FieldsFollowPage values={{ case: record?.id ?? "" }} />
       </Form>
       {record && ts && py ? (
         <section className="card col" aria-label="Selected numerical evidence">

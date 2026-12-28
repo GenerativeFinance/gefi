@@ -1,0 +1,485 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M73",
+  "slug": "rl-execution-agent",
+  "views": [
+    {
+      "id": "extra-cost-of-the-trained-way",
+      "title": "Extra cost of the trained way of buying, compared with simple plans",
+      "shows": "For each of five training runs, how much more the trained way cost than two simple plans, where a bar above zero means more expensive.",
+      "doesNotShow": "It does not show real markets, because all prices and offers are made up.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": []
+        },
+        {
+          "label": "share of the orders, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Training run",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "exam",
+          "path": "platform/evaluation/results/gfm73-synthetic-execution-v1/summary.json",
+          "sha256": "b8c60c725d50d40f464d380b8a96fe369ec08fb6bdcd99efb4ca3559c34d3cbc"
+        },
+        {
+          "id": "plan",
+          "path": "platform/evaluation/protocols/gfm73-synthetic-execution-v1.json",
+          "sha256": "e9268aa891f722b9e5dffd650e5877a5c73333e0893d2a567c53baa44f344e5e"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/execution-completion-policy-1.0.0.json",
+          "sha256": "81c2404e3554485ce9c7786f8bc39b2081726c4c089560dda9aec2c578a37a61"
+        }
+      ],
+      "lists": [
+        {
+          "source": "exam",
+          "place": "attempts",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "equal",
+          "label": "Compared with equal parts",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "metrics[\"paired-penalised-vs-twap-bps\"]",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "volume",
+          "label": "Compared with parts by expected trading",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "metrics[\"paired-penalised-vs-vwap-bps\"]",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "filled",
+          "label": "Orders bought completely",
+          "role": "result",
+          "unit": "share of the orders, from 0 to 1",
+          "list": 0,
+          "field": "metrics[\"feasible-completion-rate\"]",
+          "value": "decimal"
+        },
+        {
+          "id": "outcome",
+          "label": "Outcome of the run",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Buying shares in made-up markets after training",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "exam",
+        "place": "overallStatus",
+        "note": "The test failed: in every run the trained way cost more than the simple plans and completed none of the orders that could have been completed, and this trained way is another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "exam",
+            "place": "attempts[0].criteria[\"cost-vs-twap\"]"
+          },
+          {
+            "text": "failed",
+            "source": "exam",
+            "place": "attempts[0].criteria[\"cost-vs-vwap\"]"
+          },
+          {
+            "text": "failed",
+            "source": "exam",
+            "place": "attempts[0].criteria[\"feasible-completion\"]"
+          },
+          {
+            "text": "execution-policy-1.0.0",
+            "source": "plan",
+            "place": "producerVersions[0]"
+          },
+          {
+            "text": "execution-completion-policy-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "registered_synthetic_simulator_only",
+          "source": "exam",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"final-seed-7301","name":"First training run","at":[0],"values":["29.610789231852024","29.610789231852024"],"cells":["0.0","failed"]},
+        {"order":"final-seed-7302","name":"Second training run","at":[1],"values":["42.791430021111864","42.791430021111864"],"cells":["0.0","failed"]},
+        {"order":"final-seed-7303","name":"Third training run","at":[2],"values":["50.655363035611664","50.655363035611664"],"cells":["0.0","failed"]},
+        {"order":"final-seed-7304","name":"Fourth training run","at":[3],"values":["44.712972088764346","44.712972088764346"],"cells":["0.0","failed"]},
+        {"order":"final-seed-7305","name":"Fifth training run","at":[4],"values":["45.340937624872794","45.340937624872794"],"cells":["0.0","failed"]}
+      ]
+    },
+    {
+      "id": "shares-bought",
+      "title": "Shares bought by three ways of trading, by made-up market",
+      "shows": "For six small made-up markets, how many of the ten wanted shares each way of trading really gets.",
+      "doesNotShow": "It does not show the price paid.",
+      "form": "bars",
+      "unit": "shares",
+      "units": [
+        {
+          "label": "shares",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Made-up market",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "scenarioId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "paper",
+          "path": "platform/evaluation/results/gfm73-paper-transfer-v1.json",
+          "sha256": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of the trained way with limited offers."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of equal parts with limited offers."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of all at once with limited offers."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of the trained way with a simple price rule."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of equal parts with a simple price rule."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of all at once with a simple price rule."
+        }
+      ],
+      "series": [
+        {
+          "id": "trained",
+          "label": "Trained way",
+          "role": "result",
+          "unit": "shares",
+          "list": 0,
+          "field": "filledShares",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "equal",
+          "label": "Equal parts",
+          "role": "comparison",
+          "unit": "shares",
+          "list": 1,
+          "field": "filledShares",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "at-once",
+          "label": "All at once",
+          "role": "comparison",
+          "unit": "shares",
+          "list": 2,
+          "field": "filledShares",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "trained-simple",
+          "label": "Trained way, simple price rule",
+          "role": "result",
+          "unit": "shares",
+          "list": 3,
+          "field": "filledShares",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "equal-simple",
+          "label": "Equal parts, simple price rule",
+          "role": "comparison",
+          "unit": "shares",
+          "list": 4,
+          "field": "filledShares",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "at-once-simple",
+          "label": "All at once, simple price rule",
+          "role": "comparison",
+          "unit": "shares",
+          "list": 5,
+          "field": "filledShares",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Buying ten shares in six made-up markets",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "paper",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "paper",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"deep-flat","name":"Plenty on offer, price stays","at":[3,5,4,0,2,1],"values":["10","10","10","10","10","10"],"cells":[]},
+        {"order":"shallow-rally","name":"Little on offer at first, price rises","at":[9,11,10,6,8,7],"values":["7","7","2","10","10","10"],"cells":[]},
+        {"order":"latency-selloff","name":"Orders arrive late, price falls","at":[15,17,16,12,14,13],"values":["10","5","10","10","10","9"],"cells":[]},
+        {"order":"no-liquidity","name":"Nothing on offer","at":[21,23,22,18,20,19],"values":["0","0","0","0","0","0"],"cells":[]},
+        {"order":"participation-squeeze","name":"Others trade very little","at":[27,29,28,24,26,25],"values":["7","7","2","7","7","2"],"cells":[]},
+        {"order":"outage-recovery","name":"No trading at first","at":[33,35,34,30,32,31],"values":["5","5","0","5","5","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "cost-by-market",
+      "title": "Cost of three ways of trading, by made-up market",
+      "shows": "For the same markets, the extra cost compared with the price at the start, with a penalty for every share that was not bought.",
+      "doesNotShow": "It does not show the cost without the penalty, which is an assumption of the test.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Made-up market",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "scenarioId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "paper",
+          "path": "platform/evaluation/results/gfm73-paper-transfer-v1.json",
+          "sha256": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of the trained way with limited offers."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of equal parts with limited offers."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of all at once with limited offers."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of the trained way with a simple price rule."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of equal parts with a simple price rule."
+        },
+        {
+          "source": "paper",
+          "place": "rows",
+          "recorded": 36,
+          "kept": 6,
+          "subset": "only the rows of all at once with a simple price rule."
+        }
+      ],
+      "series": [
+        {
+          "id": "trained",
+          "label": "Trained way",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "penalizedCostBps",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "equal",
+          "label": "Equal parts",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 1,
+          "field": "penalizedCostBps",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "at-once",
+          "label": "All at once",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 2,
+          "field": "penalizedCostBps",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "trained-simple",
+          "label": "Trained way, simple price rule",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 3,
+          "field": "penalizedCostBps",
+          "number": "fraction",
+          "opening": false
+        },
+        {
+          "id": "equal-simple",
+          "label": "Equal parts, simple price rule",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 4,
+          "field": "penalizedCostBps",
+          "number": "fraction",
+          "opening": false
+        },
+        {
+          "id": "at-once-simple",
+          "label": "All at once, simple price rule",
+          "role": "comparison",
+          "unit": "basis points, hundredths of a percent",
+          "list": 5,
+          "field": "penalizedCostBps",
+          "number": "fraction",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Buying ten shares in six made-up markets",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "paper",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "paper",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"deep-flat","name":"Plenty on offer, price stays","at":[3,5,4,0,2,1],"values":["2601/25","2601/25","2601/25","3000/7","20250/91","3000/7"],"cells":[]},
+        {"order":"shallow-rally","name":"Little on offer at first, price rises","at":[9,11,10,6,8,7],"values":["346641/125","346641/125","652601/125","200/3","6325/8","200/3"],"cells":[]},
+        {"order":"latency-selloff","name":"Orders arrive late, price falls","at":[15,17,16,12,14,13],"values":["-7958/5","4021/5","-7958/5","3641/5","-3755/9","1220/1"],"cells":[]},
+        {"order":"no-liquidity","name":"Nothing on offer","at":[21,23,22,18,20,19],"values":["5500/1","5500/1","5500/1","5500/1","5500/1","5500/1"],"cells":[]},
+        {"order":"participation-squeeze","name":"Others trade very little","at":[27,29,28,24,26,25],"values":["229474/125","229474/125","535204/125","63195/32","63195/32","4330/1"],"cells":[]},
+        {"order":"outage-recovery","name":"No trading at first","at":[33,35,34,30,32,31],"values":["112797/50","112797/50","4600/1","2316/1","2316/1","4600/1"],"cells":[]}
+      ]
+    }
+  ]
+}

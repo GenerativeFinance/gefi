@@ -1,0 +1,72 @@
+{
+  "schema": "gefi.grant-notice-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "producers": [
+    {"path": "evaluation/grant_notice_reference.py", "sourceRevision": "32a0562f1c990478c74fde9405fcf44315eb5fd8", "sha256": "b92f5bc10b23dcb2d99532d45f5fb050ffa4710c5c8e6a2d353bc7d75ae51310"}
+  ],
+  "fixtures": [
+    {"source": "grants_gov", "path": "evaluation/fixtures/grant-notices/grants-gov.synthetic.json", "sha256": "7c130891563fb1d6fa860f6a19706cb904e22d3aae7c2d58512a437d042d607a"},
+    {"source": "eu_funding_tenders", "path": "evaluation/fixtures/grant-notices/eu-funding-tenders.synthetic.json", "sha256": "32d0b15fcdd90bdeefa770fd7d5fe818e6649c50a69520e2a972b3c7cc252b0f"}
+  ],
+  "settings": {"maximumAgeSeconds": 86400},
+  "steps": [
+    {"id": "first-refresh-us", "label": "A complete refresh brings the first notice",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-06T12:00:00Z", "complete": true, "rows": [{"changes": []}]},
+     "asOf": "2026-10-06T13:00:00Z"},
+    {"id": "first-refresh-eu", "label": "A complete refresh of the second source brings a forecast",
+     "refresh": {"source": "eu_funding_tenders", "attemptedAt": "2026-10-06T12:05:00Z", "complete": true, "rows": [{"changes": []}]},
+     "asOf": "2026-10-06T13:05:00Z"},
+    {"id": "no-refresh-25-hours", "label": "No refresh for 25 hours",
+     "asOf": "2026-10-07T13:05:00Z"},
+    {"id": "amendment", "label": "An amendment moves the closing time",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-10T12:00:00Z", "complete": true, "rows": [
+       {"changes": [[["revision"], "amendment-1"], [["revisedAt"], "2026-10-09T15:00:00Z"], [["closes"], "2026-11-16T17:00:00"]]}
+     ]},
+     "asOf": "2026-10-10T13:00:00Z"},
+    {"id": "older-revision-late", "label": "An older revision arrives late",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-11T12:00:00Z", "complete": true, "rows": [
+       {"changes": [[["revision"], "amendment-1"], [["revisedAt"], "2026-10-09T15:00:00Z"], [["closes"], "2026-11-16T17:00:00"]]},
+       {"changes": [[["revision"], "correction-0"], [["revisedAt"], "2026-10-05T15:00:00Z"], [["closes"], "2026-11-09T17:00:00"]]}
+     ]},
+     "asOf": "2026-10-11T13:00:00Z"},
+    {"id": "conflicting-revision", "label": "The same revision name arrives with different content",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-12T12:00:00Z", "complete": true, "rows": [
+       {"changes": [[["revision"], "amendment-1"], [["revisedAt"], "2026-10-09T15:00:00Z"], [["closes"], "2026-11-17T17:00:00"]]}
+     ]},
+     "asOf": "2026-10-12T13:00:00Z"},
+    {"id": "incomplete-refresh", "label": "A refresh stops before it is complete",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-13T12:00:00Z", "complete": false, "rows": [
+       {"changes": [[["revision"], "amendment-1"], [["revisedAt"], "2026-10-09T15:00:00Z"], [["closes"], "2026-11-16T17:00:00"]]}
+     ]},
+     "asOf": "2026-10-13T13:00:00Z"},
+    {"id": "absent-from-refresh", "label": "A complete refresh of the second source lists no notice",
+     "refresh": {"source": "eu_funding_tenders", "attemptedAt": "2026-10-13T12:05:00Z", "complete": true, "rows": []},
+     "asOf": "2026-10-13T13:05:00Z"},
+    {"id": "zone-missing", "label": "A revision gives times with no time zone",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-14T12:00:00Z", "complete": true, "rows": [
+       {"changes": [[["revision"], "amendment-2"], [["revisedAt"], "2026-10-13T15:00:00Z"], [["closes"], "2026-11-16T17:00:00"], [["sourceTimeZone"], null]]}
+     ]},
+     "asOf": "2026-10-14T13:00:00Z"},
+    {"id": "clock-change-hour", "label": "A revision closes in the hour the clocks go back",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-15T12:00:00Z", "complete": true, "rows": [
+       {"changes": [[["revision"], "amendment-3"], [["revisedAt"], "2026-10-14T15:00:00Z"], [["closes"], "2026-11-01T01:30:00"]]}
+     ]},
+     "asOf": "2026-10-15T13:00:00Z"},
+    {"id": "withdrawal", "label": "The issuer withdraws the notice",
+     "refresh": {"source": "grants_gov", "attemptedAt": "2026-10-16T12:00:00Z", "complete": true, "rows": [
+       {"changes": [[["revision"], "withdrawal"], [["revisedAt"], "2026-10-15T15:00:00Z"], [["closes"], "2026-11-01T01:30:00"], [["status"], "withdrawn"]]}
+     ]},
+     "asOf": "2026-10-16T13:00:00Z"}
+  ],
+  "dates": [
+    {"id": "zone-and-time", "label": "Local time with the issuer's zone", "text": "2026-11-02T17:00:00", "zone": "America/New_York"},
+    {"id": "date-only", "label": "A date with no time", "text": "2026-11-02", "zone": "Europe/Brussels"},
+    {"id": "date-missing", "label": "No date given", "text": null, "zone": "Europe/Brussels"},
+    {"id": "zone-missing", "label": "Local time with no zone", "text": "2026-11-16T17:00:00", "zone": null},
+    {"id": "clocks-go-back", "label": "A time that happens twice when the clocks go back", "text": "2026-11-01T01:30:00", "zone": "America/New_York"},
+    {"id": "clocks-go-forward", "label": "A time that is skipped when the clocks go forward", "text": "2027-03-14T02:30:00", "zone": "America/New_York"},
+    {"id": "offset-conflict", "label": "An offset that disagrees with the zone", "text": "2026-11-02T17:00:00-04:00", "zone": "America/New_York"},
+    {"id": "zone-unknown", "label": "A zone name that does not exist", "text": "2026-11-02T17:00:00", "zone": "Mars/Olympus"},
+    {"id": "date-invalid", "label": "Text that is not a date", "text": "2 November, 5pm", "zone": "America/New_York"}
+  ]
+}

@@ -171,7 +171,7 @@ describe("Supplemental GF-M92 project evidence", () => {
       await evidence.ingest(result);
 
       const app = createApp(repo, org, {
-        mode: "authenticated", audience: "reserving-evidence-fixture",
+        mode: "authenticated", identityEnvironment: "dev", audience: "reserving-evidence-fixture",
         async verifyIdentity(request) {
           if (request.headers.get("authorization") !== "Bearer gho_reservingfixture") return { active: false };
           const now = Math.floor(Date.now() / 1000);

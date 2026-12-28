@@ -17,7 +17,7 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
 const answerAccess = (context, status) => context.route("**/api/workspace/access", (route) => route.fulfill({ status, body: "" }));
 
 try {
-  // First visit at three widths: four cards, one action each, no horizontal scroll.
+  // First visit at three widths: five cards, one action each, no horizontal scroll.
   for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
     const context = await browser.newContext({ viewport: { width, height } });
     const page = await context.newPage();
@@ -27,23 +27,47 @@ try {
     await section.waitFor();
     await page.locator('[data-entry-state="firstvisit"]').waitFor();
     const cards = section.locator("[data-entry-card]");
-    assert.equal(await cards.count(), 4);
-    for (let i = 0; i < 4; i++) assert.equal(await cards.nth(i).getByRole("link").count(), 1, `card ${i} has one action`);
-    assert.match(await section.innerText(), /Nothing is stored for you yet/);
+    assert.equal(await cards.count(), 5);
+    for (let i = 0; i < 5; i++) assert.equal(await cards.nth(i).getByRole("link").count(), 1, `card ${i} has one action`);
+    assert.match(await section.innerText(), /You are not signed in to an organization\./);
+    // One person's private space has its own way in: its own page, which says whether this site offers it before any sign-in.
+    const personal = section.locator('[data-entry-card="personal"]');
+    assert.match(await personal.innerText(), /My workspace · Only you/i);
+    assert.equal(await personal.getByRole("link").getAttribute("href"), "/workspace/personal");
+    const footer = page.getByRole("contentinfo");
+    assert.equal(await footer.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href"), "/sign-in");
+    assert.equal(await footer.getByRole("link", { name: "My workspace", exact: true }).getAttribute("href"), "/workspace/personal");
     assert.ok(await overflow(page) <= 0, `${width}: horizontal overflow`);
+    // The axis and the note of the sample chart are page text, so a phone does not shrink them.
+    const chartText = await page.locator('[data-testid="hero-result"] .sc').locator("span, p").evaluateAll((all) => all.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+    assert.ok(chartText.length > 0 && Math.min(...chartText) >= 11, `${width}: chart text is ${Math.min(...chartText)}px`);
     if (width === 1440) {
       const org = page.getByTestId("org-entry");
       assert.equal(await org.innerText(), "Sign in");
-      assert.equal(await org.getAttribute("aria-label"), "Sign in through your organization");
-      assert.equal(await org.getAttribute("href"), "/workspace/access");
+      assert.equal(await org.getAttribute("aria-label"), "Sign in");
+      assert.equal(await org.getAttribute("href"), "/sign-in");
       const hero = await page.locator('[data-testid="hero-result"]').boundingBox();
       assert.ok(hero.y + hero.height <= height, "hero result still in the first viewport");
     } else {
       const menu = page.getByRole("button", { name: "Menu" });
+      // "Sign in" is on the first screen, beside Menu, without opening anything.
+      const signIn = page.getByTestId("sign-in-m");
+      const signInBox = await signIn.boundingBox();
+      const menuBox = await menu.boundingBox();
+      assert.equal(await signIn.innerText(), "Sign in");
+      assert.equal(await signIn.getAttribute("href"), "/sign-in");
+      assert.ok(signInBox.height >= 44 && signInBox.width >= 44, `${width}: Sign in is ${signInBox.width} by ${signInBox.height}px`);
+      assert.ok(signInBox.x + signInBox.width <= menuBox.x, `${width}: Sign in overlaps Menu`);
+      const logoBox = await page.getByRole("banner").getByRole("link", { name: "GeFi home" }).boundingBox();
+      for (const [name, box] of [["Sign in", signInBox], ["the logo", logoBox]]) {
+        assert.ok(box.y < menuBox.y + menuBox.height && box.y + box.height > menuBox.y, `${width}: ${name} is not on the Menu row`);
+      }
       await menu.focus();
       await page.keyboard.press("Enter");
       const mobileOrg = page.getByTestId("org-entry-m");
       await mobileOrg.waitFor();
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Models", `${width}: Tab goes into the open menu`);
       const box = await mobileOrg.boundingBox();
       assert.ok(box.height >= 44, `${width}: menu sign-in link is ${box.height}px tall`);
       assert.ok(await overflow(page) <= 0, `${width}: open menu overflows`);
@@ -56,7 +80,7 @@ try {
       assert.ok(dd.y >= dt.y + dt.height - 1, "320: label above value");
     }
     await page.screenshot({ path: `${output}/home-${width}-full.png`, fullPage: true });
-    observed.push({ width, state: "firstvisit", cards: 4, overflow: await overflow(page) });
+    observed.push({ width, state: "firstvisit", cards: 5, overflow: await overflow(page) });
     await context.close();
   }
 
@@ -128,7 +152,7 @@ try {
     await page.locator('[data-entry-state="unchecked"]').waitFor();
     await page.waitForTimeout(300);
     assert.equal(await page.getByTestId("entry-notice").count(), 0);
-    assert.equal(await page.getByTestId("org-entry").getAttribute("aria-label"), "Sign in through your organization");
+    assert.equal(await page.getByTestId("org-entry").getAttribute("aria-label"), "Sign in");
 
     // Offline: announced once, focus does not move.
     await page.getByRole("link", { name: "Browse all models" }).focus();
@@ -138,6 +162,25 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Browse all models");
     await context.setOffline(false);
     observed.push({ state: "offline", focusKept: true });
+    await context.close();
+  }
+
+  // The scroll bar and the space beyond the page take the colours of the page: light here, dark in the workspace, also after a link.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    const around = () => page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.documentElement).scrollbarColor]);
+    const light = ["rgb(250, 251, 255)", "rgb(113, 128, 172) rgb(238, 240, 246)"], dark = ["rgb(2, 6, 23)", "rgb(136, 144, 172) rgb(11, 14, 26)"];
+    await page.goto(base + "/");
+    assert.deepEqual(await around(), light);
+    await page.locator('[data-entry-state="firstvisit"]').waitFor();
+    await page.locator('[data-entry-card="personal"]').getByRole("link").click();
+    await page.getByRole("heading", { level: 1, name: "My workspace" }).waitFor();
+    assert.deepEqual(await around(), dark);
+    await page.goBack();
+    await page.locator(".site h1").waitFor();
+    assert.deepEqual(await around(), light);
+    observed.push({ state: "scroll bar", public: "light", workspace: "dark" });
     await context.close();
   }
 
@@ -157,7 +200,7 @@ try {
     await page.getByRole("banner").getByRole("link", { name: "GeFi home" }).click();
     await page.waitForURL(base + "/");
     await page.locator('[data-entry-state="firstvisit"]').waitFor();
-    assert.equal(await page.getByTestId("org-entry").getAttribute("aria-label"), "Sign in through your organization");
+    assert.equal(await page.getByTestId("org-entry").getAttribute("aria-label"), "Sign in");
     observed.push({ state: "renavigate", after: "firstvisit" });
     await context.close();
   }
@@ -213,14 +256,15 @@ try {
     const growth = page.getByRole("textbox", { name: "Monthly revenue growth (%)", exact: true });
     await growth.fill("3");
     await page.getByRole("button", { name: "Calculate", exact: true }).click();
-    await page.locator("#try-status").getByText("Calculated in this tab · not saved").waitFor();
+    await page.locator("#try-status").getByText("In this tab · unsaved").waitFor();
     const result = await page.locator(".card.dark").innerText();
     assert.match(result, /20 months/);
     assert.match(result, /Sep 2028 \(−179,205 USD\)/);
     assert.match(result, /−927,715 USD/);
     assert.match(result, /−2,124,028 USD/);
     const local = page.getByTestId("local-run");
-    assert.match(await local.innerText(), /Run LOCAL-RUN-[0-9a-f-]+ was calculated here/);
+    assert.match(await local.innerText(), /This run was calculated here from the inputs you typed\. It was not sent anywhere\./);
+    assert.match(await page.getByTestId("try-result-id").textContent(), /^LOCAL-RUN-[0-9a-f-]{36}$/);
     await local.getByRole("link", { name: "I want to keep work like this" }).click();
     await page.waitForURL(base + "/contact?topic=access");
     assert.equal(await page.getByRole("radio", { name: /Access to save work/ }).isChecked(), true);

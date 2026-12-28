@@ -763,7 +763,7 @@ function View({ v }: { v: Values }) {
               <section style={st.panel}>
                 <div style={st.rowBetween}>
                   <h3 style={st.h15}>13 week-end balances</h3>
-                  <span style={st.pill}>Calculated here; the group rule is proposed</span>
+                  <span style={st.pill}>Calculated here; the group rule is an offline reference</span>
                 </div>
                 <div role="group" aria-label="Show" style={st.wrap8}>
                   {(v.views ?? []).map((o: Values, i0: number) => (
@@ -1991,7 +1991,8 @@ function View({ v }: { v: Values }) {
                           groupMinor, inTransitMinor, conversionMinor
                           <br />
                           <span style={st.muted}>
-                            Rules proposed in open pull request #1881 (group_cash.py, revision 43a39ed92). Not on main.
+                            Rules of #1881 (group_cash.py, revision 43a39ed92), on main since 25 Dec 2026 as an offline
+                            reference.
                           </span>
                         </li>
                         <li style={st.logEntry}>

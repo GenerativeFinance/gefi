@@ -2,7 +2,8 @@
 
 **Status on 14 December 2026: nothing here has run against staging.** No staging environment exists (#1283 and #1284 are
 open), so there are no scheduled backups, no restore-check records and no recovery exercise. The host's backup facility,
-schedule and retention are chosen by ADR-0002 (#1256, answer by 29 December 2026) and declared by #1283. This file
+schedule and retention depend on the provider of the managed region ADR-0002 chose (row 1256-1, 23 December 2026), which is
+not named yet, and are declared by #1283. This file
 records the procedure and the code that will produce the evidence; it records no RPO, RTO or backup id.
 
 The recovery targets in #1281 (15 minutes RPO, 4 hours RTO when this was written) are planning hypotheses until an
@@ -14,7 +15,7 @@ To fill in after #1283 is applied:
 
 | Field | Value | Source |
 |---|---|---|
-| Facility | not decided | ADR-0002 (#1256), declared in `platform/infra/staging/` (#1283) |
+| Facility | not decided | the managed region's provider (row 1256-1; none named), declared in `platform/infra/staging/` (#1283) |
 | Schedule | not decided | #1283 |
 | Retention | not decided | #1283 |
 | Location | not decided | #1283 |
@@ -96,6 +97,54 @@ Proposed CI registration, for S02: add a `postgres-restore-check` entry to `POST
 `ci/run.py`, and a `run_suite postgres-restore-check tests/restore-check.test.ts` line in `scripts/test-persistence.sh`
 with `TEST_RESTORE_CHECK_ADMIN_URL` set to the container's admin database (the test creates and drops its own databases). The runner also needs PostgreSQL client tools whose `pg_restore` can read the server's dump format.
 
+## Bring one organisation back (#1526)
+
+The restore check above says whether a backup is whole. This says whether the restored platform may serve an organisation
+again. Code: `platform/apps/api/src/recovery-checkpoint.ts` and `recovery-cli.ts`.
+
+1. **Every few minutes, while all is well:** save a checkpoint and keep it away from the database. It holds ids and digests, no results.
+
+   ```bash
+   RECOVERY_DATABASE_URL=… pnpm --filter @gefi/api exec tsx src/recovery-cli.ts capture <organisation id> <new checkpoint file>
+   ```
+
+2. **After an incident:** restore into a new database. Start no API and no worker yet.
+3. Compare the restored database with the newest checkpoint:
+
+   ```bash
+   RECOVERY_DATABASE_URL=… pnpm --filter @gefi/api exec tsx src/recovery-cli.ts verify <checkpoint file> <new report file>
+   ```
+
+4. If the backup is older than the checkpoint, use a newer backup. If there is none, the owner decides whether to go on without
+   the events that are gone. This records the decision and their numbers in the restored audit history:
+
+   ```bash
+   RECOVERY_DATABASE_URL=… pnpm --filter @gefi/api exec tsx src/recovery-cli.ts accept <checkpoint file> <owner's user id> <reference>
+   ```
+
+   Then verify again. Returned access and a broken history still keep the API closed.
+5. Start the API with `GEFI_RECOVERY_REPORT=<report file>`. Keep the variable until a new report has no findings. A finding that
+   cannot be cleared holds only its own job.
+
+| Finding | Effect | What to do |
+|---|---|---|
+| `ledger_behind_checkpoint` | The API does not start. | Step 4. The other findings show what is lost. |
+| `ledger_diverged`, `audit_chain_broken`, `system_differs` | The API does not start. | Find the difference, or use another backup. |
+| `access_returned` | The API does not start. | The finding names a person, grant, project, invitation or session that the checkpoint does not show and no later audit event explains. Close it in the restored database, then verify again. |
+| `attempt_uncertain` | That job is not dispatched. | Start the worker's client on the host that ran it. It stops the attempt and says so. Then verify again. |
+| `job_missing_from_ledger` | That job is not dispatched. | It went further than the backup knows. Cancel it, and submit it again under a new key if it is still needed. |
+| `settlement_missing_from_ledger` | That job is not dispatched. | Compare with the provider before anything is charged again. |
+| `object_missing`, `object_changed` | That result is not served. | Copy the object back from another copy. |
+| `output_missing_from_ledger` | That result is not served. | Its record is gone, not its bytes. Submit the calculation again. |
+| `removed_object_returned` | None by itself. | Delete the object by hand. There is no command for it yet. |
+
+The drill in `platform/packages/db/tests/calculation-jobs.test.ts` does all of this with a real dump, the real client and
+GF-M38. It checks that the old result is unchanged, a revoked person stays out, work that waited for five hours runs once, an interrupted job runs again only after a new report, a new job is accepted and the exit
+package can be read offline. On 25 December 2026 it was usable again after 6 seconds. No job or result was lost, and one audit event was lost and accepted. That is a small
+synthetic database on one machine: it says nothing about staging, where nothing has been measured.
+
+Not covered: a hosted backup, objects in a separate store in another region, and the reviewed venture pack.
+
 ## Notification
 
 `restoreNotification` decides whether a notification is owed:
@@ -113,7 +162,7 @@ delivery needs #1282's authorization. Until then only the stub transport in the 
 
 ## Disaster-recovery exercise
 
-Run only with the owner's authorization, on staging, by the break-glass holder #1258 names (not yet named). No real
+Run only with the owner's authorization, on staging, by the break-glass holder, who is the owner (row 1258-8). No real
 customer data is involved.
 
 1. **Before.** Record:
@@ -157,4 +206,4 @@ customer data is involved.
 | Local restore-check tests | anyone | none: disposable local cluster, synthetic rows |
 | Scheduled restore check on staging backups | the job, once scheduled | the host and job from #1283 and #1284 |
 | Real notification delivery | the job | #1282 incident contact and transport |
-| DR exercise | break-glass holder (#1258) | owner's authorization for the exercise |
+| DR exercise | the owner, as break-glass holder (row 1258-8) | owner's authorization for the exercise |

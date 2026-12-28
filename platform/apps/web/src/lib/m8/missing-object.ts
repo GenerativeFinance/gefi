@@ -3,7 +3,8 @@
  * gets one of these, chosen from the requested path, instead of a generic page. None of them is an
  * access decision: access refusals come from the project access reader.
  */
-export type ModelSummary = { slug: string; name: string; experimentId: string };
+/** `publicSlug`: the address the public site uses for the model, where it differs from the registry's. */
+export type ModelSummary = { slug: string; name: string; experimentId: string; publicSlug?: string };
 
 export type MissingObject =
   | { kind: "unknown_model"; slug: string; suggestions: ModelSummary[] }
@@ -18,12 +19,12 @@ const decode = (segment: string) => {
   try { return decodeURIComponent(segment); } catch { return segment; }
 };
 
-/** Up to three catalogue models sharing words with the requested slug: most shared words first, then catalogue order. */
+/** Up to three catalogue models: the one with the requested public address, then most shared words first, then catalogue order. */
 export function suggestModels(slug: string, models: ModelSummary[]): ModelSummary[] {
   const words = [...new Set(slug.toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length >= 3))];
   if (!words.length) return [];
   return models
-    .map((model, index) => ({ model, index, shared: words.filter(word => model.slug.split("-").includes(word)).length }))
+    .map((model, index) => ({ model, index, shared: model.publicSlug === slug ? Infinity : words.filter(word => model.slug.split("-").includes(word)).length }))
     .filter(item => item.shared > 0)
     .sort((a, b) => b.shared - a.shared || a.index - b.index)
     .slice(0, 3)
@@ -46,15 +47,19 @@ export type MissingState = { heading: string; detail: string; links: RecoveryLin
 /** Copy and recovery links for each state. The first link is the most direct recovery. */
 export function missingState(state: MissingObject): MissingState {
   switch (state.kind) {
-    case "unknown_model":
+    case "unknown_model": {
+      const [first] = state.suggestions;
       return {
         heading: "Model not found",
-        detail: `No model in the registry has the identifier “${state.slug}”. The link may be mistyped or out of date.`,
+        detail: first?.publicSlug === state.slug
+          ? `“${state.slug}” is the public site’s address for ${first.name} (${first.experimentId}). The model has another address in this registry.`
+          : `No model in the registry has the identifier “${state.slug}”. The link may be mistyped or out of date.`,
         links: [
           ...state.suggestions.map(model => ({ href: `/models/${model.slug}`, label: `Open ${model.name} (${model.experimentId})` })),
           { href: REGISTRY_HREF, label: "Browse the model registry" },
         ],
       };
+    }
     case "malformed_version":
       return {
         heading: "Version identifier not recognised",

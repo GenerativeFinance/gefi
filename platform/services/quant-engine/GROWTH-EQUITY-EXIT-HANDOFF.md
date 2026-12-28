@@ -39,3 +39,13 @@ project admission and publication pipeline must bind any authorized serving.
 
 From `platform/services/quant-engine`, run
 `PYTHONPATH=. python -m unittest discover -s tests -p 'test_growth_equity*.py' -v`.
+
+## growth-equity-sensitivity-1.0.0 (#142)
+
+`gefi_quant.growth_equity_sensitivity.growth_equity_sensitivity`. The exit model's base, upside and downside cases move every assumption together. This separate producer changes growth, EBITDA margin or exit date one at a time around one case, using the unchanged exit and entry arithmetic.
+
+- Growth changes apply to every step. Exit-date changes move only the final date and keep its growth, so they isolate timing.
+- A change that leaves an input's domain is refused, not clipped. Rows without a value have null returns, not zero.
+- Combined effects are not measured. `investorIrr` is unchanged, including the known -9e-13 residue at exact break-even.
+
+No study was run on this version.

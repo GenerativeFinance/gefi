@@ -28,7 +28,7 @@ function View({ v }: { v: Values }) {
           <Kpi label="Answer for the chosen use" value={v.k1} note={v.k1s} />
           <Kpi label="Term that decides" value={v.k2} note={v.k2s} />
           <Kpi label="Last day of the terms" value={v.k3} note={v.k3s} />
-          <Kpi label="Main uses permitted" value={v.k4} note={v.k4s} />
+          <Kpi label="Main uses the terms permit" value={v.k4} note={v.k4s} />
         </div>
       ) : null}
       {v.is?.primary ? (
@@ -468,7 +468,8 @@ function View({ v }: { v: Values }) {
                     </div>
                     <p id="hs1537" style={st.tinyMuted}>
                       Unavailable. No link, file or message is made. Finished board #1553 says the terms, the identity of S. Brandt and the
-                      permission to share outside are not checked and not approved by anyone.
+                      permission to share outside are not checked and not approved by anyone. The approval of A. Okafor for this share is
+                      missing too.
                     </p>
                   </div>
                 ) : null}
@@ -1596,8 +1597,7 @@ function View({ v }: { v: Values }) {
                             None yet
                             <br />
                             <span style={st.muted}>
-                              #1257 data classes, first sources and licence routing. Rows 1 and 2 were answered on 23 Dec 2026 according to
-                              #1850, later than the clock of this demo.
+                              #1257 data classes, first sources and licence routing. The owner answered all six rows on 23 and 25 Dec 2026, later than the clock of this demo. Counsel has not reviewed the answers.
                             </span>
                           </li>
                           <li style={st.logEntry}>

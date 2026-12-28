@@ -94,9 +94,17 @@ export function StatementInspector({
         {outcome} {digest && <code>{digest}</code>}
       </div>
       <p className="sm mu">
-        Reference SHA-256 · {expected}. No proof has been checked for the
-        selected financial model or classifier.
+        No proof has been checked for the selected financial model or
+        classifier.
       </p>
+      <details className="sm">
+        <summary style={{ minHeight: 44, paddingBlock: 12 }}>
+          Reference digest
+        </summary>
+        <p className="mono" style={{ overflowWrap: "anywhere" }}>
+          SHA-256 {expected}
+        </p>
+      </details>
     </section>
   );
 }

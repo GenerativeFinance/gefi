@@ -5,8 +5,10 @@ import unittest
 
 from gefi_quant.cash import NumericalError
 from gefi_quant.vc_valuation import vc_valuation
-from gefi_quant.venture_sensitivity import input_digest, venture_sensitivity
+from gefi_quant.venture_sensitivity import approved_sensitivity, input_digest, venture_sensitivity
 
+# Also read by packages/db/tests/model-definitions.test.ts, which checks that the register returns exactly this.
+REQUEST = json.loads(Path(__file__).with_name("approved-venture-request.json").read_text())["request"]
 # Synthetic. 10,000 exit equity x 0.8 kept after one round / (2 x 2) for doubling yearly over two years = 2,000.
 APPROVED = {"currency": "USD", "minorDigits": 2, "valuationDate": "2026-01-01", "exitDate": "2028-01-01", "investmentMinor": "100", "exitMetricMinor": "1000", "metricBasis": "revenue",
             "exitMultiplePpm": 10_000_000, "exitNetDebtMinor": "0", "equityPolicy": "enterprise_less_net_debt_floor_zero",
@@ -69,6 +71,17 @@ class VentureSensitivityTests(unittest.TestCase):
         result = run(APPROVED | {"dilutionRounds": []}, CHANGES | {"dilutionPpm": []})
         self.assertEqual(result["tables"]["dilutionPpm"], [])
         self.assertIn("dilution is not varied", result["assumptions"][3])
+
+    def test_a_request_from_the_definition_register_runs_and_keeps_its_approval(self):
+        result = approved_sensitivity(REQUEST, CHANGES)
+        self.assertEqual(result["definition"], {"projectId": "p1", "definitionId": "venture", "version": 2, "materialSha256": REQUEST["materialSha256"], "approvedOnVersion": 1, "reviewerId": REQUEST["reviewerId"]})
+        self.assertEqual({key: value for key, value in result.items() if key != "definition"}, run())
+        self.assertEqual(result["modelVersion"], REQUEST["modelVersion"])
+        self.refused("INPUT_NOT_APPROVED", lambda: approved_sensitivity(REQUEST | {"input": APPROVED | {"exitNetDebtMinor": "1"}}, CHANGES))
+        for change in ({"dependencyId": "engine"}, {"modelVersion": "vc-valuation-2.0.0"}):
+            self.refused("MODEL_NOT_APPROVED", lambda: approved_sensitivity(REQUEST | change, CHANGES))
+        for request in (None, REQUEST | {"extra": 1}, {key: value for key, value in REQUEST.items() if key != "reviewerId"}, REQUEST | {"schemaVersion": "gefi.approved-calculation-input.v2"}):
+            self.refused("INPUT_FIELDS", lambda: approved_sensitivity(request, CHANGES))
 
     def test_the_base_equals_the_pinned_model_on_its_reference_cases(self):
         cases = json.loads(Path(__file__).with_name("vc-valuation-fixtures.json").read_text())["cases"]

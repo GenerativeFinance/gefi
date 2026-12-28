@@ -1,0 +1,2383 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-trade-finance-doc-ai",
+  "experimentId": "GF-M13",
+  "issue": 126,
+  "producer": {
+    "version": "trade-doc-bundle-confidence-1.1.0",
+    "modelVersionId": "trade-doc-bundle-confidence-1_1_0",
+    "module": "gefi_quant.trade_doc_110",
+    "entry": "gefi_quant.trade_doc_110.check_bundle_with_extraction_confidence",
+    "path": "services/quant-engine/gefi_quant/trade_doc_110.py",
+    "sha256": "660aaa7cb2e2dafb5be2912c2907be0bb61644eca8a9f1047d738d135ec44227",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_bundle.py",
+        "sha256": "c273b04057d188885b520615fbf98c4a2851bce893ac23c11f5ef286a1b19689"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_presentation.py",
+        "sha256": "f44421e3faf3303d5d0492eb8b0fbb6f66a62720db8c08eefa3789a75ba59cb6"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_recon.py",
+        "sha256": "246503bb28185a6d2e2162030ac53611960001d1f0d209924c38e3d68f992e45"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": {
+    "page": "manifestPage: 1-based position in the declared manifest; receivedPosition: 1-based position in the received page sequence (field source.page refers to this)",
+    "fingerprint": "caller-declared page identifier (e.g. sha256:<hex> of page bytes); not computed here",
+    "bbox": "normalised page coordinates [x0,y0,x1,y1] in [0,1], x0<x1, y0<y1 (slice-1 validation)",
+    "date": "ISO calendar date YYYY-MM-DD",
+    "days": "integer calendar days",
+    "latency": "integer nanoseconds of wall-clock time from latency-probe-1.0.0; environment-dependent",
+    "rates": "exact {numerator, denominator}; null when the denominator is zero"
+  },
+  "horizon": "One bundle of up to 20 documents, as received by the information cutoff. Later documents are withheld and treated as absent. Registry versions that take effect after the cutoff are not used.",
+  "rounding": "None. Page positions and day counts are integers. Confidence values are exact.",
+  "missingValues": "A missing document or field, a source page outside the document's own manifest, or a name with no transliteration entry gives review_required. It is never treated as a match. A null confidence, or one below the threshold, sends the field to review.",
+  "refusals": {
+    "typed": "Every malformed input is refused with a NumericalError code. A list or object in place of a name gets the code used for an unknown name in that place. Codes are listed in TRADE-DOC-BUNDLE-HANDOFF.md.",
+    "assurance": "proof_required returns a blocked result."
+  },
+  "permittedUse": [
+    "Compare caller-supplied page fingerprints with declared manifests, and extracted party names with each other, on synthetic or permitted research data, as a draft for a reviewer."
+  ],
+  "prohibitedUses": [
+    "Sanctions or other screening. An accepted reference only means that it cites the current registered version.",
+    "Deciding whether documents comply with a letter of credit, UCP 600 or ISBP, or are authentic.",
+    "Reading no_integrity_issue_detected as acceptance of the documents.",
+    "Use on real trade documents, or in a production or automated workflow, without separate authorization."
+  ],
+  "limitations": [
+    "No OCR, page rendering or fingerprinting is run; manifests and received page fingerprints are caller-supplied and only compared.",
+    "Transliteration is never inferred; only the declared table is used, and every transliterated match needs reviewer confirmation.",
+    "No sanctions screening, goods classification or legal determination is made; the registry check only validates which declared source version a reference cites.",
+    "Latency is a single-environment wall-clock measurement of model-local Python code, not of OCR or a service; it is not a service-level objective.",
+    "A reviewer must resolve every review item before any export enters an operational workflow.",
+    "The result repeats normalised party names, so it is as sensitive as the documents.",
+    "Confidence values come from the caller and are not calibrated.",
+    "evaluate_page_integrity and measure_latency, the other entries of this module, are not covered by this declaration.",
+    "No study is registered for this version."
+  ],
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_trade_doc_110.py",
+      "evaluation/tests/test_trade_doc_110_declarations.py"
+    ],
+    "historical": {
+      "path": "services/quant-engine/declarations/trade-doc-bundle-confidence-1.0.0.json",
+      "sha256": "5a4408d47ec69c7b13386877542049a3ae798f2950a3694a346c9ff7ea8bba3f",
+      "scope": "Same result as trade-doc-bundle-confidence-1.0.0 for every input that version computed, apart from the version string."
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "documentType": {
+        "enum": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "fieldName": {
+        "enum": [
+          "amount",
+          "applicant",
+          "beneficiary",
+          "blNumber",
+          "consignee",
+          "expiryDate",
+          "inspectionDate",
+          "invoiceDate",
+          "invoiceNumber",
+          "latestShipmentDate",
+          "lcNumber",
+          "notifyParty",
+          "portOfDischarge",
+          "portOfLoading",
+          "quantity",
+          "shipmentDate",
+          "shipper"
+        ]
+      },
+      "unitInterval": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      },
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+            }
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "bundleId",
+      "informationCutoff",
+      "partySuffixes",
+      "transliterationTable",
+      "screeningRegistry",
+      "screeningReferences",
+      "partyChecks",
+      "documents",
+      "requestedAssurance",
+      "minConfidence"
+    ],
+    "properties": {
+      "bundleId": {
+        "$ref": "#/$defs/id"
+      },
+      "informationCutoff": {
+        "$ref": "#/$defs/date"
+      },
+      "partySuffixes": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 50,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{1,20}$"
+        },
+        "uniqueItems": true
+      },
+      "transliterationTable": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tableId",
+          "version",
+          "entries"
+        ],
+        "properties": {
+          "tableId": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          },
+          "entries": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 2000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "entryId",
+                "source",
+                "latin"
+              ],
+              "properties": {
+                "entryId": {
+                  "$ref": "#/$defs/id"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "latin": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        }
+      },
+      "screeningRegistry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "registryId",
+          "version",
+          "sources"
+        ],
+        "properties": {
+          "registryId": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sourceId",
+                "maxAgeDays",
+                "versions"
+              ],
+              "properties": {
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                },
+                "maxAgeDays": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3660
+                },
+                "versions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "version",
+                      "effectiveDate"
+                    ],
+                    "properties": {
+                      "version": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "effectiveDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "screeningReferences": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "referenceId",
+            "sourceId",
+            "version"
+          ],
+          "properties": {
+            "referenceId": {
+              "$ref": "#/$defs/id"
+            },
+            "sourceId": {
+              "$ref": "#/$defs/id"
+            },
+            "version": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      },
+      "partyChecks": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ruleId",
+            "left",
+            "right"
+          ],
+          "properties": {
+            "ruleId": {
+              "$ref": "#/$defs/id"
+            },
+            "left": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "documentId",
+                "field"
+              ],
+              "properties": {
+                "documentId": {
+                  "$ref": "#/$defs/id"
+                },
+                "field": {
+                  "enum": [
+                    "applicant",
+                    "beneficiary",
+                    "consignee",
+                    "notifyParty",
+                    "shipper"
+                  ]
+                }
+              }
+            },
+            "right": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "documentId",
+                "field"
+              ],
+              "properties": {
+                "documentId": {
+                  "$ref": "#/$defs/id"
+                },
+                "field": {
+                  "enum": [
+                    "applicant",
+                    "beneficiary",
+                    "consignee",
+                    "notifyParty",
+                    "shipper"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "documents": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "documentId",
+            "documentType",
+            "receivedDate",
+            "pageManifest",
+            "receivedPages",
+            "fields"
+          ],
+          "properties": {
+            "documentId": {
+              "$ref": "#/$defs/id"
+            },
+            "documentType": {
+              "$ref": "#/$defs/documentType"
+            },
+            "receivedDate": {
+              "$ref": "#/$defs/date"
+            },
+            "pageManifest": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "receivedPages": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 17,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "rawValue",
+                  "source",
+                  "confidence"
+                ],
+                "properties": {
+                  "field": {
+                    "$ref": "#/$defs/fieldName"
+                  },
+                  "rawValue": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  },
+                  "confidence": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/unitInterval"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "minConfidence": {
+        "$ref": "#/$defs/unitInterval"
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "documentType": {
+        "enum": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "fieldName": {
+        "enum": [
+          "amount",
+          "applicant",
+          "beneficiary",
+          "blNumber",
+          "consignee",
+          "expiryDate",
+          "inspectionDate",
+          "invoiceDate",
+          "invoiceNumber",
+          "latestShipmentDate",
+          "lcNumber",
+          "notifyParty",
+          "portOfDischarge",
+          "portOfLoading",
+          "quantity",
+          "shipmentDate",
+          "shipper"
+        ]
+      },
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+            }
+          }
+        }
+      },
+      "unitInterval": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "policy",
+          "extraction",
+          "screening",
+          "complianceDetermination",
+          "exportStatus",
+          "bundleId",
+          "informationCutoff",
+          "transliterationTable",
+          "screeningRegistry",
+          "withheldAfterCutoff",
+          "documents",
+          "pageFindings",
+          "crossDocumentSwaps",
+          "fields",
+          "partyChecks",
+          "screeningReferences",
+          "reviewQueue",
+          "counts",
+          "bundleStatus",
+          "limitations",
+          "notClaimed"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M13"
+          },
+          "modelVersion": {
+            "const": "trade-doc-bundle-confidence-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "page": "manifestPage: 1-based position in the declared manifest; receivedPosition: 1-based position in the received page sequence (field source.page refers to this)",
+              "fingerprint": "caller-declared page identifier (e.g. sha256:<hex> of page bytes); not computed here",
+              "bbox": "normalised page coordinates [x0,y0,x1,y1] in [0,1], x0<x1, y0<y1 (slice-1 validation)",
+              "date": "ISO calendar date YYYY-MM-DD",
+              "days": "integer calendar days",
+              "latency": "integer nanoseconds of wall-clock time from latency-probe-1.0.0; environment-dependent",
+              "rates": "exact {numerator, denominator}; null when the denominator is zero"
+            }
+          },
+          "rules": {
+            "const": {
+              "pointInTime": "documents with receivedDate > informationCutoff are withheld with their manifests, counted and treated as absent; registry versions with effectiveDate > cutoff are not effective",
+              "manifest": "each document declares its pages as an ordered list of unique fingerprints; a fingerprint may be declared by only one document",
+              "missingPage": "manifest page whose fingerprint is not among the document's received pages",
+              "duplicatedPage": "manifest page whose fingerprint is received more than once in the document",
+              "foreignPage": "received page whose fingerprint is declared by another present document",
+              "unknownPage": "received page whose fingerprint is declared by no present document",
+              "order": "manifest page numbers of own pages in received order (first occurrence only); pages whose rank differs from manifest order are displaced: exactly two -> swapped_pages, more -> pages_out_of_order",
+              "crossDocumentSwap": "documents A and B each holding a page of the other are listed as a cross-document swap",
+              "sourcePage": "field source.page is a received position (1..received pages, else SOURCE_PAGE_RANGE); a source on a page outside the document's own manifest routes the field to review (source_page_not_in_document) and it is never used",
+              "partyLatin": "both sides normalise with slice-1 party rules -> match if identical, else mismatch (an issue)",
+              "partyTransliterated": "a side with non-Latin characters is looked up exactly (NFC, whitespace collapsed) in the declared transliteration table; no entry -> review (no_transliteration_entry); with entries the Latin forms are compared and the result (transliteration_match or transliteration_mismatch) is routed to review, never accepted",
+              "screening": "per source the current version is the registered version with the latest effectiveDate <= cutoff; unknown source / unknown version / version_not_effective_at_cutoff / superseded_version / stale_age_exceeded (cutoff - effectiveDate > maxAgeDays) -> rejected; otherwise accepted_reference. Acceptance validates provenance only: no screening is performed",
+              "bundleStatus": "integrity_issues_found if any page finding, party mismatch or rejected screening reference; else review_required if any review item; else no_integrity_issue_detected",
+              "ordering": "documents by id; findings by (documentId, kind, page); checks in declared order; references by id"
+            }
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "minExtractionConfidence",
+              "missingConfidence"
+            ],
+            "properties": {
+              "minExtractionConfidence": {
+                "$ref": "#/$defs/ratio"
+              },
+              "missingConfidence": {
+                "const": "review_required"
+              }
+            }
+          },
+          "extraction": {
+            "const": "caller_supplied_not_performed"
+          },
+          "screening": {
+            "const": "not_performed"
+          },
+          "complianceDetermination": {
+            "const": "not_made"
+          },
+          "exportStatus": {
+            "const": "requires_reviewer_approval"
+          },
+          "bundleId": {
+            "$ref": "#/$defs/id"
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "transliterationTable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tableId",
+              "version"
+            ],
+            "properties": {
+              "tableId": {
+                "$ref": "#/$defs/id"
+              },
+              "version": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "screeningRegistry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "registryId",
+              "version"
+            ],
+            "properties": {
+              "registryId": {
+                "$ref": "#/$defs/id"
+              },
+              "version": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "withheldAfterCutoff": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "count",
+              "documentIds"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "documentIds": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 20,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              }
+            }
+          },
+          "documents": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "documentId",
+                "documentType",
+                "manifestPages",
+                "receivedPages",
+                "receivedDate"
+              ],
+              "properties": {
+                "documentId": {
+                  "$ref": "#/$defs/id"
+                },
+                "documentType": {
+                  "$ref": "#/$defs/documentType"
+                },
+                "manifestPages": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "receivedPages": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "receivedDate": {
+                  "$ref": "#/$defs/date"
+                }
+              }
+            }
+          },
+          "pageFindings": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 30020,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "kind",
+                    "manifestPage"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "kind": {
+                      "const": "missing_page"
+                    },
+                    "manifestPage": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "kind",
+                    "manifestPage",
+                    "receivedPositions"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "kind": {
+                      "const": "duplicated_page"
+                    },
+                    "manifestPage": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    },
+                    "receivedPositions": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 1000,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "uniqueItems": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "kind",
+                    "manifestPages",
+                    "observedOrder"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "kind": {
+                      "const": "swapped_pages"
+                    },
+                    "manifestPages": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      },
+                      "uniqueItems": true
+                    },
+                    "observedOrder": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      },
+                      "uniqueItems": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "kind",
+                    "manifestPages",
+                    "observedOrder"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "kind": {
+                      "const": "pages_out_of_order"
+                    },
+                    "manifestPages": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      },
+                      "uniqueItems": true
+                    },
+                    "observedOrder": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      },
+                      "uniqueItems": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "kind",
+                    "receivedPosition",
+                    "belongsTo",
+                    "manifestPage"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "kind": {
+                      "const": "foreign_page"
+                    },
+                    "receivedPosition": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "belongsTo": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "manifestPage": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "kind",
+                    "receivedPosition"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "kind": {
+                      "const": "unknown_page"
+                    },
+                    "receivedPosition": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "crossDocumentSwaps": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 190,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "documentIds"
+              ],
+              "properties": {
+                "documentIds": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 340,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field",
+                    "source",
+                    "manifestPage",
+                    "status",
+                    "reviewReasons",
+                    "extractionConfidence"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "field": {
+                      "$ref": "#/$defs/fieldName"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "manifestPage": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    },
+                    "status": {
+                      "const": "source_verified"
+                    },
+                    "reviewReasons": {
+                      "const": []
+                    },
+                    "extractionConfidence": {
+                      "$ref": "#/$defs/ratio"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field",
+                    "source",
+                    "manifestPage",
+                    "status",
+                    "reviewReasons",
+                    "extractionConfidence"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "field": {
+                      "$ref": "#/$defs/fieldName"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "manifestPage": {
+                      "type": "null"
+                    },
+                    "status": {
+                      "const": "review"
+                    },
+                    "reviewReasons": {
+                      "const": [
+                        "source_page_not_in_document"
+                      ]
+                    },
+                    "extractionConfidence": {
+                      "$ref": "#/$defs/ratio"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field",
+                    "source",
+                    "manifestPage",
+                    "status",
+                    "reviewReasons",
+                    "extractionConfidence"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "field": {
+                      "$ref": "#/$defs/fieldName"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "manifestPage": {
+                      "type": "null"
+                    },
+                    "status": {
+                      "const": "review"
+                    },
+                    "reviewReasons": {
+                      "const": [
+                        "source_page_not_in_document",
+                        "extraction_confidence_unavailable"
+                      ]
+                    },
+                    "extractionConfidence": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field",
+                    "source",
+                    "manifestPage",
+                    "status",
+                    "reviewReasons",
+                    "extractionConfidence"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "field": {
+                      "$ref": "#/$defs/fieldName"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "manifestPage": {
+                      "type": "null"
+                    },
+                    "status": {
+                      "const": "review"
+                    },
+                    "reviewReasons": {
+                      "const": [
+                        "source_page_not_in_document",
+                        "extraction_confidence_below_threshold"
+                      ]
+                    },
+                    "extractionConfidence": {
+                      "$ref": "#/$defs/ratio"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field",
+                    "source",
+                    "manifestPage",
+                    "status",
+                    "reviewReasons",
+                    "extractionConfidence"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "field": {
+                      "$ref": "#/$defs/fieldName"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "manifestPage": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    },
+                    "status": {
+                      "const": "review"
+                    },
+                    "reviewReasons": {
+                      "const": [
+                        "extraction_confidence_unavailable"
+                      ]
+                    },
+                    "extractionConfidence": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field",
+                    "source",
+                    "manifestPage",
+                    "status",
+                    "reviewReasons",
+                    "extractionConfidence"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "field": {
+                      "$ref": "#/$defs/fieldName"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "manifestPage": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    },
+                    "status": {
+                      "const": "review"
+                    },
+                    "reviewReasons": {
+                      "const": [
+                        "extraction_confidence_below_threshold"
+                      ]
+                    },
+                    "extractionConfidence": {
+                      "$ref": "#/$defs/ratio"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "partyChecks": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 200,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "left",
+                    "right",
+                    "status",
+                    "outcome",
+                    "reasons",
+                    "transliterationCitations"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "left": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "status": {
+                      "const": "review_required"
+                    },
+                    "outcome": {
+                      "const": "not_compared"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^(?:missing_document:[A-Za-z0-9_.:-]{1,128}|(?:source_page_not_in_document|extraction_confidence_unavailable|extraction_confidence_below_threshold|missing_field|no_transliteration_entry|unparseable_party):[A-Za-z0-9_.:-]{1,128}\\.[A-Za-z]+)$"
+                      }
+                    },
+                    "transliterationCitations": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 0,
+                      "items": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "left",
+                    "right",
+                    "leftName",
+                    "rightName",
+                    "status",
+                    "outcome",
+                    "reasons",
+                    "transliterationCitations"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "left": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "leftName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "rightName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "status": {
+                      "const": "review_required"
+                    },
+                    "outcome": {
+                      "const": "transliteration_match"
+                    },
+                    "reasons": {
+                      "const": [
+                        "transliteration_requires_review"
+                      ]
+                    },
+                    "transliterationCitations": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}@[A-Za-z0-9_.:-]{1,128}#[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "uniqueItems": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "left",
+                    "right",
+                    "leftName",
+                    "rightName",
+                    "status",
+                    "outcome",
+                    "reasons",
+                    "transliterationCitations"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "left": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "leftName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "rightName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "status": {
+                      "const": "review_required"
+                    },
+                    "outcome": {
+                      "const": "transliteration_mismatch"
+                    },
+                    "reasons": {
+                      "const": [
+                        "transliteration_requires_review"
+                      ]
+                    },
+                    "transliterationCitations": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}@[A-Za-z0-9_.:-]{1,128}#[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "uniqueItems": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "left",
+                    "right",
+                    "leftName",
+                    "rightName",
+                    "status",
+                    "outcome",
+                    "reasons",
+                    "transliterationCitations"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "left": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "leftName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "rightName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "status": {
+                      "const": "accepted"
+                    },
+                    "outcome": {
+                      "const": "match"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 0,
+                      "items": true
+                    },
+                    "transliterationCitations": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 0,
+                      "items": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "left",
+                    "right",
+                    "leftName",
+                    "rightName",
+                    "status",
+                    "outcome",
+                    "reasons",
+                    "transliterationCitations"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "left": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "right": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "documentId",
+                        "field"
+                      ],
+                      "properties": {
+                        "documentId": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "field": {
+                          "enum": [
+                            "applicant",
+                            "beneficiary",
+                            "consignee",
+                            "notifyParty",
+                            "shipper"
+                          ]
+                        }
+                      }
+                    },
+                    "leftName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "rightName": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9]+(?: [A-Z0-9]+)*$"
+                    },
+                    "status": {
+                      "const": "issue"
+                    },
+                    "outcome": {
+                      "const": "mismatch"
+                    },
+                    "reasons": {
+                      "const": [
+                        "names_differ"
+                      ]
+                    },
+                    "transliterationCitations": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 0,
+                      "items": true
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "screeningReferences": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 100,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "referenceId",
+                    "sourceId",
+                    "version",
+                    "status",
+                    "reason"
+                  ],
+                  "properties": {
+                    "referenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "rejected"
+                    },
+                    "reason": {
+                      "const": "unknown_source"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "referenceId",
+                    "sourceId",
+                    "version",
+                    "status",
+                    "reason",
+                    "currentVersionAtCutoff"
+                  ],
+                  "properties": {
+                    "referenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "rejected"
+                    },
+                    "reason": {
+                      "const": "unknown_version"
+                    },
+                    "currentVersionAtCutoff": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "referenceId",
+                    "sourceId",
+                    "version",
+                    "status",
+                    "reason",
+                    "currentVersionAtCutoff"
+                  ],
+                  "properties": {
+                    "referenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "rejected"
+                    },
+                    "reason": {
+                      "const": "version_not_effective_at_cutoff"
+                    },
+                    "currentVersionAtCutoff": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "referenceId",
+                    "sourceId",
+                    "version",
+                    "status",
+                    "reason",
+                    "currentVersionAtCutoff"
+                  ],
+                  "properties": {
+                    "referenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "rejected"
+                    },
+                    "reason": {
+                      "const": "superseded_version"
+                    },
+                    "currentVersionAtCutoff": {
+                      "$ref": "#/$defs/id"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "referenceId",
+                    "sourceId",
+                    "version",
+                    "status",
+                    "reason",
+                    "currentVersionAtCutoff",
+                    "ageDays",
+                    "maxAgeDays"
+                  ],
+                  "properties": {
+                    "referenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "rejected"
+                    },
+                    "reason": {
+                      "const": "stale_age_exceeded"
+                    },
+                    "currentVersionAtCutoff": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "ageDays": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "maxAgeDays": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3660
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "referenceId",
+                    "sourceId",
+                    "version",
+                    "status",
+                    "reason",
+                    "currentVersionAtCutoff",
+                    "ageDays"
+                  ],
+                  "properties": {
+                    "referenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "accepted_reference"
+                    },
+                    "reason": {
+                      "const": null
+                    },
+                    "currentVersionAtCutoff": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "ageDays": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3660
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "reviewQueue": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 540,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "item",
+                    "documentId",
+                    "field",
+                    "reasons",
+                    "source"
+                  ],
+                  "properties": {
+                    "item": {
+                      "const": "field"
+                    },
+                    "documentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "field": {
+                      "$ref": "#/$defs/fieldName"
+                    },
+                    "reasons": {
+                      "enum": [
+                        [
+                          "source_page_not_in_document"
+                        ],
+                        [
+                          "source_page_not_in_document",
+                          "extraction_confidence_unavailable"
+                        ],
+                        [
+                          "source_page_not_in_document",
+                          "extraction_confidence_below_threshold"
+                        ],
+                        [
+                          "extraction_confidence_unavailable"
+                        ],
+                        [
+                          "extraction_confidence_below_threshold"
+                        ]
+                      ]
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "item",
+                    "ruleId",
+                    "outcome",
+                    "reasons"
+                  ],
+                  "properties": {
+                    "item": {
+                      "const": "partyCheck"
+                    },
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "outcome": {
+                      "const": "not_compared"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^(?:missing_document:[A-Za-z0-9_.:-]{1,128}|(?:source_page_not_in_document|extraction_confidence_unavailable|extraction_confidence_below_threshold|missing_field|no_transliteration_entry|unparseable_party):[A-Za-z0-9_.:-]{1,128}\\.[A-Za-z]+)$"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "item",
+                    "ruleId",
+                    "outcome",
+                    "reasons"
+                  ],
+                  "properties": {
+                    "item": {
+                      "const": "partyCheck"
+                    },
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "outcome": {
+                      "enum": [
+                        "transliteration_match",
+                        "transliteration_mismatch"
+                      ]
+                    },
+                    "reasons": {
+                      "const": [
+                        "transliteration_requires_review"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pageFindings",
+              "fieldsVerified",
+              "fieldsReview",
+              "partyOutcomes",
+              "screeningRejected",
+              "screeningAccepted",
+              "issues",
+              "reviewItems"
+            ],
+            "properties": {
+              "pageFindings": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "missing_page",
+                  "duplicated_page",
+                  "swapped_pages",
+                  "pages_out_of_order",
+                  "foreign_page",
+                  "unknown_page"
+                ],
+                "properties": {
+                  "missing_page": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "duplicated_page": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "swapped_pages": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pages_out_of_order": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "foreign_page": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unknown_page": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "fieldsVerified": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 340
+              },
+              "fieldsReview": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 340
+              },
+              "partyOutcomes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "match",
+                  "mismatch",
+                  "transliteration_match",
+                  "transliteration_mismatch",
+                  "not_compared"
+                ],
+                "properties": {
+                  "match": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "mismatch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "transliteration_match": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "transliteration_mismatch": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "not_compared": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  }
+                }
+              },
+              "screeningRejected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unknown_source",
+                  "unknown_version",
+                  "version_not_effective_at_cutoff",
+                  "superseded_version",
+                  "stale_age_exceeded"
+                ],
+                "properties": {
+                  "unknown_source": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "unknown_version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "version_not_effective_at_cutoff": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "superseded_version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "stale_age_exceeded": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              },
+              "screeningAccepted": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "issues": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reviewItems": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 540
+              }
+            }
+          },
+          "bundleStatus": {
+            "enum": [
+              "integrity_issues_found",
+              "review_required",
+              "no_integrity_issue_detected"
+            ]
+          },
+          "limitations": {
+            "const": [
+              "No OCR, page rendering or fingerprinting is run; manifests and received page fingerprints are caller-supplied and only compared.",
+              "Transliteration is never inferred; only the declared table is used, and every transliterated match needs reviewer confirmation.",
+              "No sanctions screening, goods classification or legal determination is made; the registry check only validates which declared source version a reference cites.",
+              "Latency is a single-environment wall-clock measurement of model-local Python code, not of OCR or a service; it is not a service-level objective.",
+              "A reviewer must resolve every review item before any export enters an operational workflow."
+            ]
+          },
+          "notClaimed": {
+            "const": "no OCR or extraction quality, no screening result, no transliteration accuracy, no compliance determination, no latency objective, no predictive utility; experiment GF-M13 is not_run"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "bundleStatus": {
+                  "const": "integrity_issues_found"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "issues": {
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "bundleStatus": {
+                  "const": "review_required"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pageFindings": {
+                  "maxItems": 0
+                },
+                "partyChecks": {
+                  "items": {
+                    "properties": {
+                      "outcome": {
+                        "not": {
+                          "const": "mismatch"
+                        }
+                      }
+                    }
+                  }
+                },
+                "screeningReferences": {
+                  "items": {
+                    "properties": {
+                      "status": {
+                        "const": "accepted_reference"
+                      }
+                    }
+                  }
+                },
+                "reviewQueue": {
+                  "minItems": 1
+                },
+                "counts": {
+                  "properties": {
+                    "issues": {
+                      "const": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "bundleStatus": {
+                  "const": "no_integrity_issue_detected"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pageFindings": {
+                  "maxItems": 0
+                },
+                "partyChecks": {
+                  "items": {
+                    "properties": {
+                      "outcome": {
+                        "not": {
+                          "const": "mismatch"
+                        }
+                      }
+                    }
+                  }
+                },
+                "screeningReferences": {
+                  "items": {
+                    "properties": {
+                      "status": {
+                        "const": "accepted_reference"
+                      }
+                    }
+                  }
+                },
+                "reviewQueue": {
+                  "maxItems": 0
+                },
+                "counts": {
+                  "properties": {
+                    "issues": {
+                      "const": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M13"
+          },
+          "modelVersion": {
+            "const": "trade-doc-bundle-confidence-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

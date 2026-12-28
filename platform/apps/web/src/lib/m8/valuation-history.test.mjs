@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
-import { parseValuationSelection, readRetainedValuation, readValuationArtifact, readValuationHistory, readWorkspaceModels } from "./valuation-history.ts";
+import { parseValuationSelection, readReceiptWarnings, readRetainedValuation, readValuationArtifact, readValuationHistory, readWorkspaceModels } from "./valuation-history.ts";
 
 const scope = { projectId: "valuation", tenantId: "e4110000-0000-4000-8000-000000000001" };
 const model = "e4110000-0000-4000-8000-000000000004";
@@ -80,4 +80,36 @@ test("download checks current permission, declared digest, byte count and actual
     });
     assert.equal(outcome.kind, kind);
   }
+});
+
+test("a workspace model's revision is kept when the service reports it", async () => {
+  const entry = { id: model, organizationId: scope.tenantId, projectId: scope.projectId, name: "Owned model", version: 4 };
+  assert.deepEqual((await readWorkspaceModels(scope, signal(), async () => reply({ items: [entry] }))).data, [entry]);
+});
+
+const warningAnswer = { receiptId: receipt.id, runId: receipt.runId, attemptId: receipt.attemptId, manifestId: receipt.manifestId,
+  modelVersionId: version, artifactSha256: sha256 };
+
+test("stored warnings keep the four statuses apart", async () => {
+  for (const [warningsStatus, warnings] of [["reported", ["stale_source_observation"]], ["none_reported", []],
+    ["not_reported_by_producer", null], ["unreadable", null]]) {
+    const answer = await readReceiptWarnings(receipt, signal(), async path => {
+      assert.equal(path, `/api/control/v1/projects/${scope.projectId}/receipts/${receipt.id}/warnings`);
+      return reply({ ...warningAnswer, warningsStatus, warnings });
+    });
+    assert.deepEqual(answer, { kind: "ok", data: { warningsStatus, warnings } });
+  }
+});
+
+test("warnings for another receipt, a contradictory answer or a failed read are never no warnings", async () => {
+  const none = { ...warningAnswer, warningsStatus: "none_reported", warnings: [] };
+  for (const field of Object.keys(warningAnswer)) {
+    const other = field === "manifestId" || field === "artifactSha256" ? id("9") : "another";
+    assert.equal((await readReceiptWarnings(receipt, signal(), async () => reply({ ...none, [field]: other }))).kind, "malformed", field);
+  }
+  for (const contradictory of [{ warningsStatus: "reported", warnings: [] }, { warningsStatus: "none_reported", warnings: ["x"] },
+    { warningsStatus: "unreadable", warnings: [] }, { warningsStatus: "other", warnings: null }])
+    assert.equal((await readReceiptWarnings(receipt, signal(), async () => reply({ ...none, ...contradictory }))).kind, "malformed");
+  for (const [status, kind] of [[403, "denied"], [404, "not_found"], [503, "unavailable"]])
+    assert.equal((await readReceiptWarnings(receipt, signal(), async () => reply({}, status))).kind, kind);
 });

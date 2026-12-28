@@ -24,7 +24,7 @@ from .source import GitTree, SourceError
 from . import symbols as S
 
 GRAPH_SCHEMA = "gefi.repo-graph/v1"
-RESOLVER_VERSION = "repo-graph-resolver/1"
+RESOLVER_VERSION = "repo-graph-resolver/2"
 TS_EXTENSIONS = (".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".mjs", ".cjs", ".jsx", ".json")
 JS_TO_TS = {".js": (".ts", ".tsx"), ".mjs": (".mts",), ".cjs": (".cts",), ".jsx": (".tsx",)}
 NODE_BUILTINS = frozenset("""assert async_hooks buffer child_process cluster console constants crypto dgram diagnostics_channel
@@ -109,7 +109,7 @@ class Workspace:
                     self.tsconfigs[folder] = {"paths": options.get("paths") or {}, "baseUrl": options.get("baseUrl")}
                 else:
                     self.crates[folder] = self._cargo(folder, text)
-            except (UnicodeDecodeError, ValueError) as error:
+            except (UnicodeDecodeError, ValueError, AttributeError, TypeError, RecursionError) as error:
                 self.problems.append({"path": path, "status": "manifest_unreadable", "detail": str(error)[:200]})
         self.by_name: dict[str, list[str]] = {}
         for folder, package in self.packages.items():
@@ -264,6 +264,8 @@ class Workspace:
         if level:
             folder = posixpath.dirname(importer)
             for _ in range(level - 1):
+                if not folder:  # above the repository root
+                    return {"status": "unresolved", "reason": "relative_import_beyond_root"}
                 folder = posixpath.dirname(folder)
             target = self.py_module(folder, module) if module else self.py_module(folder, "")
             return {"status": "resolved", "to": target, "via": "relative"} if target else \
@@ -755,10 +757,11 @@ def call_edges(edges, records, texts, masked_ts, py_trees, ws) -> list[dict]:
         if language == "typescript":
             masked = masked_ts[path]
             at = S.Lines(texts[path])
+            scopes = TsScopes(masked)
             names = "|".join(re.escape(b) for b in sorted(bindings, key=len, reverse=True))
             for m in re.finditer(rf"(?<![\w$.])(?:new\s+)?(?P<b>{names})(?:\s*\.\s*(?P<member>[\w$]+))?\s*\(", masked):
                 line = at.line(m.start("b"))
-                if line not in import_lines:
+                if line not in import_lines and not scopes.rebinds(m.group("b"), m.start("b"), m.end() - 1):
                     sites.append((m.group("b"), m.group("member"), line))
         else:
             sites = python_call_sites(py_trees[path], by_file.get(path, []))
@@ -801,6 +804,97 @@ def call_edges(edges, records, texts, masked_ts, py_trees, ws) -> list[dict]:
     return out
 
 
+class TsScopes:
+    """Where a TypeScript file gives an imported name another meaning. Lexical, on masked text.
+
+    Without this, `function run(post) { post(); }` and the method declaration `post() {}` look like calls into the
+    module that `post` was imported from. A parameter renamed inside a pattern (`{ x: post }`) is not seen. When the extent of a rebinding is unclear it is taken too wide, so an edge can
+    be missing but is not invented.
+    """
+
+    CLOSE = {"(": ")", "[": "]", "{": "}"}
+    CONTROL = frozenset({"if", "while", "for", "switch", "with", "return", "await", "typeof"})
+
+    def __init__(self, masked: str):
+        self.text = masked
+        self.end: dict[int, int] = {}  # opening bracket -> closing bracket
+        self.blocks: list[tuple[int, int]] = []
+        self.parameters: list[tuple[int, int, int]] = []  # (open, close, end of the body)
+        self.regions: dict[str, list[tuple[int, int]]] = {}
+        stack = []
+        for m in re.finditer(r"[()\[\]{}]", masked):
+            if m.group() in self.CLOSE:
+                stack.append(m.start())
+            elif stack and self.CLOSE[masked[stack[-1]]] == m.group():
+                self.end[stack.pop()] = m.start()
+        for start, stop in self.end.items():
+            if masked[start] == "{":
+                self.blocks.append((start, stop))
+            elif masked[start] == "(":
+                body = self._body(start, stop)
+                if body is not None:
+                    self.parameters.append((start, stop, body))
+
+    def _expression_end(self, at: int) -> int:
+        while at < len(self.text) and self.text[at] not in ";)]}":
+            at = self.end.get(at, at) + 1
+        return at
+
+    def _body(self, start: int, stop: int) -> int | None:
+        """End of the function body if the parentheses hold parameters, else None."""
+        after = re.compile(r"\s*(?::[^;=(){}]*)?(=>\s*)?(\{)?").match(self.text, stop + 1)
+        arrow, brace = after.group(1), after.start(2)
+        if arrow is None and brace < 0:
+            return None
+        word = re.search(r"([\w$]+)\s*$", self.text[max(0, start - 80):start])
+        if arrow is None and word and word.group(1) in self.CONTROL:
+            return None
+        return self.end.get(brace, len(self.text)) if brace >= 0 else self._expression_end(after.end())
+
+    def _regions(self, name: str) -> list[tuple[int, int]]:
+        if name in self.regions:
+            return self.regions[name]
+        word = rf"(?<![\w$.]){re.escape(name)}(?![\w$])"
+        found = []
+        for m in re.finditer(word, self.text):
+            # A parameter name follows a bracket, a comma, `...` or a modifier; a type annotation follows `:`.
+            named = re.search(r"(?:[(,{\[]|\.\.\.|\b(?:public|private|protected|override|readonly))\s*$",
+                              self.text[max(0, m.start() - 80):m.start()])
+            for start, stop, body in self.parameters:
+                if named and start < m.start() < stop and re.match(r"\s*[?]?\s*[:,)=}\]]", self.text[m.end():m.end() + 80]):
+                    found.append((start, body))
+            arrow = re.compile(r"\s*=>\s*").match(self.text, m.end())
+            if arrow:
+                brace = arrow.end()
+                found.append((m.start(), self.end[brace] if self.text[brace:brace + 1] == "{" and brace in self.end
+                              else self._expression_end(brace)))
+        declared = [m.start() for m in re.finditer(rf"\b(?:const|let|var|class|function\s*\*?)\s+{word}", self.text)]
+        if re.search(rf"{word}\s*[,}}\]=]", self.text):
+            for m in re.finditer(r"\b(?:const|let|var)\s*(?=[{\[])", self.text):  # `const { a, b: [c] } = ...`
+                pattern = self.text[m.end():self.end.get(m.end(), m.end()) + 1]
+                if re.search(rf"{word}\s*[,}}\]=]", pattern):
+                    declared.append(m.start())
+        for at in declared:
+            around = [block for block in self.blocks if block[0] < at < block[1]]
+            if around:  # a second declaration at module level would not compile next to the import
+                found.append(max(around))
+        self.regions[name] = found
+        return found
+
+    def rebinds(self, name: str, at: int, paren: int) -> bool:
+        if any(start <= at <= stop for start, stop in self._regions(name)):
+            return True
+        close = self.end.get(paren)
+        if close is None:
+            return False
+        after = self.text[close + 1:close + 80].lstrip()
+        if after.startswith("{"):  # `post() {` declares a method
+            return True
+        before = re.sub(r"(?:\b(?:async|get|set|static|public|private|protected|override|readonly|abstract|declare)\b|\*|\s)+$",
+                        "", self.text[max(0, at - 160):at])
+        return after.startswith(":") and before[-1:] in ("", "{", "}", ";", ",")  # `post(): void`
+
+
 def python_call_sites(tree: ast.AST, file_edges: list[dict]) -> list[tuple]:
     """Calls through imported names, with Python scoping: an import inside a function binds only there, and a
     method body does not see names bound in its class body. Returns (local, member, line, edge, name) tuples."""
@@ -827,12 +921,23 @@ def python_call_sites(tree: ast.AST, file_edges: list[dict]) -> list[tuple]:
                 previous = table.get(local)
                 table[local] = hit if previous is None or previous[0].get("to") == hit[0].get("to") else (None, None)
 
+    def shadow(names, table):
+        for name in names:
+            table.setdefault(name, None)  # an import of the same name in this scope still counts
+
     def visit(node, scopes):
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            table = {}
+            shadow((n.id for g in node.generators for n in ast.walk(g.target) if isinstance(n, ast.Name)), table)
+            for child in ast.iter_child_nodes(node):
+                visit(child, scopes + [("function", table)])
+            return
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
             table: dict = {}
             body = node.body if isinstance(node.body, list) else [node.body]
             for child in _own_imports(body):
                 bind(child, table)
+            shadow(_own_names(node, body), table)
             inner = scopes + [("class" if isinstance(node, ast.ClassDef) else "function", table)]
             for child in body:
                 visit(child, inner)
@@ -856,6 +961,28 @@ def python_call_sites(tree: ast.AST, file_edges: list[dict]) -> list[tuple]:
     for child in tree.body:
         visit(child, [("module", module_table)])
     return sites
+
+
+def _own_names(node, body: list) -> set[str]:
+    """Names that this function or class binds itself: parameters, assignments and nested definitions."""
+    names, outer, stack = set(), set(), list(body)
+    if not isinstance(node, ast.ClassDef):
+        a = node.args
+        names |= {arg.arg for arg in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg) if arg is not None}
+    while stack:
+        item = stack.pop()
+        if isinstance(item, (ast.Global, ast.Nonlocal)):
+            outer |= set(item.names)
+        elif isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(item.name)
+        elif isinstance(item, ast.Name) and isinstance(item.ctx, ast.Store):
+            names.add(item.id)
+        elif isinstance(item, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and item.name:
+            names.add(item.name)
+        if not isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef,
+                                 ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            stack.extend(ast.iter_child_nodes(item))
+    return names - outer
 
 
 def _own_imports(body: list):

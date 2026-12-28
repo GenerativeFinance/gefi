@@ -22,13 +22,20 @@ and the privacy ledger, and it imports none of them. The oracle:
   research candidate;
 - verifies each share against its commitments, an HMAC enrolment tag, the
   round binding, the nonce (replay) and the proof status;
+- checks the roster first: at least 3 distinct participants with positive
+  weights. With 2, each one can subtract its own update and read the other's;
+- keeps the sum inside the field. Updates are at most 10^12 in absolute value,
+  and a round whose weight total could still wrap is refused;
 - requires every enrolled participant: participant dropout is refused, not
   silently down-weighted;
 - reserves the release against a synthetic privacy ledger before any value is
   reconstructed. The bound is RDP over the accountant's order grid (`ORDERS` in
   `services/privacy-accountant`; a test checks it has not drifted). An
   over-budget release is refused, a replayed release is not charged again, and
-  a conflicting operation key is refused;
+  a conflicting operation key is refused. The noise is part of the operation's
+  input, and a cancelled key can never be used again: a retry takes a new key
+  and is charged. A ledger with an unknown state, an invalid noise or limit, or
+  a repeated key is refused, because its spent budget is not known;
 - reconstructs the sum from at least 2 verified release shares. Lying or
   missing recipients are tolerated down to that threshold and refused below
   it. The released value rounds with ties to even.
@@ -44,7 +51,7 @@ success.
 | --- | --- |
 | `secagg_oracle.py` | Oracle; module docstring lists the limitations |
 | `build_fixtures.py` | Deterministic generator; `--check` reproduces `fixtures/rounds.json` byte for byte |
-| `fixtures/rounds.json` | 25 synthetic rounds (`data_scope: public_synthetic`, `prototype_cryptography: true`) |
+| `fixtures/rounds.json` | 37 synthetic rounds (`data_scope: public_synthetic`, `prototype_cryptography: true`) |
 | `fixtures/expected.json` | Hand-written expectations, derived before the oracle ran |
 | `rust_boundary.py` | Opt-in loopback harness against the real `gefi-secagg` binary |
 | `../../tests/test_oracle_federation.py` | Unit suite, run by the Python CI lane (no skips, under 0.1 s) |
@@ -68,7 +75,13 @@ Refusals:
 - proofs that are rejected, unavailable, bound to another round's statement,
   or carry an unknown status;
 - an exhausted privacy budget;
-- an operation-key conflict;
+- an operation-key conflict, a replay with less noise, and a replay of a
+  cancelled release;
+- a ledger with an unknown state, zero noise or δ above 1;
+- a cohort of two, a repeated participant, a zero weight, and a weight that
+  could wrap the field;
+- a nonce shared by two participants, and a non-ASCII digit;
+- a fixture without a release;
 - two recipients dropped;
 - one recipient lying and one dropped;
 - a malformed release share;
@@ -127,6 +140,9 @@ has no numerical backend to exercise.
 
 ## Limitations
 
+- The update bound is checked where a contribution is made and on the final
+  sum. An enrolled participant that shares a larger value, chosen so that the
+  sum looks normal, is not detected: that needs a real range proof.
 - The oracle checks itself and the fixtures. It cannot show that the
   production services behave the same way, except for the failure envelopes
   observed by `rust_boundary.py`.

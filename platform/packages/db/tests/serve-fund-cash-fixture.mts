@@ -34,7 +34,7 @@ const readerSubject = "github|8152";
 const headers = { Authorization: "Bearer gho_valuationOwner", "Content-Type": "application/json" };
 const asReader = { ...headers, Authorization: "Bearer gho_valuationReader" };
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "valuation-test",
+  mode: "authenticated", identityEnvironment: "dev", audience: "valuation-test",
   verifyIdentity: async request => ({ active: [headers.Authorization, asReader.Authorization].includes(request.headers.get("authorization") ?? ""), credential_type: "user",
     claims: { iss: "https://github.com", sub: request.headers.get("authorization") === asReader.Authorization ? readerSubject : subject,
       aud: "valuation-test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }),

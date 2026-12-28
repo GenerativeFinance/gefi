@@ -1,0 +1,516 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M75",
+  "slug": "strategy-construction-engine",
+  "views": [
+    {
+      "id": "three-ways",
+      "title": "Three ways of changing a portfolio, before and after trading costs",
+      "shows": "The average result of made-up portfolios when the model trades less where trading is expensive, when it ignores that large trades cost more, and when nothing is traded, without the portfolios for which the model found no answer.",
+      "doesNotShow": "It does not show real gains, because the made-up signals were built to be right on average.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "final",
+              "place": "observations[0].output.baseline.currency"
+            },
+            {
+              "text": "minor_currency_units_exact_rational",
+              "source": "final",
+              "place": "observations[0].output.units.money"
+            }
+          ]
+        },
+        {
+          "label": "portfolios",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Way of trading",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "summary",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/summary.json",
+          "sha256": "523476bcb7adb9744fdae2915e899ac2d9e1ce3233a44fc09102721288bae7ec"
+        },
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json",
+          "sha256": "55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"
+        }
+      ],
+      "lists": [
+        {
+          "source": "summary",
+          "place": "final.comparisonReturns",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "meanGrossReturn",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "meanNetReturn",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "cost",
+          "label": "Average cost",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "meanSimulatedCostMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "books",
+          "label": "Portfolios counted",
+          "role": "result",
+          "unit": "portfolios",
+          "list": 0,
+          "field": "books",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Trading costs on made-up portfolios",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "final",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_two_asset_cost_and_constraint_mechanics",
+          "source": "final",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"costAware","name":"Trades less where it is expensive","at":["costAware"],"values":["0.013060646751522978","0.007642605084856311"],"cells":["54.180416666666666","24"]},
+        {"order":"baseline","name":"Ignores that large trades cost more","at":["baseline"],"values":["0.04352203340106418","-0.03364617493226916"],"cells":["771.6820833333334","24"]},
+        {"order":"noRebalance","name":"Trades nothing","at":["noRebalance"],"values":["-0.000994452314199704","-0.000994452314199704"],"cells":["0.0","24"]}
+      ]
+    },
+    {
+      "id": "three-ways-in-practice",
+      "title": "Three ways of changing a portfolio, in a practice run on other made-up portfolios",
+      "shows": "The average result of other made-up portfolios for the same ways of trading, in a practice run where the way that trades less ended slightly behind the way that ignores that large trades cost more.",
+      "doesNotShow": "It does not show real gains, and it holds fewer portfolios than the test itself.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "final",
+              "place": "observations[0].output.baseline.currency"
+            },
+            {
+              "text": "minor_currency_units_exact_rational",
+              "source": "final",
+              "place": "observations[0].output.units.money"
+            }
+          ]
+        },
+        {
+          "label": "portfolios",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Way of trading",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "summary",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/summary.json",
+          "sha256": "523476bcb7adb9744fdae2915e899ac2d9e1ce3233a44fc09102721288bae7ec"
+        },
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json",
+          "sha256": "55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"
+        },
+        {
+          "id": "practice",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/development-attempt-1.json",
+          "sha256": "28170478438e3be65d8a7b71379bdcb1a51b554613782bd27b247e70d34445bd"
+        }
+      ],
+      "lists": [
+        {
+          "source": "summary",
+          "place": "development.comparisonReturns",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "meanGrossReturn",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "meanNetReturn",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "cost",
+          "label": "Average cost",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "meanSimulatedCostMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "books",
+          "label": "Portfolios counted",
+          "role": "result",
+          "unit": "portfolios",
+          "list": 0,
+          "field": "books",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Practice run before the test of trading costs",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "practice",
+        "place": "status",
+        "note": "The recorded range for the difference between trading less where it is expensive and ignoring that large trades cost more includes zero, so the practice run cannot tell the two apart.",
+        "because": [
+          {
+            "text": "-0.03331828157167463",
+            "source": "summary",
+            "place": "development.pairedBookBootstrap.interval.lower"
+          },
+          {
+            "text": "0.023398008590978223",
+            "source": "summary",
+            "place": "development.pairedBookBootstrap.interval.upper"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_two_asset_cost_and_constraint_mechanics",
+          "source": "practice",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"costAware","name":"Trades less where it is expensive","at":["costAware"],"values":["0.016672952361469255","0.012322352361469256"],"cells":["43.506","10"]},
+        {"order":"baseline","name":"Ignores that large trades cost more","at":["baseline"],"values":["0.06654642043172454","0.01531442043172454"],"cells":["512.32","10"]},
+        {"order":"noRebalance","name":"Trades nothing","at":["noRebalance"],"values":["-0.0015682730188389218","-0.0015682730188389218"],"cells":["0.0","10"]}
+      ]
+    },
+    {
+      "id": "cost-by-portfolio",
+      "title": "Trading cost of each made-up portfolio",
+      "shows": "For each made-up portfolio, the cost of the trades that the model proposes and the cost of the trades of the simple way.",
+      "doesNotShow": "It does not show the gain that the trades were meant to bring.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "final",
+              "place": "observations[0].output.baseline.currency"
+            },
+            {
+              "text": "minor_currency_units_exact_rational",
+              "source": "final",
+              "place": "observations[0].output.units.money"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Made-up portfolio",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json",
+          "sha256": "55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"
+        }
+      ],
+      "lists": [
+        {
+          "source": "final",
+          "place": "observations",
+          "recorded": 32,
+          "kept": 32,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Trades less where it is expensive",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "simulation.costAware.simulatedCostMinor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "simple",
+          "label": "Ignores that large trades cost more",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "simulation.baseline.simulatedCostMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "Where the limits were too tight for its simple search the model stopped, although the test found that a solution existed.",
+      "test": {
+        "name": "Trading costs on made-up portfolios",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "final",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_two_asset_cost_and_constraint_mechanics",
+          "source": "final",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"FIN-000","name":"Portfolio 1","at":[0],"values":["126/5","1406/5"],"cells":[]},
+        {"order":"FIN-001","name":"Portfolio 2","at":[1],"values":["972/25","63773/100"],"cells":[]},
+        {"order":"FIN-002","name":"Portfolio 3","at":[2],"values":["279/25","19829/25"],"cells":[]},
+        {"order":"FIN-003","name":"Portfolio 4, stopped: limits not kept","at":[3],"values":[null,null],"cells":[]},
+        {"order":"FIN-004","name":"Portfolio 5","at":[4],"values":["303/2","545/2"],"cells":[]},
+        {"order":"FIN-005","name":"Portfolio 6","at":[5],"values":["447/25","49957/100"],"cells":[]},
+        {"order":"FIN-006","name":"Portfolio 7","at":[6],"values":["342/25","3678/5"],"cells":[]},
+        {"order":"FIN-007","name":"Portfolio 8, stopped: limits not kept","at":[7],"values":[null,null],"cells":[]},
+        {"order":"FIN-008","name":"Portfolio 9","at":[8],"values":["1387/10","3147/10"],"cells":[]},
+        {"order":"FIN-009","name":"Portfolio 10","at":[9],"values":["1589/50","2054/5"],"cells":[]},
+        {"order":"FIN-010","name":"Portfolio 11","at":[10],"values":["4899/100","160631/100"],"cells":[]},
+        {"order":"FIN-011","name":"Portfolio 12, stopped: limits not kept","at":[11],"values":[null,null],"cells":[]},
+        {"order":"FIN-012","name":"Portfolio 13","at":[12],"values":["25/2","503/2"],"cells":[]},
+        {"order":"FIN-013","name":"Portfolio 14","at":[13],"values":["89/10","13121/20"],"cells":[]},
+        {"order":"FIN-014","name":"Portfolio 15","at":[14],"values":["7479/100","8135/4"],"cells":[]},
+        {"order":"FIN-015","name":"Portfolio 16, stopped: limits not kept","at":[15],"values":[null,null],"cells":[]},
+        {"order":"FIN-016","name":"Portfolio 17","at":[16],"values":["127/10","3427/10"],"cells":[]},
+        {"order":"FIN-017","name":"Portfolio 18","at":[17],"values":["19/2","30663/100"],"cells":[]},
+        {"order":"FIN-018","name":"Portfolio 19","at":[18],"values":["6287/100","3085/2"],"cells":[]},
+        {"order":"FIN-019","name":"Portfolio 20, stopped: limits not kept","at":[19],"values":[null,null],"cells":[]},
+        {"order":"FIN-020","name":"Portfolio 21","at":[20],"values":["45/2","431/2"],"cells":[]},
+        {"order":"FIN-021","name":"Portfolio 22","at":[21],"values":["27/2","35859/50"],"cells":[]},
+        {"order":"FIN-022","name":"Portfolio 23","at":[22],"values":["553/50","3005/2"],"cells":[]},
+        {"order":"FIN-023","name":"Portfolio 24, stopped: limits not kept","at":[23],"values":[null,null],"cells":[]},
+        {"order":"FIN-024","name":"Portfolio 25","at":[24],"values":["576/5","1486/5"],"cells":[]},
+        {"order":"FIN-025","name":"Portfolio 26","at":[25],"values":["389/20","4737/10"],"cells":[]},
+        {"order":"FIN-026","name":"Portfolio 27","at":[26],"values":["156/5","3119/1"],"cells":[]},
+        {"order":"FIN-027","name":"Portfolio 28, stopped: limits not kept","at":[27],"values":[null,null],"cells":[]},
+        {"order":"FIN-028","name":"Portfolio 29","at":[28],"values":["209/1","273/1"],"cells":[]},
+        {"order":"FIN-029","name":"Portfolio 30","at":[29],"values":["11081/100","20721/50"],"cells":[]},
+        {"order":"FIN-030","name":"Portfolio 31","at":[30],"values":["5429/50","82317/100"],"cells":[]},
+        {"order":"FIN-031","name":"Portfolio 32, stopped: limits not kept","at":[31],"values":[null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "gain-by-market",
+      "title": "How much careful trading helps, by kind of market",
+      "shows": "For four kinds of made-up markets, the average result of the careful way minus the result of the simple way, after costs.",
+      "doesNotShow": "It does not show how much the result differs between single portfolios.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": []
+        },
+        {
+          "label": "portfolios",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Kind of market",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "summary",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/summary.json",
+          "sha256": "523476bcb7adb9744fdae2915e899ac2d9e1ce3233a44fc09102721288bae7ec"
+        },
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json",
+          "sha256": "55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"
+        }
+      ],
+      "lists": [
+        {
+          "source": "summary",
+          "place": "final.regimes",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "difference",
+          "label": "Careful way minus simple way",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "meanSimulatedNetDifference",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "all",
+          "label": "Portfolios tested",
+          "role": "result",
+          "unit": "portfolios",
+          "list": 0,
+          "field": "allBooks",
+          "value": "decimal"
+        },
+        {
+          "id": "compared",
+          "label": "Portfolios compared",
+          "role": "result",
+          "unit": "portfolios",
+          "list": 0,
+          "field": "comparableBooks",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "In the last kind of market the model gave no portfolio that could be compared.",
+      "test": {
+        "name": "Trading costs on made-up portfolios",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "final",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_two_asset_cost_and_constraint_mechanics",
+          "source": "final",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"0","name":"Trades do not move the price","at":["0"],"values":["-0.0009628496297683093"],"cells":["8","8"]},
+        {"order":"1","name":"Trades move the price a little","at":["1"],"values":["0.006436776972652853"],"cells":["8","8"]},
+        {"order":"2","name":"Trades move the price much, others trade less","at":["2"],"values":["0.11839241270849186"],"cells":["8","8"]},
+        {"order":"3","name":"Stopped: limits not kept","at":["3"],"values":[null],"cells":["8","0"]}
+      ]
+    }
+  ]
+}

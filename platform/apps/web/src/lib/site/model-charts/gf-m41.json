@@ -1,0 +1,295 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M41",
+  "slug": "capital-budgeting-engine",
+  "views": [
+    {
+      "id": "worth-by-date-rule",
+      "title": "Worth of a project today under two ways to count its dates",
+      "shows": "For the first project of each made-up case, its worth today when a payment inside a period counts at the start or at the end of that period.",
+      "doesNotShow": "It does not show which way is right, because a company has to choose one and keep it.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json",
+          "sha256": "245cb7ec6af912cc8b35a2170d730e2a992c1df61f2ec7efd8247c4d0eeb1738"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "start",
+          "label": "Counted at the start",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projects[0].startOfPeriod.npvExactMinor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "end",
+          "label": "Counted at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projects[0].endOfPeriod.npvExactMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no worth, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"delayed-start-netting-known-npv","name":"Payments exactly on the dates","at":[0],"values":["0/1","0/1"],"cells":[]},
+        {"order":"off-grid-bracket-reference-inside-and-outside","name":"Payment between two dates","at":[1],"values":["100/1","0/1"],"cells":[]},
+        {"order":"convention-flips-selection","name":"Other way, other project chosen","at":[2],"values":["100/1","0/1"],"cells":[]},
+        {"order":"mixed-sign-bucket-agreement-no-payback","name":"Money comes first, costs come later","at":[3],"values":["0/1","0/1"],"cells":[]},
+        {"order":"spreadsheet-first-flow-discounted-reference","name":"Check of a common spreadsheet slip","at":[4],"values":["100/1","100/1"],"cells":[]},
+        {"order":"negative-rate-bracket-direction","name":"Interest rate below zero","at":[5],"values":["-50/1","50/1"],"cells":[]},
+        {"order":"horizon-limit-invalid","name":"Input refused: payment too far in the future","at":[6],"values":[null,null],"cells":[]},
+        {"order":"flow-before-valuation-date-invalid","name":"Input refused: payment before the first day","at":[7],"values":[null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "two-projects",
+      "title": "Two projects that change places when dates are counted differently",
+      "shows": "For the case with two projects and money for only one, the worth of each project under both ways to count dates.",
+      "doesNotShow": "It does not show which project to choose.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Project",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json",
+          "sha256": "245cb7ec6af912cc8b35a2170d730e2a992c1df61f2ec7efd8247c4d0eeb1738"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[2].observed.projects",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "start",
+          "label": "Counted at the start",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "startOfPeriod.npvExactMinor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "end",
+          "label": "Counted at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "endOfPeriod.npvExactMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"F","name":"First project","at":[0],"values":["100/1","0/1"],"cells":[]},
+        {"order":"G","name":"Second project","at":[1],"values":["50/1","50/1"],"cells":[]}
+      ]
+    },
+    {
+      "id": "money-by-date",
+      "title": "Money out and money in of one project, by date",
+      "shows": "For the case with payments exactly on the dates, the money that goes out and comes in on each date.",
+      "doesNotShow": "It does not show the worth of this money today.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json",
+          "sha256": "245cb7ec6af912cc8b35a2170d730e2a992c1df61f2ec7efd8247c4d0eeb1738"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.projects[0].flowMapping",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "money",
+          "label": "Money in or out",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "netAmountMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2027-01-01","at":[0],"values":["-1000"],"cells":[]},
+        {"order":"2028-01-01","at":[1],"values":["550"],"cells":[]},
+        {"order":"2028-12-31","at":[2],"values":["605"],"cells":[]}
+      ]
+    }
+  ]
+}

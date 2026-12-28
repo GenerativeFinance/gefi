@@ -1,0 +1,243 @@
+{
+  "schema": "gefi.federation-route-comparison.v1",
+  "source": {
+    "document": "platform/docs/federation-route-comparison.md",
+    "sha256": "9243f5a64dd9c68b70a3596e871ea2667e5c31dc10c3b4a399f3634eaad5ee48"
+  },
+  "title": "Three ways to share a result between institutions",
+  "status": "a comparison for a decision, not a decision (#1578). No use case has been approved, the hold in #1250 stands, and external federation stays disabled. No costs were measured.",
+  "routes": [
+    "Minimal aggregate",
+    "Customer-controlled",
+    "Federated round"
+  ],
+  "rows": [
+    {
+      "label": "What happens",
+      "cells": [
+        "each institution computes one agreed figure and sends only that",
+        "each institution runs the reviewed calculation itself and shares a result with its evidence",
+        "institutions send protected updates; a coordinator combines them"
+      ]
+    },
+    {
+      "label": "What leaves an institution",
+      "cells": [
+        "the agreed figure",
+        "the result and evidence that it chooses to share",
+        "an update, its commitments and signature"
+      ]
+    },
+    {
+      "label": "What the coordinator sees",
+      "cells": [
+        "every institution's own figure",
+        "whatever is shared",
+        "who takes part and when. Hiding the updates themselves depends on secure aggregation, which is not available in the product"
+      ]
+    },
+    {
+      "label": "Smallest group",
+      "cells": [
+        "two, but with two each can subtract its own figure and learn the other's",
+        "one",
+        "three, fixed at the start"
+      ]
+    },
+    {
+      "label": "Withdrawal before sending",
+      "cells": [
+        "send nothing",
+        "share nothing",
+        "the round stops: the group never shrinks to fit"
+      ]
+    },
+    {
+      "label": "Withdrawal after release",
+      "cells": [
+        "a figure already sent cannot be recalled",
+        "a result already shared cannot be recalled",
+        "the released aggregate stays, and so does the charge to the privacy budget"
+      ]
+    },
+    {
+      "label": "Privacy guarantee",
+      "cells": [
+        "none beyond what the agreement limits",
+        "none beyond what the institution withholds",
+        "none can be claimed today"
+      ]
+    },
+    {
+      "label": "Ready in GeFi",
+      "cells": [
+        "no product flow",
+        "no product flow; compared in #1577",
+        "admission, quorum and accounting code only, with synthetic tests"
+      ]
+    }
+  ],
+  "afterTable": [
+    "A federated round is worth its cost only if the first two routes cannot answer the question. A reason has to be written down, for example that a single institution's figure is itself confidential from the coordinator and the group is large enough that the total does not give it away."
+  ],
+  "supply": [
+    "the question, the decision it supports and why a simpler route is not enough",
+    "the lawful and contractual basis for each institution, confirmed by its own counsel",
+    "the exact permitted output, who receives it and for how long",
+    "the institutions, and who may enrol or withdraw each one",
+    "the named mechanism, its reviewed budget and who approved it",
+    "measured or quoted costs",
+    "the person who can stop it"
+  ],
+  "payment": [
+    "Payment for contributions is a separate decision. Activity, data volume and uptime do not show how much a contribution was worth."
+  ],
+  "enforcedIntro": "All tests use made-up institutions. Database tests run on PostgreSQL.",
+  "enforcedRetention": [
+    "A withdrawal does not delete the signed contribution or the list of the group. Whether that is acceptable is a retention question for #1257."
+  ],
+  "enforced": [
+    {
+      "case": "Not enrolled, wrong key, wrong tenant, model, round or policy",
+      "behaviour": "refused",
+      "testFile": "contributions.test.ts",
+      "tests": [
+        {
+          "titlePart": "binds signature to identity",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": false
+    },
+    {
+      "case": "Group below three, or changed after the start",
+      "behaviour": "refused",
+      "testFile": "contributions.test.ts",
+      "tests": [
+        {
+          "titlePart": "rejects zero quorum",
+          "shortened": true
+        },
+        {
+          "titlePart": "cannot shrink or mutate the frozen roster",
+          "shortened": false
+        }
+      ],
+      "sameAsAbove": false
+    },
+    {
+      "case": "Too few contributions, dropout",
+      "behaviour": "aggregate refused",
+      "testFile": "contributions.test.ts",
+      "tests": [
+        {
+          "titlePart": "rejects revoked enrollment",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": false
+    },
+    {
+      "case": "Repeated delivery",
+      "behaviour": "the same receipt, stored once; different content is refused",
+      "testFile": "contributions.test.ts",
+      "tests": [
+        {
+          "titlePart": "accepts concurrent duplicates once",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": false
+    },
+    {
+      "case": "Withdrawal before acceptance starts, or before the charge",
+      "behaviour": "stopped, nothing charged",
+      "testFile": "acceptance.test.ts",
+      "tests": [
+        {
+          "titlePart": "a participant that withdraws",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": false
+    },
+    {
+      "case": "Withdrawal while the result is prepared or evaluated",
+      "behaviour": "stopped before publication, charge kept",
+      "testFile": "acceptance.test.ts",
+      "tests": [
+        {
+          "titlePart": "a participant that withdraws",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": true
+    },
+    {
+      "case": "Withdrawal while the result is being published",
+      "behaviour": "not accepted; recorded as possibly disclosed, charge kept",
+      "testFile": "acceptance.test.ts",
+      "tests": [
+        {
+          "titlePart": "a participant that withdraws",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": true
+    },
+    {
+      "case": "Withdrawal after acceptance",
+      "behaviour": "the accepted result and its charge stay; asking again returns the same receipt",
+      "testFile": "acceptance.test.ts",
+      "tests": [
+        {
+          "titlePart": "a participant that withdraws",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": true
+    },
+    {
+      "case": "Two rounds competing for the last of a budget",
+      "behaviour": "one is admitted",
+      "testFile": "privacy-ledger.test.ts",
+      "tests": [
+        {
+          "titlePart": "serializes two-model concurrent quota admission",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": false
+    },
+    {
+      "case": "Lost acknowledgement or cancellation after possible release",
+      "behaviour": "never refunded",
+      "testFile": "privacy-ledger.test.ts",
+      "tests": [
+        {
+          "titlePart": "retains possible exposure",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": false
+    },
+    {
+      "case": "Simulated or missing proof outside a demo",
+      "behaviour": "refused",
+      "testFile": "acceptance.test.ts",
+      "tests": [
+        {
+          "titlePart": "rejects missing, unsupported",
+          "shortened": true
+        }
+      ],
+      "sameAsAbove": false
+    }
+  ],
+  "notShown": [
+    "Secrecy of an update from the coordinator. That needs a reviewed secure aggregation protocol in production, see services/secure-aggregation/CURRENT-HANDOFF.md.",
+    "A privacy guarantee. The charge in the acceptance tests is a configured number added to a counter (docs/privacy-accounting.md). It does not measure privacy loss or show that noise was added.",
+    "A valid proof. The acceptance tests use a made-up prover answer.",
+    "Behaviour of real institutions, networks or keys."
+  ]
+}

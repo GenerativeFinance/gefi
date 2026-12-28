@@ -1,0 +1,559 @@
+{
+  "model": "GF-M16",
+  "module": "gefi_quant/tax_residency.py",
+  "producerVersion": "tax-residency-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "tax_residency.py",
+      "old": "raise NumericalError('DUPLICATE_RULE_SET', 'ruleSets')",
+      "new": "raise NumericalError('DUPLICATE_RULE_SET', 'ruleSets')",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "duplicate-rules",
+      "rule": "a rule set appears once",
+      "file": "tax_residency.py",
+      "old": "raise NumericalError('DUPLICATE_RULE_SET', 'ruleSets')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "rules-end-first",
+      "rule": "a rule set ends after it starts",
+      "file": "tax_residency.py",
+      "old": "if end is not None and end < start:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "rules-one-day",
+      "rule": "a rule set may last one day",
+      "file": "tax_residency.py",
+      "old": "if end is not None and end < start:",
+      "new": "if end is not None and end <= start:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_rule_sets"
+      ]
+    },
+    {
+      "id": "same-jurisdiction",
+      "rule": "the two jurisdictions differ",
+      "file": "tax_residency.py",
+      "old": "        if js[0] == js[1]:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "test-missing",
+      "rule": "each jurisdiction has a test",
+      "file": "tax_residency.py",
+      "old": "        if set(thresholds) != set(js):",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "test-twice",
+      "rule": "each jurisdiction has one test",
+      "file": "tax_residency.py",
+      "old": "t['jurisdiction'] not in js or t['jurisdiction'] in thresholds:",
+      "new": "t['jurisdiction'] not in js:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_rule_sets"
+      ]
+    },
+    {
+      "id": "other-order",
+      "rule": "the order of tie-breakers is fixed",
+      "file": "tax_residency.py",
+      "old": "if r['tieBreakerOrder'] != list(TIE_BREAKERS):",
+      "new": "if sorted(r['tieBreakerOrder']) != sorted(TIE_BREAKERS):",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "first-day",
+      "rule": "a rule set applies on its first day",
+      "file": "tax_residency.py",
+      "old": "if as_of < rs['start'] or",
+      "new": "if as_of <= rs['start'] or",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_rule_sets"
+      ]
+    },
+    {
+      "id": "last-day",
+      "rule": "a rule set applies on its last day",
+      "file": "tax_residency.py",
+      "old": "as_of > rs['end']):",
+      "new": "as_of >= rs['end']):",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_rule_sets",
+        "test_tax_residency.TaxResidencyTests.test_rule_set_effective_dates_and_unknown_versions"
+      ]
+    },
+    {
+      "id": "expired-rules",
+      "rule": "an ended rule set does not apply",
+      "file": "tax_residency.py",
+      "old": " or (rs['end'] is not None and as_of > rs['end']):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_rule_set_effective_dates_and_unknown_versions"
+      ]
+    },
+    {
+      "id": "period-year",
+      "rule": "a period is at most 366 days",
+      "file": "tax_residency.py",
+      "old": "(end - start).days >= 366:",
+      "new": "(end - start).days > 366:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "period-leap",
+      "rule": "a period of 366 days is allowed",
+      "file": "tax_residency.py",
+      "old": "(end - start).days >= 366:",
+      "new": "(end - start).days >= 365:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_leap_year_day_arithmetic",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_generated_cases_reproduce_through_slice2_with_non_partial_day_rule"
+      ]
+    },
+    {
+      "id": "fact-other-place",
+      "rule": "a fact names a listed jurisdiction",
+      "file": "tax_residency.py",
+      "old": "all(x in js for x in v)",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "duplicate-stay",
+      "rule": "a fact id appears once",
+      "file": "tax_residency.py",
+      "old": "raise NumericalError('DUPLICATE_FACT_ID', 'facts.presence.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_facts"
+      ]
+    },
+    {
+      "id": "stay-reversed",
+      "rule": "a departure is not before the arrival",
+      "file": "tax_residency.py",
+      "old": "        if d < a:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "stay-one-day",
+      "rule": "a stay may last one day",
+      "file": "tax_residency.py",
+      "old": "        if d < a:",
+      "new": "        if d <= a:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_separate_gaps_and_a_stay_of_one_day"
+      ]
+    },
+    {
+      "id": "future-stay",
+      "rule": "a stay recorded later is withheld",
+      "file": "tax_residency.py",
+      "old": "'facts.presence.recordedDate') > as_of:",
+      "new": "'facts.presence.recordedDate') < as_of and False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld"
+      ]
+    },
+    {
+      "id": "recorded-today",
+      "rule": "a stay recorded on the day counts",
+      "file": "tax_residency.py",
+      "old": "'facts.presence.recordedDate') > as_of:",
+      "new": "'facts.presence.recordedDate') >= as_of:",
+      "expectedFailingTests": [
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_boundary_evaluation_agreement_and_abstention_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_errors",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_generated_cases_reproduce_through_slice2_with_non_partial_day_rule",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_inputs_not_mutated_and_order_independent",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_leap_day_pair_flips_at_threshold",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_threshold_family_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_year_boundary_counts_only_in_period_days"
+      ]
+    },
+    {
+      "id": "overlap",
+      "rule": "stays do not overlap",
+      "file": "tax_residency.py",
+      "old": "if latest is not None and r['arrival'] < latest:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "shared-day",
+      "rule": "stays may share a travel day",
+      "file": "tax_residency.py",
+      "old": "if latest is not None and r['arrival'] < latest:",
+      "new": "if latest is not None and r['arrival'] <= latest:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_facts",
+        "test_seventh_fault_batch.Residency.test_rule_sets",
+        "test_seventh_fault_batch.Residency.test_the_insufficient_rate_counts_answers_not_labels",
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates",
+        "test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld",
+        "test_tax_residency.TaxResidencyTests.test_inputs_not_mutated_and_order_independent",
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes",
+        "test_tax_residency.TaxResidencyTests.test_missing_tie_breaker_fact_blocks_conclusion",
+        "test_tax_residency.TaxResidencyTests.test_tie_breaker_order_and_decisive_rule",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_no_additional_tests_matches_slice_one",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_split_year_windows_before_tie_breakers",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_trace_completeness_hand_computed_with_baseline",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_coverage_counts_abstentions_and_stage_decisions",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_errors",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_generated_cases_reproduce_through_slice2_with_non_partial_day_rule",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_inputs_not_mutated_and_order_independent",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_rule_coverage_evaluated_decisive_and_never_exercised",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_unused_rule_set_listed_and_tie_breakers_not_applicable_without_treaty"
+      ]
+    },
+    {
+      "id": "overlap-last-only",
+      "rule": "an overlap with any earlier stay counts",
+      "file": "tax_residency.py",
+      "old": "latest = r['departure'] if latest is None else max(latest, r['departure'])",
+      "new": "latest = r['departure']",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a stay is kept only when it arrives on or after the last departure, and it departs on or after its arrival, so its departure is always the latest. Accepted by the owner on 24 December 2026"
+    },
+    {
+      "id": "fact-id-again",
+      "rule": "a tie-breaker fact has its own id",
+      "file": "tax_residency.py",
+      "old": "raise NumericalError('DUPLICATE_FACT_ID', name + '.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "future-fact",
+      "rule": "a fact recorded later is withheld",
+      "file": "tax_residency.py",
+      "old": "        if f['recorded'] > as_of:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld"
+      ]
+    },
+    {
+      "id": "fact-today",
+      "rule": "a fact recorded on the day counts",
+      "file": "tax_residency.py",
+      "old": "        if f['recorded'] > as_of:",
+      "new": "        if f['recorded'] >= as_of:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_facts"
+      ]
+    },
+    {
+      "id": "partial-ignored",
+      "rule": "the rule on travel days applies",
+      "file": "tax_residency.py",
+      "old": "            if rs['partial']:",
+      "new": "            if True:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_partial_days_rule",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_generated_cases_reproduce_through_slice2_with_non_partial_day_rule"
+      ]
+    },
+    {
+      "id": "arrival-day-counts",
+      "rule": "full days start after the arrival",
+      "file": "tax_residency.py",
+      "old": "_dates(s['arrival'] + timedelta(days=1), s['departure'] - timedelta(days=1))",
+      "new": "_dates(s['arrival'], s['departure'] - timedelta(days=1))",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_partial_days_rule",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_generated_cases_reproduce_through_slice2_with_non_partial_day_rule"
+      ]
+    },
+    {
+      "id": "outside-period",
+      "rule": "only days of the period count",
+      "file": "tax_residency.py",
+      "old": "len(days & period)",
+      "new": "len(days)",
+      "expectedFailingTests": [
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_inputs_not_mutated_and_order_independent",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_trace_completeness_hand_computed_with_baseline",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_weighted_multi_year_day_count_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_boundary_evaluation_agreement_and_abstention_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_errors",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_generated_cases_reproduce_through_slice2_with_non_partial_day_rule",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_inputs_not_mutated_and_order_independent",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_leap_day_pair_flips_at_threshold",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_threshold_family_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_year_boundary_counts_only_in_period_days"
+      ]
+    },
+    {
+      "id": "threshold-exclusive",
+      "rule": "the threshold is enough",
+      "file": "tax_residency.py",
+      "old": "'met' if n >= t else",
+      "new": "'met' if n > t else",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_facts",
+        "test_seventh_fault_batch.Residency.test_rule_sets",
+        "test_tax_residency.TaxResidencyTests.test_day_count_boundary_hand_computed",
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates",
+        "test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld",
+        "test_tax_residency.TaxResidencyTests.test_inputs_not_mutated_and_order_independent",
+        "test_tax_residency.TaxResidencyTests.test_leap_year_day_arithmetic",
+        "test_tax_residency.TaxResidencyTests.test_missing_tie_breaker_fact_blocks_conclusion",
+        "test_tax_residency.TaxResidencyTests.test_rule_set_effective_dates_and_unknown_versions",
+        "test_tax_residency.TaxResidencyTests.test_tie_breaker_order_and_decisive_rule",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_split_year_windows_before_tie_breakers",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_trace_completeness_hand_computed_with_baseline",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_boundary_evaluation_agreement_and_abstention_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_coverage_counts_abstentions_and_stage_decisions",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_leap_day_pair_flips_at_threshold",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_rule_coverage_evaluated_decisive_and_never_exercised",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_threshold_family_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_year_boundary_counts_only_in_period_days"
+      ]
+    },
+    {
+      "id": "unknown-days-exclusive",
+      "rule": "unknown days that reach the threshold matter",
+      "file": "tax_residency.py",
+      "old": "if n + len(unaccounted) >= t else",
+      "new": "if n + len(unaccounted) > t else",
+      "expectedFailingTests": [
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_boundary_evaluation_agreement_and_abstention_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_threshold_family_hand_computed"
+      ]
+    },
+    {
+      "id": "unknown-days-ignored",
+      "rule": "unknown days can change the result",
+      "file": "tax_residency.py",
+      "old": "'indeterminate' if n + len(unaccounted) >= t else 'not_met'",
+      "new": "'not_met'",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_separate_gaps_and_a_stay_of_one_day",
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates",
+        "test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld",
+        "test_tax_residency.TaxResidencyTests.test_unaccounted_days_insufficient_only_when_they_matter",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_boundary_evaluation_agreement_and_abstention_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_threshold_family_hand_computed"
+      ]
+    },
+    {
+      "id": "third-country-unknown",
+      "rule": "a stay elsewhere is accounted for",
+      "file": "tax_residency.py",
+      "old": "        covered |= _dates(s['arrival'], s['departure']) & period\n",
+      "new": "        covered |= (_dates(s['arrival'], s['departure']) & period) if s['jurisdiction'] in rs['jurisdictions'] else set()\n",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_rule_set_effective_dates_and_unknown_versions",
+        "test_tax_residency.TaxResidencyTests.test_unaccounted_days_insufficient_only_when_they_matter",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_inputs_not_mutated_and_order_independent",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_ties_test_counted_connecting_factors",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_trace_completeness_hand_computed_with_baseline",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_weighted_multi_year_day_count_hand_computed",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_coverage_counts_abstentions_and_stage_decisions",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_rule_coverage_evaluated_decisive_and_never_exercised"
+      ]
+    },
+    {
+      "id": "no-treaty",
+      "rule": "without a treaty there is no tie-breaker",
+      "file": "tax_residency.py",
+      "old": "    elif not rs['treaty']:",
+      "new": "    elif False:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_rule_sets",
+        "test_tax_residency.TaxResidencyTests.test_tie_breaker_order_and_decisive_rule"
+      ]
+    },
+    {
+      "id": "missing-skipped",
+      "rule": "a missing fact stops the steps",
+      "file": "tax_residency.py",
+      "old": "                missing.append({'fact': name, 'reason': reason})\n                outcome = 'insufficient_information'\n                break\n",
+      "new": "                missing.append({'fact': name, 'reason': reason})\n                continue\n",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_the_insufficient_rate_counts_answers_not_labels",
+        "test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld",
+        "test_tax_residency.TaxResidencyTests.test_missing_tie_breaker_fact_blocks_conclusion",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_no_additional_tests_matches_slice_one",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_trace_completeness_hand_computed_with_baseline"
+      ]
+    },
+    {
+      "id": "withheld-reason",
+      "rule": "a withheld fact is named as such",
+      "file": "tax_residency.py",
+      "old": "'recorded_after_as_of_date' if f == 'withheld' else 'not_supplied'",
+      "new": "'not_supplied'",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld"
+      ]
+    },
+    {
+      "id": "two-homes-first",
+      "rule": "two homes do not decide",
+      "file": "tax_residency.py",
+      "old": "(v[0] if len(v) == 1 else None)",
+      "new": "(v[0] if v else None)",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates",
+        "test_tax_residency.TaxResidencyTests.test_missing_tie_breaker_fact_blocks_conclusion",
+        "test_tax_residency.TaxResidencyTests.test_tie_breaker_order_and_decisive_rule",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_no_additional_tests_matches_slice_one"
+      ]
+    },
+    {
+      "id": "undeterminable-decides",
+      "rule": "an open answer does not decide",
+      "file": "tax_residency.py",
+      "old": "(v if v in rs['jurisdictions'] else None)",
+      "new": "v",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_tie_breaker_order_and_decisive_rule"
+      ]
+    },
+    {
+      "id": "domestic-with-gap",
+      "rule": "residence is open while days are unknown",
+      "file": "tax_residency.py",
+      "old": "'domesticResidence': met if not indeterminate else None",
+      "new": "'domesticResidence': met",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_unaccounted_days_insufficient_only_when_they_matter",
+        "test_tax_residency_tests.TaxResidencyDomesticTests.test_no_additional_tests_matches_slice_one"
+      ]
+    },
+    {
+      "id": "baseline-exclusive",
+      "rule": "the baseline uses the same threshold",
+      "file": "tax_residency.py",
+      "old": "counts[j]['countedDays'] >= counts[j]['thresholdDays']]",
+      "new": "counts[j]['countedDays'] > counts[j]['thresholdDays']]",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates",
+        "test_tax_rule_coverage.TaxRuleCoverageTests.test_boundary_evaluation_agreement_and_abstention_hand_computed"
+      ]
+    },
+    {
+      "id": "duplicate-case",
+      "rule": "a case appears once",
+      "file": "tax_residency.py",
+      "old": "raise NumericalError('DUPLICATE_CASE_ID', 'cases.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates"
+      ]
+    },
+    {
+      "id": "expected-pair",
+      "rule": "an expected resident has a jurisdiction",
+      "file": "tax_residency.py",
+      "old": "        if (exp['outcome'] == 'resident') != (exp['residentJurisdiction'] is not None):",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates"
+      ]
+    },
+    {
+      "id": "agree-outcome-only",
+      "rule": "agreement includes the jurisdiction",
+      "file": "tax_residency.py",
+      "old": "'agrees': got == want,",
+      "new": "'agrees': got[0] == want[0],",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates"
+      ]
+    },
+    {
+      "id": "insufficient-of-labels",
+      "rule": "the rate counts predictions",
+      "file": "tax_residency.py",
+      "old": "sum(r['predicted']['outcome'] == 'insufficient_information' for r in rows)",
+      "new": "sum(r['expected']['outcome'] == 'insufficient_information' for r in rows)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_the_insufficient_rate_counts_answers_not_labels"
+      ]
+    },
+    {
+      "id": "recall-of-all",
+      "rule": "recall is of the labelled cases",
+      "file": "tax_residency.py",
+      "old": "sum(r['agrees'] for r in labelled_insufficient),\n",
+      "new": "sum(r['agrees'] for r in rows),\n",
+      "expectedFailingTests": [
+        "test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates"
+      ]
+    },
+    {
+      "id": "runs-joined",
+      "rule": "a gap splits a range",
+      "file": "tax_residency.py",
+      "old": "if run and d == run[1] + timedelta(days=1):",
+      "new": "if run:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Residency.test_separate_gaps_and_a_stay_of_one_day"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "rules-one-day",
+      "test-twice",
+      "first-day",
+      "duplicate-stay",
+      "stay-one-day",
+      "overlap-last-only",
+      "fact-today",
+      "insufficient-of-labels",
+      "runs-joined"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "first-day",
+      "fact-today"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_seventh_fault_batch",
+      "test_tax_residency",
+      "test_tax_residency_tests",
+      "test_tax_rule_coverage"
+    ]
+  }
+}

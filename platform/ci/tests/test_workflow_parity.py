@@ -9,6 +9,7 @@ import unittest
 import workflow_parity
 
 WORKFLOWS = workflow_parity.WORKFLOWS
+EVIDENCE = "python platform/ci/image_evidence.py"  # platform-docker.yml, #1286
 
 
 class WorkflowParityTests(unittest.TestCase):
@@ -106,7 +107,7 @@ class WorkflowParityTests(unittest.TestCase):
         name = "      - name: TypeScript configuration and readiness regressions\n"
         run = "        run: pnpm --filter @gefi/web test:runtime\n"
         runtime = "pnpm --filter @gefi/web test:runtime"
-        whole_job = ["python3 platform/services/calculation-supervisor/check_container.py", "python3 platform/scripts/docker-smoke.py"]
+        whole_job = ["python3 platform/services/calculation-supervisor/check_container.py", "python3 platform/scripts/docker-smoke.py", EVIDENCE]
         lost = "platform-docker.yml:demo-stack: unique command {} (no canonical equivalent)".format
         skipped = "skipped on pull requests"
         cases = [  # label, text to replace, replacement, why the runtime suite no longer runs on pull requests, other lost commands
@@ -134,7 +135,7 @@ class WorkflowParityTests(unittest.TestCase):
         name = "      - name: TypeScript configuration and readiness regressions\n"
         run = "        run: pnpm --filter @gefi/web test:runtime\n"
         runtime = "pnpm --filter @gefi/web test:runtime"
-        whole_job = ["python3 platform/services/calculation-supervisor/check_container.py", "python3 platform/scripts/docker-smoke.py"]
+        whole_job = ["python3 platform/services/calculation-supervisor/check_container.py", "python3 platform/scripts/docker-smoke.py", EVIDENCE]
         lost = "platform-docker.yml:demo-stack: unique command {} (no canonical equivalent)".format
 
         def script(*lines):
@@ -231,7 +232,7 @@ class WorkflowParityTests(unittest.TestCase):
 
     def test_job_triggers_needs_and_folded_conditions_decide_pull_request_runs(self):
         unique = ["pnpm --filter @gefi/web test:runtime", "python3 platform/services/calculation-supervisor/check_container.py",
-                  "python3 platform/scripts/docker-smoke.py"]
+                  "python3 platform/scripts/docker-smoke.py", EVIDENCE]
         lost = [f"platform-docker.yml:demo-stack: unique command skipped on pull requests: {command} (no canonical equivalent)"
                 for command in unique]
         for label, old, new in [

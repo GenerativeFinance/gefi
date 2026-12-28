@@ -50,6 +50,9 @@ qualification. Configuration review checks only a supplied binding list
 against a reviewed synthetic list. A readback refuses a retained record
 that has a missing or unknown field (`reference_fields_unsupported`), so a
 record marked revoked, withdrawn or invalid never reads back as passed.
+Every other tool uses its reference only to admit the method. That reference
+must be exactly `{"synthetic_method": "<tool>"}`; any other content is refused
+(`reference_method_mismatch`), so a withdrawn or different method never runs.
 
 Financial outputs preserve exact rational values in the supplied minor unit.
 DCF uses periodic backward recursion with `flows_minor[0]` at time zero.

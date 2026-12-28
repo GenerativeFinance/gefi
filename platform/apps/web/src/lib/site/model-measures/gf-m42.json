@@ -1,0 +1,18 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M42",
+ "slug": "project-finance-modeler",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/project-finance-observed.json","sha256":"03833c5454f3676b2d93b5616e28aa49e9313e5be1ab98979daadd6343e1f188"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/project-finance-joint-stress-2026-12-07-observed.json","sha256":"0508db9d5b69cbff8c214b9ab912413f9515b17e0991ca3a77ecb0c709f96b3e"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"project-finance","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"project-finance-joint-stress-2026-12-07","name":null,"text":null,"source":1,"place":null,"note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

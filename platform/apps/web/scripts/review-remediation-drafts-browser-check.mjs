@@ -67,7 +67,7 @@ try {
     await nav.getByRole("link", { name: "Assumptions & graph" }).click();
     await page.getByLabel(/· A-03/).fill("abc");
     await page.getByRole("button", { name: "Calculate local snapshot" }).click();
-    await page.getByText(/Enter a percentage as a number/).first().waitFor();
+    await page.getByText(/Enter a percentage such as 3 or 2\.5/).first().waitFor();
     assert.equal(new URL(page.url()).searchParams.get("run"), "RUN-2292", "a refused calculation keeps the run");
     await nav.getByRole("link", { name: "Review packet" }).click();
     await input.waitFor();
@@ -92,7 +92,7 @@ try {
     const revisedRun = new URL(page.url()).searchParams.get("run");
     await journey.getByRole("link", { name: "Review packet" }).click();
     await page.waitForURL((url) => url.pathname === "/reviews" && url.searchParams.get("run") === revisedRun);
-    const revisedSource = draft.getByRole("link", { name: `Frozen ${revisedRun}/A-03 assumption` });
+    const revisedSource = draft.getByRole("link", { name: "Frozen Custom 3% growth/A-03 assumption" });
     await revisedSource.waitFor();
     assert.match(await draft.innerText(), /ASM-0007 session revision 1/);
     assert.equal(await saved.count(), 0);

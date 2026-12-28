@@ -1,8 +1,7 @@
 """Post-deploy readiness check for the Cloudflare API Worker's private `/_ready` route (#1219, #93).
 
-The interface the deploy job will call once #93 settles which credential that job holds. No workflow runs this file
-yet: wiring it into deploy-cloudflare.yml after `Smoke test /health` belongs to the release owner (S05) and waits
-for that decision. Until then it is exercised only by python-ci-tests against local servers.
+No workflow runs this file. It was written for deploy-cloudflare.yml's gefi-api deploy, which #1256 retired; it is
+exercised only by python-ci-tests against local servers.
 
 The Worker answers `/_ready` only for a request carrying `X-Gefi-Readiness-Key` equal to its `READINESS_KEY`
 secret; any other request gets the same 404 as an unknown path. A ready answer is HTTP 200 with a JSON object whose

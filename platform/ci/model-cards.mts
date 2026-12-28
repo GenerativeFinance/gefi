@@ -10,6 +10,8 @@ export const CARD_VERSIONS = ["startup-1.0.0", "vc-valuation-1.0.0", "runway-1.0
 export const CARD_DIRECTORY = "docs/models/cards";
 const DECLARATIONS = "services/quant-engine/declarations";
 const REGISTER = "docs/financial/model-evidence-register.json";
+/** The inputs and output digests that #1279's CI lane runs through the project API, exports and reproduces. */
+const PACK = "packages/db/tests/fixtures/venture-round-pack.json";
 
 const cell = (value: string) => value.replace(/\s+/g, " ").replaceAll("|", "\\|").trim();
 const table = (head: string[], rows: string[][]) => [head, head.map(() => "---"), ...rows].map(row => `| ${row.map(cell).join(" | ")} |`).join("\n");
@@ -38,6 +40,9 @@ export function modelCard(platform: string, version: string): string {
   const row = register.models.find((model: { definitionId: string }) => model.definitionId === declaration.modelDefinitionId);
   const declared = row?.declaredVersions.find((item: { version: string }) => item.version === version);
   if (!declared || declared.sha256 !== sha256 || row.experimentId !== declaration.experimentId) throw new Error(`model_card_register_mismatch:${version}`);
+
+  const pack = JSON.parse(readFileSync(join(platform, PACK), "utf8"))[row.experimentId];
+  const digest = (value: unknown, name: string) => { if (!/^[a-f0-9]{64}$/.test(text(value, name))) throw new Error(`model_card_field_invalid:${name}`); return `\`${value}\``; };
 
   const outcome = (status: string) => statusMapping("outcome", status).label;
   const experiment = row.experiment;
@@ -73,9 +78,10 @@ export function modelCard(platform: string, version: string): string {
     "## Reproduction",
     table(["Field", "Value", "Source"], [
       ["Experiment replay", experiment?.replay ?? "Not recorded", `\`${REGISTER}\``],
-      // No run bundle is committed yet. Read it here when #1279 commits one.
-      ["Evidence bundle of the pack run", "Not recorded", "#1279"],
+      ["Input of the pack run, SHA-256", digest(pack?.inputSha256, "pack.inputSha256"), `\`${PACK}\``],
+      ["Output of the pack run, SHA-256", digest(pack?.outputSha256, "pack.outputSha256"), `\`${PACK}\``],
     ]),
+    "The CI suite `postgres-venture-round-pack` runs this input through the project API, builds the run's evidence bundle and reproduces the output from that bundle. It fails if the output digest differs. A bundle names its run, so every run has another bundle digest and none is printed here.",
   ].join("\n\n")}\n`;
 }
 

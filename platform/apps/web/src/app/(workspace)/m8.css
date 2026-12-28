@@ -7,12 +7,18 @@
 --r:12px;--rc:8px;--f:var(--font-inter),Inter,system-ui,-apple-system,sans-serif;--m:var(--font-jbm),'JetBrains Mono',ui-monospace,monospace}
 .app{min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--f);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 .app *{box-sizing:border-box}
+/* A text link, a disclosure, a field and a labelled check box are at least 24 px high to a finger or a pointer, and a field has room beside its text. In the base layer, so any size set elsewhere wins, a utility class too. */
+@layer base{:where(.app) a{padding-block:5px}:where(.app) summary{min-height:24px;padding-block:3px}:where(.app) label:has(>input:is([type=checkbox],[type=radio])){min-height:24px}:where(.app) input[type=file]{padding-block:2px}:where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){min-height:24px;padding-inline:8px}}
 :where(.app) a{color:var(--prit);text-decoration:none}:where(.app) a:hover{text-decoration:underline}
+/* A link inside a sentence is underlined: its colour alone is too close to the text around it (WCAG 1.4.1). */
+:where(.app) p a:not([class]){text-decoration:underline}
 :where(.app) :focus-visible{outline:2px solid var(--prit);outline-offset:2px}
+/* A page title may take the focus when its page opens. It is not a control, so it shows no ring. */
+:where(.app) h1[tabindex="-1"]:focus-visible{outline:none}
 :where(.app) :is(button,input,select,textarea){font:inherit;color:inherit}
 :where(.app) :is(h1,h2,h3,h4,p){margin:0}
 :where(.app) .mono,:where(.app) .num{font-family:var(--m);font-variant-numeric:tabular-nums}:where(.app) .num{white-space:nowrap}
-:where(.app) .mu{color:var(--mu)}:where(.app) .mu2{color:var(--mu2)}:where(.app) .sm{font-size:12px}:where(.app) .xs{font-size:11px}:where(.app) .b{font-weight:600}
+:where(.app) .mu{color:var(--mu)}:where(.app) .mu2{color:var(--mu2)}:where(.app) .sm{font-size:12px}:where(.app) .xs{font-size:12px}:where(.app) .b{font-weight:600}
 :where(.app) .ok-t{color:var(--ok)}:where(.app) .bad-t{color:var(--bad)}:where(.app) .wa-t{color:var(--wa)}:where(.app) .inf-t{color:var(--inf)}:where(.app) .pri-t{color:var(--prit)}
 /* top bar */
 :where(.app) .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 20px;background:var(--s1);border-bottom:1px solid var(--ln)}
@@ -23,20 +29,20 @@
 :where(.app) .srch{flex:1 1 220px;max-width:420px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:var(--rc);background:var(--bg)}
 :where(.app) .srch input{border:0;background:transparent;outline:none;width:100%;font-size:13px}
 :where(.app) .ib{width:36px;height:36px;border-radius:var(--rc);border:1px solid var(--ln);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex:none}
-:where(.app) .av{width:32px;height:32px;border-radius:50%;background:var(--pris);color:var(--prit);display:inline-flex;align-items:center;justify-content:center;font:600 11px var(--m);flex:none}
+:where(.app) .av{width:32px;height:32px;border-radius:50%;background:var(--pris);color:var(--prit);display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--m);flex:none}
 :where(.app) .rolesel{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px dashed var(--ln2);border-radius:var(--rc);font-size:12px;color:var(--mu)}
 /* mode strip (four axes) */
 :where(.app) .axes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 20px;background:var(--bg);border-bottom:1px solid var(--ln);font-size:12px}
 :where(.app) .ax{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--ln2);background:var(--s1);white-space:nowrap}
-:where(.app) .ax b{font-weight:500;color:var(--mu2);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+:where(.app) .ax b{font-weight:500;color:var(--mu2);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 /* layout */
 :where(.app) .lay{display:flex;flex-wrap:wrap;align-items:flex-start}
 :where(.app) .side{flex:1 1 220px;max-width:236px;padding:16px 12px;border-right:1px solid var(--ln);min-height:640px}
-:where(.app) .side h4{font:500 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu2);padding:14px 10px 6px}
+:where(.app) .side h4{font:500 12px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu2);padding:14px 10px 6px}
 :where(.app) .nv{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:var(--rc);color:var(--mu);font-size:13.5px}
 :where(.app) .nv:hover{background:var(--s2);color:var(--tx);text-decoration:none}
 :where(.app) .nv.on{background:var(--pris);color:var(--tx);font-weight:600}
-:where(.app) .nv em{margin-left:auto;font:500 11px var(--m);font-style:normal;color:var(--mu2)}
+:where(.app) .nv em{margin-left:auto;font:500 12px var(--m);font-style:normal;color:var(--mu2)}
 .app .advanced-navigation{grid-column:1/-1;min-width:0;margin-top:12px}
 .app .advanced-navigation>summary{padding:8px 10px;min-height:36px;border:1px solid var(--ln);border-radius:var(--rc);color:var(--mu);font-size:13.5px;cursor:pointer}
 :where(.app) .main{flex:999 1 560px;min-width:0;padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;max-width:1240px}
@@ -53,18 +59,18 @@
 :where(.app) .btn.s{height:32px;padding:0 10px;font-size:12.5px}
 :where(.app) .btn[disabled]{opacity:.55;cursor:not-allowed}
 /* chips */
-:where(.app) .chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:500;white-space:nowrap;background:var(--pls);color:var(--pl)}
+:where(.app) .chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--pls);color:var(--pl)}
 :where(.app) .chip.ok{background:var(--oks);color:var(--ok)}:where(.app) .chip.wa{background:var(--was);color:var(--wa)}:where(.app) .chip.bad{background:var(--bads);color:var(--bad)}
 :where(.app) .chip.inf{background:var(--infs);color:var(--inf)}:where(.app) .chip.sim{background:var(--sims);color:var(--sim)}:where(.app) .chip.pri{background:var(--pris);color:var(--prit)}:where(.app) .chip.or{background:var(--ors);color:var(--or)}
 :where(.app) .chip.ol{background:transparent;border:1px solid var(--ln2);color:var(--mu)}
 :where(.app) .chip svg{flex:none}
-:where(.app) .tag{font:500 11px var(--m);color:var(--mu);background:var(--s2);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;white-space:nowrap}
+:where(.app) .tag{font:500 12px var(--m);color:var(--mu);background:var(--s2);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;white-space:nowrap}
 /* cards */
 :where(.app) .card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:16px 18px;min-width:0}
 :where(.app) .card.flat{background:transparent}
 :where(.app) .ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
 :where(.app) .ch h3{font-size:15px;font-weight:600}:where(.app) h2.h3s{font-size:15px;font-weight:600}
-:where(.app) .sec{font:500 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu2)}
+:where(.app) .sec{font:500 12px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu2)}
 :where(.app) .g2,:where(.app) .g3,:where(.app) .g4,:where(.app) .g5{display:grid;gap:14px}
 :where(.app) .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 :where(.app) .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
@@ -73,11 +79,11 @@
 :where(.app) .split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}:where(.app) .split>.wide{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}:where(.app) .split>.nar{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px}
 :where(.app) .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}:where(.app) .col{display:flex;flex-direction:column;gap:8px}:where(.app) .sp{flex:1}
 :where(.app) .kpi{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px;min-width:0}
-:where(.app) .kpi .kl{font-size:12px;color:var(--mu)}:where(.app) .kpi .kv{font:600 22px var(--m);margin-top:4px;letter-spacing:-.01em}:where(.app) .kpi .ks{font-size:11.5px;color:var(--mu2);margin-top:4px}
+:where(.app) .kpi .kl{font-size:12px;color:var(--mu)}:where(.app) .kpi .kv{font:600 22px var(--m);margin-top:4px;letter-spacing:-.01em}:where(.app) .kpi .ks{font-size:12px;color:var(--mu2);margin-top:4px}
 /* tables */
 :where(.app) .tw{overflow-x:auto;border:1px solid var(--ln);border-radius:var(--r);background:var(--s1)}
 :where(.app) .tbl{width:100%;border-collapse:collapse;font-size:13px}
-:where(.app) .tbl th{text-align:left;font-weight:500;font-size:11.5px;color:var(--mu);padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap;background:var(--s1)}
+:where(.app) .tbl th{text-align:left;font-weight:500;font-size:12px;color:var(--mu);padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap;background:var(--s1)}
 :where(.app) .tbl td{padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
 :where(.app) .tbl tr:last-child td{border-bottom:0}:where(.app) .tbl .r{text-align:right}:where(.app) .tbl tr.sel td{background:var(--pris)}
 /* key-values */
@@ -99,7 +105,7 @@
 :where(.app) .bar{height:6px;border-radius:999px;background:var(--s3);overflow:hidden}:where(.app) .bar i{display:block;height:100%;background:var(--pri)}
 :where(.app) .steps{display:flex;flex-wrap:wrap;gap:6px;counter-reset:s}
 :where(.app) .stp{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--ln);font-size:12.5px;color:var(--mu);white-space:nowrap}
-:where(.app) .stp b{width:22px;height:22px;border-radius:50%;background:var(--s3);display:inline-flex;align-items:center;justify-content:center;font:600 11px var(--m);color:var(--mu)}
+:where(.app) .stp b{width:22px;height:22px;border-radius:50%;background:var(--s3);display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--m);color:var(--mu)}
 :where(.app) .stp.done{color:var(--tx)}:where(.app) .stp.done b{background:var(--oks);color:var(--ok)}:where(.app) .stp.on{border-color:var(--prit);color:var(--tx);font-weight:600}:where(.app) .stp.on b{background:var(--pri);color:#fff}
 :where(.app) .tl{display:flex;flex-direction:column}:where(.app) .tl>div{display:flex;gap:12px;padding:8px 0;position:relative}
 :where(.app) .tl .d{width:10px;height:10px;border-radius:50%;background:var(--ln2);margin-top:5px;flex:none}:where(.app) .tl .d.ok{background:var(--ok)}:where(.app) .tl .d.wa{background:var(--wa)}:where(.app) .tl .d.bad{background:var(--bad)}:where(.app) .tl .d.pri{background:var(--prit)}
@@ -143,6 +149,8 @@
 :where(.app) .crumbs li+li:before{content:'/';padding-right:6px;color:var(--mu2)}
 .app :is(h1,h2,h3,section,main){scroll-margin-block:16px}
 .app :is(th,td){overflow-wrap:anywhere}
+/* On screen a cell is never narrower than its longest word, so an amount, an ID or a label stays whole and the table scrolls in its own region. */
+@media screen{.app :is(th,td):not(.any),.app :is(th,td) .btn{overflow-wrap:break-word}}
 .app caption{text-align:left;padding:10px 12px}
 .app .tw:focus-visible{outline:2px solid var(--prit);outline-offset:2px}
 .app .main{overflow-x:visible;overflow-wrap:anywhere}
@@ -173,7 +181,7 @@
 .app .btn:not(.p):not(:disabled),.app .ctx,.app .ib,.app .srch{border-color:var(--control-border)}
 /* #96 non-text contrast: a form control with no styling of its own still shows a 3:1 boundary. Zero specificity, so any explicit border wins. */
 :where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){border:1px solid var(--control-border);border-radius:var(--rc);background-color:var(--bg)}
-:where(.app) .srch input{border:0;background:transparent}
+:where(.app) .srch input{padding:0;border:0;background:transparent}
 /* Typed text starts where it is read, not centred like a button label. */
 .app input.btn:not([type=file]){text-align:start}
 :where(.app) select{max-width:100%}
@@ -247,6 +255,15 @@
 :where(.app) .market-filter-grid select{width:100%;min-width:0}
 :where(.app) .market-filters>.btn{align-self:flex-start}
 
+/* Recorded reference studies on a page about the reader's own run: a rule, a heading and one sentence mark where they start. */
+.app .refs{display:flex;flex-direction:column;gap:16px;min-width:0;margin-top:12px;padding-top:24px;border-top:2px solid var(--ln2)}
+.app .refs>.ph h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+/* "On this page": the sections of a long page as links, a closed list on a phone. */
+.app .toc ul{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding:0;list-style:none}
+.app .toc a{display:inline-flex;align-items:center;min-height:44px}
+.app .toc details{display:none}
+@media(max-width:700px){.app .toc{padding-block:0}.app .toc-wide{display:none}.app .toc details{display:block}.app .toc summary{min-height:44px;padding-block:13px}.app .toc ul{flex-direction:column}}
+
 /* Keep the current project and primary task ahead of expanded status on phones. */
 .app .scope-mobile{display:none}
 @media(max-width:700px){.app .scope-wide{display:none}.app .scope-mobile{display:block;background:var(--s1)}.app .scope-mobile details>summary{padding:10px 14px;font-size:12px;color:var(--tx)}.app .scope-mobile details[open]>summary{margin-bottom:0}.app .scope-mobile .axes{padding-inline:14px}.app .scope-mobile .prototype-boundary{padding-inline:14px}}
@@ -299,9 +316,45 @@
 .app .acs-tiles{display:none}
 @media(max-width:360px){.app .acs-table{display:none}.app .acs-tiles{display:grid}}
 
+/* Phone and touch targets: 44 px for buttons, fields, tabs, disclosures and menu rows. Links inside a sentence keep the 24 px above. */
+@media screen and (max-width:700px),screen and (pointer:coarse){
+  .app :is(.btn,.btn.s,.ctx,.nv,.advanced-navigation>summary){height:auto;min-height:44px}
+  .app :is(.logo,label.row:has(>input:is([type=checkbox],[type=radio]))){min-height:44px}
+  .app .ib{width:44px;height:44px}
+  .app .srch{height:46px;padding-right:0}
+  .app :is(select,input:not([type=checkbox],[type=radio],[type=range],[type=color])){min-height:44px}
+  .app input[type=file]{padding-block:11px}
+  .app .search-results{top:52px}
+  .app :is(.seg,.otabs)>:is(a,span){display:inline-flex;align-items:center;min-height:44px}
+  .app summary,.app .scope-mobile details>summary{min-height:44px;padding-block:13px}
+  .app .crumbs a{display:inline-flex;align-items:center;min-height:44px;margin-block:-13px}
+  .app .scope-mobile>.prototype-boundary{padding-block:0}
+  .app .scope-mobile>.prototype-boundary a{display:inline-flex;align-items:center;min-height:44px}
+}
+
 @media print { .app .no-print { display: none !important; } }
+/* A chart drawn for a wide screen shrinks to the sheet, so that none of it is cut off. */
+@media print { .app .tw > svg[role=img] { max-width: 100%; height: auto; } }
 /* G02-S13 Print beside the local report: only that report is printed (the class is set while printing). */
 @media print {
   html.print-local-report .app :not([data-testid=local-report]):not([data-testid=local-report] *):not(:has([data-testid=local-report])) { display: none !important; }
   html.print-local-report .app, html.print-local-report .app :has([data-testid=local-report]) { display: block !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; position: static !important; width: auto !important; min-height: 0 !important; }
+  /* On paper: dark text on white, every table at full height and width, and no row, tile or chart cut by a page break. */
+  html.print-local-report, html.print-local-report body, html.print-local-report .app { background: #fff !important; }
+  html.print-local-report [data-testid=local-report] { --bg: #fff; --s1: #fff; --s2: #fff; --s3: #f1f2f6; --ln: #b9bdc9; --ln2: #8b90a0; --control-border: #8b90a0; --tx: #111; --mu: #333a4d; --mu2: #333a4d; --prit: #2f2a8c; --pris: #fff; --pl: #333a4d; --pls: #fff; --ok: #11663a; --oks: #fff; --wa: #7a4a00; --was: #fff; --bad: #a31d1d; --bads: #fff; --inf: #1c4a8c; --infs: #fff; --sim: #0b5c6b; --sims: #fff; --series-1: #4536c9; --series-2: #11663a; --series-3: #8a5200; --series-4: #a3244f; page: local-report; display: block; border: 0; padding: 0 1px; color: var(--tx); font-size: 10pt; }
+  html.print-local-report [data-testid=local-report] > * + * { margin-top: 11pt; }
+  html.print-local-report [data-testid=local-report] .chip { border: 1px solid currentColor; }
+  html.print-local-report [data-testid=local-report] .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.print-local-report [data-testid=local-report] .tw { overflow: visible; border-radius: 0; }
+  html.print-local-report [data-testid=local-report] .tbl { min-width: 0; font-size: 9pt; }
+  html.print-local-report [data-testid=local-report] .tbl :is(th, td) { padding: 3.5pt 6pt; }
+  html.print-local-report [data-testid=local-report] thead { display: table-header-group; }
+  html.print-local-report [data-testid=local-report] :is(tr, .kpi, svg) { break-inside: avoid; }
+  html.print-local-report [data-testid=local-report] svg[role=img] { width: 100%; height: auto; max-height: 50mm; }
+  html.print-local-report [data-testid=local-report] svg text { font-size: 14px; }
+  html.print-local-report [data-testid=local-report] :is(h2, h3, caption) { break-after: avoid; }
+  /* The foot of every sheet names the figures: synthetic only for the untouched sample runs. */
+  html.print-local-report [data-testid=local-report][data-figures=entered] { page: local-report-entered; }
+  @page local-report-entered { margin: 14mm 12mm 16mm; @top-left { content: none; } @bottom-left { content: "Entered figures \00B7  not verified \00B7  not reviewed"; font-size: 8pt; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; } }
+  @page local-report { margin: 14mm 12mm 16mm; @top-left { content: none; } @bottom-left { content: "Synthetic demo data \00B7  not reviewed"; font-size: 8pt; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; } }
 }

@@ -1,0 +1,224 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M23",
+  "slug": "lbo-model",
+  "views": [
+    {
+      "id": "sale-money",
+      "title": "Who gets the money when a company bought with debt is sold again",
+      "shows": "For each made-up purchase with borrowed money, how much of the later sale goes to the lenders, to the costs of selling and to the owners, and how much debt stays unpaid.",
+      "doesNotShow": "It does not show the chance that a sale works out, because the sale price is an assumption.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/lbo-2026-12-04-observed.json",
+          "sha256": "0d5c85cb152260c52206f561d9051eed5fa64dccb184b963f24e2e3a235bbc60"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "lenders",
+          "label": "Paid to the lenders",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.creditorPayoutMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "costs",
+          "label": "Costs of selling",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.exitCostsPaidMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "owners",
+          "label": "Paid to the owners",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.equityProceedsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unpaid",
+          "label": "Debt left unpaid",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.unpaidCreditorMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A purchase that was never paid for has no sale, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"sweep-and-exit","name":"Sold after one year","at":[0],"values":["160","10","230","0"],"cells":[]},
+        {"order":"early-exit-stub","name":"Sold after half a year","at":[1],"values":["150","10","240","0"],"cells":[]},
+        {"order":"insolvent-exit","name":"Sold for less than the debt","at":[2],"values":["90","10","0","70"],"cells":[]},
+        {"order":"exit-costs-exceed-value","name":"Sold for less than the costs of selling","at":[3],"values":["0","5","0","160"],"cells":[]},
+        {"order":"unfunded-entry","name":"Stopped: too little money to buy the company","at":[4],"values":[null,null,null,null],"cells":[]},
+        {"order":"exit-beyond-periods","name":"Input refused: sale after the last period","at":[5],"values":[null,null,null,null],"cells":[]},
+        {"order":"unsupported-policy","name":"Input refused: money to the owner before the sale","at":[6],"values":[null,null,null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "owners-return",
+      "title": "How many times the owners get their money back, by tested purchase",
+      "shows": "For each made-up purchase, how many times the owners get back the money they put in, where one means just the same amount.",
+      "doesNotShow": "It does not show a forecast, because the profits, the interest and the sale price are assumptions.",
+      "form": "bars",
+      "unit": "times the money put in",
+      "units": [
+        {
+          "label": "times the money put in",
+          "stated": []
+        },
+        {
+          "label": "gain per year, where 1 is one hundred percent",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/lbo-2026-12-04-observed.json",
+          "sha256": "0d5c85cb152260c52206f561d9051eed5fa64dccb184b963f24e2e3a235bbc60"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "multiple",
+          "label": "Money back",
+          "role": "result",
+          "unit": "times the money put in",
+          "list": 0,
+          "field": "observed.moic",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "yearly",
+          "label": "Gain per year",
+          "role": "result",
+          "unit": "gain per year, where 1 is one hundred percent",
+          "list": 0,
+          "field": "observed.irr.annualRate",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A gain per year does not exist where the owners lose all their money, and a stopped or refused case is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"sweep-and-exit","name":"Sold after one year","at":[0],"values":["23/10"],"cells":["1.299999999999777"]},
+        {"order":"early-exit-stub","name":"Sold after half a year","at":[1],"values":["12/5"],"cells":["4.844190005424203"]},
+        {"order":"insolvent-exit","name":"Sold for less than the debt","at":[2],"values":["0/1"],"cells":[null]},
+        {"order":"exit-costs-exceed-value","name":"Sold for less than the costs of selling","at":[3],"values":["0/1"],"cells":[null]},
+        {"order":"unfunded-entry","name":"Stopped: too little money to buy the company","at":[4],"values":[null],"cells":[null]},
+        {"order":"exit-beyond-periods","name":"Input refused: sale after the last period","at":[5],"values":[null],"cells":[null]},
+        {"order":"unsupported-policy","name":"Input refused: money to the owner before the sale","at":[6],"values":[null],"cells":[null]}
+      ]
+    }
+  ]
+}

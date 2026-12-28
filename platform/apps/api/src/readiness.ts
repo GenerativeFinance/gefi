@@ -46,7 +46,7 @@ export function createReadiness(config: RuntimeConfig, storage: Readiness["stora
         ? checkIdentity().then(() => "ready" as const, () => "unavailable" as const)
         : staging ? Promise.resolve("not_configured" as const) : undefined;
       const [postgres, quant, verifier, identity] = await Promise.all([
-        database(), httpReady(config.quantUrl, "gefi-quant-engine"), httpReady(config.verifierUrl, "gefi-zk-verifier"),
+        database(), httpReady(config.quantUrl, "gefi-quant-demo"), httpReady(config.verifierUrl, "gefi-zk-verifier"),
         identityState,
       ]);
       const dependencies = { postgres, quant, verifier };

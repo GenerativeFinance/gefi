@@ -1,0 +1,389 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M56",
+  "slug": "carry-trade-optimizer",
+  "views": [
+    {
+      "id": "result-by-scenario",
+      "title": "Profit or loss of the whole trade after costs, by made-up scenario",
+      "shows": "What a trade that borrows yen and lends Australian dollars gains or loses after costs in each made-up scenario.",
+      "doesNotShow": "It does not show how likely a scenario is.",
+      "form": "bars",
+      "unit": "Japanese yen",
+      "units": [
+        {
+          "label": "Japanese yen",
+          "stated": [
+            {
+              "text": "JPY",
+              "source": "result",
+              "place": "observations[0].observed.units.amounts"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Scenario",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm56-carry-paper/attempt-1.json",
+          "sha256": "ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/carry-trade-1.1.0.json",
+          "sha256": "68f50115b3a9656b55e3d88b5807ccf0bce95f98ec002a32fd3213d6e5bafd0f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 16,
+          "kept": 16,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "result",
+          "label": "Profit or loss after costs",
+          "role": "result",
+          "unit": "Japanese yen",
+          "list": 0,
+          "field": "observed.realised.totalNetPnl",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A scenario with a refused input, a price that is too old or too much borrowing has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Paper scenarios with made-up exchange rates",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "carry-trade-1.0.0",
+            "source": "result",
+            "place": "observations[0].observed.modelVersion"
+          },
+          {
+            "text": "carry-trade-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_fx_carry_accounting_and_paper_stress_not_market_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"flat_forward_consistent","name":"Nothing changes","at":[0],"values":["1100000.0"],"cells":[]},
+        {"order":"spot_appreciation","name":"Exchange rate rises","at":[1],"values":["6217500.0"],"cells":[]},
+        {"order":"spot_crash","name":"Exchange rate crashes","at":[2],"values":["-14252500.0"],"cells":[]},
+        {"order":"funding_shock","name":"Borrowing gets more expensive","at":[3],"values":["-400000.0"],"cells":[]},
+        {"order":"floating_base_cut","name":"Interest earned is cut, exchange rate rises","at":[4],"values":["14727500.0"],"cells":[]},
+        {"order":"volatility_spike","name":"Price swings grow","at":[5],"values":["1100000.0"],"cells":[]},
+        {"order":"combined_crisis","name":"Several shocks at once","at":[6],"values":["-18002500.0"],"cells":[]},
+        {"order":"leap_mixed_daycount","name":"Short trade over a leap day","at":[7],"values":["227625.5707762557"],"cells":[]},
+        {"order":"negative_funding_rate","name":"Interest on the borrowed money is below zero","at":[8],"values":["2800000.0"],"cells":[]},
+        {"order":"cost_only_drawdown","name":"Only trading costs","at":[9],"values":["-100000.0"],"cells":[]},
+        {"order":"quote_age_boundary","name":"Price as old as the limit allows","at":[10],"values":["1100000.0"],"cells":[]},
+        {"order":"stale_quote","name":"Stopped: price older than the limit","at":[11],"values":[null],"cells":[]},
+        {"order":"leverage_just_over_bound","name":"Stopped: borrowing just above the limit","at":[12],"values":[null],"cells":[]},
+        {"order":"truncated_marks","name":"Prices end early","at":[13],"values":["800000.0"],"cells":[]},
+        {"order":"zero_spot_refused","name":"Input refused: exchange rate of zero","at":[14],"values":[null],"cells":[]},
+        {"order":"negative_notional_refused","name":"Input refused: amount below zero","at":[15],"values":[null],"cells":[]}
+      ]
+    },
+    {
+      "id": "result-by-period",
+      "title": "Profit or loss of the trade in each period, for a steady, a rising and a crashing exchange rate",
+      "shows": "What the same trade gains or loses between two dates when nothing changes, when the exchange rate rises and when it crashes.",
+      "doesNotShow": "It does not include the costs of opening and closing the trade, which the record holds apart.",
+      "form": "bars",
+      "unit": "Japanese yen",
+      "units": [
+        {
+          "label": "Japanese yen",
+          "stated": [
+            {
+              "text": "JPY",
+              "source": "result",
+              "place": "observations[0].observed.units.amounts"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "End of the period",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm56-carry-paper/attempt-1.json",
+          "sha256": "ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/carry-trade-1.1.0.json",
+          "sha256": "68f50115b3a9656b55e3d88b5807ccf0bce95f98ec002a32fd3213d6e5bafd0f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations[0].observed.realised.daily",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[1].observed.realised.daily",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[2].observed.realised.daily",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "flat",
+          "label": "Nothing changes",
+          "role": "result",
+          "unit": "Japanese yen",
+          "list": 0,
+          "field": "pnl",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "rise",
+          "label": "Exchange rate rises",
+          "role": "result",
+          "unit": "Japanese yen",
+          "list": 1,
+          "field": "pnl",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "crash",
+          "label": "Exchange rate crashes",
+          "role": "result",
+          "unit": "Japanese yen",
+          "list": 2,
+          "field": "pnl",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper scenarios with made-up exchange rates",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "carry-trade-1.0.0",
+            "source": "result",
+            "place": "observations[0].observed.modelVersion"
+          },
+          {
+            "text": "carry-trade-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_fx_carry_accounting_and_paper_stress_not_market_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-01-31","at":[0,0,0],"values":["100000.0","1102000.0","2104000.0"],"cells":[]},
+        {"order":"2028-03-31","at":[1,1,1],"values":["200000.0","1210000.0","-798000.0"],"cells":[]},
+        {"order":"2028-06-29","at":[2,2,2],"values":["300000.0","1324000.0","-5766000.0"],"cells":[]},
+        {"order":"2028-09-27","at":[3,3,3],"values":["300000.0","1336000.0","-15000000.0"],"cells":[]},
+        {"order":"2028-12-26","at":[4,4,4],"values":["300000.0","1348000.0","5300000.0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "input-exchange-rate",
+      "title": "Input exchange rate by date, for a steady, a rising and a crashing exchange rate",
+      "shows": "The made-up exchange rate that the model was given in each scenario.",
+      "doesNotShow": "It does not show a forecast or a real exchange rate, and the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "yen for one Australian dollar",
+      "units": [
+        {
+          "label": "yen for one Australian dollar",
+          "stated": [
+            {
+              "text": "JPY_per_AUD",
+              "source": "result",
+              "place": "observations[0].observed.units.spot"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm56-carry-paper/attempt-1.json",
+          "sha256": "ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/carry-trade-1.1.0.json",
+          "sha256": "68f50115b3a9656b55e3d88b5807ccf0bce95f98ec002a32fd3213d6e5bafd0f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations[0].observed.realised.daily",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[1].observed.realised.daily",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "observations[2].observed.realised.daily",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "flat",
+          "label": "Input: nothing changes",
+          "role": "input",
+          "unit": "yen for one Australian dollar",
+          "list": 0,
+          "field": "spot",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "rise",
+          "label": "Input: exchange rate rises",
+          "role": "input",
+          "unit": "yen for one Australian dollar",
+          "list": 1,
+          "field": "spot",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "crash",
+          "label": "Input: exchange rate crashes",
+          "role": "input",
+          "unit": "yen for one Australian dollar",
+          "list": 2,
+          "field": "spot",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper scenarios with made-up exchange rates",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "carry-trade-1.0.0",
+            "source": "result",
+            "place": "observations[0].observed.modelVersion"
+          },
+          {
+            "text": "carry-trade-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_fx_carry_accounting_and_paper_stress_not_market_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-01-31","at":[0,0,0],"values":["100.0","101.0","102.0"],"cells":[]},
+        {"order":"2028-03-31","at":[1,1,1],"values":["100.0","102.0","101.0"],"cells":[]},
+        {"order":"2028-06-29","at":[2,2,2],"values":["100.0","103.0","95.0"],"cells":[]},
+        {"order":"2028-09-27","at":[3,3,3],"values":["100.0","104.0","80.0"],"cells":[]},
+        {"order":"2028-12-26","at":[4,4,4],"values":["100.0","105.0","85.0"],"cells":[]}
+      ]
+    }
+  ]
+}

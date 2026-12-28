@@ -11,6 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const temporary = mkdtempSync(join(tmpdir(), "gefi-model-cards-"));
 after(() => rmSync(temporary, { recursive: true, force: true }));
 const register = "docs/financial/model-evidence-register.json";
+const pack = "packages/db/tests/fixtures/venture-round-pack.json";
 const declarations = "services/quant-engine/declarations";
 const version = "vc-valuation-1.0.0";
 let copies = 0;
@@ -18,7 +19,7 @@ let copies = 0;
 /** A copy of the cards and their sources, so that the checkout is not edited. */
 function copy() {
   const platform = join(temporary, String(copies++));
-  for (const path of [CARD_DIRECTORY, register, ...CARD_VERSIONS.flatMap(name => [`${declarations}/${name}.json`, `${declarations}/accountability/${name}.json`])]) {
+  for (const path of [CARD_DIRECTORY, register, pack, ...CARD_VERSIONS.flatMap(name => [`${declarations}/${name}.json`, `${declarations}/accountability/${name}.json`])]) {
     mkdirSync(dirname(join(platform, path)), { recursive: true });
     cpSync(join(root, path), join(platform, path), { recursive: true });
   }
@@ -43,6 +44,7 @@ test("a changed source field makes its card stale", () => {
     [accountability, (value: any) => { value.dataRequirement = "snapshot"; }],
     [register, (value: any) => { row(value).referenceStudies[0].status = "failed"; }],
     [register, (value: any) => { row(value).experiment.replay = "not_run"; }],
+    [pack, (value: any) => { value["GF-M32"].outputSha256 = "0".repeat(64); }],
   ] as const) {
     const platform = copy();
     assert.deepEqual(staleCards(platform), []);
@@ -78,6 +80,8 @@ test("sources that disagree, or lack a field, stop the generator", () => {
     [register, (value: any) => { row(value).evidenceState = "experiment_failed"; }, /disagrees with evidenceState/],
     [`${declarations}/accountability/${version}.json`, (value: any) => { value.owner = " "; }, /model_card_field_missing:owner/],
     [`${declarations}/accountability/${version}.json`, (value: any) => { value.prohibitedUses = []; }, /model_card_field_missing:prohibitedUses/],
+    [pack, (value: any) => { delete value["GF-M32"]; }, /model_card_field_missing:pack.inputSha256/],
+    [pack, (value: any) => { value["GF-M32"].outputSha256 = "abc"; }, /model_card_field_invalid:pack.outputSha256/],
   ] as const;
   for (const [path, change, error] of cases) {
     const platform = copy();
@@ -86,14 +90,22 @@ test("sources that disagree, or lack a field, stop the generator", () => {
   }
 });
 
-test("the cards say what is not recorded", () => {
-  for (const name of CARD_VERSIONS) assert.match(modelCard(root, name), /\| Evidence bundle of the pack run \| Not recorded \| #1279 \|/);
+test("the cards print the digests that the pack's CI suite checks", () => {
+  const frozen = JSON.parse(readFileSync(join(root, pack), "utf8"));
+  for (const [name, experiment] of [["startup-1.0.0", "GF-M31"], ["vc-valuation-1.0.0", "GF-M32"], ["runway-1.0.0", "GF-M38"]] as const) {
+    for (const digest of [frozen[experiment].inputSha256, frozen[experiment].outputSha256]) assert.ok(modelCard(root, name).includes(`| \`${digest}\` | \`${pack}\` |`));
+  }
+  assert.match(readFileSync(join(root, "scripts/test-venture-round-pack.sh"), "utf8"), /run_suite postgres-venture-round-pack /);
 });
 
-test("the claims lint finds only one known negation, copied from a declaration", () => {
-  const { stdout, stderr } = spawnSync(process.env.GEFI_PYTHON ?? "python3", ["ci/design_claims.py", CARD_DIRECTORY], { cwd: root, encoding: "utf8" });
-  // The declaration's digest is bound, so its sentence cannot be reworded. The lint does not read "No …, live data" as a negation.
-  const hits = stdout.split("\n").flatMap(line => { const hit = /^(docs\/\S+\.md):(\d+): \[([\w-]+)\]/.exec(line); return hit ? [[readFileSync(join(root, hit[1]!), "utf8").split("\n")[Number(hit[2]) - 1], hit[3]]] : []; });
-  assert.deepEqual(hits, [["- Scenario labels carry no probabilities. No historical fit, live data, investment recommendation or complete-workload proof.", "live"]], stdout + stderr);
-  assert.match(stdout, /^1 new claim phrase\(s\)/m);
+test("the claims lint passes on the cards, and still reports a live-data claim", () => {
+  const lint = (argument: string, input?: string) => spawnSync(process.env.GEFI_PYTHON ?? "python3", ["ci/design_claims.py", argument], { cwd: root, encoding: "utf8", input });
+  const cards = lint(CARD_DIRECTORY);
+  assert.equal(cards.status, 0, cards.stdout + cards.stderr);
+  // The list exempts only the declaration's exact negation, so the same words without it stay a claim.
+  for (const claim of ["Historical fit, live data and investment recommendation.", "No taxes, live data included."]) {
+    const result = lint("--stdin", claim);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /^<stdin>:1: \[live\]/m);
+  }
 });

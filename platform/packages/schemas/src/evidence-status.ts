@@ -40,8 +40,8 @@
  * - ci_evidence_state:      `ci/experiment-coverage.mts` `evidenceState`
  * - gate_status:            `ci/gates.json` `status`; an `implemented` gate's label shows its `scope`
  *
- * The model display ladder (`modelDisplayLabel`) is proposed and awaits #1255 part 1 (answer due
- * 24 December 2026). See MODEL_LABEL_DECISION; it is not recorded as answered or as a default.
+ * The model display ladder (`modelDisplayLabel`) was approved by the owner on 24 December 2026, in #1255 part 1.
+ * See MODEL_LABEL_DECISION.
  */
 import { z } from "zod";
 import { Status } from "./domain/common";
@@ -191,15 +191,14 @@ export const MODEL_DISPLAY_LABELS = [
 export type ModelDisplayLabel = (typeof MODEL_DISPLAY_LABELS)[number];
 
 /**
- * #1255 part 1 approves the ladder. No answer is recorded and its default is not applicable before
- * 24 December 2026 (it is from that day on, once #1250 has the dated entry), so the state is neither "answered" nor "default applied, not decided".
+ * The owner approved the ladder on #1255 part 1: one derived, read-only label per model, from this closed list.
  */
 export const MODEL_LABEL_DECISION = Object.freeze({
   issue: 1255,
   part: 1,
-  state: "awaiting answer" as "answered" | "default applied, not decided" | "awaiting answer",
+  state: "answered" as "answered" | "default applied, not decided" | "awaiting answer",
   due: "2026-12-24",
-  reference: null as string | null,
+  reference: "https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8028505431" as string | null,
 });
 
 /**
