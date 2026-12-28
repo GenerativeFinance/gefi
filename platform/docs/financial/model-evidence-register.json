@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 62,
-    "experimentPassed": 61,
+    "withExperiment": 63,
+    "experimentPassed": 62,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 6,
-    "noAdmittedEvidence": 24,
-    "declaredVersions": 165,
+    "noAdmittedEvidence": 23,
+    "declaredVersions": 166,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 7,
     "studyOutcomeDisagreementPairs": 8,
-    "modelsWithRoutedApiVersion": 44,
+    "modelsWithRoutedApiVersion": 45,
     "ownersAssigned": 0
   },
   "models": [
@@ -3117,10 +3117,26 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "e41cb98a3ffc860ca0ee3957f5078e2391476ec5ff1644667c2a252b7018c1fd",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "securitization-120-2026-12-27",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "securitization-120-2026-12-27"
+      ],
       "declaredVersions": [
         {
           "version": "securitization-1.1.0",
@@ -3128,6 +3144,13 @@
           "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62",
           "relation": "no_registered_experiment",
           "importClosure": "incomplete"
+        },
+        {
+          "version": "securitization-1.2.0",
+          "file": "securitization-1.2.0.json",
+          "sha256": "1ba187e930c3b26679fd754b575a0ddd3eac64fb5451c8feb10499f7344a9c2f",
+          "relation": "admitted_version",
+          "importClosure": "complete"
         },
         {
           "version": "securitization-waterfall-1.1.0",
@@ -3164,7 +3187,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "securitization-1_2_0"
+      ],
       "issue": 162,
       "owner": "unassigned"
     },
