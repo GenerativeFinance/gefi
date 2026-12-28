@@ -299,9 +299,9 @@ describe.skipIf(!url)("job dispatch against PostgreSQL", () => {
       jobs: { ...services, approveRun: () => approved },
       artifacts: { ...artifacts, readPermittedArtifact: async () => { started(); await held; return Uint8Array.from(bytes); } } });
     try {
-      const answer = app.request(`/internal/v1/jobs/dispatch/${name}`, { method: "POST",
+      const answer = Promise.resolve(app.request(`/internal/v1/jobs/dispatch/${name}`, { method: "POST",
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({ command: "read_artifact", fence, receiptId: `${name}-r1` }) });
+        body: JSON.stringify({ command: "read_artifact", fence, receiptId: `${name}-r1` }) }));
       await Promise.race([reading, answer.then(response => { throw new Error(`answered ${response.status} before reading`); })]);
       await endings[ending].act(name); // Finishes while the bytes are still being read: a read holds no lock.
       release();
