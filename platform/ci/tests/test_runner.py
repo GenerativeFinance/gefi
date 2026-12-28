@@ -476,6 +476,18 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(6, 6)))
             self.assertEqual("".join(log).count("test_a ("), 3)
             self.assertEqual(run.run_python_suite(folder, "test_*.py", (), ("test_other.py",), ("test_big_1.py",)), (0, run.counts(4, 4)))
+            # More of the other files than there are parts for them: each still runs once, and a fault in any of them counts.
+            more = [f"test_more_{number}.py" for number in range(11)]
+            for name in more:
+                (folder / name).write_text(case % "pass")
+            log = []
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(28, 28)))
+            for name in (*more, "test_other.py", "test_big_1.py", "test_big_2.py"):
+                self.assertEqual("".join(log).count(f"test_a ({name[:-3]}."), 1, name)
+            (folder / more[-1]).write_text(case % "self.fail()")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(28, 27, 1)))
+            for name in more:
+                (folder / name).unlink()
             (folder / "test_big_2.py").write_text(case % "self.fail()")
             self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(6, 5, 1)))
             # A file that defines no test may not disappear among the others.
