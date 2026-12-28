@@ -214,6 +214,9 @@ class Lifecycle:
                 raise Refused("generation_learning_review_mismatch")
             series, previous, evidence = plan.series_digest(), None, []
             seen_tasks = set()
+            # A withdrawn or rolled back generation has already used its reports.
+            used = {item for (raw,) in conn.execute("SELECT report FROM generations WHERE reviewed=1")
+                    if isinstance(raw, bytes) for item in strict_loads(raw)}
             for index, report in enumerate(reports, 1):
                 identity = token(report.get("digest"), SHA256)
                 registered = conn.execute("SELECT body, evaluator FROM evaluator_reports WHERE id=?",
@@ -229,10 +232,14 @@ class Lifecycle:
                         or any(report["counts"][k] for k in ("missing_pairs", "protected_loss",
                                                                "over_budget_pairs", "safety_violation_pairs"))):
                     raise Refused("generation_evaluation_not_eligible")
+                if identity in used:
+                    raise Refused("generation_evaluation_already_used")
                 tasks = {token(case["task_digest"], SHA256) for case in report["population"]}
                 if (len(tasks) != report["counts"]["total"] or len(tasks) < plan.minimum_pairs
                         or seen_tasks & tasks):
                     raise Refused("generation_evaluation_population_invalid")
+                if tasks & set(body["dependencies"]):
+                    raise Refused("generation_built_from_evaluation_task")
                 seen_tasks.update(tasks)
                 _retention(report)
                 if not self._safe(conn, generation, body, identity) or not self._report_clean(conn, identity):

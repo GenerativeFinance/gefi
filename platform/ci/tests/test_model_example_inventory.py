@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import model_example_inventory as inventory
 
@@ -107,6 +108,45 @@ class SyntheticTree(unittest.TestCase):
         (self.root / "services/quant-engine/declarations/toy-1.0.0-example.json").unlink()
         (row,) = inventory.generate(self.root, {})["rows"]
         self.assertEqual((row["status"], row["reason"]), ("no_executable_example", inventory.NO_EXAMPLE_REASON))
+
+    def instead(self, *entry):
+        """The findings on a tree whose one declaration has no example and this INSTEAD entry."""
+        (self.root / "services/quant-engine/declarations/toy-1.0.0-example.json").unlink(missing_ok=True)
+        write(self.root, "docs/financial/toy.md", "")
+        with mock.patch.object(inventory, "INSTEAD", {"toy-1.0.0": entry} if entry else {}):
+            made = inventory.generate(self.root, {})
+            return made["rows"][0]["reason"], [f["code"] for f in inventory.check_inventory(self.root, made)]
+
+    def test_what_a_version_has_instead_of_an_example_is_checked(self):
+        write(self.root, "studies/toy.json", '{"modelVersion": "toy-1.0.0"}')
+        write(self.root, "studies/older.json", '{"modelVersion": "toy-0.9.0"}')
+        write(self.root, "elsewhere/test_toy.py", "")
+        for entry, reason, found in (
+            ((), "recorded no reason", ["no_example_reason_missing"]),
+            (("recorded_result", "studies/toy.json"), "studies/toy.json records results of this version", []),
+            (("recorded_result", "studies/older.json"), "studies/older.json", ["instead_other_version"]),
+            (("recorded_result", "studies/older.json", "toy-0.9.0"), "studies/older.json", []),
+            (("recorded_result", "studies/none.json"), "studies/none.json", ["instead_missing"]),
+            (("tests_only", "evaluation/tests/test_toy_declaration.py"), "no recorded result names this version", []),
+            (("tests_only", "elsewhere/test_toy.py"), "elsewhere/test_toy.py", ["instead_unselected"]),
+        ):
+            with self.subTest(entry=entry):
+                text, codes_found = self.instead(*entry)
+                self.assertIn(reason, text)
+                self.assertEqual(codes_found, found)
+
+    def test_a_recorded_result_that_tests_only_overlooks_is_named(self):
+        write(self.root, "evaluation/results/toy/attempt-1.json", '{"modelVersion": "toy-1.0.0"}')
+        self.assertEqual(self.instead("tests_only", "evaluation/tests/test_toy_declaration.py")[1], ["instead_result_exists"])
+
+    def test_an_entry_is_named_once_the_version_has_an_example_or_the_reason_changes(self):
+        with mock.patch.object(inventory, "INSTEAD", {"toy-1.0.0": ("recorded_result", "studies/toy.json")}):
+            self.assertEqual([f["code"] for f in inventory.check_inventory(self.root, self.inventory)], ["instead_not_needed"])
+        (self.root / "services/quant-engine/declarations/toy-1.0.0-example.json").unlink()
+        write(self.root, "docs/financial/toy.md", "")
+        made = inventory.generate(self.root, {})
+        made["rows"][0]["reason"] = "another reason"
+        self.assertIn("reason_changed", [f["code"] for f in inventory.check_inventory(self.root, made)])
 
 
 class SeparationGuideControls(unittest.TestCase):
