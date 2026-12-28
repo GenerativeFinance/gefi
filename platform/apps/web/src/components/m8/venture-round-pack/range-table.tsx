@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { scaled, unscaled } from "@/lib/m8/round-pack-inputs";
+import { sameModel } from "@/lib/m8/round-pack-identity";
 import { calculate, cellOf, gridOf, openStoredRun, printMoney, refusalOf, type StoredRun, type Workbench } from "@/lib/m8/round-pack-results";
 import { checkGrid, gridCellInput, NOT_RUN, vcVersionId, type GridSpec, type RoundStep } from "@/lib/m8/venture-round-pack";
 import { recordHref } from "../run-record/run-record-view";
@@ -17,20 +18,23 @@ export function RangeTable({ projectId, bench, base, saved, onRuns }: { projectI
   const [further, setFurther] = useState({ date: "", dilution: "" });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const keys = useRef(new Map<string, string>());
+  const keys = useRef(new Map<string, string>()), running = useRef<AbortController | null>(null);
+  // Cells still running belong to these valuation inputs and this model; their answers are not added to a later range.
+  useEffect(() => () => { running.current?.abort(); }, []);
 
   // A reopened pack reads exactly the runs its link names. One that cannot be read leaves its cell "Not run" and is named.
   useEffect(() => {
     const request = new AbortController();
     (async () => {
-      const found: VcRun[] = [], lost: string[] = [];
-      for (const id of saved) { const opened = await openStoredRun(projectId, id, vcVersionId, request.signal); if (opened.ok) found.push(opened.run); else lost.push(id); }
+      const found: VcRun[] = [], lost: string[] = [], foreign: string[] = [];
+      for (const id of saved) { const opened = await openStoredRun(projectId, id, vcVersionId, request.signal); if (!opened.ok) lost.push(id); else if (sameModel(opened.run.model, base.model)) found.push(opened.run); else foreign.push(id); }
       if (request.signal.aborted || saved.length === 0) return;
       const grid = gridOf(base.input, found.map((run) => run.input)), last = grid.roundSchedule.at(-1);
       setRuns(found);
       setMultiples([0, 1].map((index) => { const value = grid.exitMultiplePpm.filter((entry) => entry !== base.input.exitMultiplePpm)[index]; return value ? unscaled(value, 6) : ""; }));
       if (last && grid.roundSchedule.length > (base.input.dilutionRounds as RoundStep[]).length) setFurther({ date: last.date, dilution: unscaled(last.dilutionPpm, 4) });
-      if (lost.length) setMessage(`${lost.length} saved cell(s) could not be read: ${lost.join(", ")}.`);
+      setMessage([lost.length && `${lost.length} saved cell(s) could not be read: ${lost.join(", ")}.`,
+        foreign.length && `${foreign.length} saved cell(s) are left out, because they are stored on another model or version: ${foreign.join(", ")}.`].filter(Boolean).join(" "));
     })();
     return () => request.abort();
     // The link is read once; later runs are added below.
@@ -60,12 +64,15 @@ export function RangeTable({ projectId, bench, base, saved, onRuns }: { projectI
 
   async function runCells(wanted: { exitMultiplePpm: number; roundCount: number }[]) {
     if (!bench) return;
+    const request = new AbortController();
+    running.current = request;
     setBusy(true);
     const added: VcRun[] = [];
     let text = "";
     for (const [index, { exitMultiplePpm, roundCount }] of wanted.entries()) {
       setMessage(`Running cell ${index + 1} of ${wanted.length}…`);
-      const answer = await calculate(bench, vcVersionId, gridCellInput(base.input, grid, exitMultiplePpm, roundCount), keys.current, new AbortController().signal);
+      const answer = await calculate(bench, vcVersionId, gridCellInput(base.input, grid, exitMultiplePpm, roundCount), keys.current, request.signal);
+      if (request.signal.aborted) return;
       if (!answer.ok) { text = `Stopped at ${unscaled(exitMultiplePpm, 6)}×, ${roundCount} future round(s): no usable answer${"code" in answer.state ? ` (${answer.state.code})` : ""}. Run it again; the same request cannot make a second run.`; break; }
       added.push(answer.run);
       setRuns((now) => [...now, answer.run]);

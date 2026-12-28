@@ -16,13 +16,15 @@ export function ExportPanel({ projectId, view, name }: { projectId: string; view
   const [result, setResult] = useState<Result>({ kind: "idle" });
   const url = useRef<string | null>(null);
   const clear = () => { if (url.current) URL.revokeObjectURL(url.current); url.current = null; };
-  useEffect(() => clear, []);
+  const live = useRef(true);
+  useEffect(() => { live.current = true; return () => { live.current = false; clear(); }; }, []);
   const gate = exportGate(view, scope);
 
   async function download() {
     clear();
     setResult({ kind: "loading" });
     const pack = await downloadPack(projectId, view.subject, scope, view.bundle.bundleDigest);
+    if (!live.current) return;
     if (pack.kind !== "verified") return setResult({ kind: "refused", pack });
     url.current = URL.createObjectURL(new Blob([pack.bytes as BlobPart], { type: "application/x-tar" }));
     setResult({ kind: "ready", pack, url: url.current });
