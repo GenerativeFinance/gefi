@@ -11097,5 +11097,193 @@
         }
       }
     }
+  },
+  {
+    "id": "payment-router-hand-2026-12-28",
+    "modelDefinitionId": "model-cross-border-payment-router",
+    "producer": "gefi_quant.payment_router.recommend_route",
+    "fixtureSha256": "0cee5fae0d04956c9e30126c99161d67d3479aad5405d00b06c5df1a300f6459",
+    "protocolDigest": "0c9a8686b84723089c905e110c0e16f69204b9d7a0a7dae2d0a426ec745fe49b",
+    "population": [
+      "a_currency_without_cents",
+      "a_latest_arrival",
+      "a_quote_for_other_currencies_rejected",
+      "a_quote_from_after_the_request",
+      "a_quote_that_ends_before_it_begins_rejected",
+      "a_quote_that_ends_when_the_step_begins",
+      "a_search_that_stops_early",
+      "a_step_that_begins_too_late",
+      "fees_above_the_amount",
+      "no_route_is_possible",
+      "only_direct_routes",
+      "proof_required_blocked",
+      "the_fastest_route",
+      "the_largest_amount_of_a_step",
+      "two_equal_routes",
+      "two_steps_beat_the_direct_route"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "feasibleRoutes.0.hopCount": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "feasibleRoutes.1.rank": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "search.candidatesEvaluated": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "withheldQuotes.count": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "feasibleRoutes.1.arrivalTime": {
+        "unit": "time in UTC",
+        "denominator": 1
+      },
+      "recommendedRoute.arrivalTime": {
+        "unit": "time in UTC",
+        "denominator": 2
+      },
+      "recommendedRoute.earliestQuoteExpiry": {
+        "unit": "time in UTC",
+        "denominator": 1
+      },
+      "rejectedRoutes.0.hops.1.startTime": {
+        "unit": "time in UTC",
+        "denominator": 1
+      },
+      "feasibleRoutes.1.landedAmountMinor": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "feasibleRoutes.1.totalCostDestinationMinor.numerator": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.feesByCurrency.GBP": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.feesByCurrency.USD": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.hops.0.amountOutMinor": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.hops.0.fxRoundingResidualMinor.denominator": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.hops.0.fxRoundingResidualMinor.numerator": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.hops.1.feeMinor": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.hops.1.fxRoundingResidualMinor.denominator": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.hops.1.fxRoundingResidualMinor.numerator": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.landedAmountMinor": {
+        "unit": "minor units of the stated currency",
+        "denominator": 3
+      },
+      "recommendedRoute.referenceLandedMinor.numerator": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "recommendedRoute.totalCostDestinationMinor.numerator": {
+        "unit": "minor units of the stated currency",
+        "denominator": 3
+      },
+      "rejectedRoutes.0.hops.0.amountOutMinor": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "rejectedRoutes.0.hops.0.netMinor": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "feasibleRoutes.1.routeId": {
+        "unit": "named route, step or quote",
+        "denominator": 2
+      },
+      "recommendedRoute.routeId": {
+        "unit": "named route, step or quote",
+        "denominator": 12
+      },
+      "rejectedRoutes.0.rejectionReasons.0.hopId": {
+        "unit": "named route, step or quote",
+        "denominator": 2
+      },
+      "rejectedRoutes.0.routeId": {
+        "unit": "named route, step or quote",
+        "denominator": 3
+      },
+      "withheldQuotes.quoteIds.0": {
+        "unit": "named route, step or quote",
+        "denominator": 1
+      },
+      "recommendedRoute": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "rejectedRoutes.0.rejectionReasons.0.reason": {
+        "unit": "calculation outcome",
+        "denominator": 7
+      },
+      "rejectedRoutes.1.rejectionReasons.0.reason": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "result": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "search.searchExhaustive": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "0229891ff1c13ebf17f144a38cfce1fc8a7417aa85eebae67bed02e9a1f14a91",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M14",
+      "algorithmVersion": "payment-router-1.0.0",
+      "unitlessOutcomes": {
+        "a_quote_that_ends_before_it_begins_rejected": {
+          "errorCode": "QUOTE_WINDOW",
+          "field": "hops[0].fxQuote"
+        },
+        "a_quote_for_other_currencies_rejected": {
+          "errorCode": "QUOTE_CURRENCY_MISMATCH",
+          "field": "hops[0].fxQuote"
+        }
+      }
+    }
   }
 ]

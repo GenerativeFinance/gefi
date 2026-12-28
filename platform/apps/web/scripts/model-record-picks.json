@@ -723,13 +723,7 @@
    }
   },
   "GF-M14": {
-   "version": {
-    "file": "payment-router-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Three versions were declared when this record was built. The recorded payment study measured this one, which uses the same fee rule for every amount. In payment-router-fee-tiers-1.0.0 the fee rule changes with the amount, and payment-tier-route-eval-1.0.0 compares its routes with a direct payment. No recorded study of these two was found.",
-    "measuredIn": ["platform/evaluation/protocols/gfm14-payment-routing-v1.json"],
-    "others": ["payment-router-fee-tiers-1.0.0.json", "payment-tier-route-eval-1.0.0.json"]
-   },
+   "version": {"file": "payment-router-1.0.0.json", "chosenBy": "admitted", "others": ["payment-router-fee-tiers-1.0.0.json", "payment-tier-route-eval-1.0.0.json"]},
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm14-payment-routing-v1.json"}],
    "outputs": [
     {"path":"recommendedRoute.landedAmountMinor","label":"Amount that arrives","kind":"minor_units","unit":"units.amounts"},

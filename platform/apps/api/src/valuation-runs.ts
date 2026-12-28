@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore, Repository } from "@gefi/db";
@@ -100,6 +101,14 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M14 recommends a route for a person. It may never say that a payment was started, and it may use only steps that are open and allowed.
+const paymentRequest = z.looseObject({ objective: z.string(), search: z.looseObject({ maxHops: z.number(), maxPaths: z.number() }),
+  payment: z.looseObject({ paymentId: z.string(), sourceCurrency: z.string(), destinationCurrency: z.string(), amountMinor: z.string(), requestTime: z.string(), deadline: z.string().nullable() }),
+  hops: z.array(z.looseObject({ hopId: z.string(), available: z.boolean(), complianceEligible: z.boolean(), sanctionsCleared: z.boolean() })) });
+const paymentRoute = z.looseObject({ model: z.literal("GF-M14"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), paymentInitiation: z.literal("not_supported_recommendation_only"),
+  paymentId: z.string(), objective: z.string(), sourceCurrency: z.string(), destinationCurrency: z.string(), amountMinor: z.string(), requestTime: z.string(), deadline: z.string().nullable(),
+  search: z.looseObject({ maxHops: z.number(), maxPaths: z.number(), candidatesEvaluated: z.number(), searchExhaustive: z.boolean() }), result: z.enum(["route_recommended", "no_feasible_route"]), recommendedRoute: z.unknown(),
+  feasibleRoutes: z.array(z.looseObject({ rank: z.number(), landedAmountMinor: z.string(), hops: z.array(z.looseObject({ hopId: z.string(), amountOutMinor: z.string() })) })), rejectedRoutes: z.array(z.unknown()) });
 // GF-M55 answers every signal of the request and may use only numbers of that day or earlier.
 const macroInput = z.looseObject({ series: z.array(z.looseObject({ id: z.string() })), assets: z.array(z.looseObject({ id: z.string() })), policy: z.looseObject({ tradeLagDays: z.number() }),
   events: z.array(z.looseObject({ id: z.string(), signalOn: z.string(), tradeOn: z.string() })) });
@@ -255,6 +264,22 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "payment-router-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = paymentRoute.parse(output), { payment, search, objective, hops } = paymentRequest.parse(input);
+    const steps = new Map(hops.map(hop => [hop.hopId, hop])), [best = null] = result.feasibleRoutes;
+    if (result.modelVersion !== tag || result.objective !== objective || result.search.maxHops !== search.maxHops || result.search.maxPaths !== search.maxPaths
+        || (["paymentId", "sourceCurrency", "destinationCurrency", "amountMinor", "requestTime", "deadline"] as const).some(key => result[key] !== payment[key])
+        || result.feasibleRoutes.length + result.rejectedRoutes.length !== result.search.candidatesEvaluated
+        || !isDeepStrictEqual(result.recommendedRoute, best) || (result.result === "route_recommended") !== (best !== null)
+        || result.feasibleRoutes.some((route, place) => route.rank !== place + 1 || route.landedAmountMinor !== route.hops.at(-1)?.amountOutMinor
+          || route.hops.some(({ hopId }) => { const step = steps.get(hopId); return !step?.available || !step.complianceEligible || !step.sanctionsCleared; }))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // A search that stopped early may have missed a better route.
+    return result.search.searchExhaustive ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "inconclusive", reason: "route_search_stopped_early" } as const;
   }
   if (versionId === "macro-signal-1_2_0") {
     const refusal = proofRefusal.safeParse(output);

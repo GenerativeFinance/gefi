@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "payment-router-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-cross-border-payment-router", module: "payment_router", entry: "recommend_route", tag: "payment-router-1.0.0",
+    declarationDigest: "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
+    dependencies: ["reference_common"],
+  },
   "macro-signal-1_2_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-global-macro-signal-engine", module: "macro_signal_120", entry: "macro_signal", tag: "macro-signal-1.2.0",
@@ -408,6 +414,7 @@ const moduleHashes: Record<string, string> = {
   macro_signal: "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb",
   macro_signal_110: "234cdaaf65adba07d8c7ae34feb21ef58ed332889b533e01755bbdf4ccd952ba",
   macro_signal_120: "f8a6cbf73216b270bd1ae0dbe469c3ea40ffd6e7471a1a14a9c088423eb25baa",
+  payment_router: "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

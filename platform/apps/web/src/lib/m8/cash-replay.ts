@@ -84,6 +84,7 @@ const REASON: Record<string, string> = {
   exact_output_digest_match: "The new output's digest equals the original receipt's digest.",
   output_digest_mismatch: "The new output's digest differs from the original receipt's digest.",
   new_attempt_no_exact_reproduction_claim: "A new attempt ran. A re-run makes no claim that it reproduces the original.",
+  route_search_stopped_early: "The search stopped at its largest number of routes, so a better route may exist.",
   execution_in_progress: "The owner is still executing the replay.",
   original_input_or_context_mismatch: "The stored input no longer matches the digest recorded for the original run.",
   replay_feature_snapshot_binding_unavailable: "This run uses more than one dataset snapshot, which replay cannot bind yet.",

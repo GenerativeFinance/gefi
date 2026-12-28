@@ -501,3 +501,44 @@ describe("output rule of macro-signal-1.2.0 (#167)", () => {
     expect(() => check(usual, { permittedUse: "trading" })).toThrow();
   });
 });
+
+describe("output rule of payment-router-1.0.0 (#127)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/payment-router-hand-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("payment-router-1_0_0", "payment-router-1.0.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "two_steps_beat_the_direct_route", { feasibleRoutes: [best, other], search } = recorded(usual).observed, { hops, payment } = recorded(usual).input;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["no_route_is_possible", "passed", "valuation_output_recorded"],
+    ["a_search_that_stops_early", "inconclusive", "route_search_stopped_early"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "payment-router-fee-tiers-1.0.0" }],
+    ["another amount", { amountMinor: "100001" }],
+    ["another objective", { objective: "earliest_arrival" }],
+    ["another limit of the search", { search: { ...search, maxHops: 2 } }],
+    ["a route that is not listed", { feasibleRoutes: [best] }],
+    ["a recommended route that is not the first", { recommendedRoute: other }],
+    ["no recommended route although one is possible", { recommendedRoute: null }],
+    ["a result name that does not fit", { result: "no_feasible_route" }],
+    ["routes in another order", { feasibleRoutes: [other, best], recommendedRoute: other }],
+    ["an amount that the last step did not pay out", { feasibleRoutes: [{ ...best, landedAmountMinor: "90569" }, other], recommendedRoute: { ...best, landedAmountMinor: "90569" } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it.each(["available", "complianceEligible", "sanctionsCleared"])("refuses a possible route over a step that is not %s", key => {
+    expect(() => check(usual, {}, { hops: hops.map((hop: object, place: number) => place ? hop : { ...hop, [key]: false }) })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a step that the request does not have, another latest arrival, and a payment that was started", () => {
+    expect(() => check(usual, {}, { hops: hops.slice(1) })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, {}, { payment: { ...payment, deadline: "2026-06-30T12:00:00Z" } })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { paymentInitiation: "started" })).toThrow();
+  });
+});

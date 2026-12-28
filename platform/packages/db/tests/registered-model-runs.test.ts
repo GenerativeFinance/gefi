@@ -100,6 +100,7 @@ const MODELS: Model[] = [
   { experiment: "GF-M04", versionId: "yield-curve-forecast-1_0_0", tag: "yield-curve-forecast-1.0.0", study: "yield-curve-forecast-hand-2026-12-27", passes: "computed_provisional" },
   { experiment: "GF-M53", versionId: "breakout-1_1_0", tag: "breakout-1.1.0", study: "breakout-freshness-2026-12-28", passes: "computed" },
   { experiment: "GF-M55", versionId: "macro-signal-1_2_0", tag: "macro-signal-1.2.0", study: "macro-signal-120-2026-12-28", passes: "computed_provisional" },
+  { experiment: "GF-M14", versionId: "payment-router-1_0_0", tag: "payment-router-1.0.0", study: "payment-router-hand-2026-12-28", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -195,9 +196,9 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
-        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself.
-        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
+        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself. GF-M14 says whether its search stopped early.
+        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.computationStatus ?? "computed";
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" || state === "route_search_stopped_early" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -324,6 +325,9 @@ if (!database) {
     }, 120_000);
     it("GF-M55 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[37]!)).toEqual({ passed: 13, blocked: 1, refused: 3 });
+    }, 120_000);
+    it("GF-M14 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[38]!)).toEqual({ passed: 12, blocked: 2, refused: 2 });
     }, 120_000);
   });
 }
