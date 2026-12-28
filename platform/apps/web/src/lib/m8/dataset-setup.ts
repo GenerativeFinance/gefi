@@ -14,7 +14,7 @@ export const usesResponse = z.object({ projectId: z.string(), datasetId: z.strin
 export type Uses = z.infer<typeof usesResponse>;
 export const PURPOSE = { calculate: "Calculate results and show them in this project", test_models: "Test models with it and show totals", send_outside: "Send figures to someone else, in a copy of a report or a funder's file", ai_service: "Give it to an AI service" } as const;
 const STOPS: Record<string, string> = { terms_missing: "It has no terms.", terms_ended: "The permission was ended.", terms_expired: "The permission has expired.", terms_not_started: "The terms are not in force yet.", not_in_terms: "The terms do not include it.",
-  source_forbids: "The source of the data does not allow it, so new terms would not help.", file_withdrawn: "The file was withdrawn.", file_not_accepted: "The file did not pass every check.", no_term_for_ai: "No terms can allow it yet.", no_ai_service_approved: "No AI service is approved." };
+  source_forbids: "The source of the data does not allow it, so new terms would not help.", file_withdrawn: "The file was withdrawn.", file_not_accepted: "The file did not pass every check.", no_term_for_ai: "No terms can allow it yet." };
 export const stops = (reasons: readonly string[]) => reasons.map(reason => STOPS[reason] ?? "The service refuses it.").join(" ");
 
 export const KIND_LABEL = { ledger: "Ledger: invoices, payments, expenses and reversals", dated: "Dated values: figures with the day they were published" } as const;

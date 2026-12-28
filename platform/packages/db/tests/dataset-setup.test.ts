@@ -31,7 +31,7 @@ describe.skipIf(!url)("an institution's own dataset on PostgreSQL", () => {
   };
   /** The page's answer for one file: what is allowed, and what stops the rest. */
   const answered = async (file = snapshot) => Object.fromEntries((await call("reader", "GET", `${setup}/datasets/${datasetId}/uses`)).body.files.find((row: any) => row.snapshotId === file).uses.map((row: any) => [row.purpose, row.allowed || row.reasons])); // eslint-disable-line @typescript-eslint/no-explicit-any -- a test reads arbitrary response fields
-  const NO_AI = ["no_term_for_ai", "no_ai_service_approved"];
+  const NO_AI = ["no_term_for_ai"];
   const figures = async (runId: string) => (await call("finance", "GET", `/v1/financial/cash-runs/${runId}/artifact`)).status;
 
   beforeAll(async () => {
