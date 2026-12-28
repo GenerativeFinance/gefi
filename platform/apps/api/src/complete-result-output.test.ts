@@ -431,3 +431,38 @@ describe("output rule of yield-curve-forecast-1.0.0 (#117)", () => {
     expect(() => check(usual, { model: "GF-M08" })).toThrow();
   });
 });
+
+describe("output rule of breakout-1.1.0 (#165)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/breakout-freshness-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("breakout-1_1_0", "breakout-1.1.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "up_and_confirmed", { events: [event], dataFreshness } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["the_same_prices_known_only_until_the_event", "passed", "valuation_output_recorded"],
+    ["an_old_last_price", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "breakout-1.0.0" }],
+    ["another last day", { asOf: "2025-03-05" }],
+    ["another decision day", { dataFreshness: { ...dataFreshness, decisionDate: "2025-03-07" } }],
+    ["a missing breakout", { events: [] }],
+    ["a breakout on a day without a price", { events: [{ ...event, eventDate: "2025-03-20" }] }],
+    ["a state from a later day", { events: [{ ...event, stateObservedAt: "2025-03-07" }] }],
+    ["a return from a later day", { events: [{ ...event, outcome: { ...event.outcome, availableAt: "2025-03-07" } }] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses an old price without its mark or warning, and another model", () => {
+    const old = "an_old_last_price", mark = recorded(old).observed.dataFreshness;
+    expect(() => check(old, { warnings: [] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(old, { dataFreshness: { ...mark, status: "fresh" }, warnings: [] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { model: "GF-M04" })).toThrow();
+  });
+});
