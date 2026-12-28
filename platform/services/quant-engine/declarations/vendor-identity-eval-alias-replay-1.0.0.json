@@ -1,0 +1,1033 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-vendor-risk-aiops",
+  "experimentId": "GF-M09",
+  "issue": 122,
+  "producer": {
+    "version": "vendor-identity-eval-1.0.0",
+    "modelVersionId": "vendor-identity-eval-1_0_0",
+    "module": "gefi_quant.vendor_identity_eval",
+    "entry": "gefi_quant.vendor_identity_eval.replay_alias_incidents",
+    "path": "services/quant-engine/gefi_quant/vendor_identity_eval.py",
+    "sha256": "77611c13aedec6be825ea536773d9a1539db42542321c088ae5c6bdd8ff3f8ff",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/vendor_risk.py",
+        "sha256": "a5129619eb0de15ab01e0bd5ef99acff9aed728abc2dd80c45ff37692ce7257b"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "operationScope": "counterfactual_incident_attribution_under_labelled_vendor_merges",
+  "units": {
+    "counts": "integers (labelled pairs, incidents or alerts)",
+    "rates": "exact {numerator, denominator} ratios in [0,1]",
+    "annualSpendMinor": "minor currency units (integer string)",
+    "riskScore, incidentPoints, reviewThreshold, materialChangeDelta": "decimal strings in [0,1]",
+    "dates": "ISO calendar dates without time or zone",
+    "horizonDays, incidentLookbackDays, evidenceMaxAgeDays": "calendar days"
+  },
+  "horizon": {
+    "checkpoints": "1 to 366 strictly increasing dates. At each date only evidence observed and incidents reported on or before it are used.",
+    "evaluation": "Material incidents after the first checkpoint and up to horizonDays (1 to 3660) after the last one are evaluated.",
+    "labels": "Pair labels carry no date. The merge scenarios apply them at every checkpoint, including dates before the match could have been known."
+  },
+  "rounding": "None. Every rate is an exact ratio.",
+  "missingValues": {
+    "evidence": "A missing or expired score is left out of the weighted mean and is never imputed.",
+    "alertPrecision": "null when there is no alert.",
+    "unapprovedVendors": "Incidents recorded on an unapproved vendor are not evaluated unless a scenario moves them to an approved one."
+  },
+  "refusals": {
+    "typed": "Invalid input raises a NumericalError with a code and a field. errors.codes lists every code this entry can raise.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no metric. The other input fields are not validated in that case.",
+    "checkpoints": "inputSchema refuses checkpoints in years 0000 to 0011 and 9989 to 9999. With them the lookback or horizon can leave the supported calendar, and the producer then raises an untyped OverflowError."
+  },
+  "permittedUse": [
+    "Show a reviewer how missed vendor merges change which material incidents vendor-risk-1.0.0 flags in advance, on synthetic or permitted research records."
+  ],
+  "prohibitedUses": [
+    "Merging vendor records, combining spend, or changing an approval on the result.",
+    "Reporting the rates as identity-resolution accuracy on real vendor files.",
+    "Accepting the rule for use because it beats the baseline here. No acceptance threshold is registered.",
+    "Use on real vendor records without separate authorization.",
+    "Reading the merge scenarios as a point-in-time backtest or as incident-prediction performance."
+  ],
+  "limitations": [
+    "Labels are taken as supplied. Their quality is not checked.",
+    "Only labelled pairs are scored. The rates say nothing about unlabelled candidate pairs.",
+    "A tax id made only of spaces, dots, slashes or hyphens normalises to an empty key. vendor-risk-1.0.0 groups all vendors with that empty key as one merge candidate, so two unrelated vendors with tax id \"-\" are predicted to be the same supplier. Vendors in one country whose names have no letters or digits are grouped the same way. Such pairs count as false merges when labelled different and as true positives when labelled same.",
+    "Labels have no date, so the merge scenarios use matches that may not have been known at the checkpoint. The scenarios are counterfactual and must not be read as a backtest.",
+    "A reviewer is assumed to confirm every candidate labelled same and to reject every false merge. The cost of a false merge is not modelled.",
+    "Only incidents move to the canonical record. Evidence, spend and approval stay where they were recorded.",
+    "The producer raises an untyped OverflowError for checkpoints so early or late that the lookback or horizon leaves years 0001 to 9999. inputSchema refuses such checkpoints.",
+    "The producer rebuilds a set of confirmed pairs for every labelled pair, so run time grows with the square of the number of labelled pairs. One run took 2 seconds for 5,000 pairs and 32 seconds for the maximum of 20,000."
+  ],
+  "errors": {
+    "codes": {
+      "AMOUNT_RANGE": "An amount is outside the signed 64-bit range.",
+      "ASSURANCE_POLICY": "requestedAssurance is not an allowed value.",
+      "CHANGE_DELTA_RANGE": "materialChangeDelta is not above 0 and at most 1.",
+      "CHECKPOINT_ORDER": "Checkpoints are not strictly increasing.",
+      "DECIMAL_RANGE": "A decimal is larger than 1000000 in size.",
+      "DUPLICATE_EVIDENCE_ID": "Two evidence records have the same id.",
+      "DUPLICATE_INCIDENT_ID": "Two incidents have the same id.",
+      "DUPLICATE_PAIR": "The same two vendors are labelled twice, in either order.",
+      "DUPLICATE_PAIR_ID": "Two labelled pairs have the same id.",
+      "DUPLICATE_VENDOR_ID": "Two vendors have the same id.",
+      "EVIDENCE_DATE_CONFLICT": "One vendor has two evidence records for the same component and date.",
+      "INCONSISTENT_LABELS": "A different_supplier pair is joined by a chain of same_supplier pairs.",
+      "INPUT_FIELDS": "An object is missing a field, has an unknown field, or is not an object.",
+      "INVALID_AMOUNT": "An amount is not an integer string of at most 19 digits.",
+      "INVALID_APPROVAL_STATUS": "An approval status is not approved, pending or rejected.",
+      "INVALID_COMPONENT": "An evidence component is not financial or cyber.",
+      "INVALID_COUNTRY": "A country is not two capital letters.",
+      "INVALID_CURRENCY": "A currency is not three capital letters.",
+      "INVALID_DATE": "A date is not a real YYYY-MM-DD calendar date.",
+      "INVALID_DECIMAL": "A decimal is not a plain decimal string with at most 12 decimal places.",
+      "INVALID_ID": "An id is not 1 to 128 letters, digits or _ . : - characters.",
+      "INVALID_INTEGER": "An integer setting has the wrong type or is out of range.",
+      "INVALID_JSON_INPUT": "The input holds a value JSON cannot represent, such as NaN.",
+      "INVALID_NAME": "A legal name is empty after trimming or longer than 200 characters.",
+      "INVALID_PAIR_LABEL": "A label is not same_supplier or different_supplier.",
+      "INVALID_SEVERITY": "A severity is not material or minor.",
+      "INVALID_TAX_ID": "A tax id has unsupported characters or length.",
+      "NEGATIVE_DOMAIN": "A value that must not be negative is negative.",
+      "PAIR_SHAPE": "vendorIds is not a list of two ids.",
+      "RECORD_COUNT": "A list is not a list or has too few or too many records.",
+      "REPORTED_BEFORE_OCCURRED": "An incident was reported before it occurred.",
+      "SCORE_RANGE": "A score is outside 0 to 1.",
+      "SELF_PAIR": "A pair names the same vendor twice.",
+      "UNKNOWN_VENDOR": "A record names a vendor that is not in vendors.",
+      "WEIGHTS_ZERO": "All weights are zero.",
+      "WEIGHT_RANGE": "A weight is negative."
+    }
+  },
+  "evidence": {
+    "productAvailability": "planned",
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_vendor_identity_eval.py",
+      "evaluation/tests/test_evaluator_declarations_a.py"
+    ],
+    "declarationExample": {
+      "path": "services/quant-engine/declarations/vendor-identity-eval-alias-replay-1.0.0-example.json",
+      "sha256": "1a1207f6d76e99d4ba20a77072cc9de74d1203fb5e22615961c1bb5b9b4bf17d",
+      "data": "synthetic",
+      "derivation": "With weights 1 and 1, a vendor with one material incident scores (0.4 + 0.8) / 2 = 3/5, above the 1/2 threshold; without one it scores 1/5. As recorded, I2 and J2 are missed and I3 is not evaluated. With all labelled merges nothing is missed. The merge-candidate rule misses the River pair and so loses J2."
+    },
+    "incidentReplayStudy": {
+      "protocol": {
+        "path": "evaluation/protocols/gfm09-vendor-incident-replay-v1.json",
+        "sha256": "40024d3765e72830976c9b2678840fb8dc5d89794874b293dcb5f9ec0f94e360"
+      },
+      "finalAttempt": {
+        "path": "evaluation/results/gfm09-vendor-incident-replay/final-attempt-1.json",
+        "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356",
+        "recordedStatus": "inconclusive"
+      },
+      "relation": "Measured vendor-risk-1.0.0 incident scores. It called this entry only to check that proof_required is blocked, so its outcome says nothing about alias replay."
+    },
+    "reviewerCase": {
+      "protocol": {
+        "path": "evaluation/protocols/gfm09-reviewer-case-v1.json",
+        "sha256": "8e30485791db52131d3a460675cb58cc1da971cfeba32b0a57cacddac1d0a82e"
+      },
+      "attempt": {
+        "path": "evaluation/results/gfm09-reviewer-case/attempt-1.json",
+        "sha256": "810528f0034ad81ef417326c4a43271a87ac2f960dae263d2bf8e5cb7250bb69",
+        "recordedStatus": "failed",
+        "checks": "35 of 36 matched"
+      },
+      "relation": "Ran this entry once on a synthetic fixture, with these producer bytes. The alias incident moved to the approved record as expected. The whole attempt is recorded as failed because one name-baseline check did not match."
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "checkpoint": {
+        "type": "string",
+        "pattern": "^(?!00(?:0[0-9]|1[01])-|9989-|999[0-9]-)[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "labelledPair": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "vendorIds",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "vendorIds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "label": {
+            "enum": [
+              "same_supplier",
+              "different_supplier"
+            ]
+          }
+        }
+      },
+      "unit": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      },
+      "vendor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "legalName",
+          "taxId",
+          "country",
+          "category",
+          "approvalStatus",
+          "annualSpendMinor"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "legalName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "taxId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9 ./-]{1,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "category": {
+            "$ref": "#/$defs/id"
+          },
+          "approvalStatus": {
+            "enum": [
+              "approved",
+              "pending",
+              "rejected"
+            ]
+          },
+          "annualSpendMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+          }
+        }
+      },
+      "weight": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,6})(?:\\.[0-9]{1,12})?$"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "ruleSet",
+      "vendors",
+      "evidence",
+      "incidents",
+      "checkpoints",
+      "horizonDays",
+      "labelledPairs",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "ruleSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "weights",
+          "evidenceMaxAgeDays",
+          "incidentLookbackDays",
+          "incidentPoints",
+          "reviewThreshold",
+          "materialChangeDelta"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/$defs/id"
+          },
+          "weights": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "financial",
+              "operational",
+              "cyber",
+              "concentration"
+            ],
+            "properties": {
+              "financial": {
+                "$ref": "#/$defs/weight"
+              },
+              "operational": {
+                "$ref": "#/$defs/weight"
+              },
+              "cyber": {
+                "$ref": "#/$defs/weight"
+              },
+              "concentration": {
+                "$ref": "#/$defs/weight"
+              }
+            }
+          },
+          "evidenceMaxAgeDays": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "financial",
+              "cyber"
+            ],
+            "properties": {
+              "financial": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3660
+              },
+              "cyber": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3660
+              }
+            }
+          },
+          "incidentLookbackDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "incidentPoints": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "material",
+              "minor"
+            ],
+            "properties": {
+              "material": {
+                "$ref": "#/$defs/unit"
+              },
+              "minor": {
+                "$ref": "#/$defs/unit"
+              }
+            }
+          },
+          "reviewThreshold": {
+            "$ref": "#/$defs/unit"
+          },
+          "materialChangeDelta": {
+            "$ref": "#/$defs/unit"
+          }
+        }
+      },
+      "vendors": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2000,
+        "items": {
+          "$ref": "#/$defs/vendor"
+        }
+      },
+      "evidence": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 20000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "vendorId",
+            "component",
+            "observedOn",
+            "riskScore",
+            "source"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "vendorId": {
+              "$ref": "#/$defs/id"
+            },
+            "component": {
+              "enum": [
+                "financial",
+                "cyber"
+              ]
+            },
+            "observedOn": {
+              "$ref": "#/$defs/date"
+            },
+            "riskScore": {
+              "$ref": "#/$defs/unit"
+            },
+            "source": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      },
+      "incidents": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 20000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "vendorId",
+            "occurredOn",
+            "reportedOn",
+            "severity"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "vendorId": {
+              "$ref": "#/$defs/id"
+            },
+            "occurredOn": {
+              "$ref": "#/$defs/date"
+            },
+            "reportedOn": {
+              "$ref": "#/$defs/date"
+            },
+            "severity": {
+              "enum": [
+                "material",
+                "minor"
+              ]
+            }
+          }
+        }
+      },
+      "checkpoints": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 366,
+        "items": {
+          "$ref": "#/$defs/checkpoint"
+        },
+        "uniqueItems": true
+      },
+      "horizonDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3660
+      },
+      "labelledPairs": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20000,
+        "items": {
+          "$ref": "#/$defs/labelledPair"
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "outcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "materialIncidents",
+          "missedMaterialIncidents",
+          "missedIncidentIds",
+          "detectedIncidentIds",
+          "evaluatedIncidentIds",
+          "alerts",
+          "alertPrecision"
+        ],
+        "properties": {
+          "materialIncidents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missedMaterialIncidents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missedIncidentIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20000,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "detectedIncidentIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20000,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "evaluatedIncidentIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20000,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "alerts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "alertPrecision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "rate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "scenario": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confirmedPairs",
+          "clusters",
+          "reattributedIncidentIds",
+          "policies"
+        ],
+        "properties": {
+          "confirmedPairs": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20000,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "clusters": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1000,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2000,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            }
+          },
+          "reattributedIncidentIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20000,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "policies": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "incident_history_baseline"
+            ],
+            "properties": {
+              "model": {
+                "$ref": "#/$defs/outcome"
+              },
+              "incident_history_baseline": {
+                "$ref": "#/$defs/outcome"
+              }
+            }
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "mergesApplied",
+          "thresholdSelection",
+          "utilityClaim",
+          "sliceOneVersion",
+          "scenarioKind",
+          "pairScores",
+          "aliasIncidents",
+          "scenarios",
+          "missedMergeEffect"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M09"
+          },
+          "modelVersion": {
+            "const": "vendor-identity-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "counts": "integers (labelled pairs or incidents)",
+              "rates": "exact ratios in [0,1]",
+              "leadDays": "calendar days (slice-1 replay)"
+            }
+          },
+          "rules": {
+            "const": {
+              "labels": "caller-labelled unordered vendor-record pairs: same_supplier or different_supplier; a different_supplier pair inside a connected component of same_supplier pairs is rejected (INCONSISTENT_LABELS)",
+              "slice1Prediction": "a pair is predicted same iff both records lie in one vendor-risk-1.0.0 merge-candidate group (normalised taxId, or normalised legal name + country); conflict-flagged groups still count and the conflict is reported",
+              "baselinePrediction": "a pair is predicted same iff lowercase-alphanumeric legal names are equal and non-empty (no suffix stripping, country or taxId)",
+              "evaluatedPairs": "only labelled pairs are scored; unlabelled candidate pairs are neither rewarded nor penalised",
+              "confusion": "truePositive = labelled same and predicted; falseMerge = labelled different and predicted; missedMerge = labelled same and not predicted; trueNegative = labelled different and not predicted",
+              "precision": "truePositive / (truePositive + falseMerge); null when nothing is predicted",
+              "recall": "truePositive / labelled same; null when no pair is labelled same",
+              "falseMergeRate": "falseMerge / labelled different; null when no pair is labelled different",
+              "mergeAction": "none applied: every predicted pair is manual_review_no_auto_merge; spend is never combined",
+              "aliasScenario": "counterfactual only: incidents are re-attributed to the canonical record of their same-supplier cluster; clusters are connected components of the scenario's confirmed pairs; evidence, spend and approval stay on the recorded record",
+              "confirmedPairs": "as_recorded: none; confirmed_<policy>_merges: that policy's true positives (a reviewer is assumed to confirm exactly the labelled-same candidates and reject false merges); all_labelled_merges: every labelled-same pair (reference)",
+              "canonical": "smallest approved vendor id in the cluster; if none is approved, the smallest id (its incidents then stay outside the slice-1 replay, which scores approved vendors only)",
+              "replay": "each scenario runs vendor-risk-1.0.0 replay_incidents unchanged on the re-attributed incidents",
+              "missedMergeEffect": "per policy: material incidents detected before occurrence by the slice-1 model under all_labelled_merges but missed or not evaluated under confirmed_<policy>_merges"
+            }
+          },
+          "mergesApplied": {
+            "const": "none: candidate pairs are reported for manual review; records and spend are never merged"
+          },
+          "thresholdSelection": {
+            "const": "none: both predictors are fixed declared rules; no threshold is tuned on labels"
+          },
+          "utilityClaim": {
+            "const": "none: synthetic-fixture arithmetic only"
+          },
+          "sliceOneVersion": {
+            "const": "vendor-risk-1.0.0"
+          },
+          "scenarioKind": {
+            "const": "counterfactual_attribution_not_a_merge"
+          },
+          "pairScores": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "slice1_candidate_groups",
+              "exact_normalised_name_baseline"
+            ],
+            "properties": {
+              "slice1_candidate_groups": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "truePositives",
+                  "falseMerges",
+                  "missedMerges",
+                  "precision",
+                  "recall"
+                ],
+                "properties": {
+                  "truePositives": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "falseMerges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "missedMerges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "precision": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/rate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recall": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/rate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "exact_normalised_name_baseline": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "truePositives",
+                  "falseMerges",
+                  "missedMerges",
+                  "precision",
+                  "recall"
+                ],
+                "properties": {
+                  "truePositives": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "falseMerges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "missedMerges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "precision": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/rate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recall": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/rate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "aliasIncidents": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "incidentId",
+                "recordedVendorId",
+                "canonicalVendorId",
+                "severity",
+                "recordedVendorApproved"
+              ],
+              "properties": {
+                "incidentId": {
+                  "$ref": "#/$defs/id"
+                },
+                "recordedVendorId": {
+                  "$ref": "#/$defs/id"
+                },
+                "canonicalVendorId": {
+                  "$ref": "#/$defs/id"
+                },
+                "severity": {
+                  "enum": [
+                    "material",
+                    "minor"
+                  ]
+                },
+                "recordedVendorApproved": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "scenarios": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "as_recorded",
+              "confirmed_slice1_candidate_merges",
+              "confirmed_baseline_merges",
+              "all_labelled_merges"
+            ],
+            "properties": {
+              "as_recorded": {
+                "$ref": "#/$defs/scenario"
+              },
+              "confirmed_slice1_candidate_merges": {
+                "$ref": "#/$defs/scenario"
+              },
+              "confirmed_baseline_merges": {
+                "$ref": "#/$defs/scenario"
+              },
+              "all_labelled_merges": {
+                "$ref": "#/$defs/scenario"
+              }
+            }
+          },
+          "missedMergeEffect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "slice1_candidate_groups",
+              "exact_normalised_name_baseline"
+            ],
+            "properties": {
+              "slice1_candidate_groups": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenario",
+                  "missedMerges",
+                  "incidentIdsLostToMissedMerges",
+                  "notEvaluatedUnderScenario",
+                  "missedMaterialIncidentsDelta",
+                  "materialIncidentsDelta"
+                ],
+                "properties": {
+                  "scenario": {
+                    "const": "confirmed_slice1_candidate_merges"
+                  },
+                  "missedMerges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "incidentIdsLostToMissedMerges": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 20000,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "notEvaluatedUnderScenario": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 20000,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "missedMaterialIncidentsDelta": {
+                    "type": "integer"
+                  },
+                  "materialIncidentsDelta": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "exact_normalised_name_baseline": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenario",
+                  "missedMerges",
+                  "incidentIdsLostToMissedMerges",
+                  "notEvaluatedUnderScenario",
+                  "missedMaterialIncidentsDelta",
+                  "materialIncidentsDelta"
+                ],
+                "properties": {
+                  "scenario": {
+                    "const": "confirmed_baseline_merges"
+                  },
+                  "missedMerges": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "incidentIdsLostToMissedMerges": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 20000,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "notEvaluatedUnderScenario": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 20000,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "uniqueItems": true
+                  },
+                  "missedMaterialIncidentsDelta": {
+                    "type": "integer"
+                  },
+                  "materialIncidentsDelta": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M09"
+          },
+          "modelVersion": {
+            "const": "vendor-identity-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

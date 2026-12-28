@@ -10,6 +10,14 @@ on:
       - 'platform/scripts/test-transport-coordinator.sh'
       - 'platform/scripts/test-transport-netns.sh'
       - 'platform/ci/bounded_checks.py'
+      - 'platform/packages/db/drizzle/**'
+      - 'platform/packages/db/tests/fixtures/supervised-ledger.ts'
+      - 'platform/apps/api/src/run-manifests.ts'
+      - 'platform/apps/api/src/durable-jobs.ts'
+      - 'platform/apps/api/src/job-worker-routes.ts'
+      - 'platform/apps/api/src/job-privacy-exposures.ts'
+      - 'platform/apps/api/src/privacy-ledger.ts'
+      - 'platform/ci/current_owner.py'
       - '.github/workflows/durable-native-job.yml'
   workflow_dispatch:
   workflow_call:
@@ -162,5 +170,80 @@ jobs:
         with:
           name: bounded-checks-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/bounded-evidence/
+          if-no-files-found: error
+          retention-days: 14
+  # #1222: the job above keeps a 3 December copy of the API as its owner, as the compatibility check. This one uses the
+  # candidate itself, so a new migration or a changed owner module is run too. It is informational, and it does not run
+  # in the tiers Platform / Required reads (`inputs.tier` is set only there): whether it should gate is an owner decision.
+  current-owner-job:
+    if: ${{ !inputs.tier }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_USER: gefi
+          POSTGRES_PASSWORD: public-fixture-only
+          POSTGRES_DB: gefi_durable_native_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U gefi -d gefi_durable_native_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: "1.91.1"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.22.3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: accountant-python
+        with:
+          python-version: 3.11.14
+      - name: Candidate dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.33.3 --activate
+          pnpm --dir platform install --frozen-lockfile --ignore-scripts
+          python -m pip install --require-hashes -r platform/services/privacy-accountant/requirements.lock
+      - name: Wrap pinned accountant runtime for owner environment
+        env:
+          ACCOUNTANT_INTERPRETER: ${{ steps.accountant-python.outputs.python-path }}
+        run: |
+          accountant_prefix="$(dirname "$(dirname "$ACCOUNTANT_INTERPRETER")")"
+          printf '%s\n' '#!/bin/sh' "export LD_LIBRARY_PATH=\"$accountant_prefix/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}\"" "exec \"$ACCOUNTANT_INTERPRETER\" \"\$@\"" > "$RUNNER_TEMP/accountant-python"
+          chmod 755 "$RUNNER_TEMP/accountant-python"
+          "$RUNNER_TEMP/accountant-python" --version
+      - name: Normal worker and bounded genuine-work fixture
+        run: |
+          cargo +1.91.1 build --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml --bin gefi-zk-verifier
+          cp platform/services/zk-verifier/target/release/gefi-zk-verifier "$RUNNER_TEMP/normal-worker"
+          cargo +1.91.1 build --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml --features resource-conformance --bin gefi-zk-verifier --example durable-job-worker
+          cp platform/services/zk-verifier/target/release/gefi-zk-verifier "$RUNNER_TEMP/genuine-work-worker"
+      - name: Fenced native executions with the candidate as owner
+        env:
+          GEFI_DURABLE_NATIVE_DATABASE: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_durable_native_test
+          GEFI_NATIVE_CONTRACT_FIXTURES: platform/contracts/v2/fixtures.json
+          TEST_ACCOUNTANT_PYTHON: ${{ runner.temp }}/accountant-python
+          TEST_ACCOUNTANT_ROOT: platform/services/privacy-accountant
+        run: >-
+          TEST_ACCOUNTANT_SOURCE_REVISION="$(git rev-parse HEAD)"
+          python3 platform/services/zk-verifier/job-conformance/run.py --owner .
+          --driver platform/services/zk-verifier/target/release/examples/durable-job-worker
+          --normal "$RUNNER_TEMP/normal-worker" --fixture "$RUNNER_TEMP/genuine-work-worker"
+          --node "$(command -v node)" --tsx platform/apps/api/node_modules/tsx/dist/loader.mjs
+          --out "$RUNNER_TEMP/current-owner-evidence"
+      - name: The applied migrations are the candidate's journal
+        run: python3 platform/ci/current_owner.py native_job "$RUNNER_TEMP/current-owner-evidence"
+      - name: Retain the current-owner observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: current-owner-durable-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/current-owner-evidence/
           if-no-files-found: error
           retention-days: 14

@@ -39,7 +39,9 @@ export function ModelRegisterRecord({ record, showReason = false }: { record: Re
       <dt>Recorded evidence</dt>
       <dd><RegisterChip chip={evidence.headline} /><div className="sm" style={{ marginTop: 4 }}>{evidence.sentence.replace(`Recorded evidence: ${evidence.headline.label}. `, "")}</div></dd>
       {record.loaded && <>
-        <dt>Monitoring owner</dt><dd>{record.owner ?? "Nobody is assigned"}</dd>
+        <dt>Accountable owner</dt>
+        <dd>{record.owner ?? (record.ownedVersions.length ? record.ownedVersions.map(({ version, owner }) => <div key={version}>{owner}, for <code className="any">{version}</code> only</div>) : "Nobody is assigned")}
+          {(record.owner !== null || record.ownedVersions.length > 0) && <div className="sm">Answers for the version. This is not a review or an approval.</div>}</dd>
         <dt>Routed API version</dt>
         <dd>{record.routedApiVersions.length ? <>{record.routedApiVersions.map((version) => <code key={version} className="any">{version}</code>)}<div className="sm">Recorded as routed. This is not permission to use it.</div></> : "None recorded"}</dd>
       </>}

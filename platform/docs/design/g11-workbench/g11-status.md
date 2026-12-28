@@ -1,8 +1,8 @@
 # G11 · Evidence status: legend, result origin, outcome chip and model status chip
 
-> Board specification for implementation (#1259). Written from repository records, not exported from a design canvas: no Claude Design run produced it, and no screen here has been rendered or tested in a browser. Proposed route `/resources/evidence-labels` does not exist yet; #1280 PR 1 builds it. Every mapping row below is generated from `platform/packages/schemas/src/evidence-status.ts` (#1289, open PR) into [`data/g11-status.json`](data/g11-status.json); edit the module, not this table.
+> Board specification for implementation (#1259). Written from repository records, not exported from a design canvas: no Claude Design run produced it. The legend is built at `/resources/evidence-labels` and the model status chip is on the public model pages; what was tested there is listed at the end. The other screens are a specification only. Every mapping row below is generated from `platform/packages/schemas/src/evidence-status.ts` (#1289) into [`data/g11-status.json`](data/g11-status.json); edit the module, not this table.
 
-**Issues:** #1259 #1289 #1280 #328 #96 #94 · **Decisions open:** #1255 part 1 (model display ladder, answer due 24 Dec 2026) and part 3 (origin words and roles, due 29 Dec 2026). Nothing here records an owner answer or an applied default.
+**Issues:** #1259 #1289 #1280 #328 #96 #94 · **Decided:** the owner answered #1255 part 1 (model display labels) and [part 3](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201) (origin words and roles) on 23 and 24 December 2026. The answers cover the words. They do not settle the rows marked "Open question" below.
 
 **Fixture:** "Fictional fixture" on every screen: Northwind Analytics, PRJ-014 Atlas Runway Plan, MDL-0007 v1.3, RUN-2291, RUN-2292, DS-0102 v3. GF-M32 and GF-M64 are real repository records on synthetic inputs: they carry the origin "Synthetic fixture" and "Repository evidence at `<commit>`", never "Fictional fixture" and never "First-party run".
 
@@ -56,12 +56,12 @@ Each section's "does not mean" line, from the module's meanings: "Synthetic expe
 
 ### G11-S02 · Where this result came from (result-origin label)
 
-Proposed origin words (from the #1259 brief; **#1255 part 3 open**): First-party run (GeFi executed and recorded it) · Reported (from an author, not reproduced by GeFi) · Synthetic fixture (recorded on constructed or fictional inputs) · Demo (illustration, not a stored run). Beside the word, a storage note: "Saved in project PRJ-014" or "Not saved · cleared on reload". The note never says where a calculation ran.
+Origin words ([decided by the owner on 24 December 2026](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201)): First-party run (GeFi executed and recorded it) · Reported (from an author, not reproduced by GeFi) · Synthetic fixture (recorded on constructed or fictional inputs) · Demo (illustration, not a stored run). Beside the word, a storage note: "Saved in project PRJ-014" or "Not saved · cleared on reload". The note never says where a calculation ran.
 
 | Existing label | Board | Origin word | Storage note | Status |
 |---|---|---|---|---|
 | Historical study | G02-S06 | Reported | "Document · not recalculated" | Mapped |
-| Research specification | G02-S06 | none (no result is shown) | "No result" | **Open question on #1255 part 3**: a specification has no origin; propose showing no origin label |
+| Research specification | G02-S06 | none (no result is shown) | "No result" | **Open question**: a specification has no origin; propose showing no origin label |
 | Demo fixture | G02-S06 | Synthetic fixture | "The same for everyone · not saved per user" | **Open question**: G02-S06 calls RUN-2291 a demo, but it is a recorded run on fictional inputs, which the brief calls Synthetic fixture |
 | Browser-local | G02-S06 | First-party run | "Not saved · cleared on reload" | **Open question**: the brief defines First-party run as executed and recorded; a browser-local run is executed, not recorded |
 | Authorized run | G02-S06 | First-party run | "Saved in project PRJ-014" | Mapped |
@@ -72,7 +72,7 @@ Proposed origin words (from the #1259 brief; **#1255 part 3 open**): First-party
 | Unknown source | G10-S04 `nosource` | none | "Source unknown · no numbers shown" | Mapped to the unknown state, not a fifth word |
 | Mixed comparison | G02-S06 `mixed`, G10-S04 `mixed` | each side keeps its own word | the more restrictive note | Mapped (rule, not a word) |
 
-No fifth origin word is added. Open questions go to #1255 part 3; the board does not resolve them.
+No fifth origin word is added. The owner chose the four words, not which word each open row takes. Until they decide that, the board does not resolve those rows.
 
 ### G11-S03 · Outcome chip with a reason line
 
@@ -179,5 +179,10 @@ The comment on #96 proposes moving to this board the parts of #96 AC2 and AC3 th
 
 - **Checked by hand (14 Dec 2026, this session):** this file and `data/g11-status.json` against every category of the closing must-not-show list in the #1259 brief. No category appears; the two technologies the brief excludes from boards are not named. Categories are not quoted here so that the lint below stays meaningful. `python3 platform/ci/design_claims.py platform/docs/design/g11-workbench` reports no match (see the #1259 PR).
 - **Read from records:** GF-M32 and GF-M64 ids, outcomes, counts and revisions, as cited.
-- **Design-only, not tested:** every screen; the 1440, 1024, 390 and 320 px layouts and double-size zoom; keyboard order and focus; the legend route; the success path (reading GF-M32's chip and following it to the legend) and the failure path (register not loaded, then reload). No browser check was run for this board.
+- **Tested in Chromium (24 and 27 December 2026), on the built public pages:**
+  - Success path: on GF-M32, the keyboard reaches the status chip with a visible focus ring, and Enter opens the legend at that label. Checked at 1440, 1024, 390 and 320 px, and at double-size zoom. The page does not scroll sideways.
+  - Failed evidence: "Experiment failed" on GF-M64 opens the legend at its label.
+  - An unknown model address returns 404.
+- **Register not loaded:** no reader can reach this state on the built pages. The register is compiled into the site. With an unreadable register, or with one model's row removed, the model page stops with an error on a development server (tried with GF-M09, M10, M32, M35 and M49). The pages are built ahead of time, so the same error stops the build. `model-evidence.test.mjs` and `model-page-view.test.mjs` check the label "Evidence not loaded" itself. Reload as the recovery step therefore stays design-only.
+- **Design-only, not tested:** the screens that are not built: first-party beside reported rows, figure captions, separate status chips and metric values.
 - **The prompt itself** quotes the banned phrases in its must-not-show list, so it is checked by hand only; `design_claims.py --stdin` reports those quotations by design.

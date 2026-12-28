@@ -249,13 +249,19 @@ test("#1524 a change with the browser session needs this site's origin and a JSO
   const { session } = await signIn(t, services, alice);
   const send = async (headers, body = "{}", method = "POST") => {
     const before = services.apiCalls.length;
-    const response = await forwardControlRequest(new Request(origin + "/api/control/v1/models", { method, body, headers: { Cookie: session, ...headers } }), ["v1", "models"], env);
+    const response = await forwardControlRequest(new Request(origin + "/api/control/v1/models", { method, body, duplex: "half", headers: { Cookie: session, ...headers } }), ["v1", "models"], env);
     return [response.status, services.apiCalls.length - before];
   };
   assert.deepEqual(await send({ Origin: origin, "content-type": "Application/JSON; charset=utf-8" }), [200, 1]);
   assert.deepEqual(await send({ Origin: origin }, null, "DELETE"), [200, 1], "a change without a body needs no content type");
   for (const type of ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data", "application/jsonp"]) assert.deepEqual(await send({ Origin: origin, "content-type": type }), [415, 0], type);
   assert.deepEqual(await send({ Origin: origin }), [415, 0], "text sent without a type");
+  // A running server gives a change without a body an empty stream, not null.
+  const stream = (...parts) => new ReadableStream({ start(controller) { for (const part of parts) controller.enqueue(new TextEncoder().encode(part)); controller.close(); } });
+  for (const method of ["POST", "DELETE"]) assert.deepEqual(await send({ Origin: origin }, stream(), method), [200, 1], `${method} with an empty stream`);
+  assert.deepEqual(await send({ Origin: origin }, stream("", "{}")), [415, 0], "content without a type, sent in parts");
+  assert.deepEqual(await send({ Origin: origin, "content-type": "application/x-www-form-urlencoded" }, stream()), [415, 0], "a form without fields");
+  assert.deepEqual(await send({ Origin: "https://attacker.example" }, stream()), [403, 0], "another site, without a body");
   for (const other of [undefined, "null", "https://attacker.example", origin + ".attacker.example", origin.replace("https", "http")]) {
     assert.deepEqual(await send({ ...(other && { Origin: other }), "content-type": "application/json" }), [403, 0], other);
   }

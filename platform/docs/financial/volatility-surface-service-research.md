@@ -20,7 +20,7 @@
 | Component | File / evidence | Established capability | Important limitation |
 |---|---|---|---|
 | Live product page | [GF-M89 public page](https://gefi.io/explore/models/volatility-surface-service) | Research specification; Run disabled | No published runnable customer service |
-| Historical product write-up | [Legacy model](../../../_models/volatility-surface-service.md) | Intended SABR/Heston/GARCH features | Aspirational description and historical GA metadata, not activation |
+| Historical product write-up | [Legacy model](../../../archive/2026-jekyll-claims/_models/volatility-surface-service.md) | Intended SABR/Heston/GARCH features | Aspirational description and historical GA metadata, not activation |
 | European quote inversion | [Producer](../../services/quant-engine/gefi_quant/quote_iv.py), [handoff](../../services/quant-engine/QUOTE-IV-HANDOFF.md) | Black-76 call/put, explicit forward and discount, bid/ask and put-call parity checks, bounded IV solver and exclusions | No American options, normal-vol markets or cross-strike smile |
 | Monotone term curve | [Producer](../../services/quant-engine/gefi_quant/black_variance_curve.py), [handoff](../../services/quant-engine/BLACK-VARIANCE-CURVE-HANDOFF.md) | Flat-strike total variance; bounded PAVA fit, variance-linear interpolation and diagnostics | No cross-strike smile, extrapolation or empirical market fit |
 | SVI from separate GF-M64 | [Raw-SVI producer](../../services/quant-engine/gefi_quant/svi_fit.py), [tests](../../services/quant-engine/tests/test_m64_svi_fit.py) | Per-expiry SVI fit, wing/finite-grid butterfly and calendar diagnostics | Report-only violations; not structural no-arbitrage SSVI or a GF-M89 activation |
