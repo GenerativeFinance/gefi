@@ -71,6 +71,26 @@ try {
   await gap.getByText("their agreement proves nothing").waitFor();
   await finance.screenshot({ path: `${output}/gap.png`, fullPage: true });
 
+  // Three ways to close it. A grant that settles too late, a credit with a fee, and new shares above the limit. The gap keeps its digest and figures.
+  const before = (await api("finance", `${funding}/gaps`)).body.gaps, ways = gaps.getByRole("region", { name: "Ways to close it" }), terms = ways.getByRole("form", { name: "Compare ways to close it" }), way = n => terms.getByRole("group", { name: `Way ${n}`, exact: true });
+  await ways.locator("summary").getByText("Compare ways to close it").click();
+  const enter = async (n, kind, values) => { if (n > 1) await terms.getByRole("button", { name: "Add way" }).click(); await choose(way(n), "Kind", kind); for (const [label, value] of Object.entries({ "Where the terms come from": "fictional term sheet", "Paid out on": "2026-02-01", ...values })) await way(n).getByLabel(label, { exact: true }).fill(value); };
+  await enter(1, "grant", { Name: "late-grant", Amount: "2000", "Days until it can be spent": "80" }); await choose(way(1), "Is it awarded?", "no"); await choose(way(1), "May it pay only for something else?", "no");
+  await enter(2, "credit", { Name: "credit-line", Amount: "1450", "Most the company may owe, if there is a limit": "5000" }); await way(2).getByRole("button", { name: "Add fee" }).click(); await way(2).getByLabel("Fee amount", { exact: true }).fill("50.01");
+  await enter(3, "equity", { Name: "new-shares", Amount: "3000", "Shares before, with all options": "9,000,000", "New shares": "1,000,001", "Most of the company to give away in %, if there is a limit": "10" });
+  await terms.getByRole("button", { name: "Compare and store" }).click();
+  const outcome = ways.getByTestId("comparison"), row = async id => (await outcome.getByRole("row", { name: new RegExp(`^${id}`) }).getByRole("cell").allInnerTexts()), says = outcome.getByRole("list", { name: "Results" });
+  await outcome.getByText(/One payment of 1,400\.00 USD by 2026-02-27 closes the gap/).waitFor();
+  // Recalculated here from the stored balances: what is still missing is the deepest shortfall that the late grant does not reach in time.
+  const { gap: figures } = (await api("finance", `${funding}/gaps/${before[0].id}`)).body, arrives = "2026-04-22", balances = figures.base.eventReconciliation.map(step => BigInt(step.closingMinor) + (step.date > arrives ? 200_000n : 0n)), missing = BigInt(figures.reserveMinor) - balances.reduce((low, value) => value < low ? value : low);
+  assert.equal((await row("late-grant"))[1], `${(Number(missing) / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} USD`); assert.equal((await row("credit-line"))[1], "0.01 USD"); assert.equal((await row("new-shares"))[5], "Over 10.00%");
+  for (const text of [/late-grant.*does not close the gap.*Nobody has awarded this grant/s, /credit-line.*does not close the gap/s, /new-shares.*does not close the gap.*gives away more of the company than the limit/s]) assert.match(await says.innerText(), text);
+  await finance.screenshot({ path: `${output}/ways.png`, fullPage: true });
+  // One cent more, then the credit closes it. The first comparison stays.
+  await ways.getByRole("button", { name: "Change these terms and compare again" }).click(); await way(2).getByLabel("Amount", { exact: true }).fill("1,450.01"); await terms.getByRole("button", { name: "Compare and store" }).click();
+  await says.getByText(/credit-line.*: closes the gap/).waitFor(); assert.equal(await ways.getByRole("list", { name: "Comparisons" }).getByRole("button").count(), 2);
+  assert.deepEqual((await api("finance", `${funding}/gaps`)).body.gaps, before); assert.equal((await api("reader", `${funding}/gaps/${before[0].id}/comparisons`)).body.comparisons.length, 2);
+
   // Two confidential lines reach the funder as one amount.
   const applications = part(finance, "Applications");
   await applications.getByText("Start an application from the open calculation", { exact: true }).click();

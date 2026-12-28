@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { cashCall } from "@/lib/m8/authorized-cash";
-import { endOfDay, endsReading, explain, KIND_LABEL, lastDay, outputWords, setupResponse, TERMS_STATE, wordsForUse, type DatasetView, type Setup, type TermsView } from "@/lib/m8/dataset-setup";
+import { endOfDay, endsReading, explain, KIND_LABEL, lastDay, outputWords, PURPOSE, setupResponse, stops, TERMS_STATE, usesResponse, wordsForUse, type DatasetView, type Setup, type TermsView, type Uses } from "@/lib/m8/dataset-setup";
 import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { StatePanel } from "./state-panel";
 import { usePost } from "./use-report-post";
@@ -99,6 +99,28 @@ function Create({ view, busy, change }: { view: Setup; busy: boolean; change: Ch
     <TermsForm view={view} current={null} busy={busy} label="Create dataset" before={form => ({ name: text(form, "name"), kind: text(form, "kind") })} onSave={(terms, more) => change("/datasets", { ...more, terms }, "The dataset is ready for its first file.")} /></section>;
 }
 
+/** What may be done with one accepted file now. The service answers with the decisions that a calculation, a report copy and a funder's file ask for. */
+function FileUses({ projectId, dataset }: { projectId: string; dataset: DatasetView }) {
+  const [answer, setAnswer] = useState<Uses | null>(null), [error, setError] = useState(""), [file, setFile] = useState(""), [busy, setBusy] = useState(false);
+  async function ask() {
+    setBusy(true); setError("");
+    const result = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/dataset-setup/datasets/${encodeURIComponent(dataset.id)}/uses`, usesResponse);
+    setAnswer(result.ok ? result.data : null); if (!result.ok) setError(result.error);
+    setBusy(false);
+  }
+  const shown = answer?.files.find(row => row.snapshotId === file) ?? answer?.files[0];
+  return <details onToggle={event => { if (event.currentTarget.open) void ask(); }}><summary className="sm b">What may be done with a file of {dataset.name}</summary>
+    <div role="alert">{error && <p className="sm b">{explain(error)}</p>}</div>
+    {answer && shown && <div className="col" style={{ minWidth: 0 }}>
+      {answer.files.length > 1 && <label className="col sm">File<select className="btn" value={shown.snapshotId} onChange={event => setFile(event.target.value)}>{answer.files.map(row => <option key={row.snapshotId} value={row.snapshotId}>Accepted {row.acceptedAt.slice(0, 16).replace("T", " ")} UTC, {row.snapshotSha256.slice(0, 8)}</option>)}</select></label>}
+      {answer.more && <p className="sm">Only the newest 50 files are listed.</p>}
+      <dl className="kvs sm" aria-label={`What may be done with a file of ${dataset.name}`}>{shown.uses.map(use => <div key={use.purpose} style={{ display: "contents" }}><dt>{PURPOSE[use.purpose]}</dt>
+        <dd>{use.allowed ? <><b>Allowed</b> until the end of {lastDay(answer.terms!.expiresAt)} UTC</> : <><b>Not allowed.</b> {stops(use.reasons)}</>}</dd></div>)}</dl>
+      <p className="sm mu">Decided {answer.decidedAt.slice(0, 16).replace("T", " ")} UTC{answer.terms && <> under version {answer.terms.version} of the terms</>}. {answer.askedOf === "sender" ? "Someone who may send files can change the terms." : "An operator sets the terms."} This is about the data only: a model, a review or your role can still stop you. It is not legal advice.</p>
+      <button type="button" className="btn s wrap" disabled={busy} onClick={() => void ask()}>Check {dataset.name} again</button></div>}
+  </details>;
+}
+
 function OneDataset({ view, dataset, busy, change }: { view: Setup; dataset: DatasetView; busy: boolean; change: Change }) {
   const { terms } = dataset, path = `/datasets/${dataset.id}/terms`, mayEnd = dataset.own && terms?.status !== "ended" && (dataset.mayChange || view.may.manage);
   return <article className="col" aria-label={dataset.name} data-testid="dataset" style={{ borderTop: "1px solid var(--ln)", paddingTop: 12 }}>
@@ -106,6 +128,7 @@ function OneDataset({ view, dataset, busy, change }: { view: Setup; dataset: Dat
     {terms ? <dl className="kvs sm"><dt>Permission</dt><dd>{TERMS_STATE[terms.status]}, version {terms.version}, until the end of {lastDay(terms.expiresAt)} UTC</dd>
       <dt>It may be used to</dt><dd>{terms.permittedUses.map(wordsForUse).join(", ")}</dd><dt>What may come out</dt><dd>{terms.permittedOutputs.map(outputWords).join(", ")}</dd></dl> : <p className="sm mu">It has no terms, so nothing can use it.</p>}
     {!dataset.own && <p className="sm mu">{explain("dataset_setup_other_provider")}</p>}
+    {dataset.files > 0 && <FileUses projectId={view.projectId} dataset={dataset} />}
     {dataset.mayChange && terms && <details><summary className="sm b">Change the terms of {dataset.name}</summary>
       <p className="sm">Every result made under the current terms is withheld, and so are the reports made from it. Calculate again under the new terms.</p>
       <TermsForm view={view} current={terms} busy={busy} label="Record new terms" onSave={next => change(path, { afterVersion: terms.version, terms: next }, "The new terms are in force.")} /></details>}

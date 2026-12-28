@@ -97,8 +97,13 @@ export function isReportRoute(method: string, path: string) {
 /** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
 export function isFundingRoute(method: string, path: string) {
   const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
-  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
-    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/gaps|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/awards(?:/unspent/[^/]+)?|${funding}/sponsored|${funding}/grants(?:/comparisons/[^/]+)?|${funding}/gaps(?:/[^/]+(?:/comparisons)?)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
+    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/awards/(?:terms|receipts|expenses|charges|reports|reviews|copies)|${funding}/sponsored/(?:offers|work|amounts)|${funding}/gaps(?:/[^/]+/comparisons)?|${funding}/grants/(?:facts|calls|decisions|searches)|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+}
+
+/** Questions about a cash result or a funding application (#1558). The service checks project grants; the route only keeps support staff out. */
+export function isQuestionRoute(method: string, path: string) {
+  return method === "GET" && path === "/v1/questions" || ["GET", "POST"].includes(method) && /^\/v1\/projects\/[^/]+\/questions\/[^/]+\/[^/]+$/.test(path);
 }
 
 /** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */
@@ -116,7 +121,7 @@ export function isDatasetUploadRoute(method: string, path: string) {
 
 /** An institution's own datasets, their terms and who may send files (#1536). The service checks project grants and who manages the project. */
 export function isDatasetSetupRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/dataset-setup$/.test(path) ||
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/dataset-setup(?:\/datasets\/[^/]+\/uses)?$/.test(path) ||
     method === "POST" && /^\/v1\/projects\/[^/]+\/dataset-setup\/(?:senders|datasets(?:\/[^/]+\/terms)?)$/.test(path);
 }
 
@@ -130,7 +135,7 @@ export function isCashDataRoute(method: string, path: string) {
 export function isControlRoute(method: string, path: string) {
   const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
   return method === "GET" && new RegExp(`${register}(?:/audit)?$`).test(path) ||
-    method === "POST" && new RegExp(`${register}/(?:obligations|controls|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|tests|exceptions|case-steps))$`).test(path);
+    method === "POST" && new RegExp(`${register}/(?:obligations|controls|files|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|requests|request-withdrawals|tests|exceptions|case-steps))$`).test(path);
 }
 
 /** #1264: review of one evidence bundle. Project grants and the reviewer rules decide the rest. */
@@ -246,7 +251,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isDatasetSetupRoute(method, path) || isAuditExportRoute(method, path)) {
+  if (isControlRoute(method, path) || isFundingRoute(method, path) || isQuestionRoute(method, path) || isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isDatasetSetupRoute(method, path) || isAuditExportRoute(method, path)) {
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     return;
   }

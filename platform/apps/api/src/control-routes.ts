@@ -47,6 +47,9 @@ export function registerControlRoutes(app: Hono<AppEnv>, repository: Repository,
   app.post(`${register}/controls`, limit, c => run(c, async (controls, key) => controls.defineControl(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${control}/evidence`, limit, c => run(c, async (controls, key) => controls.addEvidence(p(c, "projectId"), p(c, "controlId"), keyed(key), await body(c)), 201));
   app.post(`${control}/evidence-withdrawals`, limit, c => run(c, async (controls, key) => controls.withdrawEvidence(p(c, "projectId"), p(c, "controlId"), keyed(key), await body(c)), 201));
+  app.post(`${control}/requests`, limit, c => run(c, async (controls, key) => controls.requestEvidence(p(c, "projectId"), p(c, "controlId"), keyed(key), await body(c)), 201));
+  app.post(`${control}/request-withdrawals`, limit, c => run(c, async (controls, key) => controls.withdrawRequest(p(c, "projectId"), p(c, "controlId"), keyed(key), await body(c)), 201));
+  app.post(`${register}/files`, limit, c => run(c, async controls => controls.makeFile(p(c, "projectId"), await body(c)), 201));
   app.post(`${control}/tests`, limit, c => run(c, async (controls, key) => controls.recordTest(p(c, "projectId"), p(c, "controlId"), keyed(key), await body(c)), 201));
   app.post(`${control}/exceptions`, limit, c => run(c, async (controls, key) => controls.approveException(p(c, "projectId"), p(c, "controlId"), keyed(key), await body(c)), 201));
   app.post(`${control}/case-steps`, limit, c => run(c, async (controls, key) => controls.advanceCase(p(c, "projectId"), p(c, "controlId"), keyed(key), await body(c)), 201));

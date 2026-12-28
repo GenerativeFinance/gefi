@@ -269,6 +269,7 @@ export function FundingBrief({ subject, briefId, demo, offlineState, lostState }
           <BriefVisibility />
           <div className="acts">
             {!("limit" in receipt) && <Link className="btn p" href="/funding/requests">Your requests and pledges</Link>}
+            {!("limit" in receipt) && <Link className="btn" href="/funding/sponsored">Use it for an offer in a project</Link>}
             <button className="btn" type="button" onClick={() => edit("instrument")}>Edit this brief again</button>
             <button
               className="btn"

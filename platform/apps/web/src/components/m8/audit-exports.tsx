@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { membersResponse, type Member } from "@/lib/m8/access-control";
 import { checkExport, COVERAGE, EXCLUSION, explainAudit, exportResponse, grantRow, grantStanding, joinPage, KIND, listResponse, mayResume, pageResponse, savedText, STANDING, type Checked, type Export, type ExportRow, type Grant, type Listed } from "@/lib/m8/audit-exports";
 import { cashCall } from "@/lib/m8/authorized-cash";
+import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { z } from "zod";
 import { Table } from "./dataset-parts";
 import { Choice, field, submit, useSend, utc } from "./funding-parts";
@@ -12,6 +13,8 @@ import { StatePanel } from "./state-panel";
 const BASE = "/v1/audit-exports", list = (value: string) => { const items = [...new Set(value.split(/[\s,]+/).filter(Boolean))]; return items.length ? items : null; };
 const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString();
 const Kinds = ({ kinds, legend }: { kinds: string[]; legend: string }) => <fieldset className="col sm"><legend>{legend}</legend><div className="row" style={{ flexWrap: "wrap", gap: 12 }}>{kinds.map(kind => <label key={kind} className="row"><input type="checkbox" name="kind" value={kind} /> {KIND[kind] ?? kind}</label>)}</div></fieldset>;
+
+const limitedTo = (grant: Grant) => grant.projectId === undefined ? "" : `Only project ${grant.projectId}. `;
 
 export function AuditExports() {
   const [listed, setListed] = useState<Listed | null>(null), [members, setMembers] = useState<Member[]>([]), [now, setNow] = useState(0), [error, setError] = useState(""), [message, setMessage] = useState(""), [busy, setBusy] = useState(false), send = useSend();
@@ -35,7 +38,7 @@ export function AuditExports() {
     <p role="status" className="sm">{message}</p>
     {listed && <>
       {administers && <section className="card col" aria-labelledby="give"><h2 className="b" id="give">Who may export the audit history</h2>
-        {listed.grants.length ? <ul className="col sm" aria-label="Access given">{listed.grants.map(grant => <li key={grant.grantId}>{who(grant.auditorId)}: {STANDING[grantStanding(grant, now)]}, {utc(grant.from)} to {utc(grant.until)}. {grant.subjectTypes.map(kind => KIND[kind] ?? kind).join(", ")}. Policy {grant.policyRevision}.
+        {listed.grants.length ? <ul className="col sm" aria-label="Access given">{listed.grants.map(grant => <li key={grant.grantId}>{who(grant.auditorId)}: {STANDING[grantStanding(grant, now)]}, {utc(grant.from)} to {utc(grant.until)}. {limitedTo(grant)}{grant.subjectTypes.map(kind => KIND[kind] ?? kind).join(", ")}. Policy {grant.policyRevision}.
           {grant.revokedAt === null && Date.parse(grant.until) > now && <form className="row" aria-label="End this access" onSubmit={submit(form => save(`/grants/${grant.grantId}/revocation`, grantRow, { reason: field(form, "reason") }, "The access ended now. Exports made with it can no longer be read here."))}><label className="col sm">Reason<input className="btn" name="reason" required maxLength={500} /></label><button className="btn s wrap" disabled={busy}>End this access</button></form>}</li>)}</ul> : <p className="sm mu">Nobody.</p>}
         <details><summary className="sm b">Give someone access for a limited time</summary><GrantForm members={members.filter(row => row.userId !== listed.readerId)} busy={busy} onSave={body => save("/grants", grantRow, body, "They can make exports now. Every use is recorded.")} onError={setError} /></details></section>}
       {administers && <section className="card col" aria-labelledby="protect"><h2 className="b" id="protect">Records kept out of exports</h2>
@@ -58,11 +61,15 @@ export function AuditExports() {
 }
 
 function GrantForm({ members, busy, onSave, onError }: { members: Member[]; busy: boolean; onSave: (body: unknown) => Promise<void>; onError: (code: string) => void }) {
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  useEffect(() => { void listProjects().then(result => { if (result.ok) setProjects(result.projects); }); }, []);
   return <form className="col" aria-label="Give access" onSubmit={submit(form => {
     const subjectTypes = form.getAll("kind").map(String);
     if (!subjectTypes.length) return onError("invalid_audit_export_request");
-    return onSave({ auditorId: field(form, "person"), policyRevision: field(form, "policy"), from: `${field(form, "from")}T00:00:00Z`, until: nextDay(field(form, "until")), subjectTypes, pageLimit: 500, reason: field(form, "reason") });
+    return onSave({ auditorId: field(form, "person"), policyRevision: field(form, "policy"), from: `${field(form, "from")}T00:00:00Z`, until: nextDay(field(form, "until")), subjectTypes, pageLimit: 500, ...(field(form, "project") ? { projectId: field(form, "project") } : {}), reason: field(form, "reason") });
   })}><Choice label="Person" name="person" options={Object.fromEntries(members.map(row => [row.userId, row.displayName]))} empty="Choose" />
+    <label className="col sm">Which records<select className="btn" name="project" defaultValue=""><option value="">The whole organization</option>{projects.map(row => <option key={row.id} value={row.id}>Only project {row.name ?? row.id}</option>)}</select></label>
+    <p className="sm mu">A limit to one project leaves out members, sign-ins, billing and every other record that belongs to no single project.</p>
     <Kinds legend="Kinds of record they may export" kinds={Object.keys(KIND)} />
     <label className="col sm">Version of the policy that allows it<input className="btn" name="policy" required maxLength={128} pattern="[A-Za-z0-9_\-]+" placeholder="Letters, digits and dashes" /></label>
     <label className="col sm">From, in UTC<input className="btn" type="date" name="from" required /></label><label className="col sm">Until the end of, in UTC, at most 90 days<input className="btn" type="date" name="until" required /></label>
@@ -70,7 +77,7 @@ function GrantForm({ members, busy, onSave, onError }: { members: Member[]; busy
 }
 
 function GrantCard({ grant, standing, busy, onMake }: { grant: Grant; standing: keyof typeof STANDING; busy: boolean; onMake: (filter: unknown) => Promise<void> }) {
-  return <div className="col sm"><p>Your access: <b>{STANDING[standing]}</b>, {utc(grant.from)} to {utc(grant.until)}. {grant.subjectTypes.map(kind => KIND[kind] ?? kind).join(", ")}.</p>
+  return <div className="col sm"><p style={{ overflowWrap: "anywhere" }}>Your access: <b>{STANDING[standing]}</b>, {utc(grant.from)} to {utc(grant.until)}. {limitedTo(grant)}{grant.subjectTypes.map(kind => KIND[kind] ?? kind).join(", ")}.</p>
     {standing === "active" && <details><summary className="b">Make an export</summary><form className="col" aria-label="Make an export" onSubmit={submit(form => { const kinds = form.getAll("kind").map(String), until = field(form, "until"), from = field(form, "from");
       return onMake({ from: from ? `${from}T00:00:00Z` : null, until: until ? nextDay(until) : null, subjectTypes: kinds.length ? kinds : null, kinds: list(field(form, "action")), actorRoles: list(field(form, "roles")), results: list(field(form, "results")) }); })}>
       <p>Leave a field empty to include everything your access allows.</p><Kinds legend="Only these kinds of record" kinds={grant.subjectTypes} />
@@ -107,7 +114,7 @@ function ExportCard({ item, pageLimit, onRefused }: { item: Export; pageLimit: n
     link.href = address; link.download = `audit-export-${item.id}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(address), 1000);
   }
   return <article className="col sm" aria-label={`Export ${item.id}`} style={{ minWidth: 0 }}><h3 className="b">Export of {utc(manifest.frozenAt)}: {manifest.rows} {manifest.rows === 1 ? "record" : "records"}</h3>
-    <p>{COVERAGE[manifest.coverage]}{manifest.exclusions.length > 0 && ` Left out: ${manifest.exclusions.map(name => EXCLUSION[name]).join(", ")}.`}</p>
+    <p>{COVERAGE[manifest.coverage]}{manifest.projectRef && " It is limited to one project."}{manifest.exclusions.length > 0 && ` Left out: ${manifest.exclusions.map(name => EXCLUSION[name]).join(", ")}.`}</p>
     <p className="xs" style={{ overflowWrap: "anywhere" }}>Note this SHA-256 apart from the file: <code>{item.manifestDigest}</code></p>
     <div aria-live="polite">{state === "reading" && <p>Reading. {confirmed} of {manifest.rows} confirmed.</p>}{state === "stopped" && <p>The service cannot be reached. {confirmed} of {manifest.rows} records are confirmed, and nothing is lost.</p>}{lost && <p>The service cannot be reached, so your access could not be checked. Try again.</p>}
       {checked && (checked.ok ? <p>All {checked.rows} records are here, in order and unchanged. Checked in this browser.</p> : checked.problems.map(text => <p key={text}>{text}</p>))}</div>
