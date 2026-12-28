@@ -17,6 +17,7 @@ import { releaseExecutorFromEnvironment } from "./node-release-executor.js";
 import { createReadiness } from "./readiness.js";
 import { createRequestQuota } from "./request-quota.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
+import type { SpendingOptions } from "./spend-routes.js";
 import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
 
 export function createRuntime(
@@ -31,6 +32,7 @@ export function createRuntime(
   transport?: TransportDispatchRouteOptions,
   bundles?: AdmissionBundleOptions,
   valuations?: ValuationProducers,
+  spending?: SpendingOptions,
   backtestProducer?: BacktestProducer,
 ) {
   const config = readRuntimeConfig(env);
@@ -80,7 +82,7 @@ export function createRuntime(
   }
   const grounded = groundedOptionsFromEnvironment(env, repository);
   const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota() } : security;
-  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode, backtests);
+  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode, spending, backtests);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||

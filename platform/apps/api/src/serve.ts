@@ -14,7 +14,7 @@ const bundles = await admissionBundleOptionsFromEnvironment(process.env);
 const valuations = await valuationOptionsFromEnvironment(process.env);
 const backtests = await backtestProducerFromEnvironment(process.env);
 const { app, closeBacktests, config, readiness, repository, tenantId } = createRuntime(
-  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, backtests,
+  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, undefined, backtests,
 );
 const closeResources = () => Promise.allSettled([readiness.close(), repository.close(), closeBacktests()]);
 

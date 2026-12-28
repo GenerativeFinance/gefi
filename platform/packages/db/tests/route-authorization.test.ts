@@ -94,6 +94,8 @@ const TENANT = [
   "GET /v1/projects/:projectId/evidence-exports/:kind/:subjectId",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
   "GET /v1/projects/:projectId/jobs", "GET /v1/projects/:projectId/jobs/:jobId", "POST /v1/projects/:projectId/jobs/:jobId/cancellation",
+  "GET /v1/spending-budgets", "PUT /v1/spending-budgets/:currency", "GET /v1/projects/:projectId/jobs/:jobId/spending",
+  ...["quotes", "approvals", "costs", "settlement", "invoice-comparisons"].map(part => `POST /v1/projects/:projectId/jobs/:jobId/spending/${part}`),
   "GET /v1/members", "PUT /v1/members/:userId", "POST /v1/members/:userId/removal",
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
@@ -158,7 +160,7 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     }
     repo = postgresRepository(repoUrl);
     tenants = postgresTenantClient(repoUrl);
-    app = createApp(repo, orgA, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { client: tenants, producer });
+    app = createApp(repo, orgA, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { client: tenants, producer });
   });
   afterAll(async () => { await repo?.close(); await tenants?.close(); await admin?.end(); });
 
