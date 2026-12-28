@@ -5,8 +5,8 @@
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { ControlRecordRow, MemoryStore, Repository } from "@gefi/db";
-import { canonical, digest, Id, type Admission } from "@gefi/schemas/domain/common";
-import { advanceCase, Control, controlMatrix, evidenceIndex, Obligation, openCase, type RemediationCase, type ScopeGrant } from "@gefi/schemas/domain/control-register";
+import { bytesDigest, canonical, digest, Id, type Admission } from "@gefi/schemas/domain/common";
+import { advanceCase, Control, controlMatrix, Obligation, openCase, requestState, type EvidenceRequest, type RemediationCase, type ScopeGrant } from "@gefi/schemas/domain/control-register";
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import { createDomainAccess, type VerifiedDomainPrincipal } from "./domain-access.js";
@@ -24,12 +24,17 @@ const CaseStep = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("contain"), interimLimit: Text }), z.strictObject({ kind: z.literal("remediate"), evidenceSha256: z.string().regex(/^[0-9a-f]{64}$/) }),
   z.strictObject({ kind: z.literal("retest"), result: z.enum(["passed", "failed"]) }), z.strictObject({ kind: z.literal("close"), rationale: Text }),
 ]);
+const RequestInput = z.strictObject({ evidenceId: Id, assigneeId: z.uuid(), dueOn: Day, note: Text });
+const RequestWithdrawal = z.strictObject({ requestId: Id, reason: Text });
+const FileInput = z.strictObject({ asOf: Day.nullable() });
 const GrantInput = z.strictObject({ entityIds: z.array(Id).max(200) });
 
 type ObligationRecord = { obligation: Omit<Obligation, "reviewerId"> };
 type ControlRecord = { definition: Omit<Control, "evidence" | "test" | "exception"> };
 type Decision = { obligationId: string; entityId: string; version: string; applicability: Obligation["applicability"]; rationale: string | null; decidedBy: string; at: string };
-type Register = { obligations: Map<string, Obligation>; controls: Map<string, Control>; owners: Map<string, Set<string>>; cases: RemediationCase[]; grants: Map<string, ScopeGrant>; decisions: Decision[] };
+/** Every piece of evidence that was ever on file, also when it was taken back. */
+type Filed = z.infer<typeof EvidenceInput> & { controlId: string; recordedBy: string; at: string; takenBack: { by: string; at: string; reason: string } | null };
+type Register = { obligations: Map<string, Obligation>; controls: Map<string, Control>; owners: Map<string, Set<string>>; cases: RemediationCase[]; grants: Map<string, ScopeGrant>; decisions: Decision[]; requests: EvidenceRequest[]; filed: Filed[] };
 type Tx = { state: MemoryStore; access: Admission; actor: Principal; now: Date };
 type Entry = Pick<ControlRecordRow, "kind" | "subjectId" | "outcome" | "record">;
 
@@ -50,8 +55,9 @@ const basisOf = ({ dueOn: _dueOn, ...control }: ControlRecord["definition"], obl
 
 /** Rebuild the register from its history. Every rule of the reference module runs again, so a stored step it would refuse stops the read. */
 async function replay(rows: readonly ControlRecordRow[]): Promise<Register> {
-  const register: Register = { obligations: new Map(), controls: new Map(), owners: new Map(), cases: [], grants: new Map(), decisions: [] };
-  const { obligations, controls, owners, cases, grants, decisions } = register;
+  const register: Register = { obligations: new Map(), controls: new Map(), owners: new Map(), cases: [], grants: new Map(), decisions: [], requests: [], filed: [] };
+  const { obligations, controls, owners, cases, grants, decisions, requests, filed } = register;
+  const waiting = (controlId: string) => requests.filter(item => item.controlId === controlId && item.answer === null && item.ended === null);
   const set = (control: Control, change: Partial<Control>) => controls.set(control.id, Control.parse({ ...control, ...change }));
   const latestCase = (controlId: string) => cases.map(item => item.controlId).lastIndexOf(controlId);
   /** A new version ends what was tested and excepted against the old one, and reopens the control's latest case. */
@@ -81,6 +87,7 @@ async function replay(rows: readonly ControlRecordRow[]): Promise<Register> {
       owners.set(subjectId, (owners.get(subjectId) ?? new Set()).add(definition.ownerId));
       const at = latestCase(subjectId);
       if (at >= 0 && cases[at]!.state !== "closed") cases[at] = { ...cases[at]!, ownerId: definition.ownerId };
+      for (const item of waiting(subjectId)) if (!definition.requiredEvidence.includes(item.evidenceId)) item.ended = "not_needed";
       if (before) await revise(subjectId, row);
       continue;
     }
@@ -94,11 +101,28 @@ async function replay(rows: readonly ControlRecordRow[]): Promise<Register> {
       if (!control.requiredEvidence.includes(evidence.id)) throw new Error("control_evidence_not_requested");
       if (control.evidence.some(e => e.id === evidence.id && e.version === evidence.version)) throw new Error("control_evidence_version_exists");
       set(control, { evidence: [...control.evidence, evidence] });
+      filed.push({ controlId: subjectId, ...evidence, recordedBy: row.actorId, at: row.createdAt.toISOString(), takenBack: null });
+      // Evidence that has already run out answers nothing.
+      if (evidence.validUntil > on) for (const item of waiting(subjectId)) if (item.evidenceId === evidence.id) item.answer = { version: evidence.version, by: row.actorId, on };
     } else if (row.kind === "evidence_withdrawal") {
-      const { id, version } = row.record as z.infer<typeof EvidenceWithdrawal>, evidence = control.evidence.filter(e => e.id !== id || e.version !== version);
+      const { id, version, reason } = row.record as z.infer<typeof EvidenceWithdrawal>, evidence = control.evidence.filter(e => e.id !== id || e.version !== version);
       if (evidence.length === control.evidence.length) throw new Error("control_evidence_not_found");
+      filed.find(item => item.controlId === subjectId && item.id === id && item.version === version && item.takenBack === null)!.takenBack = { by: row.actorId, at: row.createdAt.toISOString(), reason };
+      // Whoever asked for it is waiting again, unless the control no longer needs it or someone has asked again since.
+      const answered = requests.filter(item => item.controlId === subjectId && item.evidenceId === id && item.answer?.version === version && item.ended === null);
+      for (const item of answered) { item.answer = null; if (!control.requiredEvidence.includes(id)) item.ended = "not_needed"; else if (waiting(subjectId).some(other => other !== item && other.evidenceId === id)) item.ended = "asked_again"; }
       // The test relied on what was on file. It no longer counts.
       set(control, { evidence, ...(control.test?.result === "passed" ? { test: null } : {}) });
+    } else if (row.kind === "request" && row.outcome === "asked") {
+      const { evidenceId, assigneeId, dueOn, note } = RequestInput.parse(row.record);
+      if (!control.requiredEvidence.includes(evidenceId)) throw new Error("control_evidence_not_requested");
+      if (dueOn < on) throw new Error("control_due_in_past");
+      if (waiting(subjectId).some(item => item.evidenceId === evidenceId)) throw new Error("control_request_open");
+      requests.push({ id: `request-${row.sequence}`, controlId: subjectId, evidenceId, assigneeId, dueOn, note, askedBy: row.actorId, at: row.createdAt.toISOString(), answer: null, ended: null, endReason: null });
+    } else if (row.kind === "request") {
+      const { requestId, reason } = RequestWithdrawal.parse(row.record), item = waiting(subjectId).find(found => found.id === requestId);
+      if (!item) throw new Error("control_request_not_open");
+      item.ended = "withdrawn"; item.endReason = reason;
     } else if (row.kind === "test") {
       independent();
       if (openItem) throw new Error("control_case_open");
@@ -170,8 +194,12 @@ export function createControlRecords(repository: Repository, principal: Verified
       /** A control may also answer an obligation of another entity. This reader is not told that there is one. */
       controls: controls.filter(c => shown.has(c.id)).map(c => ({ ...c, obligationIds: c.obligationIds.filter(id => named.has(id)) })),
       /** Who else may see part of the register now. Only for people who see all of it. */
-      ...(whole ? { readers: [...now.grants].filter(([, g]) => g.revokedOn === null).map(([userId, g]) => ({ userId, entityIds: [...g.entityIds] })) } : {}),
-      projectId, asOf, matrix, evidence: evidenceIndex(obligations, controls, asOf, grant),
+      ...(whole ? { readers: [...now.grants].filter(([, g]) => g.revokedOn === null).map(([userId, g]) => ({ userId, entityIds: [...g.entityIds] })),
+        people: tx.state.memberships.filter(row => row.organizationId === organizationId && mayAct(tx.state, projectId, row.userId, READ)).map(row => ({ userId: row.userId, name: tx.state.users.find(user => user.id === row.userId)!.displayName, mayWrite: mayAct(tx.state, projectId, row.userId, WRITE) })) } : {}),
+      projectId, asOf, matrix,
+      /** In the order it was collected. What was taken back stays listed, with the reason. */
+      evidence: past.filed.filter(item => shown.has(item.controlId)).sort((a, b) => a.collectedOn !== b.collectedOn ? a.collectedOn < b.collectedOn ? -1 : 1 : a.id !== b.id ? a.id < b.id ? -1 : 1 : a.at < b.at ? -1 : 1),
+      requests: past.requests.filter(item => shown.has(item.controlId)).map(item => ({ ...item, state: requestState(item, asOf), /** Someone who lost access cannot answer any more. */ assigneeMayAnswer: mayAct(tx.state, projectId, item.assigneeId, WRITE) })),
       unknownObligationIds: matrix.filter(row => row.status === "applicability_open").map(row => row.obligationId),
       acceptedExceptions: controls.filter(c => shown.has(c.id) && states.get(c.id)!.state === "excepted").map(c => ({ controlId: c.id, ...c.exception! })),
       cases: past.cases.filter(item => shown.has(item.controlId)).map(item => ({ ...item, overdue: item.state !== "closed" && asOf > item.dueOn })),
@@ -182,6 +210,7 @@ export function createControlRecords(repository: Repository, principal: Verified
     };
   }
 
+  const asks = (tx: Tx) => { if (!holds(tx.access, WRITE) && !holds(tx.access, REVIEW)) throw new AccessError(404, "not_found"); };
   /** One keyed write. The same key and input returns the current view. Rules run on the whole history with the new row, and a refusal undoes it. */
   function write(projectId: string, key: string, needed: readonly string[], input: unknown, entry: (tx: Tx, current: Register) => Entry) {
     Key.parse(key);
@@ -241,6 +270,30 @@ export function createControlRecords(repository: Repository, principal: Verified
     withdrawEvidence(projectId: string, controlId: string, key: string, raw: unknown) {
       const record = EvidenceWithdrawal.parse(raw);
       return write(projectId, key, WRITE, { controlId, withdrawal: record }, () => ({ kind: "evidence_withdrawal", subjectId: Id.parse(controlId), outcome: null, record }));
+    },
+    /** Ask someone who can record evidence for one piece of it by a day. A writer or a reviewer may ask. */
+    requestEvidence(projectId: string, controlId: string, key: string, raw: unknown) {
+      const record = RequestInput.parse(raw);
+      return write(projectId, key, READ, { controlId, request: record }, tx => {
+        asks(tx);
+        if (!mayAct(tx.state, projectId, record.assigneeId, WRITE)) throw new AccessError(403, "control_assignee_not_permitted");
+        return { kind: "request", subjectId: Id.parse(controlId), outcome: "asked", record };
+      });
+    },
+    withdrawRequest(projectId: string, controlId: string, key: string, raw: unknown) {
+      const record = RequestWithdrawal.parse(raw);
+      return write(projectId, key, READ, { controlId, requestWithdrawal: record }, tx => { asks(tx); return { kind: "request", subjectId: Id.parse(controlId), outcome: "withdrawn", record }; });
+    },
+    /** What this person may see now, as a file: the control matrix, the evidence in order, requests, cases and decisions. Making one is on the audit record. */
+    makeFile(projectId: string, raw: unknown) {
+      const { asOf } = FileInput.parse(raw);
+      return run(projectId, READ, async tx => {
+        if (asOf !== null && asOf > dayOf(tx.now)) throw new Error("control_date_in_future");
+        const { may: _may, readers, people: _people, readerId, requests, ...content } = { readers: undefined, people: undefined, ...await view(tx, projectId, asOf ?? undefined) };
+        const bytes = canonical({ version: "control-register-file-1", madeFor: readerId, madeAt: tx.now.toISOString(), /** A limited reader is told that this is a part. */ part: readers === undefined ? "granted_entities" : "whole_register", ...content, requests: requests.map(({ assigneeMayAnswer: _now, ...item }) => item) }), sha256 = await bytesDigest(new TextEncoder().encode(bytes));
+        appendAuditEvent(tx.state, { organizationId, actorId: tx.actor.userId, kind: "control.file.made", subjectType: "control_register", subjectId: projectId, payload: { projectId, asOf: content.asOf, sha256 }, createdAt: tx.now });
+        return { bytes, sha256, asOf: content.asOf };
+      });
     },
     recordTest(projectId: string, controlId: string, key: string, raw: unknown) {
       const record = TestInput.parse(raw);

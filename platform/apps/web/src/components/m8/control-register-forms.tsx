@@ -11,6 +11,12 @@ const text = { required: true, maxLength: 500, className: "btn" };
 const list = (value: string) => [...new Set(value.split(/[\s,]+/).filter(Boolean))];
 const Box = ({ name, value, defaultChecked }: { name: string; value: string; defaultChecked?: boolean }) => <label className="row sm"><input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} /> {value}</label>;
 
+/** People of this project by name. Someone who may no longer do it is not offered. */
+export function PersonChoice({ label, name, register, write, value }: { label: string; name: string; register: Register; write?: boolean; value?: string }) {
+  const people = (register.people ?? []).filter(row => !write || row.mayWrite);
+  return <Choice label={label} name={name} options={Object.fromEntries(people.map(row => [row.userId, row.name]))} empty="Choose a person" value={people.some(row => row.userId === value) ? value : undefined} />;
+}
+
 /** A writer can list an obligation without deciding. Saying that it applies, or does not, is a reviewer's decision under their name. */
 export function ObligationForm({ register, busy, onSave }: Props) {
   const [id, setId] = useState("new"), [applies, setApplies] = useState(""), before = register.obligations.find(row => row.id === id), decided = applies !== "" && applies !== "unknown";
@@ -40,7 +46,7 @@ export function DefineControl({ register, busy, onSave, before }: Props & { befo
     <fieldset className="col sm"><legend>Answers</legend>{register.obligations.map(row => <Box key={row.id} name="answers" value={row.id} defaultChecked={before?.obligationIds.includes(row.id)} />)}</fieldset>
     <label className="col sm">What is done<input name="procedure" {...text} defaultValue={before?.procedure} /></label><label className="col sm">For what (all models, all suppliers…)<input name="population" {...text} defaultValue={before?.population} /></label>
     <label className="col sm">Evidence needed, separated by commas<input className="btn" name="evidence" required pattern="[A-Za-z0-9_\-, ]+" defaultValue={before?.requiredEvidence.join(", ")} /></label>
-    <label className="col sm">Test due<input className="btn" type="date" name="due" required defaultValue={before?.dueOn} /></label><label className="col sm">Owner (identifier of a member)<input className="btn" name="owner" required pattern="[0-9a-f\-]{36}" defaultValue={before?.ownerId ?? register.readerId} /></label>
+    <label className="col sm">Test due<input className="btn" type="date" name="due" required defaultValue={before?.dueOn} /></label><PersonChoice label="Owner" name="owner" register={register} write value={before?.ownerId ?? register.readerId} />
     {problem && <p className="sm" role="alert">{problem}</p>}<button className="btn p wrap" disabled={busy}>{before ? "Record the change" : "Record the control"}</button></form>;
 }
 
@@ -81,7 +87,7 @@ export function ReaderForm({ register, busy, onSave }: Props) {
     if (!entityIds.length) return setProblem("Choose what they may see.");
     setProblem("");
     return onSave(`/readers/${field(form, "person")}`, { entityIds }, "They can read exactly this part now.");
-  })}><label className="col sm">Person (identifier of a project member)<input className="btn" name="person" required pattern="[0-9a-f\-]{36}" /></label>
+  })}><PersonChoice label="Person" name="person" register={register} />
     <fieldset className="col sm"><legend>May see</legend>{[...new Set(register.obligations.map(row => row.entityId))].map(id => <Box key={id} name="entity" value={id} />)}</fieldset>
     {problem && <p className="sm" role="alert">{problem}</p>}<button className="btn wrap" disabled={busy}>Give this view</button></form>;
 }

@@ -509,7 +509,7 @@ export type ReportRecordRow = {
 /** One project's obligations and controls history (#1555). `record` is null only after retention deleted the content. */
 export type ControlRecordRow = {
   id: string; organizationId: string; projectId: string; sequence: number;
-  kind: "obligation" | "control" | "evidence" | "evidence_withdrawal" | "test" | "exception" | "case_step" | "grant";
+  kind: "obligation" | "control" | "evidence" | "evidence_withdrawal" | "test" | "exception" | "case_step" | "grant" | "request";
   /** The obligation, control or reader. For a control, `outcome` is its owner. */
   subjectId: string; outcome: string | null; actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
   idempotencyKey: string; inputHash: string; createdAt: Date;

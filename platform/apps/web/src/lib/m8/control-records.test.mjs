@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CASE_STATE, CONTROL_STATE, explainControl, gapText, nextStep, registerResponse, STATUS, STEP } from "./control-records.ts";
+import { CASE_STATE, CONTROL_STATE, explainControl, gapText, nextStep, registerResponse, REQUEST_STATE, requestOrder, STATUS, STEP, verifyRegisterFile } from "./control-records.ts";
 
 const source = (file) => readFileSync(new URL(`../../../../../${file}`, import.meta.url), "utf8");
 const service = source("apps/api/src/control-records.ts") + source("apps/api/src/control-routes.ts"), rules = source("packages/schemas/src/domain/control-register.ts");
@@ -35,7 +35,20 @@ test("the owner fixes, and someone who neither owns nor fixed it tests again and
 });
 
 test("an answer that leaves something out is refused, not read as an empty list", () => {
-  const empty = { readerId: owner, may: { write: false, review: false }, projectId: "p", asOf: "2026-01-01", obligations: [], controls: [], matrix: [], unknownObligationIds: [], acceptedExceptions: [], cases: [], decisions: [], limitations: [] };
+  const empty = { readerId: owner, may: { write: false, review: false }, projectId: "p", asOf: "2026-01-01", obligations: [], controls: [], matrix: [], unknownObligationIds: [], acceptedExceptions: [], cases: [], decisions: [], limitations: [], requests: [], evidence: [] };
   assert.equal(registerResponse.parse(empty).readers, undefined);
-  for (const key of ["controls", "cases", "acceptedExceptions", "unknownObligationIds", "may"]) assert.throws(() => registerResponse.parse({ ...empty, [key]: undefined }), key);
+  for (const key of ["controls", "cases", "acceptedExceptions", "unknownObligationIds", "may", "requests", "evidence"]) assert.throws(() => registerResponse.parse({ ...empty, [key]: undefined }), key);
+});
+
+test("waiting requests come first, your own before the others, and the past stays listed", () => {
+  const row = (id, state, assigneeId, dueOn) => ({ id, state, assigneeId, dueOn });
+  const { waiting, past } = requestOrder([row("a", "answered", owner, "2026-01-01"), row("b", "open", tester, "2026-01-02"), row("c", "overdue", owner, "2026-01-05"), row("d", "open", owner, "2026-01-04"), row("e", "withdrawn", tester, "2026-01-01")], owner);
+  assert.deepEqual([waiting.map((r) => r.id), past.map((r) => r.id)], [["d", "c", "b"], ["e", "a"]]);
+  const states = [...rules.slice(rules.indexOf("export const requestState"), rules.indexOf("/** Evidence in the order")).matchAll(/"([a-z_]+)" as const/g)].map((m) => m[1]);
+  assert.equal(states.length, 4); for (const state of [...states, "withdrawn", "not_needed", "asked_again"]) assert.ok(REQUEST_STATE[state], state);
+});
+
+test("a register file is saved only with the bytes the service recorded", async () => {
+  const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("{}"))), (b) => b.toString(16).padStart(2, "0")).join("");
+  assert.equal(await verifyRegisterFile("{}", sha), true); assert.equal(await verifyRegisterFile("{ }", sha), false);
 });

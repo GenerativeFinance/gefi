@@ -38,6 +38,8 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2258 | `/admin/access`: ending a person's access also ends their right to send data | #1517 |
 | #2270 | `/funding/applications`: calls for grants compared with the project's facts and its gap, private shortlist, saved searches. It has migration 0081 | #1569 |
 | #2275 | `/funding/awards`: award terms, receipts, costs split between awards, reviewed reports and their files. It has migration 0082 | #1573 |
+| #2277 | `/governance/controls`: requests for evidence with a person and a day, all evidence in order, and the register as a file. It has migration 0083 | #1555 |
+| #2278 | The rehearsal with funding and governance, and [the evidence for each workflow](../evidence/institutional/README.md) | #1579 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 

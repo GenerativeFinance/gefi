@@ -404,6 +404,8 @@ POSTGRES_LIVE_CASES = {
         "turns a failed test into a case that closes only after an independent retest",
         "reopens the case and the test when the policy changes, and still shows the earlier days",
         "shows a restricted auditor only the granted entities and stops when the grant ends",
+        "asks a person for evidence by a day, takes the answer from the file, and waits again when it is taken back",
+        "gives each reader a file of exactly what they may see, and records that it was made",
         "writes a retried request once across two processes and refuses a reused key",
         "refuses a direct writer who skips the rules, edits history or reaches another organization",
         "lets only the operator role delete content, and keeps every digest",

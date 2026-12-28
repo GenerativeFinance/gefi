@@ -130,7 +130,7 @@ export function isCashDataRoute(method: string, path: string) {
 export function isControlRoute(method: string, path: string) {
   const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
   return method === "GET" && new RegExp(`${register}(?:/audit)?$`).test(path) ||
-    method === "POST" && new RegExp(`${register}/(?:obligations|controls|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|tests|exceptions|case-steps))$`).test(path);
+    method === "POST" && new RegExp(`${register}/(?:obligations|controls|files|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|requests|request-withdrawals|tests|exceptions|case-steps))$`).test(path);
 }
 
 /** #1264: review of one evidence bundle. Project grants and the reviewer rules decide the rest. */
