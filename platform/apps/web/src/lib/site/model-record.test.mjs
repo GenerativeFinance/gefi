@@ -379,13 +379,13 @@ test("a version declared after the record was built is listed and fails nothing"
   assert.equal(newer("GF-M17", "any-1.0.0"), null);
 
   // A record is written only when it lists every declared version, so "only" and a written number of versions are true.
-  const [, file] = [...buildModelRecords()].find(([name]) => name === "gf-m12.json"), only = new Map([["gf-m12.json", file]]);
-  const registered = (versions) => ({ models: [{ experimentId: "GF-M12", declaredVersions: versions.map((name) => ({ file: `${name}.json` })) }] });
-  assert.deepEqual(versionsNotListed(only, registered(["claim-anomaly-1.0.0", "claim-anomaly-1.1.0", "claim-anomaly-1.2.0"])), ["GF-M12:claim-anomaly-1.2.0.json"]);
-  assert.deepEqual(versionsNotListed(only, registered(["claim-anomaly-1.0.0", "claim-anomaly-1.1.0"])), []);
-  const { version: chosen, ...rest } = picks.models["GF-M12"], build = (change) => () => buildModelRecord(entry("GF-M12"), { ...rest, version: { ...chosen, ...change } }, read);
-  assert.throws(build({ others: [...chosen.others, "claim-anomaly-1.0.0.json"] }), /^Error: model_record_version_count_wrong:GF-M12:3/);
-  assert.throws(build({ chosenBy: "only" }), /^Error: model_record_not_the_only_version:GF-M12/);
+  const [, file] = [...buildModelRecords()].find(([name]) => name === "gf-m16.json"), only = new Map([["gf-m16.json", file]]);
+  const registered = (versions) => ({ models: [{ experimentId: "GF-M16", declaredVersions: versions.map((name) => ({ file: `${name}.json` })) }] });
+  assert.deepEqual(versionsNotListed(only, registered(["tax-residency-1.0.0", "tax-residency-1.1.0", "tax-residency-1.2.0"])), ["GF-M16:tax-residency-1.2.0.json"]);
+  assert.deepEqual(versionsNotListed(only, registered(["tax-residency-1.0.0", "tax-residency-1.1.0"])), []);
+  const { version: chosen, ...rest } = picks.models["GF-M16"], build = (change) => () => buildModelRecord(entry("GF-M16"), { ...rest, version: { ...chosen, ...change } }, read);
+  assert.throws(build({ others: [...chosen.others, "tax-residency-1.0.0.json"] }), /^Error: model_record_version_count_wrong:GF-M16:3/);
+  assert.throws(build({ chosenBy: "only" }), /^Error: model_record_not_the_only_version:GF-M16/);
 
   // The register changes with other work, so a difference is printed here and never fails.
   for (const item of records) {
