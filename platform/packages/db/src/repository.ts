@@ -95,6 +95,9 @@ const memberAuthority = new Set<Key>(["memberships", "invitations"]);
 const memberAdministered = new Set<Key>([...memberAuthority, "projectGrants"]);
 const cashDataAdministered = new Set<Key>(["cashPolicies"]), dataSendersAdministered = new Set<Key>(["datasetProviderGrants"]);
 type Row = Record<string, unknown> & { id: string };
+/** Administering access may also end the right to send data that rests on it (#1517). It never gives, reopens or alters one. */
+const onlyEnds = (before: MemoryStore["datasetProviderGrants"], after: MemoryStore["datasetProviderGrants"]) => before.length === after.length && before.every((row, at) =>
+  JSON.stringify(row) === JSON.stringify(row.revokedAt === null && after[at]!.revokedAt ? { ...after[at], revokedAt: null } : after[at]));
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources",
   "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes", "fundingRecords", "reportRecords", "controlRecords", "datasetUploadRecords", "auditExportRecords", "fundingGaps", "datedViews", "accessElevations", "accessChangeReceipts", "cashDataChanges"]);
@@ -150,7 +153,8 @@ export function postgresRepository(connectionString: string): Repository {
           },
         });
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
-          if (projectAuthority.has(key) && !writable.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+          if (projectAuthority.has(key) && !writable.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key]) &&
+              !(key === "datasetProviderGrants" && writable.has("projectGrants") && onlyEnds(before[key], state[key]))) {
             throw new Error("project_authority_requires_operator_repository");
           }
           if ((key === "users" || memberAuthority.has(key) && !writable.has(key) || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {

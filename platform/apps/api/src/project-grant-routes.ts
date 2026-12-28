@@ -10,6 +10,7 @@ import type { AppEnv } from "./index.js";
 import type { Principal } from "./authorization.js";
 import type { AccessRefusal } from "./member-routes.js";
 import { administeredProject, PROJECT_PERMISSIONS } from "./project-routes.js";
+import { endingLostSending, endSendingFromLapsedGrant } from "./sender-rights.js";
 
 const GrantRequest = z.strictObject({
   permissions: z.array(z.enum(PROJECT_PERMISSIONS)).min(1).max(PROJECT_PERMISSIONS.length)
@@ -47,7 +48,7 @@ export function revokeProjectGrant(state: MemoryStore, principal: Principal, pro
   const grant = administeredProject(state, principal, projectId) ? grantsOf(state, principal, projectId).find(row => row.userId === userId && !row.revokedAt) : undefined;
   if (!grant) return { error: "not_found", status: 404 };
   if (removesLastAdministrator(state, principal, grant, "revoked", now)) return { error: "last_project_administrator", status: 409 };
-  grant.revokedAt = now;
+  endingLostSending(state, principal, userId, now, () => { grant.revokedAt = now; });
   appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId, kind: "project_grant.revoked",
     subjectType: "project", subjectId: projectId, payload: { userId, previous: terms(grant) }, createdAt: now });
   return { grant };
@@ -82,7 +83,11 @@ export function registerProjectGrantRoutes(app: Hono<AppEnv>) {
     const previous = grant && !grant.revokedAt ? terms(grant) : null;
     if (grant && previous && JSON.stringify(previous) === JSON.stringify({ permissions, expiresAt: iso(expiresAt) })) return c.json(view(grant));
     if (grant && removesLastAdministrator(state, principal, grant, expiresAt, now)) return c.json({ error: "last_project_administrator" }, 409);
-    if (grant) Object.assign(grant, { permissions, expiresAt, revokedAt: null });
+    if (grant) {
+      const reopened = grant;
+      endSendingFromLapsedGrant(state, principal, reopened, now);
+      endingLostSending(state, principal, userId, now, () => Object.assign(reopened, { permissions, expiresAt, revokedAt: null }));
+    }
     else state.projectGrants.push(grant = { id: randomUUID(), organizationId, projectId, userId, permissions, expiresAt, createdAt: now, revokedAt: null });
     appendAuditEvent(state, { organizationId, actorId: principal.userId, kind: previous ? "project_grant.changed" : "project_grant.granted",
       subjectType: "project", subjectId: projectId, payload: { userId, ...terms(grant), ...(previous && { previous }) }, createdAt: now });
