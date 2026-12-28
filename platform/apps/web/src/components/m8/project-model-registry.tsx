@@ -268,6 +268,7 @@ export function ProjectModelRegistry() {
     detail.version.id === runwayVersionId && detail.version.definitionId === runwayDefinitionId;
   const runsFromContract = !!session && !!detail && valuationVersion && !runwaySelected && detail.version.id !== "fund-cash-model-1_0_0";
   const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
+  const publicPage = detail && definitionOf(detail.version.definitionId)?.slug;
   const projectHint = workspaceProjectHint(params.toString());
   const accessHref = projectHint.kind === "project" && session?.projectIds.includes(projectHint.projectId)
     ? workspaceProjectHref("/workspace/access", projectHint.projectId)
@@ -324,12 +325,18 @@ export function ProjectModelRegistry() {
           onChange={(event) => {
             const next = event.currentTarget.value;
             if (!session || (next && !session.projectIds.includes(next))) return;
-            navigate({ project: next || null, version: null });
+            // A public model page links to a version without a project. It stays selected for the first project chosen.
+            navigate({ project: next || null, version: projectId ? null : versionId });
           }}
         >
           <option value="">Select a project</option>
           {session?.projectIds.map((id) => <option key={id} value={id}>{id}</option>)}
         </select>
+        {!projectId && versionId && isId(versionId) && (
+          <p className="break-words text-sm" data-testid="registry-version-hint">
+            You opened version <code>{versionId}</code> from a model page. Select a project to see whether it has this version and may run it.
+          </p>
+        )}
       </section>
 
       {projectId && (registry.kind !== "idle" || access.kind === "offline") && (
@@ -431,6 +438,7 @@ export function ProjectModelRegistry() {
                 {definitionOf(detail.version.definitionId)?.experimentId ?? detail.version.definitionId} ·{" "}
                 {definitionOf(detail.version.definitionId)?.name ?? "definition not in catalogue"} · version {detail.version.version}
               </p>
+              {publicPage && <p className="text-sm"><Link className="text-cyan-300 underline" href={`/explore/models/${publicPage}`}>Read the method, tests and limits of this model</Link></p>}
               <section aria-label={detail.version.id === "fund-cash-model-1_0_0" ? "Fund forecast execution" : "Valuation execution"} className="space-y-2" data-testid="registry-execution">
                 <h3 className="font-semibold">{detail.version.id === "fund-cash-model-1_0_0" ? execution.title.replace("Valuation", "Fund forecast") : execution.title}</h3>
                 <p className="text-sm">{detail.version.id === "fund-cash-model-1_0_0" ? execution.detail.replaceAll("valuation", "fund forecast") : execution.detail}</p>

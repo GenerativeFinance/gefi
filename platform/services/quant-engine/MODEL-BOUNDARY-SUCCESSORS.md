@@ -37,3 +37,11 @@ For a unique result, `gross.irr.annualRate` and `net.irr.annualRate` are authori
 The proposal, equal weight and constrained minimum variance each stop at their own first observation with zero or negative equity. A breached evaluation returns `capital_exhausted`, its observed return prefix, the breach date, and signed equity and nonnegative shortfall as exact fractions of initial capital. The cumulative return uses equity at the breach and the realised dispersion fields are null. This is a period-close evaluation without an intraperiod margin or liquidation model. Healthy evaluations retain the previous exact statistics.
 
 **Approved rules (#1248).** `market.asOfDate` is the decision time, and a return dated on that day is refused. Equity of exactly zero is a breach. GF-M70 has no declaration or API run path; adding either is separate work.
+
+## GF-M60 fixed-income relative value 1.0.1
+
+`gefi_quant.fixed_income_arb_101.fixed_income_arb` runs version 1.0.0 and replaces only the spread and the convergence label. It calculates the spread from the exact supplied yields.
+
+Version 1.0.0 subtracts two binary yields. In 80 of 315 cases where both yields moved by the same amount, it called the unchanged spread `non_convergence_widened`. In 238 of 315 cases where the spread met the target exactly, it did not report `converged`. Prices, amounts, risk figures and refusals were not affected, and version 1.0.1 returns the same ones.
+
+**Not yet approved.** The rule needs the repository owner's review (#172). Version 1.0.0, its declaration and its results stay unchanged.

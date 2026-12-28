@@ -237,6 +237,9 @@ export function readable(name: string, value: unknown, money: Money): string {
   return unit ? `${sign}${grouped(digits)} ${unit}` : typeof value === "number" && Math.abs(value) >= 10_000 ? `${sign}${grouped(digits)}` : `${sign}${digits}`;
 }
 
+/** The name whose unit a table value has: its own, or that of its group when only the group states one ("calledMinor.min"). */
+export const unitName = ({ name, unit }: { name: string; unit: unknown }): string => unit !== null && unitText(name) === null ? name.split(".")[0]! : name;
+
 export type Fact = { path: string; name: string; value: Json };
 /** Every single value of a result that stands outside its tables, in the order the model gave them. */
 export function resultFacts(output: Record<string, Json>): Fact[] {

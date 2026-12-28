@@ -100,6 +100,13 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M60 names no currency. It returns both bonds, and each path with its dates, in the order they were sent.
+const datedPaths = z.array(z.looseObject({ id: z.string(), marks: z.unknown() })).transform(rows => rows.map(({ id, marks }) => ({ id, dates: idsOf(marks, "date") })));
+const named = z.looseObject({ id: z.string() });
+const bondPairInput = z.looseObject({ long: named, short: named, entry: z.looseObject({ targetSpreadBps: z.string() }), paths: datedPaths });
+const bondPairOutput = z.looseObject({ model: z.literal("GF-M60"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"),
+  legs: z.looseObject({ long: named, short: named }), targetSpreadBps: z.number(), paths: datedPaths });
+
 // GF-M86 measures a price against its reference value, so it names a coin and a moment and no currency exponent.
 const depegOutput = z.object({ model: z.literal("GF-M86"), modelVersion: z.string(), stablecoin: z.string(), asOf: z.string(),
   computationStatus: z.enum(["computed_observed", "insufficient_coverage"]) });
@@ -192,6 +199,17 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "fixed-income-arb-1_0_1") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = bondPairOutput.parse(output), sent = bondPairInput.parse(input);
+    if (result.modelVersion !== tag || result.legs.long.id !== sent.long.id || result.legs.short.id !== sent.short.id
+        || result.targetSpreadBps !== Number(sent.entry.targetSpreadBps) || canonical(result.paths) !== canonical(sent.paths)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // A path on which the spread does not close is a complete result. The result names it.
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "depeg-monitor-1_0_0") {
     const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : depegOutput.parse(output);

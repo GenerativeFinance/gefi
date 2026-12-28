@@ -2455,31 +2455,34 @@
    }
   },
   "GF-M60": {
-   "version": {"file":"fixed-income-arb-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"fixed-income-arb-1.0.1.json","chosenBy":"admitted","others":["fixed-income-arb-1.0.0.json"]},
+   "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M60.json","at":"researchQuestion.question"}],
    "outputs": [
-    {"path":"entrySpreadBps","label":"Yield gap at the start","kind":"basis_points","unit":"outputSchema.oneOf[1].required[12]","words":"Bps"},
-    {"path":"paths[0].netOutcome","label":"Result of each path after costs","kind":"money","unit":"units.amounts","words":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings","exampleLabel":"Result of the first path after costs"},
-    {"path":"initialMarginDemand","label":"Margin needed at the start","kind":"money","unit":"units.amounts","words":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings"}
+    {"path":"entrySpreadBps","label":"Yield gap at the start","kind":"basis_points","unit":"units.spread"},
+    {"path":"paths[0].netOutcome","label":"Result of each path after costs","kind":"money","unit":"units.amounts","exampleLabel":"Result of the first path after costs"},
+    {"path":"initialMarginDemand","label":"Margin needed at the start","kind":"money","unit":"units.amounts"}
    ],
    "inputs": [
-    {"path":"entry.longYield","label":"Yield of the bond you buy","kind":"rate","unit":"units.price","words":"yields annual street convention with stated frequency."},
-    {"path":"entry.shortYield","label":"Yield of the bond you sell short","kind":"rate","unit":"units.price","words":"yields annual street convention with stated frequency."},
-    {"path":"entry.longFace","label":"Face value of the bond you buy","kind":"money","unit":"units.amounts","words":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings; face/lot input positive decimal <=10^15."},
-    {"path":"entry.repoRate","label":"Rate for borrowing against the bond","kind":"rate","unit":"units.funding"},
+    {"path":"entry.longYield","label":"Yield of the bond you buy","kind":"rate","unit":"units.yields"},
+    {"path":"entry.shortYield","label":"Yield of the bond you sell short","kind":"rate","unit":"units.yields"},
+    {"path":"entry.longFace","label":"Face value of the bond you buy","kind":"money","unit":"units.amounts"},
+    {"path":"entry.repoRate","label":"Rate for borrowing against the bond","kind":"rate","unit":"units.yields"},
     {"path":"paths","label":"Later yields, funding rates and margins","kind":"rows"}
    ],
    "method": {
     "give": "You give two bonds with their yields, the size of the first one, the funding rates and margins, the costs, and paths of later market values.",
-    "does": "The calculation sizes the second bond so that both move by the same amount when yields change a little. It then replays each path day by day, with interest, funding, price changes and costs.",
+    "does": "The calculation sizes the second bond so that both move by the same amount when yields change a little. It then replays each path date by date, with interest, funding, price changes and costs.",
     "get": "You get the yield gap at the start, the margin that is needed, the result of each path with its parts, and whether the gap closed.",
     "rules": [
      {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"The DV01-neutral hedge face is rounded to the lot, and the residual DV01 is reported."},
      {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"The long leg is repo-financed and the short leg uses reverse repo. Margin is set by haircuts."},
-     {"file":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.0.json","quote":"Exact accrued fraction; street price/DV01 and cash use binary64.","at":"rounding.policy"}
+     {"file":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.1.json","quote":"Accrued interest, spreads and the label at the end of a path are exact.","at":"rounding"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/fixed-income-arb-1.0.0-example.json",
+    "file": "platform/services/quant-engine/tests/reference_studies/fixed-income-arb-101-2026-12-27-observed.json",
+    "input": "cases[entry_accrual_and_paths].input",
+    "output": "cases[entry_accrual_and_paths].observed",
     "outputs": [
      {"path":"legs.short.face","label":"Face value of the bond sold short","kind":"money"},
      {"path":"paths[0].convergence","label":"Did the gap close?","kind":"status"}

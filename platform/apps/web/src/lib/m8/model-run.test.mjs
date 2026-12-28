@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { csvCell, exactText, factDifferences, modelRunBody, openModelRun, readable, readModelContract, replayModelRun, resultFacts, shownOutput, startModelRun, tableCsv, tableRows } from "./model-run.ts";
+import { csvCell, exactText, factDifferences, modelRunBody, openModelRun, readable, unitName, readModelContract, replayModelRun, resultFacts, shownOutput, startModelRun, tableCsv, tableRows } from "./model-run.ts";
 
 const scope = { tenantId: "10000000-0000-4000-8000-000000000001", projectId: "alpha" }, versionId = "growth-equity-1_0_0";
 const digest = letter => letter.repeat(64), signal = () => new AbortController().signal;
@@ -126,4 +126,10 @@ test("shows the exact ratio of a value sent with its rounded number, and leaves 
   const half = { numerator: "1", denominator: "2" };
   assert.deepEqual(shownOutput({ input: { a: 1 }, spread: { exact: half, value: 0.5 }, rows: [{ level: { exact: half, value: 0.5 }, gone: null }], own: { exact: "yes", value: 1 } }),
     { spread: half, rows: [{ level: half, gone: null }], own: { exact: "yes", value: 1 } });
+});
+
+test("a value inside a group of a row takes the group's unit only when it has none itself", () => {
+  const names = [["free.closingMinor", "currency_minor"], ["calledMinor.min", "currency_minor"], ["calledMinor.nonzeroCount", null]].map(([name, unit]) => unitName({ name, unit }));
+  assert.deepEqual(names, ["free.closingMinor", "calledMinor", "calledMinor.nonzeroCount"]);
+  assert.deepEqual(names.map((name) => readable(name, "1500", { currency: "USD", minorDigits: 2 })), ["15.00 USD", "15.00 USD", "1500"]);
 });

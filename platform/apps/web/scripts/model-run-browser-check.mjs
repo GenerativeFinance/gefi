@@ -54,6 +54,7 @@ const EXAMPLES = [
   { id: "risk-parity-1_0_1", experiment: "GF-M70", declaration: "risk-parity-1.0.1" },
   { id: "conversion-1_0_0", experiment: "GF-M36", declaration: "conversion-1.0.0" },
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
+  { id: "fixed-income-arb-1_0_1", experiment: "GF-M60", declaration: "fixed-income-arb-1.0.1" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
@@ -241,11 +242,38 @@ try {
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
       const { output } = JSON.parse(await readFile(await (await kept).path()));
       assert.deepEqual(rounded ? near(output) : output, rounded ? near(example.output) : example.output, id);
+      if (id === "liquidity-stress-1_0_0") {
+        // Free and restricted cash are groups of values in each day's row. The table shows them, and the free balance is drawn first.
+        const days = result.getByRole("region", { name: "Periods, exact values" });
+        assert.equal(await days.getByRole("columnheader", { name: "Restricted / Closing", exact: true }).count(), 1);
+        assert.equal(await result.getByRole("combobox", { name: "Value to draw" }).first().inputValue(), "free.closingMinor");
+        assert.ok(await days.getByRole("row").last().getByRole("cell", { name: "412,000.00 USD", exact: true }).count() >= 1);
+      }
       // The screen leaves the echoed inputs out, so it must not call their lists empty.
       assert.equal(await result.getByText(/^Input \//).count(), 0, id);
       await noOverflow();
       await shot(`model-run-${id}`);
     }
+    // From the public page of a model to its version in a project. The address names no project until the reader chooses one.
+    await page.goto(`${web}/explore/models/liquidity-stress-engine`);
+    const unfold = page.getByRole("button", { name: "Show the places, the code and the open decisions" });
+    if (await unfold.isVisible()) await unfold.click();
+    const open = page.getByRole("link", { name: "Open liquidity-stress-1.0.0 in a project" });
+    await open.scrollIntoViewIfNeeded();
+    await noOverflow();
+    if (evidence) await page.screenshot({ path: join(evidence, `model-public-link-${width}.png`) });
+    await open.click();
+    const hint = page.getByTestId("registry-version-hint");
+    await hint.getByText("liquidity-stress-1_0_0").waitFor();
+    assert.equal(new URL(page.url()).search, "?version=liquidity-stress-1_0_0");
+    await noOverflow();
+    await shot("model-run-choose-project");
+    await page.getByRole("combobox", { name: "Authorized project" }).selectOption(projectId);
+    await run.waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("version"), "liquidity-stress-1_0_0");
+    assert.equal(await hint.count(), 0);
+    const about = page.getByRole("link", { name: "Read the method, tests and limits of this model" });
+    assert.equal(await about.getAttribute("href"), "/explore/models/liquidity-stress-engine");
     await page.goto(page$(VERSIONS[0].id));
     await run.waitFor();
     // What is typed stays while another tab is open. The project's results do not stay on the page.

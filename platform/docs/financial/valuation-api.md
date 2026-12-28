@@ -31,6 +31,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M23 LBO | `lbo-1_0_0` | `lbo-1.0.0.json` |
 | GF-M28 Purchase price allocation | `purchase-allocation-1_0_0` | `purchase-allocation-1.0.0.json` |
 | GF-M49 Working capital | `working-capital-1_0_0` | `working-capital-accounting-1.0.0.json` |
+| GF-M60 Fixed-income pair | `fixed-income-arb-1_0_1` | `fixed-income-arb-1.0.1.json` |
 | GF-M61 Merger arbitrage | `merger-arbitrage-spread-1_0_0` | `merger-arbitrage-spread-1.0.0.json` |
 | GF-M65 Market making | `avellaneda-stoikov-replay-1_0_0` | `avellaneda-stoikov-replay-1.0.0.json` |
 | GF-M83 Deposit behaviour | `deposit-behavior-1_0_0` | `deposit-behavior-1.0.0.json` |
@@ -95,6 +96,7 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M23 | Sources and uses differ at entry (`blocked_entry_funding`), or the debt cannot be paid before the exit (`blocked_debt_funding`) | The exit value is supplied, and lenders may still lose money: read `solvencyStatus` before the return |
 | GF-M28 | A supplied value is unresolved (`blocked_unresolved_valuations`), or the price is below the net assets (`bargain_review_required`) | The allocation is provisional. Nobody has checked the fair values, useful lives or deferred tax |
 | GF-M49 | Never | Every flow is supplied, so it is not a forecast. The separate GF-M49 forecast study failed |
+| GF-M60 | The input asks for a proof. A path on which the spread does not close still passes, and `convergence` says so | Yields, loan rates and costs are supplied, so it is no forecast. The loans never end early. The interest cost of a higher margin is not in the result. `fixed-income-arb-1.0.0` can label a path wrongly and cannot be run here |
 | GF-M61 | The quote or the terms are stale, no public terms exist by the cutoff, or the outcome is already known (`signal_suspended`; the result lists the reasons), or the input asks for a proof | The gap is not a probability that the deal closes. Prices and sources are supplied and not checked. Dividends, borrowing, tax and trading costs are not modelled |
 | GF-M65 | The input asks for a proof | A simulation on supplied events. No order is sent, and queue position, fees and funding are not modelled, so its profit is not a trading result |
 | GF-M83 | The input asks for a proof (`UNSUPPORTED_CAPABILITY`) | It measures past accounts. Read `forecastAccuracy`: no balance forecast is supported |

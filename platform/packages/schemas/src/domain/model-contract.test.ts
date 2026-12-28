@@ -56,7 +56,8 @@ describe("model contract", () => {
           expect(points.length, `${tag} ${entry.path} ${field}`).toBe(own.length);
           drawn += points.length;
           points.forEach((point, index) => {
-            const stored = own[index]!.row[field];
+            const { row } = own[index]!, [group, inner] = field.split(".") as [string, string?];
+            const stored = inner === undefined ? row[group] : (row[group] as Record<string, unknown> | null | undefined)?.[inner];
             if (typeof stored === "string" && /^-?\d+$/.test(stored) || typeof stored === "number") expect(point.exact).toBe(String(stored));
             if (stored === null || stored === undefined) expect(point).toMatchObject({ exact: null, plot: null });
           });
@@ -131,6 +132,17 @@ describe("model contract", () => {
     const half = { exact: { numerator: "1", denominator: "2" }, value: 0.5 };
     expect(resultSeries(rows, { rows: [{ date: "2026-01-01", pnl: { total: half } }, { date: "2026-01-02", pnl: null }] })[0]!.points)
       .toEqual([{ x: "2026-01-01", exact: "1/2", plot: 0.5 }, { x: "2026-01-02", exact: null, plot: null }]);
+  });
+
+  it("lists the values inside a group of a row, with their unit", () => {
+    const periods = table(modelContract(declaration("liquidity-stress-1.0.0")), "periods[]");
+    expect(periods.fields.find(field => field.name === "free.closingMinor")).toEqual({ name: "free.closingMinor", kind: "integer", unit: "currency_minor" });
+    expect(periods.fields.some(field => field.name === "free" || field.name.startsWith("contractualCoverageRatio."))).toBe(false);
+    const study = json("tests/reference_studies/liquidity-2026-12-03-observed.json");
+    const free = resultSeries(periods, study.cases[0].observed).find(series => series.field === "free.closingMinor")!;
+    expect(free.points.map(point => point.exact)).toEqual(["100", "70", "10", "10"]);
+    const spread = table(modelContract(declaration("fund-cash-dispersion-1.1.0")), "periodDispersion.periods[]").fields;
+    expect(["calledMinor.min", "calledMinor.mean", "calledMinor.nonzeroCount"].map(name => spread.find(field => field.name === name)?.unit)).toEqual(["currency_minor", "currency_minor", null]);
   });
 
   it("refuses something that is not a declaration", () => {

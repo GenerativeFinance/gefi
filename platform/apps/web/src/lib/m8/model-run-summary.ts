@@ -49,7 +49,7 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
   if (number !== null) return `${text} (about ${Number((number * 100).toPrecision(6))}%)`;
   const short = text.replace(/^(about \S+) \(exactly [^)]*\)/, "$1");
   if (kind === "minor_units" && isFraction(value) && value.numerator !== null && !text.endsWith("minor units")) return `${short} minor units`;
-  if (kind === "basis_points" && value !== null) return `${short} basis points`;
+  if (kind === "basis_points" && value !== null && !text.endsWith("basis points")) return `${short} basis points`;
   return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : short;
 }
 

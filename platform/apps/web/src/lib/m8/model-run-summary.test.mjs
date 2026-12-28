@@ -76,3 +76,8 @@ test("rows and groups are no single result, and the tables start with the main f
   assert.equal(orderedTables(nested, [tables[1]], { rows: [{ pnl: null }] })[0].fields.length, 3);
   assert.deepEqual(mainResults(null, { valueMinor: "1" }), []);
 });
+
+test("states basis points once, whether or not the field's name holds the unit", () => {
+  assert.equal(mainText({ name: "entrySpreadBps", kind: "basis_points", value: 10 }, null), "10 basis points");
+  assert.equal(mainText({ name: "spread", kind: "basis_points", value: 10 }, null), "10 basis points");
+});
