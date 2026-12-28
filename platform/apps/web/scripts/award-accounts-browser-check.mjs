@@ -31,12 +31,12 @@ const audit = (await api("finance", "/v1/members")).body.items.find(row => row.d
 const stored = async () => (await api("finance", `${funding}/awards`)).body;
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH }), errors = [];
-async function as(person, width = 1280) {
+async function as(person, width = 1280, path = "/funding/awards", ready = page => part(page, "Award pilot")) {
   const page = await (await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2, timezoneId: "Europe/Zurich" })).newPage(); page.setDefaultTimeout(10_000);
   page.on("pageerror", error => errors.push(`${person}: ${error}`));
   for (const path of ["control", "workspace"]) await page.route(`${base}/api/${path}/**`, route => route.continue({ headers: { ...route.request().headers(), authorization: `Bearer gho_${person}` } }));
-  await page.goto(`${base}/funding/awards`, { waitUntil: "networkidle" });
-  await page.getByRole("combobox", { name: "Project", exact: true }).selectOption(project); await part(page, "Award pilot").waitFor();
+  await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
+  await page.getByRole("combobox", { name: "Project", exact: true }).selectOption(project); await ready(page).waitFor();
   return page;
 }
 const part = (page, name) => page.getByRole("region", { name, exact: true }), said = (page, text) => page.getByRole("status").getByText(text).waitFor(), alert = (page, text) => page.getByRole("alert").getByText(text).waitFor();
@@ -68,6 +68,24 @@ try {
   assert.deepEqual(await Promise.all(["Promised", "Arrived", "Still to come", "Spent under the award", "Arrived and not spent"].map(term => fact(award, term))), ["100,000.00 USD", "40,000.00 USD", "60,000.00 USD, of which 10,000.00 USD only at the end", "15,000.00 USD", "25,000.00 USD"]);
   await award.getByText(/The 25,000\.00 USD left may only be spent on this award, not on other salaries or bills/).waitFor();
   await finance.screenshot({ path: `${output}/award.png`, fullPage: true });
+
+  // A funding need starts with the award money that was left before its cash result starts. The later receipt is not in it.
+  const early = { id: "early", applicationId: "pilot", date: "2025-12-20", amountMinor: "50000", settlementRef: "TX-0", evidenceSha256: sha("Early letter") };
+  await post("finance", `${funding}/awards/receipts`, { ...early, after: 0, voided: false });
+  const need = await as("finance", 390, "/funding/applications", page => part(page, "How much is needed, and by when")), gaps = part(need, "How much is needed, and by when");
+  const ask = async () => { await unfold(gaps, "Calculate from approved cash results"); await fill(gaps, { "Dated cash result (run identifier)": approved.runId }); await press(gaps, "Read these results"); };
+  await ask();
+  const left = gaps.getByRole("group", { name: "Money left from awards" }); await left.getByText("pilot: 500.00 USD").waitFor();
+  assert.equal(await gaps.getByLabel("Cash at the start that may not be spent on this, in USD").inputValue(), "500.00");
+  assert.match(await gaps.getByLabel("Where that restriction is recorded").inputValue(), /^award-accounts:[0-9a-f]{64}$/);
+  assert.ok(await need.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "no sideways scrolling at 390 px");
+  await left.locator("xpath=..").screenshot({ path: `${output}/funding-need.png` });
+  await fill(gaps, { "Company or unit": "company", "First of the 91 days": "2026-02-01", "Information from this day or earlier": "2026-01-05", "Reserve to keep in USD": "9000" }); await press(gaps, "Calculate and store");
+  await gaps.getByTestId("gap").waitFor();
+  const newest = (await api("finance", `${funding}/gaps`)).body.gaps, opening = await Promise.all(newest.map(async row => (await api("finance", `${funding}/gaps/${row.id}`)).body.gap.openingSpendableMinor)), sorted = opening.map(BigInt).sort((a, b) => a < b ? -1 : 1);
+  assert.equal(sorted.length, 2); assert.equal(sorted[1] - sorted[0], 50000n, "the opening balance is lower by what the award keeps apart");
+  await post("finance", `${funding}/awards/receipts`, { ...early, after: 1, voided: true });
+  await finance.reload({ waitUntil: "networkidle" }); await choose(finance, "Project", project); await award.waitFor();
 
   const reports = part(finance, "Reports for a funder");
   await unfold(reports, "Prepare a report");

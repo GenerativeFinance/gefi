@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import type { z } from "zod";
-import { cashCall, formatMinor } from "@/lib/m8/authorized-cash";
-import { gapResponse, gapsResponse, INSTRUMENT, RECEIPT_STATE, runReceipts, toUnits, type Ladder, type RunReceipts, type StoredGap } from "@/lib/m8/funding-records";
+import { cashAmountText, cashCall, formatMinor } from "@/lib/m8/authorized-cash";
+import { keptApart, problemText, unspentResponse, type Unspent } from "@/lib/m8/award-accounts";
+import { explainFunding, gapResponse, gapsResponse, INSTRUMENT, RECEIPT_STATE, runReceipts, toUnits, type Ladder, type RunReceipts, type StoredGap } from "@/lib/m8/funding-records";
 import { Table } from "./dataset-parts";
 import { FinancingComparison } from "./financing-comparison";
 import { Choice, Entries, field, submit, Text, useSend } from "./funding-parts";
@@ -39,14 +40,29 @@ function GapView({ stored: { gap, planIsIndependent, request } }: { stored: Stor
   </div>;
 }
 
+/** Money from an award that was in the opening balance and may only be spent on that award. The person can still change the amount. */
+function AwardsAtStart({ apart, read, error, runs }: { apart: ReturnType<typeof keptApart> | null; read: Unspent | null; error: string; runs: RunReceipts }) {
+  const money = (minor: string) => formatMinor(minor, runs.digits, runs.currency);
+  if (!apart || !read) return <p className="sm" role="alert">The awards could not be read: {explainFunding(error)} Enter the amount yourself.</p>;
+  if (!apart.counted.length && !apart.unknown.length) return <p className="sm mu">No award of this project had money left before {read.before}.</p>;
+  return <div className="col sm" role="group" aria-label="Money left from awards">
+    {apart.counted.length > 0 && <><p>Filled in from the award records, before {read.before}:</p><ul>{apart.counted.map(row => <li key={row.applicationId}>{row.applicationId}: {money(row.unspentMinor!)}</li>)}</ul><p className="mu">Lower it only if this money is not in the opening balance of the cash result, for example because it is in a separate account.</p></>}
+    {apart.unknown.length > 0 && <><p>Not known, and not in the amount above:</p><ul>{apart.unknown.map(row => <li key={row.applicationId}>{row.applicationId}: {row.problem ? problemText(row.problem) : "It is counted with other decimals than the cash result."}</li>)}</ul></>}
+  </div>;
+}
+
 function GapForm({ base, onDone, onError }: { base: string; onDone: (gap: StoredGap) => Promise<void>; onError: (code: string) => void }) {
   const send = useSend(), [ids, setIds] = useState({ dated: "", plan: "" }), [runs, setRuns] = useState<{ dated: RunReceipts; plan: RunReceipts } | null>(null), [ideas, setIdeas] = useState<WhatIf[]>([]), [problem, setProblem] = useState(""), [busy, setBusy] = useState(false);
+  const [awards, setAwards] = useState<{ read: Unspent | null; error: string }>({ read: null, error: "" });
   const planId = ids.plan || ids.dated, change = (next: Partial<typeof ids>) => { setIds({ ...ids, ...next }); setRuns(null); };
+  const apart = runs && awards.read && keptApart(awards.read, runs.dated.currency, runs.dated.digits);
   async function read() {
     setBusy(true); onError(""); setProblem("");
     const [dated, plan] = await Promise.all([ids.dated, planId].map(id => cashCall(`/v1/financial/cash-runs/${encodeURIComponent(id)}/artifact`, runReceipts)));
-    setBusy(false);
-    if (!dated!.ok) return onError(dated!.error); if (!plan!.ok) return onError(plan!.error);
+    if (!dated!.ok || !plan!.ok) { setBusy(false); return onError(!dated!.ok ? dated!.error : !plan!.ok ? plan!.error : ""); }
+    // The opening balance is from the start of the cash result, so only what was left before that day is in it.
+    const left = await cashCall(`${base}/awards/unspent/${dated!.data.startDate}`, unspentResponse);
+    setBusy(false); setAwards(left.ok ? { read: left.data, error: "" } : { read: null, error: left.error });
     setRuns({ dated: dated!.data, plan: plan!.data });
   }
   async function calculate(form: FormData) {
@@ -70,8 +86,9 @@ function GapForm({ base, onDone, onError }: { base: string; onDone: (gap: Stored
       <label className="col sm">First of the 91 days<input className="btn" type="date" name="start" required /></label>
       <label className="col sm">Information from this day or earlier<input className="btn" type="date" name="cutoff" required /></label>
       <label className="col sm">Reserve to keep in {runs.dated.currency}<input className="btn" name="reserve" inputMode="decimal" required /></label>
-      <label className="col sm">Cash at the start that may not be spent on this, in {runs.dated.currency}<input className="btn" name="restricted" inputMode="decimal" defaultValue="0" required /></label>
-      <label className="col sm">Where that restriction is recorded<input className="btn" name="source" maxLength={128} pattern="[A-Za-z0-9][A-Za-z0-9._:\-]*" placeholder="For example bank-letter-3" /></label>
+      <label className="col sm">Cash at the start that may not be spent on this, in {runs.dated.currency}<input className="btn" name="restricted" inputMode="decimal" defaultValue={apart ? cashAmountText(apart.minor, runs.dated.digits) : ""} required /></label>
+      <AwardsAtStart apart={apart} read={awards.read} error={awards.error} runs={runs.dated} />
+      <label className="col sm">Where that restriction is recorded<input className="btn" name="source" defaultValue={apart?.source} maxLength={128} pattern="[A-Za-z0-9][A-Za-z0-9._:\-]*" placeholder="For example bank-letter-3" /></label>
       {(planId === ids.dated ? ["dated"] as const : ["dated", "plan"] as const).flatMap(which => runs[which].receipts.map(row => <fieldset key={`${which}-${row.id}`} className="col sm"><legend className="b">{which === "plan" ? "Plan: " : ""}{row.id}, {formatMinor(row.amountMinor, runs[which].digits, runs[which].currency)} on {row.date}</legend>
         <Choice label="How certain is it?" name={`${which}-${row.id}-state`} options={RECEIPT_STATE} empty="Choose" /><Choice label="Where does it come from?" name={`${which}-${row.id}-instrument`} options={INSTRUMENT} empty="Choose" />
         <Choice label="What may it pay for?" name={`${which}-${row.id}-restriction`} options={{ unrestricted: "Anything", restricted: "Only a stated purpose" }} empty="Choose" /></fieldset>))}

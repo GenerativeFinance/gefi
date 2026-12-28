@@ -244,6 +244,7 @@ POSTGRES_LIVE_CASES = {
         "shows what is outstanding and unspent for USD 100,000, with USD 40,000 received and USD 15,000 spent",
         "splits one cost between awards but never charges it twice, and books one transfer once",
         "keeps an approved report for its known recipient when an invoice is corrected, and asks for a new review",
+        "names what is left of each award before a day, for the opening balance of a funding need",
         "stops counting a cost whose document may no longer be used, and names an overdue milestone",
         "stops an award's books when the funder changes the terms, until the new terms are entered",
         "keeps the books from others, and refuses writes that skip the service",

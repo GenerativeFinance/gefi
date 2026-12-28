@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { accountsResponse, HIDDEN, HIDE, NOT_COUNTED, verifyCopy } from "./award-accounts.ts";
+import { accountsResponse, keptApart, HIDDEN, HIDE, NOT_COUNTED, verifyCopy } from "./award-accounts.ts";
 import { explainFunding } from "./funding-records.ts";
 
 const source = (file) => readFileSync(new URL(`../../../../../${file}`, import.meta.url), "utf8");
@@ -26,4 +26,11 @@ test("an answer that adds the award to cash, or leaves a list out, is refused", 
   assert.equal(accountsResponse.safeParse(answer).success, true);
   assert.equal(accountsResponse.safeParse({ ...answer, cashAvailableChangeMinor: "5" }).success, false);
   for (const key of Object.keys(answer)) { const { [key]: _gone, ...rest } = answer; assert.equal(accountsResponse.safeParse(rest).success, false, key); }
+});
+
+test("a funding need keeps apart what is left of the awards in its currency, and never takes an unknown amount as zero", () => {
+  const award = (applicationId, unspentMinor, more = {}) => ({ applicationId, currency: "USD", minorDigits: 2, problem: null, unspentMinor, ...more }), read = awards => ({ before: "2026-01-01", through: "2025-12-31", reconciliationSha256: "a".repeat(64), awards });
+  const apart = keptApart(read([award("a", "2500000"), award("b", "50"), award("spent", "0"), award("euro", "70", { currency: "EUR" }), award("disputed", null, { problem: "award_disputed" }), award("other-decimals", "9", { minorDigits: 3 })]), "USD", 2);
+  assert.deepEqual([apart.minor, apart.source, apart.counted.map(row => row.applicationId), apart.unknown.map(row => row.applicationId)], ["2500050", `award-accounts:${"a".repeat(64)}`, ["a", "b"], ["disputed", "other-decimals"]]);
+  assert.deepEqual(keptApart(read([]), "USD", 2), { minor: "0", source: "", counted: [], unknown: [] });
 });

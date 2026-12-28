@@ -45,6 +45,7 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2287 | `/reviews/cash` and `/funding/applications`: questions about one version that stop its approval, with a list for the person asked. It has migration 0086 | #1558 |
 | #2289 | `/data/setup`: what the terms allow for each accepted file, and what stops the rest | #1537 |
 | #2291 | `/admin/activity/exports`: access to the audit history of one project only | #1557 |
+| #2292 | `/funding/applications`: a funding need keeps apart the money left from awards | #1568, #1573 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 
@@ -137,7 +138,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1567 | Notice checks in #2164 | Import and change tracking of official notices |
 | #1568 | #2177, with a screen in #2214. Fees, repayment, a debt limit and dilution are in #2286 | GF-M42 to GF-M44, after their models qualify (#154 to #156) |
 | #1569, #1571, #1572 | Stored, served and tested in #2164 | The screen is in #2214. Independent review |
-| #1573 | Award terms, receipts, costs, reports and files are stored, served and on a screen | Independent review. The unspent amount is entered in the cash schedule by hand |
+| #1573 | Award terms, receipts, costs, reports and files are stored, served and on a screen | Independent review. A funding need reads the unspent amount since #2292 |
 | #1570 | Offers, claims, work, decisions, disputes and amounts are stored, served and on a screen | Independent review |
 | #1576 | #2047: an offline reference on synthetic events. The API makes none of the entitlement checks | Start condition not met: no approved pilot or test billing. The owner confirms the billable unit (a job or an attempt) |
 | #1233 | No PR runs the fixture | The owner names the component under test |

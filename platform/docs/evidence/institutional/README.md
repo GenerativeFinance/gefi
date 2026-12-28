@@ -115,11 +115,12 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
 
 - **Page:** `/funding/awards`
 - **Permission tests:**
+  - "names what is left of each award before a day, for the opening balance of a funding need"
   - "splits one cost between awards but never charges it twice, and books one transfer once"
   - "keeps an approved report for its known recipient when an invoice is corrected, and asks for a new review"
   - "keeps the books from others, and refuses writes that skip the service"
 - **Owner decides:** nothing new. Real funders wait for #1254.
-- **Missing:** money left from an award is entered in a funding need by hand.
+- **Missing:** the service does not refuse a funding need that keeps apart less than the award books say. The page fills the amount in.
 
 ### Sponsorships and bounties (#1570)
 
