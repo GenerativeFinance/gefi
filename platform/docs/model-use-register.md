@@ -55,8 +55,13 @@ return 409. Stored runs stay readable, and other versions, projects and institut
 | `model_use_not_current` | At least one deterministic use was validated, and none is current: each has an open case, or its evidence, review date or exception has passed |
 
 The dates are compared on every request, so a passed date counts even when nobody has opened the register. A version without
-a validated use depends on its activation alone. The run screen shows both reasons in plain words. Cash runs of GF-M38 through
-the older cash route and the public calculators do not ask the register.
+a validated use depends on its activation alone. The run screen shows both reasons in plain words. The public calculators do
+not ask the register.
+
+Cash runs (`/v1/financial/cash-runs` and `/v1/ai/tools/project_cash`) follow the same rule (#2308). A cash version has its own
+registry ID, `<modelId>-v<version>`, and only a use registered for that exact ID governs it. **Suspending the catalogue version
+`runway-1_0_0` does not stop cash runs, and the other way round.** They are different builds, and nothing in the register links
+them. A decision that should cover both has to be recorded for both, by the people named in each use.
 
 ## Isolation
 

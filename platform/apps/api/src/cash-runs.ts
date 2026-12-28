@@ -13,6 +13,7 @@ import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
+import { versionUseStop } from "./model-use.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
 import { currentDatasetUse, matchesCurrentDatasetBindings, snapshotAsOf } from "./dataset-rights.js";
 import { institutionalReportMethods, type ReportSourceResult } from "./institutional-reports.js";
@@ -98,7 +99,14 @@ export type CashRunOptions = {
   /** #1266: a version declared `snapshot` is refused with `dataset_binding_required` when the policy binds no snapshot.
    * Undefined, or undefined for a version, means nothing is declared for it and no refusal applies. */
   dataRequirement?: DataRequirementResolver;
+  /** The clock for review and expiry dates in the model-use register. It is read inside each transaction. */
+  now?: () => Date;
 };
+
+/** The register of model uses (#1543) stops new calculations of this exact version. Recorded runs stay readable. */
+export class CashVersionStopped extends Error {
+  constructor(readonly reason: NonNullable<ReturnType<typeof versionUseStop>>) { super(reason); }
+}
 
 const artifactBytes = 4 * 1024 * 1024;
 const criteria = [{ id: "cash_schema", metricId: "cash_artifact_valid", unit: "boolean", operator: "eq", threshold: 1,
@@ -108,6 +116,7 @@ const sha256 = (content: string) => createHash("sha256").update(content).digest(
 export function cashRunService(repo: Repository, tenant: string, options: CashRunOptions) {
   if (repo.kind !== "postgres") throw new Error("cash_storage_required");
   const { producer } = options;
+  const clock = options.now ?? (() => new Date());
   const engine = { id: "cashflow-1-0-0", sha256: producer.engineDigest, bytes: producer.engineBytes, mediaType: "application/x-python" };
 
   type Work<T> = (state: MemoryStore, actor: Principal, accessFor: (projectId?: string) => Admission) => Promise<T>;
@@ -164,6 +173,18 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       if (!(error instanceof Error) || error.message !== "not_found") throw error;
     }
     if (!current) throw new AccessError(403, "cash_dataset_rights_unavailable");
+  }
+
+  /**
+   * Why the register stops new calculations of a cash version, or null. The match is on the project's own registry id
+   * `<modelId>-v<version>`, the id a use is registered for. A decision about the catalogue version (`runway-1_0_0`) names
+   * another id and is never carried over by name, family or engine (#2308).
+   */
+  const stopOf = (state: MemoryStore, projectId: string, versionId: string) =>
+    versionUseStop(state, { tenantId: tenant, projectId }, versionId, "deterministic", clock());
+  function requireRunnable(state: MemoryStore, projectId: string, versionId: string) {
+    const stop = stopOf(state, projectId, versionId);
+    if (stop) throw new CashVersionStopped(stop);
   }
 
   async function context(state: MemoryStore, actor: Principal, ids: CashIdentity) {
@@ -369,6 +390,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
         const prior = previous(state, actor, key, inputHash);
         if (prior) return { prior: await readRecord(state, actor, access, prior) };
         const binding = await context(state, actor, ids);
+        requireRunnable(state, ids.projectId, binding.version.id);
         if (binding.policy.currency !== input.input.currency || binding.policy.minorDigits !== input.input.minorDigits) {
           throw new Error("cash_currency_metadata_mismatch");
         }
@@ -464,6 +486,8 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
         const prior = previous(state, actor, key, inputHash);
         if (prior) return readRecord(state, actor, access, prior);
         if (canonical(await context(state, actor, ids)) !== canonical(admission.binding)) throw new Error("stale_model_context");
+        // Checked again under the write lock: a suspension or a passed date during the calculation stores nothing.
+        requireRunnable(state, ids.projectId, version.id);
         const createdAt = new Date(attempt.createdAt);
         const common = { organizationId: tenant, projectId: ids.projectId, manifestId: manifest.manifestId };
         const attemptId = scopedDomainId(ids.projectId, attempt.id);
@@ -566,6 +590,8 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
           return { prior: replayView(state, prior) };
         }
         const { body } = original.manifest;
+        // An approximate rerun is a new calculation. An exact replay only checks the recorded bytes, so it stays possible.
+        if (mode === "approximate_rerun") requireRunnable(state, scope.projectId, body.modelVersionId);
         const createdAt = new Date();
         const attempt = Attempt.parse({ id: randomUUID(), runId: original.attempt.runId,
           manifestId: original.manifest.manifestId, parentAttemptId: original.attempt.id, createdAt: createdAt.toISOString() });
@@ -643,14 +669,16 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
           const current = await readRecord(state, actor, access, row);
           const output = originalArtifact(state, row, current.receipt).receipt;
           if (canonical(output) !== canonical(originalOutput)) throw new Error("cash_artifact_integrity_failed");
+          if (mode === "approximate_rerun") requireRunnable(state, scope.projectId, original.manifest.body.modelVersionId);
         } catch (error) {
           const denied = error instanceof AccessError && error.status === 403;
+          const stopped = error instanceof CashVersionStopped ? error : undefined;
           if (record.completedAt === null) {
             record.result = { ...result, status: "blocked", outputMatch: null, outputDigest: null,
-              reason: denied ? "rerun_policy_denied" : "original_artifact_unavailable_or_corrupt" } satisfies ReplayReceipt;
+              reason: denied ? "rerun_policy_denied" : stopped?.reason ?? "original_artifact_unavailable_or_corrupt" } satisfies ReplayReceipt;
             record.completedAt = new Date();
           }
-          return { denied, view: replayView(state, record) };
+          return { denied, stopped, view: replayView(state, record) };
         }
         if (record.completedAt) return { view: replayView(state, record) };
         const now = new Date();
@@ -675,6 +703,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
         return { view: replayView(state, record) };
       });
       if (committed.denied) throw new AccessError(403, "rerun_policy_denied");
+      if (committed.stopped) throw committed.stopped;
       return committed.view;
     },
     discover(principal: Principal, projectId: string) {
@@ -695,6 +724,13 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
           }
         }
         return { projectId, contexts };
+      });
+    },
+    /** Whether the register stops new calculations of one cash version, for the version's own page. */
+    executionStop(principal: Principal, projectId: string, versionId: string) {
+      return tx(principal, async (state, _actor, accessFor) => {
+        allowed(accessFor(projectId), { tenantId: tenant, projectId: Id.parse(projectId) }, "models:read");
+        return stopOf(state, projectId, versionId);
       });
     },
     projects(principal: Principal) {

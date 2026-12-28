@@ -53,7 +53,7 @@ export function createProvisionedDatasetRepository(repository: Repository, princ
   return createDatasetRepository(repository, principal, { ...datasetAuthority, now, sources });
 }
 
-async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, identity: CashIdentity) {
+export async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, identity: CashIdentity) {
   const scope = { tenantId: actor.organizationId, projectId: identity.projectId };
   if (!activeProject(state, actor, scope.projectId)) return;
   const policy = state.cashPolicies.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&

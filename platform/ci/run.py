@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import fnmatch
 import hashlib
 import json
 import os
@@ -150,6 +151,9 @@ POSTGRES_FIXTURES = {
     "test-model-use.sh": {
         "postgres-model-use": "tests/model-use.test.ts",
         "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+        # #2308: cash runs of a version that the register has stopped.
+        "postgres-cash-model-use": "tests/cash-model-use.test.ts",
+        "postgres-cash-model-use-restart": "tests/cash-model-use-restart.test.ts",
     },
     # #1547: the durable final-holdout register, through the restricted role and across a server crash.
     "test-holdout-studies.sh": {
@@ -402,6 +406,19 @@ POSTGRES_LIVE_CASES = {
         "settles races between suspension, reinstatement and release without losing either side",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
+    "postgres-cash-model-use": tuple("cash runs under the model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "finds the governing use by the project's exact version id and never by the catalogue version's name",
+        "refuses a suspended version on both routes before the calculation and keeps recorded results readable",
+        "stores nothing when the version is suspended during the calculation, and the same key works after reinstatement",
+        "stops at the exact review date, also when it passes during the calculation, unless another use is current",
+        "answers a caller without the rights as before, so the refusal tells them nothing about the case",
+        "treats an approximate rerun as a new calculation and an exact replay as a check of the recorded bytes",
+        "leaves a suspended version and one recorded run for the restart check",
+    )),
+    "postgres-cash-model-use-restart": (
+        "cash runs under the model-use register after a PostgreSQL restart refuses new runs, returns the recorded one and calculates again once the version is reinstated",
+    ),
     "postgres-model-use-restart": (
         "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
         "withholds the claim",
@@ -948,14 +965,17 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=None, python=None, log=None):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
     if each:
-        # Every file that `each` names is its own process with its own time limit, three at a time. The other files run
-        # as one more part. The counts are the sums, and a part that collected nothing empties the whole suite.
-        files = [None, *sorted(path.name for path in folder.glob(each))]
+        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files
+        # are dealt out over eight more. The counts are the sums, and a part that collected nothing empties the whole suite.
+        names = sorted(path.name for path in folder.glob(pattern))
+        own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
+        rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
+        files = [part for part in (*(rest[start::8] for start in range(8)), *([name] for name in own)) if part]
         logs = [[] for _ in files]
         with ThreadPoolExecutor(max_workers=3) as pool:
-            parts = list(pool.map(lambda name, lines: run_python_suite(folder, name or pattern, extra_paths, () if name else (*exclude, each), python=python, log=lines),
+            parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
                                   files, logs))
         if log is not None:
             log.extend(line for lines in logs for line in lines)
@@ -1006,8 +1026,10 @@ def python_tests():
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
         # module whose bytes are pinned by retained evidence cannot add the path itself.
         # The GF-M files run a whole registered experiment for each fault they test. In one process with the others they
-        # reached the limit of 600 s on a hosted runner, and each new model adds one.
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (), "test_gf_m*.py"),
+        # reached the limit of 600 s on a hosted runner, and each new model adds one. The other two are the slowest of the
+        # rest. The rest reached the limit too, so it runs in eight parts.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (),
+         ("test_gf_m*.py", "test_gfm_experiments.py", "test_holdout_register.py")),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
