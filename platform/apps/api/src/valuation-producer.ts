@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "commodity-flow-interface-1_1_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-commodities-flow-nowcast", module: "commodity_flow_110", entry: "estimate_observed_flows", tag: "commodity-flow-interface-1.1.0",
+    declarationDigest: "4bd7914c5cdc126ef603345f7ef775f7ddff5f609e8cab2f6218300f791d0749",
+    dependencies: ["commodity_flow_interface", "commodity_flows", "forecast_common", "reference_common"],
+  },
   "filing-sentiment-1_1_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-sentiment-from-filings", module: "filing_sentiment_110", entry: "analyse_filing", tag: "filing-sentiment-1.1.0",
@@ -444,6 +450,9 @@ const moduleHashes: Record<string, string> = {
   trade_doc_120: "7bb6e7cb34b5f1658e87de499838c8dc996839c770ddfafcebde2411a72bb962",
   filing_sentiment: "f01d4fe03546bf66e92eec0f997a6f0ee81d4fe34f65ad3d8542b1286d2cc06b",
   filing_sentiment_110: "b3e336e02d4c81e3925be6de3068f5d51086b5cab65122d6f6430276dacf63f8",
+  commodity_flow_interface: "8f19d58f3fab6b2e76a7a9b4adc5d38188b7eef235c1da082f67c6820276d418",
+  commodity_flows: "5ade9d9e1a30eeb0a183dbc69d6cc000d83081a5af4fd70e65b2c524aa52ebe6",
+  commodity_flow_110: "c29f1e64ce2841df3be6f0f8f42ffd05ca7c3d49a131e2261c73e01e4a827863",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

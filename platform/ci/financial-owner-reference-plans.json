@@ -12205,5 +12205,218 @@
         }
       }
     }
+  },
+  {
+    "id": "commodity-flow-110-2026-12-28",
+    "modelDefinitionId": "model-commodities-flow-nowcast",
+    "producer": "gefi_quant.commodity_flow_110.estimate_observed_flows",
+    "fixtureSha256": "2b9645cb95c748a4be036f478cc1ca9b5ff5b4e5534136dd6a0fd4aed842be23",
+    "protocolDigest": "986f08a7199a60506996aebf115e4399983b101b761c2ac1b47a84f8f0442a88",
+    "population": [
+      "a_correction_of_another_ship",
+      "a_factor_that_cannot_be_right",
+      "a_factor_that_repeats_the_definition",
+      "a_port_outside_every_corridor",
+      "a_quantity_that_is_corrected",
+      "a_ship_that_has_not_arrived",
+      "a_sunday_and_a_monday",
+      "a_week_that_begins_in_the_old_year",
+      "ais_before_satellites",
+      "before_the_first_change",
+      "between_the_two_changes",
+      "cubic_metres_of_oil",
+      "exactly_the_lowest_share",
+      "one_cubic_metre",
+      "one_ship_whose_record_changes_twice",
+      "proof_required_blocked",
+      "received_at_the_moment_of_arrival",
+      "the_last_day_of_the_calendar",
+      "the_same_source_twice",
+      "tonnes_of_oil",
+      "tonnes_of_oil_without_a_factor",
+      "two_corrections_of_one_record",
+      "two_records_of_one_ship",
+      "two_voyages_a_day_apart",
+      "two_voyages_with_a_shorter_limit"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "cells.0.coverage": {
+        "unit": "share of the ships",
+        "denominator": 1
+      },
+      "cells.6.coverage": {
+        "unit": "share of the ships",
+        "denominator": 1
+      },
+      "cells.0.coverageFlag": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      },
+      "cells.2.coverageFlag": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "cells.6.coverageFlag": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "priceImpact.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "voyages.0.conversion": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      },
+      "voyages.0.source": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "cells.0.estimate": {
+        "unit": "tonnes or barrels",
+        "denominator": 10
+      },
+      "cells.0.interval.lower": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.0.interval.upper": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.0.observedQuantity": {
+        "unit": "tonnes or barrels",
+        "denominator": 7
+      },
+      "cells.1.estimate": {
+        "unit": "tonnes or barrels",
+        "denominator": 4
+      },
+      "cells.1.interval.lower": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.1.interval.upper": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.2.estimate": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.2.observedQuantity": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.6.estimate": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.6.interval": {
+        "unit": "tonnes or barrels",
+        "denominator": 1
+      },
+      "cells.6.observedQuantity": {
+        "unit": "tonnes or barrels",
+        "denominator": 3
+      },
+      "cells.0.voyages": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "counts.mergedDuplicates": {
+        "unit": "count",
+        "denominator": 4
+      },
+      "counts.notYetReceived": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "counts.provisionalArrival": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "counts.supersededRevisions": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "counts.unmappedLane": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "cells.1.unit": {
+        "unit": "named unit, week or record",
+        "denominator": 1
+      },
+      "voyages.0.mergedRecordIds.0": {
+        "unit": "named unit, week or record",
+        "denominator": 1
+      },
+      "voyages.0.mergedRecordIds.1": {
+        "unit": "named unit, week or record",
+        "denominator": 1
+      },
+      "voyages.0.voyageId": {
+        "unit": "named unit, week or record",
+        "denominator": 2
+      },
+      "voyages.0.week": {
+        "unit": "named unit, week or record",
+        "denominator": 2
+      },
+      "voyages.0.quantity.denominator": {
+        "unit": "exact fraction",
+        "denominator": 2
+      },
+      "voyages.0.quantity.numerator": {
+        "unit": "exact fraction",
+        "denominator": 2
+      },
+      "voyages.0.relativeError.denominator": {
+        "unit": "exact fraction",
+        "denominator": 1
+      },
+      "voyages.0.relativeError.numerator": {
+        "unit": "exact fraction",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "42916ac28ca62a1dab90abc0348e492c1407055d460cf02752b247355e390770",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M05",
+      "algorithmVersion": "commodity-flow-interface-1.1.0",
+      "unitlessOutcomes": {
+        "tonnes_of_oil_without_a_factor": {
+          "errorCode": "CROSS_DIMENSION_CONVERSION_UNDECLARED",
+          "field": "observations.0.unit"
+        },
+        "a_factor_that_cannot_be_right": {
+          "errorCode": "CONVERSION_CONTRADICTS_DEFINITION",
+          "field": "conversions.0.factor"
+        },
+        "two_corrections_of_one_record": {
+          "errorCode": "REVISION_FORK",
+          "field": "revisionOf"
+        },
+        "a_correction_of_another_ship": {
+          "errorCode": "REVISION_CHAIN",
+          "field": "x2"
+        }
+      }
+    }
   }
 ]

@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 71,
-    "experimentPassed": 70,
+    "withExperiment": 72,
+    "experimentPassed": 71,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 5,
-    "noAdmittedEvidence": 16,
-    "declaredVersions": 170,
+    "noAdmittedEvidence": 15,
+    "declaredVersions": 171,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 53,
+    "modelsWithRoutedApiVersion": 54,
     "ownersAssigned": 0
   },
   "models": [
@@ -324,16 +324,39 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "78ec31d4d011fcdd3b3c5d603b9a376d870fa6cbdeb64f9aac93cfe2533802d6",
+        "registeredAt": "2026-12-28",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "commodity-flow-110-2026-12-28",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "commodity-flow-110-2026-12-28"
+      ],
       "declaredVersions": [
         {
           "version": "commodity-flow-interface-1.0.0",
           "file": "commodity-flow-interface-1.0.0.json",
           "sha256": "86ef78c8e167370b608a3ad7071546e3896a4aceb8b93baa54b9d57e034c7737",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "commodity-flow-interface-1.1.0",
+          "file": "commodity-flow-interface-1.1.0.json",
+          "sha256": "4bd7914c5cdc126ef603345f7ef775f7ddff5f609e8cab2f6218300f791d0749",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
@@ -364,7 +387,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "commodity-flow-interface-1_1_0"
+      ],
       "issue": 118,
       "owner": "unassigned"
     },

@@ -24,7 +24,7 @@ def comparable(report):
 class ProtocolRevisionTests(unittest.TestCase):
     def test_the_newest_version_is_what_runs_and_measures_exactly_what_v1_does(self):
         self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], list(REVISED))
-        self.assertEqual(len(gfm.experiments()), 71)
+        self.assertEqual(len(gfm.experiments()), 72)
         for experiment in REVISED:
             first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment)
             self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', NEWEST[experiment]), experiment)
@@ -125,7 +125,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.assertEqual({**plan, 'randomness': {'kind': 'deterministic'}}, protocol)
         # The bytes committed before any measuring code existed.
         self.assertEqual(gfm.sha256(plan_bytes), '3648f7027cd398c1fd6741084a1a7cbd40c2a2b86e3582dc55d3724bfa879d12')
-        self.assertEqual(sorted(p.name for p in (gfm.PROTOCOLS / 'plans').iterdir()), [f'GF-M{n:02d}.json' for n in (2, 3, 4, 7, 8, 9, 13, 14, 33, 34, 35, 36, 37, 40, 41, 50, 53, 55, 57, 58, 60, 70, 73, 75)])
+        self.assertEqual(sorted(p.name for p in (gfm.PROTOCOLS / 'plans').iterdir()), [f'GF-M{n:02d}.json' for n in (2, 3, 4, 5, 7, 8, 9, 13, 14, 33, 34, 35, 36, 37, 40, 41, 50, 53, 55, 57, 58, 60, 70, 73, 75)])
 
         def refused(message, edit=lambda d: None, change_plan=False):
             folder = tempfile.TemporaryDirectory()

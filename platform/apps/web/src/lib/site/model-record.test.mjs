@@ -131,7 +131,7 @@ test("a rule or a question keeps the words that say what it is about and the con
     return lost(sourceOf(record(id), rule).path, { ...rule, text: rule.text.replace(remove, "") });
   };
   assert.match(cut("GF-M55", "positionScale x sum", /^.*: (?=positionScale)/), /^its subject: .*fraction_of_capital\):$/);
-  assert.equal(cut("GF-M05", "linear sum", /^Interval: /), "its subject: Interval:");
+  assert.equal(cut("GF-M57", "gross minus transaction", /^Net PnL: /), "its subject: Net PnL:");
   assert.match(cut("GF-M15", "sum over simple paths", /; computed only when.*$/), /^its condition: ; computed only when/);
   // A use case names every model that it links to. The question of these five pairs is answered by another model of the use case.
   for (const [id, use] of [["GF-M15", "triage-fraud-alerts"], ["GF-M17", "review-trade-documents"], ["GF-M81", "assess-bank-capital"], ["GF-M82", "stress-test-liquidity"], ["GF-M83", "stress-test-liquidity"]])
