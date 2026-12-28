@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 67,
-    "experimentPassed": 66,
+    "withExperiment": 68,
+    "experimentPassed": 67,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 5,
-    "noAdmittedEvidence": 20,
+    "noAdmittedEvidence": 19,
     "declaredVersions": 167,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 9,
     "studyOutcomeDisagreementPairs": 10,
-    "modelsWithRoutedApiVersion": 49,
+    "modelsWithRoutedApiVersion": 50,
     "ownersAssigned": 0
   },
   "models": [
@@ -983,30 +983,46 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "28857924ca244ef67554a3c98dd7bccd7d909b90e82190acbb5c84596171955d",
+        "registeredAt": "2026-12-28",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "payment-router-hand-2026-12-28",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "payment-router-hand-2026-12-28"
+      ],
       "declaredVersions": [
         {
           "version": "payment-router-1.0.0",
           "file": "payment-router-1.0.0.json",
           "sha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
-          "relation": "no_registered_experiment",
+          "relation": "admitted_version",
           "importClosure": "complete"
         },
         {
           "version": "payment-router-fee-tiers-1.0.0",
           "file": "payment-router-fee-tiers-1.0.0.json",
           "sha256": "7d9ac613e9164463c49b41c11df97e2b87c9347139b59be080ca7680cafa324c",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         },
         {
           "version": "payment-tier-route-eval-1.0.0",
           "file": "payment-tier-route-eval-1.0.0.json",
           "sha256": "b91d674e731e50f72f263350d7c4e5733284b1de99f85b267a10646b6ba8178c",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         }
       ],
@@ -1033,7 +1049,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "payment-router-1_0_0"
+      ],
       "issue": 127,
       "owner": "unassigned"
     },
