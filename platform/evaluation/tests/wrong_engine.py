@@ -11,24 +11,28 @@ import gfm_protocol_versions as versions
 ANSWERS = {}
 
 
-def report_with(experiment, corrupt):
-    """`corrupt(input, output)` returns the wrong answer. A true answer is calculated once and kept for the next fault."""
+def report_with(experiment, corrupt=None):
+    """`corrupt(input, output)` returns the wrong answer. A true answer is calculated once and kept for the next fault.
+    Without a fault the engine answers every call itself, and the first answer to each input is kept."""
     real = gfm.Runner.__init__
 
-    def broken(self, spec):
+    def replaced(self, spec):
         real(self, spec)
         model = self.function
 
         def wrapped(data):
             key = experiment, json.dumps(data, sort_keys=True)
-            if key not in ANSWERS:
-                try:
-                    ANSWERS[key] = model(copy.deepcopy(data))
-                except gfm.NumericalError as error:
-                    ANSWERS[key] = {'errorCode': error.code, 'field': error.field}
-            return corrupt(data, copy.deepcopy(ANSWERS[key]))
+            if corrupt is not None and key in ANSWERS:
+                return corrupt(data, copy.deepcopy(ANSWERS[key]))
+            try:
+                # Without a fault the engine gets the study's own object, so that the study sees whether it was changed.
+                answer = model(data if corrupt is None else copy.deepcopy(data))
+            except gfm.NumericalError as error:
+                answer = {'errorCode': error.code, 'field': error.field}
+            ANSWERS.setdefault(key, copy.deepcopy(answer))
+            return answer if corrupt is None else corrupt(data, answer)
         self.function = wrapped
-    with patch.object(gfm.Runner, '__init__', broken):
+    with patch.object(gfm.Runner, '__init__', replaced):
         return versions.run_experiment(experiment)
 
 
@@ -63,7 +67,7 @@ class WrongEngineCase(unittest.TestCase):
 
     def passes(self, executions, **values):
         """The registered outcome, with `values` keyed by the metric id written with underscores."""
-        report = versions.run_experiment(self.EXPERIMENT)
+        report = report_with(self.EXPERIMENT)
         self.assertEqual(report['status'], 'passed', report['criterionOutcomes'])
         self.assertEqual(report['population']['modelExecutions'], executions)
         found = {m['id'].replace('-', '_'): m['value'] for m in report['metrics']}
