@@ -72,13 +72,17 @@ test("the map covers the 92 catalogue models, each with a public page, and guide
   assert.deepEqual(rows.filter((row) => row.pageShowsAnother).map((row) => row.catalogueId), ["GF-M38"]);
   for (const row of rows) assert.ok(row.guide === "none" || row.actions === "run", row.catalogueId);
   assert.deepEqual(rows.filter((row) => row.guide === "current").map((row) => row.versionId).sort(), MODEL_GUIDES.map((guide) => guide.versionId).sort());
+  // Each version shows the owner of its own record (#2324). fund-cash-model-1.0.0 has a record that names nobody.
+  const owner = (versionId) => rows.find((row) => row.versionId === versionId)?.owner;
+  assert.deepEqual(["startup-1_0_0", "vc-valuation-1_0_0", "runway-1_0_0"].map(owner), ["Founder", "Founder", "Founder"]);
+  for (const row of rows.filter(({ catalogueId }) => catalogueId === "GF-M39")) assert.equal(row.owner, null);
   // The demo's MDL-0007 is another model: it may not appear as a version of GF-M38.
   assert.ok(!JSON.stringify(rows).includes("MDL-0007"));
 });
 
 test("a row whose version changed is withheld and leaves the search", () => {
   const changed = guideMap([{ definitionId: "model-vc-method-valuation", experimentId: "GF-M32", slug: "vc-method-valuation", name: "VC", evidenceState: "experiment_passed",
-    owner: "unassigned", routedApiVersions: ["vc-valuation-1_0_0"], declaredVersions: [{ version: "vc-valuation-1.0.0", sha256: "1".repeat(64) }] }]);
+    owner: "unassigned", routedApiVersions: ["vc-valuation-1_0_0"], declaredVersions: [{ version: "vc-valuation-1.0.0", sha256: "1".repeat(64), owner: null }] }]);
   assert.equal(changed[0].guide, "withheld");
 });
 

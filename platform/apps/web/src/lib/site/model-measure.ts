@@ -718,17 +718,23 @@ export type ModelPeople = Readonly<{
   sentences: readonly string[];
 }>;
 
+/** What the register says about owners, by exact version (#2324): an owner of one version is never given to another. */
+export function registerOwnerSentence(row: Pick<RegisterRow, "declaredVersions"> | null): string {
+  if (row === null) return REGISTER_OWNER_UNREAD;
+  const owned = row.declaredVersions.filter(({ owner }) => owner !== null), all = row.declaredVersions.length;
+  if (!owned.length) return NO_REGISTER_OWNER;
+  return `The evidence register records an owner for ${owned.length} of ${all} declared version${all === 1 ? "" : "s"}: ${owned.map(({ version, owner }) => `${version} (${owner})`).join(", ")}.`;
+}
+
 /** The maintainer, the owner role where a version file records one, what the evidence register says, and the plain facts that nobody is named and nothing has been rated. */
 export function modelPeople(model: string, row: RegisterRow | null): ModelPeople {
   const roles = OWNER_ROLES[model] ?? [];
-  const owner = (row as Readonly<Record<string, unknown>> | null)?.owner;
-  const assigned = typeof owner === "string" && owner !== "unassigned";
   return {
     roles,
     sentences: [
       MAINTAINER, MAINTAINER_MEANS,
       ...roles.map(ownerRoleSentence),
-      row === null ? REGISTER_OWNER_UNREAD : assigned ? "The evidence register records an owner for this model." : NO_REGISTER_OWNER,
+      registerOwnerSentence(row),
       NO_CONTRIBUTORS,
     ],
   };

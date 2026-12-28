@@ -110,6 +110,21 @@ The counts are not written here by hand. `docs/financial/model-evidence-register
 
 One row per catalogue model keeps these apart: the catalogue availability, the admitted experiment and its replay, attempt outcomes, reference studies, reference plans, declared versions with their import-closure state, registered studies (with `results_unread` and `no_results` named, never "not run"), outcome disagreements with their direction, routed API versions, the issue and the owner. Per-run values (source revision, manifest, attempt and result ids, times) are left out, so the file changes only when evidence changes.
 
+### Who answers for a version
+
+Ownership comes from the accountability records of #1278: the `owner` field of the declaration itself, or the companion file `declarations/accountability/<version>.json`. A record counts only for its own version and its own declaration bytes (SHA-256). It never carries over to the next version.
+
+| `declaredVersions[].ownership` | When | `owner` |
+|---|---|---|
+| `assigned` | Every record of the version names the same owner | That owner |
+| `unassigned` | There is no record, or it names nobody ("unassigned: ...", "pending ...") | `null` |
+| `conflicting` | The version's records disagree, also when one of them names nobody | `null` |
+| `stale` | A record names other bytes or another version | `null` |
+
+`ownerRecords` lists the files that were read, from the declarations folder. A model's own `owner` is a name only when every declared version has that same owner. Otherwise it is `unassigned`, even when one version has an owner. The totals `versionsOwner*`, `modelsWithOwner` and `modelsWithSomeVersionsOwned` are counted from these rows.
+
+An owner answers for the version. That is not an independent review, a permitted use or an authority to approve a release, and it changes no evidence state.
+
 To regenerate after an evidence change: run `python ci/run.py financial` from `platform/`, then copy `ci-results/financial-conformance/model-evidence-register.json` to `docs/financial/` and commit it.
 
 `summary.json` reports `totals` as `experimentCoverage` on every run, including `sharedComponents` and the replay counts (`replayExact`, `replayExceptWallClock`, `notReplayed`). `admittedVersions` is always 0 in this view: it never infers an admitted version.

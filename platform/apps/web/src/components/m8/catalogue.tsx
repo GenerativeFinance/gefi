@@ -73,7 +73,7 @@ export function Catalogue({ query, family, evidence, availability }: { query: st
     </div> : <StatePanel title="No matching specifications" action={{ href: "/models", label: "Clear catalogue filters" }}>{unknownEvidence && "The evidence filter in this address is not one the register uses, so nothing matches it. "}{unknownAvailability && "The availability filter in this address is not one this list uses, so nothing matches it. "}Search by name, web address or experiment ID, or clear the filters. This is an empty filter result, not a service failure.</StatePanel>}
     <details className="sm">
       <summary style={{ minHeight: 44, paddingBlock: 12 }}>What the evidence register holds across all models</summary>
-      <p>Across all {coverage.total} register rows, {coverage.withDeclaredVersion} models have a declared version, {coverage.withRoutedApiVersion} have a routed API version and {coverage.withOwner} have a monitoring owner. A declared or routed version is a record. It does not mean that you can run the model here.</p>
+      <p>Across all {coverage.total} register rows, {coverage.withDeclaredVersion} models have a declared version, {coverage.withRoutedApiVersion} have a routed API version, {coverage.withOwner} have an accountable owner for every version and {coverage.withOwnerForSomeVersions} have one for some versions. A declared or routed version is a record. It does not mean that you can run the model here.</p>
     </details>
   </section>;
 }

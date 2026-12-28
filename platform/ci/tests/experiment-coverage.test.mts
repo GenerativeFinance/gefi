@@ -390,7 +390,7 @@ const registerOf = async (change: (input: Awaited<ReturnType<typeof fixture>>) =
   const coverage = experimentCoverage(change(await fixture()) as Parameters<typeof experimentCoverage>[0]);
   return modelEvidenceRegister({ catalogue, coverage, discovery: discovery as never,
     referencePlans: [{ id: "runway-2026-12-04", modelDefinitionId: runway.id }, { id: "cash-owner-reference", modelDefinitionId: "cashflow-core" }],
-    declarationIssues: { "runway-1.0.0.json": 113 }, routedVersions: [{ versionId: "runway-1_0_0", definitionId: runway.id }] });
+    declarationIssues: { "runway-1.0.0.json": 113 }, ownerRecords: {}, routedVersions: [{ versionId: "runway-1_0_0", definitionId: runway.id }] });
 };
 const studyOf = (studyId: string, experimentId: string, recordedStatus: string | null) => ({
   protocolFile: `${studyId}-v1.json`, protocolSha256: "c".repeat(64), studyId, experimentId, catalogueExperimentId: experimentId.slice(0, 6),
@@ -428,7 +428,7 @@ test("#1277: register totals are computed from the rows and agree with the cover
   const { modelEvidenceRegister } = await import("../model-evidence-register.mts");
   const forged = { ...coverage, totals: { ...coverage.totals, experimentPassed: 2 } };
   assert.throws(() => modelEvidenceRegister({ catalogue, coverage: forged as never, discovery: { studies: [], studiesWithoutAttempts: [] } as never,
-    referencePlans: [], declarationIssues: {}, routedVersions: [] }), /register_totals_mismatch:experimentPassed:1!=2/);
+    referencePlans: [], declarationIssues: {}, ownerRecords: {}, routedVersions: [] }), /register_totals_mismatch:experimentPassed:1!=2/);
 });
 
 test("#1277: a study with retained but unread results is results_unread, never not run, and disagreements keep direction", async () => {
@@ -481,4 +481,81 @@ test("#1277: the lane's check fails with the stale model and field, the regenera
         && error.message.includes("python ci/run.py financial"));
     assert.equal(JSON.parse(read(join(output, "model-evidence-register.json"), "utf8")).models.length, 92);
   } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+// #2324: ownership comes from the #1278 record of the exact version and its exact bytes.
+const ownerOf = (owner: unknown, change: object = {}) => ({ path: "accountability/pilot-1.0.0.json", version: "pilot-1.0.0", declarationSha256: "a".repeat(64), owner, ...change });
+const pilot = { version: "pilot-1.0.0", sha256: "a".repeat(64) };
+
+test("#2324: an owner counts only for its own version and bytes, and a placeholder names nobody", async () => {
+  const { versionOwnership } = await import("../model-evidence-register.mts");
+  const state = (...records: ReturnType<typeof ownerOf>[]) => { const { ownership, owner } = versionOwnership(pilot, records); return [ownership, owner]; };
+  assert.deepEqual(state(ownerOf("Founder")), ["assigned", "Founder"]);
+  assert.deepEqual(state(ownerOf("Founder"), ownerOf(" Founder ", { path: "pilot-1.0.0.json" })), ["assigned", "Founder"]);
+  assert.deepEqual(state(), ["unassigned", null]);
+  for (const nobody of ["unassigned: no accountable owner is recorded until the #1255 model-owner decision", "Unassigned, pending #1255", "pending", "TBD", "", "  ", null, undefined, 7]) {
+    assert.deepEqual(state(ownerOf(nobody)), ["unassigned", null], String(nobody));
+  }
+  // A role whose name only starts like a placeholder is an owner.
+  assert.deepEqual(state(ownerOf("Pendingtown office")), ["assigned", "Pendingtown office"]);
+  // A changed declaration, or a record written for the version beside it.
+  assert.deepEqual(state(ownerOf("Founder", { declarationSha256: "b".repeat(64) })), ["stale", null]);
+  assert.deepEqual(state(ownerOf("Founder", { version: "pilot-1.0.1" })), ["stale", null]);
+  // Two records that disagree, also when only one of them names somebody. No order decides.
+  for (const other of ["Quant research", "unassigned: nobody"]) {
+    assert.deepEqual(state(ownerOf("Founder"), ownerOf(other)), ["conflicting", null]);
+    assert.deepEqual(state(ownerOf(other), ownerOf("Founder")), ["conflicting", null]);
+  }
+});
+
+test("#2324: a model has an owner only when every declared version has the same one", async () => {
+  const { modelOwner } = await import("../model-evidence-register.mts");
+  const versions = (...owners: (string | null)[]) => owners.map(owner => ({ owner }));
+  assert.equal(modelOwner(versions("Founder", "Founder")), "Founder");
+  for (const owners of [[], [null], ["Founder", null], ["Founder", "Quant research"]]) assert.equal(modelOwner(versions(...owners)), "unassigned");
+});
+
+test("#2324: the committed register gives the pilot versions their owner, computes the counts and spreads no owner", async () => {
+  const { readFileSync, cpSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { ownerRecordsFrom, versionOwnership } = await import("../model-evidence-register.mts");
+  const platform = new URL("../..", import.meta.url).pathname, source = `${platform}services/quant-engine/declarations`;
+  const committed = JSON.parse(readFileSync(`${platform}docs/financial/model-evidence-register.json`, "utf8")) as Awaited<ReturnType<typeof registerOf>>;
+  const versions = committed.models.flatMap(m => m.declaredVersions), files = versions.map(v => v.file);
+  const states = (directory: string) => {
+    const records = ownerRecordsFrom(directory, files);
+    return new Map(versions.map(v => [v.file, versionOwnership(v, records[v.file])]));
+  };
+  const now = states(source);
+  for (const v of versions) assert.deepEqual({ ownership: v.ownership, owner: v.owner, ownerRecords: v.ownerRecords }, now.get(v.file), v.file);
+  for (const file of ["startup-1.0.0.json", "vc-valuation-1.0.0.json", "runway-1.0.0.json"]) assert.deepEqual([now.get(file)!.ownership, now.get(file)!.owner], ["assigned", "Founder"], file);
+  const placeholder = now.get("fund-cash-model-1.0.0.json")!;
+  assert.deepEqual([placeholder.ownership, placeholder.owner, placeholder.ownerRecords], ["unassigned", null, ["accountability/fund-cash-model-1.0.0.json"]]);
+  // The other versions of a model with one owned version stay unassigned, and so does the model.
+  for (const experimentId of ["GF-M31", "GF-M32"]) {
+    const row = committed.models.find(m => m.experimentId === experimentId)!;
+    assert.deepEqual([row.owner, row.declaredVersions.filter(v => v.owner !== null).length], ["unassigned", 1], experimentId);
+    assert.ok(row.declaredVersions.length > 1);
+  }
+  const count = (state: string) => versions.filter(v => v.ownership === state).length;
+  assert.deepEqual([committed.totals.versionsOwnerAssigned, committed.totals.versionsOwnerUnassigned, committed.totals.versionsOwnerConflicting, committed.totals.versionsOwnerStale],
+    ["assigned", "unassigned", "conflicting", "stale"].map(count));
+  assert.equal(count("assigned") + count("unassigned") + count("conflicting") + count("stale"), committed.totals.declaredVersions);
+
+  // Controls on a copy of the real records: remove one, contradict one, change one declaration.
+  const copy = mkdtempSync(`${tmpdir()}/owners-`);
+  try {
+    cpSync(source, copy, { recursive: true });
+    rmSync(`${copy}/accountability/startup-1.0.0.json`);
+    const digest = versions.find(v => v.version === "fund-performance-1.0.1")!.sha256;
+    writeFileSync(`${copy}/accountability/fund-performance-1.0.1.json`, JSON.stringify({ version: "fund-performance-1.0.1", declarationSha256: digest, owner: "Quant research" }));
+    const record = JSON.parse(readFileSync(`${copy}/accountability/runway-1.0.0.json`, "utf8"));
+    writeFileSync(`${copy}/accountability/runway-1.0.0.json`, JSON.stringify({ ...record, declarationSha256: "0".repeat(64) }));
+    const changed = states(copy);
+    const edited = ["startup-1.0.0.json", "fund-performance-1.0.1.json", "runway-1.0.0.json"];
+    assert.deepEqual(edited.map(v => [changed.get(v)!.ownership, changed.get(v)!.owner]),
+      [["unassigned", null], ["conflicting", null], ["stale", null]]);
+    // Nothing else moved.
+    for (const [file, before] of now) if (!edited.includes(file)) assert.deepEqual(changed.get(file), before, file);
+  } finally { rmSync(copy, { recursive: true, force: true }); }
 });

@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import type { experimentCoverage } from "./experiment-coverage.mts";
@@ -14,7 +15,10 @@ import type { discoverRegisteredStudies } from "./registered-studies.mts";
  * A registered study whose retained results were not read is `results_unread`, never "not run".
  *
  * Per-run identifiers (source revision, manifest, attempt and result ids, times) are left out, so the file changes only
- * when evidence changes. Totals are computed from the rows. `owner` stays "unassigned" until #1278 records one.
+ * when evidence changes. Totals are computed from the rows.
+ *
+ * Ownership (#2324) is read from the #1278 records, per exact version: see `versionOwnership` and `modelOwner`. It names who
+ * answers for a version. It is not a review, a permitted use or an authority to release.
  */
 export const REGISTER_VIEW = "model-evidence-register-v1";
 export const REGISTER_PATH = "docs/financial/model-evidence-register.json";
@@ -30,9 +34,44 @@ export type RegisterInput = {
   referencePlans: readonly { id: string; modelDefinitionId: string }[];
   /** Declaration file -> its `issue` field (absent or not a number: null). */
   declarationIssues: Readonly<Record<string, number | null>>;
+  /** Every accountability record found for a declaration file, inline and companion alike; none for a pending file. */
+  ownerRecords: Readonly<Record<string, readonly OwnerRecord[]>>;
   /** API-routed model version ids and the definition each serves (apps/api/src/valuation-producer.ts). */
   routedVersions: readonly { versionId: string; definitionId: string }[];
 };
+
+/** One accountability record (#1278), with the declaration bytes it speaks for. */
+export type OwnerRecord = { path: string; version: string; declarationSha256: string; owner: unknown };
+export type Ownership = "assigned" | "unassigned" | "conflicting" | "stale";
+
+/** An owner that names nobody: "unassigned: ...", "Unassigned, pending #1255", an empty text or another placeholder. */
+const NOBODY = /^\W*(?:(?:unassigned|pending|placeholder|tbd|tbc|to be|unknown|none|nobody|n\/a)(?![a-z0-9])|$)/i;
+
+/**
+ * Who answers for one exact version. A record counts only for its own version and its own declaration bytes, so an owner
+ * never carries over to another version or to changed bytes.
+ * - `stale`: a record names other bytes or another version;
+ * - `conflicting`: the version's records disagree, also when one names an owner and another says nobody does;
+ * - `unassigned`: no record, or every record names nobody;
+ * - `assigned`: every record names this one owner.
+ * Only `assigned` gives an owner.
+ */
+export function versionOwnership(declared: { version: string; sha256: string }, records: readonly OwnerRecord[] = []) {
+  const ownerRecords = records.map(record => record.path).sort(order);
+  const none = (ownership: Exclude<Ownership, "assigned">) => ({ ownership, owner: null, ownerRecords });
+  if (records.some(record => record.version !== declared.version || record.declarationSha256 !== declared.sha256)) return none("stale");
+  const names = new Set(records.map(({ owner }) => typeof owner !== "string" || NOBODY.test(owner) ? null : owner.trim()));
+  if (names.size > 1) return none("conflicting");
+  const [owner] = names;
+  return owner ? { ownership: "assigned" as const, owner, ownerRecords } : none("unassigned");
+}
+
+/** A model has an owner only when every declared version has the same one. Otherwise it is "unassigned" and the versions say why. */
+export function modelOwner(versions: readonly { owner: string | null }[]) {
+  const names = new Set(versions.map(version => version.owner));
+  const [owner] = names;
+  return names.size === 1 && owner ? owner : "unassigned";
+}
 
 const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -48,7 +87,7 @@ export function modelEvidenceRegister(input: RegisterInput) {
     const model = coverage.get(entry.id)!;
     const experiment = model.experiment;
     const declaredVersions = model.declaredVersions.map(d => ({ version: d.version, file: d.file, sha256: d.sha256, relation: d.relation,
-      importClosure: d.importClosure })).sort((a, b) => order(a.version, b.version));
+      importClosure: d.importClosure, ...versionOwnership(d, input.ownerRecords[d.file]) })).sort((a, b) => order(a.version, b.version));
     const registeredStudies = model.registeredStudies.map(study => {
       const file = protocolFile.get(`${study.studyId}\u0000${study.protocolSha256}`);
       if (file === undefined) throw new Error(`register_study_undiscovered:${study.studyId}`);
@@ -79,11 +118,13 @@ export function modelEvidenceRegister(input: RegisterInput) {
         experimentProtocolSha256: disagreement.experiment.protocolSha256, direction: study.direction })) : [],
       routedApiVersions: input.routedVersions.filter(v => v.definitionId === entry.id).map(v => v.versionId).sort(order),
       issue: experiment?.protocol.issue ?? (issues.length ? Math.min(...issues) : null),
-      owner: "unassigned" as const,
+      owner: modelOwner(declaredVersions),
     };
   });
   const count = (state: string) => models.filter(m => m.evidenceState === state).length;
   const studies = models.flatMap(m => m.registeredStudies);
+  const versions = models.flatMap(m => m.declaredVersions);
+  const owned = (state: Ownership) => versions.filter(v => v.ownership === state).length;
   const totals = {
     models: models.length,
     withExperiment: models.filter(m => m.experiment).length,
@@ -98,7 +139,10 @@ export function modelEvidenceRegister(input: RegisterInput) {
     studyOutcomeDisagreementModels: models.filter(m => m.disagreements.length).length,
     studyOutcomeDisagreementPairs: models.reduce((n, m) => n + m.disagreements.length, 0),
     modelsWithRoutedApiVersion: models.filter(m => m.routedApiVersions.length).length,
-    ownersAssigned: 0,
+    versionsOwnerAssigned: owned("assigned"), versionsOwnerUnassigned: owned("unassigned"),
+    versionsOwnerConflicting: owned("conflicting"), versionsOwnerStale: owned("stale"),
+    modelsWithOwner: models.filter(m => m.owner !== "unassigned").length,
+    modelsWithSomeVersionsOwned: models.filter(m => m.owner === "unassigned" && m.declaredVersions.some(v => v.ownership === "assigned")).length,
   };
   // The register's totals are computed from its rows; every one the coverage view also computes must agree with it.
   const shared = input.coverage.totals as Record<string, unknown>;
@@ -108,7 +152,7 @@ export function modelEvidenceRegister(input: RegisterInput) {
   return {
     view: REGISTER_VIEW,
     sources: ["ci/experiment-coverage.mts", "ci/registered-studies.mts", "packages/schemas/src/domain/catalogue.v1.json",
-      "ci/financial-owner-reference-plans.json", "services/quant-engine/declarations/", "apps/api/src/valuation-producer.ts"],
+      "ci/financial-owner-reference-plans.json", "services/quant-engine/declarations/", "services/quant-engine/declarations/accountability/", "apps/api/src/valuation-producer.ts"],
     regenerate: "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
     totals,
     models,
@@ -126,6 +170,24 @@ export function routedVersionsFrom(source: string) {
   }
   if (!found.length) throw new Error("register_routed_versions_none");
   return found;
+}
+
+/** The #1278 records of the declarations: the fields in the file itself, and the companion records beside it, by declaration file. */
+export function ownerRecordsFrom(declarationsDir: string, files: readonly string[]) {
+  const records: Record<string, OwnerRecord[]> = Object.fromEntries(files.map(file => [file, []]));
+  for (const file of files) {
+    const bytes = readFileSync(join(declarationsDir, file));
+    const { owner, producer, modelVersion } = JSON.parse(bytes.toString("utf8")) as { owner?: unknown; producer?: { version?: string }; modelVersion?: string };
+    if (owner !== undefined) records[file].push({ path: file, version: producer?.version ?? modelVersion ?? "", owner,
+      declarationSha256: createHash("sha256").update(bytes).digest("hex") });
+  }
+  const folder = join(declarationsDir, "accountability");
+  for (const name of existsSync(folder) ? readdirSync(folder).filter(n => n.endsWith(".json") && n !== "pending.json").sort() : []) {
+    const { version, declarationSha256, owner } = JSON.parse(readFileSync(join(folder, name), "utf8")) as OwnerRecord;
+    // A companion without its declaration fails in the declaration check (`declaration_accountability_stale`).
+    records[name]?.push({ path: `accountability/${name}`, version, declarationSha256, owner });
+  }
+  return records;
 }
 
 /** The first difference between the committed register and the one built now, as `<model or totals>:<field>`, else null. */
@@ -162,6 +224,7 @@ export function checkModelEvidenceRegister(opts: { root: string; output: string;
       const issue = (JSON.parse(read(join(opts.declarationsDir, file))) as { issue?: unknown }).issue;
       return [file, typeof issue === "number" ? issue : null];
     })),
+    ownerRecords: ownerRecordsFrom(opts.declarationsDir, opts.declarationFiles),
     routedVersions: routedVersionsFrom(read(join(opts.root, "apps/api/src/valuation-producer.ts"))),
   });
   const bytes = JSON.stringify(register, null, 2) + "\n";

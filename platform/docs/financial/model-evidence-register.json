@@ -6,6 +6,7 @@
     "packages/schemas/src/domain/catalogue.v1.json",
     "ci/financial-owner-reference-plans.json",
     "services/quant-engine/declarations/",
+    "services/quant-engine/declarations/accountability/",
     "apps/api/src/valuation-producer.ts"
   ],
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
@@ -26,7 +27,12 @@
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
     "modelsWithRoutedApiVersion": 10,
-    "ownersAssigned": 0
+    "versionsOwnerAssigned": 5,
+    "versionsOwnerUnassigned": 187,
+    "versionsOwnerConflicting": 0,
+    "versionsOwnerStale": 0,
+    "modelsWithOwner": 2,
+    "modelsWithSomeVersionsOwned": 3
   },
   "models": [
     {
@@ -50,49 +56,82 @@
           "file": "macro-factor-bridge-1.0.0.json",
           "sha256": "02199f3c07854c20d568373da37d2efe56a3b0d1bade3becf996592199a2b900",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "macro-factor-bridge-1.1.0",
           "file": "macro-factor-bridge-1.1.0.json",
           "sha256": "dd5d3241a24bf7a10f3d67aac7a52634a36994fe072e9184163a19f87575c50c",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "macro-factor-bridge-1.1.0.json"
+          ]
         },
         {
           "version": "macro-factor-bridge-2.0.0",
           "file": "macro-factor-bridge-2.0.0.json",
           "sha256": "bda80442f3151dd9497e332ed60f12ab452f9fcdd2bfbf0c486c5b80b99ce19a",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "macro-factor-bridge-2.0.0.json"
+          ]
         },
         {
           "version": "macro-nowcast-1.1.0",
           "file": "macro-nowcast-1.1.0.json",
           "sha256": "e0c5d1e35ad5c6d086ba212e78853e69523929cd1749a5ff2afc0d6e4681b702",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "macro-nowcast-1.1.0.json"
+          ]
         },
         {
           "version": "macro-nowcast-2.0.0",
           "file": "macro-nowcast-2.0.0.json",
           "sha256": "053e5677a7cf0ba05c363dac0859c003e171766a83b8876a4b99c48186e9fe75",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "macro-nowcast-2.0.0.json"
+          ]
         },
         {
           "version": "macro-release-calendar-1.1.0",
           "file": "macro-release-calendar-1.1.0.json",
           "sha256": "24cc639672872303e2f8d754de08cb7305af05905789790851b5669934b89429",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "macro-release-calendar-1.1.0.json"
+          ]
         },
         {
           "version": "macro-release-calendar-2.0.0",
           "file": "macro-release-calendar-2.0.0.json",
           "sha256": "02ce9ffc59b5329e86903bb3bd0eb20e494e783fd4f31d735700603ff2b14c8f",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "macro-release-calendar-2.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -162,14 +201,22 @@
           "file": "black-litterman-returns-1.0.0.json",
           "sha256": "47ab79a36e59dce126108b603205669bf66dbd91bd63ea208daab6d964e08489",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "black-litterman-returns-1.0.0.json"
+          ]
         },
         {
           "version": "portfolio-optimiser-1.0.0",
           "file": "portfolio-optimiser-1.0.0.json",
           "sha256": "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
           "relation": "no_registered_experiment",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -224,14 +271,22 @@
           "file": "filing-sentiment-1.0.0.json",
           "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "sentiment-calibration-1.0.0",
           "file": "sentiment-calibration-1.0.0.json",
           "sha256": "03a5660d6e9136278192d07069ed4b3683dd84afd7adc1fedf4424d19cb00374",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "sentiment-calibration-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [],
@@ -261,14 +316,22 @@
           "file": "yield-curve-1.0.0.json",
           "sha256": "7bbbf40bda96045178dec14b25114ef61d72b75edadd7af3263c60871ad1ce00",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "yield-curve-forecast-1.0.0",
           "file": "yield-curve-forecast-1.0.0.json",
           "sha256": "9ddf470ed5da0ffd3086c7cce63f48aebf87523333144a810b140af9eff842f1",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "yield-curve-forecast-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -319,7 +382,10 @@
           "file": "commodity-flow-interface-1.0.0.json",
           "sha256": "86ef78c8e167370b608a3ad7071546e3896a4aceb8b93baa54b9d57e034c7737",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -374,21 +440,32 @@
           "file": "credit-oracle-1.0.0.json",
           "sha256": "2f961bd5a04eb5b5725396acabfa248d5983e2ffb20af993937b78e9196978c1",
           "relation": "no_registered_experiment",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "credit-oracle-bounded-1.0.0",
           "file": "credit-oracle-bounded-1.0.0.json",
           "sha256": "7392b921dcf41f343edad0c9ea0c7971b8854ea20976ced9746625eb23c69524",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "credit-oracle-bounded-1.0.0.json"
+          ]
         },
         {
           "version": "credit-oracle-missing-1.0.0",
           "file": "credit-oracle-missing-1.0.0.json",
           "sha256": "141624e25bc0a8e8620bbe0e111bc2f7157b350c30ab175cadedb610b2a08975",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -462,14 +539,22 @@
           "file": "liquidity-stress-1.0.0.json",
           "sha256": "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
           "relation": "no_registered_experiment",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "liquidity-stress-1.1.0",
           "file": "liquidity-stress-1.1.0.json",
           "sha256": "f10d8dc539f27a7194e4fd083b001b6a4f0acdb7b5153701e1d2824868abe355",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "liquidity-stress-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -512,14 +597,22 @@
           "file": "mortgage-hazard-1.0.0.json",
           "sha256": "178350489ac1dd30bda0051db717a73afc13a17f1ef64b350275b79bbbae6caf",
           "relation": "no_registered_experiment",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "mortgage-hazard-1.1.0",
           "file": "mortgage-hazard-1.1.0.json",
           "sha256": "82c5e998a833861e8b0ec3ed7e96d50f17ab9860eb9a03ea052a0fe22e9896b7",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "mortgage-hazard-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -574,42 +667,68 @@
           "file": "vendor-dependencies-1.0.0.json",
           "sha256": "eb2a2bdc60ce6b129dc0e8b92a87ecf091c9d64c31e2bc18ae1fefdf03d006f5",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "vendor-dependencies-1.0.0.json"
+          ]
         },
         {
           "version": "vendor-identity-eval-1.0.0",
           "file": "vendor-identity-eval-alias-replay-1.0.0.json",
           "sha256": "21602f59b876c9dc81fd51f6b33dc60ebc8d079f97dca298c5ee512b164f6c31",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "vendor-identity-eval-alias-replay-1.0.0.json"
+          ]
         },
         {
           "version": "vendor-identity-eval-1.0.0",
           "file": "vendor-identity-eval-merges-1.0.0.json",
           "sha256": "d5533243ecaec9d41f9b8d3c736191b16bbb48c3c75b23db7328ac3ce72b9492",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "vendor-identity-eval-merges-1.0.0.json"
+          ]
         },
         {
           "version": "vendor-identity-review-1.0.0",
           "file": "vendor-identity-review-1.0.0.json",
           "sha256": "6637e73cc5119a9f90f88b242efb6c8cb82f5697b3e36efd25200b942a51cea5",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "vendor-risk-1.0.0",
           "file": "vendor-risk-1.0.0.json",
           "sha256": "f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "vendor-risk-1.1.0",
           "file": "vendor-risk-1.1.0.json",
           "sha256": "b231b556ac8a9caeeae57c92c803f667cbeec5d701279f08d2b833be9b275213",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "vendor-risk-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -664,21 +783,32 @@
           "file": "fraud-graph-1.0.0.json",
           "sha256": "de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "fraud-graph-escalation-1.0.0",
           "file": "fraud-graph-escalation-1.0.0.json",
           "sha256": "ea6edc89030c4ccf11e81e8495ea480ca2e28ed54e8d5021c3c1761507771f9d",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fraud-graph-escalation-1.0.0.json"
+          ]
         },
         {
           "version": "fraud-graph-transaction-1.0.0",
           "file": "fraud-graph-transaction-1.0.0.json",
           "sha256": "d05b22fae614eabd344b08f3f74cf4252c515e9042d003e8b3dceb101283ff3e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -729,49 +859,82 @@
           "file": "tm-explainer-claim-review-1.0.0.json",
           "sha256": "6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "tm-explainer-claim-review-1.1.0",
           "file": "tm-explainer-claim-review-1.1.0.json",
           "sha256": "c3578a9d0e8766666e4adde69e7d10fab66f8de2712debe498e40e103dcc4a2e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "tm-explainer-claim-review-1.1.0.json"
+          ]
         },
         {
           "version": "tm-grounding-eval-1.0.0",
           "file": "tm-grounding-eval-1.0.0.json",
           "sha256": "c0deb1664766494d5c6ec2c0747c1b51c40423ac7bcd0af8761fa52738d8b908",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "tm-grounding-eval-1.0.0.json"
+          ]
         },
         {
           "version": "tm-grounding-eval-1.1.0",
           "file": "tm-grounding-eval-1.1.0.json",
           "sha256": "5412b9ee76b31fb0fe3dc638425722aa4e046e2b25ef4d88f69fc0733b8b1be8",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "tm-grounding-eval-1.1.0.json"
+          ]
         },
         {
           "version": "tm-review-metrics-1.0.0",
           "file": "tm-review-metrics-checker-robustness-1.0.0.json",
           "sha256": "c67cfed5a3322bc4d77d249026b7fb06aefda46d3006a592c068801c736134c6",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "tm-review-metrics-checker-robustness-1.0.0.json"
+          ]
         },
         {
           "version": "tm-review-metrics-1.0.0",
           "file": "tm-review-metrics-review-log-1.0.0.json",
           "sha256": "b2a335d1c0caaee6e3dfabca13827b0489d99fed1a421cec37518baee32816ec",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "tm-review-metrics-review-log-1.0.0.json"
+          ]
         },
         {
           "version": "tm-review-metrics-1.0.0",
           "file": "tm-review-metrics-typology-1.0.0.json",
           "sha256": "4ff62549851e37ccd6896bdab7cddf531ffa9826ce01129e53e8dd1e48135a01",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "tm-review-metrics-typology-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [],
@@ -801,56 +964,92 @@
           "file": "claim-anomaly-1.0.0.json",
           "sha256": "e9adf101ae62bca951e7de652c60778d665ee2a2b98f08bdad5bc1a3a6b6e003",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "claim-anomaly-1.1.0",
           "file": "claim-anomaly-1.1.0.json",
           "sha256": "73123b23aa4bf77c0377d97e337a3b41c6dde6c7df925aa3534cb2a8ba9a2ee1",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "claim-image-eval-1.0.0",
           "file": "claim-image-eval-hash-robustness-1.0.0.json",
           "sha256": "d3829bee3a99732cdf364485b2350a1ac912aec11a72797bef5b2fc3cc2b13d9",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "claim-image-eval-hash-robustness-1.0.0.json"
+          ]
         },
         {
           "version": "claim-image-eval-1.0.0",
           "file": "claim-image-eval-localisation-1.0.0.json",
           "sha256": "035bb5f1692829438762a07994664a6e5fca26ddcc44e099ab2d21093825502e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "claim-image-eval-localisation-1.0.0.json"
+          ]
         },
         {
           "version": "claim-image-eval-1.1.0",
           "file": "claim-image-eval-hash-robustness-1.1.0.json",
           "sha256": "d30e467e51ece84f110ca52f19ecc5aeba22dd459ab8cbf920f36af48cb15686",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "claim-image-eval-hash-robustness-1.1.0.json"
+          ]
         },
         {
           "version": "claim-image-eval-1.1.0",
           "file": "claim-image-eval-localisation-1.1.0.json",
           "sha256": "9cdbeb9cd27e138e77fce7b7af863ae2895729c01ad5a7978ba3eed828779e35",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "claim-image-eval-localisation-1.1.0.json"
+          ]
         },
         {
           "version": "claim-score-eval-1.0.0",
           "file": "claim-score-eval-1.0.0.json",
           "sha256": "b0f23d238db4c4b553570939fa0b5efd1b6ceed27d523819a4b9779201dbf6e6",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "claim-score-eval-1.0.0.json"
+          ]
         },
         {
           "version": "claim-score-eval-1.1.0",
           "file": "claim-score-eval-1.1.0.json",
           "sha256": "efd51eb4ec2e1fdcd3c93aaa70abe3008f76f3232c59fd3ded4729932ac5d36d",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "claim-score-eval-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -901,98 +1100,164 @@
           "file": "trade-doc-bundle-1.0.0.json",
           "sha256": "a23beffbf25247ac4a614baf2167fbe3baf840fe8df6636159a09f8111f2a1ce",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-bundle-1.0.0.json"
+          ]
         },
         {
           "version": "trade-doc-bundle-1.1.0",
           "file": "trade-doc-bundle-1.1.0.json",
           "sha256": "ddb210928eee1656a99f22418687724e029abbbe332169e2ff52d837446a4e61",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-bundle-1.1.0.json"
+          ]
         },
         {
           "version": "trade-doc-bundle-confidence-1.0.0",
           "file": "trade-doc-bundle-confidence-1.0.0.json",
           "sha256": "5a4408d47ec69c7b13386877542049a3ae798f2950a3694a346c9ff7ea8bba3f",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-bundle-confidence-1.0.0.json"
+          ]
         },
         {
           "version": "trade-doc-bundle-confidence-1.1.0",
           "file": "trade-doc-bundle-confidence-1.1.0.json",
           "sha256": "7399666ded06215f80550e18d2d9f72e6e23a9852a9b9c8c6da4496019bb323a",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-bundle-confidence-1.1.0.json"
+          ]
         },
         {
           "version": "trade-doc-extraction-evaluation-1.0.0",
           "file": "trade-doc-extraction-evaluation-1.0.0.json",
           "sha256": "b6bc3ed7125cf70de216501d8655ff0e8ff84d84ac3f17b4e35f7d4e3c0fb074",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-extraction-evaluation-1.0.0.json"
+          ]
         },
         {
           "version": "trade-doc-field-type-evaluation-1.0.0",
           "file": "trade-doc-field-type-evaluation-1.0.0.json",
           "sha256": "7dddbcb36277bb52914b5f334cc43a22b4b59749f0c49f37f6a6891f7f06872a",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-field-type-evaluation-1.0.0.json"
+          ]
         },
         {
           "version": "trade-doc-ocr-recovery-1.0.0",
           "file": "trade-doc-ocr-recovery-1.0.0.json",
           "sha256": "cd77d2045f8d1153901f8e9d7292ab6b813a326a8564162e4a2eb2a3f7b1aa66",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "trade-doc-page-integrity-evaluation-1.0.0",
           "file": "trade-doc-page-integrity-evaluation-1.0.0.json",
           "sha256": "ffc987ce3f07dc68d488489305c313eabd9a5019fe69122e2a41193547c7b73e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-page-integrity-evaluation-1.0.0.json"
+          ]
         },
         {
           "version": "trade-doc-presentation-1.0.0",
           "file": "trade-doc-presentation-1.0.0.json",
           "sha256": "e492bca5871ce82244dbf6c9492f4ae647eb4439feee2119103e08b68b324e05",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-presentation-1.0.0.json"
+          ]
         },
         {
           "version": "trade-doc-presentation-1.1.0",
           "file": "trade-doc-presentation-1.1.0.json",
           "sha256": "b38ecd2251cf0c0d3198843132f57023b6585cf8c7adb2acff943267e5906c12",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-presentation-1.1.0.json"
+          ]
         },
         {
           "version": "trade-doc-recon-1.0.0",
           "file": "trade-doc-recon-1.0.0.json",
           "sha256": "7fc0e91a78fc84c35d73ea26ad14286ddf8f613bb6edee91b9bdeaf21fe29933",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-recon-1.0.0.json"
+          ]
         },
         {
           "version": "trade-doc-recon-1.1.0",
           "file": "trade-doc-recon-1.1.0.json",
           "sha256": "e3335c57bf4be3a88130e62fdbae5c891747e56624f0725477c6711ba345367c",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-doc-recon-1.1.0.json"
+          ]
         },
         {
           "version": "trade-document-review-1.0.0",
           "file": "trade-document-review-1.0.0.json",
           "sha256": "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "trade-document-review-1.1.0",
           "file": "trade-document-review-1.1.0.json",
           "sha256": "dad8396861f5efb275bcebced2013d6f56f454c0e9ff64af73424ab3ddf25c6d",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trade-document-review-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -1059,56 +1324,94 @@
           "file": "payment-arrivals-1.1.0.json",
           "sha256": "0fd1df0d9fae4b2e77e7659441497068739a82566b276f5428b2be063dc270f3",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "payment-arrivals-1.1.0.json"
+          ]
         },
         {
           "version": "payment-calendar-1.0.0",
           "file": "payment-calendar-arrivals-1.0.0.json",
           "sha256": "c28eea0e2bcc0f7ad23638433fb3aa5ebc4a519aa831e18ffef9906450f57399",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "payment-calendar-arrivals-1.0.0.json"
+          ]
         },
         {
           "version": "payment-calendar-1.0.0",
           "file": "payment-calendar-schedule-1.0.0.json",
           "sha256": "755ee96a7f8b6f55a0457e7d10951679d5b4acb3fe131f2015665a462b16b673",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "payment-calendar-schedule-1.0.0.json"
+          ]
         },
         {
           "version": "payment-route-eval-1.0.0",
           "file": "payment-route-eval-availability-1.0.0.json",
           "sha256": "b006063ba3e5bb71f3c7d5e4bc34fbbdc93c1c94ecd4f5bcbf9d6aee134ecbed",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "payment-route-eval-availability-1.0.0.json"
+          ]
         },
         {
           "version": "payment-route-eval-1.0.0",
           "file": "payment-route-eval-settlement-1.0.0.json",
           "sha256": "bd80441230e453f7f7a9e1bacb76670581b7615074f52f0fdbfd75d794f50aa4",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "payment-route-eval-settlement-1.0.0.json"
+          ]
         },
         {
           "version": "payment-router-1.0.0",
           "file": "payment-router-1.0.0.json",
           "sha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "payment-router-fee-tiers-1.0.0",
           "file": "payment-router-fee-tiers-1.0.0.json",
           "sha256": "7d9ac613e9164463c49b41c11df97e2b87c9347139b59be080ca7680cafa324c",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "payment-router-fee-tiers-1.0.0.json"
+          ]
         },
         {
           "version": "payment-tier-route-eval-1.0.0",
           "file": "payment-tier-route-eval-1.0.0.json",
           "sha256": "b91d674e731e50f72f263350d7c4e5733284b1de99f85b267a10646b6ba8178c",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "payment-tier-route-eval-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -1159,63 +1462,104 @@
           "file": "kyb-graph-1.0.0.json",
           "sha256": "504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "kyb-graph-1.1.0",
           "file": "kyb-graph-1.1.0.json",
           "sha256": "08b420bf1a3a7fc661ec117a928fba1d829bd2bffa56ee6edf1fd97154f1bc50",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "kyb-review-metrics-1.0.0",
           "file": "kyb-review-metrics-control-1.0.0.json",
           "sha256": "2603d179570c4e5f52b573daa568ee50f866cc656c6fa3991e8ed4de705d78e8",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "kyb-review-metrics-control-1.0.0.json"
+          ]
         },
         {
           "version": "kyb-review-metrics-1.0.0",
           "file": "kyb-review-metrics-paths-1.0.0.json",
           "sha256": "dbcb2831515fa699098b45030f8bff7940c8225f93e2ce4111f6a15f74d73c92",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "kyb-review-metrics-paths-1.0.0.json"
+          ]
         },
         {
           "version": "kyb-review-metrics-1.0.0",
           "file": "kyb-review-metrics-reviewers-1.0.0.json",
           "sha256": "0add423edf26da950240a1fadd248ae58614c2947e858419236b3a92c208faf0",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "kyb-review-metrics-reviewers-1.0.0.json"
+          ]
         },
         {
           "version": "kyb-source-freshness-1.0.0",
           "file": "kyb-source-freshness-assessment-1.0.0.json",
           "sha256": "b8c048864c9a222209a89f1185793e4d663f400a043e80f391469196161eda06",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "kyb-source-freshness-assessment-1.0.0.json"
+          ]
         },
         {
           "version": "kyb-source-freshness-1.0.0",
           "file": "kyb-source-freshness-cases-1.0.0.json",
           "sha256": "53cd7f3eb33519824a04ceeb0c6b1e3de24423d61bd5a80f129222ce1ad2ac44",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "kyb-source-freshness-cases-1.0.0.json"
+          ]
         },
         {
           "version": "kyb-source-freshness-1.1.0",
           "file": "kyb-source-freshness-assessment-1.1.0.json",
           "sha256": "c7c02ab2ea8492d1320bb14844f45ebe1c5c2f280a1b6a5ebf28fe5214b6d08a",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "kyb-source-freshness-assessment-1.1.0.json"
+          ]
         },
         {
           "version": "kyb-source-freshness-1.1.0",
           "file": "kyb-source-freshness-cases-1.1.0.json",
           "sha256": "f2b8d5f2a65485abe0ce713dab2536d9bff89bcad968f7ac2f92fb22085191a4",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "kyb-source-freshness-cases-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -1274,14 +1618,20 @@
           "file": "tax-residency-1.0.0.json",
           "sha256": "071ccf95b7fd8140ef90fbe26208050fdddc1f5356274dd148dd17939b105744",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "tax-residency-1.1.0",
           "file": "tax-residency-1.1.0.json",
           "sha256": "1749531b9d95d907fca56b5b90a3d1c5359f524b01d47acfacc0e1230d4207b3",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -1420,7 +1770,10 @@
           "file": "liquidation-1.0.0.json",
           "sha256": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
           "relation": "admitted_version",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -1468,7 +1821,10 @@
           "file": "real-options-1.0.0.json",
           "sha256": "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
           "relation": "admitted_version",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -1660,7 +2016,10 @@
           "file": "mbo-1.1.0.json",
           "sha256": "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8",
           "relation": "revision_of_admitted",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -1706,28 +2065,44 @@
           "file": "spin-off-1.0.0.json",
           "sha256": "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "spin-off-1.1.0",
           "file": "spin-off-1.1.0.json",
           "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "spin-off-1.2.0",
           "file": "spin-off-1.2.0.json",
           "sha256": "b7b4448e5d64dbbb056495df0c3e93d62f78cc14cfa5ab92d312a84d02f5a05c",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "spin-off-1.2.0.json"
+          ]
         },
         {
           "version": "spin-off-statements-1.0.0",
           "file": "spin-off-statements-1.0.0.json",
           "sha256": "8dd2238d2d04fb54618ba149f35a4ccf4a8717a3209ed7cb0615f5a0fbb5488e",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "spin-off-statements-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -1784,28 +2159,42 @@
           "file": "carve-out-1.0.0.json",
           "sha256": "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "carve-out-1.1.0",
           "file": "carve-out-1.1.0.json",
           "sha256": "fdd707c643ccb3c9e026484f86c35f5cb2dab7c25945683667ff3f8f8088877d",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "carve-out-1.2.0",
           "file": "carve-out-1.2.0.json",
           "sha256": "4641417228d87729f769004249adfd13eaa16e801e17de7cd43a3fad676b85a3",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "carve-out-1.2.0.json"
+          ]
         },
         {
           "version": "carve-out-intercompany-1.0.0",
           "file": "carve-out-intercompany-1.0.0.json",
           "sha256": "568897c6f1be9a3c3af7a6c581b5e8991069e6082c492293fda76cc9f299b01c",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -1853,35 +2242,54 @@
           "file": "recapitalization-1.0.0.json",
           "sha256": "89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "recapitalization-1.1.0",
           "file": "recapitalization-1.1.0.json",
           "sha256": "f0e7e511515eca15b29c966259481a6b3fde40d97415a857c28d5722feefab9c",
           "relation": "revision_of_admitted",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "recapitalization-before-after-1.0.0",
           "file": "recapitalization-before-after-1.0.0.json",
           "sha256": "9aaeee4269c9bb59df823651f96435cc7b7dc88bbd45c2182728a1e3b40851ca",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "recapitalization-before-after-1.0.0.json"
+          ]
         },
         {
           "version": "recapitalization-equity-rounds-1.0.0",
           "file": "recapitalization-equity-rounds-1.0.0.json",
           "sha256": "e84b0a796230bc0f0056f6d85b0235a50392058a25031e4d601ff00cb07f93c9",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "recapitalization-rate-sweep-1.0.0",
           "file": "recapitalization-rate-sweep-1.0.0.json",
           "sha256": "b29da9343ef7f86d6b293a219dbd77f045b4e7e11531abd987e081e2e00f7695",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "recapitalization-rate-sweep-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -1952,28 +2360,42 @@
           "file": "purchase-allocation-1.0.0.json",
           "sha256": "db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "purchase-allocation-stepup-1.0.0",
           "file": "purchase-allocation-stepup-1.0.0.json",
           "sha256": "6348ed4aec8327953e9565ca1db11027130faca0b7d48e0928f58f6cf7489e70",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "purchase-policy-journals-1.0.0",
           "file": "purchase-policy-journals-1.0.0.json",
           "sha256": "13c19a8799783d7976a5ef17f00a330f1f07a9dc0cf1467f900422b6ec47fadd",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "royalty-intangible-1.0.0",
           "file": "royalty-intangible-1.0.0.json",
           "sha256": "c71669ec8a0668d9d30b78aec07b0e10a4d82e007d2d82340894375ff1ef6e9d",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "royalty-intangible-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -2028,21 +2450,32 @@
           "file": "growth-equity-1.0.0.json",
           "sha256": "c99c5d0af9a179375b68c613a7d9da5f645189f623b7c818100f860f0fd08de3",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "growth-equity-exit-1.0.0",
           "file": "growth-equity-exit-1.0.0.json",
           "sha256": "62d4e65da7fa248e70a8502983143847dc7f5f262393ee79d429c14c059c7a86",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "growth-equity-sensitivity-1.0.0",
           "file": "growth-equity-sensitivity-1.0.0.json",
           "sha256": "1d098bf5cd4514adbef36b5ca888d3657dc974bb8c436b1d1bb52ce0838c347c",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "growth-equity-sensitivity-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [],
@@ -2088,21 +2521,32 @@
           "file": "ipo-1.0.0.json",
           "sha256": "d86c45eabb42654a8dd199fd7b989330953086450796a2e3b4a792bae06e825b",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "ipo-comparables-1.0.0",
           "file": "ipo-comparables-1.0.0.json",
           "sha256": "e7134903642542766b709a39054c42bfeddb836fefa486d4dd1e4ec20a26f16c",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "ipo-holder-ledger-1.0.0",
           "file": "ipo-holder-ledger-1.0.0.json",
           "sha256": "e68dd9afadd9e31642d7c969f00a282737e72866f9dc460a9548c375d0e5fdfd",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "ipo-holder-ledger-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [],
@@ -2153,21 +2597,32 @@
           "file": "financed-startup-1.0.0.json",
           "sha256": "c463d7928be6ea36e29c4481a7080fb9ea8ee8447c2647bcffad7c8b24e05a58",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "startup-1.0.0",
           "file": "startup-1.0.0.json",
           "sha256": "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "assigned",
+          "owner": "Founder",
+          "ownerRecords": [
+            "accountability/startup-1.0.0.json"
+          ]
         },
         {
           "version": "startup-unit-economics-1.0.0",
           "file": "startup-unit-economics-1.0.0.json",
           "sha256": "232f721cf59d9c688f2f23d4ca19904798602eba0a079ad6ab3c38b2f704cda9",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -2215,14 +2670,24 @@
           "file": "vc-valuation-1.0.0.json",
           "sha256": "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "assigned",
+          "owner": "Founder",
+          "ownerRecords": [
+            "accountability/vc-valuation-1.0.0.json"
+          ]
         },
         {
           "version": "vc-valuation-1.1.0",
           "file": "vc-valuation-1.1.0.json",
           "sha256": "3004378a156c3f3635cbf1c9e5551fca8372c1ea1ab58e51283ae482719c1c6b",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "vc-valuation-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [],
@@ -2387,7 +2852,12 @@
           "file": "runway-1.0.0.json",
           "sha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "assigned",
+          "owner": "Founder",
+          "ownerRecords": [
+            "accountability/runway-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -2409,7 +2879,7 @@
         "runway-1_0_0"
       ],
       "issue": 113,
-      "owner": "unassigned"
+      "owner": "Founder"
     },
     {
       "definitionId": "model-fund-cash-flow-modeler",
@@ -2432,70 +2902,116 @@
           "file": "fund-cash-1.0.0.json",
           "sha256": "f4f652f9cb18d3ab6e87737e15bdf4714eeff57f732e9b06541971c6d7c4ae28",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fund-cash-1.0.0.json"
+          ]
         },
         {
           "version": "fund-cash-dispersion-1.0.0",
           "file": "fund-cash-dispersion-1.0.0.json",
           "sha256": "5a095176a76a3ff6a03c82b71c032d1a9181422150b716c43773347357878ddd",
           "relation": "no_registered_experiment",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "fund-cash-dispersion-1.1.0",
           "file": "fund-cash-dispersion-1.1.0.json",
           "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
           "relation": "no_registered_experiment",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "fund-cash-forecast-error-1.1.0",
           "file": "fund-cash-forecast-error-1.1.0.json",
           "sha256": "c295b2248ebffc2ea97f065d5f43ff874f4b4f533613ac4a6887d153dd6d1a56",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fund-cash-forecast-error-1.1.0.json"
+          ]
         },
         {
           "version": "fund-cash-model-1.0.0",
           "file": "fund-cash-model-1.0.0.json",
           "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "accountability/fund-cash-model-1.0.0.json"
+          ]
         },
         {
           "version": "fund-cash-reconciliation-1.1.0",
           "file": "fund-cash-reconciliation-1.1.0.json",
           "sha256": "18679a61faaf80ca88753ad8c4e79b277ab8806207a32be7e9b0feacb823ba62",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fund-cash-reconciliation-1.1.0.json"
+          ]
         },
         {
           "version": "fund-cash-scenarios-1.0.0",
           "file": "fund-cash-scenarios-1.0.0.json",
           "sha256": "5ab9103f98813380c05981367fad99c75ee2fcf9ec6a6e96d93c0efacfc876ed",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fund-cash-scenarios-1.0.0.json"
+          ]
         },
         {
           "version": "fund-cash-scenarios-1.0.0",
           "file": "fund-cash-scenarios-forecast-error-1.0.0.json",
           "sha256": "c306365701f2892e6613b289f18db0ce5ae8f09e0dca177887763284ed0c0b82",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fund-cash-scenarios-forecast-error-1.0.0.json"
+          ]
         },
         {
           "version": "fund-cash-stress-1.0.0",
           "file": "fund-cash-stress-1.0.0.json",
           "sha256": "2a2af28c91276997f196739446e70f4a959f99cf7c0e244a954acadafeb25d03",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fund-cash-stress-1.0.0.json"
+          ]
         },
         {
           "version": "fund-cash-stress-1.0.0",
           "file": "fund-cash-stress-reconciliation-1.0.0.json",
           "sha256": "bd395c84fc77ba710f179aeacaa73db6921c3804349ccd63fb4319295f047c6b",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fund-cash-stress-reconciliation-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -2552,14 +3068,19 @@
           "file": "fund-performance-1.0.1.json",
           "sha256": "732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "assigned",
+          "owner": "Founder",
+          "ownerRecords": [
+            "fund-performance-1.0.1.json"
+          ]
         }
       ],
       "registeredStudies": [],
       "disagreements": [],
       "routedApiVersions": [],
       "issue": 152,
-      "owner": "unassigned"
+      "owner": "Founder"
     },
     {
       "definitionId": "model-capital-budgeting-engine",
@@ -2625,21 +3146,30 @@
           "file": "project-finance-1.0.0.json",
           "sha256": "e9809350428e5c9276804e10efadc62aa9d81b87163c23c7736a999126131d8b",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "project-finance-joint-stress-1.0.0",
           "file": "project-finance-joint-stress-1.0.0.json",
           "sha256": "920ead59301f476292990060af5e2351843c16f2549cb4c18b6f45cb8f18f157",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "project-finance-sensitivity-1.0.0",
           "file": "project-finance-sensitivity-1.0.0.json",
           "sha256": "76699aac913a2daf2d12841612a854c2424e97a6c89201eb3da9f036e7fc16f5",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -2703,14 +3233,20 @@
           "file": "infrastructure-1.0.0.json",
           "sha256": "d23edaf1024a842c6ad87bb82160b9a93e684f1205ec8bbdaca110cd09868c16",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "infrastructure-indexed-tariffs-1.0.0",
           "file": "infrastructure-indexed-tariffs-1.0.0.json",
           "sha256": "70c0f0ff4ff06f1a7293f045be1657f78983492ae113fdf4777df1b1ca7531e6",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -2766,21 +3302,32 @@
           "file": "renewable-1.1.0.json",
           "sha256": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
           "relation": "revision_of_admitted",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "renewable-energy-ledger-1.0.0",
           "file": "renewable-energy-ledger-1.0.0.json",
           "sha256": "fccf29a88f1c6d83dee44a77cd0c0f1ba9933bbd174860e31eab053e3a9a8620",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "renewable-energy-ledger-1.0.0.json"
+          ]
         },
         {
           "version": "renewable-ppa-project-1.0.0",
           "file": "renewable-ppa-project-1.0.0.json",
           "sha256": "77ec6d28553ac0b182a359e7b8f12a6680c6849f8bbd441bc22dfe8360291109",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -2844,21 +3391,30 @@
           "file": "re-development-1.0.0.json",
           "sha256": "becda54657aad6cd5a19f3131e0c4b7290db02c8d85019fec78cd5083f6b808e",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "re-development-appraisal-1.0.0",
           "file": "re-development-appraisal-1.0.0.json",
           "sha256": "429f2f305a2c76df358a288efba0b853c5b7d4426ddb023cca912717b87e2800",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "re-development-phase-stress-1.0.0",
           "file": "re-development-phase-stress-1.0.0.json",
           "sha256": "494874565f8b68712b89d64bf6f6248a08f9754adad52e0ce78e1db28c70b037",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -2913,21 +3469,30 @@
           "file": "re-underwriting-1.0.0.json",
           "sha256": "f29127e1745394285f2df380507555ff770780d732be8893bcd449f57c10070c",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "re-underwriting-comparables-1.0.0",
           "file": "re-underwriting-comparables-1.0.0.json",
           "sha256": "8baba5499727fa2d4d31dd558f166df2387cd37d062cf000d9c73dbb9bb6537e",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "re-underwriting-comparables-1.1.0",
           "file": "re-underwriting-comparables-1.1.0.json",
           "sha256": "ccb901666bfdc48db369d9e8e8688fdcd523b930119f6dafbf61723112851582",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -2973,7 +3538,10 @@
           "file": "lease-buy-1.0.0.json",
           "sha256": "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -3019,7 +3587,10 @@
           "file": "debt-1.0.0.json",
           "sha256": "faf50ffcd564ab5130707b3aba532ca498077b41a2a51b0382115180e4ecece2",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3083,14 +3654,20 @@
           "file": "working-capital-accounting-1.0.0.json",
           "sha256": "73c4afc7375e14f3d0a634a4a0de84f4a904532e12515854c64285752034af12",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "working-capital-1.0.0",
           "file": "working-capital-schedule-1.0.0.json",
           "sha256": "73741659f4e925528f4e0f4a20aa046d08e6e1466135a338291936f0e22bcaf0",
           "relation": "no_registered_experiment",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3143,14 +3720,20 @@
           "file": "securitization-stress-1.1.0.json",
           "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62",
           "relation": "no_registered_experiment",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "securitization-waterfall-1.1.0",
           "file": "securitization-waterfall-1.1.0.json",
           "sha256": "1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3205,14 +3788,22 @@
           "file": "trend-following-1.0.0.json",
           "sha256": "04baf31441915e62805e3b525d469303cb3e003359f90dc6e28baa447f2ef468",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "trend-following-1.1.0",
           "file": "trend-following-1.1.0.json",
           "sha256": "79137ca1c82cf4f5c56bf6a03ba72b2373209ff3d2833727d7d12aa092298818",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trend-following-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -3263,14 +3854,22 @@
           "file": "cross-sectional-reversion-1.0.0.json",
           "sha256": "c51d3874cfa4f10f62024d6b8c17b7b7e118a8c2f9207b75e8069dd2bb2113f9",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "cross-sectional-reversion-1.1.0",
           "file": "cross-sectional-reversion-1.1.0.json",
           "sha256": "3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "cross-sectional-reversion-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -3313,14 +3912,22 @@
           "file": "breakout-1.0.0.json",
           "sha256": "d4056c458cbe54b6dc42ca0aafbcf5f9df61f89f669ae26a1599e641e196dde5",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "breakout-1.1.0",
           "file": "breakout-1.1.0.json",
           "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "breakout-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -3370,7 +3977,10 @@
           "file": "reversal-detector-1.0.0.json",
           "sha256": "5bdbf4fd7825bfb49226b70889e9a23ca0cb08a668a266d04f9850ab8695e80c",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3428,14 +4038,22 @@
           "file": "macro-signal-1.0.0.json",
           "sha256": "2a186898b390afa9acc0ae2e19fabbd3e012b36b760f1bcf0fd1702b6cb197ec",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "macro-signal-1.1.0",
           "file": "macro-signal-1.1.0.json",
           "sha256": "b05de98d6f81bb6cf1e2155a0e846a7da4843a917de6800406f000551e3cd17e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "macro-signal-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -3485,14 +4103,22 @@
           "file": "carry-trade-1.0.0.json",
           "sha256": "5244145f56e255fd0e402b9dda4108dd1be7f7476aba56979415bb574a6f3c42",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "carry-trade-1.1.0",
           "file": "carry-trade-1.1.0.json",
           "sha256": "68f50115b3a9656b55e3d88b5807ccf0bce95f98ec002a32fd3213d6e5bafd0f",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "assigned",
+          "owner": "Quant research",
+          "ownerRecords": [
+            "carry-trade-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -3547,7 +4173,10 @@
           "file": "stat-arb-causal-1.0.0.json",
           "sha256": "7050aa5e257e84073ade247f343ceef8cc80a4fed54006f586f7943f5aa2afbe",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3597,14 +4226,22 @@
           "file": "pairs-financing-ledger-1.0.0.json",
           "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "pairs-trading-1.0.0",
           "file": "pairs-trading-1.0.0.json",
           "sha256": "a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "pairs-trading-1.0.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -3654,7 +4291,10 @@
           "file": "convertible-arb-1.0.0.json",
           "sha256": "0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3704,7 +4344,10 @@
           "file": "fixed-income-arb-1.0.0.json",
           "sha256": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3763,7 +4406,10 @@
           "file": "merger-arbitrage-spread-1.0.0.json",
           "sha256": "f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3818,14 +4464,22 @@
           "file": "fx-triangular-cycle-1.0.0.json",
           "sha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "fx-triangular-cycle-1.1.0",
           "file": "fx-triangular-cycle-1.1.0.json",
           "sha256": "9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "fx-triangular-cycle-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -3880,7 +4534,10 @@
           "file": "futures-calendar-marks-1.0.0.json",
           "sha256": "4afef997e6d0e2aeb6b695407a1452aa022ef6c57083df66740fe0b6c1968a08",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -3939,21 +4596,30 @@
           "file": "black76-forward-greeks-1.0.0.json",
           "sha256": "1dc785a0c8caeb4f348a206ecab8f8c02bf0b18830a13a6da8eb753ad02fb58f",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "vol-arb-black76-residual-1.0.0",
           "file": "vol-arb-black76-residual-1.0.0.json",
           "sha256": "f2ad3e6f00bc1e1e1205f187f45e7a5f2b8716361290c0bcd0e094cb8265f147",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "vol-arb-black76-residual-1.1.0",
           "file": "vol-arb-black76-residual-1.1.0.json",
           "sha256": "f9e2f08b2466df9754a1ab02c6dcef7e7c0367fbd5cda6798733ad7e1b713fb3",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4043,7 +4709,10 @@
           "file": "avellaneda-stoikov-replay-1.0.0.json",
           "sha256": "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4098,7 +4767,10 @@
           "file": "l2-replay-exact-clock-1.0.0.json",
           "sha256": "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4144,14 +4816,22 @@
           "file": "multifactor-ranking-1.0.0.json",
           "sha256": "c1f188f1843426ffe2b8123403085e3f9e9fe73e1fa8cb200d1547ff479fa0b6",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "multifactor-ranking-1.1.0",
           "file": "multifactor-ranking-1.1.0.json",
           "sha256": "ca24f670f501ac39b04bfb4414eff7ccef3449066c9e79e7dae9747f5ee22c5f",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "multifactor-ranking-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -4201,14 +4881,20 @@
           "file": "momentum-pit-availability-1.0.0.json",
           "sha256": "aa3f4dd8da63df999898934eceb179baac777e7b38b2b4c4c336627e4c31abc2",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "momentum-screener-1.0.0",
           "file": "momentum-screener-1.0.0.json",
           "sha256": "ede54c4285550cf61546812f2fb293d45987894039a3b0ecd466436eb00e84be",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4363,14 +5049,20 @@
           "file": "execution-completion-policy-1.0.0.json",
           "sha256": "81c2404e3554485ce9c7786f8bc39b2081726c4c089560dda9aec2c578a37a61",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "paper-book-execution-1.0.0",
           "file": "paper-book-execution-1.0.0.json",
           "sha256": "7cdbc4633fd4de2255033d381dd60af2506f553df9e6a13a985a90b0cff30f17",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4439,21 +5131,30 @@
           "file": "signal-composition-1.0.0.json",
           "sha256": "768d96f4f7715bca8b4abf9ea86689fee1e1fb496854a4a3c59d826ff3e4f763",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "strategy-joint-lots-1.0.0",
           "file": "strategy-joint-lots-1.0.0.json",
           "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "strategy-nonlinear-costs-1.0.0",
           "file": "strategy-nonlinear-costs-1.0.0.json",
           "sha256": "e72ec5580e7c08450986594d3f2db6386b173a90a0ace756be556092b95d2f2e",
           "relation": "no_registered_experiment",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4534,7 +5235,10 @@
           "file": "credit-memo-facts-1.1.0.json",
           "sha256": "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4589,7 +5293,10 @@
           "file": "lp-report-facts-1.0.0.json",
           "sha256": "823b7ac93ec48abddf54e80db4ab6d7a4233bf6be18b4d06c6e31b3afe653eee",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -4635,14 +5342,20 @@
           "file": "scenario-comparison-1.0.0.json",
           "sha256": "efd57db281c20d640a71fa02dc99399a5707bec5715d0ce8a21e588107bfce9b",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "scenario-comparison-1.1.0",
           "file": "scenario-comparison-1.1.0.json",
           "sha256": "62508e26d5b4cd4a8a5f383362f775af7deb547b599df7814826baf60c8c78cb",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -4693,7 +5406,10 @@
           "file": "disclosure-facts-1.1.0.json",
           "sha256": "fb45d7cf8f27d2f6306687e37d967349c5e7379972a112632c989dee5a0b2249",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4762,7 +5478,10 @@
           "file": "ecl-1.0.0.json",
           "sha256": "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -4813,14 +5532,20 @@
           "file": "irrbb-1.0.0.json",
           "sha256": "8c30a2799fe67f545da0def004f3e98a81490818414ec18c5f86488e56aa2ce7",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "irrbb-gap-ledger-1.0.0",
           "file": "irrbb-gap-ledger-1.0.0.json",
           "sha256": "abf033db69d4c5df10a315541bf1e8b297658db2abaabd3bbf2cdead7434fad4",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [
@@ -4881,14 +5606,20 @@
           "file": "deposit-behavior-1.0.0.json",
           "sha256": "e9e5728c48da2dc8f45527802372236372b4f8f7614299090428d174cd72fcde",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "deposit-retention-grouped-1.0.0",
           "file": "deposit-retention-grouped-1.0.0.json",
           "sha256": "1dded4ab9a9115db7894e8a4d7dee47be23a0f9145d8722618c5085fb42d3eb6",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -4934,21 +5665,30 @@
           "file": "basel-rwa-1.0.0.json",
           "sha256": "cba6fa324da6b5cb5ec4a8a9c6f9c73a131f91c5a3c54e8188d9741e12a5d6ad",
           "relation": "admitted_version",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "basel-rwa-1.0.1",
           "file": "basel-rwa-1.0.1.json",
           "sha256": "dbddd54dd47a7e8e59616b347183c11884c3892276378923140884429fce3e3e",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         },
         {
           "version": "basel-rwa-controls-1.0.0",
           "file": "basel-rwa-controls-1.0.0.json",
           "sha256": "ca14e327171341ca4c48cdaf5f63c7a12b20a4bffdca85826fe8af96783371e6",
           "relation": "separate_producer",
-          "importClosure": "complete"
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -5108,7 +5848,10 @@
           "file": "monte-carlo-run-1.0.0.json",
           "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e",
           "relation": "separate_producer",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -5197,7 +5940,10 @@
           "file": "lp-treasury-1.0.0.json",
           "sha256": "f635e7b420dfefa462d5a4eae06a8051284d786c7cc486b520e43056588d9da0",
           "relation": "admitted_version",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -5243,7 +5989,10 @@
           "file": "underwriting-pricing-1.0.0.json",
           "sha256": "772b2ead246f1aacd27ff76ace0e4803235bfaa60ef58735649aeed377e00cef",
           "relation": "admitted_version",
-          "importClosure": "not_pinned"
+          "importClosure": "not_pinned",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [],
@@ -5289,7 +6038,10 @@
           "file": "reserving-intervals-1.0.0.json",
           "sha256": "46836b61a4cb9e6e92f667ce645521e2dbe2e33b8beb8c3ea7a3a40abe493f25",
           "relation": "separate_producer",
-          "importClosure": "incomplete"
+          "importClosure": "incomplete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": []
         }
       ],
       "registeredStudies": [

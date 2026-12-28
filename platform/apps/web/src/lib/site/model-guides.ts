@@ -243,7 +243,7 @@ export const valueAt = (value: unknown, path: string): unknown =>
   path.split(".").reduce<unknown>((at, key) => (at as Record<string, unknown> | null | undefined)?.[key], value);
 
 type Row = { definitionId: string; experimentId: string; slug: string; name: string; evidenceState: string; owner: string;
-  declaredVersions: { version: string; sha256: string }[]; routedApiVersions: string[] };
+  declaredVersions: { version: string; sha256: string; owner: string | null }[]; routedApiVersions: string[] };
 export type GuideMapRow = { catalogueId: string; slug: string; name: string; versionId: string | null; owner: string | null; page: string; pageShowsAnother: boolean;
   actions: "read" | "run"; guide: "current" | "withheld" | "none"; revision: number | null; revisedOn: string | null };
 
@@ -255,7 +255,8 @@ export function guideMap(rows = (register as unknown as { models: Row[] }).model
   return rows.flatMap((row) => (row.routedApiVersions.length ? row.routedApiVersions : [null]).map((versionId) => {
     const declared = row.declaredVersions.find((version) => apiVersion(version.version) === versionId);
     const entry = versionId ? guideEntry(versionId) : null, guide = versionId ? guideState(versionId, declared?.sha256 ?? null) : "none" as const;
-    const owner = versionId && Object.hasOwn(SOURCES, versionId) ? SOURCES[versionId as keyof typeof SOURCES].account.owner : row.owner;
+    // A version shows its own owner, never the model's or another version's (#2324).
+    const owner = versionId ? declared?.owner ?? "unassigned" : row.owner;
     return { catalogueId: row.experimentId, slug: row.slug, name: row.name, versionId, owner: owner === "unassigned" ? null : owner,
       // GF-M38's place in the public catalogue holds MDL-0007's calculator, which is another model (#1533 keeps them apart).
       page: INVENTORY.find((model) => model.sourceSlug === row.slug)?.slug ?? "", pageShowsAnother: row.experimentId === "GF-M38",

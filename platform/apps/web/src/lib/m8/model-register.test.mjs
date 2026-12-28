@@ -142,6 +142,7 @@ test("the catalogue keeps its first two columns and says that nothing runs from 
     withDeclaredVersion: register.models.filter((row) => row.declaredVersions.length).length,
     withRoutedApiVersion: register.models.filter((row) => row.routedApiVersions.length).length,
     withOwner: register.models.filter((row) => row.owner !== "unassigned").length,
+    withOwnerForSomeVersions: register.models.filter((row) => row.owner === "unassigned" && row.declaredVersions.some((version) => version.owner !== null)).length,
   });
 });
 

@@ -12,7 +12,8 @@ const { ASSISTANT_STATE } = await import("../src/lib/m8/assistant-permissions.ts
 const { INVENTORY } = await import("../src/lib/site/inventory.ts");
 const { EXAMPLE_LABEL, EXAMPLE_NOTE, EXAMPLE_STATES, exampleLinks, modelAnswers } = await import("../src/lib/site/model-answers.ts");
 const { EXAMPLE_MODELS, exampleQuestionFor } = await import("../src/lib/site/model-example-questions.ts");
-const { MAINTAINER, NO_REGISTER_OWNER } = await import("../src/lib/site/model-measure.ts");
+const { MAINTAINER, registerOwnerSentence } = await import("../src/lib/site/model-measure.ts");
+const { MODEL_EVIDENCE_REGISTER } = await import("../src/lib/site/model-evidence.ts");
 const { askForChart, exampleRequests } = await import("../src/lib/site/model-chart-request.ts");
 const { MODEL_PARTS, partAnchor, withoutReferences } = await import("../src/lib/site/model-page-parts.ts");
 const { loadModelPage } = await import("../src/lib/site/model-page-view.ts");
@@ -209,7 +210,7 @@ try {
     assert.deepEqual(EXAMPLE_MODELS.filter((id) => html.includes(exampleQuestionFor(id).question)), [view.record.id], path);
     for (const place of ["[data-part=people]", '[data-glance="Contributors and ratings"]', '[data-question="people"]']) {
       const said = plain(await page.locator(place).evaluate((item) => item.textContent));
-      assert.ok(said.includes(MAINTAINER) && said.includes("this is no approval") && said.includes(NO_REGISTER_OWNER), `${path} ${place}`);
+      assert.ok(said.includes(MAINTAINER) && said.includes("this is no approval") && said.includes(registerOwnerSentence(MODEL_EVIDENCE_REGISTER.models.find(({ experimentId }) => experimentId === view.record.id))), `${path} ${place}`);
     }
     assert.equal(await part.locator("#assistant-heading").count(), address === "workspace" ? 1 : 0, path);
     assert.equal(await page.locator("[data-state='model-assistant.off']").count(), address === "workspace" ? 1 : 0, path);
