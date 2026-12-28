@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -580,6 +581,15 @@ class RunnerTests(unittest.TestCase):
             (folder / "test_other_broken.py").write_text("import missing_module_for_runner_test\n")
             code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
             self.assertEqual((code, value), (1, run.counts(3, 2, 1)))
+
+    def test_a_python_suite_may_run_longer_than_the_default_limit_but_not_past_its_job(self):
+        with patch.object(run, "execute", return_value=(124, "required command timed out")) as execute:
+            code, value = run.run_python_suite(run.ROOT / "evaluation/tests", "test_*.py")
+        self.assertEqual((code, value), (124, run.counts(0, 0)))  # running out of time still fails the suite
+        limit = execute.call_args.kwargs["timeout"]
+        job = re.search(r"^  python:\n.*?timeout-minutes: (\d+)", (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text(), re.S | re.M)
+        self.assertGreater(limit, 600)
+        self.assertLess(limit, int(job[1]) * 60)
 
     def test_financial_regenerates_the_eng28_handoff_and_runs_its_suite_against_it(self):
         for regenerated in (0, 1):

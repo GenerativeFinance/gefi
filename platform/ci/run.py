@@ -974,6 +974,11 @@ def typescript():
     return write_report("typescript", checks)
 
 
+# The evaluation suite takes 7 minutes on a fast hosted runner and more than 10 on a slow one, where the default limit
+# stopped it before it finished. This stays inside the Python job's own 25 minutes.
+PYTHON_SUITE_SECONDS = 1200
+
+
 def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
@@ -1002,7 +1007,8 @@ sys.exit(0 if result.wasSuccessful() else 1)
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
         code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
-                                *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+                                *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")],
+                               timeout=PYTHON_SUITE_SECONDS)
         if log is not None:
             log.append(output)
         try:
