@@ -406,6 +406,19 @@ POSTGRES_LIVE_CASES = {
         "settles races between suspension, reinstatement and release without losing either side",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
+    "postgres-cash-model-use": tuple("cash runs under the model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "finds the governing use by the project's exact version id and never by the catalogue version's name",
+        "refuses a suspended version on both routes before the calculation and keeps recorded results readable",
+        "stores nothing when the version is suspended during the calculation, and the same key works after reinstatement",
+        "stops at the exact review date, also when it passes during the calculation, unless another use is current",
+        "answers a caller without the rights as before, so the refusal tells them nothing about the case",
+        "treats an approximate rerun as a new calculation and an exact replay as a check of the recorded bytes",
+        "leaves a suspended version and one recorded run for the restart check",
+    )),
+    "postgres-cash-model-use-restart": (
+        "cash runs under the model-use register after a PostgreSQL restart refuses new runs, returns the recorded one and calculates again once the version is reinstated",
+    ),
     "postgres-model-use-restart": (
         "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
         "withholds the claim",
