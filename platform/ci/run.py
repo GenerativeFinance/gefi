@@ -947,14 +947,14 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=None, python=None, log=None):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
     if each:
-        # Every file that `each` names is its own process with its own time limit, three at a time. The other files run
+        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files run
         # as one more part. The counts are the sums, and a part that collected nothing empties the whole suite.
-        files = [None, *sorted(path.name for path in folder.glob(each))]
+        files = [None, *sorted({path.name for one in each for path in folder.glob(one)})]
         logs = [[] for _ in files]
         with ThreadPoolExecutor(max_workers=3) as pool:
-            parts = list(pool.map(lambda name, lines: run_python_suite(folder, name or pattern, extra_paths, () if name else (*exclude, each), python=python, log=lines),
+            parts = list(pool.map(lambda name, lines: run_python_suite(folder, name or pattern, extra_paths, () if name else (*exclude, *each), python=python, log=lines),
                                   files, logs))
         if log is not None:
             log.extend(line for lines in logs for line in lines)
@@ -1005,8 +1005,10 @@ def python_tests():
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
         # module whose bytes are pinned by retained evidence cannot add the path itself.
         # The GF-M files run a whole registered experiment for each fault they test. In one process with the others they
-        # reached the limit of 600 s on a hosted runner, and each new model adds one.
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (), "test_gf_m*.py"),
+        # reached the limit of 600 s on a hosted runner, and each new model adds one. The other two are the slowest of the
+        # rest: a third of its time, which also reached the limit on a slow runner.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (),
+         ("test_gf_m*.py", "test_gfm_experiments.py", "test_holdout_register.py")),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
