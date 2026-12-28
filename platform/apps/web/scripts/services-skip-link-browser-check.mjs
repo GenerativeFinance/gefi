@@ -1,8 +1,8 @@
 // The (services) pages /workspace, /workspace/access and /workspace/models use the
 // workspace shell with a service header (G01-S13). Its first Tab stop must be a visible "Skip to workspace content"
 // link, and Enter on it must leave the next Tab inside main (WCAG 2.4.1). The header shows the page's own access
-// answer: in demo mode with no session that is "Signed out" and "No project selected"; "Projects" is the current
-// sidebar entry, the logo is "Workspace home", the old "M8 workspace" link is gone and nothing scrolls sideways.
+// answer: in demo mode with no session that is "Signed out" and "No project selected"; the sidebar marks the
+// page's own entry, or "Projects" where it has none, the logo is "Workspace home", the old "M8 workspace" link is gone and nothing scrolls sideways.
 //   GEFI_MODE=demo npx next start -p 3328
 //   WEB_TEST_URL=http://127.0.0.1:3328 CHROMIUM_EXECUTABLE_PATH=... node scripts/services-skip-link-browser-check.mjs
 import assert from "node:assert/strict";
@@ -40,8 +40,9 @@ try {
       assert.equal(await page.getByText("M8 workspace").count(), 0, `${label}: no old header`);
       assert.equal(await page.getByText(/Demo fixture/).count(), 0, `${label}: no demo provenance on an owner-API page`);
       assert.equal(await page.getByText(/Model builder/).count(), 0, `${label}: no demo perspective on an owner-API page`);
-      const projects = page.getByRole("navigation", { name: "Workspace navigation", includeHidden: true }).getByRole("link", { name: "Projects", includeHidden: true });
-      assert.equal(await projects.getAttribute("aria-current"), "page", `${label}: Projects is current`);
+      const current = page.getByRole("navigation", { name: "Workspace navigation", includeHidden: true }).locator('[aria-current="page"]');
+      assert.equal(await current.count(), 1, `${label}: one current entry`);
+      assert.equal((await current.textContent()).trim(), route === "/workspace/models" ? "Authorized models" : "Projects", `${label}: its own entry, or Projects`);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: no horizontal scroll`);
       passed.push(label);
     }

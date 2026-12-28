@@ -65,6 +65,10 @@ describe.skipIf(!url)("funding applications over HTTP on PostgreSQL", () => {
     expect((await call("preparer", "POST", `${app$(id)}/reviews`, approval(packageDigest))).body).toEqual({ error: "independent_reviewer_required" });
     expect((await call("reviewer", "GET", `${app$(id)}/review-copy`)).status).toBe(200);
     expect((await call("viewer", "GET", `${app$(id)}/review-copy`)).status).toBe(404);
+    // Whoever may prepare it reads the entries back. Reading or reviewing alone does not open that copy.
+    const working = await call("preparer", "GET", `${app$(id)}/working-copy`);
+    expect(working).toMatchObject({ status: 200, body: { packageDigest, application: { id, projectId: PROJECT }, stated: null, acceptedTermsDigest: null, obligations: [] } });
+    for (const person of ["viewer", "reviewer", "outsider"] as const) expect((await call(person, "GET", `${app$(id)}/working-copy`)).status, person).toBe(404);
     expect((await call("reviewer", "POST", `${app$(id)}/reviews`, approval(packageDigest))).status).toBe(201);
     const exported = await call("finance", "POST", `${app$(id)}/exports`, undefined, "journey-export");
     expect(exported.body).toMatchObject({ exported: true, packageDigest });

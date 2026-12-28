@@ -1,7 +1,7 @@
 <!-- Written by apps/web/scripts/build-ui-connections.mjs. Change src/lib/m8/ui-connections.json and run it again. -->
 # Which page calls which service
 
-23 of 206 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
+28 of 211 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
 calculates in the browser tab. A button on such a page saves nothing in a service. The public pages also ask whether someone is
 signed in, so that the header can say so.
 
@@ -20,6 +20,7 @@ wherever a permission such as `runs:read` is named.
 | `/sign-in` | Start a Google sign-in and return to the page that asked for it | `WEB GET /api/auth/google/start` | none | Google identity, then POST /v1/browser-sessions | `site/personal-session.test.mjs` | connected |
 | `/sign-in` | Sign out | `WEB POST /api/auth/sign-out` | own session | browser_sessions | `google-session.test.mjs` | connected |
 | `/workspace` | Read one local calculation by ID | `GET /v1/calculations/:calculationId` | models:read | calculations | `calculation-reader-check.mjs` | connected |
+| `/workspace` | Accept the synthetic-data notice (staging only, on every workspace page) | `POST /v1/browser-sessions/current/acknowledgements` | any open browser session | browser session | `pilot-shell-browser-check.mjs` | connected |
 | `/workspace/access` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` | connected |
 | `/workspace/access` | Show the name of each project, here and in every project picker | `GET /v1/projects/:projectId/name` | any grant on the project | domain_project_names | `workspace-access-browser-check.mjs` | connected |
 | `/workspace/access/project` | List who can open a project | `GET /v1/projects/:projectId/grants` | owner or admin | domain_project_grants, memberships | `project-people-browser-check.mjs` | connected |
@@ -37,6 +38,7 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/access/settings` | Archive a project | `POST /v1/projects/:projectId/archive` | owner or admin | domain_projects | `project-settings-browser-check.mjs` | connected |
 | `/workspace/models` | List model versions of a project | `GET /v1/projects/:projectId/model-registry/:view?` | models:read | domain_model_versions, domain_model_activations | `project-model-registry-browser-check.mjs` | connected |
 | `/workspace/models` | Run GF-M38 and reopen saved runs | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_attempts, domain_run_outputs | `runway-workspace-browser-check.mjs` | connected |
+| `/workspace/models` | Run GF-M39 on typed assumptions and download the result | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_attempts, domain_run_outputs | `fund-cash-reconciliation-browser-check.mjs` | connected |
 | `/workspace/datasets` | List datasets and snapshots | `GET /v1/projects/:projectId/datasets/:datasetId?` | datasets:read | domain_datasets, domain_dataset_snapshots, domain_dataset_policies | `dataset-run-selection-browser-check.mjs` | connected |
 | `/workspace/datasets` | Run a valuation on an exact snapshot | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write + datasets:read | domain_run_manifests, domain_dataset_snapshots | `dataset-run-selection-browser-check.mjs` | connected |
 | `/workspace/runs` | Open a run, its attempts, receipts and evidence | `GET /v1/projects/:projectId/:resource/:resourceId/:view?` | models:read + runs:read + evidence:read | domain_run_manifests, domain_run_outputs, domain_experiment_results | `run-record-browser-check.mjs` | connected |
@@ -46,6 +48,7 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/jobs` | List a project's jobs | `GET /v1/projects/:projectId/jobs` | jobs:read | domain_jobs, domain_job_events | `project-jobs-browser-check.mjs` | connected |
 | `/workspace/jobs` | Open a job and its history | `GET /v1/projects/:projectId/jobs/:jobId` | jobs:read | domain_jobs, domain_job_events | `project-jobs-browser-check.mjs` | connected |
 | `/workspace/jobs` | Ask for a running job to stop | `POST /v1/projects/:projectId/jobs/:jobId/cancellation` | owner, admin, analyst, developer; jobs:read + jobs:write | domain_jobs, domain_job_events | `project-jobs-browser-check.mjs` | connected |
+| `/workspace/jobs` | Choose a project | `GET /v1/projects` | a current grant | projects, domain_project_grants | `service-shell-browser-check.mjs` | connected |
 | `/venture-round-pack` | Create a project | `POST /v1/projects` | owner or admin | domain_projects, domain_project_grants | `pack-start-browser-check.mjs` | connected |
 | `/venture-round-pack` | Propose a saved model | `POST /v1/ai/tools/:tool` | owner, admin, analyst, developer; models:write | tool_changes, models | `pack-journey-browser-check.mjs` | connected |
 | `/venture-round-pack` | Approve and apply the saved model | `POST /v1/ai/changes/:changeId/:action` | owner, admin, analyst, developer; models:write; another person approves | tool_changes, models | `pack-journey-browser-check.mjs` | connected |
@@ -65,6 +68,7 @@ wherever a permission such as `runs:read` is named.
 | `/reviews/cash` | Approve or refuse the run | `POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions` | named reviewer, never the requester | domain_cash_review_decisions | `authorized-cash-browser-check.mjs` | connected |
 | `/reviews/cash` | Export the reviewed run | `GET /v1/financial/cash-runs/:id/reviews/:reviewId/export` | models:read + runs:read + evidence:read | domain_cash_reviews, artifacts | `authorized-cash-browser-check.mjs` | connected |
 | `/reviews/cash` | Replay the run and compare | `POST /v1/financial/cash-runs/:id/replays` | replay:read + replay:run + runs:write | domain_cash_replays | `cash-replay-browser-check.mjs` | connected |
+| `/reviews/cash` | Calculate the current input version | `POST /v1/financial/cash-runs` | runs:write + runs:read + evidence:write + evidence:read + models:read | domain_cash_runs, artifacts | none | connected, no test |
 | `/reviews/record` | Open a review record | `GET /v1/governance/reviews/:id` | requester, named reviewer or oversight role | governance_reviews, governance_events | `governance-review-browser-check.mjs` | connected |
 | `/reviews/record` | Ask for a new review | `POST /v1/governance/reviews` | owner, admin, analyst, developer | governance_reviews | `governance-actions-browser-check.mjs` | connected |
 | `/reviews/record` | Record a decision | `POST /v1/governance/reviews/:id/decisions` | named reviewer, never the requester | governance_events | `governance-actions-browser-check.mjs` | connected |
@@ -122,6 +126,58 @@ wherever a permission such as `runs:read` is named.
 | `/reports/institutional` | Prepare one month's report | `POST /v1/projects/:projectId/report-schedules/:scheduleId/periods` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
 | `/reports/institutional` | Prepare the due months that one approved run covers | `POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
 | `/reports/institutional` | Prepare the copies of a scheduled report | `POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
+| `/admin/access` | List the organisation's people | `GET /v1/members` | owner or administrator | memberships | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | List access changes | `GET /v1/access-changes` | owner or administrator | domain_access_change_receipts | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | List requests for temporary access | `GET /v1/access-elevations` | owner or administrator | domain_access_elevations | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | List projects | `GET /v1/projects` | a current grant | projects | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | Try an access change without making it | `POST /v1/access-changes/trials` | owner or administrator | memberships, domain_project_grants | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | Make an access change | `POST /v1/access-changes` | owner or administrator | domain_access_change_receipts | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | Ask for temporary access | `POST /v1/access-elevations` | owner or administrator | domain_access_elevations | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | Decide on a request for temporary access | `POST /v1/access-elevations/:elevationId/decisions` | owner or administrator, not the person who asked | domain_access_elevations | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | End temporary access early | `POST /v1/access-elevations/:elevationId/end` | owner or administrator | domain_access_elevations | `access-control-browser-check.mjs` | connected |
+| `/admin/access` | Record an access review | `POST /v1/access-reviews` | owner or administrator | domain_access_change_receipts | `access-control-browser-check.mjs` | connected |
+| `/admin/activity/exports` | List protected exports and auditors | `GET /v1/audit-exports` | signed in; the whole list needs owner or administrator | domain_audit_export_records | `audit-exports-browser-check.mjs` | connected |
+| `/admin/activity/exports` | List the organisation's people | `GET /v1/members` | owner or administrator | memberships | `audit-exports-browser-check.mjs` | connected |
+| `/admin/activity/exports` | Prepare a protected export | `POST /v1/audit-exports` | named auditor | domain_audit_export_records | `audit-exports-browser-check.mjs` | connected |
+| `/admin/activity/exports` | Name an auditor | `POST /v1/audit-exports/grants` | owner or administrator, never oneself | domain_audit_export_records | `audit-exports-browser-check.mjs` | connected |
+| `/admin/activity/exports` | Withdraw an auditor | `POST /v1/audit-exports/grants/:grantId/revocation` | owner or administrator | domain_audit_export_records | `audit-exports-browser-check.mjs` | connected |
+| `/admin/activity/exports` | Protect a field | `POST /v1/audit-exports/protections` | owner or administrator | domain_audit_export_records | `audit-exports-browser-check.mjs` | connected |
+| `/admin/activity/exports` | Read the pages of an export | `POST /v1/audit-exports/:exportId/pages` | named auditor | audit_events | `audit-exports-browser-check.mjs` | connected |
+| `/funding/applications` | List projects | `GET /v1/projects` | a current grant | projects | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | List funding gaps | `GET /v1/projects/:projectId/funding/gaps` | runs:read + evidence:read | domain_funding_gaps | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Read a funding gap | `GET /v1/projects/:projectId/funding/gaps/:gapId` | runs:read + evidence:read | domain_funding_gaps | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Calculate a funding gap | `POST /v1/projects/:projectId/funding/gaps` | runs:read + evidence:read + evidence:write | domain_funding_gaps | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Compare the applications | `GET /v1/projects/:projectId/funding/shortlist` | runs:read + evidence:read | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Read an application's state | `GET /v1/projects/:projectId/funding/applications/:applicationId` | runs:read + evidence:read | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Read an application to work on it | `GET /v1/projects/:projectId/funding/applications/:applicationId/working-copy` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Read an application to review it | `GET /v1/projects/:projectId/funding/applications/:applicationId/review-copy` | runs:read + evidence:read + results:review | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Prepare an application | `POST /v1/projects/:projectId/funding/applications` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Record a check of the call | `POST /v1/projects/:projectId/funding/applications/:applicationId/notices` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Decide on an application | `POST /v1/projects/:projectId/funding/applications/:applicationId/reviews` | runs:read + evidence:read + results:review, an independent reviewer | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Export the reviewed application | `POST /v1/projects/:projectId/funding/applications/:applicationId/exports` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Drop an application | `POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal` | runs:read + evidence:read + evidence:write | domain_funding_records | none | connected, no test |
+| `/funding/applications` | Record what was sent to the funder | `POST /v1/projects/:projectId/funding/applications/:applicationId/submissions` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Set the duties of an award | `POST /v1/projects/:projectId/funding/applications/:applicationId/obligations` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Update or review a duty | `POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events` | runs:read + evidence:read + evidence:write; a review needs results:review | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/governance/controls` | Read the register | `GET /v1/projects/:projectId/control-register` | runs:read + evidence:read | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Read the register's history | `GET /v1/projects/:projectId/control-register/audit` | runs:read + evidence:read + evidence:write, or results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Record an obligation | `POST /v1/projects/:projectId/control-register/obligations` | runs:read + evidence:read + evidence:write; a decision needs results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Record a control | `POST /v1/projects/:projectId/control-register/controls` | runs:read + evidence:read + evidence:write | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Add evidence | `POST /v1/projects/:projectId/control-register/controls/:controlId/evidence` | runs:read + evidence:read + evidence:write | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Take evidence back | `POST /v1/projects/:projectId/control-register/controls/:controlId/evidence-withdrawals` | runs:read + evidence:read + evidence:write | domain_control_records | none | connected, no test |
+| `/governance/controls` | Record a test | `POST /v1/projects/:projectId/control-register/controls/:controlId/tests` | runs:read + evidence:read + results:review, an independent tester | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Approve a time-limited exception | `POST /v1/projects/:projectId/control-register/controls/:controlId/exceptions` | runs:read + evidence:read + results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Record a step of a failed test | `POST /v1/projects/:projectId/control-register/controls/:controlId/case-steps` | runs:read + evidence:read + evidence:write; a retest or closing needs results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Limit what a reader sees | `POST /v1/projects/:projectId/control-register/readers/:userId` | runs:read + evidence:read + results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Read who is signed in | `WEB GET /api/workspace/access` | organization session | memberships, domain_project_grants | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | List the models in use | `GET /v1/projects/:projectId/model-uses` | models:read | domain_model_uses | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Read one model use | `GET /v1/projects/:projectId/model-uses/:id` | models:read | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Record a validation | `POST /v1/projects/:projectId/model-uses/:id/validations` | models:read + evidence:read + results:review | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Suspend a use | `POST /v1/projects/:projectId/model-uses/:id/suspensions` | models:read + evidence:read + models:write | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Record a correction | `POST /v1/projects/:projectId/model-uses/:id/remediations` | models:read + evidence:read + models:write | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Reinstate a use | `POST /v1/projects/:projectId/model-uses/:id/reinstatements` | models:read + evidence:read + results:review | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Record an objection | `POST /v1/projects/:projectId/model-uses/:id/dissents` | models:read + evidence:read | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
+| `/workspace/model-uses` | Check whether a result may be shown | `POST /v1/projects/:projectId/model-uses/:id/presentations` | models:read | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
 
 ## What each connected page says while it waits, when it is empty and when it fails
 
@@ -152,6 +208,11 @@ These are the words on the page, or the start of them.
 | `/contact` | none | Sending… | not shown | Try again |
 | `/data/uploads` | organization session | Loading… | No files here that you may see. | unavailable |
 | `/reports/institutional` | organization session | Loading… | No reports yet. | Not opened |
+| `/admin/access` | organization session | Reading who has access… | None yet. | Not done |
+| `/admin/activity/exports` | organization session | Loading… | None. | Not done |
+| `/funding/applications` | organization session | Loading… | No application yet. | Not done |
+| `/governance/controls` | organization session | Loading… | Nothing is recorded yet. | Not done |
+| `/workspace/model-uses` | organization session | Reading the register… | No model use is registered in this project yet. | unavailable |
 
 ## Not connected yet
 

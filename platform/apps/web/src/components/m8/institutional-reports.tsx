@@ -1,18 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { z } from "zod";
 import { cashCall, formatMinor, projectsResponse } from "@/lib/m8/authorized-cash";
 import { endsReading, acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
 import { ReportSchedules } from "./report-schedules";
+import { ServiceProblem } from "./service-problem";
 import { StatePanel } from "./state-panel";
+import { UnlistedProject, useProjectAddress } from "./use-project-address";
 import { usePost } from "./use-report-post";
 
 const day = (iso: string) => iso.slice(0, 10);
 const words = (code: string) => code.replaceAll("_", " ");
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
-export function InstitutionalReports() {
+export function InstitutionalReports() { return <Suspense fallback={<p className="sm">Loading…</p>}><Reports /></Suspense>; }
+function Reports() {
   const [projects, setProjects] = useState<string[] | null>(null);
   const [projectId, setProjectId] = useState("");
   const [reports, setReports] = useState<z.infer<typeof reportsResponse>["reports"]>([]);
@@ -24,18 +27,20 @@ export function InstitutionalReports() {
   const post = usePost(), selection = useRef(0);
   const base = `/v1/projects/${encodeURIComponent(projectId)}/reports`;
 
-  useEffect(() => { void cashCall("/v1/financial/cash-projects", projectsResponse).then(result => { if (result.ok) setProjects(result.data.projectIds); else { setProjects([]); if (result.status !== 403) setError(result.error); } }); }, []);
+  const [tries, setTries] = useState(0);
+  useEffect(() => { void cashCall("/v1/financial/cash-projects", projectsResponse).then(result => { if (result.ok) setProjects(result.data.projectIds); else { setProjects([]); if (result.status !== 403) setError(result.error); } }); }, [tries]);
   /** A refused read clears what was shown: the reader may no longer be allowed to see it. A refused action does not. */
   const refuse = (code: string, status: number, reading = true) => { setError(code); setMessage(""); if (endsReading(status, code, reading)) { setReport(null); setPreview(null); } };
 
   async function choose(id: string) {
     const epoch = ++selection.current;
-    setProjectId(id); setReports([]); setReport(null); setPreview(null); setError(""); setMessage("");
+    remember(id); setProjectId(id); setListed(false); setReports([]); setReport(null); setPreview(null); setError(""); setMessage("");
     if (!id) return;
     const result = await cashCall(`/v1/projects/${encodeURIComponent(id)}/reports`, reportsResponse);
     if (selection.current !== epoch) return;
-    if (result.ok) setReports(result.data.reports); else refuse(result.error, result.status);
+    if (result.ok) { setReports(result.data.reports); setListed(true); } else refuse(result.error, result.status);
   }
+  const [listed, setListed] = useState(false), { remember, unlisted } = useProjectAddress(projects, projectId, id => void choose(id));
   async function open(reportId: string, project = projectId) {
     const epoch = ++selection.current;
     setError(""); setMessage(""); setPreview(null); setReport(null);
@@ -86,13 +91,13 @@ export function InstitutionalReports() {
       <h2 className="b" id="project-reports">Reports in a project</h2>
       <label className="col sm">Project
         <select className="btn" value={projectId} disabled={!projects} onChange={event => void choose(event.target.value)}>
-          <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : "No project available to you"}</option>
+          <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : error ? "Your projects could not be read" : "No project available to you"}</option>
           {projects?.map(id => <option key={id} value={id}>{id}</option>)}
         </select>
       </label>
       {projectId && (reports.length ? <ul className="sm" aria-label="Reports">{reports.map(item => <li key={item.reportId}>
         <button type="button" className="btn s wrap" aria-pressed={report?.reportId === item.reportId} onClick={() => void open(item.reportId)}>{AUDIENCE[item.audience] ?? item.audience} · {day(item.preparedAt)} · version {item.revision}</button>{" "}
-        {item.status === "released" ? "Released" : "Not released"}</li>)}</ul> : <p className="sm mu">No reports yet.</p>)}
+        {item.status === "released" ? "Released" : "Not released"}</li>)}</ul> : !listed ? !error && <p className="sm">Loading…</p> : <p className="sm mu">No reports yet.</p>)}
       {projectId && <details><summary className="sm b">Prepare a report</summary>
         <form className="col" onSubmit={submit(form => change(base, request(form, field(form, "audience")), "Report prepared. Its reviewers can now decide."))}>
           <label className="col sm">Audience<select className="btn" name="audience">{Object.entries(AUDIENCE).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
@@ -101,7 +106,8 @@ export function InstitutionalReports() {
         </form></details>}
     </section>
     {projectId && <ReportSchedules key={projectId} projectId={projectId} onOpen={reportId => void open(reportId)} />}
-    <div role="alert">{error && <StatePanel title="Not done" tone="error">{explain(error)}</StatePanel>}</div>
+    <div role="alert">{error && <ServiceProblem code={error} explain={explain} onRetry={projectId ? listed ? undefined : () => void choose(projectId) : () => { setError(""); setProjects(null); setTries(tries + 1); }} />}</div>
+    {unlisted && !error && <UnlistedProject />}
     <p role="status" className="sm">{message}</p>
     {report && <article className="col" style={{ gap: 16, minWidth: 0 }} aria-label="Selected report">
       <section className="card col">
@@ -182,7 +188,7 @@ export function InstitutionalReports() {
         <h2 className="b" id="report-corrections">Corrections</h2>
         {report.revisions.filter(r => r.reason).map(r => <div key={r.revision} className="col">
           <p className="sm"><b>Version {r.revision}</b> · {day(r.at)} · {r.reason}</p>
-          <Table label={`Changes in version ${r.revision}`} head={["Figure", "Before", "After"]} rows={r.changes.map(c => [c.label, ...[c.originalMinor, c.revisedMinor].map(v => v === null ? "not in this version" : formatMinor(v, report.projection.definition.minorDigits, c.currency))])} />
+          {r.changesWithheld ? <p className="sm">The changed amounts are not shown, because the permission to use the data behind one of the versions has ended.</p> : <Table label={`Changes in version ${r.revision}`} head={["Figure", "Before", "After"]} rows={r.changes.map(c => [c.label, ...[c.originalMinor, c.revisedMinor].map(v => v === null ? "not in this version" : formatMinor(v, report.projection.definition.minorDigits, c.currency))])} />}
         </div>)}
         <details><summary className="sm b">Correct this report from another run</summary>
           <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/revisions`, { report: request(form, report.audience), reason: field(form, "reason") }, "Corrected version prepared. Earlier copies can no longer be opened."))}>

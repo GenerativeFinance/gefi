@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { joinLink } from "@/lib/m8/join";
 import { changeRole, endedText, endSessions, invite, mayManage, organisationProblem, readOrganisation, removeMember, roleLabel, ROLES, withdraw, type Invitation, type Member, type Organisation, type RoleId } from "@/lib/m8/organisation-people";
+import { signInHref } from "@/lib/m8/organization-sign-in";
 import { peopleHref, Press, useStep } from "./venture-round-pack/pack-setup";
 
 const tall = { minHeight: 44 }, control = { ...tall, alignSelf: "flex-start" as const }, line = { gap: 8, flexWrap: "wrap" as const };
@@ -118,7 +119,7 @@ export function OrganisationPeople() {
   }, [count]);
   if (state.kind === "loading") return <p role="status" data-state="organisation.loading">Reading who belongs to your organisation…</p>;
   if (state.kind === "refused") return <section className="card col" data-state="organisation.refused"><h2 className="b">You cannot manage people</h2><p>Owners and administrators of your organisation do this. Your own access is unchanged.</p></section>;
-  if (state.kind === "signed_out") return <section className="card col" data-state="organisation.signin"><h2 className="b">Sign in to see this page</h2><p>No name is shown until you do.</p><Link className="btn p wrap" style={control} href="/sign-in">Sign in</Link></section>;
+  if (state.kind === "signed_out") return <section className="card col" data-state="organisation.signin"><h2 className="b">Sign in to see this page</h2><p>No name is shown until you do.</p><Link className="btn p wrap" style={control} href={signInHref("/workspace/access/people")}>Sign in</Link></section>;
   if (state.kind === "unavailable") return <section className="card col" data-state="organisation.unavailable"><h2 className="b">This list cannot be read now</h2><p>Nothing was changed. Code: {state.code}</p>
     <button type="button" className="btn p wrap" style={control} onClick={() => { setState({ kind: "loading" }); again(); }}>Try again</button></section>;
   const list = { listStyle: "none", padding: 0, margin: 0, gap: 12 }, open = state.invitations.filter((row) => row.status === "open"), past = state.invitations.filter((row) => row.status !== "open");

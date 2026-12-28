@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { z } from "zod";
 import { cashCall, formatMinor, sha256Hex } from "@/lib/m8/authorized-cash";
 import { base64, CURRENCIES, datasetsResponse, DATED_FIELDS, DATED_FORMAT, endsReading, expiredResponse, explain, explainException, explainRefusal, FIELD_LABEL, fileProblem, formatFor, guessColumn, LEDGER_FIELDS, LEDGER_FORMAT, minorDigits, missingParts,
@@ -8,7 +8,8 @@ import { base64, CURRENCIES, datasetsResponse, DATED_FIELDS, DATED_FORMAT, endsR
 import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { PurposeFields, Table, usePolicy } from "./dataset-parts";
 import { DatedViews } from "./dated-views";
-import { StatePanel } from "./state-panel";
+import { ServiceProblem } from "./service-problem";
+import { UnlistedProject, useProjectAddress } from "./use-project-address";
 import { usePost } from "./use-report-post";
 
 type Chosen = { name: string; bytes: Uint8Array<ArrayBuffer>; sha256: string };
@@ -19,7 +20,8 @@ const submit = (work: (form: FormData) => Promise<void> | void) => (event: FormE
 /** Uploaded data has one source in the register: what an institution supplies about itself. */
 const SOURCE = { sourceId: "tenant-supplied", termsVersion: "tenant-policy-v1" };
 
-export function DatasetUploads() {
+export function DatasetUploads() { return <Suspense fallback={<p className="sm">Loading…</p>}><Uploads /></Suspense>; }
+function Uploads() {
   const [projects, setProjects] = useState<ProjectRow[] | null>(null);
   const [projectId, setProjectId] = useState("");
   const [datasets, setDatasets] = useState<Dataset[]>([]);
@@ -34,18 +36,20 @@ export function DatasetUploads() {
   const project = `/v1/projects/${encodeURIComponent(projectId)}`, base = `${project}/dataset-uploads`;
   const upload = uploads?.find(u => u.id === openId) ?? null;
 
-  useEffect(() => { void listProjects().then(result => { setProjects(result.ok ? result.projects : []); if (!result.ok) setError(result.error); }); }, []);
+  const [tries, setTries] = useState(0);
+  useEffect(() => { void listProjects().then(result => { setProjects(result.ok ? result.projects : []); if (!result.ok) setError(result.error); }); }, [tries]);
   const refuse = (code: string, status: number, reading = true) => { setError(code); setMessage(""); if (endsReading(status, code, reading)) { setUploads(null); setDatasets([]); setOpenId(""); setChosen({}); } };
 
   async function choose(id: string) {
     const epoch = ++selection.current, path = `/v1/projects/${encodeURIComponent(id)}`;
-    setProjectId(id); setUploads(null); setDatasets([]); setOpenId(""); setChosen({}); setError(""); setMessage("");
+    remember(id); setProjectId(id); setUploads(null); setDatasets([]); setOpenId(""); setChosen({}); setError(""); setMessage("");
     if (!id) return;
     const [listed, sets] = await Promise.all([cashCall(`${path}/dataset-uploads`, uploadsResponse), allDatasets(path)]);
     if (selection.current !== epoch) return;
     if (!listed.ok) return refuse(listed.error, listed.status);
     setUploads(listed.data.uploads); setDatasets(sets);
   }
+  const { remember, unlisted } = useProjectAddress(useMemo(() => projects && projects.map(p => p.id), [projects]), projectId, id => void choose(id));
   const keep = (next: Upload) => { setUploads(all => all && (all.some(u => u.id === next.id) ? all.map(u => u.id === next.id ? next : u) : [...all, next])); setOpenId(next.id); };
   /** Run one change. Another project chosen meanwhile makes its answer irrelevant. */
   async function act(work: (epoch: number) => Promise<string | null>) {
@@ -104,7 +108,7 @@ export function DatasetUploads() {
       <h2 className="b" id="project-files">Files in a project</h2>
       <label className="col sm">Project
         <select className="btn" value={projectId} disabled={!projects} onChange={event => void choose(event.target.value)}>
-          <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : "No project available to you"}</option>
+          <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : error ? "Your projects could not be read" : "No project available to you"}</option>
           {projects?.map(p => <option key={p.id} value={p.id}>{p.name ?? p.id}</option>)}
         </select>
       </label>
@@ -114,7 +118,8 @@ export function DatasetUploads() {
       {uploads?.some(u => u.state === "receiving") && <button type="button" className="btn s wrap" disabled={busy} onClick={() => void clear()}>Delete unfinished files that ran out of time</button>}
       {uploads && <details><summary className="sm b">Send a file</summary><SendForm key={projectId} project={project} datasets={datasets} busy={busy} corrects={null} onSend={start} /></details>}
     </section>
-    <div role="alert">{error && <StatePanel title="Not done" tone="error">{explain(error)}</StatePanel>}</div>
+    <div role="alert">{error && <ServiceProblem code={error} explain={explain} onRetry={uploads ? undefined : projectId ? () => void choose(projectId) : () => { setError(""); setProjects(null); setTries(tries + 1); }} />}</div>
+    {unlisted && !error && <UnlistedProject />}
     <p role="status" className="sm">{message}</p>
     {upload && <Selected key={upload.id} project={project} base={base} upload={upload} dataset={datasets.find(d => d.id === upload.datasetId)} file={chosen[upload.id]} busy={busy} change={change} onStart={start}
       onResume={file => act(epoch => send(epoch, upload, file))} onRefused={refuse} />}
