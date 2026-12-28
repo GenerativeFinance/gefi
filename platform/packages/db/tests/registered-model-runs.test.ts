@@ -128,10 +128,13 @@ if (!database) {
   it("pins each model's evidence to its declared producer", verifyPins);
 } else {
   describe("registered models in a project", () => {
-    const org = randomUUID(), user = randomUUID(), model = randomUUID(), subject = "github|14201";
+    const user = randomUUID(), subject = "github|14201";
     const headers = { Authorization: "Bearer gho_registeredModels", "Content-Type": "application/json" };
     const sql = postgres(database), repo = postgresRepository(database);
-    let app: ReturnType<typeof createApp>, projectId: string, producers: NonNullable<Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>>;
+    // Each request reads the whole stored history of its organization. Five models share one project, so that the history stays short.
+    const MODELS_PER_PROJECT = 5;
+    let studies = 0, model: string, app: ReturnType<typeof createApp>, projectId: string;
+    let producers: NonNullable<Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>>, appFor: (organization: string) => Promise<ReturnType<typeof createApp>>;
     const post = (path: string, key: string, body: unknown) =>
       app.request(path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
 
@@ -142,11 +145,16 @@ if (!database) {
         request.headers.get("authorization") !== headers.Authorization ? { active: false }
           : { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "registered-models",
             iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } } };
-      app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined,
+      appFor = async organization => createApp(repo, organization, security, undefined, undefined, undefined, undefined, undefined,
         await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root }), undefined, producers);
       await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
-      await sql`insert into organizations(id,name,slug) values (${org},'Registered models','registered-models')`;
       await sql`insert into users(id,email,display_name,identity_subject) values (${user},'registered-models@example.test','Owner',${subject})`;
+    }, 60_000);
+    async function openProject() {
+      const org = randomUUID();
+      model = randomUUID();
+      app = await appFor(org);
+      await sql`insert into organizations(id,name,slug) values (${org},'Registered models',${`registered-models-${studies}`})`;
       await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
       const project = await post("/v1/projects", "registered-models", { name: "Registered models" });
       expect(project.status).toBe(201);
@@ -159,12 +167,13 @@ if (!database) {
           sha256: sha, mediaType: "application/json", createdBy: user, createdAt: stamp });
         state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: sha, artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
       });
-    }, 60_000);
+    }
     afterAll(async () => { await Promise.all([repo.close(), sql.end()]); });
 
     it("pins each model's evidence to its declared producer", verifyPins);
 
     async function runStudy(member: Model) {
+      if (studies++ % MODELS_PER_PROJECT === 0) await openProject();
       const { experiment, versionId } = member, cases = casesOf(member), base = `/v1/projects/${projectId}/model-registry/${versionId}`;
       let sent = 0;
       const run = (input: Input, proofRequired = false) =>
