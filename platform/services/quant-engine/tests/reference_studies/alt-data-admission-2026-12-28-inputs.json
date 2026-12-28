@@ -1,0 +1,2448 @@
+{
+ "profile": "alt-data-admission-2026-12-28",
+ "module": "alt_data",
+ "entry": "admit_snapshots",
+ "cases": [
+  {
+   "id": "two_deliveries_and_a_licence_for_another_use",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "On 15 April the newest value of ALFA for January is 1.4, published on 2 April. The value 2.2 of BETA came on 2 May, after the result date too. ALFA has two months, BETA one, GAMMA none: 2 of 3 companies, and 3 of 6 places are empty. Nobody knows shop-x. The visits may be used for an internal test only.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "snapshots.0.status",
+     "expected": "admitted"
+    },
+    {
+     "path": "snapshots.2.status",
+     "expected": "rejected"
+    },
+    {
+     "path": "snapshots.2.reason",
+     "expected": "use_not_permitted"
+    },
+    {
+     "path": "panel.0.assetId",
+     "expected": "ALFA"
+    },
+    {
+     "path": "panel.0.period",
+     "expected": "2026-01-31"
+    },
+    {
+     "path": "panel.0.value",
+     "expected": {
+      "numerator": "7",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "panel.0.revisionPublishedOn",
+     "expected": "2026-04-02"
+    },
+    {
+     "path": "panel.0.snapshotIds.0",
+     "expected": "cards-2"
+    },
+    {
+     "path": "panel.1.value",
+     "expected": {
+      "numerator": "7",
+      "denominator": "4"
+     }
+    },
+    {
+     "path": "panel.2.assetId",
+     "expected": "BETA"
+    },
+    {
+     "path": "panel.2.value",
+     "expected": {
+      "numerator": "2",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "sources.0.coverage",
+     "expected": {
+      "numerator": "2",
+      "denominator": "3"
+     }
+    },
+    {
+     "path": "sources.0.missingness",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "sources.0.periods",
+     "expected": 2
+    },
+    {
+     "path": "sources.0.unmappedEntityKeys.0",
+     "expected": "shop-x"
+    },
+    {
+     "path": "sources.0.admittedSnapshots",
+     "expected": 2
+    },
+    {
+     "path": "sources.1.status",
+     "expected": "no_admitted_snapshots"
+    },
+    {
+     "path": "sources.1.coverage",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "sources.1.missingness",
+     "expected": null
+    },
+    {
+     "path": "revisionCounts.supersededRevisions",
+     "expected": 1
+    },
+    {
+     "path": "revisionCounts.unmappedObservations",
+     "expected": 1
+    },
+    {
+     "path": "revisionCounts.postOutcomeRevisions",
+     "expected": 1
+    },
+    {
+     "path": "revisionCounts.afterDecisionRevisions",
+     "expected": 0
+    },
+    {
+     "path": "excludedRevisions.0.reason",
+     "expected": "post_outcome_revision"
+    },
+    {
+     "path": "postOutcomeCheck",
+     "expected": "declared"
+    }
+   ]
+  },
+  {
+   "id": "without_a_result_date",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "The value of 2 May came after the decision. Whether it came after the result is not checked.",
+   "checks": [
+    {
+     "path": "revisionCounts.afterDecisionRevisions",
+     "expected": 1
+    },
+    {
+     "path": "revisionCounts.postOutcomeRevisions",
+     "expected": 0
+    },
+    {
+     "path": "excludedRevisions.0.reason",
+     "expected": "published_after_decision"
+    },
+    {
+     "path": "postOutcomeCheck",
+     "expected": "not_declared"
+    },
+    {
+     "path": "outcomeDate",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "published_on_the_day_of_the_decision",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1",
+        "revisionPublishedOn": "2026-04-15"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-04-16"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "That day counts, the next one does not. One of three companies has a value.",
+   "checks": [
+    {
+     "path": "panel.0.assetId",
+     "expected": "ALFA"
+    },
+    {
+     "path": "panel.0.value",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "revisionCounts.afterDecisionRevisions",
+     "expected": 1
+    },
+    {
+     "path": "sources.0.coverage",
+     "expected": {
+      "numerator": "1",
+      "denominator": "3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "published_on_the_day_of_the_result",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1",
+        "revisionPublishedOn": "2026-04-30"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-05-01"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "30 April is after the decision and not after the result. 1 May is after both.",
+   "checks": [
+    {
+     "path": "revisionCounts.afterDecisionRevisions",
+     "expected": 1
+    },
+    {
+     "path": "revisionCounts.postOutcomeRevisions",
+     "expected": 1
+    },
+    {
+     "path": "excludedRevisions.0.reason",
+     "expected": "published_after_decision"
+    },
+    {
+     "path": "excludedRevisions.1.reason",
+     "expected": "post_outcome_revision"
+    },
+    {
+     "path": "sources.0.missingness",
+     "expected": null
+    },
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    }
+   ]
+  },
+  {
+   "id": "two_values_on_the_same_day",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "Nobody can tell which one holds.",
+   "checks": [
+    {
+     "path": "panel.0.status",
+     "expected": "conflicting_revisions"
+    },
+    {
+     "path": "panel.0.value",
+     "expected": null
+    },
+    {
+     "path": "sources.0.coverage",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "sources.0.missingness",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_same_value_twice",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.50",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "1.50 and 1.5 are one number.",
+   "checks": [
+    {
+     "path": "panel.0.status",
+     "expected": "observed"
+    },
+    {
+     "path": "panel.0.value",
+     "expected": {
+      "numerator": "3",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "revisionCounts.supersededRevisions",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "a_value_that_was_withdrawn",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": null,
+        "revisionPublishedOn": "2026-03-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "The newest entry says that there is no value. The older one does not come back.",
+   "checks": [
+    {
+     "path": "panel.0.status",
+     "expected": "reported_missing"
+    },
+    {
+     "path": "panel.0.value",
+     "expected": null
+    },
+    {
+     "path": "revisionCounts.supersededRevisions",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "a_company_outside_the_list",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-d",
+        "period": "2026-01-31",
+        "value": "5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1",
+        "revisionPublishedOn": "2026-03-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "DELTA is known and not on the list. It stays visible and does not count. Two months are seen: 1 of 6 places is filled.",
+   "checks": [
+    {
+     "path": "panel.1.assetId",
+     "expected": "DELTA"
+    },
+    {
+     "path": "panel.1.inUniverse",
+     "expected": false
+    },
+    {
+     "path": "sources.0.outOfUniverseAssets.0",
+     "expected": "DELTA"
+    },
+    {
+     "path": "sources.0.coverage",
+     "expected": {
+      "numerator": "1",
+      "denominator": "3"
+     }
+    },
+    {
+     "path": "sources.0.missingness",
+     "expected": {
+      "numerator": "5",
+      "denominator": "6"
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_licence_that_ends_on_the_day_of_the_decision",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-04-15"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "The last day still counts.",
+   "checks": [
+    {
+     "path": "snapshots.0.status",
+     "expected": "admitted"
+    }
+   ]
+  },
+  {
+   "id": "a_licence_that_ended_a_day_before",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-04-14"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "Too late by one day.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable_no_admitted_snapshots"
+    },
+    {
+     "path": "snapshots.0.reason",
+     "expected": "expired_licence"
+    },
+    {
+     "path": "sources.0.status",
+     "expected": "no_admitted_snapshots"
+    }
+   ]
+  },
+  {
+   "id": "collected_on_the_last_day_of_the_licence_period",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-03-10",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "The last day still counts.",
+   "checks": [
+    {
+     "path": "snapshots.0.status",
+     "expected": "admitted"
+    }
+   ]
+  },
+  {
+   "id": "collected_a_day_after_the_licence_period",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-03-09",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "Too late by one day.",
+   "checks": [
+    {
+     "path": "snapshots.0.reason",
+     "expected": "outside_coverage"
+    }
+   ]
+  },
+  {
+   "id": "three_reasons_at_once",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-03-09",
+      "expiresOn": "2026-04-14"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "The use comes first, then the period, then the end.",
+   "checks": [
+    {
+     "path": "snapshots.0.reason",
+     "expected": "use_not_permitted"
+    },
+    {
+     "path": "snapshots.0.reasons.1",
+     "expected": "outside_coverage"
+    },
+    {
+     "path": "snapshots.0.reasons.2",
+     "expected": "expired_licence"
+    },
+    {
+     "path": "snapshots.0.detail",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "a_licence_for_another_source",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "It names the source visits.",
+   "checks": [
+    {
+     "path": "snapshots.0.reason",
+     "expected": "unlicensed"
+    },
+    {
+     "path": "snapshots.0.detail",
+     "expected": "licence_for_other_source"
+    },
+    {
+     "path": "panel.0.value",
+     "expected": {
+      "numerator": "7",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "sources.0.admittedSnapshots",
+     "expected": 1
+    },
+    {
+     "path": "sources.0.periods",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "a_licence_that_is_not_listed",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-old",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "Refused.",
+   "checks": [
+    {
+     "path": "snapshots.0.detail",
+     "expected": "licence_not_registered"
+    }
+   ]
+  },
+  {
+   "id": "no_licence",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": null,
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "Refused.",
+   "checks": [
+    {
+     "path": "snapshots.0.detail",
+     "expected": "no_licence_declared"
+    },
+    {
+     "path": "snapshots.0.observationCount",
+     "expected": 4
+    }
+   ]
+  },
+  {
+   "id": "no_data_sets",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing to use.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable_no_admitted_snapshots"
+    },
+    {
+     "path": "postOutcomeCheck",
+     "expected": "declared"
+    }
+   ]
+  },
+  {
+   "id": "a_result_before_the_decision",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-14",
+    "requestedAssurance": "none"
+   },
+   "reference": "Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "OUTCOME_BEFORE_DECISION"
+    }
+   ]
+  },
+  {
+   "id": "published_after_the_delivery",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-20",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1",
+        "revisionPublishedOn": "2026-05-21"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "A delivery of 20 May cannot hold a value of 21 May. Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "REVISION_AFTER_COLLECTION"
+    }
+   ]
+  },
+  {
+   "id": "two_names_for_one_company",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "none"
+   },
+   "reference": "Refused, because their values could not be told apart.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "AMBIGUOUS_ENTITY_MAPPING"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "licences": [
+     {
+      "licenceId": "L-cards",
+      "sourceId": "cards",
+      "permittedUses": [
+       "research"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     },
+     {
+      "licenceId": "L-visits",
+      "sourceId": "visits",
+      "permittedUses": [
+       "internal-test"
+      ],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31",
+      "expiresOn": "2026-12-31"
+     }
+    ],
+    "snapshots": [
+     {
+      "snapshotId": "cards-1",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-03-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.5",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-a",
+        "period": "2026-02-28",
+        "value": "1.75",
+        "revisionPublishedOn": "2026-03-05"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2",
+        "revisionPublishedOn": "2026-02-05"
+       },
+       {
+        "entityKey": "shop-x",
+        "period": "2026-01-31",
+        "value": "9",
+        "revisionPublishedOn": "2026-02-05"
+       }
+      ]
+     },
+     {
+      "snapshotId": "cards-2",
+      "sourceId": "cards",
+      "licenceId": "L-cards",
+      "collectedAt": "2026-05-10",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "1.4",
+        "revisionPublishedOn": "2026-04-02"
+       },
+       {
+        "entityKey": "shop-b",
+        "period": "2026-01-31",
+        "value": "2.2",
+        "revisionPublishedOn": "2026-05-02"
+       }
+      ]
+     },
+     {
+      "snapshotId": "visits-1",
+      "sourceId": "visits",
+      "licenceId": "L-visits",
+      "collectedAt": "2026-03-01",
+      "use": "research",
+      "observations": [
+       {
+        "entityKey": "shop-a",
+        "period": "2026-01-31",
+        "value": "310",
+        "revisionPublishedOn": "2026-02-10"
+       }
+      ]
+     }
+    ],
+    "entityMap": [
+     {
+      "entityKey": "shop-a",
+      "assetId": "ALFA"
+     },
+     {
+      "entityKey": "shop-b",
+      "assetId": "BETA"
+     },
+     {
+      "entityKey": "shop-c",
+      "assetId": "GAMMA"
+     },
+     {
+      "entityKey": "shop-d",
+      "assetId": "DELTA"
+     }
+    ],
+    "universe": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "decisionDate": "2026-04-15",
+    "outcomeDate": "2026-04-30",
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this model.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
