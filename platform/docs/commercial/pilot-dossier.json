@@ -1,0 +1,485 @@
+{
+ "schema": "gefi.pilot-dossier-plan.v1",
+ "statement": "What the first venture pilot has to show, and which evidence counts for it (#2335). This file holds no result and no approval.",
+ "register": "security/release-gates.json",
+ "p0_rows": 11,
+ "code_scan_languages": [
+  "actions",
+  "javascript-typescript",
+  "python",
+  "ruby",
+  "rust",
+  "swift"
+ ],
+ "journey": [
+  {
+   "step": "The analyst signs in",
+   "requirements": [
+    "session-rehearsal",
+    "hosted-journey"
+   ]
+  },
+  {
+   "step": "The analyst sees only their own project",
+   "requirements": [
+    "project-scope-rehearsal",
+    "external-test"
+   ]
+  },
+  {
+   "step": "The analyst values the round (GF-M32) and checks the runway (GF-M38)",
+   "requirements": [
+    "calculation-rehearsal"
+   ]
+  },
+  {
+   "step": "The customer plan (GF-M31) is reproduced with them",
+   "requirements": [
+    "calculation-rehearsal",
+    "independent-reproduction"
+   ]
+  },
+  {
+   "step": "A different person reviews the result",
+   "requirements": [
+    "review-rehearsal",
+    "independent-review"
+   ]
+  },
+  {
+   "step": "The approved evidence is exported and checked without a network",
+   "requirements": [
+    "export-rehearsal",
+    "independent-reproduction"
+   ]
+  },
+  {
+   "step": "Access is withdrawn, and the evidence can no longer be exported",
+   "requirements": [
+    "revocation-rehearsal"
+   ]
+  },
+  {
+   "step": "The service is restored from a backup",
+   "requirements": [
+    "hosted-restore"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "candidate-ci",
+   "title": "All required checks passed on this commit",
+   "kind": "candidate_ci",
+   "owner": "engineering",
+   "issues": [
+    1514
+   ],
+   "tests": []
+  },
+  {
+   "id": "code-scan",
+   "title": "The code scan finished for all six languages on this commit",
+   "kind": "code_scan",
+   "owner": "engineering",
+   "issues": [
+    1281,
+    1286
+   ],
+   "tests": []
+  },
+  {
+   "id": "session-rehearsal",
+   "title": "Sign-in sessions, with synthetic people",
+   "kind": "rehearsal",
+   "owner": "engineering",
+   "issues": [
+    2305,
+    1273
+   ],
+   "tests": [
+    "packages/db/tests/browser-sessions.test.ts"
+   ]
+  },
+  {
+   "id": "project-scope-rehearsal",
+   "title": "Separation of organisations and projects, with synthetic records",
+   "kind": "rehearsal",
+   "owner": "engineering",
+   "issues": [
+    1274
+   ],
+   "tests": [
+    "packages/db/tests/row-level-security.test.ts",
+    "packages/db/tests/route-authorization.test.ts"
+   ]
+  },
+  {
+   "id": "calculation-rehearsal",
+   "title": "GF-M32, GF-M38 and GF-M31 through the project API, with fictional figures",
+   "kind": "rehearsal",
+   "owner": "engineering",
+   "issues": [
+    1279
+   ],
+   "tests": [
+    "packages/db/tests/venture-round-pack.test.ts",
+    "apps/web/scripts/venture-round-pack-browser-check.mjs"
+   ]
+  },
+  {
+   "id": "review-rehearsal",
+   "title": "Review by a second synthetic person",
+   "kind": "rehearsal",
+   "owner": "engineering",
+   "issues": [
+    1295
+   ],
+   "tests": [
+    "apps/web/scripts/evidence-review-browser-check.mjs"
+   ]
+  },
+  {
+   "id": "export-rehearsal",
+   "title": "Export and an offline reproduction, with fictional figures",
+   "kind": "rehearsal",
+   "owner": "engineering",
+   "issues": [
+    1295,
+    1270
+   ],
+   "tests": [
+    "apps/web/scripts/pack-journey-browser-check.mjs"
+   ]
+  },
+  {
+   "id": "revocation-rehearsal",
+   "title": "Withdrawn access during and after a review, with synthetic people",
+   "kind": "rehearsal",
+   "owner": "engineering",
+   "issues": [
+    2305
+   ],
+   "tests": [
+    "packages/db/tests/route-authorization.test.ts",
+    "apps/web/scripts/evidence-review-browser-check.mjs"
+   ]
+  },
+  {
+   "id": "hosted-journey",
+   "title": "The same journey on the hosted deployment",
+   "kind": "hosted",
+   "owner": "engineering",
+   "issues": [
+    1284
+   ],
+   "tests": []
+  },
+  {
+   "id": "hosted-restore",
+   "title": "A restore exercise on the hosted deployment",
+   "kind": "hosted",
+   "owner": "engineering",
+   "issues": [
+    1285
+   ],
+   "tests": []
+  },
+  {
+   "id": "independent-review",
+   "title": "A review by a person who did not build it",
+   "kind": "independent_human",
+   "owner": "independent reviewer",
+   "issues": [
+    1287
+   ],
+   "tests": []
+  },
+  {
+   "id": "independent-reproduction",
+   "title": "A second engineer reproduces the pack from the export",
+   "kind": "independent_human",
+   "owner": "independent reviewer",
+   "issues": [
+    1565
+   ],
+   "tests": []
+  },
+  {
+   "id": "external-test",
+   "title": "An external test of identity and tenant isolation",
+   "kind": "independent_human",
+   "owner": "external assessor",
+   "issues": [
+    1287,
+    1258
+   ],
+   "tests": []
+  },
+  {
+   "id": "entity-and-jurisdiction",
+   "title": "The contracting entity and the home jurisdiction are named",
+   "kind": "counsel",
+   "owner": "owner with counsel",
+   "issues": [
+    1254,
+    2329
+   ],
+   "tests": []
+  },
+  {
+   "id": "pilot-terms",
+   "title": "Counsel reviewed this revision of the pilot terms",
+   "kind": "counsel",
+   "owner": "owner with counsel",
+   "issues": [
+    1254,
+    1251,
+    2329
+   ],
+   "tests": []
+  },
+  {
+   "id": "data-terms",
+   "title": "Counsel reviewed the data terms and retention",
+   "kind": "counsel",
+   "owner": "owner with counsel",
+   "issues": [
+    1257,
+    1253
+   ],
+   "tests": []
+  },
+  {
+   "id": "fee-basis",
+   "title": "A private fixed fee is approved",
+   "kind": "owner",
+   "owner": "owner",
+   "issues": [
+    1255,
+    2330
+   ],
+   "tests": []
+  },
+  {
+   "id": "support-route",
+   "title": "A monitored support channel and a responder are named",
+   "kind": "owner",
+   "owner": "owner",
+   "issues": [
+    1527,
+    2334
+   ],
+   "tests": []
+  },
+  {
+   "id": "hosting-region",
+   "title": "The provider and region are named",
+   "kind": "owner",
+   "owner": "owner",
+   "issues": [
+    1256
+   ],
+   "tests": []
+  },
+  {
+   "id": "gate-decision",
+   "title": "The gate review recorded a decision",
+   "kind": "owner",
+   "owner": "owner",
+   "issues": [
+    1287
+   ],
+   "tests": []
+  }
+ ],
+ "actions": [
+  {
+   "id": "internal_rehearsal",
+   "title": "Internal rehearsal with fictional figures",
+   "needs": [
+    "candidate-ci",
+    "code-scan",
+    "session-rehearsal",
+    "project-scope-rehearsal",
+    "calculation-rehearsal",
+    "review-rehearsal",
+    "export-rehearsal",
+    "revocation-rehearsal"
+   ],
+   "p0": false
+  },
+  {
+   "id": "external_proposal",
+   "title": "Sending a proposal",
+   "needs": [
+    "pilot-terms",
+    "entity-and-jurisdiction",
+    "fee-basis"
+   ],
+   "p0": false
+  },
+  {
+   "id": "signature",
+   "title": "Signing",
+   "needs": [
+    "pilot-terms",
+    "entity-and-jurisdiction",
+    "fee-basis",
+    "data-terms",
+    "support-route"
+   ],
+   "p0": false
+  },
+  {
+   "id": "payment",
+   "title": "Taking a payment",
+   "needs": [
+    "pilot-terms",
+    "entity-and-jurisdiction",
+    "fee-basis"
+   ],
+   "p0": false
+  },
+  {
+   "id": "customer_data",
+   "title": "Accepting customer data",
+   "needs": [
+    "candidate-ci",
+    "code-scan",
+    "hosted-journey",
+    "hosted-restore",
+    "independent-review",
+    "independent-reproduction",
+    "external-test",
+    "data-terms",
+    "entity-and-jurisdiction",
+    "support-route",
+    "hosting-region",
+    "gate-decision"
+   ],
+   "p0": true
+  },
+  {
+   "id": "production",
+   "title": "Production",
+   "needs": [
+    "candidate-ci",
+    "code-scan",
+    "hosted-journey",
+    "hosted-restore",
+    "independent-review",
+    "independent-reproduction",
+    "external-test",
+    "data-terms",
+    "entity-and-jurisdiction",
+    "support-route",
+    "hosting-region",
+    "gate-decision"
+   ],
+   "p0": true
+  }
+ ],
+ "buyer_summary": [
+  {
+   "section": "Permitted use",
+   "facts": [
+    {
+     "text": "Research and technology use only: no investment advice, order execution, custody or money movement.",
+     "source": "docs/commercial/pilot-template.md",
+     "quote": "The pilot is research and technology use only: no investment advice"
+    },
+    {
+     "text": "No use on real company or investor records without separate authorization.",
+     "source": "apps/web/src/lib/site/model-records/gf-m32.json",
+     "quote": "Use on real company or investor records, or in a production or automated workflow, without separate authorization."
+    }
+   ]
+  },
+  {
+   "section": "Inputs",
+   "facts": [
+    {
+     "text": "Fictional figures, or numbers invented during a session. No company figures, files or personal data.",
+     "source": "docs/commercial/pilot-template.md",
+     "quote": "The partner does not upload company figures, files"
+    }
+   ]
+  },
+  {
+   "section": "Methodology",
+   "facts": [
+    {
+     "text": "GF-M32 values a priced round with the VC method. GF-M38 compares the runway with the date of that round.",
+     "source": "docs/commercial/workflow-test-protocol.md",
+     "quote": "Price a priced round with the VC method (GF-M32)"
+    },
+    {
+     "text": "GF-M31 is part of the reproduction only, not of the session.",
+     "source": "docs/commercial/workflow-test-protocol.md",
+     "quote": "GF-M31 is in the reproduction suite only"
+    }
+   ]
+  },
+  {
+   "section": "Known limitations",
+   "facts": [
+    {
+     "text": "GF-M32 gives no forecast, external benchmark or valuation recommendation.",
+     "source": "apps/web/src/lib/site/model-records/gf-m32.json",
+     "quote": "No forecast, external benchmark or valuation recommendation."
+    },
+    {
+     "text": "GF-M38 does not check the dates and amounts against a bank, payroll or other outside source.",
+     "source": "apps/web/src/lib/site/model-records/gf-m38.json",
+     "quote": "Supplied timestamps and amounts do not establish bank, payroll or external source truth."
+    },
+    {
+     "text": "There is no cryptographic proof of a run.",
+     "source": "docs/limitations.md",
+     "quote": "Proof verification is not available for GeFi runs."
+    },
+    {
+     "text": "GeFi is not certified under any security or privacy standard.",
+     "source": "docs/commercial/pilot-template.md",
+     "quote": "GeFi is **not certified** under any security or privacy standard."
+    }
+   ]
+  },
+  {
+   "section": "Data flow",
+   "facts": [
+    {
+     "text": "Partner data does not go to a third-party language model.",
+     "source": "docs/commercial/pilot-template.md",
+     "quote": "No partner data is sent to any third-party language model"
+    },
+    {
+     "text": "The decision for pilots is one deployment per organisation, with separation in the database as well. No hosted deployment exists yet.",
+     "source": "docs/architecture/decisions.md",
+     "quote": "Per-organisation deployments for pilots, row-level security enforced anyway"
+    }
+   ]
+  },
+  {
+   "section": "Processing locations",
+   "pending": "hosting-region",
+   "facts": []
+  },
+  {
+   "section": "Support",
+   "pending": "support-route",
+   "facts": []
+  },
+  {
+   "section": "Exit",
+   "facts": [
+    {
+     "text": "A leaving organisation gets an export package. So far it has run on synthetic data only.",
+     "source": "docs/operations/customer-exit.md",
+     "quote": "It runs on synthetic data only."
+    }
+   ]
+  }
+ ]
+}
