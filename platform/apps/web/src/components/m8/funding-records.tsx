@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
 import { cashCall } from "@/lib/m8/authorized-cash";
-import { explainFunding, gapsResponse, shortlistResponse, STAGE, type Listed, type StoredGap } from "@/lib/m8/funding-records";
+import { explainFunding, gapResponse, gapsResponse, shortlistResponse, STAGE, type Listed, type StoredGap } from "@/lib/m8/funding-records";
 import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { FundingApplication } from "./funding-application";
 import { ApplicationForm } from "./funding-application-form";
@@ -27,9 +27,17 @@ export function FundingRecords() {
 function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
   const base = `/v1/projects/${encodeURIComponent(projectId)}/funding`;
   const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(""), [opened, setOpened] = useState(0), [error, setError] = useState(""), [message, setMessage] = useState("");
+  const shownGap = useRef<string | null>(null);
+  useEffect(() => { shownGap.current = gap?.id ?? null; }, [gap]);
   const refresh = useCallback(async () => {
-    const [gaps, applications] = await Promise.all([cashCall(`${base}/gaps`, gapsResponse), cashCall(`${base}/shortlist`, shortlistResponse)]);
-    if (gaps.ok && applications.ok) return setLists({ gaps: gaps.data.gaps, applications: applications.data });
+    const id = shownGap.current;
+    const [gaps, applications, current] = await Promise.all([cashCall(`${base}/gaps`, gapsResponse), cashCall(`${base}/shortlist`, shortlistResponse), id ? cashCall(`${base}/gaps/${id}`, gapResponse) : null]);
+    if (gaps.ok && applications.ok) {
+      setLists({ gaps: gaps.data.gaps, applications: applications.data });
+      // An open calculation leaves the page once its data may no longer be used or its results lost their approval.
+      if (current && !current.ok && shownGap.current === id) { setGap(null); setError(current.error); }
+      return;
+    }
     // The reader may have lost access, so nothing already shown stays.
     setLists(null); setGap(null); setOpenId(""); setError(!gaps.ok ? gaps.error : !applications.ok ? applications.error : "");
   }, [base]);

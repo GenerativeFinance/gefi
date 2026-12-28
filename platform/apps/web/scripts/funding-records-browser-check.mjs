@@ -183,6 +183,17 @@ try {
   await alert(checker, "It does not exist, or you do not have the access this needs.");
   assert.equal(await selected(checker).count(), 0, "the application leaves the page with the access");
   await part(checker, "How much is needed, and by when").waitFor({ state: "detached" });
+
+  // The data behind the amounts is withdrawn. The amounts leave, and what was agreed with the funder can still be recorded.
+  assert.equal((await fetch(`${fixture}/__fixture/withdraw-data`)).status, 204);
+  await part(finance, "How much is needed, and by when").getByText(/below the reserve/).waitFor();
+  await open(finance); await finance.getByText(/below the reserve/).waitFor({ state: "detached" }); await finance.getByText(/The permission to use the data behind these amounts has ended/).waitFor();
+  assert.equal(await selected(finance).getByRole("group", { name: "What the funder would get" }).count(), 0);
+  assert.equal(await part(finance, "Prepare").count(), 0, "nothing can be corrected or filed from withdrawn data");
+  await part(finance, "What the award requires").getByText(/Deliver the pilot: Met/).waitFor();
+  await outside(finance, "award_amended", "REF-1", "Amended letter", async form => { await form.getByLabel("Amount awarded in USD").fill("1200"); await form.getByLabel("Conditions still open, one per line").fill("Send the final report"); });
+  await selected(finance).getByText("Still open: Send the final report").waitFor();
+  await finance.screenshot({ path: `${output}/withheld.png`, fullPage: true });
   assert.deepEqual(errors, []);
   console.log("funding records browser check passed");
 } catch (error) {

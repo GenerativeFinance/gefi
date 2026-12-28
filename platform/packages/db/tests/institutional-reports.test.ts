@@ -444,7 +444,7 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect(["55000", "42501"]).toContain(await asApplication(sql => sql`update domain_report_records set record = null where report_id = ${reportId}`));
     expect(["55000", "42501"]).toContain(await asApplication(sql => sql`delete from domain_report_records where report_id = ${reportId}`));
     expect(await asApplication(sql => sql`select id from domain_report_records`, OTHER)).toEqual([]);
-  });
+  }, 15_000); // Two real calculations and a deliberate wait take close to the default of five seconds.
 
   it("stops when a stored figure was changed behind its back", async () => {
     const { reportId } = await released(base), copy = await shared(reportId);
@@ -468,7 +468,12 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
   it("stops every delivery when the data provider withdraws its permission, and hands the result to the restore test", async () => {
     const { reportId } = await released(base), copy = await shared(reportId);
     expect((await open("board", copy.copyId)).body.outcome).toBe("served");
+    const files = `${reports}/${reportId}/files`, recall = (on: boolean) => admin`update domain_cash_policies set revoked_at = case when ${on} then now() end where organization_id = ${ORG} and project_id = ${PROJECT}`;
+    expect((await call("reader", "GET", files)).status).toBe(200);
+    await recall(true); expect(await call("reader", "GET", files)).toEqual({ status: 409, body: { error: "report_source_rights_lapsed" } });
+    await recall(false); expect((await call("reader", "GET", files)).status).toBe(200);
     await withdrawLedger(repository);
+    expect(await call("reader", "GET", files)).toEqual({ status: 409, body: { error: "report_source_rights_lapsed" } }); // The files restate every figure.
     expect((await open("board", copy.copyId)).body).toMatchObject({ outcome: "report_unavailable", files: null });
     const after = await read(reportId, "chair");
     expect(after).toMatchObject({ status: "not_released", blocked: ["source_rights_lapsed"] });

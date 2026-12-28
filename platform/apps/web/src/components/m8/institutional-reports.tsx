@@ -182,7 +182,7 @@ export function InstitutionalReports() {
         <h2 className="b" id="report-corrections">Corrections</h2>
         {report.revisions.filter(r => r.reason).map(r => <div key={r.revision} className="col">
           <p className="sm"><b>Version {r.revision}</b> · {day(r.at)} · {r.reason}</p>
-          <Table label={`Changes in version ${r.revision}`} head={["Figure", "Before", "After"]} rows={r.changes.map(c => [c.label, ...[c.originalMinor, c.revisedMinor].map(v => v === null ? "not in this version" : formatMinor(v, report.projection.definition.minorDigits, c.currency))])} />
+          {r.changesWithheld ? <p className="sm">The changed amounts are not shown, because the permission to use the data behind one of the versions has ended.</p> : <Table label={`Changes in version ${r.revision}`} head={["Figure", "Before", "After"]} rows={r.changes.map(c => [c.label, ...[c.originalMinor, c.revisedMinor].map(v => v === null ? "not in this version" : formatMinor(v, report.projection.definition.minorDigits, c.currency))])} />}
         </div>)}
         <details><summary className="sm b">Correct this report from another run</summary>
           <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/revisions`, { report: request(form, report.audience), reason: field(form, "reason") }, "Corrected version prepared. Earlier copies can no longer be opened."))}>

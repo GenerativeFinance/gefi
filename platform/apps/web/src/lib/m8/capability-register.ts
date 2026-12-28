@@ -258,6 +258,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login. Only synthetic obligations are accepted until the scope review of #1254.",
   },
   {
+    id: "audit-exports",
+    operation: "Give a member time-limited access to export the audit history, keep records out of exports, fix an export, read it page by page and check a saved copy in the browser",
+    route: "/admin/activity/exports",
+    endpoint: "/api/control/v1/audit-exports/**",
+    evidence: "scripts/audit-exports-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login. No monitoring destination is connected.",
+  },
+  {
     id: "ai-token-usage",
     operation: "Read an organization's monthly AI tokens, use by member, project and model, calls with unknown use and bought credits, as an owner or admin",
     route: "/admin/ai-tokens",
