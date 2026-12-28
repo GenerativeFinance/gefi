@@ -1,6 +1,7 @@
 // #1294: the venture round pack on the built web app, against the real owner API and PostgreSQL, through the whole journey:
-// enter inputs, calculate GF-M32, GF-M38 and GF-M31, compare, reopen, ask for a review, approve and export. At 1,440 px every step uses the keyboard only. Run it as
-// run-record-browser-check.mjs describes. Identity path: fixture bearer tokens, not a login.
+// enter inputs, calculate GF-M32, GF-M38 and GF-M31, compare, reopen, ask for a review, approve and export. Run it as
+// run-record-browser-check.mjs describes. Identity path: fixture bearer tokens, not a login. At 1440 px every step, the
+// reviewer's included, uses the keyboard only, and the check fails if a page receives a pointer press.
 import assert from "node:assert/strict";
 import { cashForm, roundForm } from "../src/lib/m8/round-pack-inputs.ts";
 import { base, checkLayout, focusedText, openBrowser, output, pressKey, WIDTHS } from "./pack-browser.mjs";
@@ -18,13 +19,19 @@ const runs = async () => (await api.sql`select count(*)::int as n from domain_ru
 const runId = (page, part) => page.getByTestId(`${part}-results`).locator("[data-run]").getAttribute("data-run");
 const fill = async (page, values) => { for (const [id, value] of Object.entries(values)) await page.locator(`[id="${id}"]`).fill(value); };
 /** Types into the next field in tab order, so no step needs a mouse. A date field takes its parts in the browser's order. */
-async function typeKeys(page, id, value) {
-  await pressKey(page, page.locator(`[id="${id}"]`), "Control+A");
+async function typeInto(page, field, value) {
+  await pressKey(page, field, "Control+A");
   if (/^\d{4}-/.test(value)) { const [year, month, day] = value.split("-"); await page.keyboard.type(`${month}${day}${year}`); } else await page.keyboard.type(value);
-  assert.equal(await page.locator(`[id="${id}"]`).inputValue(), value, id);
+  assert.equal(await field.inputValue(), value);
 }
-const typeAll = async (page, values) => { for (const [id, value] of Object.entries(values)) await typeKeys(page, id, value); };
-const write = async (page, field, value) => { await pressKey(page, field, "Control+A"); await page.keyboard.type(value); };
+const typeKeys = async (page, values) => { for (const [id, value] of Object.entries(values)) await typeInto(page, page.locator(`[id="${id}"]`), value); };
+/** Counts pointer presses in every document this person opens. A key press on a button makes a click, but no pointer press. */
+const pointerPresses = [];
+async function keyboardOnly(who) {
+  await who.context.exposeFunction("gefiPointerPress", (target) => { pointerPresses.push(`${who.name}: ${target}`); });
+  await who.context.addInitScript(() => addEventListener("pointerdown", (event) => globalThis.gefiPointerPress(event.target?.outerHTML?.slice(0, 120) ?? "page"), true));
+  return who;
+}
 const rounds = Object.fromEntries(round.rounds.flatMap((entry, index) => [[`round-${index + 1}-date`, entry.date], [`round-${index + 1}-dilution`, entry.dilution]]));
 const plain = ({ investment, exitMetric, exitMultiple, exitNetDebt, valuationDate, exitDate, target }) => ({ investment, exitMetric, exitMultiple, exitNetDebt, valuationDate, exitDate, target });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -33,8 +40,8 @@ const cashText = Object.fromEntries(Object.entries(cash).filter(([name]) => !["h
 
 try {
   for (const width of WIDTHS) {
-    const analyst = await person("analyst", width), { page } = analyst, keyboard = width === 1440;
-    const put = async (values) => { if (keyboard) await typeAll(page, values); else await fill(page, values); };
+    const keyboard = width === 1440, analyst = keyboard ? await keyboardOnly(await person("analyst", width)) : await person("analyst", width), { page } = analyst;
+    const put = (values) => (keyboard ? typeKeys : fill)(page, values);
     await page.goto(home);
     await at(page, "valuation.empty").waitFor();
     assert.ok(await page.getByText("No dataset: every input entered by you").isVisible());
@@ -86,7 +93,7 @@ try {
 
   // GF-M31 on the same balance, beside GF-M38.
   const { analyst, accepted } = globalThis.first, { page } = analyst;
-  await typeAll(page, plan);
+  await typeKeys(page, plan);
   await pressKey(page, button(page, "Calculate the customer plan"));
   await page.getByTestId("methods").waitFor();
   const startup = await runId(page, "plan");
@@ -94,7 +101,7 @@ try {
   assert.deepEqual([stored.modelVersionId, stored.input.periods.length, stored.input.openingCashMinor], ["startup-1_0_0", 24, "650000000"]);
 
   // Range: a lost answer is repeated under its key and stored once; one cell stays "Not run"; every value has its own run.
-  await typeAll(page, { "range-1": "4", "range-2": "8", "range-date": grid.roundSchedule[2].date, "range-dilution": "10" });
+  await typeKeys(page, { "range-1": "4", "range-2": "8", "range-date": grid.roundSchedule[2].date, "range-dilution": "10" });
   assert.equal(await page.locator("[data-cell]").count(), 12);
   const before = await runs();
   let lose = true;
@@ -128,14 +135,14 @@ try {
   await page.locator('[data-cell="8x2"] a').waitFor();
   assert.deepEqual(await table(), { ...expected, "8x3": "Not run" });
   assert.equal(await figure(page, "valuation", "Implied pre-money"), "USD 5,098,000.00");
-  await pressKey(page, page.getByText("Open an earlier valuation"));
+  await pressKey(page, page.locator("summary", { hasText: "Open an earlier valuation" }));
   await page.getByTestId("saved-rounds").locator("li").nth(3).waitFor();
 
   // Changing the round date after the runway was made: the two are no longer compared. The stored label shows it.
   const shared = page.url();
-  const reviewer = await person("partner");
+  const reviewer = await keyboardOnly(await person("partner"));
   await pressKey(page, page.getByTestId("valuation-form").getByRole("button", { name: "Copy these inputs to a new round" }));
-  await typeAll(page, { "round-1-date": "2028-08-01" });
+  await typeKeys(page, { "round-1-date": "2028-08-01" });
   await pressKey(page, button(page, "Calculate the valuation"));
   await at(page, "G11-S24.datesdiffer").waitFor();
 
@@ -151,10 +158,8 @@ try {
   // Send the reopened pack for review; the reviewer approves the valuation and refuses the runway; the pack shows both.
   await page.goto(shared);
   await page.getByTestId("request-review").waitFor();
-  const partner = page.getByTestId("request-review").getByLabel("Synthetic partner");
-  await pressKey(page, partner, "Space");
-  assert.ok(await partner.isChecked());
-  await write(page, page.getByLabel("What should they check?"), "Check the exit multiple and the cash floor");
+  await pressKey(page, page.getByTestId("request-review").getByLabel("Synthetic partner"), "Space");
+  await typeInto(page, page.getByLabel("What should they check?"), "Check the exit multiple and the cash floor");
   await pressKey(page, button(page, "Ask for a review"));
   await page.locator('[data-review-of="Runway"][data-state="review-pending"]').waitFor();
   await reviewer.page.goto(shared);
@@ -164,7 +169,7 @@ try {
   for (const [name, press, state] of [["valuation", "Approve for numbers", "approved"], ["runway", "Reject", "rejected"]]) {
     await reviewer.page.goto(shared);
     await pressKey(reviewer.page, reviewer.page.getByRole("link", { name: `Open the review of the ${name}` }));
-    await write(reviewer.page, reviewer.page.getByLabel("Your reason"), `Decision on the ${name}`);
+    await typeInto(reviewer.page, reviewer.page.getByLabel("Your reason"), `Decision on the ${name}`);
     await pressKey(reviewer.page, button(reviewer.page, press));
     await reviewer.page.locator(`[data-scope="numerical_validation"][data-state="review-${state}"]`).waitFor();
   }
@@ -187,7 +192,8 @@ try {
   await page.goto(`${home}&valuation=${runwayId}`);
   await at(page, "G11-S10.unavailable").waitFor();
   for (const tab of [outsider.page, page]) assert.equal(await tab.locator("[data-figure]").count(), 0);
-  console.log(JSON.stringify({ check: "venture-round-pack", result: "passed", widths: WIDTHS, identity: "fixture bearer tokens", refusal: "DILUTION_DATE_ORDER", runs: { valuation: accepted, runway: runwayId, plan: startup } }));
+  assert.deepEqual(pointerPresses, [], "a step used a pointer");
+  console.log(JSON.stringify({ check: "venture-round-pack", result: "passed", widths: WIDTHS, identity: "fixture bearer tokens", input: "keyboard only at 1440 px", refusal: "DILUTION_DATE_ORDER", runs: { valuation: accepted, runway: runwayId, plan: startup } }));
 } finally {
   await api.close();
   await close();

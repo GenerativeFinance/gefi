@@ -294,6 +294,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login. No monitoring destination is connected.",
   },
   {
+    id: "ai-token-usage",
+    operation: "Read an organization's monthly AI tokens, use by member, project and model, calls with unknown use and bought credits, as an owner or admin",
+    route: "/admin/ai-tokens",
+    endpoint: "/api/control/v1/usage/tokens",
+    evidence: "scripts/token-usage-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "No AI provider is connected (#1257) and no allowance is set, so a real organization sees no use. Point API_INTERNAL_URL at a provisioned owner API and repeat with a real owner session.",
+  },
+  {
     id: "personal-workspace",
     operation: "Create My workspace (Only you), save a run of the six-input runway example with consent, list saved runs, reopen one and save a new version; say that saving is not offered when the deployment refuses",
     route: "/workspace/personal",

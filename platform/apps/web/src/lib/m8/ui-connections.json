@@ -176,6 +176,13 @@
    "error": "Not done"
   },
   {
+   "route": "/admin/ai-tokens",
+   "signIn": "organization session",
+   "loading": "Reading token usage…",
+   "empty": "No AI use was reported for this month.",
+   "error": "Token usage could not be loaded"
+  },
+  {
    "route": "/funding/applications",
    "signIn": "organization session",
    "loading": "Loading…",
@@ -1309,6 +1316,22 @@
    "permission": "named auditor",
    "source": "audit_events",
    "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/ai-tokens",
+   "action": "Read a month's AI token usage",
+   "call": "GET /v1/usage/tokens",
+   "permission": "owner or admin",
+   "source": "token allowance records; no AI provider is connected and no allowance is set",
+   "test": "token-usage-browser-check.mjs"
+  },
+  {
+   "route": "/admin/ai-tokens",
+   "action": "Show members by name",
+   "call": "GET /v1/members",
+   "permission": "owner or admin",
+   "source": "memberships",
+   "test": "token-usage-browser-check.mjs"
   },
   {
    "route": "/funding/applications",

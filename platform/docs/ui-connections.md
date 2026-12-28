@@ -1,7 +1,7 @@
 <!-- Written by apps/web/scripts/build-ui-connections.mjs. Change src/lib/m8/ui-connections.json and run it again. -->
 # Which page calls which service
 
-28 of 211 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
+29 of 212 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
 calculates in the browser tab. A button on such a page saves nothing in a service. The public pages also ask whether someone is
 signed in, so that the header can say so.
 
@@ -154,6 +154,8 @@ wherever a permission such as `runs:read` is named.
 | `/admin/activity/exports` | Withdraw an auditor | `POST /v1/audit-exports/grants/:grantId/revocation` | owner or administrator | domain_audit_export_records | `audit-exports-browser-check.mjs` | connected |
 | `/admin/activity/exports` | Protect a field | `POST /v1/audit-exports/protections` | owner or administrator | domain_audit_export_records | `audit-exports-browser-check.mjs` | connected |
 | `/admin/activity/exports` | Read the pages of an export | `POST /v1/audit-exports/:exportId/pages` | named auditor | audit_events | `audit-exports-browser-check.mjs` | connected |
+| `/admin/ai-tokens` | Read a month's AI token usage | `GET /v1/usage/tokens` | owner or admin | token allowance records; no AI provider is connected and no allowance is set | `token-usage-browser-check.mjs` | connected |
+| `/admin/ai-tokens` | Show members by name | `GET /v1/members` | owner or admin | memberships | `token-usage-browser-check.mjs` | connected |
 | `/funding/applications` | List projects | `GET /v1/projects` | a current grant | projects | `funding-records-browser-check.mjs` | connected |
 | `/funding/applications` | List funding gaps | `GET /v1/projects/:projectId/funding/gaps` | runs:read + evidence:read | domain_funding_gaps | `funding-records-browser-check.mjs` | connected |
 | `/funding/applications` | Read a funding gap | `GET /v1/projects/:projectId/funding/gaps/:gapId` | runs:read + evidence:read | domain_funding_gaps | `funding-records-browser-check.mjs` | connected |
@@ -221,6 +223,7 @@ These are the words on the page, or the start of them.
 | `/reports/institutional` | organization session | Loading… | No reports yet. | Not opened |
 | `/admin/access` | organization session | Reading who has access… | None yet. | Not done |
 | `/admin/activity/exports` | organization session | Loading… | None. | Not done |
+| `/admin/ai-tokens` | organization session | Reading token usage… | No AI use was reported for this month. | Token usage could not be loaded |
 | `/funding/applications` | organization session | Loading… | No application yet. | Not done |
 | `/governance/controls` | organization session | Loading… | Nothing is recorded yet. | Not done |
 | `/workspace/model-uses` | organization session | Reading the register… | No model use is registered in this project yet. | unavailable |
