@@ -1,0 +1,592 @@
+{
+  "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+      "version": "rules-1",
+      "weights": {
+        "financial": "0.3",
+        "operational": "0.3",
+        "cyber": "0.2",
+        "concentration": "0.2"
+      },
+      "evidenceMaxAgeDays": {
+        "financial": 365,
+        "cyber": 180,
+        "operational": 30
+      },
+      "incidentLookbackDays": 365,
+      "incidentPoints": {
+        "material": "0.4",
+        "minor": "0.1"
+      },
+      "reviewThreshold": "0.5",
+      "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+      {
+        "id": "alpha",
+        "legalName": "Alpha GmbH",
+        "taxId": "DE100",
+        "country": "DE",
+        "category": "services",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "600000"
+      },
+      {
+        "id": "beta",
+        "legalName": "Beta GmbH",
+        "taxId": "DE200",
+        "country": "DE",
+        "category": "services",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "300000"
+      },
+      {
+        "id": "gamma",
+        "legalName": "Gamma GmbH",
+        "taxId": null,
+        "country": "DE",
+        "category": "services",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "100000"
+      },
+      {
+        "id": "delta",
+        "legalName": "Delta GmbH",
+        "taxId": "DE400",
+        "country": "DE",
+        "category": "services",
+        "approvalStatus": "pending",
+        "annualSpendMinor": "500000"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "e1",
+        "vendorId": "alpha",
+        "component": "financial",
+        "observedOn": "2026-01-31",
+        "receivedOn": "2026-02-10",
+        "riskScore": "0.5",
+        "source": "report-e1"
+      },
+      {
+        "id": "e2",
+        "vendorId": "alpha",
+        "component": "cyber",
+        "observedOn": "2026-03-31",
+        "receivedOn": "2026-04-05",
+        "riskScore": "0.4",
+        "source": "report-e2"
+      },
+      {
+        "id": "e3",
+        "vendorId": "beta",
+        "component": "financial",
+        "observedOn": "2026-02-28",
+        "receivedOn": "2026-03-01",
+        "riskScore": "0.2",
+        "source": "report-e3"
+      }
+    ],
+    "incidents": [
+      {
+        "id": "i1",
+        "vendorId": "alpha",
+        "occurredOn": "2026-05-01",
+        "reportedOn": "2026-05-03",
+        "severity": "material"
+      },
+      {
+        "id": "i2",
+        "vendorId": "alpha",
+        "occurredOn": "2026-06-01",
+        "reportedOn": "2026-06-02",
+        "severity": "minor"
+      }
+    ],
+    "incidentCoverage": [
+      {
+        "vendorId": "alpha",
+        "source": "feed-1",
+        "coveredFrom": "2025-01-01",
+        "coveredThrough": "2026-06-15"
+      },
+      {
+        "vendorId": "beta",
+        "source": "feed-1",
+        "coveredFrom": "2025-07-01",
+        "coveredThrough": "2026-05-31"
+      }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M09",
+    "modelVersion": "vendor-risk-1.2.0",
+    "configurationSha256": "f68f5356dc131bf5518da8db2b9029cd1f4f69c0331e5051d988ef2737801db3",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "componentScore": "risk in [0,1], 1 = highest risk (exact ratio)",
+      "compositeScore": "weighted mean of current components in [0,1] (exact ratio)",
+      "spend": "minor currency units (integer string)",
+      "share": "vendor spend / approved total spend (exact ratio)",
+      "ageDays": "calendar days from evidence observedOn to asOf",
+      "rates": "exact ratios in [0,1]",
+      "delayDays": "calendar days (integer; means are exact ratios)"
+    },
+    "rules": {
+      "approvedOnly": "only approvalStatus = approved vendors are scored and enter the spend denominator",
+      "pointInTime": "evidence with receivedOn > asOf and incidents with reportedOn > asOf are withheld and counted",
+      "evidenceSelection": "latest observedOn per (vendor, component) among evidence with receivedOn <= asOf; same-date duplicates among that evidence rejected",
+      "freshness": "current iff (asOf - observedOn).days <= evidenceMaxAgeDays[component]; otherwise expired; none admitted -> missing. Expired/missing scores are never used and never imputed",
+      "financial": "riskScore of current financial evidence",
+      "cyber": "riskScore of current cyber evidence",
+      "operational": "min(1, material*incidentPoints.material + minor*incidentPoints.minor) over incidents with occurredOn in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf, used only when incidentCoverage is current",
+      "concentration": "vendor annual spend / sum of approved annual spend; missing when that sum is 0",
+      "composite": "sum(w_i*s_i over current components) / sum(w_i over current); null if none current or if that mean is below compositeBounds.lower",
+      "decomposition": "contribution_i = w_i*s_i / sum(w_current); contributions sum exactly to composite; null when composite is null",
+      "compositeBounds": "lower: non-current components at 0, except operational at the score of the incidents already known; upper: at 1; both over all weights",
+      "actions": "risk_review iff composite >= reviewThreshold or the lower bound >= reviewThreshold; evidence_refresh per non-current component; identity_review iff in a merge-candidate group; monitor iff no other action",
+      "materialChange": "with a prior assessment: case opened iff composite is null, |proposed - prior| >= materialChangeDelta, or ruleVersion differs; the published score stays at prior",
+      "identityMerge": "group vendors by normalized taxId, or by normalized legal name + country; a taxId without a letter or digit counts as absent; every name is compared after the same normalization, which keeps letters of every script, and a name without any letter or digit matches nothing; never auto-merged; spend is never combined in scoring",
+      "incidentCoverage": "current iff coveredFrom <= asOf - incidentLookbackDays + 1 day and (asOf - coveredThrough).days <= evidenceMaxAgeDays.operational; expired if only recency fails; incomplete if the window start is not covered; missing if no feed is declared"
+    },
+    "assuranceStatements": "none_generated: expired or missing evidence is reported as such and never as assurance",
+    "asOf": "2026-06-30",
+    "ruleVersion": "rules-1",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "approvedSpendMinor": "1000000",
+    "spendConcentrationHhi": {
+      "numerator": "23",
+      "denominator": "50"
+    },
+    "vendors": [
+      {
+        "vendorId": "alpha",
+        "category": "services",
+        "annualSpendMinor": "600000",
+        "components": {
+          "financial": {
+            "status": "current",
+            "score": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": {
+              "numerator": "3",
+              "denominator": "20"
+            }
+          },
+          "operational": {
+            "status": "current",
+            "score": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": {
+              "numerator": "3",
+              "denominator": "20"
+            }
+          },
+          "cyber": {
+            "status": "current",
+            "score": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": {
+              "numerator": "2",
+              "denominator": "25"
+            }
+          },
+          "concentration": {
+            "status": "current",
+            "score": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": {
+              "numerator": "3",
+              "denominator": "25"
+            }
+          }
+        },
+        "evidenceFreshness": {
+          "financial": {
+            "status": "current",
+            "evidenceId": "e1",
+            "observedOn": "2026-01-31",
+            "ageDays": 150,
+            "maxAgeDays": 365,
+            "source": "report-e1",
+            "lastObservedRiskScore": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          "cyber": {
+            "status": "current",
+            "evidenceId": "e2",
+            "observedOn": "2026-03-31",
+            "ageDays": 91,
+            "maxAgeDays": 180,
+            "source": "report-e2",
+            "lastObservedRiskScore": {
+              "numerator": "2",
+              "denominator": "5"
+            }
+          }
+        },
+        "incidentCounts": {
+          "material": 1,
+          "minor": 1
+        },
+        "spendShare": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "compositeScore": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "weightCoverage": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "nonCurrentComponents": [],
+        "compositeBounds": {
+          "lower": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "upper": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        "actions": [
+          "risk_review"
+        ],
+        "incidentCoverage": {
+          "status": "current",
+          "source": "feed-1",
+          "coveredFrom": "2025-01-01",
+          "coveredThrough": "2026-06-15",
+          "ageDays": 15,
+          "requiredFrom": "2025-07-01",
+          "maxAgeDays": 30
+        },
+        "knownIncidentScore": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "priorScore": null,
+        "publishedScore": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "scoreState": "initial",
+        "caseOpened": false
+      },
+      {
+        "vendorId": "beta",
+        "category": "services",
+        "annualSpendMinor": "300000",
+        "components": {
+          "financial": {
+            "status": "current",
+            "score": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": {
+              "numerator": "3",
+              "denominator": "40"
+            }
+          },
+          "operational": {
+            "status": "current",
+            "score": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "cyber": {
+            "status": "missing",
+            "score": null,
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": null
+          },
+          "concentration": {
+            "status": "current",
+            "score": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": {
+              "numerator": "3",
+              "denominator": "40"
+            }
+          }
+        },
+        "evidenceFreshness": {
+          "financial": {
+            "status": "current",
+            "evidenceId": "e3",
+            "observedOn": "2026-02-28",
+            "ageDays": 122,
+            "maxAgeDays": 365,
+            "source": "report-e3",
+            "lastObservedRiskScore": {
+              "numerator": "1",
+              "denominator": "5"
+            }
+          },
+          "cyber": {
+            "status": "missing",
+            "evidenceId": null,
+            "observedOn": null,
+            "ageDays": null,
+            "maxAgeDays": 180,
+            "source": null,
+            "lastObservedRiskScore": null
+          }
+        },
+        "incidentCounts": {
+          "material": 0,
+          "minor": 0
+        },
+        "spendShare": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "compositeScore": {
+          "numerator": "3",
+          "denominator": "20"
+        },
+        "weightCoverage": {
+          "numerator": "4",
+          "denominator": "5"
+        },
+        "nonCurrentComponents": [
+          "cyber"
+        ],
+        "compositeBounds": {
+          "lower": {
+            "numerator": "3",
+            "denominator": "25"
+          },
+          "upper": {
+            "numerator": "8",
+            "denominator": "25"
+          }
+        },
+        "actions": [
+          "evidence_refresh:cyber"
+        ],
+        "incidentCoverage": {
+          "status": "current",
+          "source": "feed-1",
+          "coveredFrom": "2025-07-01",
+          "coveredThrough": "2026-05-31",
+          "ageDays": 30,
+          "requiredFrom": "2025-07-01",
+          "maxAgeDays": 30
+        },
+        "knownIncidentScore": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "priorScore": null,
+        "publishedScore": {
+          "numerator": "3",
+          "denominator": "20"
+        },
+        "scoreState": "initial",
+        "caseOpened": false
+      },
+      {
+        "vendorId": "gamma",
+        "category": "services",
+        "annualSpendMinor": "100000",
+        "components": {
+          "financial": {
+            "status": "missing",
+            "score": null,
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": null
+          },
+          "operational": {
+            "status": "missing",
+            "score": null,
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": null
+          },
+          "cyber": {
+            "status": "missing",
+            "score": null,
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": null
+          },
+          "concentration": {
+            "status": "current",
+            "score": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": {
+              "numerator": "1",
+              "denominator": "10"
+            }
+          }
+        },
+        "evidenceFreshness": {
+          "financial": {
+            "status": "missing",
+            "evidenceId": null,
+            "observedOn": null,
+            "ageDays": null,
+            "maxAgeDays": 365,
+            "source": null,
+            "lastObservedRiskScore": null
+          },
+          "cyber": {
+            "status": "missing",
+            "evidenceId": null,
+            "observedOn": null,
+            "ageDays": null,
+            "maxAgeDays": 180,
+            "source": null,
+            "lastObservedRiskScore": null
+          }
+        },
+        "incidentCounts": {
+          "material": 0,
+          "minor": 0
+        },
+        "spendShare": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "compositeScore": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "weightCoverage": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "nonCurrentComponents": [
+          "financial",
+          "operational",
+          "cyber"
+        ],
+        "compositeBounds": {
+          "lower": {
+            "numerator": "1",
+            "denominator": "50"
+          },
+          "upper": {
+            "numerator": "41",
+            "denominator": "50"
+          }
+        },
+        "actions": [
+          "evidence_refresh:financial",
+          "evidence_refresh:operational",
+          "evidence_refresh:cyber"
+        ],
+        "incidentCoverage": {
+          "status": "missing",
+          "source": null,
+          "coveredFrom": null,
+          "coveredThrough": null,
+          "ageDays": null,
+          "requiredFrom": "2025-07-01",
+          "maxAgeDays": 30
+        },
+        "knownIncidentScore": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "priorScore": null,
+        "publishedScore": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "scoreState": "initial",
+        "caseOpened": false
+      }
+    ],
+    "materialChangeCases": [],
+    "mergeCandidates": [],
+    "excludedNotApprovedVendors": [
+      "delta"
+    ],
+    "withheld": {
+      "evidenceReceivedAfterAsOf": 0,
+      "incidentsReportedAfterAsOf": 0
+    },
+    "reviewQueue": [
+      "alpha",
+      "beta",
+      "gamma"
+    ]
+  }
+}
