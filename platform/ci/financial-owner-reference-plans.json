@@ -10864,5 +10864,238 @@
         }
       }
     }
+  },
+  {
+    "id": "macro-signal-120-2026-12-28",
+    "modelDefinitionId": "model-global-macro-signal-engine",
+    "producer": "gefi_quant.macro_signal_120.macro_signal",
+    "fixtureSha256": "7ff5713a3040410fd1ee5eb18984a8a3d6a1936f7882e90b7da190e4f5e4385e",
+    "protocolDigest": "3b79bf371d558e7729bb70b6f12adda7e34b2b20df7d2d9aa1611e7473f9eb7f",
+    "population": [
+      "a_late_number_for_an_older_month",
+      "a_number_for_a_quarter",
+      "a_number_from_before_its_month_rejected",
+      "a_revision_that_is_known",
+      "a_revision_that_is_not_known_yet",
+      "an_expected_number_from_the_same_day_rejected",
+      "an_old_number_is_left_out",
+      "equal_positions_share_a_rank",
+      "months_and_quarters_mixed_rejected",
+      "no_expected_number_for_the_latest_month",
+      "nothing_is_recent",
+      "positions_at_the_limit",
+      "proof_required_blocked",
+      "two_assets",
+      "two_events",
+      "two_numbers_in_one_theme",
+      "two_surprises"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "events.0.baselines.simpleSurprise": {
+        "unit": "part of the capital",
+        "denominator": 2
+      },
+      "events.0.baselines.unchangedExposure": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.0.cost": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.0.grossExposure": {
+        "unit": "part of the capital",
+        "denominator": 3
+      },
+      "events.0.grossReturn": {
+        "unit": "part of the capital",
+        "denominator": 4
+      },
+      "events.0.netExposure": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.0.netReturn": {
+        "unit": "part of the capital",
+        "denominator": 8
+      },
+      "events.0.positions.bonds": {
+        "unit": "part of the capital",
+        "denominator": 4
+      },
+      "events.0.positions.dollar": {
+        "unit": "part of the capital",
+        "denominator": 3
+      },
+      "events.0.positions.shares": {
+        "unit": "part of the capital",
+        "denominator": 2
+      },
+      "events.0.themeAttribution.growth": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.0.themeAttribution.inflation": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.1.baselines.simpleSurprise": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.1.netReturn": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.1.positions.bonds": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.1.positions.dollar": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.1.positions.shares": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.1.turnover": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.signal.maxDrawdown": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.signal.perEvent.mean": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.signal.perEvent.standardError": {
+        "unit": "part of the capital",
+        "denominator": 2
+      },
+      "summary.signal.total": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.simpleSurprise.total": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.themeAttribution.growth": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.themeAttribution.inflation": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.turnover": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.unchangedExposure.maxDrawdown": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "summary.unchangedExposure.total": {
+        "unit": "part of the capital",
+        "denominator": 1
+      },
+      "events.0.coverage": {
+        "unit": "part of the series",
+        "denominator": 5
+      },
+      "events.0.grossScaleFactor": {
+        "unit": "ratio",
+        "denominator": 1
+      },
+      "events.0.informationCoefficient": {
+        "unit": "rank correlation",
+        "denominator": 4
+      },
+      "summary.meanInformationCoefficient": {
+        "unit": "rank correlation",
+        "denominator": 2
+      },
+      "events.0.inputsUsed.0.firstPublishedOn": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.0.inputsUsed.0.latestVintageOn": {
+        "unit": "date",
+        "denominator": 2
+      },
+      "events.0.inputsUsed.0.firstReleaseValue": {
+        "unit": "unit of the series",
+        "denominator": 1
+      },
+      "events.0.inputsUsed.0.period": {
+        "unit": "named period or series",
+        "denominator": 1
+      },
+      "events.0.inputsUsed.0.series": {
+        "unit": "named period or series",
+        "denominator": 1
+      },
+      "events.0.inputsUsed.1.period": {
+        "unit": "named period or series",
+        "denominator": 1
+      },
+      "events.0.inputsUsed.0.standardisedSurprise": {
+        "unit": "scales above the expected number",
+        "denominator": 3
+      },
+      "events.0.inputsUsed.1.standardisedSurprise": {
+        "unit": "scales above the expected number",
+        "denominator": 1
+      },
+      "events.0.themeScores.growth": {
+        "unit": "scales above the expected number",
+        "denominator": 2
+      },
+      "events.0.themeScores.inflation": {
+        "unit": "scales above the expected number",
+        "denominator": 3
+      },
+      "summary.informationCoefficientCount": {
+        "unit": "signals",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "f207c48b97ff7bed5a5fe194b0525ffaa3c0a4f28dfae8cdb3c3c3cfcf87bf17",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M55",
+      "algorithmVersion": "macro-signal-1.2.0",
+      "unitlessOutcomes": {
+        "a_number_from_before_its_month_rejected": {
+          "errorCode": "RELEASE_BEFORE_PERIOD",
+          "field": "releases.prices.2025-01"
+        },
+        "months_and_quarters_mixed_rejected": {
+          "errorCode": "MIXED_PERIODS",
+          "field": "releases.prices"
+        },
+        "an_expected_number_from_the_same_day_rejected": {
+          "errorCode": "CONSENSUS_NOT_BEFORE_RELEASE",
+          "field": "consensus.snapshotOn"
+        }
+      }
+    }
   }
 ]

@@ -63,8 +63,8 @@
   "dataRequirement": "none",
   "units": {
     "releases": "A release and its expected number are in the unit of their series. scale turns their difference into a surprise: a surprise of 2 is two scales above what was expected.",
-    "positions": "Positions, exposures, limits and turnover are parts of the capital: 0.25 is 25 percent. A negative position gains when the price falls.",
-    "returns": "Returns, costs, totals, means, standard errors and drawdowns are parts of the capital for each event: 0.01 is 1 percent. They are added up, not compounded.",
+    "positions": "Positions, exposures, limits and turnover are fractions of the capital: 0.25 is 25 percent. A negative position gains when the price falls.",
+    "returns": "Returns, costs, totals, means, standard errors and drawdowns are fractions of the capital for each event: 0.01 is 1 percent. They are added up, not compounded.",
     "costs": "costPerUnitTurnover times the sum of all position changes since the event before. The first event starts from no position. Closing the last one costs nothing here.",
     "correlation": "informationCoefficient is the rank correlation between positions and later returns, from -1 to 1.",
     "days": "tradeLagDays and maxStalenessDays are calendar days."

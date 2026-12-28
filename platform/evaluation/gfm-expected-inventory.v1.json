@@ -267,6 +267,13 @@
       "basis": "registered_text_and_measurement_code",
       "derivation": "79 checks on the 16 frozen reference cases. 16 reference executions plus 214: 4 price lists x 3 settings x 3 last days in use x 2 ages = 72, each also with prices in another unit (72), 48 of them with wild prices after the last day in use, and 22 refusals."
     },
+    "GF-M55": {
+      "protocolSha256": "363d75bb47762737256283554f89b3adf340fe63b283b985f61d494c706e9dc7",
+      "referenceChecks": 82,
+      "modelExecutions": 268,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "82 checks on the 17 frozen reference cases. 17 reference executions plus 251: 3 calendars x 3 policies x 2 simple rules = 18, each also with its lists in reverse order (18), 186 that hide the numbers after one signal ((11 + 9 + 14 - 3) signals x 6), and 29 refusals."
+    },
     "GF-M57": {
       "protocolSha256": "23ce5c81dc8bb6b4d711e0f52f7823e7a188ccced87daa8234209ab43a453751",
       "referenceChecks": 73,

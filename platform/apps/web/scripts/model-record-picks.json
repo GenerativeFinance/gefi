@@ -2491,46 +2491,129 @@
   },
   "GF-M55": {
    "version": {
-    "file": "macro-signal-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one, and its first attempt failed because two equal positions did not share a rank. The newer version corrects this with exact arithmetic, as a recorded decision of 24 December 2026 asks. It was tested only after the failure was seen, so that test is not an independent result.",
-    "measuredIn": ["platform/evaluation/protocols/gfm55-release-replay-v1.json"],
-    "others": ["macro-signal-1.1.0.json"]
+    "file": "macro-signal-1.2.0.json",
+    "chosenBy": "admitted",
+    "others": [
+     "macro-signal-1.0.0.json",
+     "macro-signal-1.1.0.json"
+    ]
    },
-   "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Exact arithmetic, so equal positions tie (option T1); refuse a release dated before its own period"},
+   "decision": {
+    "file": "platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md",
+    "quote": "Exact arithmetic, so equal positions tie (option T1); refuse a release dated before its own period"
+   },
    "outputs": [
-    {"path":"events[0].positions{usd}","label":"Position in each asset","kind":"ratio","unit":"units.positions","words":"Positions are fractions of capital","exampleLabel":"Position in the dollar in January"},
-    {"path":"events[0].netReturn","label":"Result after costs","kind":"ratio","unit":"units.returns","words":"grossReturn, cost, netReturn, attribution and baselines are fractions of capital.","exampleLabel":"Result in January after costs"},
-    {"path":"events[0].themeAttribution{inflation}","label":"Part of the result that comes from each theme","kind":"ratio","unit":"units.returns","words":"grossReturn, cost, netReturn, attribution and baselines are fractions of capital.","exampleLabel":"Part of the result that comes from inflation"}
+    {
+     "path": "events[0].positions{dollar}",
+     "label": "Position in each asset",
+     "kind": "ratio",
+     "unit": "units.positions",
+     "exampleLabel": "Position in the dollar at the first signal"
+    },
+    {
+     "path": "summary.signal.total",
+     "label": "Result of all signals after costs",
+     "kind": "ratio",
+     "unit": "units.returns"
+    },
+    {
+     "path": "summary.themeAttribution{inflation}",
+     "label": "Part of the result that comes from each theme",
+     "kind": "ratio",
+     "unit": "units.returns",
+     "exampleLabel": "Part of the result that comes from inflation"
+    }
    ],
    "inputs": [
-    {"path":"releases","label":"Published figures with their dates","kind":"rows"},
-    {"path":"consensus","label":"Forecasts recorded before the release","kind":"rows"},
-    {"path":"assets[0].exposures{inflation}","label":"How each asset reacts to a theme","kind":"number","exampleLabel":"How the dollar reacts to inflation"},
-    {"path":"policy.positionScale","label":"Size of the positions","kind":"ratio","unit":"units.positions","words":"fractions of capital"},
-    {"path":"policy.costPerUnitTurnover","label":"Cost of trading","kind":"number","unit":"units.costs","words":"cost = costPerUnitTurnover x turnover, where turnover is the sum of absolute position changes"}
+    {
+     "path": "releases",
+     "label": "Published figures with their dates",
+     "kind": "rows"
+    },
+    {
+     "path": "consensus",
+     "label": "Forecasts recorded before the release",
+     "kind": "rows"
+    },
+    {
+     "path": "assets[0].exposures{inflation}",
+     "label": "How each asset reacts to a theme",
+     "kind": "number",
+     "exampleLabel": "How the dollar reacts to inflation"
+    },
+    {
+     "path": "policy.positionScale",
+     "label": "Size of the positions",
+     "kind": "ratio",
+     "unit": "units.positions"
+    },
+    {
+     "path": "policy.costPerUnitTurnover",
+     "label": "Cost of trading",
+     "kind": "number",
+     "unit": "units.costs"
+    }
    ],
    "method": {
     "give": "You give published economic figures with their dates, the forecasts made before, how each asset reacts to each theme, and limits for size and cost.",
-    "does": "For each date the calculation uses only figures that were already published. The surprise is the first published figure minus the forecast. Surprises add up to a score for each theme, and the scores set the positions.",
-    "get": "You get the surprise of each figure, the position in each asset, the result after costs, and the part that comes from each theme.",
+    "does": "For each signal the calculation uses only figures that were already published, and from each series the latest month or quarter. The surprise is the first published figure minus the forecast. Surprises are averaged to a score for each theme, and the scores set the positions.",
+    "get": "You get the surprise of each figure, the position in each asset, the result after costs, the part that comes from each theme, and the results of two simple rules for comparison.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/macro-signal-1.0.0.json","quote":"The surprise is the first-release value minus a consensus snapshot taken strictly before the first release, divided by scale; later revisions never change the surprise","at":"horizon.surprise"},
-     {"file":"platform/services/quant-engine/declarations/macro-signal-1.0.0.json","quote":"Positions are fractions of capital (units.position = fraction_of_capital): positionScale x sum(exposure x theme score), scaled down pro rata when gross exceeds maxGrossPosition.","at":"units.positions"},
-     {"file":"platform/services/quant-engine/declarations/macro-signal-1.0.0.json","quote":"cost = costPerUnitTurnover x turnover, where turnover is the sum of absolute position changes from the previous event (the first event trades from zero; no exit trade after the last event).","at":"units.costs"}
+     {
+      "file": "platform/services/quant-engine/declarations/macro-signal-1.2.0.json",
+      "quote": "The surprise uses the first number of the period. Later changes are only reported.",
+      "at": "horizon"
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/macro-signal-1.2.0.json",
+      "quote": "A late release of an older period is ignored.",
+      "at": "horizon"
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/macro-signal-1.1.0.json",
+      "quote": "Positions are fractions of capital (units.position = fraction_of_capital): positionScale x sum(exposure x theme score), scaled down pro rata when gross exceeds maxGrossPosition.",
+      "at": "units.positions"
+     }
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/macro-signal-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/macro-signal-1.2.0-example.json",
     "inputs": [
-     {"path":"releases[0].value","label":"Published inflation figure","kind":"number","unit":"units.releases","words":"Release and consensus values are caller-declared decimals in each series' own unit"},
-     {"path":"consensus[0].value","label":"Forecast of the inflation figure, made before","kind":"number","unit":"units.releases","words":"Release and consensus values are caller-declared decimals in each series' own unit"}
+     {
+      "path": "releases[0].value",
+      "label": "Published price figure for January",
+      "kind": "number",
+      "unit": "units.releases"
+     },
+     {
+      "path": "consensus[0].value",
+      "label": "Forecast of the price figure for January",
+      "kind": "number",
+      "unit": "units.releases"
+     }
     ],
     "outputs": [
-     {"path":"events[0].inputsUsed[0].standardisedSurprise","label":"Surprise in the inflation figure","kind":"number","unit":"units.releases","words":"scale converts a consensus deviation into a standardised surprise"}
-    ],
-    "origin": {"at":"scope"}
-   }
+     {
+      "path": "events[0].inputsUsed[0].standardisedSurprise",
+      "label": "Surprise in the price figure",
+      "kind": "number",
+      "unit": "units.releases"
+     },
+     {
+      "path": "summary.simpleSurprise.total",
+      "label": "Result of a simple rule after costs",
+      "kind": "ratio",
+      "unit": "units.returns"
+     }
+    ]
+   },
+   "question": [
+    {
+     "kind": "study",
+     "file": "platform/evaluation/gfm_protocols/GF-M55.json",
+     "at": "researchQuestion.question"
+    }
+   ]
   },
   "GF-M56": {
    "version": {

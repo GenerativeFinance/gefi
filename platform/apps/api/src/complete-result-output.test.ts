@@ -466,3 +466,38 @@ describe("output rule of breakout-1.1.0 (#165)", () => {
     expect(() => check(usual, { model: "GF-M04" })).toThrow();
   });
 });
+
+describe("output rule of macro-signal-1.2.0 (#167)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/macro-signal-120-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("macro-signal-1_2_0", "macro-signal-1.2.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "two_surprises", { events: [event], summary } = recorded(usual).observed, [first, second] = event.inputsUsed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["two_events", "passed", "valuation_output_recorded"],
+    ["nothing_is_recent", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "macro-signal-1.1.0" }],
+    ["another delay", { tradeLagDays: 2 }],
+    ["a missing signal", { events: [] }],
+    ["another number of signals in the summary", { summary: { ...summary, events: 2 } }],
+    ["a signal on another day", { events: [{ ...event, signalOn: "2025-02-13" }] }],
+    ["a missing position", { events: [{ ...event, positions: { dollar: 0.2, bonds: -0.3 } }] }],
+    ["an unknown series", { events: [{ ...event, inputsUsed: [{ ...first, series: "wages" }, second] }] }],
+    ["a number from after the signal", { events: [{ ...event, inputsUsed: [{ ...first, firstPublishedOn: "2025-02-15" }, second] }] }],
+    ["a change from after the signal", { events: [{ ...event, inputsUsed: [{ ...first, latestVintageOn: "2025-02-15" }, second] }] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and a result without its limit on use", () => {
+    expect(() => check(usual, { model: "GF-M53" })).toThrow();
+    expect(() => check(usual, { permittedUse: "trading" })).toThrow();
+  });
+});

@@ -100,6 +100,12 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M55 answers every signal of the request and may use only numbers of that day or earlier.
+const macroInput = z.looseObject({ series: z.array(z.looseObject({ id: z.string() })), assets: z.array(z.looseObject({ id: z.string() })), policy: z.looseObject({ tradeLagDays: z.number() }),
+  events: z.array(z.looseObject({ id: z.string(), signalOn: z.string(), tradeOn: z.string() })) });
+const macroOutput = z.looseObject({ model: z.literal("GF-M55"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), permittedUse: z.literal("research_replay_only_not_investment_advice"), tradeLagDays: z.number(),
+  events: z.array(z.looseObject({ id: z.string(), signalOn: z.string(), tradeOn: z.string(), positions: z.record(z.string(), z.number()),
+    inputsUsed: z.array(z.looseObject({ series: z.string(), firstPublishedOn: z.string(), latestVintageOn: z.string() })) })), summary: z.looseObject({ events: z.number() }) });
 // GF-M53 may name only days that were in use, and must mark an old last price.
 const breakoutInput = z.looseObject({ bars: z.array(z.looseObject({ date: z.string() })), asOfIndex: z.number().nullable(), decisionDate: z.string(), maxAgeDays: z.number() });
 const breakoutOutput = z.looseObject({ model: z.literal("GF-M53"), modelVersion: z.string(), computationStatus: z.literal("computed"), output: z.literal("research_event_replay_no_orders"), asOf: z.string(),
@@ -249,6 +255,21 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "macro-signal-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = macroOutput.parse(output), request = macroInput.parse(input);
+    const series = new Set(request.series.map(({ id }) => id)), assets = request.assets.map(({ id }) => id).sort().join();
+    if (result.modelVersion !== tag || result.tradeLagDays !== request.policy.tradeLagDays || result.events.length !== request.events.length || result.summary.events !== request.events.length
+        || result.events.some((row, place) => {
+          const asked = request.events[place];
+          return row.id !== asked?.id || row.signalOn !== asked.signalOn || row.tradeOn !== asked.tradeOn || Object.keys(row.positions).sort().join() !== assets
+            || row.inputsUsed.some(used => !series.has(used.series) || used.firstPublishedOn > row.signalOn || used.latestVintageOn > row.signalOn);
+        })) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "breakout-1_1_0") {
     const refusal = proofRefusal.safeParse(output);

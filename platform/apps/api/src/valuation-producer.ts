@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "macro-signal-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-global-macro-signal-engine", module: "macro_signal_120", entry: "macro_signal", tag: "macro-signal-1.2.0",
+    declarationDigest: "ab0151c4fd31f55e5f4304b70996134d832766868d4a42e49ef470a841af8dc7",
+    dependencies: ["macro_signal", "macro_signal_110", "reference_common", "strategy_common"],
+  },
   "breakout-1_1_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-breakout-signal-engine", module: "breakout_freshness", entry: "breakout_signals_with_freshness", tag: "breakout-1.1.0",
@@ -399,6 +405,9 @@ const moduleHashes: Record<string, string> = {
   breakout: "a462cd09fab78f9b128fa0461e6ec95b4455bf9fb7875a77b5411730382c6202",
   directional_common: "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
   breakout_freshness: "b3b3d6970bb51ff84c6b10bf9acf78f28ee0a8fa29e1c98fe35614ceb2152773",
+  macro_signal: "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb",
+  macro_signal_110: "234cdaaf65adba07d8c7ae34feb21ef58ed332889b533e01755bbdf4ccd952ba",
+  macro_signal_120: "f8a6cbf73216b270bd1ae0dbe469c3ea40ffd6e7471a1a14a9c088423eb25baa",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",
