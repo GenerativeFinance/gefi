@@ -1,0 +1,306 @@
+{
+ "experimentId": "GF-M55",
+ "experimentVersion": "v1",
+ "issue": 167,
+ "modelDefinitionId": "model-global-macro-signal-engine",
+ "protocolSha256": "363d75bb47762737256283554f89b3adf340fe63b283b985f61d494c706e9dc7",
+ "population": {
+  "study": "macro-signal-120-2026-12-28",
+  "inputSha256": "7ff5713a3040410fd1ee5eb18984a8a3d6a1936f7882e90b7da190e4f5e4385e",
+  "referenceCases": 17,
+  "modelExecutions": 268
+ },
+ "baseline": {
+  "kind": "independent exact-rational recomputation from the inputs",
+  "source": "recomputation in gfm_measures/gf_m55.py from the declared rules: a calendar that is read one day after the other and keeps the newest known period of each series, positions from one table of series and assets, rank correlations from comparisons of pairs, and drawdowns from all pairs of events; the study's own hand-derived checks"
+ },
+ "criteria": [
+  {
+   "id": "reference-check-agreement",
+   "metricId": "reference-check-agreement",
+   "unit": "checks",
+   "operator": "eq",
+   "threshold": 82,
+   "description": "Every hand-derived check of the frozen macro-signal-120-2026-12-28 reference study matches (count registered when the study was frozen)"
+  },
+  {
+   "id": "status-mismatch-count",
+   "metricId": "status-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions of the study and grid that return no result, or whose events do not belong to the input"
+  },
+  {
+   "id": "release-mismatch-count",
+   "metricId": "release-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Numbers used at a signal, their periods, days, expectations, surprises or coverage that differ from the recomputation"
+  },
+  {
+   "id": "position-mismatch-count",
+   "metricId": "position-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Theme scores, scale factors, positions or exposures that differ from the recomputation"
+  },
+  {
+   "id": "return-mismatch-count",
+   "metricId": "return-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Returns, amounts traded, costs or parts by theme that differ from the recomputation"
+  },
+  {
+   "id": "rank-mismatch-count",
+   "metricId": "rank-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Rank correlations that differ from the recomputation"
+  },
+  {
+   "id": "comparison-mismatch-count",
+   "metricId": "comparison-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Results of the two simple rules that differ from the recomputation"
+  },
+  {
+   "id": "summary-mismatch-count",
+   "metricId": "summary-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Totals, means, standard errors or drawdowns that differ from the recomputation"
+  },
+  {
+   "id": "later-number-mismatch-count",
+   "metricId": "later-number-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which numbers published after a signal change its event"
+  },
+  {
+   "id": "list-order-mismatch-count",
+   "metricId": "list-order-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which releases and expectations in reverse order change the events"
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "metricId": "controlled-refusal-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Refusal changes to the base case that do not return their registered error code"
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "metricId": "reexecution-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+  }
+ ],
+ "criterionOutcomes": {
+  "reference-check-agreement": "passed",
+  "status-mismatch-count": "passed",
+  "release-mismatch-count": "passed",
+  "position-mismatch-count": "passed",
+  "return-mismatch-count": "passed",
+  "rank-mismatch-count": "passed",
+  "comparison-mismatch-count": "passed",
+  "summary-mismatch-count": "passed",
+  "later-number-mismatch-count": "failed",
+  "list-order-mismatch-count": "passed",
+  "controlled-refusal-mismatch-count": "passed",
+  "reexecution-mismatch-count": "passed"
+ },
+ "measurement": {
+  "module": "gfm_measures/gf_m55.py",
+  "sha256": "e49a509be4f81d6ed73fcae2b1a34882b9c55d1ce6db13ea7029530c552bd5ae",
+  "dependencies": [
+   {
+    "module": "gfm_experiments.py",
+    "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+   },
+   {
+    "module": "gfm_measures/__init__.py",
+    "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+   },
+   {
+    "module": "gfm_s03.py",
+    "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+   },
+   {
+    "module": "gfm_s03_banking.py",
+    "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+   },
+   {
+    "module": "gfm_s03_common.py",
+    "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+   },
+   {
+    "module": "gfm_s03_grounding.py",
+    "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+   },
+   {
+    "module": "gfm_s03_project.py",
+    "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+   },
+   {
+    "module": "gfm_s03_transactions.py",
+    "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+   },
+   {
+    "module": "gfm_s03_venture.py",
+    "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+   }
+  ]
+ },
+ "metrics": [
+  {
+   "id": "reference-check-agreement",
+   "value": 82.0,
+   "unit": "checks",
+   "denominator": 82,
+   "interval": null
+  },
+  {
+   "id": "status-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 31,
+   "interval": null
+  },
+  {
+   "id": "release-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 769,
+   "interval": null
+  },
+  {
+   "id": "position-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 2257,
+   "interval": null
+  },
+  {
+   "id": "return-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 1514,
+   "interval": null
+  },
+  {
+   "id": "rank-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 218,
+   "interval": null
+  },
+  {
+   "id": "comparison-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 654,
+   "interval": null
+  },
+  {
+   "id": "summary-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 682,
+   "interval": null
+  },
+  {
+   "id": "later-number-mismatch-count",
+   "value": 6.0,
+   "unit": "executions",
+   "denominator": 186,
+   "interval": null
+  },
+  {
+   "id": "list-order-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 18,
+   "interval": null
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 29,
+   "interval": null
+  },
+  {
+   "id": "computed-executions",
+   "value": 31.0,
+   "unit": "executions",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "compared-signal-count",
+   "value": 218.0,
+   "unit": "signals",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "late-old-number-count",
+   "value": 133.0,
+   "unit": "signals",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "real-market-return",
+   "value": null,
+   "unit": "ratio",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 268,
+   "interval": null
+  }
+ ],
+ "unavailableMetrics": {
+  "real-market-return": {
+   "source": "protocol",
+   "reason": "unavailable: no permitted record of real releases, expectations and returns is part of this study"
+  }
+ },
+ "status": "failed",
+ "computation": "failed",
+ "proof": "not_run",
+ "proofScope": "unsupported_complete_workload",
+ "privacy": "not_run",
+ "environment": {
+  "python": "3.12.3",
+  "implementation": "CPython"
+ },
+ "limitations": [
+  "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+  "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+  "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+  "Passing invariants is not evidence of predictive accuracy or investment utility."
+ ]
+}

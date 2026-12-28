@@ -166,9 +166,10 @@ def grid_input(base, grid, world, policy, simple):
 
 
 def known_until(data, k):
-    """the input of somebody who stands at signal k"""
+    """the input of somebody who stands at signal k; without any release yet, the next one stands in, because the list may not be empty"""
     day = data['events'][k]['signalOn']
-    return {**data, 'events': data['events'][:k + 1], 'releases': [row for row in data['releases'] if row['publishedOn'] <= day]}
+    known = [row for row in data['releases'] if row['publishedOn'] <= day]
+    return {**data, 'events': data['events'][:k + 1], 'releases': known or [min(data['releases'], key=lambda row: row['publishedOn'])]}
 
 
 def refusal_input(base, row):
