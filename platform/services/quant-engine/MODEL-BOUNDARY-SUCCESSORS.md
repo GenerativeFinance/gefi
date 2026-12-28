@@ -145,3 +145,23 @@ Dates at the end of the year 9999 stopped version 1.0.0 without an error code. T
 Records of one voyage are still not added up. If a ship's cargo is declared in several parts under the same cargo class, only one part counts, and `mergedRecordIds` names the others.
 
 **Not yet approved.** The rules need the repository owner's review (#118). Version 1.0.0, its declaration, tests and evaluators stay unchanged.
+
+## GF-M72 news signal 1.1.0
+
+`gefi_quant.sentiment_signal_110.sentiment_signal` takes the input of `sentiment-signal-1.0.0`. Both versions count a text once, however many sources print it. They differ in which texts are the same.
+
+| Case | Version 1.0.0 | Version 1.1.0 |
+| --- | --- | --- |
+| "Result: +5%" and "Result: -5%", or "rose 1.5%" and "rose 15%" | One text. The later report and its label disappear | Two texts |
+| Two texts of punctuation or symbols only, such as "!!!" and "???" | One text | Two texts |
+| Words that differ in a vowel sign, as in Hindi | One text | Two texts |
+| The same letter with an accent, stored in two ways | Two texts | One text |
+| The window starts before the year 1 | Stops without an error code | The window starts with the first day |
+
+Version 1.1.0 compares texts in lower case, with one space between words and without punctuation. It keeps percent signs, all other symbols, and a point, comma, bracket, slash, colon or minus directly before a digit. All dashes count as a minus. When in doubt two texts stay apart: "covid-19" and "covid 19" are two texts.
+
+The result gives the signal, the agreement and the weights as exact fractions only. The rounded copies are gone.
+
+`holdout_split` and `evaluate_signal` exist in version 1.0.0 only and still use its comparison.
+
+**Not yet approved.** The rules need the repository owner's review (#184). Version 1.0.0 and its tests stay unchanged.

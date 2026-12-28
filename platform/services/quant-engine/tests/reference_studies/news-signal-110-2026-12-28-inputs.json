@@ -1,0 +1,3340 @@
+{
+ "profile": "news-signal-110-2026-12-28",
+ "module": "sentiment_signal_110",
+ "entry": "sentiment_signal",
+ "cases": [
+  {
+   "id": "six_documents_and_three_companies",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [
+     {
+      "documentId": "n1",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T08:00:00Z",
+        "text": "Alfa wins a large order."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n2",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T09:00:00Z",
+        "text": "ALFA wins a large order"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n3",
+      "issuerIds": [
+       "ALFA",
+       "BETA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T07:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T07:00:00Z",
+        "text": "Alfa loses a customer; Beta gains one."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n4",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T20:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T20:00:00Z",
+        "text": "Alfa cuts its forecast"
+       },
+       {
+        "versionId": "v2",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Alfa keeps its forecast"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n5",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "notes",
+      "kind": "licensed_note",
+      "firstPublishedAt": "2026-03-09T10:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T10:00:00Z",
+        "text": "Internal note"
+       }
+      ],
+      "license": {
+       "licensed": false
+      }
+     },
+     {
+      "documentId": "n6",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T13:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Too late"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "n1",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.9",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n2",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.5",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n3",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.3",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.6",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v2",
+      "label": "neutral",
+      "score": "0.1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n5",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "n1 and n2 are one text and count once, with the label of n1. ALFA: (0.9 - 0.3 - 0.6) / 3 = 0; two of three labels are negative. BETA has n3 only. The second version of n4 came an hour after the decision.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "2",
+      "denominator": "3"
+     }
+    },
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 3
+    },
+    {
+     "path": "signals.0.majorityLabels.0",
+     "expected": "negative"
+    },
+    {
+     "path": "signals.0.flags",
+     "expected": []
+    },
+    {
+     "path": "signals.0.labelCounts.positive",
+     "expected": 1
+    },
+    {
+     "path": "signals.0.newestClusterFirstPublishedAt",
+     "expected": "2026-03-10T07:00:00Z"
+    },
+    {
+     "path": "signals.1.signal",
+     "expected": {
+      "numerator": "-3",
+      "denominator": "10"
+     }
+    },
+    {
+     "path": "signals.1.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.2.status",
+     "expected": "no_sources"
+    },
+    {
+     "path": "signals.2.signal",
+     "expected": null
+    },
+    {
+     "path": "signals.2.flags.0",
+     "expected": "no_sources"
+    },
+    {
+     "path": "labelAudit.supplied",
+     "expected": 6
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 3
+    },
+    {
+     "path": "labelAudit.ignoredDuplicateMember",
+     "expected": 1
+    },
+    {
+     "path": "labelAudit.ignoredNonSelectedVersion",
+     "expected": 1
+    },
+    {
+     "path": "labelAudit.ignoredExcludedDocument",
+     "expected": 1
+    },
+    {
+     "path": "excludedDocuments.0.reason",
+     "expected": "unlicensed"
+    },
+    {
+     "path": "excludedDocuments.1.documentId",
+     "expected": "n6"
+    },
+    {
+     "path": "excludedDocuments.1.reason",
+     "expected": "not_yet_published"
+    }
+   ]
+  },
+  {
+   "id": "opposite_signs",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Result: +5%"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Result: -5%"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Plus five is not minus five. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_decimal_point",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Profit rose 1.5%"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Profit rose 15%"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "1.5 is not 15. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "per_cent_or_not",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Sales grew 5%"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Sales grew 5"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Five per cent is not five. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "losses_in_brackets",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Result (5) million"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Result 5 million"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "A number in brackets is a loss in many accounts. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_minus_with_a_space",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Result - 5 million"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Result 5 million"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "The minus may belong to the number. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "only_punctuation",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "!!!"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "???"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing but punctuation: each stands for itself. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "two_symbols",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Outlook ▲"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Outlook ▼"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Up is not down. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_vowel_sign",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "कि"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "की"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Two Hindi words that differ in one vowel sign. Two texts: (0.8 - 0.8) / 2 = 0.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "case_and_full_stops",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Alfa WINS, again."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "“Alfa wins again!”"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Case, commas, quotes and full stops do not count. One text, with the first label.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 1
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "4",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "labelAudit.ignoredDuplicateMember",
+     "expected": 1
+    },
+    {
+     "path": "clusters.0.selectedVersions.1.documentId",
+     "expected": "b"
+    }
+   ]
+  },
+  {
+   "id": "two_kinds_of_minus",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Result −5%"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Result –5%"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "A minus and a dash before the number are one sign. One text, with the first label.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 1
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "4",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "labelAudit.ignoredDuplicateMember",
+     "expected": 1
+    },
+    {
+     "path": "clusters.0.selectedVersions.1.documentId",
+     "expected": "b"
+    }
+   ]
+  },
+  {
+   "id": "an_accent_stored_in_two_ways",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Café opens"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Café opens"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "One letter, or a letter and its accent. One text, with the first label.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 1
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "4",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "labelAudit.ignoredDuplicateMember",
+     "expected": 1
+    },
+    {
+     "path": "clusters.0.selectedVersions.1.documentId",
+     "expected": "b"
+    }
+   ]
+  },
+  {
+   "id": "a_number_at_the_end_of_a_sentence",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Sales grew by 5."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Sales grew  by 5"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "The full stop comes after the number. One text, with the first label.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 1
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "4",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "labelAudit.ignoredDuplicateMember",
+     "expected": 1
+    },
+    {
+     "path": "clusters.0.selectedVersions.1.documentId",
+     "expected": "b"
+    }
+   ]
+  },
+  {
+   "id": "a_dash_between_words",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Alfa - again - wins"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Alfa again wins"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "No digit follows. One text, with the first label.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 1
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "4",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "labelAudit.ignoredDuplicateMember",
+     "expected": 1
+    },
+    {
+     "path": "clusters.0.selectedVersions.1.documentId",
+     "expected": "b"
+    }
+   ]
+  },
+  {
+   "id": "when_in_doubt_two_texts",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "Covid-19 costs"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "Covid 19 costs"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "The dash stands before a digit and may be a minus.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "on_the_first_minute_of_the_window",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 4,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "one"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "two"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "The window starts at 8 o'clock. That minute counts.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_minute_too_old",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 3,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "one"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "two"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "The window starts at 9 o'clock. Only the second text counts, and it is not older than 3 hours.",
+   "checks": [
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 1
+    },
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "-4",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "signals.0.flags",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "old_but_in_the_window",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 2,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "one"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "two"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "The newest text is three hours old.",
+   "checks": [
+    {
+     "path": "signals.0.flags.0",
+     "expected": "stale"
+    },
+    {
+     "path": "signals.0.flags.1",
+     "expected": "contradictory"
+    }
+   ]
+  },
+  {
+   "id": "as_old_as_allowed",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 3,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "one"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "two"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Three hours, not more.",
+   "checks": [
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    }
+   ]
+  },
+  {
+   "id": "agreement_at_the_limit",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.5",
+    "issuerIds": [
+     "ALFA"
+    ],
+    "documents": [
+     {
+      "documentId": "a",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T08:00:00Z",
+        "text": "one"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "b",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T09:00:00Z",
+        "text": "two"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "a",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "b",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.8",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Half agree, and half is enough.",
+   "checks": [
+    {
+     "path": "signals.0.flags",
+     "expected": []
+    },
+    {
+     "path": "signals.0.majorityLabels.0",
+     "expected": "negative"
+    },
+    {
+     "path": "signals.0.majorityLabels.1",
+     "expected": "positive"
+    }
+   ]
+  },
+  {
+   "id": "the_first_report_has_no_label",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [
+     {
+      "documentId": "n1",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T08:00:00Z",
+        "text": "Alfa wins a large order."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n2",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T09:00:00Z",
+        "text": "ALFA wins a large order"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n3",
+      "issuerIds": [
+       "ALFA",
+       "BETA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T07:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T07:00:00Z",
+        "text": "Alfa loses a customer; Beta gains one."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n4",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T20:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T20:00:00Z",
+        "text": "Alfa cuts its forecast"
+       },
+       {
+        "versionId": "v2",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Alfa keeps its forecast"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n5",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "notes",
+      "kind": "licensed_note",
+      "firstPublishedAt": "2026-03-09T10:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T10:00:00Z",
+        "text": "Internal note"
+       }
+      ],
+      "license": {
+       "licensed": false
+      }
+     },
+     {
+      "documentId": "n6",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T13:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Too late"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "n2",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.5",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n3",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.3",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.6",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v2",
+      "label": "neutral",
+      "score": "0.1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n5",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "n2 has a label, but n1 stands for the text. ALFA: (-0.3 - 0.6) / 2.",
+   "checks": [
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "-9",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "signals.0.clusterCount",
+     "expected": 2
+    },
+    {
+     "path": "labelAudit.ignoredDuplicateMember",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "after_the_correction",
+   "input": {
+    "decisionTime": "2026-03-10T13:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [
+     {
+      "documentId": "n1",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T08:00:00Z",
+        "text": "Alfa wins a large order."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n2",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T09:00:00Z",
+        "text": "ALFA wins a large order"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n3",
+      "issuerIds": [
+       "ALFA",
+       "BETA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T07:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T07:00:00Z",
+        "text": "Alfa loses a customer; Beta gains one."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n4",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T20:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T20:00:00Z",
+        "text": "Alfa cuts its forecast"
+       },
+       {
+        "versionId": "v2",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Alfa keeps its forecast"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n5",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "notes",
+      "kind": "licensed_note",
+      "firstPublishedAt": "2026-03-09T10:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T10:00:00Z",
+        "text": "Internal note"
+       }
+      ],
+      "license": {
+       "licensed": false
+      }
+     },
+     {
+      "documentId": "n6",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T13:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Too late"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "n1",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.9",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n2",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.5",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n3",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.3",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.6",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v2",
+      "label": "neutral",
+      "score": "0.1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n5",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Now n4 says that the forecast stays: 0.1. n6 is out and has no label. ALFA: (0.9 - 0.3 + 0.1) / 3.",
+   "checks": [
+    {
+     "path": "signals.0.signal",
+     "expected": {
+      "numerator": "7",
+      "denominator": "30"
+     }
+    },
+    {
+     "path": "signals.0.agreement",
+     "expected": {
+      "numerator": "1",
+      "denominator": "3"
+     }
+    },
+    {
+     "path": "signals.0.flags.0",
+     "expected": "contradictory"
+    },
+    {
+     "path": "labelAudit.used",
+     "expected": 3
+    },
+    {
+     "path": "excludedDocuments.0.documentId",
+     "expected": "n5"
+    }
+   ]
+  },
+  {
+   "id": "no_documents",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [],
+    "labels": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing to read.",
+   "checks": [
+    {
+     "path": "signals.0.status",
+     "expected": "no_sources"
+    },
+    {
+     "path": "classifier",
+     "expected": null
+    },
+    {
+     "path": "clusters",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "a_window_before_the_first_year",
+   "input": {
+    "decisionTime": "0001-01-01T00:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [
+     {
+      "documentId": "n1",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T08:00:00Z",
+        "text": "Alfa wins a large order."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n2",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T09:00:00Z",
+        "text": "ALFA wins a large order"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n3",
+      "issuerIds": [
+       "ALFA",
+       "BETA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T07:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T07:00:00Z",
+        "text": "Alfa loses a customer; Beta gains one."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n4",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T20:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T20:00:00Z",
+        "text": "Alfa cuts its forecast"
+       },
+       {
+        "versionId": "v2",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Alfa keeps its forecast"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n5",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "notes",
+      "kind": "licensed_note",
+      "firstPublishedAt": "2026-03-09T10:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T10:00:00Z",
+        "text": "Internal note"
+       }
+      ],
+      "license": {
+       "licensed": false
+      }
+     },
+     {
+      "documentId": "n6",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T13:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Too late"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "n1",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.9",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n2",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.5",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n3",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.3",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.6",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v2",
+      "label": "neutral",
+      "score": "0.1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n5",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing was published yet.",
+   "checks": [
+    {
+     "path": "signals.0.status",
+     "expected": "no_sources"
+    },
+    {
+     "path": "excludedDocuments.0.reason",
+     "expected": "not_yet_published"
+    }
+   ]
+  },
+  {
+   "id": "versions_in_the_wrong_order",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [
+     {
+      "documentId": "n1",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T08:00:00Z",
+        "text": "Alfa wins a large order."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n2",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T09:00:00Z",
+        "text": "ALFA wins a large order"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n3",
+      "issuerIds": [
+       "ALFA",
+       "BETA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T07:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T07:00:00Z",
+        "text": "Alfa loses a customer; Beta gains one."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n4",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T20:00:00Z",
+      "versions": [
+       {
+        "versionId": "v2",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Alfa keeps its forecast"
+       },
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T20:00:00Z",
+        "text": "Alfa cuts its forecast"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n5",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "notes",
+      "kind": "licensed_note",
+      "firstPublishedAt": "2026-03-09T10:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T10:00:00Z",
+        "text": "Internal note"
+       }
+      ],
+      "license": {
+       "licensed": false
+      }
+     },
+     {
+      "documentId": "n6",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T13:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Too late"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "n1",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.9",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n2",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.5",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n3",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.3",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.6",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v2",
+      "label": "neutral",
+      "score": "0.1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n5",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "VERSION_ORDER"
+    }
+   ]
+  },
+  {
+   "id": "two_classifiers",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [
+     {
+      "documentId": "n1",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T08:00:00Z",
+        "text": "Alfa wins a large order."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n2",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T09:00:00Z",
+        "text": "ALFA wins a large order"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n3",
+      "issuerIds": [
+       "ALFA",
+       "BETA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T07:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T07:00:00Z",
+        "text": "Alfa loses a customer; Beta gains one."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n4",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T20:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T20:00:00Z",
+        "text": "Alfa cuts its forecast"
+       },
+       {
+        "versionId": "v2",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Alfa keeps its forecast"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n5",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "notes",
+      "kind": "licensed_note",
+      "firstPublishedAt": "2026-03-09T10:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T10:00:00Z",
+        "text": "Internal note"
+       }
+      ],
+      "license": {
+       "licensed": false
+      }
+     },
+     {
+      "documentId": "n6",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T13:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Too late"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "n1",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.9",
+      "classifierId": "hand",
+      "classifierVersion": "2"
+     },
+     {
+      "documentId": "n2",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.5",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n3",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.3",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.6",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v2",
+      "label": "neutral",
+      "score": "0.1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n5",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Their scores cannot be averaged. Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "MIXED_CLASSIFIERS"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+     "ALFA",
+     "BETA",
+     "GAMMA"
+    ],
+    "documents": [
+     {
+      "documentId": "n1",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T08:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T08:00:00Z",
+        "text": "Alfa wins a large order."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n2",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-b",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T09:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T09:00:00Z",
+        "text": "ALFA wins a large order"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n3",
+      "issuerIds": [
+       "ALFA",
+       "BETA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T07:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T07:00:00Z",
+        "text": "Alfa loses a customer; Beta gains one."
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n4",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "paper",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-09T20:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T20:00:00Z",
+        "text": "Alfa cuts its forecast"
+       },
+       {
+        "versionId": "v2",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Alfa keeps its forecast"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     },
+     {
+      "documentId": "n5",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "notes",
+      "kind": "licensed_note",
+      "firstPublishedAt": "2026-03-09T10:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-09T10:00:00Z",
+        "text": "Internal note"
+       }
+      ],
+      "license": {
+       "licensed": false
+      }
+     },
+     {
+      "documentId": "n6",
+      "issuerIds": [
+       "ALFA"
+      ],
+      "sourceId": "wire-a",
+      "kind": "news",
+      "firstPublishedAt": "2026-03-10T13:00:00Z",
+      "versions": [
+       {
+        "versionId": "v1",
+        "publishedAt": "2026-03-10T13:00:00Z",
+        "text": "Too late"
+       }
+      ],
+      "license": {
+       "licensed": true
+      }
+     }
+    ],
+    "labels": [
+     {
+      "documentId": "n1",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.9",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n2",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "0.5",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n3",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.3",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v1",
+      "label": "negative",
+      "score": "-0.6",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n4",
+      "versionId": "v2",
+      "label": "neutral",
+      "score": "0.1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     },
+     {
+      "documentId": "n5",
+      "versionId": "v1",
+      "label": "positive",
+      "score": "1",
+      "classifierId": "hand",
+      "classifierVersion": "1"
+     }
+    ],
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this model.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
