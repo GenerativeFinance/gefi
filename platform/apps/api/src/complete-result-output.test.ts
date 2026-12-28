@@ -326,3 +326,143 @@ describe("output rule of stat-arb-causal-1.0.0 (#169)", () => {
     expect(() => check(usual, { executionStatus: "executed" })).toThrow();
   });
 });
+
+describe("output rule of securitization-1.2.0 (#162)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/securitization-120-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("securitization-1_2_0", "securitization-1.2.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "a_loss_fails_the_test", { periods, tranches, poolSummary } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_pool_from_constant_rates", "passed", "valuation_output_recorded"],
+    ["a_price_at_par_earns_the_coupon", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "securitization-1.1.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another unit of money", { minorDigits: 0 }],
+    ["another order of payment", { waterfallVersion: "pro_rata_until_trigger_v1" }],
+    ["another kind of pool", { poolModel: "constant_rate_projection" }],
+    ["another pool", { poolSummary: { ...poolSummary, openingBalanceMinor: "100001" } }],
+    ["a missing date", { periods: periods.slice(1) }],
+    ["another date", { periods: [{ ...periods[0], date: "2026-01-02" }, periods[1]] }],
+    ["notes in another order", { tranches: [...tranches].reverse() }],
+    ["another balance of a note", { tranches: [{ ...tranches[0], openingBalanceMinor: "70001" }, tranches[1]] }],
+    ["a date without one of the notes", { periods: [{ ...periods[0], tranches: periods[0].tranches.slice(1) }, periods[1]] }],
+    ["a date without the test", { periods: [{ ...periods[0], triggerTests: [] }, periods[1]] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model, and cash that does not add up", () => {
+    expect(() => check(usual, { model: "GF-M57" })).toThrow();
+    expect(() => check(usual, { periods: [{ ...periods[0], conservationResidualMinor: "1" }, periods[1]] })).toThrow();
+  });
+});
+
+describe("output rule of mortgage-hazard-1.1.0 (#121)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/mortgage-path-hand-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("mortgage-hazard-1_1_0", "mortgage-hazard-1.1.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "a_third_defaults_a_third_repays", { periods, scenario, terminal } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["older_loans_repay_more_often", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "mortgage-hazard-1.0.0" }],
+    ["another loan", { loanId: "another-loan" }],
+    ["another currency", { currency: "EUR" }],
+    ["another scenario", { scenario: { ...scenario, id: "another-path" } }],
+    ["another first month", { scenario: { ...scenario, firstMonth: "2024-11" } }],
+    ["a missing month", { periods: periods.slice(1) }],
+    ["months in another order", { periods: [...periods].reverse() }],
+    ["another age of the loan", { periods: [{ ...periods[0], loanAgeMonths: 1 }, ...periods.slice(1)] }],
+    ["another end of the loan", { terminal: { ...terminal, survivorsMatured: false } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model, and chances that do not add up", () => {
+    expect(() => check(usual, { model: "GF-M50" })).toThrow();
+    expect(() => check(usual, { terminal: { ...terminal, massConserved: false } })).toThrow();
+  });
+});
+
+describe("output rule of yield-curve-forecast-1.0.0 (#117)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/yield-curve-forecast-hand-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("yield-curve-forecast-1_0_0", "yield-curve-forecast-1.0.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "a_level_that_rises_by_one", { points } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_level_that_halves", "passed", "valuation_output_recorded"],
+    ["two_months_ahead_over_the_new_year", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "yield-curve-1.0.0" }],
+    ["another curve", { originCurveId: "curve-4" }],
+    ["another month", { targetPeriod: "2024-07" }],
+    ["another number of months ahead", { horizonMonths: 2 }],
+    ["another number of curves", { historyCurves: 4 }],
+    ["another compounding", { compounding: "simple" }],
+    ["a missing term", { points: points.slice(1) }],
+    ["terms in another order", { points: [...points].reverse() }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model", () => {
+    expect(() => check(usual, { model: "GF-M08" })).toThrow();
+  });
+});
+
+describe("output rule of breakout-1.1.0 (#165)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/breakout-freshness-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("breakout-1_1_0", "breakout-1.1.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "up_and_confirmed", { events: [event], dataFreshness } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["the_same_prices_known_only_until_the_event", "passed", "valuation_output_recorded"],
+    ["an_old_last_price", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "breakout-1.0.0" }],
+    ["another last day", { asOf: "2025-03-05" }],
+    ["another decision day", { dataFreshness: { ...dataFreshness, decisionDate: "2025-03-07" } }],
+    ["a missing breakout", { events: [] }],
+    ["a breakout on a day without a price", { events: [{ ...event, eventDate: "2025-03-20" }] }],
+    ["a state from a later day", { events: [{ ...event, stateObservedAt: "2025-03-07" }] }],
+    ["a return from a later day", { events: [{ ...event, outcome: { ...event.outcome, availableAt: "2025-03-07" } }] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses an old price without its mark or warning, and another model", () => {
+    const old = "an_old_last_price", mark = recorded(old).observed.dataFreshness;
+    expect(() => check(old, { warnings: [] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(old, { dataFreshness: { ...mark, status: "fresh" }, warnings: [] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { model: "GF-M04" })).toThrow();
+  });
+});

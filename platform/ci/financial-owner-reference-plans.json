@@ -9990,5 +9990,879 @@
         }
       }
     }
+  },
+  {
+    "id": "securitization-120-2026-12-27",
+    "modelDefinitionId": "model-securitization-modeler",
+    "producer": "gefi_quant.securitization_120.model_securitization",
+    "fixtureSha256": "753513d3a224e59a35f1c61447148033b159968645a56e0f5882ed25da272a1a",
+    "protocolDigest": "531aab53227b00a3b91ada4a503a60df2d5082142ec7213041bf867284c8fa2a",
+    "population": [
+      "a_failed_senior_test_cuts_the_junior_interest",
+      "a_loss_fails_the_test",
+      "a_loss_recovered_twice_rejected",
+      "a_pool_from_constant_rates",
+      "a_prepayment_is_not_a_loss",
+      "a_price_at_par_earns_the_coupon",
+      "a_recovery_counts_as_cash",
+      "cover_exactly_at_the_limit",
+      "cover_one_millionth_below_the_limit",
+      "losses_at_and_above_their_limit",
+      "notes_above_the_pool_rejected",
+      "proof_required_blocked",
+      "shares_until_a_test_fails",
+      "the_reserve_pays_fees_and_interest"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "feeArrearsMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.diversion.divertedToPrincipalMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.feesPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.pool.prepaymentMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.reserve.closingMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.reserve.drawMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.residualMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.0.tranches.0.closingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.tranches.0.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.0.tranches.1.interestArrearsMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.tranches.1.interestPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.0.tranches.1.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.tranches.1.writedownMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.triggerTests.0.numeratorMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.diversion.divertedToPrincipalMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.defaultMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.endingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.prepaymentMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.recoveryMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.reserve.depositMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.reserve.releaseMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.residualMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.1.tranches.0.interestPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.0.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.1.tranches.1.arrearsPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.interestPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.writedownMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.writedownReimbursedMinor": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.2.residualMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.tranches.1.arrearsPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.tranches.1.writedownReimbursedMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "poolSummary.recoveredDefaultsMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "poolSummary.recoveriesBeyondHorizonMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "poolSummary.unrecoveredDefaultsMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "residualTotalMinor": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "tranches.0.closingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "tranches.1.closingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "tranches.1.interestShortfallMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "tranches.1.principalShortfallMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "firstDiversion": {
+        "unit": "diversion of interest, or none",
+        "denominator": 1
+      },
+      "periods.0.diversion": {
+        "unit": "diversion of interest, or none",
+        "denominator": 1
+      },
+      "firstDiversion.cause": {
+        "unit": "name",
+        "denominator": 1
+      },
+      "periods.0.diversion.trancheId": {
+        "unit": "name",
+        "denominator": 1
+      },
+      "firstDiversion.date": {
+        "unit": "payment date",
+        "denominator": 1
+      },
+      "periods.0.principalMode": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "periods.0.triggerTests.0.state": {
+        "unit": "state",
+        "denominator": 5
+      },
+      "periods.1.principalMode": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "periods.1.triggerTests.0.state": {
+        "unit": "state",
+        "denominator": 3
+      },
+      "periods.2.principalMode": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "tranches.0.realisedYield.status": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "periods.0.triggerTests.0.ratio": {
+        "unit": "exact fraction",
+        "denominator": 5
+      },
+      "periods.1.triggerTests.0.ratio": {
+        "unit": "exact fraction",
+        "denominator": 7
+      },
+      "tranches.0.cashMultiple": {
+        "unit": "exact fraction",
+        "denominator": 1
+      },
+      "tranches.1.cashMultiple": {
+        "unit": "exact fraction",
+        "denominator": 2
+      },
+      "tranches.0.realisedYield.annualRate": {
+        "unit": "fraction a year",
+        "denominator": 1
+      },
+      "tranches.0.weightedAverageLifeYears": {
+        "unit": "years",
+        "denominator": 1
+      },
+      "tranches.1.weightedAverageLifeYears": {
+        "unit": "years",
+        "denominator": 1
+      },
+      "tranches.1.realisedYield.reason": {
+        "unit": "reason for a missing yield",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "d3ca26fcbdfcdecc7046e63b18166b9b34866e0632aa82721b09f14b43fc401b",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M50",
+      "algorithmVersion": "securitization-1.2.0",
+      "unitlessOutcomes": {
+        "notes_above_the_pool_rejected": {
+          "errorCode": "NOTES_EXCEED_COLLATERAL",
+          "field": "tranches"
+        },
+        "a_loss_recovered_twice_rejected": {
+          "errorCode": "DOUBLE_RECOVERY",
+          "field": "pool.periods[0]"
+        }
+      }
+    }
+  },
+  {
+    "id": "mortgage-path-hand-2026-12-27",
+    "modelDefinitionId": "model-mortgage-default-prepay",
+    "producer": "gefi_quant.mortgage_dated_path.project_mortgage_path",
+    "fixtureSha256": "1e8ffb9657ff5c94e28aa244f27ee1a388f6e497cdd561bce28cb5268b63891e",
+    "protocolDigest": "e54855201f918c9af354d0c70cc1a7425d603df7116caafb6d8c1c9dc9b5500c",
+    "population": [
+      "a_fall_in_house_prices",
+      "a_gap_between_months_rejected",
+      "a_month_too_few_rejected",
+      "a_third_defaults_a_third_repays",
+      "an_exponent_above_the_limit_rejected",
+      "half_repays_early_each_month",
+      "older_loans_repay_more_often",
+      "one_month_with_a_low_market_rate",
+      "payments_without_any_event",
+      "proof_required_blocked"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "periods.0.cashFlowsMinor.defaultedBalance": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.cashFlowsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.cashFlowsMinor.prepaidPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.cashFlowsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.0.expectedSurvivingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.investorCashMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.propertyValueMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.cashFlowsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.1.cashFlowsMinor.prepaidPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.1.cashFlowsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.1.expectedSurvivingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.1.investorCashMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.propertyValueMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.cashFlowsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.cashFlowsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.investorCashMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "scheduledPaymentMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.defaultedBalance": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "totalsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.loss": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.prepaidPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.recovery": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.0.defaultHazard": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "periods.0.prepayHazard": {
+        "unit": "probability",
+        "denominator": 2
+      },
+      "periods.1.defaultHazard": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "periods.1.prepayHazard": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "periods.1.survival": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "terminal.cumulativeDefault": {
+        "unit": "probability",
+        "denominator": 2
+      },
+      "terminal.cumulativePrepay": {
+        "unit": "probability",
+        "denominator": 3
+      },
+      "terminal.survival": {
+        "unit": "probability",
+        "denominator": 3
+      },
+      "periods.0.incentivePercentagePoints": {
+        "unit": "percentage points",
+        "denominator": 1
+      },
+      "periods.1.incentivePercentagePoints": {
+        "unit": "percentage points",
+        "denominator": 1
+      },
+      "periods.0.ltv": {
+        "unit": "loan as a part of the house value",
+        "denominator": 1
+      },
+      "periods.1.ltv": {
+        "unit": "loan as a part of the house value",
+        "denominator": 1
+      },
+      "periods.1.calendarMonth": {
+        "unit": "calendar month",
+        "denominator": 1
+      },
+      "periods.1.loanAgeMonths": {
+        "unit": "months",
+        "denominator": 1
+      },
+      "periods.2.loanAgeMonths": {
+        "unit": "months",
+        "denominator": 1
+      },
+      "terminal.survivorsMatured": {
+        "unit": "true or false",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "de1149f03efb45e428b2db2c96aa55e90188bc961e7e65f3d99d168359174cce",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M08",
+      "algorithmVersion": "mortgage-hazard-1.1.0",
+      "unitlessOutcomes": {
+        "a_month_too_few_rejected": {
+          "errorCode": "PATH_LENGTH",
+          "field": "scenario.months"
+        },
+        "a_gap_between_months_rejected": {
+          "errorCode": "PATH_MONTHS",
+          "field": "scenario.months.1.month"
+        },
+        "an_exponent_above_the_limit_rejected": {
+          "errorCode": "LINEAR_PREDICTOR_RANGE",
+          "field": "period.1.default"
+        }
+      }
+    }
+  },
+  {
+    "id": "yield-curve-forecast-hand-2026-12-27",
+    "modelDefinitionId": "model-yield-curve-forecaster",
+    "producer": "gefi_quant.yield_curve_forecast.curve_forecast",
+    "fixtureSha256": "959d85f0c6713c4e5fdbe44aa749b55db8951053791fb7e014b11c578c841c48",
+    "protocolDigest": "72065410209f522673eae44c37275c4eac8f4643d60b2098346768774dcdcf2e",
+    "population": [
+      "a_curve_from_after_the_cutoff_rejected",
+      "a_forecast_above_all_allowed_rates_rejected",
+      "a_level_that_halves",
+      "a_level_that_rises_by_one",
+      "a_missing_month_rejected",
+      "a_rate_below_zero_that_stands_still",
+      "a_start_before_the_first_term",
+      "fewer_curves_than_asked_rejected",
+      "proof_required_blocked",
+      "rates_that_the_last_curve_implies",
+      "simple_interest_and_basis_points",
+      "slope_and_curvature_each_with_its_own_line",
+      "too_few_curves_for_a_line",
+      "two_months_ahead_over_the_new_year"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "factors.curvature.forecastPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "factors.level.forecastPercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "factors.slope.forecastPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.0.forecastRatePercent": {
+        "unit": "percent per year",
+        "denominator": 6
+      },
+      "points.0.forwardImpliedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 5
+      },
+      "points.0.intervalHighPercent": {
+        "unit": "percent per year",
+        "denominator": 4
+      },
+      "points.0.intervalLowPercent": {
+        "unit": "percent per year",
+        "denominator": 4
+      },
+      "points.0.unchangedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.1.forecastRatePercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "points.1.intervalHighPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.1.intervalLowPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.1.unchangedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.3.forecastRatePercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "points.3.forwardImpliedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "factors.curvature.method": {
+        "unit": "named method or state",
+        "denominator": 1
+      },
+      "factors.level.method": {
+        "unit": "named method or state",
+        "denominator": 3
+      },
+      "factors.slope.method": {
+        "unit": "named method or state",
+        "denominator": 1
+      },
+      "interval.status": {
+        "unit": "named method or state",
+        "denominator": 1
+      },
+      "interval.maturedErrors": {
+        "unit": "earlier forecasts",
+        "denominator": 4
+      },
+      "originPeriod": {
+        "unit": "calendar month",
+        "denominator": 1
+      },
+      "targetPeriod": {
+        "unit": "calendar month",
+        "denominator": 2
+      },
+      "points.0.changeFromOriginBp": {
+        "unit": "basis points",
+        "denominator": 1
+      },
+      "points.0.originFitResidualBp": {
+        "unit": "basis points",
+        "denominator": 1
+      },
+      "points.2.changeFromOriginBp": {
+        "unit": "basis points",
+        "denominator": 1
+      },
+      "points.0.forecastDiscountFactor": {
+        "unit": "discount factor",
+        "denominator": 4
+      },
+      "points.3.forecastDiscountFactor": {
+        "unit": "discount factor",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "ea25c10430d01cf6b228bedd7c40897c332e3c50a268b6bffe3dd47502f10c62",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M04",
+      "algorithmVersion": "yield-curve-forecast-1.0.0",
+      "unitlessOutcomes": {
+        "a_forecast_above_all_allowed_rates_rejected": {
+          "errorCode": "FORECAST_OUT_OF_DOMAIN",
+          "field": "tenorMonths.12"
+        },
+        "a_curve_from_after_the_cutoff_rejected": {
+          "errorCode": "CURVE_AFTER_CUTOFF",
+          "field": "curves.4.asOf"
+        },
+        "a_missing_month_rejected": {
+          "errorCode": "NON_CONSECUTIVE_PERIODS",
+          "field": "curves.2.period"
+        },
+        "fewer_curves_than_asked_rejected": {
+          "errorCode": "INSUFFICIENT_HISTORY",
+          "field": "curves"
+        }
+      }
+    }
+  },
+  {
+    "id": "breakout-freshness-2026-12-28",
+    "modelDefinitionId": "model-breakout-signal-engine",
+    "producer": "gefi_quant.breakout_freshness.breakout_signals_with_freshness",
+    "fixtureSha256": "fef1d74fa8e1e2435ce0dac98a96414b5204b19f1f4606bc5052701fbddc5efc",
+    "protocolDigest": "2b4abbea25afb7ad22d0148d1a305f8db1e43e316684b103a5c7c250b07158af",
+    "population": [
+      "a_close_above_the_high_rejected",
+      "a_close_at_the_level_is_no_breakout",
+      "a_new_breakout_after_a_failed_one",
+      "a_price_from_after_the_decision_rejected",
+      "a_result_before_the_confirmation_rejected",
+      "an_old_last_price",
+      "down_and_failed",
+      "no_volume_at_all",
+      "proof_required_blocked",
+      "still_open_at_the_end",
+      "swings_above_every_limit",
+      "swings_before_the_event",
+      "the_same_prices_known_only_until_the_event",
+      "two_directions_in_one_history",
+      "up_and_confirmed",
+      "volume_against_the_days_before"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "asOf": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "dataFreshness.newestBar": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.0.eventDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.0.outcome.availableAt": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.0.stateObservedAt": {
+        "unit": "date",
+        "denominator": 3
+      },
+      "events.1.eventDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.1.stateObservedAt": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "dataFreshness.ageDays": {
+        "unit": "calendar days",
+        "denominator": 2
+      },
+      "dataFreshness.status": {
+        "unit": "named state",
+        "denominator": 2
+      },
+      "events.0.direction": {
+        "unit": "named state",
+        "denominator": 2
+      },
+      "events.0.signalState": {
+        "unit": "named state",
+        "denominator": 6
+      },
+      "events.1.direction": {
+        "unit": "named state",
+        "denominator": 1
+      },
+      "events.1.signalState": {
+        "unit": "named state",
+        "denominator": 2
+      },
+      "warnings.0": {
+        "unit": "named state",
+        "denominator": 1
+      },
+      "events.0.distance": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "events.0.outcome.costAdjustedReturn": {
+        "unit": "ratio",
+        "denominator": 1
+      },
+      "events.0.outcome.directionalReturn": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "events.0.volumeRatio": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "events.1.volumeRatio": {
+        "unit": "ratio",
+        "denominator": 1
+      },
+      "metrics.all.falseBreakoutRate": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "metrics.all.meanCostAdjustedReturn": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "metrics.all.precision": {
+        "unit": "ratio",
+        "denominator": 5
+      },
+      "events.0.levelPrice": {
+        "unit": "price in the unit of the input",
+        "denominator": 2
+      },
+      "events.1.levelPrice": {
+        "unit": "price in the unit of the input",
+        "denominator": 2
+      },
+      "events.0.outcome": {
+        "unit": "later return, or none",
+        "denominator": 2
+      },
+      "events.0.volatilityRegimeIndex": {
+        "unit": "position among the limits",
+        "denominator": 2
+      },
+      "metrics.byVolatilityRegime.0.regimeIndex": {
+        "unit": "position among the limits",
+        "denominator": 1
+      },
+      "events.0.volumeQualified": {
+        "unit": "true, false or not known",
+        "denominator": 2
+      },
+      "events.1.volumeQualified": {
+        "unit": "true, false or not known",
+        "denominator": 1
+      },
+      "metrics.all.events": {
+        "unit": "breakouts",
+        "denominator": 7
+      },
+      "metrics.all.outcomesObserved": {
+        "unit": "breakouts",
+        "denominator": 1
+      },
+      "metrics.all.pending": {
+        "unit": "breakouts",
+        "denominator": 1
+      },
+      "metrics.all.resolved": {
+        "unit": "breakouts",
+        "denominator": 2
+      },
+      "metrics.byVolatilityRegime.0.events": {
+        "unit": "breakouts",
+        "denominator": 1
+      },
+      "metrics.volumeQualified.events": {
+        "unit": "breakouts",
+        "denominator": 2
+      },
+      "suppressedDuplicateCrossings": {
+        "unit": "breakouts",
+        "denominator": 4
+      },
+      "metrics.all.meanConfirmationDelayBars": {
+        "unit": "days in the price list",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "2bc18f8afe97f2fb72ee932fa1281474c6d0eacd9b0e3af7fa321869b9a92c3d",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M53",
+      "algorithmVersion": "breakout-1.1.0",
+      "unitlessOutcomes": {
+        "a_price_from_after_the_decision_rejected": {
+          "errorCode": "BAR_AFTER_DECISION",
+          "field": "decisionDate"
+        },
+        "a_result_before_the_confirmation_rejected": {
+          "errorCode": "OUTCOME_BEFORE_CONFIRMATION",
+          "field": "outcomeHorizonBars"
+        },
+        "a_close_above_the_high_rejected": {
+          "errorCode": "BAR_RANGE",
+          "field": "2025-03-04"
+        }
+      }
+    }
   }
 ]

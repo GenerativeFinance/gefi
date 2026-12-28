@@ -53,6 +53,20 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
   return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : short;
 }
 
+type DrawnSeries = { field: string; points: { plot: number | null }[] };
+
+/**
+ * The value that a table draws first: a main result, else the balance at the end of each period, else the first column.
+ * A line that never moves says little, and one that only counts up by one, such as an age in months, repeats the axis. Both come after the others.
+ */
+export function firstField(series: DrawnSeries[], main: string | null): string | undefined {
+  const fields = [...new Set(series.map(({ field }) => field))];
+  const moves = (field: string) => series.some(item => item.field === field && new Set(item.points.flatMap(({ plot }) => plot === null ? [] : [plot])).size > 1);
+  const counts = (field: string) => series.filter(item => item.field === field).every(({ points }) => points.length > 2 && points.every(({ plot }, place) => plot !== null && (place === 0 || plot - (points[place - 1]!.plot ?? NaN) === 1)));
+  const closing = fields.filter(field => /(^|\.)closing[A-Z]/.test(field)), wanted = [...fields.filter(field => field === main), ...closing, ...fields];
+  return wanted.find(field => moves(field) && !counts(field)) ?? wanted.find(moves) ?? wanted[0];
+}
+
 /** The names of the main results that this table holds in its rows. A name inside a group of the row is dotted: "pnl.total". */
 export const mainFields = (summary: RunSummary | null, { path }: Pick<ResultTable, "path">) =>
   (summary?.main ?? []).filter(item => item.path.startsWith(`${path}.`)).map(item => item.path.slice(path.length + 1)).filter(name => !name.includes("[]"));

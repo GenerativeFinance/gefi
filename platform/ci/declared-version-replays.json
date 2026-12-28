@@ -836,6 +836,13 @@
    "test": "evaluation/tests/test_scenario_comparison_bound_declaration.py::ScenarioComparisonBoundDeclaration.test_frozen_gf_m79_cases_replay_and_conform_through_1_1_0"
   },
   {
+   "version": "securitization-1.2.0",
+   "entry": "gefi_quant.securitization_120.model_securitization",
+   "evidence": "services/quant-engine/tests/reference_studies/securitization-120-2026-12-27-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_securitization_120_declaration.py::Securitization120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "securitization-stress-1.1.0",
    "entry": "gefi_quant.securitization.stress_securitization",
    "evidence": "docs/financial/examples/gfm50-sc-stress-worked.json",
