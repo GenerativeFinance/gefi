@@ -912,7 +912,10 @@ test("a model without a figure says whether it was not measured or does not appl
   // The models of one family work on different things, so the sentence of the family names all of them.
   assert.match(measureSet("portfolio", "GF-M47", null, rowOf("GF-M47")).absence.reason, /^This model works on one property, one lease or one purchase that you describe\./);
   assert.equal(ABSENT_MEASURE.accuracy, "No accuracy test is recorded for this model, so no figure is shown.");
-  assert.equal(measureSet("accuracy", "GF-M03", null, rowOf("GF-M03")).absence.reason, NO_TEST);
+  // Every model has a test on record by now, so the sentence for none is checked on a row without its tests.
+  const untested = { ...rowOf("GF-M03"), experiment: null, referenceStudies: [], registeredStudies: [], otherEvidence: [] };
+  assert.equal(measureSet("accuracy", "GF-M03", null, untested).absence.reason, NO_TEST);
+  assert.notEqual(measureSet("accuracy", "GF-M03", null, rowOf("GF-M03")).absence.reason, NO_TEST);
 });
 
 test("figures from an older version of the test plan say so for as long as the register uses another one", () => {
