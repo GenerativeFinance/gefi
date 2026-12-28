@@ -1,0 +1,15 @@
+# GF-M72, attempt 1: failed
+
+`first-result.json` is the first result of the registered plan `gfm_protocols/plans/GF-M72.json` (#184). It is kept as it came out. It was made at commit `79a81855e634e545cd951a48a9046f517e15368c`, with the engine `sentiment_signal_110.py` (SHA-256 `000dcc6e…`) and the measuring code `gfm_measures/gf_m72.py` (SHA-256 `24c1ebaf…`).
+
+| Criterion | Result |
+| --- | --- |
+| Reference checks | 114 of 114 |
+| Groups, signals, reports behind a signal, reports left out, order of the lists, later texts, refusals, repeated execution | 0 mismatches |
+| State and settings of the answer | 1 of 56, so the experiment **failed** |
+
+The plan and its thresholds were not changed.
+
+**A fault of the engine.** For a decision on 1 January of the year 1, the engine gave the day back as `1-01-01T00:00:00Z`, without the leading zeros. Every year before 1000 was affected. The fault sits in a helper of version 1.0.0 that version 1.1.0 used. Version 1.1.0 now writes the day itself, always with four digits for the year. No signal was wrong.
+
+The engine version was still a draft. It had no declaration and could not be run in a project, so it kept its number 1.1.0. The admitted result comes from the corrected engine. The measuring code did not change.

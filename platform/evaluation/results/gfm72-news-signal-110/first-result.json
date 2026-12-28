@@ -1,0 +1,299 @@
+{
+ "experimentId": "GF-M72",
+ "experimentVersion": "v1",
+ "issue": 184,
+ "modelDefinitionId": "model-transformer-sentiment-alpha",
+ "protocolSha256": "f780142673464bf54ce8cb3924c96283d7a730d3d621bc2173e16be6a755e18c",
+ "population": {
+  "study": "news-signal-110-2026-12-28",
+  "inputSha256": "cecfc65a5de5440198982ededa7a8dbd98d1862092398305eac6aec43219afb4",
+  "referenceCases": 27,
+  "modelExecutions": 132
+ },
+ "baseline": {
+  "kind": "independent exact-rational recomputation from the inputs",
+  "source": "recomputation in gfm_measures/gf_m72.py from the declared rules: it compares every pair of texts sign by sign instead of preparing and hashing them, and adds up the scores report by report; the study's own hand-derived checks"
+ },
+ "criteria": [
+  {
+   "id": "reference-check-agreement",
+   "metricId": "reference-check-agreement",
+   "unit": "checks",
+   "operator": "eq",
+   "threshold": 114,
+   "description": "Every hand-derived check of the frozen news-signal-110-2026-12-28 reference study matches (count registered when the study was frozen)"
+  },
+  {
+   "id": "status-mismatch-count",
+   "metricId": "status-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions of the study and grid that return no result, or whose settings or classifier do not belong to the input"
+  },
+  {
+   "id": "group-mismatch-count",
+   "metricId": "group-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Groups of equal texts, their first report, times, companies, sources and versions that differ from the recomputation"
+  },
+  {
+   "id": "signal-mismatch-count",
+   "metricId": "signal-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Signals, agreements, label counts, times and flags that differ from the recomputation"
+  },
+  {
+   "id": "attribution-mismatch-count",
+   "metricId": "attribution-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Reports, scores and weights behind a signal that differ from the recomputation or do not add up to it"
+  },
+  {
+   "id": "exclusion-mismatch-count",
+   "metricId": "exclusion-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Reports left out and counts of unused labels that differ from the recomputation"
+  },
+  {
+   "id": "list-order-mismatch-count",
+   "metricId": "list-order-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which reports, labels and companies in reverse order change the answer"
+  },
+  {
+   "id": "later-text-mismatch-count",
+   "metricId": "later-text-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which other texts and labels after the decision change a signal or a group"
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "metricId": "controlled-refusal-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Refusal changes to the base case that do not return their registered error code"
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "metricId": "reexecution-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+  }
+ ],
+ "criterionOutcomes": {
+  "reference-check-agreement": "passed",
+  "status-mismatch-count": "failed",
+  "group-mismatch-count": "passed",
+  "signal-mismatch-count": "passed",
+  "attribution-mismatch-count": "passed",
+  "exclusion-mismatch-count": "passed",
+  "list-order-mismatch-count": "passed",
+  "later-text-mismatch-count": "passed",
+  "controlled-refusal-mismatch-count": "passed",
+  "reexecution-mismatch-count": "passed"
+ },
+ "measurement": {
+  "module": "gfm_measures/gf_m72.py",
+  "sha256": "24c1ebafb2fd7caac935d7e90cc7e6e7a16e7da173c4803b1af0651f8bb07401",
+  "dependencies": [
+   {
+    "module": "gfm_experiments.py",
+    "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+   },
+   {
+    "module": "gfm_measures/__init__.py",
+    "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+   },
+   {
+    "module": "gfm_s03.py",
+    "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+   },
+   {
+    "module": "gfm_s03_banking.py",
+    "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+   },
+   {
+    "module": "gfm_s03_common.py",
+    "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+   },
+   {
+    "module": "gfm_s03_grounding.py",
+    "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+   },
+   {
+    "module": "gfm_s03_project.py",
+    "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+   },
+   {
+    "module": "gfm_s03_transactions.py",
+    "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+   },
+   {
+    "module": "gfm_s03_venture.py",
+    "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+   }
+  ]
+ },
+ "metrics": [
+  {
+   "id": "reference-check-agreement",
+   "value": 114.0,
+   "unit": "checks",
+   "denominator": 114,
+   "interval": null
+  },
+  {
+   "id": "status-mismatch-count",
+   "value": 1.0,
+   "unit": "executions",
+   "denominator": 56,
+   "interval": null
+  },
+  {
+   "id": "group-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 1106,
+   "interval": null
+  },
+  {
+   "id": "signal-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 2260,
+   "interval": null
+  },
+  {
+   "id": "attribution-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 764,
+   "interval": null
+  },
+  {
+   "id": "exclusion-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 336,
+   "interval": null
+  },
+  {
+   "id": "list-order-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 32,
+   "interval": null
+  },
+  {
+   "id": "later-text-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 21,
+   "interval": null
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 20,
+   "interval": null
+  },
+  {
+   "id": "computed-executions",
+   "value": 56.0,
+   "unit": "executions",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "report-count",
+   "value": 750.0,
+   "unit": "reports",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "group-count",
+   "value": 210.0,
+   "unit": "groups",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "copy-count",
+   "value": 135.0,
+   "unit": "reports",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "signal-count",
+   "value": 84.0,
+   "unit": "signals",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "macro-f1",
+   "value": null,
+   "unit": "fraction",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "information-coefficient",
+   "value": null,
+   "unit": "correlation",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 132,
+   "interval": null
+  }
+ ],
+ "unavailableMetrics": {
+  "information-coefficient": {
+   "source": "protocol",
+   "reason": "unavailable: the study holds no returns"
+  },
+  "macro-f1": {
+   "source": "protocol",
+   "reason": "unavailable: the study holds no texts that people labelled"
+  }
+ },
+ "status": "failed",
+ "computation": "failed",
+ "proof": "not_run",
+ "proofScope": "unsupported_complete_workload",
+ "privacy": "not_run",
+ "environment": {
+  "python": "3.12.3",
+  "implementation": "CPython"
+ },
+ "limitations": [
+  "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+  "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+  "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+  "Passing invariants is not evidence of predictive accuracy or investment utility."
+ ]
+}
