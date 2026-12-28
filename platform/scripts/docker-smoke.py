@@ -6,12 +6,28 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 PLATFORM = Path(__file__).resolve().parents[1]
+# Docker Hub sometimes refuses a hosted runner. The digest makes every source return the same bytes (as in ci/fetch-postgres-image.sh).
+DATABASE_SOURCES = ("docker.io/library/postgres", "public.ecr.aws/docker/library/postgres", "mirror.gcr.io/library/postgres")
+
+
+def fetch_database_image(pinned: str, pull, wait=time.sleep) -> str:
+    """Pull the database image that the compose file pins and return the reference that worked. `pull` says whether one pull succeeded."""
+    name, _, digest = pinned.partition("@")
+    if name.split(":")[0] != "postgres" or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise RuntimeError(f"the compose file must pin postgres by digest, not {pinned}")
+    for delay in (0, 5):
+        wait(delay)
+        for source in DATABASE_SOURCES:
+            if pull(f"{source}@{digest}"):
+                return f"{source}@{digest}"
+    raise RuntimeError(f"database image unavailable: every registry refused {digest}. This is not a test failure.")
 
 
 def main() -> int:
@@ -71,6 +87,22 @@ def main() -> int:
         assert resolved["services"]["web"]["environment"]["API_INTERNAL_URL"] == "http://api:8787"
         assert resolved["services"]["api"]["environment"]["QUANT_ENGINE_URL"] == "http://quant:8090"
         assert resolved["services"]["api"]["environment"]["ZK_VERIFIER_URL"] == "http://verifier:8092"
+
+        def pull(reference: str) -> bool:
+            start = time.monotonic()
+            try:
+                result = subprocess.run(["docker", "pull", "--quiet", reference], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+                code, text = result.returncode, result.stdout
+            except subprocess.TimeoutExpired:
+                code, text = 124, "no answer in 60 seconds\n"
+            with (output / "database-image.txt").open("a") as log:
+                log.write(f"{reference}: exit {code}\n{text}")
+            record["steps"].append({"name": "database-image", "status": "passed" if code == 0 else "refused", "exitCode": code, "source": reference, "elapsedSeconds": round(time.monotonic() - start, 3)})
+            return code == 0
+
+        override = output / "database-image.json"
+        override.write_text(json.dumps({"services": {"postgres": {"image": fetch_database_image(resolved["services"]["postgres"]["image"], pull)}}}))
+        compose += ["--file", str(override)]
         command("clean-build", compose + ["--progress", "plain", "build", "--no-cache"], timeout=1200)
 
         negative = [

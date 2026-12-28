@@ -49,8 +49,13 @@ test("the states the brief names are all listed, with unique ids", () => {
   assert.deepEqual([...new Set([...board.matchAll(/`(G11-S\d+\.[a-z]+)`/g)].map((m) => m[1]))].filter((id) => !ids.includes(id)), []);
 });
 
-test("a state that needs the evidence bundle is not called ready, and a replay word outside the contract is not called a class", () => {
-  for (const id of ["G11-S10.partial", "G11-S10.stalereview", "G11-S16.diff"]) assert.match(data.states.find((s) => s.id === id).support, /^blocked: .*#1264/, id);
+test("a state is called ready only when the run record page sets it, and a replay word outside the contract is not called a class", () => {
+  const page = readFileSync(new URL("../../components/m8/run-record/run-record-view.tsx", import.meta.url), "utf8");
+  for (const id of ["G11-S10.partial", "G11-S10.stalereview", "G11-S14.replay", "G11-S16.diff"]) {
+    assert.match(data.states.find((s) => s.id === id).support, /^ready/, id);
+    assert.ok(page.includes(`"${id}"`), id);
+  }
+  assert.match(data.states.find((s) => s.id === "G11-S10.superseded").support, /^blocked: /);
   const word = data.records.find((r) => r.key === "GF-M32").items.reproduction.value.match(/"(\w+)"/)[1];
   assert.equal(Reproduction.shape.replayClass.safeParse(word).success, false);
   assert.doesNotMatch(board, /replay class: /);

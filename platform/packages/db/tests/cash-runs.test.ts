@@ -29,7 +29,7 @@ import { verifyAuditChains } from "../src/audit-chain";
 import { postgresRepository } from "../src/repository.js";
 import { exportTenant } from "../src/tenant-exit";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
-import { cashRunDenials } from "./cash-run-denials.js";
+import { cashRunDenials, datasetRightsEnded } from "./cash-run-denials.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
 import { admitJourneyVersion, journey, scenarioInput, scenarioInputs, seedJourneyModel } from "./cash-journey-fixture.js";
 import { adoptAdmissionBundle } from "../../../apps/api/src/admission-bundle-adoption.js";
@@ -810,6 +810,17 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       runs[name] = await response.json();
       expect(runs[name]).toMatchObject({ artifactHandling: [], manifest: { body: { datasets: [{ snapshotId: lapse.snapshot }] } } });
     }
+    // SR-09 below reads this comparison and this approved review again, after the data rights have ended.
+    const reviewable = `${base}/${runs.quarantine.runId}`;
+    expect((await app.request(`${reviewable}/replays`, { method: "POST", headers: { ...headers, "Idempotency-Key": "lapse-replay" },
+      body: JSON.stringify({ mode: "exact_replay" }) })).status).toBe(200);
+    const asked = await app.request(`${reviewable}/reviews`, { method: "POST", headers: { ...headers, "Idempotency-Key": "lapse-review" },
+      body: JSON.stringify({ reviewerIds: [reviewerOne, reviewerTwo], reason: "Lapsing data review" }) });
+    expect(asked.status).toBe(201);
+    const { reviewId } = await asked.json();
+    for (const token of ["reviewerone", "reviewertwo"]) expect((await app.request(`${reviewable}/reviews/${reviewId}/decisions`, {
+      method: "POST", headers: as(token), body: JSON.stringify({ decision: "approve", reason: "Approved while the data rights held" }) })).status).toBe(200);
+    expect((await app.request(`${reviewable}/reviews/${reviewId}/export`, { headers })).status).toBe(200);
     const handlingRows = async () => sql`select * from domain_dataset_artifact_handling order by created_at, id`;
     expect(await handlingRows()).toHaveLength(0);
 
@@ -868,6 +879,17 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await expect(sql`insert into domain_dataset_artifact_handling ${sql(copy({ existing_artifact_action: "delete" }))}`).rejects.toThrow("policy mismatch");
   }, 60_000);
 
+  // The two outcomes are the ones on main today: figures are refused, and the run's provenance record stays readable.
+  it.runIf(!restored)("SR-09: ending a dataset's rights refuses every read of the figures of a run that used it, and leaks none of them (#1231)", async () => {
+    const [stored] = await sql`select r.id, r.attempt_id, r.receipt_id, r.result_id, p.id as replay, w.id as review, a.content from domain_cash_runs r
+      join domain_cash_replays p on p.original_run_id=r.id and p.idempotency_key='lapse-replay'
+      join domain_cash_reviews w on w.run_id=r.id and w.idempotency_key='lapse-review'
+      join domain_run_outputs o on o.id=r.receipt_id and o.organization_id=r.organization_id
+      join artifacts a on a.id=(o.receipt->'artifact'->>'id')::uuid where r.idempotency_key=${lapsing.quarantine.key}`;
+    await datasetRightsEnded({ app, headers, project, runId: stored!.id, replayId: stored!.replay, reviewId: stored!.review,
+      attemptId: stored!.attempt_id, receiptId: stored!.receipt_id, evidenceId: stored!.result_id, artifact: stored!.content });
+  }, 30_000);
+
   it.runIf(restored)("reopens the current runway activation with the same provenance after restore", async () => {
     const [row] = await sql`select id, record_digest from domain_model_activations where idempotency_key='runway-renewed'`;
     const response = await another.request(`/v1/projects/${project}/model-registry/runway-v1?definitionId=model-startup-runway-tracker&capability=deterministic`,
@@ -923,7 +945,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(historical.status).toBe(200);
     expect(await historical.json()).toMatchObject({ mode: "retrieve_evidence", executed: false,
       artifactDigestVerified: true, output: original.receipt });
-    expect((await sql`select id from domain_cash_replays`).length).toBe(0);
+    expect((await sql`select id from domain_cash_replays where original_run_id=${source.id}`).length).toBe(0);
 
     const duplicate = await Promise.all([rerun("exact-cash", "exact_replay"), rerun("exact-cash", "exact_replay", another)]);
     expect(duplicate.map(result => result.status).sort()).toEqual([200, 202]);

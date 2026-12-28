@@ -89,6 +89,10 @@ const stop = (page) => page.evaluate(() => {
   if (!repeat) { key = ++window.__count; window.__stops.set(el, key); }
   const prev = window.__prev;
   const backward = Boolean(prev && prev !== el && prev.isConnected && (prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING));
+  // A page that starts on its heading is walked from the middle. After the last control the browser may go straight to
+  // the first one. That is the end of the walk only when no control that can take focus follows the previous stop.
+  const wrapped = backward && ![...document.querySelectorAll("a[href],button,input,select,textarea,summary,[tabindex]")].some((n) =>
+    n.tabIndex >= 0 && !n.matches(":disabled") && !n.closest("[inert]") && n.checkVisibility({ visibilityProperty: true }) && !prev.contains(n) && (prev.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING));
   window.__prev = el;
   const r = el.getBoundingClientRect();
   // The indicator may be drawn by a wrapper through :focus-within (the workspace search field does this).
@@ -103,7 +107,7 @@ const stop = (page) => page.evaluate(() => {
     .filter(([x, y]) => x >= 0 && y >= 0 && x < vw && y < vh);
   const seen = points.some(([x, y]) => { const hit = document.elementFromPoint(x, y); return hit && (hit === el || el.contains(hit) || hit.contains(el)); });
   const label = `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""} "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40)}"`;
-  return { key, repeat, backward, label, positive: el.tabIndex > 0, size: r.width > 0 && r.height > 0, indicator: ringed, seen, segmented: el.matches("input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]"),
+  return { key, repeat, backward, wrapped, label, positive: el.tabIndex > 0, size: r.width > 0 && r.height > 0, indicator: ringed, seen, segmented: el.matches("input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]"),
     skip: el.classList.contains("skip-link"), inMain: Boolean(el.closest("main")) };
 });
 
@@ -140,6 +144,7 @@ for (const zoom of ZOOMS) {
         const s = await stop(page);
         if (s.repeat && s.segmented && stops.at(-1)?.key === s.key) continue; // date fields: Tab moves between sub-fields
         if (s.end || s.repeat) { if (s.repeat && s.key !== 1) fail(zoom, route, "focus-trap", `returned to stop ${s.key} ${s.label}`); break; }
+        if (s.wrapped && s.skip && loadFocus !== "body") break;
         stops.push(s);
         if (i === 0 && loadFocus === "body" && !s.skip) fail(zoom, route, "skip-link", `first stop is ${s.label}`);
         if (i === 0 && loadFocus !== "body" && !s.inMain) fail(zoom, route, "skip-link", `focus starts on ${loadFocus} but the first stop leaves main: ${s.label}`);

@@ -249,8 +249,9 @@ Valuation-run dataset binding (#736) and the client (#814) are separate.
 (URL or agreement reference, version, date, and the terms-text SHA-256 or why
 it is missing), permitted uses and outputs, redistribution flag, legal-review
 status and reference, the owner decision it cites, and a withdrawal time. See
-its README for the current entries. No entry records a legal review, and #1257
-is unanswered, so the committed ECB, USDA and NOAA records permit nothing.
+its README for the current entries. The owner has answered #1257, but no
+entry records a legal review, so the committed ECB, USDA and NOAA records
+permit nothing.
 
 `snapshot(body, source)` takes the source binding with the body:
 `{ sourceId, termsVersion, retrieval: { retrievedAt, retrievedBy, locator, sha256 } }`.

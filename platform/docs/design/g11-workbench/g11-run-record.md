@@ -1,8 +1,8 @@
 # G11 · Run record: where a result came from
 
-> Board specification for implementation (#1260). Written from repository records and the evidence bundle contract; not exported from a design canvas. No screen here has been rendered or tested in a browser. #1292 builds the page.
+> Board specification for implementation (#1260). Written from repository records and the evidence bundle contract; not exported from a design canvas. The page is on `main` (#1292). "Checked and not checked" below says what was tested in a browser.
 
-**Route:** `/workspace/runs?project=<project id>&run=<run id>` (proposed) · **File:** `(services)/workspace/runs/page.tsx`
+**Route:** `/workspace/runs?project=<project id>&run=<run id>` · **File:** `(services)/workspace/runs/page.tsx`
 
 **Contracts:** `packages/schemas/src/domain/evidence-bundle.ts` (#1262) and `apps/web/src/lib/m8/run-record.ts` (#1292). Tables marked "generated" come from [`data/g11-run-record.json`](data/g11-run-record.json). Change the source or `apps/web/scripts/run-record-board.mjs`, then run it with `--write`; do not edit them here.
 
@@ -52,7 +52,7 @@ An ordered list, not a progress bar. Each stage shows its state in words and, wh
 | Awaiting review | a review was requested and none is current | names the reviewer role | "No review requested" |
 | Reviewed | `items.review` is bound | the review reason text below | as above |
 
-A failed check still completes the stage "Checked"; the outcome chip carries the failure. "Awaiting review" needs a requested-review read from #1264. Until then the page prints "Review requests are not available yet" and does not guess.
+A failed check still completes the stage "Checked"; the outcome chip carries the failure. "Awaiting review" comes from the review state that the service returns (#1264). When that state cannot be read, the page says so and does not guess.
 
 ### G11-S12 · Evidence items
 
@@ -140,11 +140,11 @@ Generated. "Support on main" says whether the page can produce the state from to
 |---|---|---|---|---|---|---|
 | `G11-S10.loading` | Loading | requests in flight | Loading the run record | none | stays where it was | ready |
 | `G11-S10.complete` | Complete | `complete: true` | All twelve items are recorded. This does not mean the run passed or was approved. | Ask for a review | page heading on arrival by link | contract has no such run yet |
-| `G11-S10.partial` | Partial | `complete: false` | <n> of 12 items recorded. Each missing item says why. | Go to the first missing item | page heading | blocked: no route returns the evidence bundle (#1264) |
+| `G11-S10.partial` | Partial | `complete: false` | <n> of 12 items recorded. Each missing item says why. | Go to the first missing item | page heading | ready |
 | `G11-S10.unsaved` | Not stored | demo or browser-only run | This run is not stored. Most evidence items cannot be shown. | Calculate it in a project | page heading | ready |
 | `G11-S10.failed` | Failed, kept | attempt evidence `status: failed` | Failed · <recorded reason>. The attempt and its records are kept. | Read stored evidence | page heading | ready |
 | `G11-S10.superseded` | Superseded | no field exists | A corrected run replaces this one. This record stays readable. | Open the corrected run | page heading | blocked: no supersession field |
-| `G11-S10.stalereview` | Review out of date | review item absent with `review_stale` | The evidence changed after the review. A new review is needed. | Ask for a new review | review item heading | blocked: no route returns the evidence bundle or a review (#1264) |
+| `G11-S10.stalereview` | Review out of date | review item absent with `review_stale` | The evidence changed after the review. A new review is needed. | Ask for a new review | review item heading | ready |
 | `G11-S10.invalid` | Invalid link | `invalid_link` | This link does not name a project and a run. | Go to your projects | message heading | ready |
 | `G11-S10.noaccess` | No current access | `no_current_access` | You do not have access to this project now. The service does not say whether access was removed, expired or never given. | Ask a project owner | message heading | ready |
 | `G11-S10.signin` | Session ended | `unavailable` with status 401 | Your session has ended. Nothing from the record is shown. | Sign in again | message heading | ready |
@@ -155,10 +155,10 @@ Generated. "Support on main" says whether the page can produce the state from to
 | `G11-S14.mismatch` | Stored evidence differs | `artifact_*_mismatch` | Stored evidence does not match the opened result. The output is withheld. | Copy the two digests | read result | ready |
 | `G11-S14.rerun` | New run recorded | run request accepted, `replayed: false` | New run, not a reproduction. The new run has its own id; this record is unchanged. | Compare the two runs | run-again result | ready |
 | `G11-S14.repeated` | Repeated request | `replayed: true` | Stored result for a repeated request. No new run was made. | Open the stored run | run-again result | ready |
-| `G11-S14.replay` | Replay attempt | attempt with `parentAttemptId` | A new attempt of this run, listed under the attempt it repeats, with its own outcome. | Compare output digests | run-again result | blocked: valuation replay route (#1265) |
+| `G11-S14.replay` | Replay attempt | attempt with `parentAttemptId` | A new attempt of this run, listed under the attempt it repeats, with its own outcome. | Compare output digests | run-again result | ready for valuation runs |
 | `G11-S14.refused` | Run again refused | the service refuses the run request | The owner did not run it: <recorded reason>. Nothing was added. | Read stored evidence | run-again result | ready |
 | `G11-S16.empty` | No runs yet | no run for this model version | No runs of this model version in this project. | Open the model | unchanged | ready for valuation runs |
-| `G11-S16.diff` | Two runs compared | two bundles of one model | <n> items differ. Each row says same, changed, or recorded in one run only. | Open the other run | comparison heading | blocked: no route returns the evidence bundle (#1264) |
+| `G11-S16.diff` | Two runs compared | two bundles of one model | <n> items differ. Each row says same, changed, or recorded in one run only. | Open the other run | comparison heading | ready |
 <!-- /generated:states -->
 
 Access removed, expired and never granted share one state because the service answers them alike. Telling them apart would need a new API answer, and would reveal that a project exists.
@@ -219,12 +219,9 @@ The complete state is drawn on a fourth record labelled "Fictional record · not
 | Gap | Effect here | Owner |
 |---|---|---|
 | No supersession link between runs | `G11-S10.superseded` cannot be produced | #1262 or #1292 |
-| The run list covers valuation runs only and has no review state | `G11-S16` cannot list other kinds of run or show whether a run was reviewed | #1264 and #1292 |
-| No route returns a run's evidence bundle | `G11-S10.partial`, `G11-S10.stalereview` and `G11-S16.diff` cannot be produced | #1264 |
-| Review requests and decisions are not served | "Awaiting review" and item 11 stay unrecorded | #1264 |
-| Valuation replay route | `G11-S14.replay` works for cash runs only | #1265 |
+| The run list covers valuation runs only and has no review state | `G11-S16` cannot list other kinds of run or show whether a listed run was reviewed | #1292 |
+| The page replays valuation runs only | a cash run is replayed from `/reviews/cash` | #1292 |
 | Demo runs and the GF-M32 study have no bundle, and the contract has no reason code for that | the board uses its own text, kept apart from contract reasons | #1262 |
-| `runRecordItems` still says the bundle "has not merged" | the page would show an outdated reason | #1292 |
 
 ## Relation to other boards
 
@@ -234,4 +231,5 @@ This board carries the binding part of #103 criterion 3: every displayed result 
 
 - **Checked by test:** `src/lib/m8/run-record-board.test.mjs` confirms that the data and generated tables match their sources, that every contract item and reason is covered, and that the GF-M32 digests agree across four files.
 - **Checked by hand (23 Dec 2026):** the brief's closing "must not appear" list against this file and its data. No category appears. `python3 platform/ci/design_claims.py` passes.
-- **Design only:** every screen, layout, focus rule and message. The acceptance tests above are for #1292 and have not been run.
+- **Tested in a browser:** `apps/web/scripts/run-record-browser-check.mjs` opens the page against the real owner API and PostgreSQL. It reaches `G11-S10.partial`, `failed`, `invalid`, `noaccess`, `signin`, `notfound` and `unavailable`, `G11-S14.match`, `mismatch`, `rerun`, `repeated` and `replay`, and `G11-S16.diff`. No CI job starts that service for browser checks yet, so a person has to run it.
+- **Design only:** `G11-S10.superseded`, because no record links a run to its correction. `G11-S10.complete` cannot occur yet. `G11-S10.stalereview` is on the page, but this check does not reach it.
