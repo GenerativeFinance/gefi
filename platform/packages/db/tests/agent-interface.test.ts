@@ -281,7 +281,8 @@ describe.skipIf(!url)("agent interface against PostgreSQL", () => {
     expect(await call("list_projects")).toMatchObject({ failed: true, body: { error: "agent_budget_exhausted", budget: { calls: { used: 3 } } } });
     const mine = await http("budgeted", "GET", "/v1/agent/receipts");
     expect([mine.body.items.length, mine.body.budget.resetsAt]).toEqual([3, tomorrow.toISOString()]); // A refusal leaves no receipt.
-    expect((await appFor("budgeted", { extra }).request("/v1/agent/receipts", { headers: { authorization: "Bearer gho_budgeted" } }).then(r => r.json()) as any).budget)
+    const direct = await appFor("budgeted", { extra }).request("/v1/agent/receipts", { headers: { authorization: "Bearer gho_budgeted" } });
+    expect((await direct.json() as { budget: unknown }).budget)
       .toMatchObject({ calls: { limit: 3, used: 3 }, changes: { limit: 1, used: 1 } });
     // Another person's budget is their own, and the API answers the person directly as before.
     const analystUsed = (await sql`select count(*)::int as n from audit_events where kind = 'agent.tool.called' and actor_id = ${ids.analyst} and created_at >= ${new Date(tomorrow.getTime() - 86_400_000).toISOString()}::timestamptz`)[0]!.n;
