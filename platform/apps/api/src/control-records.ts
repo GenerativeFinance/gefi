@@ -163,7 +163,14 @@ export function createControlRecords(repository: Repository, principal: Verified
     const stored = now.grants.get(tx.actor.userId), grant: ScopeGrant | undefined = whole ? { entityIds: obligations.map(o => o.entityId), revokedOn: null } : stored;
     if (!grant || grant.revokedOn !== null) throw new AccessError(404, "not_found");
     const matrix = controlMatrix(obligations, controls, asOf, grant), shown = new Set(matrix.flatMap(row => row.controls.map(c => c.controlId))), states = new Map(matrix.flatMap(row => row.controls.map(c => [c.controlId, c] as const)));
+    const visible = obligations.filter(o => grant.entityIds.includes(o.entityId)), named = new Set(visible.map(o => o.id));
     return {
+      readerId: tx.actor.userId, /** What the project lets this person record. */ may: { write: holds(tx.access, WRITE), review: holds(tx.access, REVIEW) },
+      obligations: visible,
+      /** A control may also answer an obligation of another entity. This reader is not told that there is one. */
+      controls: controls.filter(c => shown.has(c.id)).map(c => ({ ...c, obligationIds: c.obligationIds.filter(id => named.has(id)) })),
+      /** Who else may see part of the register now. Only for people who see all of it. */
+      ...(whole ? { readers: [...now.grants].filter(([, g]) => g.revokedOn === null).map(([userId, g]) => ({ userId, entityIds: [...g.entityIds] })) } : {}),
       projectId, asOf, matrix, evidence: evidenceIndex(obligations, controls, asOf, grant),
       unknownObligationIds: matrix.filter(row => row.status === "applicability_open").map(row => row.obligationId),
       acceptedExceptions: controls.filter(c => shown.has(c.id) && states.get(c.id)!.state === "excepted").map(c => ({ controlId: c.id, ...c.exception! })),
