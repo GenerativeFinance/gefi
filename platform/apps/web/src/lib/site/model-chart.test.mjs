@@ -242,7 +242,7 @@ test("a view says when its numbers come from another version than the newest dec
   for (const { model, view, where } of everyView) assert.equal(problem(model, view), null, where);
   const listed = (wanted) => [...new Set(everyView.filter(wanted).map(({ model }) => model))].join(" ");
   assert.equal(listed(({ view }) => inNote(view)), "GF-M07 GF-M13 GF-M15 GF-M22 GF-M24 GF-M25 GF-M26 GF-M32 GF-M34 GF-M35 GF-M37 GF-M39 GF-M40 GF-M41 GF-M50 GF-M51 GF-M52 GF-M53 GF-M56 GF-M58 GF-M62 GF-M70 GF-M73 GF-M77 GF-M79 GF-M84 GF-M88");
-  assert.equal(listed(({ view }) => LIMIT.test(view.doesNotShow)), "GF-M07 GF-M08 GF-M09 GF-M11 GF-M12 GF-M13 GF-M26 GF-M32 GF-M51 GF-M55");
+  assert.equal(listed(({ view }) => LIMIT.test(view.doesNotShow)), "GF-M03 GF-M07 GF-M08 GF-M09 GF-M11 GF-M12 GF-M13 GF-M26 GF-M32 GF-M51 GF-M55");
   // The records of these models do not name the tested program in at least one view. A view that loses the source with the name turns up here.
   const nameless = ({ model, view }) => {
     const { declaredVersions } = register.find((row) => row.experimentId === model);

@@ -111,3 +111,37 @@ Version 1.1.0 takes every comma for a thousands separator. It reads "0,500 KG" a
 "1,500 KG" stays 1,500 kg, as declared. Whoever supplies the texts must know that a comma separates thousands here. Documents without such a number give the result of 1.1.0.
 
 **Not yet approved.** The rule needs the repository owner's review (#126). Versions 1.0.0 and 1.1.0, their declarations, studies and results stay unchanged. The reviewer draft `trade-document-review` still reads numbers with the earlier rule.
+
+## GF-M03 filing language 1.1.0
+
+`gefi_quant.filing_sentiment_110.analyse_filing` takes the input of version 1.0.0 and returns the same fields. It changes how a text is cut into sentences and what a sentence may contain.
+
+| Text | Version 1.0.0 | Version 1.1.0 |
+| --- | --- | --- |
+| "The net loss was $3.5 million against a gain of $1.2 million." | Three pieces, cut at the decimal points. One reads as negative and one as positive | One sentence with one negative and one positive word, so without a tone |
+| "Costs did not change. Growth was strong." | "not" turns "Growth" of the next sentence into a negative word | "Growth" is positive |
+| "We keep going. Forward sales may fall." | "going forward" is found across the two sentences | Not found |
+| A heading, an empty line and a paragraph | One sentence | Two sentences |
+| "didn’t" with a curly apostrophe, where the word list has "didn't" | Not recognised | Recognised |
+
+Two more rules concern the previous filing. If one of the two filings could not be measured, the change is empty and not counted from zero. If two previous filings have the same time and version, the id decides and not the order of the list. Two previous filings with the same id and version are refused (`DUPLICATE_FILING`).
+
+An abbreviation such as "U.S. sales" still ends a sentence, and a negation still turns only positive words.
+
+**Not yet approved.** The rules need the repository owner's review (#116). Version 1.0.0, its declaration, tests and evaluators stay unchanged.
+
+## GF-M05 commodity flows 1.1.0
+
+`gefi_quant.commodity_flow_110.estimate_observed_flows` takes the input of `commodity-flow-interface-1.0.0` and returns the same fields. Three rules differ.
+
+| Case | Version 1.0.0 | Version 1.1.0 |
+| --- | --- | --- |
+| A record is revised twice, and the first revision has no confirmed arrival | The first and the last record both count. One ship with 100 tonnes gives 200 | Only the last record received counts: 100 |
+| The last record received says that the ship has not arrived yet | The older record still counts | Nothing counts until the arrival is confirmed. The record is listed as `provisionalArrival` |
+| A supplied factor contradicts a fixed one, such as 0.01 tonnes in a kilogram | The supplied factor is used | Refused (`CONVERSION_CONTRADICTS_DEFINITION`) |
+
+Dates at the end of the year 9999 stopped version 1.0.0 without an error code. They no longer do.
+
+Records of one voyage are still not added up. If a ship's cargo is declared in several parts under the same cargo class, only one part counts, and `mergedRecordIds` names the others.
+
+**Not yet approved.** The rules need the repository owner's review (#118). Version 1.0.0, its declaration, tests and evaluators stay unchanged.

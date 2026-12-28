@@ -76,7 +76,7 @@
    }
   },
   "GF-M03": {
-   "version": {"file":"filing-sentiment-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"filing-sentiment-1.1.0.json","chosenBy":"admitted","others":["filing-sentiment-1.0.0.json"]},
    "outputs": [
     {"path":"aggregates.netTone","label":"Net tone of the text","kind":"number","unit":"units.netTone"},
     {"path":"spans","label":"Sentences marked, each with its evidence words","kind":"rows"},
@@ -91,22 +91,22 @@
    ],
    "method": {
     "give": "You give the text of a filing by section, a word list with categories, and earlier filings of the same company if you have them.",
-    "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word turns it into a negative one. Sections that cannot be read are left out with a reason.",
+    "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word in the same sentence turns it into a negative one. Sections that cannot be read are left out with a reason.",
     "get": "You get the marked sentences with their evidence words, the counts for each category, the net tone and the share of the text that was measured.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json","quote":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit.","at":"units.netTone"},
-     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json","quote":"1000*category hit count/ASCII-token count; null if no token.","at":"units.per1000Words"},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"A negation within negationWindow tokens before a positive term flips it to negative."}
+     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","quote":"Positive minus negative terms, divided by both together: from -1 to 1.","at":"units.netTone"},
+     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","quote":"A sentence ends at . ! or ? before a space, and at an empty line.","at":"limitations[1]"},
+     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","quote":"A negation turns only positive words, and only within the stated number of words before them.","at":"limitations[2]"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/filing-sentiment-1.1.0-example.json",
     "inputs": [{"path":"filing.sections[0].text","label":"Text of the section","kind":"text"}],
     "outputs": [
-     {"path":"aggregates.termCounts.positive","label":"Positive words counted","kind":"count","unit":"units.counts","words":"Integer non-overlapping longest-token lexicon hits"},
-     {"path":"aggregates.termCounts.negative","label":"Negative words counted","kind":"count","unit":"units.counts","words":"Integer non-overlapping longest-token lexicon hits"}
+     {"path":"aggregates.termCounts.positive","label":"Positive words counted","kind":"count","unit":"units.counts","words":"Counts are whole numbers of terms."},
+     {"path":"aggregates.termCounts.negative","label":"Negative words counted","kind":"count","unit":"units.counts","words":"Counts are whole numbers of terms."}
     ],
-    "origin": {"at":"scope"}
+    "origin": {"at":"input.lexicon.id"}
    }
   },
   "GF-M04": {
@@ -241,38 +241,38 @@
    }
   },
   "GF-M05": {
-   "version": {"file":"commodity-flow-interface-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"commodity-flow-interface-1.1.0.json","chosenBy":"admitted","others":["commodity-flow-interface-1.0.0.json"]},
    "outputs": [
-    {"path":"cells[0].estimate","label":"Estimated cargo for a lane, week and cargo type","kind":"quantity","unit":"units.canonicalQuantity"},
-    {"path":"cells[0].interval.lower","label":"Lower end from the declared source errors","kind":"quantity","unit":"units.canonicalQuantity"},
-    {"path":"cells[0].interval.upper","label":"Upper end from the declared source errors","kind":"quantity","unit":"units.canonicalQuantity"}
+    {"path":"cells[0].estimate","label":"Estimated cargo for a lane, week and cargo type","kind":"quantity","unit":"units.quantity"},
+    {"path":"cells[0].interval.lower","label":"Lower end from the declared source errors","kind":"quantity","unit":"units.quantity"},
+    {"path":"cells[0].interval.upper","label":"Upper end from the declared source errors","kind":"quantity","unit":"units.quantity"}
    ],
    "inputs": [
     {"path":"observations","label":"Ship and customs records","kind":"rows"},
     {"path":"observations[0].quantity","label":"Quantity in each record, in the unit that the record names","kind":"number","exampleLabel":"Quantity in the first record"},
     {"path":"coverage[0].fraction","label":"Share of ships the source can see","kind":"ratio","unit":"inputSchema.properties.coverage.items.required[2]","words":"fraction"},
     {"path":"weeks","label":"Weeks to report","kind":"text"},
-    {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":"units.timestamps"}
+    {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":"horizon"}
    ],
    "method": {
     "give": "You give ship tracking, customs and satellite records, the lanes and weeks to report, and how much of each lane the source can see.",
     "does": "The calculation keeps only records received by the cut-off, converts them to one unit, joins records of the same voyage, and adds the voyages up by week of arrival. A cell below the coverage floor gets no estimate.",
     "get": "You get the observed quantity, an estimate with a lower and an upper end, and the voyages behind them.",
     "rules": [
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Deduplication: records for the same vessel, corridor and cargo whose windows overlap within the tolerance are one voyage. Source priority is customs > AIS > satellite, then the latest receipt."},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Aggregation: by ISO week of arrival, per corridor and cargo. A cell below the AIS coverage floor reports insufficient_coverage, a null estimate and the observed quantity."},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Interval: a linear sum of source-declared relative errors."}
+     {"file":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","quote":"Of a record and its revisions, only the last one received by asOf counts.","at":"limitations[0]"},
+     {"file":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","quote":"Records of one ship, corridor and cargo class whose times at sea overlap are one voyage. Customs speak before AIS, and AIS before satellites.","at":"limitations[1]"},
+     {"file":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","quote":"A week without a share of ships seen, or with a share below minCoverage, has no estimate.","at":"missingValues"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/commodity-flow-interface-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0-example.json",
     "inputs": [
      {"path":"observations[0].unit","label":"Unit of the first record","kind":"text"},
      {"path":"observations[1].quantity","label":"Quantity in the second record","kind":"number"},
      {"path":"observations[1].unit","label":"Unit of the second record","kind":"text"}
     ],
     "outputs": [{"path":"cells[0].unit","label":"Unit of the estimate","kind":"text"},{"path":"cells[0].voyages","label":"Voyages counted","kind":"number"}],
-    "origin": {"file":"platform/evaluation/results/s06-commodity-flow-interface/observed.json","at":"scope","input":"checks[0].input"}
+    "origin": {"at":"input.observations[0].vesselId"}
    }
   },
   "GF-M06": {

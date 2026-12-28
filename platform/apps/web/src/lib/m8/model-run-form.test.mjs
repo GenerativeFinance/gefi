@@ -68,6 +68,16 @@ test("takes capital letters where a field allows only those, and names the rule 
   assert.deepEqual(textsOf({ currencyMinorDigits: { usd: 2 } }), ["Use a three-letter currency code, such as USD."]);
 });
 
+test("takes a passage with its line breaks and spaces, and a name in one line", () => {
+  const schema = schemaOf("filing-sentiment-1.1.0"), node = formNode(schema), example = read("declarations/filing-sentiment-1.1.0-example.json").input;
+  const field = (from, name) => from.fields.find(item => item.name === name).node, section = field(field(node, "filing"), "sections").item;
+  assert.deepEqual([field(section, "text").long, field(section, "title").long], [true, undefined]);
+  const input = { ...example, filing: { ...example.filing, sections: [{ ...example.filing.sections[0], text: "\n Gains rose.\n\nDemand fell. \n" }] } };
+  assert.deepEqual(readForm(schema, node, draftOf(node, input)), { input, problems: [] });
+  input.filing.sections[0].text = " \n ";
+  assert.deepEqual(readForm(schema, node, draftOf(node, input)).problems, [{ path: "filing.sections.0.text", text: "Enter a value." }]);
+});
+
 test("offers the values that a condition allows for a field without a type of its own", () => {
   const schema = schemaOf("purchase-allocation-1.0.0"), node = formNode(schema);
   const { input } = read("tests/reference_studies/purchase-allocation-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);
