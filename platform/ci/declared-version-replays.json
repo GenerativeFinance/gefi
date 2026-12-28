@@ -521,6 +521,13 @@
    "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "macro-signal-1.2.0",
+   "entry": "gefi_quant.macro_signal_120.macro_signal",
+   "evidence": "services/quant-engine/tests/reference_studies/macro-signal-120-2026-12-28-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_macro_signal_120_declaration.py::MacroSignal120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "mbo-1.1.0",
    "entry": "gefi_quant.mbo.mbo_dated_vesting",
    "evidence": "services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
