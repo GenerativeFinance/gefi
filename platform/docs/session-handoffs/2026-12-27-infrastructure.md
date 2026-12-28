@@ -13,7 +13,6 @@ Nothing was deployed, provisioned, bought or approved in this work. No repositor
 | Service journeys, deadlines, targets and who responds | Reports exist, but no target or alert channel does | [#1527](https://github.com/GenerativeFinance/gefi/issues/1527) |
 | Which country is "home" | The answer of 24 December does not name it. Data location rules need it | [#1254](https://github.com/GenerativeFinance/gefi/issues/1254), [#1520](https://github.com/GenerativeFinance/gefi/issues/1520) |
 | What a customer pays when a job is cancelled | A settlement records a cost, not a bill | [#1233](https://github.com/GenerativeFinance/gefi/issues/1233) |
-| May one admin both request a quote and approve its cap? | Allowed in #2192 today | [#2192](https://github.com/GenerativeFinance/gefi/pull/2192) |
 | Tokens per plan, carry-over, expiry of credits, and what happens at the limit | None is set, so an institution gets no AI tokens | [#2231](https://github.com/GenerativeFinance/gefi/pull/2231) |
 | Whether resource exhaustion and agent misuse need a row in the gate register | Both threats are written down without one | [#2234](https://github.com/GenerativeFinance/gefi/pull/2234) |
 | Whether to offer the agent interface, and with which rights | It is off. An agent holds the rights of the person it acts for | [#2196](https://github.com/GenerativeFinance/gefi/pull/2196) |
@@ -24,7 +23,10 @@ Counsel has not reviewed the owner's answers on [#1254](https://github.com/Gener
 [#1255](https://github.com/GenerativeFinance/gefi/issues/1255) and [#1257](https://github.com/GenerativeFinance/gefi/issues/1257). The view on
 regulated activity is needed before the first paid user.
 
-## Already decided on 24 December
+## Already decided
+
+On 27 December: one admin may both request a compute quote and approve its cap
+([#2192](https://github.com/GenerativeFinance/gefi/pull/2192)). On 24 December:
 
 - Request limits: 60 changes a minute per person and 300 per institution (#1524).
 - Research and technology provider only: no advice, execution, custody or money movement (#1254).
@@ -45,6 +47,13 @@ regulated activity is needed before the first paid user.
 | [#2231](https://github.com/GenerativeFinance/gefi/pull/2231) | Records monthly AI tokens, bought credits and usage history. No price and no payment |
 | [#2233](https://github.com/GenerativeFinance/gefi/pull/2233) | Clears the high advisory in the archived app |
 | [#2234](https://github.com/GenerativeFinance/gefi/pull/2234) | Lists the operator credentials that the inventory missed, and adds two threats |
+| [#2273](https://github.com/GenerativeFinance/gefi/pull/2273) | Checks approval, data rights and the stored answer again when a funding gap request is repeated |
+| [#2276](https://github.com/GenerativeFinance/gefi/pull/2276) | Shows monthly AI token use to administrators. Needs #2231 first |
+| [#2282](https://github.com/GenerativeFinance/gefi/pull/2282) | Tests artifact reads and recoveries that overlap a cancellation, a withdrawn right or a lost lease |
+| [#2295](https://github.com/GenerativeFinance/gefi/pull/2295) | Runs the job, spending, output, service report and recovery suites as the API's restricted database role |
+
+All of these were merged locally onto `main` at `1d9fd970e` on 28 December without a conflict. The type checks passed, and so did the API,
+web, load, route authorization and related PostgreSQL suites. #2154 was not part of that merge and conflicts with #2192, #2196 and #2211.
 
 Work owned by other sessions: jobs, recovery and exit ([#2154](https://github.com/GenerativeFinance/gefi/pull/2154)), temporary and changed access
 ([#2186](https://github.com/GenerativeFinance/gefi/pull/2186), [#2187](https://github.com/GenerativeFinance/gefi/pull/2187)), and joining by
