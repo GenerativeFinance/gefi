@@ -189,6 +189,13 @@ def verify_repair(receipt):
     return body
 
 
+def failing_revisions(body):
+    """Revisions where this verified repair or observation saw its own target fail."""
+    if "attribution" in body:
+        return {body["attribution"]["sha"]} if body["state"] == "observed_failure" else set()
+    return {run["revision"] for run in (body["before"], body["after"]) if run is not None and run["state"] == "failed"}
+
+
 def verify_observation(receipt):
     """Verify a previously admitted observation before it is served from an offline catalog."""
     body = _open(receipt, OBSERVATION, {"target", "attribution", "conclusion", "state", "signal", "symptom_sha256",

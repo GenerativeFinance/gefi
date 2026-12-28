@@ -1,0 +1,660 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-kyb-graph",
+  "experimentId": "GF-M15",
+  "issue": 128,
+  "producer": {
+    "version": "kyb-review-metrics-1.0.0",
+    "modelVersionId": "kyb-review-metrics-1_0_0",
+    "module": "gefi_quant.kyb_review_metrics",
+    "entry": "gefi_quant.kyb_review_metrics.evaluate_reviewer_disagreement",
+    "path": "services/quant-engine/gefi_quant/kyb_review_metrics.py",
+    "sha256": "29f17706b24a364ad6e924e23ecbc023815607652565aae42738298961a88caf",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/kyb_graph.py",
+        "sha256": "3c2e9c1b21f2c31a85140c9fe69f1dbc5d1b1a99d5718cdee7e9914cbf60f359"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": {
+    "agreement": "fraction of shared items (exact ratio)",
+    "kappa": "Cohen's kappa (exact ratio, may be negative)",
+    "dates": "ISO calendar dates"
+  },
+  "horizon": "One call covers 1 to 5000 reviews over 2 to 20 categories, up to one informationCutoff.",
+  "rounding": "None. Agreement and kappa are exact ratios.",
+  "refusals": {
+    "typed": "Input that inputSchema accepts gives a result or one of the codes listed in errors. Check inputSchema first: some values it rejects, such as a list in place of an id, stop the producer with an untyped Python error.",
+    "assurance": "requestedAssurance proof_required returns a blocked result."
+  },
+  "missingValues": {
+    "afterCutoff": "Reviews dated after informationCutoff are withheld and counted.",
+    "noSharedItems": "A reviewer pair with no shared item has null statistics and the reason no_shared_items.",
+    "kappa": "Kappa is null when chance agreement is 1. If no pair shares an item, the call is refused with EVALUATION_TOO_SMALL."
+  },
+  "permittedUse": [
+    "Measure how often reviewers gave the same label, on synthetic or permitted reviews."
+  ],
+  "prohibitedUses": [
+    "Ranking, rewarding or disciplining a reviewer on the result.",
+    "Reading agreement as evidence that the labels are correct.",
+    "Use on real company or personal records without separate authorization."
+  ],
+  "limitations": [
+    "Reviews are caller-supplied labels. The statistics describe those labels only.",
+    "No confidence interval is given. Kappa from few shared items is unstable.",
+    "Pooled agreement weights each pair by its shared items, so a reviewer with many reviews counts more.",
+    "One output row is written per reviewer pair. Work and output grow with the square of the number of reviewers.",
+    "The version string kyb-review-metrics-1.0.0 is shared by three entries. Each entry has its own declaration name."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field). It is a refusal, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "CATEGORY_COUNT",
+      "DUPLICATE_CATEGORY",
+      "DUPLICATE_REVIEW",
+      "EVALUATION_TOO_SMALL",
+      "REVIEW_COUNT",
+      "UNKNOWN_CATEGORY"
+    ],
+    "innerProducerCodes": [
+      "ASSURANCE_POLICY",
+      "INPUT_FIELDS",
+      "INVALID_DATE",
+      "INVALID_ID",
+      "INVALID_JSON_INPUT"
+    ]
+  },
+  "errorNotes": {
+    "INVALID_JSON_INPUT": "Raised only for a value JSON cannot represent, such as NaN. inputSchema excludes it."
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_kyb_review_metrics.py",
+      "evaluation/tests/test_evaluator_declarations_b.py"
+    ],
+    "retainedStudies": [],
+    "noRetainedStudy": "No retained study ran this entry. The gfm15-review-trace receipt records these producer bytes and 11 of 11 passing unit tests in test_kyb_review_metrics.py. That study lists reviewer disagreement and calibration as unmeasured.",
+    "unitTestReceipt": {
+      "path": "evaluation/results/gfm15-review-trace/attempt-1/receipt.json",
+      "sha256": "141b028b4beeb24e29b272c6a524ab0a34522763114d17375c9646e9811494ae"
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "informationCutoff",
+      "categories",
+      "reviews",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "informationCutoff": {
+        "$ref": "#/$defs/date"
+      },
+      "categories": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 20,
+        "items": {
+          "$ref": "#/$defs/id"
+        },
+        "uniqueItems": true
+      },
+      "reviews": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "itemId",
+            "reviewerId",
+            "label",
+            "reviewedDate"
+          ],
+          "properties": {
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "reviewerId": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "$ref": "#/$defs/id"
+            },
+            "reviewedDate": {
+              "$ref": "#/$defs/date"
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "limitations",
+          "notClaimed",
+          "informationCutoff",
+          "categories",
+          "reviewerIds",
+          "withheldReviews",
+          "withheldReviewCount",
+          "itemCount",
+          "multiplyReviewedItemCount",
+          "pairs",
+          "pooledPairwiseAgreement",
+          "disagreementCases",
+          "disagreementRate",
+          "baseline",
+          "thresholds"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M15"
+          },
+          "modelVersion": {
+            "const": "kyb-review-metrics-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "share": "fraction of the owned entity in [0,1] (exact ratio)",
+              "effectiveOwnership": "fraction of the subject (exact ratio)",
+              "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+              "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+              "dates": "ISO calendar dates",
+              "ageDays": "calendar days before informationCutoff",
+              "votingShare": "fraction of the controlled entity's votes in (0,1] (exact ratio)",
+              "boardSeats": "integer seats appointed out of integer total seats",
+              "pathMetrics": "fraction of paths or hops (exact ratio); null when the denominator is 0",
+              "agreement": "fraction of shared items (exact ratio)",
+              "kappa": "Cohen's kappa (exact ratio, may be negative)"
+            }
+          },
+          "rules": {
+            "const": {
+              "graphReuse": "records, matching, ownership edges and the subject are analysed by kyb-graph-1.0.0 unchanged; control links are mapped to its resolved entities",
+              "pointInTime": "control links, expert paths and reviews dated after informationCutoff are withheld and counted; a link or expert path touching a withheld record is withheld",
+              "linkKinds": "voting_rights (votingShare in (0,1]), board_appointment (seatsAppointed <= seatsTotal), control_agreement (agreementId); fields of other kinds must be null",
+              "linkConsolidation": "per (controller entity, controlled entity, kind): equal values -> one basis keeping every evidence id; different values -> conflicting_evidence; a link that becomes a self-link after entity resolution is listed and ignored",
+              "totals": "consistent voting shares into one entity summing above 1 -> unsupported_total for every voting basis into it; consistent board links into one entity with different seatsTotal -> conflicting_evidence; appointed seats summing above the declared total -> unsupported_total",
+              "basisTest": "voting_rights met when votingShare <comparison> votingThreshold; board_appointment met when seatsAppointed/seatsTotal <comparison> boardThreshold; control_agreement met when declared",
+              "linkStatus": "controls if any basis is met; otherwise undetermined if any basis is conflicting_evidence or unsupported_total; otherwise not_controlling",
+              "controlPaths": "simple paths of controls links from an entity to the subject (control is transitive along a chain and is never multiplied); paths never revisit an entity, so traversal terminates",
+              "ultimateController": "controller of the subject with no incoming controls link",
+              "controlCoverage": "undetermined_links_present when an undetermined link points at the subject or at an entity with a declared control link path to the subject; otherwise determined",
+              "controlVsOwnership": "per entity: ownership_and_control, control_without_economic_ownership, control_with_undetermined_ownership or ownership_without_control; control never enters ownership percentages and ownership never implies control",
+              "pathCompleteness": "expert paths (record ids owner..subject) are mapped to resolved entities; a path that repeats an entity after mapping is excluded (collapsed_by_resolution). completeness = distinct expert paths returned by the model / distinct expert paths; precision = matched / model paths; only computed owners return paths, so cycles and conflicts reduce completeness",
+              "pathBaseline": "direct holdings only: one-hop paths [owner, subject] for every consistent consolidated shareholding edge into the subject",
+              "reviewerAgreement": "per reviewer pair over items both reviewed: agreement = equal labels / shared items; chance agreement pe = sum over categories of pA(k) * pB(k) from each reviewer's labels on the shared items; kappa = (po - pe) / (1 - pe), null when pe = 1",
+              "disagreementCases": "items with at least two reviews and more than one distinct label"
+            }
+          },
+          "limitations": {
+            "const": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Control bases and thresholds are caller-declared synthetic policy, not any jurisdiction's definition of control. Expert paths and reviews are caller-supplied labels; agreement statistics describe those labels only."
+          },
+          "notClaimed": {
+            "const": "describes caller-supplied synthetic reviews only; not a measure of reviewer competence or model accuracy"
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "reviewerIds": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "withheldReviews": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "itemId",
+                "reviewerId"
+              ],
+              "properties": {
+                "itemId": {
+                  "$ref": "#/$defs/id"
+                },
+                "reviewerId": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          },
+          "withheldReviewCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "multiplyReviewedItemCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pairs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "reviewerA",
+                    "reviewerB",
+                    "sharedItemCount",
+                    "agreementCount",
+                    "observedAgreement",
+                    "chanceAgreement",
+                    "kappa",
+                    "kappaUndefinedReason",
+                    "confusion"
+                  ],
+                  "properties": {
+                    "reviewerA": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "reviewerB": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sharedItemCount": {
+                      "const": 0
+                    },
+                    "agreementCount": {
+                      "const": 0
+                    },
+                    "observedAgreement": {
+                      "type": "null"
+                    },
+                    "chanceAgreement": {
+                      "type": "null"
+                    },
+                    "kappa": {
+                      "type": "null"
+                    },
+                    "kappaUndefinedReason": {
+                      "const": "no_shared_items"
+                    },
+                    "confusion": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 0,
+                      "items": {}
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "reviewerA",
+                    "reviewerB",
+                    "sharedItemCount",
+                    "agreementCount",
+                    "observedAgreement",
+                    "chanceAgreement",
+                    "kappa",
+                    "kappaUndefinedReason",
+                    "confusion"
+                  ],
+                  "properties": {
+                    "reviewerA": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "reviewerB": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sharedItemCount": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "agreementCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "observedAgreement": {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    "chanceAgreement": {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    "kappa": {
+                      "$ref": "#/$defs/signedRatio"
+                    },
+                    "kappaUndefinedReason": {
+                      "type": "null"
+                    },
+                    "confusion": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "labelA",
+                          "labelB",
+                          "count"
+                        ],
+                        "properties": {
+                          "labelA": {
+                            "$ref": "#/$defs/id"
+                          },
+                          "labelB": {
+                            "$ref": "#/$defs/id"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "reviewerA",
+                    "reviewerB",
+                    "sharedItemCount",
+                    "agreementCount",
+                    "observedAgreement",
+                    "chanceAgreement",
+                    "kappa",
+                    "kappaUndefinedReason",
+                    "confusion"
+                  ],
+                  "properties": {
+                    "reviewerA": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "reviewerB": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sharedItemCount": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "agreementCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "observedAgreement": {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    "chanceAgreement": {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    "kappa": {
+                      "type": "null"
+                    },
+                    "kappaUndefinedReason": {
+                      "const": "chance_agreement_is_1"
+                    },
+                    "confusion": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "labelA",
+                          "labelB",
+                          "count"
+                        ],
+                        "properties": {
+                          "labelA": {
+                            "$ref": "#/$defs/id"
+                          },
+                          "labelB": {
+                            "$ref": "#/$defs/id"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "pooledPairwiseAgreement": {
+            "$ref": "#/$defs/ratio"
+          },
+          "disagreementCases": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "itemId",
+                "labels",
+                "distinctLabels"
+              ],
+              "properties": {
+                "itemId": {
+                  "$ref": "#/$defs/id"
+                },
+                "labels": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "reviewerId",
+                      "label"
+                    ],
+                    "properties": {
+                      "reviewerId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "label": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  }
+                },
+                "distinctLabels": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 20,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          },
+          "disagreementRate": {
+            "$ref": "#/$defs/ratio"
+          },
+          "baseline": {
+            "const": "chance agreement pe per pair (Cohen); kappa reports agreement beyond it"
+          },
+          "thresholds": {
+            "const": "none declared; no pass/fail is inferred"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M15"
+          },
+          "modelVersion": {
+            "const": "kyb-review-metrics-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}
