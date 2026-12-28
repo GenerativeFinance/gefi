@@ -275,6 +275,7 @@ POSTGRES_LIVE_CASES = {
         "asks for the grant again at every page and records each refused attempt",
         "keeps a protected record out, and closes an export that already contained it",
         "shows a changed, missing or reordered source event instead of serving a different page",
+        "limits an auditor to one project, and leaves out what names no project or another one",
         "lets only an owner or admin decide, never for themselves, and shows an auditor only their own",
         "keeps the other organization out, and the database refuses what the service would",
     )),

@@ -162,8 +162,9 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "asks for the grant again at every page and records each refused attempt"
   - "lets only an owner or admin decide, never for themselves, and shows an auditor only their own"
   - "keeps a protected record out, and closes an export that already contained it"
+  - "limits an auditor to one project, and leaves out what names no project or another one"
 - **Owner decides:** an approved destination for a monitoring feed.
-- **Missing:** an export limited to one project.
+- **Missing:** a read-only auditor role. Any member can be given this access.
 
 ### Temporary access, role changes and removal (#1517)
 
