@@ -44,9 +44,14 @@ const EXAMPLES = [
   { id: "lbo-1_0_0", experiment: "GF-M23", declaration: "lbo-1.0.0" },
   { id: "purchase-allocation-1_0_0", experiment: "GF-M28", declaration: "purchase-allocation-1.0.0" },
   { id: "waterfall-1_0_0", experiment: "GF-M35", declaration: "waterfall-1.0.0" },
+  { id: "vc-portfolio-1_0_0", experiment: "GF-M33", declaration: "vc-portfolio-1.0.0" },
   { id: "cap-table-1_0_0", experiment: "GF-M34", declaration: "cap-table-1.0.0" },
   { id: "follow-on-1_0_0", experiment: "GF-M37", declaration: "follow-on-1.0.0" },
   { id: "capital-budgeting-1_0_1", experiment: "GF-M41", declaration: "capital-budgeting-1.0.1" },
+  { id: "fund-performance-1_0_1", experiment: "GF-M40", declaration: "fund-performance-1.0.1" },
+  { id: "portfolio-optimiser-1_0_0", experiment: "GF-M02", declaration: "portfolio-optimiser-1.0.0" },
+  { id: "liquidity-stress-1_0_0", experiment: "GF-M07", declaration: "liquidity-stress-1.0.0" },
+  { id: "risk-parity-1_0_1", experiment: "GF-M70", declaration: "risk-parity-1.0.1" },
   { id: "conversion-1_0_0", experiment: "GF-M36", declaration: "conversion-1.0.0" },
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
@@ -160,7 +165,8 @@ try {
     assert.equal(first.key, second.key);
     assert.equal(first.body, second.body);
     assert.deepEqual(JSON.parse(second.body).input, recorded.input);
-    assert.equal(await page.evaluate(() => document.activeElement?.id), "model-run-result");
+    // The panel moves the focus one frame after it shows the result.
+    await page.waitForFunction(() => document.activeElement?.id === "model-run-result");
     const saving = page.waitForEvent("download");
     await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
     const kept = await readFile(await (await saving).path());

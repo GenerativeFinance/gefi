@@ -379,13 +379,13 @@ test("a version declared after the record was built is listed and fails nothing"
   assert.equal(newer("GF-M17", "any-1.0.0"), null);
 
   // A record is written only when it lists every declared version, so "only" and a written number of versions are true.
-  const [, file] = [...buildModelRecords()].find(([name]) => name === "gf-m07.json"), only = new Map([["gf-m07.json", file]]);
-  const registered = (versions) => ({ models: [{ experimentId: "GF-M07", declaredVersions: versions.map((name) => ({ file: `${name}.json` })) }] });
-  assert.deepEqual(versionsNotListed(only, registered(["liquidity-stress-1.0.0", "liquidity-stress-1.1.0", "liquidity-stress-1.2.0"])), ["GF-M07:liquidity-stress-1.2.0.json"]);
-  assert.deepEqual(versionsNotListed(only, registered(["liquidity-stress-1.0.0", "liquidity-stress-1.1.0"])), []);
-  const { version: chosen, ...rest } = picks.models["GF-M07"], build = (change) => () => buildModelRecord(entry("GF-M07"), { ...rest, version: { ...chosen, ...change } }, read);
-  assert.throws(build({ others: [...chosen.others, "liquidity-stress-1.0.0.json"] }), /^Error: model_record_version_count_wrong:GF-M07:3/);
-  assert.throws(build({ chosenBy: "only" }), /^Error: model_record_not_the_only_version:GF-M07/);
+  const [, file] = [...buildModelRecords()].find(([name]) => name === "gf-m08.json"), only = new Map([["gf-m08.json", file]]);
+  const registered = (versions) => ({ models: [{ experimentId: "GF-M08", declaredVersions: versions.map((name) => ({ file: `${name}.json` })) }] });
+  assert.deepEqual(versionsNotListed(only, registered(["mortgage-hazard-1.0.0", "mortgage-hazard-1.1.0", "mortgage-hazard-1.2.0"])), ["GF-M08:mortgage-hazard-1.2.0.json"]);
+  assert.deepEqual(versionsNotListed(only, registered(["mortgage-hazard-1.0.0", "mortgage-hazard-1.1.0"])), []);
+  const { version: chosen, ...rest } = picks.models["GF-M08"], build = (change) => () => buildModelRecord(entry("GF-M08"), { ...rest, version: { ...chosen, ...change } }, read);
+  assert.throws(build({ others: [...chosen.others, "mortgage-hazard-1.0.0.json"] }), /^Error: model_record_version_count_wrong:GF-M08:3/);
+  assert.throws(build({ chosenBy: "only" }), /^Error: model_record_not_the_only_version:GF-M08/);
 
   // The register changes with other work, so a difference is printed here and never fails.
   for (const item of records) {
@@ -541,7 +541,7 @@ test("codes, types and values are printed in plain words with the recorded digit
   const [tone] = record("GF-M03").method.rules;
   assert.deepEqual([entryName(record("GF-M03"), tone), tone.text.slice(0, 19)], ["net tone", "(positive-negative)"], "a formula that needs its name");
   assert.deepEqual(record("GF-M31").limits.items.map((item) => entryName(record("GF-M31"), item)).filter(Boolean), [], "a text in a list has no name");
-  assert.equal(entryName(record("GF-M70"), record("GF-M70").units.items[0]), null, "a text in a written note has no name");
+  assert.equal(entryName(record("GF-M76"), record("GF-M76").units.items[0]), null, "a text in a written note has no name");
   assert.equal(entryName(record("GF-M12"), record("GF-M12").resultLimits[0]), "not claimed");
   assert.throws(() => sourceOf(record("GF-M06"), { source: 99 }), /model_record_source_unknown:GF-M06:99/);
 });

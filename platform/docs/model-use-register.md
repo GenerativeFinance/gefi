@@ -44,6 +44,20 @@ A realized loss is judged even when labels or the sample are missing. An arithme
 - The owner chose these rules on 24 December 2026: a fault in one use suspends every use of the version, the original
   validator cannot reinstate, and a missed review date suspends. Validating again before the review date avoids it.
 
+## New runs of a stopped version
+
+A project run (`valuation-runs.ts`) asks the register before it starts and again before it stores its result. Both refusals
+return 409. Stored runs stay readable, and other versions, projects and institutions are not affected.
+
+| Reason | When |
+| --- | --- |
+| `model_version_suspended` | A fault of the version itself, or a manual suspension, has an open case in the project |
+| `model_use_not_current` | At least one deterministic use was validated, and none is current: each has an open case, or its evidence, review date or exception has passed |
+
+The dates are compared on every request, so a passed date counts even when nobody has opened the register. A version without
+a validated use depends on its activation alone. The run screen shows both reasons in plain words. Cash runs of GF-M38 through
+the older cash route and the public calculators do not ask the register.
+
 ## Isolation
 
 All six tables are append-only with forced row-level security. A reader without `evidence:read` sees the status, the

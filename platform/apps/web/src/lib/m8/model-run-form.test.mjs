@@ -94,3 +94,8 @@ test("gives an amount a currency only when the value states exactly one", () => 
   assert.equal(moneyOf({ currency: "EUR" }), null);
   assert.deepEqual([humanize("openingCashMinor"), humanize("sponsorIrr"), humanize("endExclusive"), unitText("spreadPpm"), unitText("periods")], ["Opening cash", "Sponsor IRR", "End (not included)", "parts per million", null]);
 });
+
+test("reads past a comment in a schema, which states no rule", () => {
+  const rule = { type: "string", pattern: "^[A-Z]{3}$" };
+  for (const value of ["USD", "usd", 3]) assert.deepEqual(schemaProblems({ ...rule, $comment: "The model checks more." }, value), schemaProblems(rule, value));
+});

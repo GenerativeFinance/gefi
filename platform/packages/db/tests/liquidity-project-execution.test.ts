@@ -108,8 +108,8 @@ if (database) it("refuses new liquidity attempts with a current project snapshot
     });
     expect((await app.request(`${base}/${versionId}`, { headers })).status).toBe(404);
 
-    // Seed only the candidate identity to reach the dispatch check past registry lookup.
-    // The test project has no accepted evidence or activation for this version.
+    // The version runs in projects since GF-M07's registered experiment, but only after a project admits the evidence and activates it.
+    // This project has the right version in its registry, and neither of those.
     const identity = async (id: string, path: string, mediaType: string) => {
       const file = bytes(path);
       return { id, mediaType, bytes: file.length, sha256: await bytesDigest(file) };
@@ -117,7 +117,7 @@ if (database) it("refuses new liquidity attempts with a current project snapshot
     const version = ModelVersion.parse({
       schemaVersion: DOMAIN_VERSION, id: versionId, definitionId, version: declaration.producer.version,
       engine: await identity("gefi_quant-liquidity_stress", declaration.producer.path, "text/x-python"),
-      configuration: await identity("liquidity-declaration", declarationFile, "application/json"),
+      configuration: await identity(`${versionId}-declaration`, declarationFile, "application/json"),
       environment: { id: "fixture-environment", bytes: 0, sha256: await bytesDigest(Buffer.alloc(0)), mediaType: "application/json" },
       acceptedEvidenceIds: ["fixture-unadmitted"], capabilities: ["deterministic"],
     });
@@ -130,9 +130,9 @@ if (database) it("refuses new liquidity attempts with a current project snapshot
     expect(detail.status).toBe(200);
     const view = await detail.json();
     expect(view).toMatchObject({ version: { id: versionId }, evidenceStatus: "unavailable", activations: [] });
-    expect(view.execution).toBeUndefined();
+    expect(view.execution).toEqual({ status: "blocked", reason: "valuation_activation_unavailable" });
     expect(await (await app.request(`${registry}?definitionId=${definitionId}&capability=deterministic`, { headers })).json())
-      .toMatchObject({ status: "blocked", reason: "model_not_implemented" });
+      .toMatchObject({ status: "blocked", reason: "model_not_implemented", execution: { reason: "valuation_activation_unavailable" } });
 
     const run = (key: string, input: Record<string, unknown>, extra = {}) => app.request(`${registry}/runs`, {
       method: "POST", headers: { ...headers, "Idempotency-Key": key },
@@ -141,7 +141,7 @@ if (database) it("refuses new liquidity attempts with a current project snapshot
     for (const { id, input } of selections) {
       const response = await run(id, input);
       expect(response.status).toBe(409);
-      expect(await response.json()).toEqual({ error: "valuation_version_unsupported" });
+      expect(await response.json()).toEqual({ error: "valuation_activation_unavailable" });
     }
     const stale = await run("stale-model-snapshot", selections[0].input, { modelVersion: 2 });
     expect(stale.status).toBe(409);

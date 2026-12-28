@@ -8802,5 +8802,307 @@
         }
       }
     }
+  },
+  {
+    "id": "vc-portfolio-s04-2026-12-04",
+    "modelDefinitionId": "model-vc-portfolio-tracker",
+    "producer": "gefi_quant.vc_portfolio.vc_portfolio",
+    "fixtureSha256": "f08a45194cc3774200ca156820797c318c77e65cbde4d436ef79b00c00548659",
+    "protocolDigest": "c7dd01a9b426e7a03066e5a76f224d18a20a55b2b71695bd14686c47b0dde4af",
+    "population": [
+      "capital-call-partial-exit-lp-distribution",
+      "explicit-fx-half-even",
+      "invalid-decimal-cash",
+      "oversell-rejected",
+      "single-position-mark-up",
+      "stale-mark-blocked",
+      "two-sector-stale-warning"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 3
+      },
+      "fundingStatus": {
+        "unit": "tagged funding status",
+        "denominator": 1
+      },
+      "fxQuoteIdsUsed": {
+        "unit": "exchange rate ids",
+        "denominator": 1
+      },
+      "positions.0.stale": {
+        "unit": "boolean",
+        "denominator": 1
+      },
+      "positions.1.stale": {
+        "unit": "boolean",
+        "denominator": 1
+      },
+      "positions.1.markAgeDays": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "positions.0.units": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "cashPoints.2.cashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "cashPoints.4.cashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "cashResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "fundCashMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 4
+      },
+      "fundNavMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 3
+      },
+      "holdingNavMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "navResidualMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "positions.0.navMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "positions.0.paidInMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "sectorNavMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "fundMetrics.dpi": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "fundMetrics.rvpi": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "fundMetrics.tvpi": {
+        "unit": "exact rational ratio",
+        "denominator": 3
+      },
+      "fundMetrics.tvpiResidual": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "positions.0.metrics.dpi": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "positions.0.metrics.tvpi": {
+        "unit": "exact rational ratio",
+        "denominator": 3
+      },
+      "positions.0.ownership": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "staleHoldingNavShare": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "ee9330a5358c4fb8c2d11cd46f6e919d81765218a649822f9fe41a7dbd63b32e",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M33",
+      "algorithmVersion": "vc-portfolio-1.0.0",
+      "unitlessOutcomes": {
+        "stale-mark-blocked": {
+          "errorCode": "STALE_MARK",
+          "field": "B"
+        },
+        "oversell-rejected": {
+          "errorCode": "EXIT_UNITS_OR_WRITEOFF",
+          "field": "a2"
+        },
+        "invalid-decimal-cash": {
+          "errorCode": "INVALID_AMOUNT",
+          "field": "openingCashMinor"
+        }
+      }
+    }
+  },
+  {
+    "id": "fund-performance-101-2026-12-27",
+    "modelDefinitionId": "model-fund-performance-engine",
+    "producer": "gefi_quant.fund_performance_101.fund_performance",
+    "fixtureSha256": "56a70b366d8b55db9c13be7bfd505c3eb01778d58b061a4ed2f187b8e35bcd61",
+    "protocolDigest": "cc3ef968113a53d7f05be2236040c0f27256603898f72f0ce90aa6fa8ee7e938",
+    "population": [
+      "fx-required",
+      "later-call-and-interim-distribution",
+      "multiple-sign-changes",
+      "one-year-gross-net",
+      "stale-mark-blocks",
+      "two-year-stale-warning",
+      "zero-paid-in-undefined"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      },
+      "modelVersion": {
+        "unit": "model version",
+        "denominator": 5
+      },
+      "benchmark.status": {
+        "unit": "tagged benchmark status",
+        "denominator": 1
+      },
+      "gross.dpi.reason": {
+        "unit": "tagged reason",
+        "denominator": 1
+      },
+      "gross.irr.reason": {
+        "unit": "tagged reason",
+        "denominator": 1
+      },
+      "gross.irr.signChanges": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "gross.markFreshness.ageDays": {
+        "unit": "days",
+        "denominator": 2
+      },
+      "gross.markFreshness.status": {
+        "unit": "tagged mark status",
+        "denominator": 2
+      },
+      "periodAlignment.status": {
+        "unit": "tagged date status",
+        "denominator": 2
+      },
+      "periodAlignment.grossOnly": {
+        "unit": "dates",
+        "denominator": 1
+      },
+      "periodAlignment.netOnly": {
+        "unit": "dates",
+        "denominator": 1
+      },
+      "gross.dpi.status": {
+        "unit": "tagged ratio status",
+        "denominator": 1
+      },
+      "net.tvpi.status": {
+        "unit": "tagged ratio status",
+        "denominator": 1
+      },
+      "gross.irr.status": {
+        "unit": "tagged return status",
+        "denominator": 4
+      },
+      "net.irr.status": {
+        "unit": "tagged return status",
+        "denominator": 2
+      },
+      "gross.cashDates.3.netAmountMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "gross.paidInMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "net.paidInMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "gross.dpi.numerator": {
+        "unit": "exact rational ratio numerator",
+        "denominator": 2
+      },
+      "gross.dpi.denominator": {
+        "unit": "exact rational ratio denominator",
+        "denominator": 2
+      },
+      "gross.rvpi.numerator": {
+        "unit": "exact rational ratio numerator",
+        "denominator": 2
+      },
+      "gross.rvpi.denominator": {
+        "unit": "exact rational ratio denominator",
+        "denominator": 2
+      },
+      "gross.tvpi.numerator": {
+        "unit": "exact rational ratio numerator",
+        "denominator": 4
+      },
+      "gross.tvpi.denominator": {
+        "unit": "exact rational ratio denominator",
+        "denominator": 4
+      },
+      "net.dpi.numerator": {
+        "unit": "exact rational ratio numerator",
+        "denominator": 2
+      },
+      "net.dpi.denominator": {
+        "unit": "exact rational ratio denominator",
+        "denominator": 2
+      },
+      "net.rvpi.numerator": {
+        "unit": "exact rational ratio numerator",
+        "denominator": 2
+      },
+      "net.rvpi.denominator": {
+        "unit": "exact rational ratio denominator",
+        "denominator": 2
+      },
+      "net.tvpi.numerator": {
+        "unit": "exact rational ratio numerator",
+        "denominator": 3
+      },
+      "net.tvpi.denominator": {
+        "unit": "exact rational ratio denominator",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "78b047c80b4c183bfcb7f81579e11f73c972b4c35c6f6662cc883ca6d22426f9",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M40",
+      "algorithmVersion": "fund-performance-1.0.1",
+      "unitlessOutcomes": {
+        "stale-mark-blocks": {
+          "errorCode": "STALE_MARK",
+          "field": "gross"
+        },
+        "fx-required": {
+          "errorCode": "FX_REQUIRED",
+          "field": "call"
+        }
+      }
+    }
   }
 ]

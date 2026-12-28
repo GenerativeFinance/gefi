@@ -1,0 +1,677 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M07",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-liquidity-stress-engine",
+    "modelVersionId": "liquidity-stress-1_0_0",
+    "module": "gefi_quant.liquidity_stress",
+    "path": "services/quant-engine/gefi_quant/liquidity_stress.py",
+    "version": "liquidity-stress-1.0.0",
+    "entry": "gefi_quant.liquidity_stress.liquidity_stress",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-liquidity_stress",
+      "sha256": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208",
+      "mediaType": "text/x-python",
+      "bytes": 9935
+    }
+  },
+  "source": {
+    "revision": "7db1a4d40c0bf93c9b7b716c25f5bfc3963c69ce",
+    "digest": "01033f5d8e0546a6ffa828ee29650f9acb70776e5693a8d893e6f57026d5ab61"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "5c2951b2eb5e51b38824db4f772d1edc6854fe2ba2e3a97f7af61219a37b1d62",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-liquidity-stress-engine",
+      "modelVersionId": "liquidity-stress-1_0_0",
+      "sourceRevision": "7db1a4d40c0bf93c9b7b716c25f5bfc3963c69ce",
+      "sourceDigest": "01033f5d8e0546a6ffa828ee29650f9acb70776e5693a8d893e6f57026d5ab61",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-liquidity_stress",
+        "sha256": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208",
+        "mediaType": "text/x-python",
+        "bytes": 9935
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M07",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M07",
+        "experimentVersion": "v1",
+        "protocolSha256": "c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b",
+        "populationInputSha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e",
+        "population": [
+          "leap_ladder",
+          "clustered",
+          "delay",
+          "pledged",
+          "collateral_haircut",
+          "late_maturity",
+          "restricted_release",
+          "adverse",
+          "settlement_order",
+          "duplicate_capacity"
+        ],
+        "referencePlanId": "liquidity-2026-12-03",
+        "producer": {
+          "module": "gefi_quant.liquidity_stress",
+          "path": "services/quant-engine/gefi_quant/liquidity_stress.py",
+          "version": "liquidity-stress-1.0.0",
+          "entry": "gefi_quant.liquidity_stress.liquidity_stress",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m07.py",
+          "sha256": "798a4ced9443c7bdeb2b883e577f227d9c1d8999863b93dbce10fc7e0eee8d61",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M07",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "5c2951b2eb5e51b38824db4f772d1edc6854fe2ba2e3a97f7af61219a37b1d62",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 17,
+        "description": "Every hand-derived check of the frozen liquidity-2026-12-03 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "state-mismatch-count",
+        "metricId": "state-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose state, first unmet obligation (event, date, account, required, available and missing amount) or number of days covered differs from the recomputation, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "balance-mismatch-count",
+        "metricId": "balance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Opening, received, paid or closing amounts of either account on any day, closing totals, scheduled outflows, settled events or coverage ratios that differ from the running totals"
+      },
+      {
+        "id": "collateral-mismatch-count",
+        "metricId": "collateral-mismatch-count",
+        "unit": "assets",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Collateral rows whose proceeds, cash date or state differs from the recomputation"
+      },
+      {
+        "id": "event-accounting-mismatch-count",
+        "metricId": "event-accounting-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions in which an event with a cash date is not exactly once in the settled events or the open events, or an open event has another date, amount, account or source than supplied"
+      },
+      {
+        "id": "list-order-dependence-count",
+        "metricId": "list-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which listing the flows and the collateral in reverse order changes anything but the order of the collateral rows"
+      },
+      {
+        "id": "gap-sufficiency-mismatch-count",
+        "metricId": "gap-sufficiency-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions with an unmet obligation in which opening cash of the same account that is higher by the reported gap does not pay that obligation, or opening cash that is higher by the gap less one minor unit does not leave the same obligation unmet by exactly one minor unit"
+      },
+      {
+        "id": "horizon-prefix-mismatch-count",
+        "metricId": "horizon-prefix-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which a longer horizon changes a day of the shorter one"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "e7e26e3df5c80c4a49d40e5bb7b619361ec7ffc2ec3af464c35008d684b11c21",
+  "attempt": {
+    "id": "GF-M07-attempt-1",
+    "runId": "GF-M07",
+    "manifestId": "5c2951b2eb5e51b38824db4f772d1edc6854fe2ba2e3a97f7af61219a37b1d62",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T17:03:25.058Z"
+  },
+  "receipt": {
+    "id": "GF-M07-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M07",
+    "attemptId": "GF-M07-attempt-1",
+    "manifestId": "5c2951b2eb5e51b38824db4f772d1edc6854fe2ba2e3a97f7af61219a37b1d62",
+    "modelVersionId": "liquidity-stress-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M07",
+      "sha256": "66e0a3538c7298d6cdfc2911f66ec0ccca70a2fa79c46b3c1a8d1a023205ab6b",
+      "mediaType": "application/json",
+      "bytes": 9949
+    },
+    "createdAt": "2026-12-27T17:04:55.926Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M07-result-1",
+    "experimentId": "GF-M07",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M07",
+      "status": "passed",
+      "sourceRevision": "7db1a4d40c0bf93c9b7b716c25f5bfc3963c69ce"
+    },
+    "attemptId": "GF-M07-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "5c2951b2eb5e51b38824db4f772d1edc6854fe2ba2e3a97f7af61219a37b1d62",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "92d469de20ba6417b765849395b1f831fb2ec23da8db78a20338ee93eec479c9",
+    "criteriaDigest": "e7e26e3df5c80c4a49d40e5bb7b619361ec7ffc2ec3af464c35008d684b11c21",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 17,
+        "unit": "checks",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "state-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 511,
+        "interval": null
+      },
+      {
+        "id": "balance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 57113,
+        "interval": null
+      },
+      {
+        "id": "collateral-mismatch-count",
+        "value": 0,
+        "unit": "assets",
+        "denominator": 355,
+        "interval": null
+      },
+      {
+        "id": "event-accounting-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 511,
+        "interval": null
+      },
+      {
+        "id": "list-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "gap-sufficiency-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 71,
+        "interval": null
+      },
+      {
+        "id": "horizon-prefix-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 511,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unmet-count",
+        "value": 323,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "restricted-unmet-count",
+        "value": 57,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "monetized-count",
+        "value": 146,
+        "unit": "assets",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "observed-run-off-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "regulatory-ratio-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 532,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M07-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T17:03:25.058Z",
+    "completedAt": "2026-12-27T17:04:55.926Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric observed-run-off-error has no value (protocol): unavailable: no permitted record of an observed liquidity stress is part of this study",
+      "metric regulatory-ratio-agreement has no value (protocol): unavailable: no reviewed jurisdiction rule pack is supplied"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M07",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M07-attempt-1",
+    "status": "passed",
+    "sourceRevision": "7db1a4d40c0bf93c9b7b716c25f5bfc3963c69ce",
+    "manifestId": "5c2951b2eb5e51b38824db4f772d1edc6854fe2ba2e3a97f7af61219a37b1d62",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "92d469de20ba6417b765849395b1f831fb2ec23da8db78a20338ee93eec479c9",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 17,
+        "description": "Every hand-derived check of the frozen liquidity-2026-12-03 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "state-mismatch-count",
+        "metricId": "state-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose state, first unmet obligation (event, date, account, required, available and missing amount) or number of days covered differs from the recomputation, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "balance-mismatch-count",
+        "metricId": "balance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Opening, received, paid or closing amounts of either account on any day, closing totals, scheduled outflows, settled events or coverage ratios that differ from the running totals"
+      },
+      {
+        "id": "collateral-mismatch-count",
+        "metricId": "collateral-mismatch-count",
+        "unit": "assets",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Collateral rows whose proceeds, cash date or state differs from the recomputation"
+      },
+      {
+        "id": "event-accounting-mismatch-count",
+        "metricId": "event-accounting-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions in which an event with a cash date is not exactly once in the settled events or the open events, or an open event has another date, amount, account or source than supplied"
+      },
+      {
+        "id": "list-order-dependence-count",
+        "metricId": "list-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which listing the flows and the collateral in reverse order changes anything but the order of the collateral rows"
+      },
+      {
+        "id": "gap-sufficiency-mismatch-count",
+        "metricId": "gap-sufficiency-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions with an unmet obligation in which opening cash of the same account that is higher by the reported gap does not pay that obligation, or opening cash that is higher by the gap less one minor unit does not leave the same obligation unmet by exactly one minor unit"
+      },
+      {
+        "id": "horizon-prefix-mismatch-count",
+        "metricId": "horizon-prefix-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which a longer horizon changes a day of the shorter one"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 17,
+        "unit": "checks",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "state-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 511,
+        "interval": null
+      },
+      {
+        "id": "balance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 57113,
+        "interval": null
+      },
+      {
+        "id": "collateral-mismatch-count",
+        "value": 0,
+        "unit": "assets",
+        "denominator": 355,
+        "interval": null
+      },
+      {
+        "id": "event-accounting-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 511,
+        "interval": null
+      },
+      {
+        "id": "list-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "gap-sufficiency-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 71,
+        "interval": null
+      },
+      {
+        "id": "horizon-prefix-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 120,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 511,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unmet-count",
+        "value": 323,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "restricted-unmet-count",
+        "value": 57,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "monetized-count",
+        "value": 146,
+        "unit": "assets",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "observed-run-off-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "regulatory-ratio-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 532,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric observed-run-off-error has no value (protocol): unavailable: no permitted record of an observed liquidity stress is part of this study",
+      "metric regulatory-ratio-agreement has no value (protocol): unavailable: no reviewed jurisdiction rule pack is supplied"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "66e0a3538c7298d6cdfc2911f66ec0ccca70a2fa79c46b3c1a8d1a023205ab6b"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M07.json",
+    "sha256": "66e0a3538c7298d6cdfc2911f66ec0ccca70a2fa79c46b3c1a8d1a023205ab6b",
+    "bytes": 9949,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M07\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 120,\n  \"modelDefinitionId\": \"model-liquidity-stress-engine\",\n  \"protocolSha256\": \"c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b\",\n  \"population\": {\n    \"study\": \"liquidity-2026-12-03\",\n    \"inputSha256\": \"b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e\",\n    \"referenceCases\": 10,\n    \"modelExecutions\": 532\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"running totals in gfm_measures/gf_m07.py from the declared conventions of liquidity-stress-1.0.0: every movement is put in one list by date, by the declared order of kinds and then by id; the balance of an account after any movement is its opening balance plus the sum of the movements up to there; the first movement that would make a sum negative is the first unmet obligation, and nothing after it is settled; stressed contract amounts are rounded half to even and collateral proceeds are rounded down; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 17,\n      \"description\": \"Every hand-derived check of the frozen liquidity-2026-12-03 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"state-mismatch-count\",\n      \"metricId\": \"state-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Computed executions whose state, first unmet obligation (event, date, account, required, available and missing amount) or number of days covered differs from the recomputation, or a case of the grid outside the refusal list that returns an error\"\n    },\n    {\n      \"id\": \"balance-mismatch-count\",\n      \"metricId\": \"balance-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Opening, received, paid or closing amounts of either account on any day, closing totals, scheduled outflows, settled events or coverage ratios that differ from the running totals\"\n    },\n    {\n      \"id\": \"collateral-mismatch-count\",\n      \"metricId\": \"collateral-mismatch-count\",\n      \"unit\": \"assets\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Collateral rows whose proceeds, cash date or state differs from the recomputation\"\n    },\n    {\n      \"id\": \"event-accounting-mismatch-count\",\n      \"metricId\": \"event-accounting-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Computed executions in which an event with a cash date is not exactly once in the settled events or the open events, or an open event has another date, amount, account or source than supplied\"\n    },\n    {\n      \"id\": \"list-order-dependence-count\",\n      \"metricId\": \"list-order-dependence-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which listing the flows and the collateral in reverse order changes anything but the order of the collateral rows\"\n    },\n    {\n      \"id\": \"gap-sufficiency-mismatch-count\",\n      \"metricId\": \"gap-sufficiency-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions with an unmet obligation in which opening cash of the same account that is higher by the reported gap does not pay that obligation, or opening cash that is higher by the gap less one minor unit does not leave the same obligation unmet by exactly one minor unit\"\n    },\n    {\n      \"id\": \"horizon-prefix-mismatch-count\",\n      \"metricId\": \"horizon-prefix-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which a longer horizon changes a day of the shorter one\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"state-mismatch-count\": \"passed\",\n    \"balance-mismatch-count\": \"passed\",\n    \"collateral-mismatch-count\": \"passed\",\n    \"event-accounting-mismatch-count\": \"passed\",\n    \"list-order-dependence-count\": \"passed\",\n    \"gap-sufficiency-mismatch-count\": \"passed\",\n    \"horizon-prefix-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m07.py\",\n    \"sha256\": \"798a4ced9443c7bdeb2b883e577f227d9c1d8999863b93dbce10fc7e0eee8d61\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 17.0,\n      \"unit\": \"checks\",\n      \"denominator\": 17,\n      \"interval\": null\n    },\n    {\n      \"id\": \"state-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 511,\n      \"interval\": null\n    },\n    {\n      \"id\": \"balance-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 57113,\n      \"interval\": null\n    },\n    {\n      \"id\": \"collateral-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"assets\",\n      \"denominator\": 355,\n      \"interval\": null\n    },\n    {\n      \"id\": \"event-accounting-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 511,\n      \"interval\": null\n    },\n    {\n      \"id\": \"list-order-dependence-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 120,\n      \"interval\": null\n    },\n    {\n      \"id\": \"gap-sufficiency-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 71,\n      \"interval\": null\n    },\n    {\n      \"id\": \"horizon-prefix-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 120,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 20,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 511.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unmet-count\",\n      \"value\": 323.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"restricted-unmet-count\",\n      \"value\": 57.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"monetized-count\",\n      \"value\": 146.0,\n      \"unit\": \"assets\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"observed-run-off-error\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"regulatory-ratio-agreement\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 532,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"observed-run-off-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted record of an observed liquidity stress is part of this study\"\n    },\n    \"regulatory-ratio-agreement\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no reviewed jurisdiction rule pack is supplied\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

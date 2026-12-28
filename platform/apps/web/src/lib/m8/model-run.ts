@@ -156,6 +156,8 @@ const RUN_ERRORS: Record<string, string> = {
   not_found: "The version, the workspace model or the run is not available to this session.",
   idempotency_conflict: "This request was already used for other inputs. Start the run again.",
   valuation_activation_unavailable: "This version has no current activation in this project, so no run was started.",
+  model_version_suspended: "This version is suspended in this project, so no run was started. Stored runs can still be opened.",
+  model_use_not_current: "No approved use of this version is current in this project, so no run was started. Stored runs can still be opened.",
   valuation_version_unsupported: "The service cannot run this version.",
   valuation_version_binding_mismatch: "The service's model does not match this version, so no run was started.",
   valuation_model_revision_changed: "The workspace model changed. Check access again, then start the run again.",
@@ -205,6 +207,8 @@ export type Money = { currency: string; minorDigits: number } | null;
 export const moneyOfRun = (run: Pick<ShownRun, "input" | "output">): Money => moneyOf(run.output) ?? moneyOf(run.input);
 
 const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+/** An exact value longer than this hides its size, so the rounded value stands first. */
+export const LONG = 24;
 /** A stored value for reading. No digit is dropped; an amount gets its decimals only when the run states its currency. */
 export function readable(name: string, value: unknown, money: Money): string {
   const text = exactText(value);
@@ -213,7 +217,8 @@ export function readable(name: string, value: unknown, money: Money): string {
   if (text === "") return "None";
   const ratio = isFraction(value) ? /^(-?\d+)\/(\d+)$/.exec(text) : null;
   if (ratio && Number(ratio[2]) !== 0) {
-    const exact = ratio[2] === "1" ? ratio[1]!.replace("-", "−") : `${text} (about ${Number((Number(ratio[1]) / Number(ratio[2])).toPrecision(6))})`;
+    const about = Number((Number(ratio[1]) / Number(ratio[2])).toPrecision(6));
+    const exact = ratio[2] === "1" ? ratio[1]!.replace("-", "−") : text.length > LONG && Number.isFinite(about) ? `about ${about} (exactly ${text})` : `${text} (about ${about})`;
     // A fraction of a cent has no decimals to show, so it stays in minor units and says so.
     return unitText(name) === "minor units" ? `${exact} minor units` : exact;
   }

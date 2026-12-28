@@ -217,7 +217,7 @@ function isDay(text: string) {
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === text;
 }
 
-const KNOWN = new Set(["$schema", "$defs", "$ref", "type", "const", "enum", "properties", "required", "additionalProperties", "items", "minItems", "maxItems",
+const KNOWN = new Set(["$schema", "$comment", "$defs", "$ref", "type", "const", "enum", "properties", "required", "additionalProperties", "items", "minItems", "maxItems",
   "uniqueItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "pattern", "format", "oneOf", "anyOf", "allOf", "not",
   "if", "then", "else", "title", "description", "default"]);
 const same = (a: unknown, b: unknown) => sorted(a) === sorted(b);

@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 52,
-    "experimentPassed": 51,
+    "withExperiment": 57,
+    "experimentPassed": 56,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 14,
-    "noAdmittedEvidence": 26,
-    "declaredVersions": 161,
+    "referenceStudiesOnly": 10,
+    "noAdmittedEvidence": 25,
+    "declaredVersions": 163,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
-    "studyOutcomeDisagreementModels": 4,
-    "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 34,
+    "studyOutcomeDisagreementModels": 6,
+    "studyOutcomeDisagreementPairs": 7,
+    "modelsWithRoutedApiVersion": 39,
     "ownersAssigned": 0
   },
   "models": [
@@ -103,8 +103,17 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "fcc34c0fa27953e2ffbdd3f678ccae7c94a5cb1ede8197a53d7032bc019dcd10",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
         {
           "studyId": "portfolio-2026-12-03",
@@ -119,14 +128,14 @@
           "version": "black-litterman-returns-1.0.0",
           "file": "black-litterman-returns-1.0.0.json",
           "sha256": "47ab79a36e59dce126108b603205669bf66dbd91bd63ea208daab6d964e08489",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         },
         {
           "version": "portfolio-optimiser-1.0.0",
           "file": "portfolio-optimiser-1.0.0.json",
           "sha256": "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
-          "relation": "no_registered_experiment",
+          "relation": "admitted_version",
           "importClosure": "incomplete"
         }
       ],
@@ -156,8 +165,20 @@
           }
         }
       ],
-      "disagreements": [],
-      "routedApiVersions": [],
+      "disagreements": [
+        {
+          "studyId": "gfm02-regime-distribution",
+          "studyExperimentId": "GF-M02-RD",
+          "studyProtocolSha256": "fc5690056127314732281a1107e8d44e7af21266368ac47bca3fbd78e9a08049",
+          "studyStatus": "inconclusive",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "fcc34c0fa27953e2ffbdd3f678ccae7c94a5cb1ede8197a53d7032bc019dcd10",
+          "direction": "experiment_passed_study_inconclusive"
+        }
+      ],
+      "routedApiVersions": [
+        "portfolio-optimiser-1_0_0"
+      ],
       "issue": 115,
       "owner": "unassigned"
     },
@@ -389,8 +410,17 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
         {
           "studyId": "liquidity-2026-12-03",
@@ -405,14 +435,14 @@
           "version": "liquidity-stress-1.0.0",
           "file": "liquidity-stress-1.0.0.json",
           "sha256": "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
-          "relation": "no_registered_experiment",
+          "relation": "admitted_version",
           "importClosure": "incomplete"
         },
         {
           "version": "liquidity-stress-1.1.0",
           "file": "liquidity-stress-1.1.0.json",
           "sha256": "f10d8dc539f27a7194e4fd083b001b6a4f0acdb7b5153701e1d2824868abe355",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         }
       ],
@@ -430,8 +460,20 @@
           }
         }
       ],
-      "disagreements": [],
-      "routedApiVersions": [],
+      "disagreements": [
+        {
+          "studyId": "gfm07-liquidity-early-warning",
+          "studyExperimentId": "GF-M07",
+          "studyProtocolSha256": "8a0a38e080c02e4fecc61314e57ad7815ca652acd7613acd2120ac7937aae882",
+          "studyStatus": "inconclusive",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b",
+          "direction": "experiment_passed_study_inconclusive"
+        }
+      ],
+      "routedApiVersions": [
+        "liquidity-stress-1_0_0"
+      ],
       "issue": 120,
       "owner": "unassigned"
     },
@@ -2035,22 +2077,46 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "fb92025e1d859034ace1b12542d184f053d491c02faefcdc84e4415af231fe71",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
         {
           "studyId": "vc-portfolio-owner-reference",
           "status": "passed"
+        },
+        {
+          "studyId": "vc-portfolio-s04-2026-12-04",
+          "status": "passed"
         }
       ],
       "referencePlans": [
-        "vc-portfolio-owner-reference"
+        "vc-portfolio-owner-reference",
+        "vc-portfolio-s04-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "vc-portfolio-1.0.0",
+          "file": "vc-portfolio-1.0.0.json",
+          "sha256": "bdc22677980e60326fae9dc87c3fd46032faabc989bc86ed6115cbf0877e9475",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "vc-portfolio-1_0_0"
+      ],
+      "issue": 146,
       "owner": "unassigned"
     },
     {
@@ -2409,22 +2475,40 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "a6298cffd338b53012429ff26ecf7130db0b7baf7be468adb3f04480d21bfd9e",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "fund-performance-101-2026-12-27",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "fund-performance-101-2026-12-27"
+      ],
       "declaredVersions": [
         {
           "version": "fund-performance-1.0.1",
           "file": "fund-performance-1.0.1.json",
-          "sha256": "732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e",
-          "relation": "no_registered_experiment",
+          "sha256": "c1943f3bc93594975ad7b9369ce475b0082dcfdd492a8fd8fb80772c5c523227",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "fund-performance-1_0_1"
+      ],
       "issue": 152,
       "owner": "unassigned"
     },
@@ -4160,8 +4244,17 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "9a3902bc38a6addd1b8795c41edd8788368925e013b941086c8fce47b6a51483",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
         {
           "studyId": "risk-parity-scaled-2026-12-03",
@@ -4171,11 +4264,21 @@
       "referencePlans": [
         "risk-parity-scaled-2026-12-03"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "risk-parity-1.0.1",
+          "file": "risk-parity-1.0.1.json",
+          "sha256": "62b2d670ce54f263e156db100bbbc4cf7d9182c1c5f00f48c50d9dafc57ab17e",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "risk-parity-1_0_1"
+      ],
+      "issue": 182,
       "owner": "unassigned"
     },
     {

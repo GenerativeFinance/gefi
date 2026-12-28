@@ -134,6 +134,41 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
     dependencies: ["reference_common"],
   },
+  "vc-portfolio-1_0_0": {
+    // GF-M33 adds up supplied holdings before fees. It checks no mark and reports to nobody.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-vc-portfolio-tracker", module: "vc_portfolio", tag: "vc-portfolio-1.0.0",
+    declarationDigest: "bdc22677980e60326fae9dc87c3fd46032faabc989bc86ed6115cbf0877e9475",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
+  },
+  "portfolio-optimiser-1_0_0": {
+    // GF-M02 finds the best weights under supplied limits. It forecasts no return and no risk.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-portfolio-optimiser", module: "portfolio_optimiser", tag: "portfolio-optimiser-1.0.0",
+    declarationDigest: "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
+    dependencies: ["portfolio_math", "reference_common"],
+  },
+  "liquidity-stress-1_0_0": {
+    // GF-M07 plays supplied payments day by day and stops before the first one that cannot be met. It moves no money.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-liquidity-stress-engine", module: "liquidity_stress", tag: "liquidity-stress-1.0.0",
+    declarationDigest: "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
+    dependencies: ["reference_common"],
+  },
+  "risk-parity-1_0_1": {
+    // GF-M70 finds the weights that match supplied shares of the risk. It places no order and borrows nothing.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-risk-parity-allocator", module: "risk_parity", tag: "risk-parity-1.0.1",
+    declarationDigest: "62b2d670ce54f263e156db100bbbc4cf7d9182c1c5f00f48c50d9dafc57ab17e",
+    dependencies: ["portfolio_math", "portfolio_optimiser", "reference_common"],
+  },
+  "fund-performance-1_0_1": {
+    // GF-M40 1.0.1 keeps its rate as text, so that the stated residual holds. It is not fund-performance-1.0.0.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-fund-performance-engine", module: "fund_performance_101", entry: "fund_performance", tag: "fund-performance-1.0.1",
+    declarationDigest: "c1943f3bc93594975ad7b9369ce475b0082dcfdd492a8fd8fb80772c5c523227",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance"],
+  },
   "cap-table-1_0_0": {
     // GF-M34 replays supplied share events. It is no share register, and it issues nothing.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -270,6 +305,12 @@ const moduleHashes: Record<string, string> = {
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
   vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
   growth_equity: "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+  vc_portfolio: "0807d67ce6a7a6db3c3935e51c8c152bbed3fddd7b77999a3c179a15a00f5393",
+  liquidity_stress: "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208",
+  portfolio_math: "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc",
+  portfolio_optimiser: "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3",
+  risk_parity: "673ebe12a7a8e1ee2548ce1bd29b045480f00cc29d3a730d8b0bdcf996983bf8",
+  fund_performance_101: "a0a77e55ccd81ca59c83fd6a8dda88875510af5a026ece67af813444a348a2da",
   fund_performance: "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23",
   sparse_dated_returns: "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31",
   project_finance: "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
@@ -376,6 +417,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     const names = (spec.contract === "fund"
       ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
       : ["__init__", "cash", spec.module, ...spec.dependencies]);
+    // The list above already has `cash`. A repeated name would only show later, as a refused run.
+    if (new Set(names).size !== names.length) throw new Error("valuation_producer_module_repeated");
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");

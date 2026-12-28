@@ -75,6 +75,17 @@ const MODELS: Model[] = [
   { experiment: "GF-M34", versionId: "cap-table-1_0_0", tag: "cap-table-1.0.0", study: "cap-table-s04-2026-12-04" },
   { experiment: "GF-M37", versionId: "follow-on-1_0_0", tag: "follow-on-1.0.0", study: "follow-on-s04-2026-12-04" },
   { experiment: "GF-M41", versionId: "capital-budgeting-1_0_1", tag: "capital-budgeting-1.0.1", study: "capital-budgeting-101-2026-12-15" },
+  { experiment: "GF-M33", versionId: "vc-portfolio-1_0_0", tag: "vc-portfolio-1.0.0", study: "vc-portfolio-s04-2026-12-04",
+    // The same payments without the money that the investors paid in.
+    blocked: { reason: "unfunded", input: cases => ({ ...cases[0]!.input, openingCashMinor: "0", fundingEvents: [], lpDistributions: [] }) } },
+  { experiment: "GF-M40", versionId: "fund-performance-1_0_1", tag: "fund-performance-1.0.1", study: "fund-performance-101-2026-12-27" },
+  { experiment: "GF-M02", versionId: "portfolio-optimiser-1_0_0", tag: "portfolio-optimiser-1.0.0", study: "portfolio-2026-12-03", passes: "optimal",
+    blocked: { input: cases => cases.find(entry => entry.id === "infeasible_budget")!.input, reason: "infeasible" } },
+  { experiment: "GF-M70", versionId: "risk-parity-1_0_1", tag: "risk-parity-1.0.1", study: "risk-parity-scaled-2026-12-03", passes: "computed_provisional",
+    // Weights of two assets that must both stay under two fifths cannot add up to one.
+    blocked: { input: cases => ({ ...cases[0]!.input, limits: { ...(cases[0]!.input.limits as Input), upper: ["0.4", "0.4"] } }), reason: "infeasible_exact_risk_budgets_under_limits" } },
+  { experiment: "GF-M07", versionId: "liquidity-stress-1_0_0", tag: "liquidity-stress-1.0.0", study: "liquidity-2026-12-03", passes: "computed_provisional",
+    blocked: { input: cases => cases.find(entry => entry.id === "clustered")!.input, reason: "truncated_first_unmet_obligation" } },
 ];
 /** Every number to 11 decimals, so that two computers agree on it. */
 const rounded = (value: unknown): unknown => typeof value === "number" ? Math.round(value * 1e11) / 1e11 + 0 : Array.isArray(value) ? value.map(rounded)
@@ -172,7 +183,7 @@ if (!database) {
         if (member.rounded) expect(rounded(output), id).toEqual(rounded(observed)); else expect(output, id).toEqual(observed);
         // GF-M61 states no computation status. It says whether its signal is suspended.
         const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : member.stops ?? "blocked", reason: observed.code ?? state });
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? state });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -180,7 +191,7 @@ if (!database) {
         const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;
         expect(wire).toMatchObject({ status: member.stops ?? "blocked", reason });
         expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] }
-          : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : { computationStatus: reason });
+          : member.experiment === "GF-M33" ? { fundingStatus: reason } : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : { computationStatus: reason });
       }
       expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       return seen;
@@ -254,6 +265,21 @@ if (!database) {
     }, 120_000);
     it("GF-M41 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[22]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M33 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[23]!)).toEqual({ passed: 4, blocked: 0, refused: 3 });
+    }, 120_000);
+    it("GF-M40 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[24]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M02 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[25]!)).toEqual({ passed: 8, blocked: 2, refused: 0 });
+    }, 120_000);
+    it("GF-M70 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[26]!)).toEqual({ passed: 5, blocked: 5, refused: 0 });
+    }, 120_000);
+    it("GF-M07 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[27]!)).toEqual({ passed: 4, blocked: 5, refused: 1 });
     }, 120_000);
   });
 }
