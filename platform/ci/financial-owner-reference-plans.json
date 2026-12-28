@@ -9766,5 +9766,229 @@
         }
       }
     }
+  },
+  {
+    "id": "stat-arb-hand-2026-12-27",
+    "modelDefinitionId": "model-statistical-arbitrage-engine",
+    "producer": "gefi_quant.stat_arb_causal.stat_arb_causal",
+    "fixtureSha256": "18f6502e03090cd996437deb46e14754fbd1e520426da1a11c1f67ac88218bb2",
+    "protocolDigest": "71a1f52fa5573dc37289e2f179e6e41af09613cd8f3411d749780c74aff5ecce",
+    "population": [
+      "a_name_ends_while_it_is_held",
+      "a_name_that_does_not_swing_back",
+      "a_name_that_ends_in_training",
+      "missing_settlement_return_rejected",
+      "no_loan_for_the_bought_name_is_no_problem",
+      "no_loan_for_the_sold_name",
+      "no_signal_above_the_limit",
+      "one_bar_later_the_swing_is_over",
+      "proof_required_blocked",
+      "test_inside_the_training_range_rejected",
+      "two_names_that_swing_back",
+      "weight_above_its_limit"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "replay outcome",
+        "denominator": 1
+      },
+      "folds.0.candidateScores.0.validationNetPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.candidateScores.1.validationNetPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "folds.0.rows.1.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.1.weights.a": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.2.closingExposuresBeforeUnwind.b": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.2.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "folds.0.rows.2.weights.a": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.2.weights.b": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.3.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.3.rebalanceTurnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "folds.0.rows.3.weights.a": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.4.rebalanceTurnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.4.terminalTurnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "summary.borrowCost": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.fundingCost": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 4
+      },
+      "summary.maxDrawdownFractionOfInitialCapital": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.netPnlFractionOfInitialCapital": {
+        "unit": "fraction of the first capital",
+        "denominator": 9
+      },
+      "summary.transactionCost": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.turnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 5
+      },
+      "folds.0.fits.a.alpha": {
+        "unit": "return of one bar",
+        "denominator": 1
+      },
+      "folds.0.fits.b.residualStd": {
+        "unit": "return of one bar",
+        "denominator": 1
+      },
+      "folds.0.fits.a.beta": {
+        "unit": "return of the asset for one unit of market return",
+        "denominator": 1
+      },
+      "folds.0.fits.a.lag1Autocorrelation": {
+        "unit": "correlation",
+        "denominator": 1
+      },
+      "folds.0.fits.slow.lag1Autocorrelation": {
+        "unit": "correlation",
+        "denominator": 1
+      },
+      "folds.0.fits.a.pValueMeanReversion": {
+        "unit": "approximate probability",
+        "denominator": 1
+      },
+      "folds.0.fits.slow.pValueMeanReversion": {
+        "unit": "approximate probability",
+        "denominator": 1
+      },
+      "folds.0.innerFormationNames": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.outerFormationNames": {
+        "unit": "names of assets",
+        "denominator": 3
+      },
+      "folds.0.rows.2.unavailableBorrowIds": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.rows.3.delistedIds": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.rows.4.unavailablePriceIds": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.multipleTestingSensitivity.benjamini_hochberg.candidateCount": {
+        "unit": "count of names",
+        "denominator": 1
+      },
+      "folds.0.multipleTestingSensitivity.bonferroni.candidateCount": {
+        "unit": "count of names",
+        "denominator": 1
+      },
+      "folds.0.multipleTestingSensitivity.none.candidateCount": {
+        "unit": "count of names",
+        "denominator": 2
+      },
+      "folds.0.rows.0.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 1
+      },
+      "folds.0.rows.1.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 1
+      },
+      "folds.0.rows.2.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 4
+      },
+      "folds.0.rows.4.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 1
+      },
+      "folds.0.rows.2.decisionBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "folds.0.rows.2.fillBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "folds.0.selectedThreshold": {
+        "unit": "standard deviations of the residual",
+        "denominator": 2
+      },
+      "summary.annualizedSharpeToZeroIIDDiagnostic": {
+        "unit": "ratio of mean to deviation for one year",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "7bc3360522f1568c913c492d62f38bccd095740b475d4435b2fd7a0627144a7a",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M57",
+      "algorithmVersion": "stat-arb-causal-1.0.0",
+      "unitlessOutcomes": {
+        "test_inside_the_training_range_rejected": {
+          "errorCode": "TRAIN_TEST_OVERLAP",
+          "field": "folds"
+        },
+        "missing_settlement_return_rejected": {
+          "errorCode": "DELISTING_RETURN_REQUIRED",
+          "field": "assets.delistingReturn"
+        }
+      }
+    }
   }
 ]
