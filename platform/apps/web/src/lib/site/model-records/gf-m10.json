@@ -9,8 +9,11 @@
   "file": "fraud-graph-1.0.0.json",
   "source": 2,
   "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded fraud study measured this one, which scores accounts. The other version scores one payment with the same rule.",
-  "others": [{"file":"fraud-graph-transaction-1.0.0.json","example":"fraud-graph-transaction-1.0.0-example.json"}],
+  "reason": "Three versions were declared when this record was built. The recorded fraud study measured this one, which scores accounts. The version fraud-graph-transaction-1.0.0 scores one payment with the same rule, and fraud-graph-escalation-1.0.0 says which payments a chosen policy sends to a person.",
+  "others": [
+   {"file":"fraud-graph-escalation-1.0.0.json","example":"fraud-graph-escalation-1.0.0-example.json"},
+   {"file":"fraud-graph-transaction-1.0.0.json","example":"fraud-graph-transaction-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/fraud_graph.py","entry":"gefi_quant.fraud_graph.build_graph_features"}
  },
  "question": {
@@ -112,6 +115,16 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["fraud-graph-escalation-1.0.0"],
+   "items": [
+    {"text":"Blocking, approving or clearing a payment, or any customer-facing action, without a person deciding.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Reporting rule points or outcomes as a fraud probability.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Any claim that the policy detects fraud: the registered study of the underlying score failed.","source":4,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -129,6 +142,7 @@
   {"path":"platform/evaluation/protocols/gfm10-fraud-graph-v1.json","sha256":"b7fe55f994f90330dcc82bc0a932c2b07e7a6e513c5a9600153a09c4d51b0757"},
   {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
   {"path":"platform/services/quant-engine/declarations/fraud-graph-1.0.0.json","sha256":"de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81"},
-  {"path":"platform/services/quant-engine/declarations/fraud-graph-1.0.0-example.json","sha256":"65b542e38badf316df7fe9bc44d104b9707ae560f290cdd27bcb835a6aa72092"}
+  {"path":"platform/services/quant-engine/declarations/fraud-graph-1.0.0-example.json","sha256":"65b542e38badf316df7fe9bc44d104b9707ae560f290cdd27bcb835a6aa72092"},
+  {"path":"platform/services/quant-engine/declarations/fraud-graph-escalation-1.0.0.json","sha256":"ea6edc89030c4ccf11e81e8495ea480ca2e28ed54e8d5021c3c1761507771f9d"}
  ]
 }

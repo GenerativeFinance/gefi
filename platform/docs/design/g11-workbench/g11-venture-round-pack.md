@@ -1,10 +1,10 @@
 # G11 · Venture round pack
 
-> Board specification for implementation (#1261). Written from the executed Northwind fixture and the merged request rules; not exported from a design canvas. No screen here has been rendered or tested in a browser. #1294 builds the page.
+> Board specification for implementation (#1261). Written from the executed Northwind fixture and the merged request rules; not exported from a design canvas. The page is on `main` (#1294). "Checked and not checked" below says what was tested in a browser.
 
-**Route:** `/venture-round-pack?project=<project id>` (proposed) · **File:** `(workspace)/venture-round-pack/page.tsx`
+**Route:** `/venture-round-pack?project=<project id>` · **File:** `(workspace)/venture-round-pack/page.tsx`
 
-**Decision:** the repository owner chose this as the first paid workflow on 23 December 2026 (#1255 part 1, first row). The persona, the public wording, the model display labels and the origin words are still open.
+**Decision:** the repository owner chose this as the first paid workflow on 23 December 2026 (#1255 part 1, first row). The persona, the public wording, the model display labels and the origin words were decided on 23 and 24 December 2026 (#1255 parts 1 and 3).
 
 **Fixture:** "Fictional fixture" on every screen: Northwind Series A, project PRJ-014 Atlas Runway Plan. Every figure comes from [`data/northwind-vc.json`](data/northwind-vc.json), which was made by running GF-M32 and GF-M38. Tables marked "generated" come from [`data/g11-venture-round-pack.json`](data/g11-venture-round-pack.json). To change them, change the source or `apps/web/scripts/venture-round-pack-board.mjs` and run it with `--write`.
 
@@ -151,7 +151,7 @@ Below it: "This checks the arithmetic on example cases. It does not check your i
 
 ### G11-S26 · Send for review
 
-Shows the review state and one link. Sending needs a current valuation run and a current runway run. The page does not record approvals. Until #1264 serves review requests, the panel reads "Review requests are not available yet" and the button is absent.
+Shows the review state and one link. Sending needs a current valuation run and a current runway run. The page does not record approvals. Before both runs exist the panel reads "Calculate both parts before sending for review." (`G11-S26.notready`). A run made later has its own reviews and never takes over earlier ones.
 
 The provenance strip from `G11-S15` closes every screen that shows figures.
 
@@ -166,12 +166,12 @@ Generated from the fixture's refusal cases. A refusal is an answer, not a page e
 | `G11-S22.ownershipabove100` | Ownership above 100%: the investment exceeds the implied post-money. | `infeasible_ownership_above_one` | blocked | The investment requires more than 100% ownership. The calculated values are retained for diagnosis. | Pre-money USD −3,878,000.00; ownership needed now 445.6% (2500/561) | investment | vc-valuation-refusals.ts |
 | `G11-S22.dilutionafterexit` | Dilution after exit: rounds must fall between the valuation date and the exit date. | `DILUTION_DATE_ORDER` | failed | All future dilution rounds must occur before exit. This case produced no valuation. | No value is shown | the round after exit | vc-valuation-refusals.ts |
 | `G11-S22.fixedmultiplewithdaycount` | Fixed multiple with a day count: a multiple target takes no day count. | `TARGET_TERMS_REQUIRED` | failed | A fixed multiple target cannot specify a day-count convention. This case produced no valuation. | No value is shown | target | vc-valuation-refusals.ts |
-| `G11-S22.annualtargetpartyear` | An annual target needs whole 365-day years between valuation and exit. | `WHOLE_365_DAY_YEARS_REQUIRED` | failed | An annual target needs a whole number of 365-day years between the valuation and exit dates. This case produced no valuation. | No value is shown | exit date | proposed here |
-| `G11-S22.zeroexitequity` | Zero exit equity: net debt at exit is at least the exit enterprise value. | `no_exit_equity` | inconclusive | Net debt at exit is at least the exit enterprise value, so nothing is left for shareholders. Valuation and ownership are undefined. | No value is shown | net debt at exit | proposed here |
-| `G11-S22.toomanyrounds` | Too many rounds: at most 50 future rounds. | `DILUTION_LIMIT` | failed | There are more future rounds than the model accepts. This case produced no valuation. | No value is shown | the last round added | proposed here |
-| `G11-S24.futuredatedinput` | Future-dated runway input: the source observation is after the start date. | `FUTURE_OBSERVATION` | failed | The cash balance is dated after the start date. This case produced no runway. | No value is shown | observation date | proposed here |
-| `G11-S24.staleinputblocked` | Stale runway input, block policy: the observation is older than the permitted age. | `STALE_INPUT` | failed | The cash balance is older than the age you allow. This case produced no runway. | No value is shown | observation date | proposed here |
-| `G11-S24.staleinputwarned` | Stale runway input, warn policy: the run is kept with a stale-observation warning. | `stale_source_observation` | passed | The cash balance is older than the age you allow. The runway is shown with this warning because you chose to continue. | The runway panel, with the warning first | observation date | proposed here |
+| `G11-S22.annualtargetpartyear` | An annual target needs whole 365-day years between valuation and exit. | `WHOLE_365_DAY_YEARS_REQUIRED` | failed | An annual target needs a whole number of 365-day years between the valuation and exit dates. This case produced no valuation. | No value is shown | exit date | round-pack-results.ts |
+| `G11-S22.zeroexitequity` | Zero exit equity: net debt at exit is at least the exit enterprise value. | `no_exit_equity` | inconclusive | Net debt at exit is at least the exit enterprise value, so nothing is left for shareholders. Valuation and ownership are undefined. | No value is shown | net debt at exit | round-pack-results.ts |
+| `G11-S22.toomanyrounds` | Too many rounds: at most 50 future rounds. | `DILUTION_LIMIT` | failed | There are more future rounds than the model accepts. This case produced no valuation. | No value is shown | the last round added | round-pack-results.ts |
+| `G11-S24.futuredatedinput` | Future-dated runway input: the source observation is after the start date. | `FUTURE_OBSERVATION` | failed | The cash balance is dated after the start date. This case produced no runway. | No value is shown | observation date | round-pack-results.ts |
+| `G11-S24.staleinputblocked` | Stale runway input, block policy: the observation is older than the permitted age. | `STALE_INPUT` | failed | The cash balance is older than the age you allow. This case produced no runway. | No value is shown | observation date | round-pack-results.ts |
+| `G11-S24.staleinputwarned` | Stale runway input, warn policy: the run is kept with a stale-observation warning. | `stale_source_observation` | passed | The cash balance is older than the age you allow. The runway is shown with this warning because you chose to continue. | The runway panel, with the warning first | observation date | round-pack-view.tsx |
 <!-- /generated:refusals -->
 
 ## Other states
@@ -225,13 +225,12 @@ Generated from the fixture's refusal cases. A refusal is an answer, not a page e
 
 | Gap | Effect here | Owner |
 |---|---|---|
-| `vc-valuation-refusals.ts` covers four reasons; the fixture has ten cases | the six other messages above are proposals | #1294 |
 | Whether cash that ends on the round date is enough depends on the order of payments that day | `G11-S24.sameday` makes no claim | model owner decision, noted in `data/README.md` |
-| Review requests are not served | `G11-S26` cannot send | #1264 |
-| Origin words | results read "Synthetic fixture" for this fixture only; a real run's word is open | #1255 part 3 |
+| Origin words | results read "Synthetic fixture" for this fixture only; a real run in a project reads "First-party run" | #1255 part 3 |
 
 ## Checked and not checked
 
 - **Checked by test:** `src/lib/m8/venture-round-pack-board.test.mjs` resolves every path again, recalculates the headline values from the inputs without the model, and confirms the data and tables are current. `python3 evaluation/northwind_vc_fixture.py --check` reproduces the fixture.
 - **Checked by hand (23 Dec 2026):** the brief's closing "must not appear" list against this file and its data. No category appears. Currency and percentage figures here are traced through `data/DIGESTS.sha256`.
-- **Design only:** every screen, layout, focus rule and message. The acceptance tests above are for #1294 and have not been run.
+- **Tested in a browser:** `apps/web/scripts/venture-round-pack-browser-check.mjs` goes from the inputs to an approved, exported result against the real owner API and PostgreSQL. It reaches `G11-S22.dilutionafterexit` and `unavailable`, `G11-S20.changed` and `reopened`, `G11-S24.datesdiffer` and `reaches`, and the access states. No CI job starts that service for browser checks yet, so a person has to run it.
+- **Not reached by that check:** the other refusals in the table above. A test compares their messages with the page.

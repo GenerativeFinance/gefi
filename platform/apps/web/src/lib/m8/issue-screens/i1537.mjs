@@ -2236,7 +2236,7 @@ export class Screen extends ScreenLogic {
           ["Purpose", "Committee due diligence"],
           ["Content", "One figure: the 13-week net cash change. No lines. The other seven figures of CPY-0006 were not asked here"],
           ["Place", "It stays inside GeFi. No file leaves"],
-          ["Kept how long", "The terms do not say. Open, see #1253"],
+          ["Kept how long", "The terms do not say. GeFi’s general rule is the life of the project plus 90 days, or until a deletion request. Decided by the owner on 23 Dec 2026 (#1257), not built, not reviewed by counsel"],
           ["Taking it back", "A new terms revision stops later use. It cannot recall a copy somebody already saved"],
           ["Receipt", "Decision number, version and demo fingerprint"],
           ["Availability", "Decision only. CPY-0006 waits for the approval of the share and for M. Haddad, and issuing is held"],

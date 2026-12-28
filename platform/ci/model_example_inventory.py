@@ -54,6 +54,33 @@ SKIP = {"node_modules", ".next", "dist", "target", "__pycache__", ".git", ".open
 IDENTITY_KEYS = ("modelVersion", "modelVersionId", "version", "versionId", "declaration")
 NO_EXAMPLE_REASON = ("no example file next to the declaration and no published example names this version; "
                      "the model owner has recorded no reason (#1232 owner decision 3)")
+# What each version without an example has instead: (kind, file, name the file uses for the version when it differs).
+# `recorded_result` is a recorded result that names the version; `tests_only` a test in a counted group, with no recorded
+# result for this version. `check` names an entry that no longer holds. Whether a version may stay without an example is
+# the owner's decision (#1232 owner decision 3), so this records what there is and accepts nothing.
+STUDIES = "services/quant-engine/tests/reference_studies"
+INSTEAD = {
+    "carry-trade-1.1.0": ("tests_only", "evaluation/tests/test_carry_trade_successor_declaration.py"),
+    "deposit-behavior-1.0.0": ("recorded_result", f"{STUDIES}/deposit-behavior-2026-12-04-observed.json"),
+    "ecl-1.0.0": ("recorded_result", f"{STUDIES}/ecl-2026-12-04-observed.json"),
+    "fund-cash-dispersion-1.0.0": ("recorded_result", f"{STUDIES}/fund-cash-dispersion-2026-12-04-observed.json"),
+    "fund-cash-dispersion-1.1.0": ("tests_only", "evaluation/tests/test_fund_cash_text_seed.py"),
+    "irrbb-1.0.0": ("recorded_result", f"{STUDIES}/irrbb-2026-12-04-observed.json"),
+    "liquidity-stress-1.0.0": ("recorded_result", f"{STUDIES}/liquidity-2026-12-03-observed.json"),
+    "lp-treasury-1.0.0": ("recorded_result", f"{STUDIES}/treasury-2026-12-03-observed.json"),
+    "mbo-1.1.0": ("tests_only", "evaluation/tests/test_mbo_dated_declaration.py"),
+    "portfolio-optimiser-1.0.0": ("recorded_result", f"{STUDIES}/portfolio-2026-12-03-observed.json"),
+    "recapitalization-1.0.0": ("recorded_result", f"{STUDIES}/recapitalization-2026-12-04-observed.json"),
+    "recapitalization-1.1.0": ("recorded_result", "evaluation/results/gfm27-funding-priority/attempt-1.json"),
+    "renewable-1.1.0": ("recorded_result", f"{STUDIES}/renewable-v1-1-2026-12-09-observed.json"),
+    "securitization-waterfall-1.1.0": ("recorded_result", "evaluation/results/gfm50-waterfall/final-attempt-1.json", "securitization-1.1.0"),
+    "startup-1.0.0": ("recorded_result", f"{STUDIES}/startup-2026-12-04-observed.json"),
+}
+RESULTS = (STUDIES, "evaluation/results")
+INSTEAD_REASON = {
+    "recorded_result": "no example is published; {path} records results of this version",
+    "tests_only": "no example is published and no recorded result names this version; {path} tests it",
+}
 
 # Numbers, defaults and units that a guide restates from an example. Each claim is found in the guide text (a table row
 # by its first-cell label, or a regular expression whose groups are the restated values) and compared with the example
@@ -332,6 +359,36 @@ def static_rows(root: Path):
     return rows, unbound
 
 
+def instead_reason(version):
+    kind, path = INSTEAD.get(version, (None, None))[:2]
+    return INSTEAD_REASON[kind].format(path=path) if kind else NO_EXAMPLE_REASON
+
+
+def check_instead(root: Path, rows, groups):
+    """Every version without an example says what it has instead, and that still holds."""
+    out = []
+    for row in rows:
+        entry = INSTEAD.get(row["version"])
+        if row["examples"]:
+            if entry:
+                out.append(finding("instead_not_needed", row["declaration"], entry[1], "the version has an example now; remove its INSTEAD entry"))
+            continue
+        if not entry:
+            out.append(finding("no_example_reason_missing", row["declaration"], detail="no example, and INSTEAD does not say what there is"))
+            continue
+        kind, path, name = (*entry, row["version"])[:3]
+        if not (root / path).is_file():
+            out.append(finding("instead_missing", row["declaration"], path, "the cited file is not in the tree"))
+        elif kind == "recorded_result" and f'"{name}"' not in (root / path).read_text():
+            out.append(finding("instead_other_version", row["declaration"], path, f"the cited result does not name {name}"))
+        elif kind == "tests_only" and not group_of(groups, path):
+            out.append(finding("instead_unselected", row["declaration"], path, "no counted group selects the cited test"))
+        elif kind == "tests_only":
+            for result in sorted(p for folder in RESULTS for p in (root / folder).rglob("*.json") if f'"{name}"' in p.read_text()):
+                out.append(finding("instead_result_exists", row["declaration"], rel(root, result), f"a recorded result names {name}; cite it"))
+    return out
+
+
 def generate(root: Path, traced):
     rows, unbound = static_rows(root)
     groups = counted_groups(root)
@@ -355,7 +412,7 @@ def generate(root: Path, traced):
                                  else "named_by_node_test_only" if example["nodeTestsNaming"] else "unread")
             statuses.append(example["status"])
         row["status"] = min(statuses, key=RANK.index) if statuses else "no_executable_example"
-        row["reason"] = NO_EXAMPLE_REASON if not statuses else None
+        row["reason"] = instead_reason(row["version"]) if not statuses else None
     totals = {"declarations": len(rows)}
     for row in rows:
         totals[row["status"]] = totals.get(row["status"], 0) + 1
@@ -408,11 +465,14 @@ def check_inventory(root: Path, inventory):
                     continue
                 if replay["group"] and group_of(groups, test) != replay["group"]:
                     out.append(finding("replay_test_unselected", name, test, f"counted group {replay['group']} no longer selects it"))
+        reason = None if now["examples"] else instead_reason(now["version"])
+        if was_examples.keys() == now_examples.keys() and was.get("reason") != reason:
+            out.append(finding("reason_changed", name, detail=f"inventory {was.get('reason')} tree {reason}"))
         if now["published"] != was["published"]:
             out.append(finding("published_changed", name, detail=f"inventory {was['published']} tree {now['published']}"))
     if sorted(u["path"] for u in inventory.get("unboundExamples", [])) != unbound:
         out.append(finding("unbound_examples_changed", DOC_EXAMPLES, detail=f"tree {unbound}"))
-    return out
+    return out + check_instead(root, [r for r in rows if r["declaration"] in recorded], groups)
 
 
 def retrace(root: Path, inventory, jobs=4):

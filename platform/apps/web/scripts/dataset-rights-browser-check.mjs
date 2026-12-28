@@ -46,7 +46,7 @@ async function checkRegister(page) {
     await row.getByText(name, { exact: true }).waitFor();
     if (file) assert.ok((await section.getByTestId("source-register-file-" + entry.id).textContent()).includes(file), entry.id + ": file");
     await row.getByText("Not reviewed", { exact: true }).waitFor();
-    await row.getByText("Owner decision: not answered", { exact: true }).waitFor();
+    await row.getByText("Owner decision: recorded as answered", { exact: true }).waitFor();
     assert.match(
       await section.getByTestId("source-register-file-" + entry.id).textContent(),
       /Recorded note on owner decision #1257: /,

@@ -1597,8 +1597,7 @@ function View({ v }: { v: Values }) {
                             None yet
                             <br />
                             <span style={st.muted}>
-                              #1257 data classes, first sources and licence routing. Rows 1 and 2 were answered on 23 Dec 2026 according to
-                              #1850, later than the clock of this demo.
+                              #1257 data classes, first sources and licence routing. The owner answered all six rows on 23 and 25 Dec 2026, later than the clock of this demo. Counsel has not reviewed the answers.
                             </span>
                           </li>
                           <li style={st.logEntry}>
