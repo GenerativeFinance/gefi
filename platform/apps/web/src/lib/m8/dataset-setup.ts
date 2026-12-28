@@ -8,6 +8,14 @@ export type DatasetView = z.infer<typeof dataset>;
 export const setupResponse = z.object({ projectId: z.string(), readerId: z.string(), datasets: z.array(dataset), senders: z.array(z.object({ userId: z.string(), until: z.string().nullable(), effective: z.boolean() })),
   people: z.array(z.object({ userId: z.string(), name: z.string() })).nullable(), allowed: z.object({ permittedUses: z.array(z.string()), permittedOutputs: z.array(z.string()) }).nullable(), may: z.object({ manage: z.boolean(), create: z.boolean() }) });
 export type Setup = z.infer<typeof setupResponse>;
+/** What the terms allow for each accepted file at one moment (#1537). */
+export const usesResponse = z.object({ projectId: z.string(), datasetId: z.string(), decidedAt: z.string(), terms: z.object({ version: z.number().int(), sha256: z.string(), expiresAt: z.string() }).nullable(), askedOf: z.enum(["sender", "operator"]), more: z.boolean(),
+  files: z.array(z.object({ snapshotId: z.string(), snapshotSha256: z.string(), asOf: z.string(), acceptedAt: z.string(), uses: z.array(z.object({ purpose: z.enum(["calculate", "test_models", "send_outside", "ai_service"]), allowed: z.boolean(), reasons: z.array(z.string()) })) })) });
+export type Uses = z.infer<typeof usesResponse>;
+export const PURPOSE = { calculate: "Calculate results and show them in this project", test_models: "Test models with it and show totals", send_outside: "Send figures to someone else, in a copy of a report or a funder's file", ai_service: "Give it to an AI service" } as const;
+const STOPS: Record<string, string> = { terms_missing: "It has no terms.", terms_ended: "The permission was ended.", terms_expired: "The permission has expired.", terms_not_started: "The terms are not in force yet.", not_in_terms: "The terms do not include it.",
+  source_forbids: "The source of the data does not allow it, so new terms would not help.", file_withdrawn: "The file was withdrawn.", file_not_accepted: "The file did not pass every check.", no_term_for_ai: "No terms can allow it yet." };
+export const stops = (reasons: readonly string[]) => reasons.map(reason => STOPS[reason] ?? "The service refuses it.").join(" ");
 
 export const KIND_LABEL = { ledger: "Ledger: invoices, payments, expenses and reversals", dated: "Dated values: figures with the day they were published" } as const;
 export const TERMS_STATE = { in_force: "In force", ended: "Ended", expired: "Expired" } as const;

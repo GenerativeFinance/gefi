@@ -34,8 +34,8 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
       const reason = error instanceof Error ? error.message : "";
       if (reason === "not_found") return c.json({ error: reason }, 404);
       if (reason === "idempotency_key_required") return c.json({ error: reason }, 400);
-      if (reason === "funding_history_changed" || reason === "grant_history_changed" || reason === "award_history_changed" || reason === "sponsored_history_changed" || reason === "funding_gap_source_changed") return c.json({ error: reason }, 503);
-      if (reason === "funding_content_deleted") return c.json({ error: reason }, 410);
+      if (reason === "funding_history_changed" || reason === "question_history_changed" || reason === "grant_history_changed" || reason === "award_history_changed" || reason === "sponsored_history_changed" || reason === "funding_gap_source_changed") return c.json({ error: reason }, 503);
+      if (reason === "funding_content_deleted" || reason === "question_content_deleted") return c.json({ error: reason }, 410);
       if (RULE.test(reason)) return c.json({ error: reason }, 409);
       return c.json({ error: "funding_unavailable" }, 503);
     }
@@ -56,6 +56,7 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
   app.post(`${funding}/grants/decisions`, limit, c => run(c, async (service, key) => service.grants.decide(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/grants/searches`, limit, c => run(c, async (service, key) => service.grants.saveSearch(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.get(`${funding}/awards`, c => run(c, service => service.awards.read(p(c, "projectId"))));
+  app.get(`${funding}/awards/unspent/:day`, c => run(c, service => service.awards.unspentBefore(p(c, "projectId"), p(c, "day"))));
   app.post(`${funding}/awards/terms`, limit, c => run(c, async (service, key) => service.awards.saveTerms(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/awards/receipts`, limit, c => run(c, async (service, key) => service.awards.saveReceipt(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/awards/expenses`, limit, c => run(c, async (service, key) => service.awards.saveExpense(p(c, "projectId"), keyed(key), await body(c)), 201));

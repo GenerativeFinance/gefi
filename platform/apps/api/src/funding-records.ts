@@ -15,6 +15,7 @@ import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { REVIEW as CASH_REVIEW, REVIEW_ROLES } from "./cash-reviews.js";
 import { createDomainAccess, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { heldRunDigests } from "./institutional-reports.js";
+import { questionBlockers } from "./question-records.js";
 import { cashFiguresPermitted, currentCashManifestPolicy, resolveProjectGrants } from "./project-admission.js";
 
 const text = z.string().trim().min(1).max(4000);
@@ -38,14 +39,14 @@ const READ = ["runs:read", "evidence:read"] as const;
 const WRITE = [...READ, "evidence:write"] as const;
 const REVIEW = [...READ, "results:review"] as const;
 
-/** Whether one person may review now, read from stored rows so that every viewer gets the same answer. */
-function mayReview(state: MemoryStore, organizationId: string, projectId: string, userId: string, needed: readonly string[] = REVIEW) {
+/** Whether one person may review now (or do what `needed` and `roles` name), read from stored rows so that every viewer gets the same answer. */
+export function mayReview(state: MemoryStore, organizationId: string, projectId: string, userId: string, needed: readonly string[] = REVIEW, roles: readonly string[] | null = REVIEW_ROLES) {
   const subject = state.users.find(user => user.id === userId)?.identitySubject;
   if (!subject) return false;
   let principal: Principal;
   try { principal = currentPrincipal(state, subject, organizationId); } catch { return false; }
   const { projectIds, permissions } = resolveProjectGrants(state, principal, projectId);
-  return REVIEW_ROLES.includes(principal.role) && projectIds.includes(projectId) && needed.every(permission => permissions.includes(permission));
+  return (roles === null || roles.includes(principal.role)) && projectIds.includes(projectId) && needed.every(permission => permissions.includes(permission));
 }
 
 /** Digests of this project's cash results that are approved now, by the rules of the cash service. One rejection, in
@@ -145,6 +146,12 @@ export function createFundingRecords(repository: Repository, principal: Verified
     });
   }
 
+  /** Whether an important question about the latest package is still open (#1558). */
+  const openQuestions = async (tx: Tx, projectId: string, rows: readonly FundingRecordRow[]) => {
+    const packages = rows.filter(row => row.kind === "package"), { applicationId, packageDigest } = packages.at(-1)!;
+    return (await questionBlockers(tx.state, { organizationId, projectId, subjectType: "funding_application", subjectId: applicationId }, { projectId, artifactId: applicationId, revision: packages.length, sha256: packageDigest! })).length > 0;
+  };
+
   /** Why the latest package cannot be exported now. It uses the stored notice check, review and approved cash results. */
   async function readiness(tx: Tx, projectId: string, rows: readonly FundingRecordRow[]) {
     const current = rowsOf<PackageRecord>(rows, "package").at(-1)!, notice = rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1);
@@ -154,7 +161,8 @@ export function createFundingRecords(repository: Repository, principal: Verified
     const { application, fundingGap } = current.record, currentRunDigests = await approvedCashDigests(tx.state, organizationId, projectId);
     // The numbers must be the ones GeFi calculated from stored results (#1568). A digest alone would only show that they agree with themselves.
     const calculated = tx.state.fundingGaps.some(row => row.organizationId === organizationId && row.projectId === projectId && row.calculationSha256 === fundingGap.calculationSha256 && row.result !== null && canonical(row.result) === canonical(fundingGap));
-    const unshareable = [...await unshareableSources(tx.state, organizationId, projectId, fundingGap, tx.now), ...(calculated ? [] : ["gap_not_calculated_here"])];
+    const questions = await openQuestions(tx, projectId, rows);
+    const unshareable = [...questions ? ["question_open"] : [], ...await unshareableSources(tx.state, organizationId, projectId, fundingGap, tx.now), ...(calculated ? [] : ["gap_not_calculated_here"])];
     if (!notice || !review) {
       const reasons = [...unshareable, ...(await previewApplication(application)).problems, ...await gapProblems(application, fundingGap, currentRunDigests)];
       return { current, result: { exported: false as const, reasons: [...reasons, ...(notice ? [] : ["notice_not_checked"]), ...(review ? [] : ["not_approved"])].sort() } };
@@ -277,6 +285,7 @@ export function createFundingRecords(repository: Repository, principal: Verified
         if (!mayReview(tx.state, organizationId, projectId, tx.actor.userId)) throw new AccessError(403, "reviewer_role_required");
         if (packages.some(entry => entry.row.actorId === tx.actor.userId) || current.record.application.applicantId === tx.actor.userId) throw new AccessError(403, "independent_reviewer_required");
         if (input.packageDigest !== current.row.packageDigest) throw new Error("funding_package_changed");
+        if (input.decision === "approve" && await openQuestions(tx, projectId, rows)) throw new Error("funding_question_open");
         await save({ kind: "review", record: input, packageDigest: input.packageDigest, decision: input.decision });
       });
     },

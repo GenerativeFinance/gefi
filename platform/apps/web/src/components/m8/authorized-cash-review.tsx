@@ -1,6 +1,7 @@
 "use client";
 
 import { CashPolicyTerms } from "./cash-policy-terms";
+import { ProjectQuestions, QuestionInbox } from "./project-questions";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { z } from "zod";
@@ -836,6 +837,7 @@ export function AuthorizedCashReview() {
           }}>{recovery.action}</button>
         </section>
       )}
+      <QuestionInbox />
       <section className="card col">
         <h2 className="b">1 · Authorized project and returned model version</h2>
         {projects === null && !recovery && <p className="sm mu" role="status">Reading your authorized cash projects…</p>}
@@ -1048,6 +1050,7 @@ export function AuthorizedCashReview() {
           )}
         </section>
       )}
+      {run && !loadingRun && <ProjectQuestions key={`${projectId}:${run.runId}:questions`} projectId={projectId} type="cash_result" id={run.runId} />}
       {run && !loadingRun && <CashReplayPanel runId={run.runId} receiptSha={run.receiptSha} />}
       {message && <p role="status" className="sm">{message}</p>}
       </div>

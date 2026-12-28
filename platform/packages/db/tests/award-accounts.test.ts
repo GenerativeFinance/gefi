@@ -96,6 +96,19 @@ print(json.dumps(out))`;
     expect(view).toMatchObject({ cashAvailableChangeMinor: "0", may: { write: false }, people: null });
   });
 
+  it("names what is left of each award before a day, for the opening balance of a funding need", async () => {
+    const before = (day: string, person: Person = "viewer") => as(person).unspentBefore(PROJECT, day), left = async (day: string) => (await before(day)).awards.find(row => row.applicationId === "a1")!.unspentMinor;
+    // USD 40,000 arrived on 3 February and USD 15,000 was spent on 4 February. A day's own money is not in that day's opening balance.
+    expect([await left("2027-02-03"), await left("2027-02-04"), await left("2027-02-05")]).toEqual(["0", "4000000", "2500000"]);
+    const view = await before("2027-02-05");
+    expect(view).toMatchObject({ before: "2027-02-05", through: "2027-02-04" }); expect(view.reconciliationSha256).toMatch(/^[0-9a-f]{64}$/); expect((await before("2027-02-04")).reconciliationSha256).not.toBe(view.reconciliationSha256);
+    // An award without its money terms is named, and has no amount instead of zero.
+    expect(view.awards.find(row => row.applicationId === "a2")).toEqual({ applicationId: "a2", currency: "USD", minorDigits: null, problem: "terms_missing", unspentMinor: null });
+    // Nobody knows more than what is recorded today.
+    expect(await before("2027-09-01")).toMatchObject({ through: today });
+    expect(await outcome(before("2027-02-30"))).not.toBe("accepted"); expect(await outcome(before("2027-02-05", "outsider"))).toBe("not_found");
+  });
+
   it("splits one cost between awards but never charges it twice, and books one transfer once", async () => {
     await as("finance").saveTerms(PROJECT, key(), terms("a2", { holdbackMinor: "0", categories: [{ id: "research", budgetMinor: "3000000" }] }));
     await as("finance").saveExpense(PROJECT, key(), cost("x2", { eligibleMinor: "1000000", evidenceSha256: hash("a") }));

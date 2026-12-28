@@ -9,25 +9,27 @@ import { FundingApplication } from "./funding-application";
 import { ApplicationForm } from "./funding-application-form";
 import { FundingGaps } from "./funding-gaps";
 import { GrantShortlist, type Chosen } from "./grant-shortlist";
+import { QuestionInbox } from "./project-questions";
 import { StatePanel } from "./state-panel";
 
 export function FundingRecords() {
-  const [projects, setProjects] = useState<ProjectRow[] | null>(null), [projectId, setProjectId] = useState(""), [me, setMe] = useState(""), [error, setError] = useState("");
+  const [projects, setProjects] = useState<ProjectRow[] | null>(null), [projectId, setProjectId] = useState(""), [me, setMe] = useState(""), [error, setError] = useState(""), [asked, setAsked] = useState("");
   useEffect(() => {
     void listProjects().then(result => { setProjects(result.ok ? result.projects : []); if (!result.ok) setError(result.error); });
     void fetch("/api/workspace/access", { cache: "no-store" }).then(answer => answer.ok ? answer.json() as Promise<{ userId?: unknown }> : null).catch(() => null).then(own => { if (typeof own?.userId === "string") setMe(own.userId); });
   }, []);
   return <div className="col" style={{ gap: 16, minWidth: 0 }}>
-    <section className="card col"><label className="col sm">Project<select className="btn" value={projectId} disabled={!projects} onChange={event => { setProjectId(event.target.value); setError(""); }}>
+    <QuestionInbox onOpen={item => { setProjectId(item.projectId); setAsked(item.subjectId); setError(""); }} />
+    <section className="card col"><label className="col sm">Project<select className="btn" value={projectId} disabled={!projects} onChange={event => { setProjectId(event.target.value); setAsked(""); setError(""); }}>
       <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : "No project available to you"}</option>{projects?.map(row => <option key={row.id} value={row.id}>{row.name ?? row.id}</option>)}</select></label></section>
     {error && <div role="alert"><StatePanel title="Not done" tone="error">{explainFunding(error)}</StatePanel></div>}
-    {projectId && <ProjectFunding key={projectId} projectId={projectId} me={me} />}
+    {projectId && <ProjectFunding key={`${projectId} ${asked}`} projectId={projectId} me={me} first={asked} />}
   </div>;
 }
 
-function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
+function ProjectFunding({ projectId, me, first }: { projectId: string; me: string; first: string }) {
   const base = `/v1/projects/${encodeURIComponent(projectId)}/funding`;
-  const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(""), [opened, setOpened] = useState(0), [chosen, setChosen] = useState<Chosen | null>(null), [error, setError] = useState(""), [message, setMessage] = useState("");
+  const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(first), [opened, setOpened] = useState(0), [chosen, setChosen] = useState<Chosen | null>(null), [error, setError] = useState(""), [message, setMessage] = useState("");
   const shownGap = useRef<string | null>(null);
   useEffect(() => { shownGap.current = gap?.id ?? null; }, [gap]);
   const refresh = useCallback(async () => {

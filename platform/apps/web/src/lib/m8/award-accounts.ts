@@ -3,6 +3,7 @@ import { HIDE, type NotCounted } from "@gefi/schemas/domain/award-accounts";
 import { Digest, Id } from "@gefi/schemas/domain/common";
 import { z } from "zod";
 import { sha256Hex } from "./authorized-cash";
+import { explainFunding } from "./funding-records";
 
 export { HIDE };
 const When = z.iso.datetime(), Day = z.iso.date(), Minor = z.string().regex(/^\d+$/), Currency = z.string().regex(/^[A-Z]{3}$/), Digits = z.number().int().min(0).max(6), Version = z.number().int().positive(), Count = z.string();
@@ -21,11 +22,21 @@ const Charge = z.object({ version: Version, applicationId: Id, expenseId: Id, ex
 export const accountsResponse = z.object({ readerId: z.uuid(), projectId: Id, on: Day, awards: z.array(Award), reconciliationSha256: Digest.nullable(), receipts: z.array(Receipt), expenses: z.array(Expense), charges: z.array(Charge), reports: z.array(Report), may: z.object({ write: z.boolean() }),
   people: z.array(z.object({ userId: z.uuid(), name: z.string() })).nullable(), cashAvailableChangeMinor: z.literal("0") });
 export const copyResponse = z.object({ bytes: z.string(), sha256: Digest, accounts: accountsResponse });
+/** What is left of each award before a day. It may not pay for anything else, so a funding need takes it off the opening balance. */
+export const unspentResponse = z.object({ before: Day, through: Day, reconciliationSha256: Digest.nullable(), awards: z.array(z.object({ applicationId: Id, currency: Currency, minorDigits: Digits.nullable(), problem: z.string().nullable(), unspentMinor: Minor.nullable() })) });
+export type Unspent = z.infer<typeof unspentResponse>;
+/** The amount to keep apart in one currency, where it is recorded, and the awards that it cannot say anything about. */
+export function keptApart({ awards, reconciliationSha256 }: Unspent, currency: string, digits: number) {
+  const own = awards.filter(row => row.currency === currency), known = own.filter(row => row.unspentMinor !== null && row.minorDigits === digits), counted = known.filter(row => row.unspentMinor !== "0");
+  return { minor: counted.reduce((sum, row) => sum + BigInt(row.unspentMinor!), 0n).toString(), source: counted.length && reconciliationSha256 ? `award-accounts:${reconciliationSha256}` : "", counted, unknown: own.filter(row => !known.includes(row)) };
+}
 export type Accounts = z.infer<typeof accountsResponse>;
 export type AwardView = Accounts["awards"][number]; export type ExpenseView = Accounts["expenses"][number]; export type ReceiptView = Accounts["receipts"][number]; export type ReportView = Accounts["reports"][number];
 
 export const NOT_COUNTED: Record<NotCounted, string> = { award_disputed: "The funder named another amount. Nothing under this award counts until that is settled.", terms_missing: "Enter the money terms of this award first.", terms_changed: "The funder's terms changed. Enter the money terms again.",
   cost_corrected: "The invoice was corrected. Enter the amount again.", cost_withdrawn: "The document may no longer be used.", outside_days: "The day is outside the days of the award.", outside_categories: "The award does not pay for this kind of cost.", other_currency: "The cost is in another currency." };
+/** Why the figures of an award, or one cost under it, do not count. */
+export const problemText = (code: string) => NOT_COUNTED[code as NotCounted] ?? explainFunding(code);
 export const REPORT_STATE: Record<ReportView["state"], string> = { waiting: "Waiting for a second person", approved: "Approved", returned: "Sent back", outdated: "Out of date: the entries behind it changed after the approval" };
 export const REPORT_KIND: Record<ReportView["pack"]["kind"], string> = { period: "For a period", closeout: "At the end of the award" };
 export const HIDDEN: Record<typeof HIDE[number], string> = { costs: "Single costs", bank_references: "Bank references", actions: "Next steps", requirements: "What the award requires" };

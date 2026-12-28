@@ -42,6 +42,10 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2278 | The rehearsal with funding and governance, and [the evidence for each workflow](../evidence/institutional/README.md) | #1579 |
 | #2283 | `/funding/sponsored`: offers from a brief, claims, work for a stored version, independent decisions, disputes and documents about money. It has migration 0084 | #1570 |
 | #2286 | `/funding/applications`: a grant, a credit and new shares compared against a stored gap. It has migration 0085 | #1568 |
+| #2287 | `/reviews/cash` and `/funding/applications`: questions about one version that stop its approval, with a list for the person asked. It has migration 0086 | #1558 |
+| #2289 | `/data/setup`: what the terms allow for each accepted file, and what stops the rest | #1537 |
+| #2291 | `/admin/activity/exports`: access to the audit history of one project only | #1557 |
+| #2292 | `/funding/applications`: a funding need keeps apart the money left from awards | #1568, #1573 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 
@@ -110,7 +114,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1253 | Tested rule in #2164 | No scheduled retention job (#1521). Counsel reviews the retention table |
 | #1266 | Cash (#1435) and valuation (#1926) paths are on main with tests for every code criterion. #1926 still shows as open, but its head is in main | The owner's reading of #85, criterion 1. Then an independent review |
 | #1536 | #2170 and #2179, CSV only | The screen is in #2205. Workbooks, an isolated job (#1521), a timer for expiry |
-| #1537 | Rule in #2164. Enforced for calculation, reports, uploads, dated views, funding gaps, funding exports, and the figures shown in reports and funding applications | AI use and the remaining export paths |
+| #1537 | Rule in #2164. Enforced for calculation, reports, uploads, dated views, funding gaps, funding exports, and the figures shown in reports and funding applications. `/data/setup` says beforehand what may be done with a file (#2289) | Terms that name a recipient, a territory or a kind of total are a tested rule without a route. AI use stays off (#1574) |
 | #1538 | #2179 stores views over admitted files | The screen is in #2205. No run reads a view yet; backtest inputs are in #2051 |
 | #1539 | Offline reference in #2164 | A buyer has to choose the connector |
 | #1540 | Tested rule on main | Stored profiles, study and appeals |
@@ -123,8 +127,8 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1551, #1552, #1553, #1556 | Stored, served and tested in #2164 | Independent review. Only cash results have a report path, not valuation or risk results |
 | #1554 | #2164, with a sweep of due months | Nothing calls the sweep on a timer (#1521) |
 | #1555 | #2164, synthetic obligations only | The screen is in #2215. Real obligations wait for #1254 |
-| #1557 | #2173 | The screen is in #2218. An approved monitoring destination and a project limit |
-| #1558 | Tested rule on main. Questions with a deadline, their blockers and an inbox are stored and shown for reports (#2164) | The same for other objects than reports |
+| #1557 | #2173 | The screen is in #2218, and the limit to one project in #2291. An approved monitoring destination |
+| #1558 | Tested rule on main. Questions with a deadline, their blockers and an inbox are stored and shown for reports (#2164), cash results and funding applications (#2287) | Other objects, such as controls and backtests. Messages outside the page need an approved destination |
 
 ### Funding and commercial
 
@@ -134,7 +138,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1567 | Notice checks in #2164 | Import and change tracking of official notices |
 | #1568 | #2177, with a screen in #2214. Fees, repayment, a debt limit and dilution are in #2286 | GF-M42 to GF-M44, after their models qualify (#154 to #156) |
 | #1569, #1571, #1572 | Stored, served and tested in #2164 | The screen is in #2214. Independent review |
-| #1573 | Award terms, receipts, costs, reports and files are stored, served and on a screen | Independent review. The unspent amount is entered in the cash schedule by hand |
+| #1573 | Award terms, receipts, costs, reports and files are stored, served and on a screen | Independent review. A funding need reads the unspent amount since #2292 |
 | #1570 | Offers, claims, work, decisions, disputes and amounts are stored, served and on a screen | Independent review |
 | #1576 | #2047: an offline reference on synthetic events. The API makes none of the entitlement checks | Start condition not met: no approved pilot or test billing. The owner confirms the billable unit (a job or an attempt) |
 | #1233 | No PR runs the fixture | The owner names the component under test |
@@ -181,4 +185,4 @@ The platform treats each missing item as a refusal: only fictional funders, only
 3. #1538: bind a stored view to a backtest once #2051 is on main.
 4. #1579, after #2184: a spending cap on a job, measured thresholds, and the freeze from #2154.
 5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
-6. #1537 on AI use, then #1558, #1567 and #1540.
+6. #1567 and #1540.

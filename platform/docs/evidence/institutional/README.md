@@ -18,6 +18,7 @@ What was tried for each workflow, what happened, and what an owner still has to 
 | `grant-shortlist-browser-check.mjs` | passed |
 | `award-accounts-browser-check.mjs` | passed |
 | `sponsored-work-browser-check.mjs` | passed, on the commit that adds the page |
+| `project-questions-browser-check.mjs` | passed, on the commit that adds the questions |
 | `control-register-browser-check.mjs` | passed |
 | `audit-exports-browser-check.mjs` | passed |
 | `access-control-browser-check.mjs` | passed |
@@ -64,6 +65,7 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "asks for the right again at every step, so a revoked or expired right stops later access"
   - "lets the project's manager say who may send files, and nobody else"
   - "ends the right to send with the access it rests on, and does not bring it back"
+  - "follows new terms and a withdrawn file at once when it says what may be done"
 - **Owner decides:** retention periods, after counsel's review (#1257). Who carries out a deletion (#85).
 - **Missing:** workbooks, a timer that expires files, a scanner in an isolated job (#1521).
 
@@ -113,11 +115,12 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
 
 - **Page:** `/funding/awards`
 - **Permission tests:**
+  - "names what is left of each award before a day, for the opening balance of a funding need"
   - "splits one cost between awards but never charges it twice, and books one transfer once"
   - "keeps an approved report for its known recipient when an invoice is corrected, and asks for a new review"
   - "keeps the books from others, and refuses writes that skip the service"
 - **Owner decides:** nothing new. Real funders wait for #1254.
-- **Missing:** money left from an award is entered in a funding need by hand.
+- **Missing:** the service does not refuse a funding need that keeps apart less than the award books say. The page fills the amount in.
 
 ### Sponsorships and bounties (#1570)
 
@@ -129,6 +132,18 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "refuses writes that skip the service, and keeps other institutions out"
 - **Owner decides:** nothing new. Real sponsors and payments wait for #1254.
 - **Missing:** the handed-in file is not kept in GeFi, only its digest. No notifications.
+
+### Questions about a result or an application (#1558)
+
+- **Pages:** `/reviews/cash`, `/funding/applications`
+- **Permission tests:**
+  - "keeps an approval of a cash result back until somebody else answers the question about an assumption"
+  - "stops an application until a question is answered, and asks it again of a corrected version with both amounts"
+  - "lists open questions by due date without their text, and drops them when the person or the data loses access"
+  - "answers only people with a part in the project, and takes only questions that can be answered"
+  - "keeps the record: a changed row stops the approval, and nobody rewrites, skips or forges a step"
+- **Owner decides:** an approved destination for messages outside the page.
+- **Missing:** questions about controls and backtests. Questions about reports are on the report page.
 
 ### Control register (#1555)
 
@@ -148,8 +163,9 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "asks for the grant again at every page and records each refused attempt"
   - "lets only an owner or admin decide, never for themselves, and shows an auditor only their own"
   - "keeps a protected record out, and closes an export that already contained it"
+  - "limits an auditor to one project, and leaves out what names no project or another one"
 - **Owner decides:** an approved destination for a monitoring feed.
-- **Missing:** an export limited to one project.
+- **Missing:** a read-only auditor role. Any member can be given this access.
 
 ### Temporary access, role changes and removal (#1517)
 

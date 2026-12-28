@@ -6,6 +6,7 @@ import { appendAuditEvent } from "@gefi/audit-events";
 import type { AwardRecordRow, MemoryStore, Repository } from "@gefi/db";
 import { accountsOn, AwardCharge, AwardCopy, AwardExpense, AwardReceipt, AwardReport, AwardReview, AwardTerms, budgetOf, chargeId, copyFor, notCounted, reportFigures, reportOutdated, termsState, type AwardOnRecord, type Charge, type Expense, type Ledger, type Receipt, type ReportPack, type Terms } from "@gefi/schemas/domain/award-accounts";
 import { bytesDigest, canonical, digest, type Admission } from "@gefi/schemas/domain/common";
+import { addDays } from "@gefi/schemas/domain/project-funding-gap";
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import { REVIEW_ROLES } from "./cash-reviews.js";
@@ -97,6 +98,15 @@ export function createAwardAccounts(repository: Repository, principal: VerifiedD
 
   return {
     read: (projectId: string) => run(projectId, READ, tx => overview(tx, projectId)),
+    /** What arrived under each award before a day and is not spent, for the opening balance of a funding need. No later than what is recorded today. */
+    unspentBefore: (projectId: string, day: string) => run(projectId, READ, async tx => {
+      const before = z.iso.date().parse(day), eve = addDays(before, -1), today = tx.now.toISOString().slice(0, 10), through = eve < today ? eve : today;
+      const { ledger } = await books(tx, projectId), result = await accountsOn(ledger, through);
+      return { before, through, reconciliationSha256: result?.reconciliationSha256 ?? null, awards: await Promise.all(ledger.awards.map(async award => {
+        const terms = ledger.terms.find(row => row.applicationId === award.applicationId), problem = termsState(award, terms), row = problem ? undefined : result?.awards.find(item => item.awardId === award.applicationId);
+        return { applicationId: award.applicationId, currency: award.currency, minorDigits: terms?.minorDigits ?? null, problem, unspentMinor: row?.unspentReceiptsMinor ?? null };
+      })) };
+    }),
     saveTerms(projectId: string, key: string, raw: unknown) {
       const { after, ...terms } = AwardTerms.parse(raw);
       return save(projectId, key, "terms", terms.applicationId, after, terms, (_tx, all) => {
