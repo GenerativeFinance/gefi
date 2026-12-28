@@ -1,5 +1,6 @@
 // #1527: 100 synthetic operations in four organisations, 20 of which fail once before they succeed. Invented prices.
 //   TEST_SERVICE_REPORT_DATABASE_URL=postgres://<superuser>@127.0.0.1:5432/<empty *_test database>
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -9,11 +10,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDurableJobs } from "../../../apps/api/src/durable-jobs.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
-import { freezeObjective, readOperations } from "../../../apps/api/src/service-level.js";
+import { freezeObjective, internalServiceReport, readOperations } from "../../../apps/api/src/service-level.js";
 import { createSpendCap } from "../../../apps/api/src/spend-cap.js";
 import type { RateCard } from "../../schemas/src/domain/compute-quote.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { serviceReport, type Partition, type ServiceObjective } from "../../schemas/src/domain/service-report.js";
+import { openForReport } from "../src/operator-report.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { applicationUrl, setUpApplicationRole } from "./application-role.js";
 
@@ -131,4 +133,70 @@ describe.skipIf(!url)("service report against PostgreSQL", () => {
     expect(unread.sources.missingPartitions).toEqual([orgs[0]]);
     expect(unread.groups[0]).toMatchObject({ onTime: 75, onTimeRange: null });
   }, 30_000);
+
+  describe("the operator's command", () => {
+    // The fixture's clocks run ahead of real time, so only the first jobs of each organisation fall in a window that has closed.
+    const from = new Date(base - 1).toISOString(), api = fileURLToPath(new URL("../../../apps/api", import.meta.url));
+    const command = (env: Record<string, string>, ...args: string[]) => new Promise<{ status: number; stdout: string; stderr: string }>(done =>
+      execFile("node", ["--import", "tsx", "src/service-report-cli.ts", ...args], { cwd: api, env: { PATH: process.env.PATH!, ...env } }, (error, stdout, stderr) => done({ status: error ? Number(error.code) : 0, stdout, stderr })));
+    const until = () => new Date().toISOString();
+
+    it("prints the same groups as the report on every organisation, and writes nothing", async () => {
+      const rows = async () => (await sql`select (select count(*)::int from audit_events) as events, (select max(revision)::int from domain_jobs) as revision`)[0];
+      const before = await rows(), result = await command({ SERVICE_REPORT_DATABASE_URL: url! }, from, until(), "USD");
+      expect([result.status, result.stderr]).toEqual([0, ""]);
+      const printed = JSON.parse(result.stdout), [first] = printed.groups;
+      expect(printed).toMatchObject({ use: "internal_review", denominatorKnown: true, sources: { missingPartitions: [], stalePartitions: [], unexpectedPartitions: [] } });
+      expect(first.admitted).toBeGreaterThan(0);
+      expect(first.onTime).toBe(first.admitted);
+      expect(await rows()).toEqual(before);
+    }, 60_000);
+
+    it("is refused by PostgreSQL when it tries to write", async () => {
+      const { organizationIds, repository } = await openForReport(url!);
+      try {
+        expect(organizationIds).toEqual(orgs);
+        await expect(repository.transaction(orgs[0]!, async state => { state.durableJobs[0]!.revision += 1; })).rejects.toThrow(/read-only transaction/);
+      } finally { await repository.close(); }
+    });
+
+    it("refuses a role that row-level security would show an empty platform", async () => {
+      await sql.unsafe("create role service_report_bound login password 'fixture-only'; grant select on organizations to service_report_bound");
+      const bound = new URL(url!);
+      bound.username = "service_report_bound"; bound.password = "fixture-only";
+      try {
+        await expect(openForReport(bound.href)).rejects.toThrow("report_role_must_bypass_row_security");
+      } finally { await sql.unsafe("drop owned by service_report_bound; drop role service_report_bound"); }
+    });
+
+    it("keeps an organisation that cannot be read as missing, gives no rate and names no stored value", async () => {
+      const failures: string[][] = [], [event] = await sql`select id, payload from audit_events where kind = 'service.objective_frozen' and organization_id = ${orgs[3]!} order by id limit 1`;
+      await sql.begin(async tx => {
+        await tx`set local session_replication_role = replica`;
+        await tx`update audit_events set payload = ${JSON.stringify({ private: "marker" })} where id = ${event!.id}`;
+      });
+      try {
+        const result = await internalServiceReport(url!, { from, until: until(), currencies: ["USD"] }, (...failure) => failures.push(failure));
+        expect(result).toMatchObject({ denominatorKnown: false, sources: { missingPartitions: [orgs[3]] } });
+        expect(result.groups.every(group => group.onTimeRange === null && group.nextAction === "restore_missing_sources")).toBe(true);
+        expect(failures).toEqual([[orgs[3], "ZodError"]]);
+        const { status, stdout, stderr } = await command({ SERVICE_REPORT_DATABASE_URL: url! }, from, until(), "USD");
+        expect([status, stderr.trim()]).toEqual([1, `could not read ${orgs[3]}: ZodError`]);
+        expect(stdout + stderr).not.toContain("marker");
+      } finally {
+        await sql.begin(async tx => {
+          await tx`set local session_replication_role = replica`;
+          await tx`update audit_events set payload = ${JSON.stringify(event!.payload)} where id = ${event!.id}`;
+        });
+      }
+    }, 60_000);
+
+    it("refuses an open window, a reversed one and wrong arguments with status 3", async () => {
+      const env = { SERVICE_REPORT_DATABASE_URL: url! }, later = new Date(Date.now() + 3_600_000).toISOString();
+      const results = await Promise.all([command(env, from, later, "USD"), command(env, until(), from, "USD"), command(env, from, from, "usd"), command(env, from), command({}, from, from, "USD")]);
+      expect(results.map(result => [result.status, result.stdout])).toEqual(results.map(() => [3, ""]));
+      expect(results[0]!.stderr).toContain("window_not_closed");
+      expect(results[1]!.stderr).toContain("invalid_window");
+    }, 60_000);
+  });
 });
