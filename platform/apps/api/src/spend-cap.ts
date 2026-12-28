@@ -32,14 +32,25 @@ export type SpendSummary = { currency: string; estimateMinor: string; capMinor: 
 const sha = (domain: string, value: unknown) => createHash("sha256").update(`gefi/domain/v1/${domain}\0${canonical(value)}`).digest("hex");
 const sum = (values: readonly string[]) => values.reduce((total, value) => total + BigInt(value), 0n);
 
+/** The organisation's `spend.*` audit events of one kind, oldest first. */
+export const spendEvents = <T>(state: MemoryStore, organizationId: string, kind: string, subjectId?: string) => state.auditEvents
+  .filter(event => event.organizationId === organizationId && event.kind === `spend.${kind}` && (subjectId === undefined || event.subjectId === subjectId))
+  .sort((left, right) => (left.sequence ?? 0) - (right.sequence ?? 0)).map(event => ({ jobId: event.subjectId, at: event.createdAt, actorId: event.actorId, ...(event.payload as T) }));
+/** What the organisation has committed in one currency: the cap of a job until it is settled, and what it really cost after that. */
+export function committedMinor(state: MemoryStore, organizationId: string, currency: string) {
+  return spendEvents<Reservation>(state, organizationId, "reserved").filter(row => row.currency === currency).reduce((total, row) => {
+    const settled = spendEvents<Settlement>(state, organizationId, "settled", row.jobId)[0];
+    const late = sum(spendEvents<{ entry: CostEntry }>(state, organizationId, "adjusted", row.jobId).map(event => event.entry.amountMinor));
+    return total + (settled ? BigInt(settled.costMinor) + late : BigInt(row.capMinor));
+  }, 0n);
+}
+
 /** Quote, approved cap, reservation and cost of a job (#1523). The record is the organisation's audit chain, so nothing here is
  * ever changed, and every step runs under the tenant lock that the job coordinator uses. It records costs. It never charges. */
 export function createSpendCap(repository: Repository, verified: VerifiedDomainPrincipal, services: SpendCapServices) {
   if (repository.kind !== "postgres") throw new Error("job_storage_required");
   const { organizationId } = verified, now = services.now ?? Date.now, transaction = createDomainAccess(repository, verified, services.resolveGrants);
-  const find = <T>(state: MemoryStore, kind: string, jobId?: string) => state.auditEvents
-    .filter(event => event.organizationId === organizationId && event.kind === `spend.${kind}` && (jobId === undefined || event.subjectId === jobId))
-    .sort((left, right) => (left.sequence ?? 0) - (right.sequence ?? 0)).map(event => ({ jobId: event.subjectId, at: event.createdAt, ...(event.payload as T) }));
+  const find = <T>(state: MemoryStore, kind: string, jobId?: string) => spendEvents<T>(state, organizationId, kind, jobId);
   const record = (state: MemoryStore, principal: Principal, kind: string, jobId: string, payload: Record<string, unknown>) =>
     appendAuditEvent(state, { organizationId, actorId: principal.userId, kind: `spend.${kind}`, subjectType: "job", subjectId: jobId, createdAt: new Date(now()), payload });
 
@@ -48,13 +59,6 @@ export function createSpendCap(repository: Repository, verified: VerifiedDomainP
   const settlement = (state: MemoryStore, jobId: string) => find<Settlement>(state, "settled", jobId)[0];
   const costs = (state: MemoryStore, jobId: string) => find<{ entry: CostEntry }>(state, "cost_recorded", jobId).map(event => event.entry);
   const adjustments = (state: MemoryStore, jobId: string) => find<{ entry: CostEntry }>(state, "adjusted", jobId).map(event => event.entry);
-  /** The cap until the job is settled, and what it really cost after that. */
-  function committed(state: MemoryStore, currency: string) {
-    return find<Reservation>(state, "reserved").filter(row => row.currency === currency).reduce((total, row) => {
-      const settled = settlement(state, row.jobId), late = sum(adjustments(state, row.jobId).map(entry => entry.amountMinor));
-      return total + (settled ? BigInt(settled.costMinor) + late : BigInt(row.capMinor));
-    }, 0n);
-  }
   /** A quote for exactly this job, with a cap that the budget owner approved and that has not expired. */
   function approved(state: MemoryStore, jobId: string, specDigest: string) {
     const approvals = new Set(find<{ quoteDigest: string }>(state, "cap_approved", jobId).map(row => row.quoteDigest));
@@ -71,7 +75,7 @@ export function createSpendCap(repository: Repository, verified: VerifiedDomainP
     const found = approved(state, jobId, sha("job-spec", spec));
     if (!found) return false;
     const { capMinor, currency } = found.quote, budget = services.budgetMinor(state, currency);
-    if (budget === null || committed(state, currency) + BigInt(capMinor) > BigInt(budget)) return false;
+    if (budget === null || committedMinor(state, organizationId, currency) + BigInt(capMinor) > BigInt(budget)) return false;
     if (row) record(state, principal, "reserved", jobId, { quoteDigest: found.quoteDigest, capMinor, currency } satisfies Reservation);
     return true;
   };
@@ -163,6 +167,7 @@ export function createSpendCap(repository: Repository, verified: VerifiedDomainP
       return transaction(async (state, access) => {
         authorize(access, scope, "jobs:recover");
         const jobId = scopedDomainId(scope.projectId, Id.parse(id)), known = [...costs(state, jobId), ...adjustments(state, jobId)];
+        if (!reservation(state, jobId)) throw new Error("not_found"); // An empty invoice must not match a job that never ran.
         const recorded = (reference: string) => {
           const entries = known.filter(entry => entry.reference === reference || entry.amends === reference);
           return entries.length === 0 ? null : { amountMinor: String(sum(entries.map(entry => entry.amountMinor))), currency: entries[0]!.currency };
