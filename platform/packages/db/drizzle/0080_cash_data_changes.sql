@@ -69,3 +69,7 @@ ALTER TABLE domain_cash_data_changes FORCE ROW LEVEL SECURITY;
 CREATE POLICY gefi_tenant_isolation ON domain_cash_data_changes
   USING (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid);
+--> statement-breakpoint
+-- #1518: after an organization's cutoff (migration 0079), a record that starts work, shares something or gives access is refused.
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_cash_data_changes" FOR EACH ROW
+  WHEN (NEW.kind IN ('requested', 'approved')) EXECUTE FUNCTION gefi_refuse_new_work();

@@ -89,3 +89,9 @@ ALTER TABLE domain_sponsored_records FORCE ROW LEVEL SECURITY;
 CREATE POLICY gefi_tenant_isolation ON domain_sponsored_records
   USING (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid);
+--> statement-breakpoint
+-- #1518: after an organization's cutoff (migration 0079), a record that starts work, shares something or gives access is refused.
+-- A record that does not say what it is counts as the one that starts work.
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_sponsored_records" FOR EACH ROW
+  WHEN (NEW.kind = 'offer' OR (NEW.kind = 'work' AND coalesce(NEW.record #>> '{event,kind}', 'claim') = 'claim')
+    OR (NEW.kind = 'amount' AND coalesce(NEW.record->>'kind', 'commitment') = 'commitment')) EXECUTE FUNCTION gefi_refuse_new_work();

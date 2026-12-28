@@ -58,3 +58,9 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+--> statement-breakpoint
+-- #1518: after an organization's cutoff (migration 0079), a record that starts work, shares something or gives access is refused.
+DROP TRIGGER gefi_refuse_new_work ON "domain_control_records";
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_control_records" FOR EACH ROW
+  WHEN ((NEW.kind = 'grant' AND NEW.outcome = 'granted') OR (NEW.kind = 'request' AND NEW.outcome = 'asked')) EXECUTE FUNCTION gefi_refuse_new_work();

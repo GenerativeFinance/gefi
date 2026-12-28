@@ -168,6 +168,7 @@ export function registerDatasetSetupRoutes(app: Hono<AppEnv>, repository: Reposi
       if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
       if (error instanceof z.ZodError || error instanceof SyntaxError) return c.json({ error: "invalid_dataset_setup_request" }, 400);
       const reason = error instanceof Error ? error.message : "";
+      if (reason === "organization_frozen") return c.json({ error: reason }, 409); // #1518: raised by the database
       if (reason === "not_found") return c.json({ error: reason }, 404);
       if (reason === "idempotency_key_required") return c.json({ error: reason }, 400);
       return RULE.test(reason) && reason !== "dataset_setup_unavailable" ? c.json({ error: reason }, 409) : c.json({ error: "dataset_setup_unavailable" }, 503);
