@@ -98,7 +98,7 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
       GEFI_CALCULATION_WORKERS: JSON.stringify([["worker", "supervisor"], ["second", "secondSupervisor"]].map(([worker, supervisor]) =>
         ({ subject: subject(people[worker as Person][0]), token: token(worker as Person), supervisor: { subject: subject(people[supervisor as Person][0]), token: token(supervisor as Person) } }))) };
     open = (organization, change = {}, database = url!, recovery) => { const all = { ...env, DATABASE_URL: database, GEFI_ORGANIZATION_ID: organization, GEFI_CALCULATIONS: env.GEFI_CALCULATIONS.replace(JSON.stringify(calculation), JSON.stringify({ ...calculation, ...change })) };
-      return createRuntime(all, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { ...calculationOptionsFromEnvironment(all)!, recovery }); };
+      return createRuntime(all, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { ...calculationOptionsFromEnvironment(all)!, recovery }); };
     runtime = open(ORG); other = open(OTHER);
     server = createServer(async (request, response) => {
       const chunks: Buffer[] = [];

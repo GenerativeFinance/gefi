@@ -17,6 +17,7 @@ import { releaseExecutorFromEnvironment } from "./node-release-executor.js";
 import { createReadiness } from "./readiness.js";
 import { createRequestQuota } from "./request-quota.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
+import type { SpendingOptions } from "./spend-routes.js";
 import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
 
 const workerTokens = (jobs: JobWorkerOptions) => jobs.credentials.flatMap(worker => [worker.token, ...(worker.supervisor ? [worker.supervisor.token] : [])]);
@@ -33,6 +34,7 @@ export function createRuntime(
   transport?: TransportDispatchRouteOptions,
   bundles?: AdmissionBundleOptions,
   valuations?: ValuationProducers,
+  spending?: SpendingOptions,
   calculations?: CalculationOptions,
 ) {
   const config = readRuntimeConfig(env);
@@ -81,7 +83,7 @@ export function createRuntime(
   let calculationJobs: ReturnType<typeof createCalculationJobs> | undefined;
   const grounded = groundedOptionsFromEnvironment(env, repository);
   const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota() } : security;
-  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode);
+  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode, spending);
   if (calculations) {
     if (!tenantId || !config.databaseUrl) throw new Error("Calculation jobs require authenticated PostgreSQL");
     if (jobs) throw new Error("job_workers_configured_twice");

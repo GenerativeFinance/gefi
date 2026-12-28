@@ -17,7 +17,7 @@ const recovery = recoveryReportFromEnvironment(process.env);
 const calculations = calculationOptionsFromEnvironment(process.env);
 if (calculations) calculations.recovery = recovery;
 const { app, config, readiness, repository, tenantId, calculationJobs } = createRuntime(
-  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, calculations,
+  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, undefined, calculations,
 );
 const closeResources = () => Promise.allSettled([readiness.close(), repository.close(), calculationJobs?.close()]);
 
