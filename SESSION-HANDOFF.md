@@ -52,6 +52,11 @@ platform-surface redesign prompts, and the Model Page Harness prompt, with
 a precomputed build order. `_config.yml` excludes `tasks/` from the Jekyll
 build.
 
+**Archived on 26 December 2026 (#1291).** The queue is now in
+`tasks/archive/2026-08-claude-design-queue/`; do not build from it.
+`tasks/prompt-library.json` stays in place only as the source of the 92 model
+identities. The paragraph below is history.
+
 To continue the build: read `tasks/BUILD-LEDGER.md` first, resume from the
 first unchecked box, start with task 00 (Model Page Harness) before any
 model or surface task — the harness owns `_layouts/model.html` and every

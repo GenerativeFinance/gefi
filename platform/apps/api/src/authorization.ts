@@ -279,6 +279,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if(method==='GET'&&path==='/v1/entitlements')return;
   if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
+  // Who used how many AI tokens names people, so it is for the administrators.
+  if (method === "GET" && path === "/v1/usage/tokens" && ["owner", "admin"].includes(principal.role)) return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;

@@ -98,10 +98,14 @@ test("the cards print the digests that the pack's CI suite checks", () => {
   assert.match(readFileSync(join(root, "scripts/test-venture-round-pack.sh"), "utf8"), /run_suite postgres-venture-round-pack /);
 });
 
-test("the claims lint finds only one known negation, copied from a declaration", () => {
-  const { stdout, stderr } = spawnSync(process.env.GEFI_PYTHON ?? "python3", ["ci/design_claims.py", CARD_DIRECTORY], { cwd: root, encoding: "utf8" });
-  // The declaration's digest is bound, so its sentence cannot be reworded. The lint does not read "No …, live data" as a negation.
-  const hits = stdout.split("\n").flatMap(line => { const hit = /^(docs\/\S+\.md):(\d+): \[([\w-]+)\]/.exec(line); return hit ? [[readFileSync(join(root, hit[1]!), "utf8").split("\n")[Number(hit[2]) - 1], hit[3]]] : []; });
-  assert.deepEqual(hits, [["- Scenario labels carry no probabilities. No historical fit, live data, investment recommendation or complete-workload proof.", "live"]], stdout + stderr);
-  assert.match(stdout, /^1 new claim phrase\(s\)/m);
+test("the claims lint passes on the cards, and still reports a live-data claim", () => {
+  const lint = (argument: string, input?: string) => spawnSync(process.env.GEFI_PYTHON ?? "python3", ["ci/design_claims.py", argument], { cwd: root, encoding: "utf8", input });
+  const cards = lint(CARD_DIRECTORY);
+  assert.equal(cards.status, 0, cards.stdout + cards.stderr);
+  // The list exempts only the declaration's exact negation, so the same words without it stay a claim.
+  for (const claim of ["Historical fit, live data and investment recommendation.", "No taxes, live data included."]) {
+    const result = lint("--stdin", claim);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /^<stdin>:1: \[live\]/m);
+  }
 });
