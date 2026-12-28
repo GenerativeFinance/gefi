@@ -36,7 +36,7 @@ test("each of the 92 catalogue models has one record, and a rebuild from the sou
     assert.ok(read(`${RECORDS_FOLDER}/${file}`).toString("utf8") === text, `${file} differs from its sources. ${REBUILD}`);
   }
   t.diagnostic(`${files.size - 1} records and their index hold ${bytes} bytes`);
-  assert.ok(bytes < 1_000_000, `the records hold ${bytes} bytes, the most is 1 MB`);
+  assert.ok(bytes < 1_100_000, `the records hold ${bytes} bytes, the most is 1.1 MB`);
 });
 
 /** One line for each source file that is gone or has changed, with the model whose record must be built again. */

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import fnmatch
 import hashlib
 import json
 import os
@@ -29,6 +30,7 @@ RESULTS = ROOT / "ci-results"
 POSTGRES_FIXTURES = {
     "test-persistence.sh": {
         "postgres-persistence": "src/repository.test.ts",
+        "postgres-connection-limits": "src/connection-limits.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
@@ -75,6 +77,7 @@ POSTGRES_FIXTURES = {
     "test-row-level-security.sh": {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
         "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
+        "postgres-database-load": "tests/database-load.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -491,6 +494,7 @@ POSTGRES_LIVE_CASES = {
     ),
     "postgres-debt-runtime-boundary": (
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
+        "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
@@ -1020,7 +1024,22 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
+    if each:
+        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files
+        # are dealt out over eight more. The counts are the sums, and a part that collected nothing empties the whole suite.
+        names = sorted(path.name for path in folder.glob(pattern))
+        own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
+        rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
+        files = [part for part in (*(rest[start::8] for start in range(8)), *([name] for name in own)) if part]
+        logs = [[] for _ in files]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
+                                  files, logs))
+        if log is not None:
+            log.extend(line for lines in logs for line in lines)
+        value = counts(*(sum(part[key] for _, part in parts) for key in ("collected", "passed", "failed", "skipped")))
+        return next((code for code, _ in parts if code), 0), value if all(part["collected"] for _, part in parts) else counts(0, 0)
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import fnmatch, json, sys, unittest
@@ -1065,7 +1084,11 @@ def python_tests():
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
         # module whose bytes are pinned by retained evidence cannot add the path itself.
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",)),
+        # The GF-M files run a whole registered experiment for each fault they test. In one process with the others they
+        # reached the limit of 600 s on a hosted runner, and each new model adds one. The other two are the slowest of the
+        # rest. The rest reached the limit too, so it runs in eight parts.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (),
+         ("test_gf_m*.py", "test_gfm_experiments.py", "test_holdout_register.py")),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
@@ -1106,6 +1129,9 @@ def python_tests():
         # The GF-M51, GF-M52, GF-M55 and GF-M62 1.1.0 declarations held to their builder and producers. They need the CI jsonschema environment and import the builder from tests/.
         ("python-owner-decision-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_owner_decision_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # GF-M16 tax-residency-1.1.0: the undeclared-jurisdiction field, the unchanged 1.0.0 results and its declaration. It needs the CI jsonschema environment and imports its builder from tests/.
+        ("python-tax-residency-110-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_tax_residency_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
