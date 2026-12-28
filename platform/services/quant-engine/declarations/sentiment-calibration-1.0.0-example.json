@@ -1,0 +1,725 @@
+{
+  "input": {
+    "classifier": {
+      "classifierId": "synthetic",
+      "classifierVersion": "1",
+      "frozenAt": "2025-12-01T00:00:00Z"
+    },
+    "registeredAt": "2025-12-15T00:00:00Z",
+    "holdoutStart": "2026-01-01T00:00:00Z",
+    "evaluationCutoff": "2026-07-01T00:00:00Z",
+    "binEdges": [
+      "0",
+      "0.25",
+      "0.5",
+      "1"
+    ],
+    "minimumCounts": {
+      "passages": 200,
+      "documents": 40,
+      "issuers": 20,
+      "labelsPerClass": 30,
+      "trainingLabels": 200
+    },
+    "minimumScoredShare": "0.5",
+    "acceptance": {
+      "maximumCalibrationError": "0.2125",
+      "minimumBrierImprovement": "0.3474"
+    },
+    "documents": [
+      {
+        "documentId": "doc-1",
+        "issuerId": "train-a",
+        "publishedAt": "2025-03-01T00:00:00Z",
+        "textSha256": "0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      {
+        "documentId": "doc-2",
+        "issuerId": "train-b",
+        "publishedAt": "2025-04-01T00:00:00Z",
+        "textSha256": "0000000000000000000000000000000000000000000000000000000000000002"
+      },
+      {
+        "documentId": "doc-3",
+        "issuerId": "test-a",
+        "publishedAt": "2026-02-01T00:00:00Z",
+        "textSha256": "0000000000000000000000000000000000000000000000000000000000000003"
+      },
+      {
+        "documentId": "doc-4",
+        "issuerId": "test-a",
+        "publishedAt": "2026-03-01T00:00:00Z",
+        "textSha256": "0000000000000000000000000000000000000000000000000000000000000004"
+      },
+      {
+        "documentId": "doc-5",
+        "issuerId": "test-b",
+        "publishedAt": "2026-04-01T00:00:00Z",
+        "textSha256": "0000000000000000000000000000000000000000000000000000000000000005"
+      },
+      {
+        "documentId": "doc-6",
+        "issuerId": "test-c",
+        "publishedAt": "2026-05-01T00:00:00Z",
+        "textSha256": "0000000000000000000000000000000000000000000000000000000000000006"
+      }
+    ],
+    "training": [
+      {
+        "passageId": "t0",
+        "documentId": "doc-1",
+        "label": {
+          "value": "negative",
+          "labelledAt": "2025-06-01T00:00:00Z"
+        }
+      },
+      {
+        "passageId": "t1",
+        "documentId": "doc-2",
+        "label": {
+          "value": "neutral",
+          "labelledAt": "2025-06-01T00:00:00Z"
+        }
+      },
+      {
+        "passageId": "t2",
+        "documentId": "doc-1",
+        "label": {
+          "value": "neutral",
+          "labelledAt": "2025-06-01T00:00:00Z"
+        }
+      },
+      {
+        "passageId": "t3",
+        "documentId": "doc-2",
+        "label": {
+          "value": "positive",
+          "labelledAt": "2025-06-01T00:00:00Z"
+        }
+      },
+      {
+        "passageId": "t4",
+        "documentId": "doc-1",
+        "label": {
+          "value": "ambiguous",
+          "labelledAt": "2025-06-01T00:00:00Z"
+        }
+      },
+      {
+        "passageId": "t5",
+        "documentId": "doc-2",
+        "label": {
+          "value": "disputed",
+          "labelledAt": "2025-06-01T00:00:00Z"
+        }
+      },
+      {
+        "passageId": "t6",
+        "documentId": "doc-1",
+        "label": null
+      }
+    ],
+    "holdout": [
+      {
+        "passageId": "h1",
+        "documentId": "doc-3",
+        "label": {
+          "value": "negative",
+          "labelledAt": "2026-06-01T00:00:00Z"
+        },
+        "probabilities": {
+          "negative": "0.5",
+          "neutral": "0.25",
+          "positive": "0.25"
+        }
+      },
+      {
+        "passageId": "h2",
+        "documentId": "doc-3",
+        "label": {
+          "value": "neutral",
+          "labelledAt": "2026-06-01T00:00:00Z"
+        },
+        "probabilities": {
+          "negative": "0.25",
+          "neutral": "0.5",
+          "positive": "0.25"
+        }
+      },
+      {
+        "passageId": "h3",
+        "documentId": "doc-4",
+        "label": {
+          "value": "positive",
+          "labelledAt": "2026-06-01T00:00:00Z"
+        },
+        "probabilities": {
+          "negative": "0",
+          "neutral": "0",
+          "positive": "1"
+        }
+      },
+      {
+        "passageId": "h4",
+        "documentId": "doc-5",
+        "label": {
+          "value": "positive",
+          "labelledAt": "2026-06-01T00:00:00Z"
+        },
+        "probabilities": {
+          "negative": "0.1",
+          "neutral": "0.6",
+          "positive": "0.3"
+        }
+      },
+      {
+        "passageId": "h5",
+        "documentId": "doc-5",
+        "label": {
+          "value": "disputed",
+          "labelledAt": "2026-06-01T00:00:00Z"
+        },
+        "probabilities": {
+          "negative": "0.2",
+          "neutral": "0.2",
+          "positive": "0.6"
+        }
+      },
+      {
+        "passageId": "h6",
+        "documentId": "doc-6",
+        "label": {
+          "value": "ambiguous",
+          "labelledAt": "2026-06-01T00:00:00Z"
+        },
+        "probabilities": null
+      },
+      {
+        "passageId": "h7",
+        "documentId": "doc-6",
+        "label": null,
+        "probabilities": {
+          "negative": "0.2",
+          "neutral": "0.2",
+          "positive": "0.6"
+        }
+      },
+      {
+        "passageId": "h8",
+        "documentId": "doc-6",
+        "label": {
+          "value": "neutral",
+          "labelledAt": "2026-06-01T00:00:00Z"
+        },
+        "probabilities": null
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M03",
+    "modelVersion": "sentiment-calibration-1.0.0",
+    "configurationSha256": "7556ae47aa3dc4fc026fa3f6f70b38bf0894a1532c8a6c3a89b5723ce28ede0f",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "inference": "caller_supplied_probabilities_only",
+    "classifier": {
+      "classifierId": "synthetic",
+      "classifierVersion": "1",
+      "frozenAt": "2025-12-01T00:00:00Z"
+    },
+    "registeredAt": "2025-12-15T00:00:00Z",
+    "holdoutStart": "2026-01-01T00:00:00Z",
+    "evaluationCutoff": "2026-07-01T00:00:00Z",
+    "units": {
+      "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+      "ratio": "exact fraction as numerator and denominator",
+      "brierScore": "mean over passages of the squared error summed over the three classes, in [0,2]",
+      "calibrationError": "sum over bins of (bin count / passages) x |mean forecast - observed share|, in [0,1]",
+      "bins": "lower edge included, upper edge excluded; the last bin includes 1"
+    },
+    "counts": {
+      "supplied": {
+        "passages": 8,
+        "documents": 4,
+        "issuers": 3
+      },
+      "scored": {
+        "passages": 4,
+        "documents": 3,
+        "issuers": 2
+      },
+      "scoredShare": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "holdoutLabels": {
+        "negative": 1,
+        "neutral": 2,
+        "positive": 2,
+        "ambiguous": 1,
+        "disputed": 1,
+        "missing": 1
+      },
+      "trainingLabels": {
+        "negative": 1,
+        "neutral": 2,
+        "positive": 1,
+        "ambiguous": 1,
+        "disputed": 1,
+        "missing": 1
+      },
+      "missingProbabilities": 2,
+      "excluded": 4,
+      "documentsWithoutPassages": 0
+    },
+    "excludedPassages": [
+      {
+        "passageId": "h5",
+        "reasons": [
+          "disputed_label"
+        ]
+      },
+      {
+        "passageId": "h6",
+        "reasons": [
+          "ambiguous_label",
+          "missing_probabilities"
+        ]
+      },
+      {
+        "passageId": "h7",
+        "reasons": [
+          "missing_label"
+        ]
+      },
+      {
+        "passageId": "h8",
+        "reasons": [
+          "missing_probabilities"
+        ]
+      }
+    ],
+    "forecast": {
+      "brierScore": {
+        "numerator": "161",
+        "denominator": "400"
+      },
+      "maximumCalibrationError": {
+        "numerator": "17",
+        "denominator": "80"
+      },
+      "meanCalibrationError": {
+        "numerator": "7",
+        "denominator": "60"
+      },
+      "classes": [
+        {
+          "label": "negative",
+          "observed": 1,
+          "calibrationError": {
+            "numerator": "17",
+            "denominator": "80"
+          },
+          "bins": [
+            {
+              "lower": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "count": 2,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "20"
+              },
+              "observedShare": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "count": 1,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "observedShare": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "count": 1,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "observedShare": {
+                "numerator": "1",
+                "denominator": "1"
+              }
+            }
+          ]
+        },
+        {
+          "label": "neutral",
+          "observed": 1,
+          "calibrationError": {
+            "numerator": "7",
+            "denominator": "80"
+          },
+          "bins": [
+            {
+              "lower": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "count": 1,
+              "meanForecast": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "observedShare": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "count": 1,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "observedShare": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "count": 2,
+              "meanForecast": {
+                "numerator": "11",
+                "denominator": "20"
+              },
+              "observedShare": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            }
+          ]
+        },
+        {
+          "label": "positive",
+          "observed": 2,
+          "calibrationError": {
+            "numerator": "1",
+            "denominator": "20"
+          },
+          "bins": [
+            {
+              "lower": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "count": 0,
+              "meanForecast": null,
+              "observedShare": null
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "count": 3,
+              "meanForecast": {
+                "numerator": "4",
+                "denominator": "15"
+              },
+              "observedShare": {
+                "numerator": "1",
+                "denominator": "3"
+              }
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "count": 1,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "observedShare": {
+                "numerator": "1",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "baseline": {
+      "classShares": {
+        "negative": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "neutral": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "positive": {
+          "numerator": "1",
+          "denominator": "4"
+        }
+      },
+      "brierScore": {
+        "numerator": "3",
+        "denominator": "4"
+      },
+      "maximumCalibrationError": {
+        "numerator": "1",
+        "denominator": "4"
+      },
+      "meanCalibrationError": {
+        "numerator": "1",
+        "denominator": "6"
+      },
+      "classes": [
+        {
+          "label": "negative",
+          "observed": 1,
+          "calibrationError": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "bins": [
+            {
+              "lower": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "count": 0,
+              "meanForecast": null,
+              "observedShare": null
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "count": 4,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "observedShare": {
+                "numerator": "1",
+                "denominator": "4"
+              }
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "count": 0,
+              "meanForecast": null,
+              "observedShare": null
+            }
+          ]
+        },
+        {
+          "label": "neutral",
+          "observed": 1,
+          "calibrationError": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "bins": [
+            {
+              "lower": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "count": 0,
+              "meanForecast": null,
+              "observedShare": null
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "count": 0,
+              "meanForecast": null,
+              "observedShare": null
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "count": 4,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "observedShare": {
+                "numerator": "1",
+                "denominator": "4"
+              }
+            }
+          ]
+        },
+        {
+          "label": "positive",
+          "observed": 2,
+          "calibrationError": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "bins": [
+            {
+              "lower": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "count": 0,
+              "meanForecast": null,
+              "observedShare": null
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "count": 4,
+              "meanForecast": {
+                "numerator": "1",
+                "denominator": "4"
+              },
+              "observedShare": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            {
+              "lower": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "upper": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "count": 0,
+              "meanForecast": null,
+              "observedShare": null
+            }
+          ]
+        }
+      ]
+    },
+    "brierImprovement": {
+      "numerator": "139",
+      "denominator": "400"
+    },
+    "calibrationVerdict": "inconclusive",
+    "verdictReasons": [
+      "passages_below_minimum",
+      "documents_below_minimum",
+      "issuers_below_minimum",
+      "labelsPerClass_below_minimum",
+      "trainingLabels_below_minimum"
+    ],
+    "permittedUse": "calibration_check_only_not_predictive_or_investment_evidence"
+  }
+}

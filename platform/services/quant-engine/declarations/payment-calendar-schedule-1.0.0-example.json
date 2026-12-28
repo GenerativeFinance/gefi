@@ -1,0 +1,342 @@
+{
+  "input": {
+    "calendars": [
+      {
+        "calendarId": "SEND",
+        "version": "2026.1",
+        "utcOffsetMinutes": -300,
+        "weekendDays": [
+          6,
+          7
+        ],
+        "holidays": [],
+        "coverageStart": "2026-03-01",
+        "coverageEnd": "2026-03-31"
+      },
+      {
+        "calendarId": "RECV",
+        "version": "2026.1",
+        "utcOffsetMinutes": 60,
+        "weekendDays": [
+          6,
+          7
+        ],
+        "holidays": [
+          "2026-03-10"
+        ],
+        "coverageStart": "2026-03-01",
+        "coverageEnd": "2026-03-31"
+      }
+    ],
+    "corridors": [
+      {
+        "corridorId": "LAG1",
+        "sendCalendarId": "SEND",
+        "receiveCalendarId": "RECV",
+        "cutoffLocalTime": "16:00",
+        "openingLocalTime": "09:00",
+        "settlementBusinessDays": 1,
+        "creditLocalTime": "10:00"
+      },
+      {
+        "corridorId": "LAG0",
+        "sendCalendarId": "SEND",
+        "receiveCalendarId": "RECV",
+        "cutoffLocalTime": "16:00",
+        "openingLocalTime": "09:00",
+        "settlementBusinessDays": 0,
+        "creditLocalTime": "10:00"
+      }
+    ],
+    "payments": [
+      {
+        "paymentId": "P1",
+        "corridorId": "LAG1",
+        "requestTime": "2026-03-04T15:00:00Z",
+        "quote": {
+          "quoteId": "Q1",
+          "quotedAt": "2026-03-04T14:55:00Z",
+          "expiresAt": "2026-03-04T16:00:00Z"
+        }
+      },
+      {
+        "paymentId": "P2",
+        "corridorId": "LAG1",
+        "requestTime": "2026-03-06T21:30:00Z",
+        "quote": {
+          "quoteId": "Q2",
+          "quotedAt": "2026-03-06T21:00:00Z",
+          "expiresAt": "2026-03-07T00:00:00Z"
+        }
+      },
+      {
+        "paymentId": "P3",
+        "corridorId": "LAG1",
+        "requestTime": "2026-03-31T22:00:00Z",
+        "quote": null
+      },
+      {
+        "paymentId": "P4",
+        "corridorId": "LAG0",
+        "requestTime": "2026-03-04T15:00:00Z",
+        "quote": null
+      },
+      {
+        "paymentId": "P5",
+        "corridorId": "LAG0",
+        "requestTime": "2026-03-07T15:00:00Z",
+        "quote": null
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M14",
+    "modelVersion": "payment-calendar-1.0.0",
+    "configurationSha256": "981333ce93e79fed99349722be75dd4b42b7fee852a0f83380d6001781a19e43",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "paymentInitiation": "not_supported_recommendation_only",
+    "units": {
+      "instants": "UTC instants YYYY-MM-DDTHH:MM:SSZ",
+      "localTimes": "HH:MM wall-clock time at the calendar's declared fixed UTC offset",
+      "localInstants": "YYYY-MM-DDTHH:MM:SS+HH:MM at the declared offset",
+      "dates": "ISO calendar dates YYYY-MM-DD (local to the stated calendar)",
+      "utcOffset": "integer minutes east of UTC",
+      "settlementLag": "integer joint business days",
+      "lateness": "integer seconds, observed - predicted (positive = late)",
+      "quoteRemaining": "integer seconds from execution to quote expiry",
+      "rates": "exact {numerator, denominator} ratios"
+    },
+    "rules": {
+      "calendar": "a date is a business day of a calendar iff its ISO weekday is not a declared weekend day and it is not a declared holiday; dates outside [coverageStart, coverageEnd] are unknown, never assumed business days",
+      "localTime": "local = UTC + utcOffsetMinutes (fixed offset; no DST or tz database)",
+      "cutoff": "request local date is a sender business day and local time <= cutoffLocalTime -> same-day processing; otherwise rollover to the next sender business day strictly after the local request date",
+      "rolloverReasons": "non_business_day if the local request date is not a sender business day, else after_cutoff",
+      "execution": "same day: max(request, opening on that date); rolled: openingLocalTime on the processing date",
+      "valueDate": "joint business day = business day in both send and receive calendars; lag 0 -> first joint business day on or after the processing date; lag N > 0 -> N-th joint business day strictly after it",
+      "creditTime": "predicted arrival = valueDate at creditLocalTime (receive offset); if that is before execution the value date moves to the next joint business day (credit_time_passed), repeated until not before",
+      "quote": "quotedAt > requestTime -> withheld_after_request; requestTime >= expiresAt -> expired_at_request; execution >= expiresAt -> expires_before_execution (requote_required); else valid_at_execution",
+      "quoteRolloverConsequence": "rolloverCausesExpiry = quote valid at the no-rollover execution (request time) but expires before the rolled execution",
+      "coverage": "any date needed beyond a calendar coverage window -> status calendar_coverage_exceeded, no prediction",
+      "noRolloverBaseline": "processing date = sender local request date and execution = request time regardless of cut-off or non-business day; value-date and credit-time rules identical",
+      "onTime": "lateness <= declared onTimeToleranceSeconds",
+      "ordering": "calendars, corridors and payments by id; lateness distribution by seconds ascending"
+    },
+    "calendars": [
+      {
+        "calendarId": "RECV",
+        "version": "2026.1",
+        "utcOffsetMinutes": 60,
+        "weekendDays": [
+          6,
+          7
+        ],
+        "holidayCount": 1,
+        "coverageStart": "2026-03-01",
+        "coverageEnd": "2026-03-31"
+      },
+      {
+        "calendarId": "SEND",
+        "version": "2026.1",
+        "utcOffsetMinutes": -300,
+        "weekendDays": [
+          6,
+          7
+        ],
+        "holidayCount": 0,
+        "coverageStart": "2026-03-01",
+        "coverageEnd": "2026-03-31"
+      }
+    ],
+    "corridors": [
+      {
+        "corridorId": "LAG0",
+        "sendCalendarId": "SEND",
+        "receiveCalendarId": "RECV",
+        "cutoffLocalTime": "16:00",
+        "openingLocalTime": "09:00",
+        "creditLocalTime": "10:00",
+        "settlementBusinessDays": 0
+      },
+      {
+        "corridorId": "LAG1",
+        "sendCalendarId": "SEND",
+        "receiveCalendarId": "RECV",
+        "cutoffLocalTime": "16:00",
+        "openingLocalTime": "09:00",
+        "creditLocalTime": "10:00",
+        "settlementBusinessDays": 1
+      }
+    ],
+    "payments": [
+      {
+        "paymentId": "P1",
+        "corridorId": "LAG1",
+        "status": "scheduled",
+        "requestTime": "2026-03-04T15:00:00Z",
+        "requestLocalTime": "2026-03-04T10:00:00-05:00",
+        "sameDayCutoffUtc": "2026-03-04T21:00:00Z",
+        "rolled": false,
+        "rolloverReasons": [],
+        "skippedNonBusinessDates": [],
+        "processingDate": "2026-03-04",
+        "executionTime": "2026-03-04T15:00:00Z",
+        "executionLocalTime": "2026-03-04T10:00:00-05:00",
+        "valueDate": "2026-03-05",
+        "creditTimePassedDates": [],
+        "predictedArrival": "2026-03-05T09:00:00Z",
+        "predictedArrivalLocal": "2026-03-05T10:00:00+01:00",
+        "quote": {
+          "quoteId": "Q1",
+          "quotedAt": "2026-03-04T14:55:00Z",
+          "expiresAt": "2026-03-04T16:00:00Z",
+          "status": "valid_at_execution",
+          "consequence": null,
+          "rolloverCausesExpiry": false,
+          "secondsRemainingAtExecution": 3600
+        },
+        "noRolloverBaseline": {
+          "processingDate": "2026-03-04",
+          "executionTime": "2026-03-04T15:00:00Z",
+          "valueDate": "2026-03-05",
+          "creditTimePassedDates": [],
+          "predictedArrival": "2026-03-05T09:00:00Z"
+        }
+      },
+      {
+        "paymentId": "P2",
+        "corridorId": "LAG1",
+        "status": "scheduled",
+        "requestTime": "2026-03-06T21:30:00Z",
+        "requestLocalTime": "2026-03-06T16:30:00-05:00",
+        "sameDayCutoffUtc": "2026-03-06T21:00:00Z",
+        "rolled": true,
+        "rolloverReasons": [
+          "after_cutoff"
+        ],
+        "skippedNonBusinessDates": [
+          "2026-03-07",
+          "2026-03-08"
+        ],
+        "processingDate": "2026-03-09",
+        "executionTime": "2026-03-09T14:00:00Z",
+        "executionLocalTime": "2026-03-09T09:00:00-05:00",
+        "valueDate": "2026-03-11",
+        "creditTimePassedDates": [],
+        "predictedArrival": "2026-03-11T09:00:00Z",
+        "predictedArrivalLocal": "2026-03-11T10:00:00+01:00",
+        "quote": {
+          "quoteId": "Q2",
+          "quotedAt": "2026-03-06T21:00:00Z",
+          "expiresAt": "2026-03-07T00:00:00Z",
+          "status": "expires_before_execution",
+          "consequence": "requote_required",
+          "rolloverCausesExpiry": true
+        },
+        "noRolloverBaseline": {
+          "processingDate": "2026-03-06",
+          "executionTime": "2026-03-06T21:30:00Z",
+          "valueDate": "2026-03-09",
+          "creditTimePassedDates": [],
+          "predictedArrival": "2026-03-09T09:00:00Z"
+        }
+      },
+      {
+        "paymentId": "P3",
+        "corridorId": "LAG1",
+        "requestTime": "2026-03-31T22:00:00Z",
+        "status": "calendar_coverage_exceeded",
+        "coverageGap": {
+          "calendarId": "SEND",
+          "date": "2026-04-01"
+        }
+      },
+      {
+        "paymentId": "P4",
+        "corridorId": "LAG0",
+        "status": "scheduled",
+        "requestTime": "2026-03-04T15:00:00Z",
+        "requestLocalTime": "2026-03-04T10:00:00-05:00",
+        "sameDayCutoffUtc": "2026-03-04T21:00:00Z",
+        "rolled": false,
+        "rolloverReasons": [],
+        "skippedNonBusinessDates": [],
+        "processingDate": "2026-03-04",
+        "executionTime": "2026-03-04T15:00:00Z",
+        "executionLocalTime": "2026-03-04T10:00:00-05:00",
+        "valueDate": "2026-03-05",
+        "creditTimePassedDates": [
+          "2026-03-04"
+        ],
+        "predictedArrival": "2026-03-05T09:00:00Z",
+        "predictedArrivalLocal": "2026-03-05T10:00:00+01:00",
+        "quote": {
+          "status": "no_quote_declared",
+          "consequence": null
+        },
+        "noRolloverBaseline": {
+          "processingDate": "2026-03-04",
+          "executionTime": "2026-03-04T15:00:00Z",
+          "valueDate": "2026-03-05",
+          "creditTimePassedDates": [
+            "2026-03-04"
+          ],
+          "predictedArrival": "2026-03-05T09:00:00Z"
+        }
+      },
+      {
+        "paymentId": "P5",
+        "corridorId": "LAG0",
+        "status": "scheduled",
+        "requestTime": "2026-03-07T15:00:00Z",
+        "requestLocalTime": "2026-03-07T10:00:00-05:00",
+        "sameDayCutoffUtc": null,
+        "rolled": true,
+        "rolloverReasons": [
+          "non_business_day"
+        ],
+        "skippedNonBusinessDates": [
+          "2026-03-08"
+        ],
+        "processingDate": "2026-03-09",
+        "executionTime": "2026-03-09T14:00:00Z",
+        "executionLocalTime": "2026-03-09T09:00:00-05:00",
+        "valueDate": "2026-03-11",
+        "creditTimePassedDates": [
+          "2026-03-09"
+        ],
+        "predictedArrival": "2026-03-11T09:00:00Z",
+        "predictedArrivalLocal": "2026-03-11T10:00:00+01:00",
+        "quote": {
+          "status": "no_quote_declared",
+          "consequence": null
+        },
+        "noRolloverBaseline": {
+          "processingDate": "2026-03-07",
+          "executionTime": "2026-03-07T15:00:00Z",
+          "valueDate": "2026-03-09",
+          "creditTimePassedDates": [],
+          "predictedArrival": "2026-03-09T09:00:00Z"
+        }
+      }
+    ],
+    "counts": {
+      "payments": 5,
+      "scheduled": 4,
+      "coverageExceeded": 1,
+      "rolled": 2,
+      "requoteRequired": 1,
+      "rolloverCausesExpiry": 1
+    },
+    "limitations": [
+      "Recommendation only: no payment is authorised, initiated or transmitted.",
+      "Calendars, offsets, cut-offs, lags and credit times are caller-declared and not verified.",
+      "Fixed UTC offsets only: daylight-saving transitions are not modelled; declare the offset in force.",
+      "Joint business days use only the two declared corridor calendars; no intermediary or currency settlement calendars beyond those declared.",
+      "Predicted arrival is a declared-rule schedule, not a settlement guarantee or a delay prediction."
+    ]
+  }
+}

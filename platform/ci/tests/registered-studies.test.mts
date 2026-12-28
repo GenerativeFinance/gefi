@@ -177,6 +177,16 @@ test("finds unread results kept under another name only by the protocol digest a
     { "planned-v1/receipt.txt": sha(planned) }, { "planned-v1/attempt-1/raw/receipt.json": { protocolSha256: sha(planned) } }]) {
     assert.deepEqual(listed(results), none, JSON.stringify(results));
   }
+  // A successor's receipt names the protocol it replaces: a folder of another registered study is not this study's evidence.
+  const receipt = { protocolSha256: sha(PROTOCOL), predecessorProtocolSha256: sha(planned) };
+  for (const [successor, folder] of [["gfm44-next-v1", "gfm44-next"], ["gfm44-next-v1", "gfm44-next-v1"], ["gfm44-next-v1", "gfm44"], ["gfm43-planned-v2", "gfm43-planned-v2"]]) {
+    const { studiesWithoutAttempts } = discover({ "gfm43-planned-v1.json": planned, [`${successor}.json`]: JSON.stringify({ experimentId: "GF-M44-NX" }) },
+      { [`${folder}/attempt-1/receipt.json`]: receipt });
+    assert.deepEqual(studiesWithoutAttempts.find(s => s.protocolFile === "gfm43-planned-v1.json"), none, folder);
+  }
+  // A name that both studies share decides nothing, so the recorded digest does.
+  assert.deepEqual(discover({ "gfm43-planned-v1.json": planned, "gfm43-other-v1.json": JSON.stringify({ experimentId: "GF-M43-OT" }) },
+    { "gfm43/receipt.json": { protocolSha256: sha(planned) } }).studiesWithoutAttempts.map(s => s.unread), [[], ["gfm43/receipt.json"]]);
 });
 
 test("lists version-prefixed attempts without a registered study without reading their outcomes", () => {

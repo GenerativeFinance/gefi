@@ -9,8 +9,17 @@
   "file": "kyb-graph-1.0.0.json",
   "source": 1,
   "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded name matching study measured this one. The other version only changes how equal match scores are treated.",
-  "others": [{"file":"kyb-graph-1.1.0.json","example":"kyb-graph-1.1.0-example.json"}],
+  "reason": "Nine versions were declared when this record was built. The recorded name matching study measured this one. The version kyb-graph-1.1.0 only changes how equal match scores are treated. The other versions list control links, compare the answers of reviewers, or show what changes when old registry records are left out.",
+  "others": [
+   {"file":"kyb-graph-1.1.0.json","example":"kyb-graph-1.1.0-example.json"},
+   {"file":"kyb-review-metrics-control-1.0.0.json","example":"kyb-review-metrics-control-1.0.0-example.json"},
+   {"file":"kyb-review-metrics-paths-1.0.0.json","example":"kyb-review-metrics-paths-1.0.0-example.json"},
+   {"file":"kyb-review-metrics-reviewers-1.0.0.json","example":"kyb-review-metrics-reviewers-1.0.0-example.json"},
+   {"file":"kyb-source-freshness-assessment-1.0.0.json","example":"kyb-source-freshness-assessment-1.0.0-example.json"},
+   {"file":"kyb-source-freshness-cases-1.0.0.json","example":"kyb-source-freshness-cases-1.0.0-example.json"},
+   {"file":"kyb-source-freshness-assessment-1.1.0.json","example":"kyb-source-freshness-assessment-1.1.0-example.json"},
+   {"file":"kyb-source-freshness-cases-1.1.0.json","example":"kyb-source-freshness-cases-1.1.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/kyb_graph.py","entry":"gefi_quant.kyb_graph.analyse_kyb_graph"}
  },
  "question": {
@@ -126,6 +135,42 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["kyb-review-metrics-1.0.0","kyb-source-freshness-1.0.0","kyb-source-freshness-1.1.0"],
+   "items": [
+    {"text":"Drawing a legal conclusion on control, ownership or beneficial ownership.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Sanctions screening, or onboarding, refusing or closing a customer on the result.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Use on real company or personal records without separate authorization.","source":3,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["kyb-review-metrics-1.0.0"],
+   "items": [
+    {"text":"Drawing a legal conclusion on control, ownership or beneficial ownership.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Sanctions screening, or onboarding, refusing or closing a customer on the result.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Use on real company or personal records without separate authorization.","source":4,"place":"prohibitedUses[2]"},
+    {"text":"Reporting completeness as the share of real ownership paths found.","source":4,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
+   "versions": ["kyb-review-metrics-1.0.0"],
+   "items": [
+    {"text":"Ranking, rewarding or disciplining a reviewer on the result.","source":5,"place":"prohibitedUses[0]"},
+    {"text":"Reading agreement as evidence that the labels are correct.","source":5,"place":"prohibitedUses[1]"},
+    {"text":"Use on real company or personal records without separate authorization.","source":5,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["kyb-source-freshness-1.0.0","kyb-source-freshness-1.1.0"],
+   "items": [
+    {"text":"Drawing a legal conclusion on control, ownership or beneficial ownership.","source":7,"place":"prohibitedUses[0]"},
+    {"text":"Sanctions screening, or onboarding, refusing or closing a customer on the result.","source":7,"place":"prohibitedUses[1]"},
+    {"text":"Use on real company or personal records without separate authorization.","source":7,"place":"prohibitedUses[2]"},
+    {"text":"Accepting the freshness rule for use because it beats the baseline here. No acceptance threshold is registered.","source":7,"place":"prohibitedUses[3]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -142,6 +187,13 @@
  "sources": [
   {"path":"platform/evaluation/protocols/gfm15-kyb-entity-resolution-v1.json","sha256":"ee1e435c6f56942a2f5d1041ec80880a5d7a6118c78f112c4473c051ff64cd26"},
   {"path":"platform/services/quant-engine/declarations/kyb-graph-1.0.0.json","sha256":"504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa"},
-  {"path":"platform/services/quant-engine/declarations/kyb-graph-1.0.0-example.json","sha256":"6c614d71525a3eaefc5e6a0570c290aeb000358f52b782a92930b4e503b27b8c"}
+  {"path":"platform/services/quant-engine/declarations/kyb-graph-1.0.0-example.json","sha256":"6c614d71525a3eaefc5e6a0570c290aeb000358f52b782a92930b4e503b27b8c"},
+  {"path":"platform/services/quant-engine/declarations/kyb-review-metrics-control-1.0.0.json","sha256":"2603d179570c4e5f52b573daa568ee50f866cc656c6fa3991e8ed4de705d78e8"},
+  {"path":"platform/services/quant-engine/declarations/kyb-review-metrics-paths-1.0.0.json","sha256":"dbcb2831515fa699098b45030f8bff7940c8225f93e2ce4111f6a15f74d73c92"},
+  {"path":"platform/services/quant-engine/declarations/kyb-review-metrics-reviewers-1.0.0.json","sha256":"0add423edf26da950240a1fadd248ae58614c2947e858419236b3a92c208faf0"},
+  {"path":"platform/services/quant-engine/declarations/kyb-source-freshness-assessment-1.0.0.json","sha256":"b8c048864c9a222209a89f1185793e4d663f400a043e80f391469196161eda06"},
+  {"path":"platform/services/quant-engine/declarations/kyb-source-freshness-cases-1.0.0.json","sha256":"53cd7f3eb33519824a04ceeb0c6b1e3de24423d61bd5a80f129222ce1ad2ac44"},
+  {"path":"platform/services/quant-engine/declarations/kyb-source-freshness-assessment-1.1.0.json","sha256":"c7c02ab2ea8492d1320bb14844f45ebe1c5c2f280a1b6a5ebf28fe5214b6d08a"},
+  {"path":"platform/services/quant-engine/declarations/kyb-source-freshness-cases-1.1.0.json","sha256":"f2b8d5f2a65485abe0ce713dab2536d9bff89bcad968f7ac2f92fb22085191a4"}
  ]
 }

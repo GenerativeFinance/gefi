@@ -240,6 +240,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "The subject-scoped feed (#1085) and the /admin entry link (#1194) are on main. Needs a provisioned owner API with browser sign-in (#61); the check injects a bearer credential for synthetic identities against the real GET /v1/audit handler on an in-memory store.",
   },
   {
+    id: "ai-token-usage",
+    operation: "Read an organization's monthly AI tokens, use by member, project and model, calls with unknown use and bought credits, as an owner or admin",
+    route: "/admin/ai-tokens",
+    endpoint: "/api/control/v1/usage/tokens",
+    evidence: "scripts/token-usage-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "No AI provider is connected (#1257) and no allowance is set, so a real organization sees no use. Point API_INTERNAL_URL at a provisioned owner API and repeat with a real owner session.",
+  },
+  {
     id: "personal-workspace",
     operation: "Create My workspace (Only you), save a run of the six-input runway example with consent, list saved runs, reopen one and save a new version; say that saving is not offered when the deployment refuses",
     route: "/workspace/personal",
