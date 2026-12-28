@@ -53,6 +53,19 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
   return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : short;
 }
 
+type DrawnSeries = { field: string; points: { plot: number | null }[] };
+
+/**
+ * The value that a table draws first: a main result, else the balance at the end of each period, else the first column.
+ * A line that never moves says little, so a value that moves comes before one that does not.
+ */
+export function firstField(series: DrawnSeries[], main: string | null): string | undefined {
+  const fields = [...new Set(series.map(({ field }) => field))];
+  const moves = (field: string) => series.some(item => item.field === field && new Set(item.points.flatMap(({ plot }) => plot === null ? [] : [plot])).size > 1);
+  const closing = fields.filter(field => /(^|\.)closing[A-Z]/.test(field)), wanted = [...fields.filter(field => field === main), ...closing, ...fields];
+  return wanted.find(moves) ?? wanted[0];
+}
+
 /** The names of the main results that this table holds in its rows. A name inside a group of the row is dotted: "pnl.total". */
 export const mainFields = (summary: RunSummary | null, { path }: Pick<ResultTable, "path">) =>
   (summary?.main ?? []).filter(item => item.path.startsWith(`${path}.`)).map(item => item.path.slice(path.length + 1)).filter(name => !name.includes("[]"));
