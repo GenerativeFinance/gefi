@@ -4,7 +4,7 @@
 // person's own and come from the personal service. Projects belong to an organization and come from its access check:
 // they are named here so that a person finds them, and nothing of a project is copied into My workspace.
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { activityLine, erasedRuns, readActivity } from "@/lib/m8/personal-activity";
 import { partNames, reportHref } from "@/lib/m8/personal-report";
 import { listDrafts } from "@/lib/m8/personal-stored-report";
@@ -41,8 +41,9 @@ function Section<T>({ id, title, reading, absent, list, children }: {
 }) {
   const { state, busy, retry } = list;
   // The answer to "Read again" takes the button away: focus then goes to this heading, not to the body.
+  // It moves in the same step as the button leaves, so focus is never without a place.
   const heading = useRef<HTMLHeadingElement>(null), pressed = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (busy || !pressed.current) return;
     pressed.current = false;
     if (document.activeElement === document.body) heading.current?.focus();
