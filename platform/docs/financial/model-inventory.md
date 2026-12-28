@@ -1,6 +1,6 @@
 # Model inventory
 
-A snapshot at `b14d8b25b`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `583654ec3`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
@@ -11,7 +11,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 - 54 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
 - 7 more have a passed experiment on a declared version and no API version: GF-M62, GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
 - 189 of 212 versions have a named test that recalculates their published result.
-- The evidence register names an owner for 0 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
+- The evidence register names an owner for 2 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
 
 ## Models
 
@@ -49,7 +49,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M28 | Purchase Price Allocation (M&A) | #141 | 4 | experiment passed | 4 | `purchase-allocation-1_0_0` | `/workspace/models` | 10 | 40 | none |
 | GF-M29 | Growth Equity Model (Venture / Growth) | #142 | 3 | experiment passed | 1 | `growth-equity-1_0_0` | `/workspace/models` | 9 | 35 | none |
 | GF-M30 | IPO Model (Venture / Growth) | #143 | 3 | experiment passed | 1 | `ipo-1_0_0` | `/workspace/models` | 9 | 41 | none |
-| GF-M31 | Startup Financial Model (Venture / Growth) | #144 | 3 | experiment passed | 2 | `startup-1_0_0` | `/workspace/models` | 9 | 36 | none |
+| GF-M31 | Startup Financial Model (Venture / Growth) | #144 | 3 | experiment passed | 2 | `startup-1_0_0` | `/workspace/models` | 10 | 38 | none |
 | GF-M32 | VC Method Valuation (Venture / Growth) | #145 | 2 | experiment passed | 1 | `vc-valuation-1_0_0` | `/workspace/models` | 6 | 29 | none |
 | GF-M33 | VC Portfolio Tracker (Venture / Growth) | #146 | 1 | experiment passed | 2 | `vc-portfolio-1_0_0` | `/workspace/models` | 4 | 40 | none |
 | GF-M34 | Cap Table Manager (Venture / Growth) | #147 | 1 | experiment passed | 1 | `cap-table-1_0_0` | `/workspace/models` | 6 | 42 | none |
@@ -60,7 +60,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M39 | Fund Cash-Flow Modeler (Private Funds) | #151 | 10 | none admitted | 2 | `fund-cash-model-1_0_0` | `/workspace/models`, own form | 15 | 14 | no admitted evidence |
 | GF-M40 | Fund Performance Engine (Private Funds) | #152 | 1 | experiment passed | 1 | `fund-performance-1_0_1` | `/workspace/models` | 2 | 0 | none |
 | GF-M41 | Capital Budgeting Engine (Capital Budgeting) | #153 | 1 | experiment passed | 1 | `capital-budgeting-1_0_1` | `/workspace/models` | 1 | 0 | none |
-| GF-M42 | Project Finance Modeler (Project Finance) | #154 | 3 | experiment passed | 3 | `project-finance-1_0_0` | `/workspace/models` | 10 | 56 | none |
+| GF-M42 | Project Finance Modeler (Project Finance) | #154 | 3 | experiment passed | 3 | `project-finance-1_0_0` | `/workspace/models` | 11 | 56 | none |
 | GF-M43 | Infrastructure Investment Modeler (Project Finance) | #155 | 2 | experiment passed | 2 | `infrastructure-1_0_0` | `/workspace/models` | 9 | 36 | none |
 | GF-M44 | Renewable Project Modeler (Project Finance) | #156 | 3 | experiment passed | 4 | none | recorded results only | 15 | 40 | the passed experiment measured an earlier version; no API version |
 | GF-M45 | RE Development Modeler (Real Estate) | #157 | 3 | experiment passed | 3 | `re-development-1_0_0` | `/workspace/models` | 9 | 58 | none |
