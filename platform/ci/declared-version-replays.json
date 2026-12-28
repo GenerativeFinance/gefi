@@ -143,6 +143,13 @@
    "test": "evaluation/tests/test_gfm05_source_vintage.py::CommoditySourceVintageTests.test_all_registered_probes_and_retained_observations_reproduce"
   },
   {
+   "version": "commodity-flow-interface-1.1.0",
+   "entry": "gefi_quant.commodity_flow_110.estimate_observed_flows",
+   "evidence": "services/quant-engine/tests/reference_studies/commodity-flow-110-2026-12-28-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_commodity_flow_110_declaration.py::CommodityFlow110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "conversion-1.0.0",
    "entry": "gefi_quant.conversion.convert_instruments",
    "evidence": "services/quant-engine/tests/reference_studies/conversion-s04-2026-12-04-observed.json",
