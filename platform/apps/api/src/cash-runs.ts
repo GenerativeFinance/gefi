@@ -95,7 +95,8 @@ export type CashRunOptions = {
   producer: CashProducer;
   resolveGrants: DomainGrants;
   /** Resolve the current authorized scenario/use, governing currency and exact allowed dataset snapshots. */
-  resolvePolicy(state: MemoryStore, actor: Principal, identity: CashIdentity): z.infer<typeof Policy> | undefined | Promise<z.infer<typeof Policy> | undefined>;
+  /** `madeUnder` is the policy identity a stored run names: the answer is then that policy if it was only replaced since. */
+  resolvePolicy(state: MemoryStore, actor: Principal, identity: CashIdentity, madeUnder?: string): z.infer<typeof Policy> | undefined | Promise<z.infer<typeof Policy> | undefined>;
   /** #1266: a version declared `snapshot` is refused with `dataset_binding_required` when the policy binds no snapshot.
    * Undefined, or undefined for a version, means nothing is declared for it and no refusal applies. */
   dataRequirement?: DataRequirementResolver;
@@ -257,7 +258,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       modelId: row.modelId, scenarioId: row.scenarioId, projectId: row.projectId,
       modelVersion: parameters.modelVersion, input: parameters.input, proofRequired: manifest.body.requestedAssurance === "genuine_proof",
     });
-    const policy = await options.resolvePolicy(state, actor, Identity.parse(input));
+    const policy = await options.resolvePolicy(state, actor, Identity.parse(input), String(parameters.policyIdentity));
     if (!policy) {
       if (lapsedDatasetPolicies(state, scope, manifest.body.datasets, new Date()).length) throw new DatasetRightsLapsed(row.id);
       throw new AccessError(403, "cash_use_not_authorized");

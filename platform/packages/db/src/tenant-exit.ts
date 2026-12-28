@@ -70,6 +70,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_run_outputs: { section: "runs" },
   domain_run_output_artifacts: { section: "runs" },
   domain_cash_policies: { section: "runs" },
+  domain_cash_data_changes: { section: "runs" },
   domain_cash_runs: { section: "runs" },
   domain_cash_replays: { section: "runs" },
   domain_valuation_replays: { section: "runs" },
