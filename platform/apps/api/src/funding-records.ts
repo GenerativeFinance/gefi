@@ -185,12 +185,19 @@ export function createFundingRecords(repository: Repository, principal: Verified
     // A changed package after a return is a new draft with its own checks.
     const redrafted = submission?.state === "returned_for_changes" && duty.submissions.some(event => event.kind === "submission_stated" && event.submissionId === submission.submissionId && event.packageDigest !== current.row.packageDigest);
     return {
+      /** Who is reading, so that a page can tell people which steps are theirs. */ readerId: tx.actor.userId,
       projectId, applicationId, packageDigest: current.row.packageDigest!, ...fundingStage({ approvalReasons: reasons, withdrawnAt: withdrawn?.row.createdAt.toISOString() ?? null, submission: redrafted ? null : submission }), reasons,
       submission, obligations: obligationStates(duty.obligations, duty.events, tx.now.toISOString()), /** False when the funder's accepted terms changed after these obligations were set. */ obligationsCurrent: duty.current,
       history: rows.map(({ sequence, kind, actorId, recordDigest: sha256, createdAt }) => ({ sequence, kind, actorId, sha256, at: createdAt.toISOString() })),
       /** Never derived from an award. Cash changes only with bank evidence, in the cash ledger. */
       cashAvailableChangeMinor: "0" as const,
     };
+  }
+  async function content(tx: Tx, projectId: string, applicationId: string) {
+    const rows = await verified(history(tx.state, projectId, applicationId)), { application, fundingGap } = rowsOf<PackageRecord>(rows, "package").at(-1)!.record, { obligations, events: under, submissions, award, terms } = duties(rows);
+    const stated = submissions.filter(event => event.kind === "submission_stated").find(event => event.submissionId === award?.submissionId);
+    return { ...await previewApplication(application), application, fundingGap, notice: rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1)?.record ?? null,
+      stated: stated ? { externalReference: stated.externalReference, packageDigest: stated.packageDigest, by: stated.actorId, at: stated.occurredAt } : null, acceptedTermsDigest: terms, obligations, obligationEvents: under };
   }
   const refuse = (result: string) => { if (result !== "recorded") throw new Error(`funding_${result}`); };
   const open = (rows: readonly FundingRecordRow[]) => { if (rows.some(row => row.kind === "withdrawal")) throw new Error("funding_application_withdrawn"); };
@@ -204,10 +211,9 @@ export function createFundingRecords(repository: Repository, principal: Verified
       return rows.map(({ sequence, kind, actorId, recordDigest: sha256, previousDigest, packageDigest, decision, createdAt, record }) => ({ sequence, kind, actorId, sha256, previousDigest, packageDigest, decision, at: createdAt.toISOString(), contentKept: record !== null }));
     }),
     /** Everything a reviewer needs before deciding: the application, what the recipient would get, the notice and the calculation. */
-    readForReview: (projectId: string, applicationId: string) => run(projectId, REVIEW, async tx => {
-      const rows = await verified(history(tx.state, projectId, applicationId)), { application, fundingGap } = rowsOf<PackageRecord>(rows, "package").at(-1)!.record;
-      return { ...await previewApplication(application), application, fundingGap, notice: rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1)?.record ?? null };
-    }),
+    readForReview: (projectId: string, applicationId: string) => run(projectId, REVIEW, tx => content(tx, projectId, applicationId)),
+    /** The same for the people who prepare it, who need their own entries to correct them or to record what the funder answered. */
+    readForWork: (projectId: string, applicationId: string) => run(projectId, WRITE, tx => content(tx, projectId, applicationId)),
     /** This project's applications, for people who can read it. It ranks nothing and predicts no award. One whose content was
      * deleted is left out, and one whose history does not verify is named without its content. */
     shortlist: (projectId: string) => run(projectId, READ, async tx => {

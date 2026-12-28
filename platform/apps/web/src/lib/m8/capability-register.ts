@@ -240,6 +240,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login.",
   },
   {
+    id: "funding-records",
+    operation: "Calculate a dated funding gap from approved cash results, prepare a funding application for a second person to approve, save the approved file, and record what a funder answered and what an award requires",
+    route: "/funding/applications",
+    endpoint: "/api/control/v1/projects/:projectId/funding/**",
+    evidence: "scripts/funding-records-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL, the owner API and the cash producer; identity is fixture bearer tokens, not a login. Only a fictional funder is accepted, and nothing is submitted.",
+  },
+  {
     id: "ai-token-usage",
     operation: "Read an organization's monthly AI tokens, use by member, project and model, calls with unknown use and bought credits, as an owner or admin",
     route: "/admin/ai-tokens",
