@@ -63,6 +63,8 @@ export type ProjectModelVersion = z.infer<typeof projectModelVersion>;
 export const EXECUTION_REASONS: Record<string, string> = {
   valuation_runtime_unavailable: "The valuation runtime is not configured for this service. Ask its operator to configure the reviewed runtime, then check again.",
   valuation_activation_unavailable: "There is no current deterministic activation for this version. Inspect the activation below; a revoked or superseded approval cannot authorize a new run.",
+  model_version_suspended: "This version is suspended in this project after a finding about the version itself. New runs need its reinstatement by the named validator. Stored runs stay readable.",
+  model_use_not_current: "No approved use of this version is current in this project: its evidence or review date has passed, or a case is open. New runs need a new decision by the named validator. Stored runs stay readable.",
   valuation_version_binding_mismatch: "The runtime does not match this version's engine or configuration. The operator must reconcile the exact declaration before a new run.",
   valuation_version_unsupported: "The service does not support valuation execution for this version.",
 };

@@ -7,10 +7,13 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ModelVersion } from "../../schemas/src/domain/models.js";
+import { valuationAvailability } from "../../../apps/api/src/valuation-runs.js";
+import type { ValuationProducers } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
 import {
-  activationsAs, admitVersion, hash, INSURER, LENDER, observation, personId, predictiveThresholds, PROJECT, provision, reconciliationThresholds,
+  activationsAs, admitVersion, definitionOf, hash, INSURER, LENDER, observation, personId, predictiveThresholds, PROJECT, provision, reconciliationThresholds,
   scopeOf, strategyThresholds, testClock, useRequest, usesAs, type Overrides, type Person,
 } from "./model-use-fixture.js";
 
@@ -296,6 +299,57 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
     const renewal = { observationId, ...validity(60) };
     expect(await reason(as("validator").validate(lender, revoked.useId, renewal))).toBe("evidence_already_used");
     await validate(revoked.useId, LENDER, 60);
+  });
+
+  it("starts no new run of a version that the register has suspended, or whose approved uses have all lapsed", async () => {
+    // The names of three versions that the valuation API runs, on the synthetic build of this file.
+    const [faulty, dated, spare] = ["liquidation-1_0_0", "real-options-1_0_0", "spin-off-1_0_0"];
+    const run = (versionId: string, organizationId = LENDER) => repository.transaction(organizationId, async state => {
+      const { projectId, tenantId } = scope(organizationId);
+      const row = state.registryModelVersions.find(item => item.projectId === projectId && item.organizationId === tenantId && item.id.endsWith(`:${versionId}`))!;
+      const version = ModelVersion.parse(row.body);
+      const producers = new Map([[versionId, { definitionId: version.definitionId, tag: version.version, configuration: version.configuration, engine: version.engine }]]);
+      const answer = await valuationAvailability(state, scope(organizationId), version, definitionOf(version.definitionId), producers as unknown as ValuationProducers, clock.now());
+      return answer.status === "blocked" ? answer.reason : answer.status;
+    });
+    const deterministic = { capability: "deterministic", claim: "arithmetic", set: "reconciliation" } as const;
+    const register = async (versionId: string, key: string, days?: number) => {
+      const use = await as("developer").register(lender, key, useRequest(LENDER, versionId, thresholds.reconciliation!, [LENDING], { capability: "deterministic", claim: "arithmetic" }));
+      expect(await run(versionId)).toBe("available"); // Nobody has validated this use yet, so it decides nothing.
+      await check(use.useId, days);
+      return use.useId;
+    };
+    const steady = { labelCount: 0, metrics: { "relative-error": undefined, "coverage-gap": undefined, "population-shift": undefined, "override-rate": undefined,
+      "interval-width": undefined, "realized-loss": undefined, residual: "0" } };
+    const check = async (useId: string, days?: number) => {
+      const { observationId, outcome } = await observe(useId, steady);
+      expect(outcome).toBe("within_thresholds");
+      await as("validator").validate(lender, useId, { observationId, ...validity(days) });
+    };
+    for (const versionId of [faulty, dated, spare]) await admitVersion(repository, LENDER, versionId, [LENDING], deterministic.capability);
+    await admitVersion(repository, INSURER, faulty, [PRICING], "deterministic");
+    const main = await register(faulty, "run-gate-main"), short = await register(dated, "run-gate-short", 4);
+    expect([await run(faulty), await run(dated), await run(spare)]).toEqual(["available", "available", "available"]);
+
+    // A fault of the version stops its runs here, not those of another version or of the other institution.
+    await as("risk").suspend(lender, main, { reason: "Synthetic finding" });
+    expect([await run(faulty), await run(spare), await run(faulty, INSURER)]).toEqual(["model_version_suspended", "available", "available"]);
+    await as("risk").remediate(lender, main, { statement: "Synthetic correction", sourceBaselines: [] });
+    expect(await run(faulty)).toBe("model_version_suspended");
+    const { observationId } = await observe(main, steady);
+    await as("second").reinstate(lender, main, { observationId, ...validity() });
+    expect(await run(faulty)).toBe("available");
+
+    // The review date passes and nobody opens the register: the run is refused all the same. Another current use is enough.
+    const long = await register(dated, "run-gate-long");
+    clock.advance(49);
+    expect(await run(dated)).toBe("available");
+    await as("viewer").present(lender, short, { requestedUse: LENDING });
+    expect((await detail(short)).history.at(-1)).toMatchObject({ kind: "suspended", body: { triggers: [{ kind: "review_missed" }] } });
+    expect(await run(dated)).toBe("available");
+    clock.advance(24 * 14);
+    expect((await admin`select count(*)::int as n from domain_model_use_events where use_id = ${long} and kind = 'suspended'`)[0]!.n).toBe(0);
+    expect([await run(dated), await run(spare)]).toEqual(["model_use_not_current", "available"]);
   });
 
   it("suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back", async () => {

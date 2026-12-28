@@ -12,6 +12,7 @@ import type { Principal } from "./authorization.js";
 import { bindFinancialSnapshotInput, snapshotAsOf } from "./dataset-rights.js";
 import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
+import { versionUseStop } from "./model-use.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { fundCashObservations } from "./fund-cash-contract.js";
 import { checkLeaseBuyOutput } from "./lease-buy-candidate.js";
@@ -308,7 +309,7 @@ export function isValuationArtifact(state: MemoryStore, artifactId: string) {
 }
 
 export async function valuationAvailability(state: MemoryStore, scope: Scope, version: ModelVersion,
-  definition: ModelDefinition | undefined, producers?: ValuationProducers) {
+  definition: ModelDefinition | undefined, producers?: ValuationProducers, now = new Date()) {
   if (!supportsValuationVersion(version.id)) return { status: "blocked", reason: "valuation_version_unsupported" } as const;
   const producer = producers?.get(version.id);
   if (!producer) return { status: "blocked", reason: "valuation_runtime_unavailable" } as const;
@@ -319,6 +320,9 @@ export async function valuationAvailability(state: MemoryStore, scope: Scope, ve
   const activations = await versionActivations(state, scope, definition, version);
   const active = activations.find(row => row.status === "active" && row.capability === "deterministic");
   if (!active) return { status: "blocked", reason: "valuation_activation_unavailable" } as const;
+  // The register of model uses (#1543) can stop a version that is still activated. Stored runs stay readable.
+  const stop = versionUseStop(state, scope, version.id, "deterministic", now);
+  if (stop) return { status: "blocked", reason: stop } as const;
   return { status: "available", activationId: active.activationId, activationDigest: active.recordDigest,
     configuration: producer.configuration, runtimeEnvironmentDigest: producer.environmentDigest } as const;
 }
