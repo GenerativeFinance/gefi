@@ -1,6 +1,6 @@
 # Control, audit export and handoff reference
 
-Offline reference for [#1555](https://github.com/GenerativeFinance/gefi/issues/1555), [#1557](https://github.com/GenerativeFinance/gefi/issues/1557) and [#1558](https://github.com/GenerativeFinance/gefi/issues/1558). Nothing in the product calls it, and every record in its tests is fictional.
+Offline reference for [#1555](https://github.com/GenerativeFinance/gefi/issues/1555), [#1557](https://github.com/GenerativeFinance/gefi/issues/1557) and [#1558](https://github.com/GenerativeFinance/gefi/issues/1558). The control register and the audit export are also stored and served, as described at the end. Handoffs are not. Every record in the tests is fictional.
 
 The code is `control-register.ts`, `audit-export.ts` and `project-handoffs.ts` in `platform/packages/schemas/src/domain/`.
 
@@ -27,9 +27,8 @@ The code is `control-register.ts`, `audit-export.ts` and `project-handoffs.ts` i
 
 ## Not done
 
-- No storage, route, UI, notification or monitoring connection.
-- The audit export expects an actor role and result on each event. The current event schema has neither.
-- Caller-supplied times, grants and memberships are trusted here. A service must supply them.
+- No notification or monitoring connection. `pushExport` runs only against a local test sink, because no destination is approved.
+- Caller-supplied times, grants and memberships are trusted in the reference. The stored services supply their own.
 
 ## Reproduce
 
@@ -38,3 +37,43 @@ From `platform/packages/schemas`:
 ```sh
 pnpm exec vitest run src/domain/control-register.test.ts src/domain/audit-export.test.ts src/domain/project-handoffs.test.ts
 ```
+
+## Stored control register (#1555)
+
+`apps/api/src/control-records.ts` keeps one append-only history per project in `domain_control_records` (migration `0068_control_records`), served by `control-routes.ts`. A real register needs the reviewed activity and territory scope of #1254.
+
+- **Applicability:** a writer may list an obligation as unknown. Only a reviewer may call it in scope or excluded, under their own name.
+- **Independence:** nobody who ever owned a control tests it, approves its exception, or retests or closes its case. The database repeats this rule.
+- **Failed test:** it opens a case with materiality, an owner and a deadline in the same record.
+- **Policy or control change:** the test and exception end, and the latest case reopens. The register can still be read as it stood on an earlier day.
+- **Restricted auditor:** sees only the entities in a current grant. A person who can read the project but has no grant sees nothing. Ending the grant also ends access to earlier days.
+- **Deletion:** the operator role can clear content. Digests, people and times stay.
+
+`scripts/test-control-records.sh` runs the tests as the restricted application role, restarts PostgreSQL and reads the register back.
+
+## Stored audit export (#1557)
+
+`apps/api/src/audit-exports.ts` serves exports at `/v1/audit-exports`. Its table is in migration `0070_audit_exports`.
+
+| Request | Who |
+| --- | --- |
+| `POST /grants`, `POST /grants/:grantId/revocation` | an owner or admin, never for themselves; at most 90 days |
+| `POST /protections` | an owner or admin; keeps every event about one record out, for example under a hold |
+| `POST /v1/audit-exports` | the auditor named in a current grant; fixes the filter, the last event and the manifest digest |
+| `POST /:exportId/pages` | the same auditor; the grant is checked again at every page |
+| `GET /v1/audit-exports` | administrators see everything; an auditor sees their own |
+
+- No exported row is stored. Each page is computed again from the audit chain and must give the frozen manifest digest. A missing, changed or reordered source event returns `audit_export_source_changed` instead of a different page.
+- Protecting a record closes the exports that already contain it, until it is released.
+- Every page and refused attempt is an audit event with its outcome. It holds no content.
+- An auditor continues from the last `next` value they confirmed. The same page can be read again.
+
+Limits:
+
+- Stored events have no role or result. The role is the actor's membership when the export was frozen, not when the event happened. The result is the event's own `outcome` or `decision`, otherwise `recorded`.
+- A grant covers record types across the whole organization. It cannot be limited to one project.
+- Events from before the audit chain are not exported. The chain's seal counts them, and only `gefi.audit-chain/v1` checks that count.
+- Removing events from the end of the chain is found for an existing export, not when a new one is made.
+- There is no read-only auditor role. Any member can hold a grant.
+
+`scripts/test-audit-exports.sh` runs the tests as the restricted application role, restarts PostgreSQL and reads an export back.

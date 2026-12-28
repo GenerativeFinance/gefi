@@ -547,7 +547,7 @@ function View({ v }: { v: Values }) {
                 </button>
               </div>
               <p id="pu1546" style={st.tinyMuted}>
-                Unavailable. Opening the marketplace is an open decision (#1255).
+                Unavailable. The owner decided on 24 Dec 2026 to keep the marketplace closed for 12 months (#1255). The start date is not set, and legal has not reviewed this.
               </p>
               <div style={st.row}>
                 <button type="button" aria-disabled="true" aria-describedby="in1546" style={st.buttonHeld}>

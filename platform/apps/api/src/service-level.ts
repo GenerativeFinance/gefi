@@ -1,6 +1,7 @@
 import { appendAuditEvent } from "@gefi/audit-events";
-import type { MemoryStore, Repository } from "@gefi/db";
-import { FrozenObjective, ServiceObjective, type Operation, type Partition } from "@gefi/schemas/domain/service-report";
+import { openForReport, type MemoryStore, type Repository } from "@gefi/db";
+import { Timestamp } from "@gefi/schemas/domain/common";
+import { FrozenObjective, ServiceObjective, serviceReport, type Operation, type Partition, type ServiceReport } from "@gefi/schemas/domain/service-report";
 import type { JobSpec, JobStage } from "@gefi/schemas/domain/jobs";
 import { scopedDomainId } from "./domain-access.js";
 import type { JobServices } from "./durable-jobs.js";
@@ -39,4 +40,28 @@ export function readOperations(repository: Repository, organizationId: string, c
     });
     return { id: organizationId, readAt: new Date(now()).toISOString(), operations };
   });
+}
+
+/** The internal report on every organisation, for a window that has closed. An organisation that cannot be read stays in the report as
+ * missing, so there is no rate. `failed` gets the kind of error only, because its text can hold stored values. */
+export async function internalServiceReport(url: string, input: { from: string; until: string; currencies: readonly string[] }, failed: (organizationId: string, kind: string) => void = () => undefined): Promise<ServiceReport> {
+  const window = { from: Timestamp.parse(input.from), until: Timestamp.parse(input.until) }, asOf = new Date().toISOString();
+  if (Date.parse(window.from) >= Date.parse(window.until)) throw new Error("invalid_window");
+  if (Date.parse(window.until) > Date.parse(asOf)) throw new Error("window_not_closed");
+  const { organizationIds, repository } = await openForReport(url);
+  try {
+    const partitions: Partition[] = [];
+    // One at a time: each read holds that organisation's lock, and no two should wait together.
+    for (const id of organizationIds) {
+      try {
+        // Nothing records who asked for a cancellation yet, so every cancellation counts as a failure.
+        partitions.push(await readOperations(repository, id, () => false));
+      } catch (error) {
+        failed(id, String((error as { code?: unknown }).code ?? (error as Error).name));
+      }
+    }
+    return serviceReport({ window, asOf, expectedPartitions: organizationIds, partitions, currencies: input.currencies, traces: null });
+  } finally {
+    await repository.close();
+  }
 }

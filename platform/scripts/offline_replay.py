@@ -241,9 +241,9 @@ def capture(archive, revision, spec, private_key):
     image = {"index": add(index, "base-image"), "manifest": add(fetch("manifests", entry["digest"]), "base-image"),
              "config": add(fetch("blobs", manifest["config"]["digest"]), "base-image"), "layers": [add(fetch("blobs", layer["digest"]), "base-image") for layer in manifest["layers"]]}
     with tempfile.TemporaryDirectory() as folder:
-        requirements = Path(folder) / "requirements.txt"
-        requirements.write_bytes(git("show", f"{revision}:./services/quant-engine/requirements.txt"))
-        subprocess.run([sys.executable, "-m", "pip", "download", "--quiet", "--only-binary=:all:", "--implementation", "cp", "--python-version", spec["python"],
+        requirements = Path(folder) / "requirements.lock"  # The versions and hashes that the image is built from.
+        requirements.write_bytes(git("show", f"{revision}:./services/quant-engine/requirements.lock"))
+        subprocess.run([sys.executable, "-m", "pip", "download", "--quiet", "--no-deps", "--require-hashes", "--only-binary=:all:", "--implementation", "cp", "--python-version", spec["python"],
                         *[part for tag in spec["wheelPlatforms"] for part in ("--platform", tag)], "-r", str(requirements), "-d", folder + "/wheels"], check=True)
         wheels = []
         for path in sorted(Path(folder, "wheels").iterdir()):
@@ -251,7 +251,7 @@ def capture(archive, revision, spec, private_key):
             wheels.append({"name": name.replace("_", "-"), "version": version, "file": path.name, "digest": add(path.read_bytes(), "wheel")})
     sbom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1, "components": [
         {"type": "library", "name": w["name"], "version": w["version"], "purl": f"pkg:pypi/{w['name']}@{w['version']}", "hashes": [{"alg": "SHA-256", "content": w["digest"][7:]}]} for w in wheels]}
-    source = git("-C", "services/quant-engine", "archive", "--format=tar", revision, "gefi_quant", "main.py", "requirements.txt")
+    source = git("-C", "services/quant-engine", "archive", "--format=tar", revision, "gefi_quant", "main.py", "requirements.lock")
     fixtures = [{"id": f["id"], "entry": f["entry"], "class": f["class"], "seeds": f.get("seeds"), "calendar": f.get("calendar"), "expectedFrom": f["expectedFrom"],
                  "input": None if f["input"] is None else add(canonical(f["input"]), "fixture"), "expected": add(f["expected"].encode(), "fixture"),
                  **({"checks": f["checks"], "protocol": add(git("show", f"{revision}:./{f['protocol']}"), "fixture")} if f["class"] == "tolerance" else {})} for f in spec["fixtures"]]

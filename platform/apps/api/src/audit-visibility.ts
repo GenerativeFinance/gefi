@@ -45,6 +45,7 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
   const changes = lazy(() => indexBy(state.toolChanges, row => row.id));
   const artifacts = lazy(() => indexBy(state.artifacts, row => row.id));
   const activations = lazy(() => indexBy(state.modelActivations, row => row.id));
+  const reports = lazy(() => indexBy(state.reportRecords, row => row.reportId));
   const jobs = lazy(() => indexBy(state.durableJobs, row => row.id));
   const evidenceReviews = lazy(() => indexBy(state.evidenceReviews, row => row.id));
   const experimentResults = lazy(() => indexBy(state.experimentResults, row => row.id));
@@ -72,11 +73,18 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         const review = reviews().get(id);
         return !!review && (review.requestedBy === actor.userId || review.reviewerIds.includes(actor.userId) || admin);
       }
+      case "token_usage":
       case "billing_operation":
-        // Billing readers are owner and admin only.
+        // Billing and token readers are owner and admin only.
+        return admin;
+      case "spending_budget":
+        // The same readers as GET /v1/spending-budgets.
         return admin;
       case "project":
         // Creation, archiving and grants name members and their permissions: the administrators' view (#1276).
+        return admin;
+      case "audit_export":
+        // Names auditors and protected records (#1557).
         return admin;
       case "member":
       case "invitation":
@@ -113,7 +121,10 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
       case "job": {
         // Same rule as GET /v1/projects/:projectId/jobs/:jobId.
         const job = jobs().get(id);
-        return !!job && projectGrants(job.projectId, "jobs:read");
+        if (!job) return false;
+        // Spending has readers of its own (spend-cap.ts): the summary, and the one who enters each provider cost.
+        if (["spend.cost_recorded", "spend.adjusted"].includes(event.kind)) return projectGrants(job.projectId, "jobs:recover");
+        return projectGrants(job.projectId, event.kind.startsWith("spend.") ? "runs:read" : "jobs:read");
       }
       case "evidence_review": {
         // Same project permissions as GET /v1/projects/:projectId/evidence-reviews/:reviewId.
@@ -128,6 +139,11 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         // Approver identities and record digests follow the evidence:read boundary of version detail.
         const activation = activations().get(id);
         return !!activation && projectGrants(activation.projectId, "models:read", "evidence:read");
+      }
+      case "institutional_report": {
+        // Same boundary as reading the report: a recipient without project access sees no history.
+        const report = reports().get(id);
+        return !!report && projectGrants(report.projectId, "models:read", "runs:read", "evidence:read");
       }
       case "tool_call":
         // A tool call names no stored subject; only its own caller may see it.

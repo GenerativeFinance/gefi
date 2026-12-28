@@ -86,6 +86,41 @@ export function isCashReviewRoute(method: string, path: string) {
     method === "POST" && new RegExp(review.source + "(?:\\/[^/]+\\/decisions)?$").test(path);
 }
 
+/** Stored institutional reports (#1551-#1553, #1556). Project grants decide what a member may do in a project; a named
+ * recipient reaches only their own approved copies. */
+export function isReportRoute(method: string, path: string) {
+  const report = /^\/v1\/projects\/[^/]+\/reports/.source, copies = /^\/v1\/report-copies/.source;
+  return method === "GET" && new RegExp(`${report}(?:/[^/]+(?:/files|/copies/[^/]+)?)?$|${copies}$|^/v1/report-questions$|^/v1/projects/[^/]+/report-schedules$|^/v1/projects/[^/]+/run-impacts/[^/]+$`).test(path) ||
+    method === "POST" && new RegExp(`${report}(?:/[^/]+/(?:decisions|revisions|withdrawal|copies|questions)|/[^/]+/copies/[^/]+/(?:decisions|revocation))?$|${copies}/[^/]+/(?:openings|acknowledgment)$|^/v1/projects/[^/]+/run-impacts/[^/]+/(?:holds|releases)$|^/v1/projects/[^/]+/report-schedules(?:/[^/]+/(?:versions|due-periods|periods(?:/[^/]+/copies)?))?$`).test(path);
+}
+
+/** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
+export function isFundingRoute(method: string, path: string) {
+  const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy)?)$`).test(path) ||
+    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/gaps|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+}
+
+/** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */
+export function isAuditExportRoute(method: string, path: string) {
+  return method === "GET" && path === "/v1/audit-exports" ||
+    method === "POST" && /^\/v1\/audit-exports(?:\/grants(?:\/[^/]+\/revocation)?|\/protections|\/[^/]+\/pages)?$/.test(path);
+}
+
+/** Uploaded files in quarantine (#1536) and the dated views over them (#1538). The service checks project grants; the route only keeps support staff out. */
+export function isDatasetUploadRoute(method: string, path: string) {
+  const uploads = /^\/v1\/projects\/[^/]+\/dataset-uploads/.source, views = /^\/v1\/projects\/[^/]+\/dated-views/.source;
+  return method === "GET" && new RegExp(`${uploads}(?:/[^/]+/rows)?$|${views}(?:/[^/]+(?:/input)?)?$`).test(path) ||
+    method === "POST" && new RegExp(`${uploads}(?:/expirations|/[^/]+/(?:parts/[^/]+|completion|checks|reviews|withdrawal))?$|${views}$`).test(path);
+}
+
+/** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */
+export function isControlRoute(method: string, path: string) {
+  const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
+  return method === "GET" && new RegExp(`${register}(?:/audit)?$`).test(path) ||
+    method === "POST" && new RegExp(`${register}/(?:obligations|controls|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|tests|exceptions|case-steps))$`).test(path);
+}
+
 /** #1264: review of one evidence bundle. Project grants and the reviewer rules decide the rest. */
 export function isEvidenceReviewRoute(method: string, path: string) {
   // An export (#1267) hands out what an approved review covers, under the same role rule as reading the review.
@@ -130,10 +165,20 @@ export function isJobObservationRoute(method: string, path: string) {
 /** Who may stop a job, besides needing `jobs:write` on its project. */
 export const JOB_CANCELLER_ROLES: readonly Principal["role"][] = ["owner", "admin", "analyst", "developer"];
 
-/** The jobs of one project: members read them, and those who may submit work may stop it (#1522). */
+/** The jobs of one project: members read them and their results, and those who may submit work may stop it (#1522). */
 export function isJobRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+)?$/.test(path) ||
-    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/cancellation$/.test(path);
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+(?:\/result)?)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+\/cancellation)?$/.test(path);
+}
+
+/** Quote, cap, cost and settlement of one job, and the organisation's spending budgets (#1523). Null for any other route. */
+export function spendRouteRoles(method: string, path: string): readonly Principal["role"][] | null {
+  const change = method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending\/(quotes|approvals|costs|settlement|invoice-comparisons)$/.exec(path)?.[1];
+  if (change === "quotes") return JOB_CANCELLER_ROLES;
+  if (change && change !== "approvals") return ["owner", "admin", "developer"];
+  if (change || method === "GET" && path === "/v1/spending-budgets" || method === "PUT" && /^\/v1\/spending-budgets\/[^/]+$/.test(path)) return ["owner", "admin"];
+  if (method === "GET" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending$/.test(path)) return ["owner", "admin", "analyst", "developer", "viewer", "regulator"];
+  return null;
 }
 
 export function isProjectEvidenceRoute(method: string, path: string) {
@@ -152,6 +197,8 @@ export function isBrowserSessionCreateRoute(method: string, path: string) {
 /** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
 export function isProjectAdministrationRoute(method: string, path: string) {
   return method === "POST" && (path === "/v1/projects" || /^\/v1\/projects\/[^/]+\/(archive|grants\/[^/]+\/revocations)$/.test(path)) ||
+    // Temporary access that a second person approves (#1517).
+    method === "GET" && path === "/v1/access-elevations" || method === "POST" && /^\/v1\/access-elevations(\/[^/]+\/(decisions|end))?$/.test(path) ||
     method === "GET" && /^\/v1\/projects\/[^/]+\/grants$/.test(path) ||
     method === "PUT" && /^\/v1\/projects\/[^/]+\/grants\/[^/]+$/.test(path);
 }
@@ -163,7 +210,8 @@ export function isInvitationAcceptanceRoute(method: string, path: string) {
 
 /** Members, roles and invitations (#1276). These run in the member administration transaction. */
 export function isMemberAdministrationRoute(method: string, path: string) {
-  return method === "GET" && (path === "/v1/members" || path === "/v1/invitations") ||
+  return method === "GET" && (path === "/v1/members" || path === "/v1/invitations" || path === "/v1/access-changes") ||
+    method === "POST" && (path === "/v1/access-changes" || path === "/v1/access-changes/trials") ||
     method === "PUT" && /^\/v1\/members\/[^/]+$/.test(path) ||
     method === "POST" && (path === "/v1/invitations" || /^\/v1\/(members\/[^/]+\/removal|invitations\/[^/]+\/revocations)$/.test(path));
 }
@@ -196,6 +244,17 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {
+    if (principal.role === "support") throw new AccessError(403, "permission_denied");
+    return;
+  }
+  if (isReportRoute(method, path)) {
+    if (principal.role === "support") throw new AccessError(403, "permission_denied");
+    // Reading, a recipient's own copy, and a reviewer's decision, revocation or error record need no authoring role.
+    const reviewing = /\/(?:decisions|questions|holds|releases)$/.test(path), own = path.startsWith("/v1/report-copies");
+    if (method === "GET" || reviewing || own || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if (isModelActivationRoute(method, path) || isModelVersionRoute(method, path) || isEvidenceAdoptionRoute(method, path) || isProjectAdministrationRoute(method, path) || isMemberAdministrationRoute(method, path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
@@ -203,6 +262,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isJobRoute(method, path)) {
     if (["reviewer", "support"].includes(principal.role)) throw new AccessError(403, "permission_denied");
     if (method === "GET" || JOB_CANCELLER_ROLES.includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  const spenders = spendRouteRoles(method, path);
+  if (spenders) {
+    if (spenders.includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isJobObservationRoute(method, path)) {
@@ -230,6 +294,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if(method==='GET'&&path==='/v1/entitlements')return;
   if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
+  // Who used how many AI tokens names people, so it is for the administrators.
+  if (method === "GET" && path === "/v1/usage/tokens" && ["owner", "admin"].includes(principal.role)) return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;

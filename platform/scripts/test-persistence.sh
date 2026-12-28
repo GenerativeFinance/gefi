@@ -59,6 +59,10 @@ EOF
 chmod +x "$restore_bin/pg_dump" "$restore_bin/pg_restore"
 export GEFI_RESTORE_CONTAINER="$container" TEST_RECOVERY_PG_BIN="$restore_bin"
 run_suite postgres-persistence src/repository.test.ts
+# #1524 a stopped transaction or an endless statement cannot hold an institution's lock.
+docker exec "$container" createdb -U gefi gefi_connection_limits_test
+TEST_CONNECTION_LIMITS_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_connection_limits_test" \
+  run_suite postgres-connection-limits src/connection-limits.test.ts
 # Separate database for the canonical two-tenant authorization matrix.
 pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
 docker exec "$container" createdb -U gefi gefi_auth_test
@@ -103,6 +107,10 @@ TEST_PROJECT_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/
 docker exec "$container" createdb -U gefi gefi_access_review_test
 TEST_ACCESS_REVIEW_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_access_review_test" \
   run_suite postgres-access-review tests/access-review.test.ts
+# #1517 temporary access to a project: a second owner or admin approves it, and it ends.
+docker exec "$container" createdb -U gefi gefi_access_elevation_test
+TEST_ACCESS_ELEVATION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_access_elevation_test" \
+  run_suite postgres-access-elevations tests/access-elevations.test.ts
 docker exec "$container" createdb -U gefi gefi_member_admin_test
 TEST_MEMBER_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_member_admin_test" \
   run_suite postgres-member-administration tests/member-administration.test.ts
@@ -118,6 +126,11 @@ TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/g
 docker exec "$container" createdb -U gefi gefi_output_store_test
 TEST_OUTPUT_STORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_output_store_test" \
   run_suite postgres-output-store tests/output-store.test.ts
+# #1522 a calculation from submission to download, with the real worker client and supervisor. The container itself is
+# checked by check_container.py; here the same worker program runs as a plain process.
+docker exec "$container" createdb -U gefi gefi_calculation_jobs_test
+TEST_CALCULATION_JOBS_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_calculation_jobs_test" \
+  run_suite postgres-calculation-jobs tests/calculation-jobs.test.ts
 # #1526 restored ledger and object store from different moments, compared through a checkpoint. It creates its own copies.
 docker exec "$container" createdb -U gefi gefi_recovery_checkpoint_test
 TEST_RECOVERY_CHECKPOINT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_checkpoint_test" \
@@ -167,6 +180,10 @@ BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
 docker exec "$container" createdb -U gefi gefi_spend_cap_test
 TEST_SPEND_CAP_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_spend_cap_test" \
   run_suite postgres-spend-cap tests/spend-cap.test.ts
+# AI token allowances, bought credits and usage history, through the restricted roles. No price and no payment.
+docker exec "$container" createdb -U gefi gefi_token_allowance_test
+TEST_TOKEN_ALLOWANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_token_allowance_test" \
+  run_suite postgres-token-allowance tests/token-allowance.test.ts
 # #1527 internal service report: 100 operations, 120 attempts, lost responses read again and lost outcome records.
 docker exec "$container" createdb -U gefi gefi_service_report_test
 TEST_SERVICE_REPORT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_service_report_test" \

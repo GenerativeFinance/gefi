@@ -48,7 +48,7 @@ export const INSTRUMENT_VIEWS: readonly InstrumentView[] = [
   {
     key: "investment",
     label: "Investment product",
-    status: "Planned · undefined",
+    status: "Not offered",
     pays: "Undefined. No instrument, legal framework, payment flow or backend exists.",
     notThis: "GeFi offers no investment and no return of any kind.",
     unavailable: ["Any contribution", "Any return figure", "Wallets or blockchain transactions"],

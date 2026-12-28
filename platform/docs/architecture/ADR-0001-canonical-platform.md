@@ -161,3 +161,17 @@ collisions and participant administration. These do not block this repository
 ownership decision. [validation.md](validation.md) records the scope and evidence;
 source coverage and local route probes do not establish live deployment or
 92-model implementation.
+
+## Deployment state recorded later
+
+Added on 26 December 2026 (#1291). It changes nothing in the decision above.
+
+- [ADR-0002](ADR-0002-deployment-and-identity.md), accepted on 23 December 2026, decides hosting: the
+  web application on Cloudflare Pages, and the API, workers and PostgreSQL in one managed region. It
+  authorizes no provisioning, spending, deployment or Worker deletion.
+- Root `wrangler.jsonc` still defines the old Jekyll Worker `gefi`, for local preview only. A read-only
+  listing on 26 December 2026 showed that a Worker with this name still exists in Cloudflare, last changed
+  on 4 December 2026. What it serves, and at which address, was not established. ADR-0002 row 1256-1 says
+  to retire it; the owner does that in Cloudflare.
+- `gefi.io` answers 404 for the old `/trust`, `/dpa` and `/leaderboard` pages (checked the same day).
+- The claim files of the old site are in `archive/2026-jekyll-claims/` and are no longer built.

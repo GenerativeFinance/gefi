@@ -119,11 +119,11 @@ function complete() {
 const STATES = [
   ["G11-S10.loading", "Loading", "requests in flight", "Loading the run record", "none", "stays where it was", "ready"],
   ["G11-S10.complete", "Complete", "`complete: true`", "All twelve items are recorded. This does not mean the run passed or was approved.", "Ask for a review", "page heading on arrival by link", "contract has no such run yet"],
-  ["G11-S10.partial", "Partial", "`complete: false`", "<n> of 12 items recorded. Each missing item says why.", "Go to the first missing item", "page heading", "blocked: no route returns the evidence bundle (#1264)"],
+  ["G11-S10.partial", "Partial", "`complete: false`", "<n> of 12 items recorded. Each missing item says why.", "Go to the first missing item", "page heading", "ready"],
   ["G11-S10.unsaved", "Not stored", "demo or browser-only run", "This run is not stored. Most evidence items cannot be shown.", "Calculate it in a project", "page heading", "ready"],
   ["G11-S10.failed", "Failed, kept", "attempt evidence `status: failed`", "Failed · <recorded reason>. The attempt and its records are kept.", "Read stored evidence", "page heading", "ready"],
   ["G11-S10.superseded", "Superseded", "no field exists", "A corrected run replaces this one. This record stays readable.", "Open the corrected run", "page heading", "blocked: no supersession field"],
-  ["G11-S10.stalereview", "Review out of date", "review item absent with `review_stale`", "The evidence changed after the review. A new review is needed.", "Ask for a new review", "review item heading", "blocked: no route returns the evidence bundle or a review (#1264)"],
+  ["G11-S10.stalereview", "Review out of date", "review item absent with `review_stale`", "The evidence changed after the review. A new review is needed.", "Ask for a new review", "review item heading", "ready"],
   ["G11-S10.invalid", "Invalid link", "`invalid_link`", "This link does not name a project and a run.", "Go to your projects", "message heading", "ready"],
   ["G11-S10.noaccess", "No current access", "`no_current_access`", "You do not have access to this project now. The service does not say whether access was removed, expired or never given.", "Ask a project owner", "message heading", "ready"],
   ["G11-S10.signin", "Session ended", "`unavailable` with status 401", "Your session has ended. Nothing from the record is shown.", "Sign in again", "message heading", "ready"],
@@ -134,10 +134,10 @@ const STATES = [
   ["G11-S14.mismatch", "Stored evidence differs", "`artifact_*_mismatch`", "Stored evidence does not match the opened result. The output is withheld.", "Copy the two digests", "read result", "ready"],
   ["G11-S14.rerun", "New run recorded", "run request accepted, `replayed: false`", `${RUN_AGAIN_LABEL}. The new run has its own id; this record is unchanged.`, "Compare the two runs", "run-again result", "ready"],
   ["G11-S14.repeated", "Repeated request", "`replayed: true`", "Stored result for a repeated request. No new run was made.", "Open the stored run", "run-again result", "ready"],
-  ["G11-S14.replay", "Replay attempt", "attempt with `parentAttemptId`", "A new attempt of this run, listed under the attempt it repeats, with its own outcome.", "Compare output digests", "run-again result", "blocked: valuation replay route (#1265)"],
+  ["G11-S14.replay", "Replay attempt", "attempt with `parentAttemptId`", "A new attempt of this run, listed under the attempt it repeats, with its own outcome.", "Compare output digests", "run-again result", "ready for valuation runs"],
   ["G11-S14.refused", "Run again refused", "the service refuses the run request", "The owner did not run it: <recorded reason>. Nothing was added.", "Read stored evidence", "run-again result", "ready"],
   ["G11-S16.empty", "No runs yet", "no run for this model version", "No runs of this model version in this project.", "Open the model", "unchanged", "ready for valuation runs"],
-  ["G11-S16.diff", "Two runs compared", "two bundles of one model", "<n> items differ. Each row says same, changed, or recorded in one run only.", "Open the other run", "comparison heading", "blocked: no route returns the evidence bundle (#1264)"],
+  ["G11-S16.diff", "Two runs compared", "two bundles of one model", "<n> items differ. Each row says same, changed, or recorded in one run only.", "Open the other run", "comparison heading", "ready"],
 ];
 
 export async function build() {
