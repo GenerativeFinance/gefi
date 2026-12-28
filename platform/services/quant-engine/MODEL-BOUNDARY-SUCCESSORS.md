@@ -78,3 +78,16 @@ Three answers are more exact:
 - When two tests on the same tranche fail together, the one whose id comes first in the alphabet is named as the cause. Version 1.1.0 names the first in the list.
 
 **Not yet approved.** The rule needs the repository owner's review (#162). Version 1.1.0, its declarations, studies and results stay unchanged.
+
+## GF-M55 macro surprise signal 1.2.0
+
+`gefi_quant.macro_signal_120.macro_signal` changes one rule of version 1.1.0: which number of a series counts at a signal. It takes the same input and returns the same fields.
+
+The declarations of 1.0.0 and 1.1.0 say that the latest period with a visible first release is used. Their code takes the period whose first release came last. The two differ when an old number is delayed. Suppose the January price index comes out on 12 March and the delayed December index on 13 March. On 14 March the earlier versions trade on December, and the January surprise is lost. Version 1.2.0 uses January. A late release of an older period is old news and changes nothing.
+
+Two other answers differ:
+
+- A series that mixes months and quarters is refused (`MIXED_PERIODS`), because the latest of the two is not clear.
+- Sums over events and roots are taken with 50 digits, and each reported number is the nearest binary64 number. The last digits therefore no longer depend on the Python version. When numbers come out in order, the results are those of 1.1.0, within 1e-12.
+
+**Not yet approved.** The rule needs the repository owner's review (#167). Versions 1.0.0 and 1.1.0, their declarations and the failed replay of 1.0.0 stay unchanged.
