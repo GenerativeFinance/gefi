@@ -1,0 +1,321 @@
+{
+  "input": {
+    "asOf": "2026-01-31T00:00:00Z",
+    "canonicalUnits": {
+      "grain": "tonnes",
+      "oil": "barrels"
+    },
+    "conversions": [],
+    "corridors": [
+      {
+        "id": "north",
+        "loadPorts": [
+          "A"
+        ],
+        "dischargePorts": [
+          "P",
+          "Q"
+        ]
+      },
+      {
+        "id": "south",
+        "loadPorts": [
+          "A"
+        ],
+        "dischargePorts": [
+          "R"
+        ]
+      }
+    ],
+    "coverage": [
+      {
+        "corridorId": "north",
+        "week": "2026-W02",
+        "fraction": "0.9"
+      },
+      {
+        "corridorId": "north",
+        "week": "2026-W03",
+        "fraction": "0.5"
+      },
+      {
+        "corridorId": "south",
+        "week": "2026-W02",
+        "fraction": "1"
+      }
+    ],
+    "weeks": [
+      "2026-W02",
+      "2026-W03"
+    ],
+    "minCoverage": "0.8",
+    "overlapToleranceHours": 24,
+    "requestedAssurance": "none",
+    "observations": [
+      {
+        "recordId": "a1",
+        "sourceId": "ais-feed",
+        "sourceType": "ais",
+        "vesselId": "ship-1",
+        "loadPort": "A",
+        "dischargePort": "P",
+        "departedAt": "2026-01-01T00:00:00Z",
+        "arrivedAt": "2026-01-06T00:00:00Z",
+        "cargoClass": "grain",
+        "quantity": "1000",
+        "unit": "tonnes",
+        "revisionOf": null,
+        "receivedAt": "2026-01-06T00:00:00Z",
+        "relativeError": "0.1"
+      },
+      {
+        "recordId": "c1",
+        "sourceId": "customs-feed",
+        "sourceType": "customs",
+        "vesselId": "ship-1",
+        "loadPort": "A",
+        "dischargePort": "P",
+        "departedAt": "2026-01-01T00:00:00Z",
+        "arrivedAt": "2026-01-06T00:00:00Z",
+        "cargoClass": "grain",
+        "quantity": "950000",
+        "unit": "kg",
+        "revisionOf": null,
+        "receivedAt": "2026-01-09T00:00:00Z",
+        "relativeError": "0.02"
+      },
+      {
+        "recordId": "a2",
+        "sourceId": "ais-feed",
+        "sourceType": "ais",
+        "vesselId": "ship-2",
+        "loadPort": "A",
+        "dischargePort": "Q",
+        "departedAt": "2026-01-03T00:00:00Z",
+        "arrivedAt": "2026-01-08T00:00:00Z",
+        "cargoClass": "grain",
+        "quantity": "400",
+        "unit": "tonnes",
+        "revisionOf": null,
+        "receivedAt": "2026-01-08T00:00:00Z",
+        "relativeError": "0.25"
+      },
+      {
+        "recordId": "a3",
+        "sourceId": "ais-feed",
+        "sourceType": "ais",
+        "vesselId": "ship-3",
+        "loadPort": "A",
+        "dischargePort": "R",
+        "departedAt": "2026-01-07T00:00:00Z",
+        "arrivedAt": "2026-01-14T00:00:00Z",
+        "cargoClass": "grain",
+        "quantity": "700",
+        "unit": "tonnes",
+        "revisionOf": null,
+        "receivedAt": "2026-01-15T00:00:00Z",
+        "relativeError": "0.1"
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M05",
+    "modelVersion": "commodity-flow-interface-1.1.0",
+    "configurationSha256": "54297528e6e04494ef8be687800ffa1fc08e0f65ba9ce89b99e556a34def18a8",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "completed",
+    "asOf": "2026-01-31T00:00:00Z",
+    "cells": [
+      {
+        "corridorId": "north",
+        "week": "2026-W02",
+        "cargoClass": "grain",
+        "unit": "tonnes",
+        "coverage": "0.900000000000",
+        "coverageFlag": "sufficient",
+        "observedQuantity": "1350.000000000000",
+        "voyages": 2,
+        "estimate": "1350.000000000000",
+        "interval": {
+          "lower": "1231.000000000000",
+          "upper": "1469.000000000000",
+          "method": "linear sum of source-declared relative errors"
+        }
+      },
+      {
+        "corridorId": "north",
+        "week": "2026-W02",
+        "cargoClass": "oil",
+        "unit": "barrels",
+        "coverage": "0.900000000000",
+        "coverageFlag": "sufficient",
+        "observedQuantity": "0.000000000000",
+        "voyages": 0,
+        "estimate": "0.000000000000",
+        "interval": {
+          "lower": "0.000000000000",
+          "upper": "0.000000000000",
+          "method": "linear sum of source-declared relative errors"
+        }
+      },
+      {
+        "corridorId": "north",
+        "week": "2026-W03",
+        "cargoClass": "grain",
+        "unit": "tonnes",
+        "coverage": "0.500000000000",
+        "coverageFlag": "insufficient_coverage",
+        "observedQuantity": "0.000000000000",
+        "voyages": 0,
+        "estimate": null,
+        "interval": null
+      },
+      {
+        "corridorId": "north",
+        "week": "2026-W03",
+        "cargoClass": "oil",
+        "unit": "barrels",
+        "coverage": "0.500000000000",
+        "coverageFlag": "insufficient_coverage",
+        "observedQuantity": "0.000000000000",
+        "voyages": 0,
+        "estimate": null,
+        "interval": null
+      },
+      {
+        "corridorId": "south",
+        "week": "2026-W02",
+        "cargoClass": "grain",
+        "unit": "tonnes",
+        "coverage": "1.000000000000",
+        "coverageFlag": "sufficient",
+        "observedQuantity": "0.000000000000",
+        "voyages": 0,
+        "estimate": "0.000000000000",
+        "interval": {
+          "lower": "0.000000000000",
+          "upper": "0.000000000000",
+          "method": "linear sum of source-declared relative errors"
+        }
+      },
+      {
+        "corridorId": "south",
+        "week": "2026-W02",
+        "cargoClass": "oil",
+        "unit": "barrels",
+        "coverage": "1.000000000000",
+        "coverageFlag": "sufficient",
+        "observedQuantity": "0.000000000000",
+        "voyages": 0,
+        "estimate": "0.000000000000",
+        "interval": {
+          "lower": "0.000000000000",
+          "upper": "0.000000000000",
+          "method": "linear sum of source-declared relative errors"
+        }
+      },
+      {
+        "corridorId": "south",
+        "week": "2026-W03",
+        "cargoClass": "grain",
+        "unit": "tonnes",
+        "coverage": null,
+        "coverageFlag": "coverage_unavailable",
+        "observedQuantity": "700.000000000000",
+        "voyages": 1,
+        "estimate": null,
+        "interval": null
+      },
+      {
+        "corridorId": "south",
+        "week": "2026-W03",
+        "cargoClass": "oil",
+        "unit": "barrels",
+        "coverage": null,
+        "coverageFlag": "coverage_unavailable",
+        "observedQuantity": "0.000000000000",
+        "voyages": 0,
+        "estimate": null,
+        "interval": null
+      }
+    ],
+    "voyages": [
+      {
+        "voyageId": "c1",
+        "corridor": "north",
+        "cargoClass": "grain",
+        "week": "2026-W02",
+        "quantity": {
+          "numerator": "950",
+          "denominator": "1"
+        },
+        "relativeError": {
+          "numerator": "1",
+          "denominator": "50"
+        },
+        "source": "customs",
+        "conversion": "definitional",
+        "mergedRecordIds": [
+          "a1",
+          "c1"
+        ]
+      },
+      {
+        "voyageId": "a2",
+        "corridor": "north",
+        "cargoClass": "grain",
+        "week": "2026-W02",
+        "quantity": {
+          "numerator": "400",
+          "denominator": "1"
+        },
+        "relativeError": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "source": "ais",
+        "conversion": "identity",
+        "mergedRecordIds": [
+          "a2"
+        ]
+      },
+      {
+        "voyageId": "a3",
+        "corridor": "south",
+        "cargoClass": "grain",
+        "week": "2026-W03",
+        "quantity": {
+          "numerator": "700",
+          "denominator": "1"
+        },
+        "relativeError": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "source": "ais",
+        "conversion": "identity",
+        "mergedRecordIds": [
+          "a3"
+        ]
+      }
+    ],
+    "counts": {
+      "notYetReceived": 0,
+      "supersededRevisions": 0,
+      "unmappedLane": 0,
+      "mergedDuplicates": 1,
+      "provisionalArrival": 0
+    },
+    "priceImpact": {
+      "status": "unavailable",
+      "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+    },
+    "limitations": [
+      "an estimate is the sum of the records that count: nothing is added for ships that were not seen",
+      "records of one voyage are not added up: one of them gives the quantity",
+      "ships are told apart by the supplied names only"
+    ]
+  }
+}
