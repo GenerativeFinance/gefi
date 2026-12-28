@@ -20,6 +20,9 @@
         "pull_request": [
           "platform/services/zk-verifier/**",
           "platform/packages/service-contracts/**",
+          "platform/packages/db/drizzle/**",
+          "platform/apps/api/src/run-manifests.ts",
+          "platform/ci/current_owner.py",
           ".github/workflows/admitted-native-artifact.yml"
         ]
       },
@@ -28,6 +31,11 @@
           "decision": "informational",
           "gated_by_required": false,
           "reason": "Native workflow: informational on PRs, in Required for genuine/release tiers."
+        },
+        "current-owner-artifact": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "#1222: the candidate as its own API owner, beside the frozen-owner job. Not run in the genuine/release tiers until the owner decides whether it gates."
         }
       }
     },
@@ -181,6 +189,14 @@
           "platform/scripts/test-transport-coordinator.sh",
           "platform/scripts/test-transport-netns.sh",
           "platform/ci/bounded_checks.py",
+          "platform/packages/db/drizzle/**",
+          "platform/packages/db/tests/fixtures/supervised-ledger.ts",
+          "platform/apps/api/src/run-manifests.ts",
+          "platform/apps/api/src/durable-jobs.ts",
+          "platform/apps/api/src/job-worker-routes.ts",
+          "platform/apps/api/src/job-privacy-exposures.ts",
+          "platform/apps/api/src/privacy-ledger.ts",
+          "platform/ci/current_owner.py",
           ".github/workflows/durable-native-job.yml"
         ]
       },
@@ -189,6 +205,11 @@
           "decision": "informational",
           "gated_by_required": false,
           "reason": "Native workflow: informational on PRs, in Required for genuine/release tiers."
+        },
+        "current-owner-job": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "#1222: the candidate as its own API owner, beside the frozen-owner job. Not run in the genuine/release tiers until the owner decides whether it gates."
         }
       }
     },

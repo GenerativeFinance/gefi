@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cashForm, emptyCash, emptyPlan, emptyRound, planForm, planInput, roundForm, roundInput, runwayInput, unscaled,
   type CashForm, type FieldError, type Parsed, type PlanForm, type RoundForm } from "@/lib/m8/round-pack-inputs";
+import { modelOfLink, sameModel, type PackModel } from "@/lib/m8/round-pack-identity";
 import { calculate, cashAnswer, nextRoundOf, openProject, openStoredRun, printMoney, printMoneyFraction, printMonths, printShare, refusalOf, sameInput,
   type StoredRun, type Workbench } from "@/lib/m8/round-pack-results";
 import { currentAccess, savedRuns, type SavedRun } from "@/lib/m8/run-record";
@@ -25,8 +26,10 @@ type Ready = { tenantId: string | null; models: Workbench["model"][]; valuation:
 
 const href = (link: PackLink) => `/venture-round-pack?${new URLSearchParams(Object.entries({ ...link, range: link.range.join(",") }).filter((entry): entry is [string, string] => !!entry[1]))}`;
 
+type Mixed = { kind: "mixed"; project: string; runs: { name: string; run: StoredRun }[] };
+
 export function RoundPackView({ link }: { link: PackLink }) {
-  const [page, setPage] = useState<{ kind: "loading" } | Closed | ({ kind: "ready" } & Ready)>({ kind: "loading" });
+  const [page, setPage] = useState<{ kind: "loading" } | Closed | Mixed | ({ kind: "ready" } & Ready)>({ kind: "loading" });
   const [count, setCount] = useState(0);
   const address = JSON.stringify(link);
   useEffect(() => {
@@ -38,11 +41,12 @@ export function RoundPackView({ link }: { link: PackLink }) {
     return () => request.abort();
   }, [address, count]);
   if (page.kind === "loading") return <p role="status" data-state="G11-S20.loading">Opening the project…</p>;
+  if (page.kind === "mixed") return <MixedLink {...page} />;
   if (page.kind !== "ready") return <ClosedState state={page} retry={() => { setPage({ kind: "loading" }); setCount((value) => value + 1); }} />;
   return <Pack link={link} {...page} />;
 }
 
-async function openPack(link: PackLink, signal: AbortSignal): Promise<Closed | ({ kind: "ready" } & Ready)> {
+async function openPack(link: PackLink, signal: AbortSignal): Promise<Closed | Mixed | ({ kind: "ready" } & Ready)> {
   if (!link.project) return { kind: "invalid_link" };
   const project = await openProject(link.project, signal);
   if (!project.ok) return project.state;
@@ -50,8 +54,20 @@ async function openPack(link: PackLink, signal: AbortSignal): Promise<Closed | (
   const [valuation, runway, plan] = await Promise.all([read(link.valuation, vcVersionId), read(link.runway, runwayVersionId), read(link.plan, planVersionId)]);
   // A named run that cannot be read closes the page: showing the rest would hide that a part is missing.
   for (const part of [valuation, runway, plan]) if (part && !part.ok) return part.state;
+  // Results of two models, or of two versions of one, are not one pack. Nothing current is put in their place (#2326).
+  const runs = [["Valuation", valuation], ["Runway", runway], ["Customer plan", plan]] as const;
+  if (modelOfLink(link.model, runs.map(([, read]) => (read?.ok ? read.run : null))) === "mixed")
+    return { kind: "mixed", project: link.project, runs: runs.flatMap(([name, read]) => (read?.ok ? [{ name, run: read.run }] : [])) };
   const part = <V extends PackVersion>(value: Awaited<ReturnType<typeof read<V>>>): Part<V> => ({ run: value?.ok ? value.run : null, opened: !!value });
   return { kind: "ready", tenantId: project.tenantId, models: project.models, valuation: part(valuation), runway: part(runway), plan: part(plan) };
+}
+
+/** A link whose parts contradict each other shows no figure. Each stored run can still be opened by itself. */
+function MixedLink({ project, runs }: Mixed) {
+  return <Message id="pack-mixed" title="This link mixes results that do not belong together. No figures are shown.">
+    <p>They are stored on another model than the link names, or on different models or versions. Open them one at a time.</p>
+    <ul style={{ margin: 0, paddingLeft: 18 }}>{runs.map(({ name, run }) => <li key={run.runId} style={{ padding: "4px 0" }}><Link href={recordHref(project, run.runId)}>{name}</Link>, stored on version {run.model.modelVersion} of model <span className="mono any">{run.model.modelId}</span></li>)}</ul>
+    <Link className="btn" style={tall} href={`/venture-round-pack?project=${encodeURIComponent(project)}`}>Start a new pack in this project</Link></Message>;
 }
 
 type Phase = { kind: "idle" } | { kind: "loading"; request: AbortController } | { kind: "refused"; state: Closed };
@@ -60,28 +76,39 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
   const project = link.project!;
   const pinned = v0.run?.model ?? r0.run?.model ?? p0.run?.model;
   const [modelId, setModelId] = useState(link.model ?? pinned?.modelId ?? (models.length === 1 ? models[0]!.id : ""));
+  // The version the pack is on: that of its stored runs, and that of the newest answer after one. Null until there is a run.
+  const [revision, setRevision] = useState(pinned?.modelVersion ?? null);
+  const [next, setNext] = useState<string | null>(null);
   const model = models.find((row) => row.id === modelId);
   const bench: Workbench | null = tenantId && model ? { projectId: project, tenantId, model } : null;
+  const identity: PackModel | null = modelId && (revision ?? model?.version) ? { modelId, modelVersion: (revision ?? model?.version)! } : null;
+  const apart = (part: { run: StoredRun | null }) => !!part.run && !sameModel(part.run.model, identity);
+  const answered = (run: StoredRun) => setRevision(run.model.modelVersion);
   const [round, setRound] = useState<RoundForm>(() => (v0.run ? roundForm(v0.run.input) : emptyRound()));
   const [cash, setCash] = useState<CashForm>(() => (r0.run ? cashForm(r0.run.input) : emptyCash()));
   const [plan, setPlan] = useState<PlanForm>(() => (p0.run ? planForm(p0.run.input) : emptyPlan()));
-  const valuation = usePart(bench, vcVersionId, v0, "valuation");
-  const nextRound = nextRoundOf(valuation.run?.input) ?? (round.rounds[0]?.date || null);
-  const runway = usePart(bench, runwayVersionId, r0, "runway");
-  const startup = usePart(bench, planVersionId, p0, "plan");
-  // The range belongs to one set of valuation inputs; new inputs start a new range.
-  const base = JSON.stringify(valuation.run?.input);
-  const [range, setRange] = useState({ base: JSON.stringify(v0.run?.input), ids: link.range });
+  const valuation = usePart(bench, vcVersionId, v0, "valuation", answered);
+  const nextRound = nextRoundOf(apart(valuation) ? null : valuation.run?.input) ?? (round.rounds[0]?.date || null);
+  const runway = usePart(bench, runwayVersionId, r0, "runway", answered);
+  const startup = usePart(bench, planVersionId, p0, "plan", answered);
+  const parts = [valuation, runway, startup];
+  /** Typed inputs stay. Results and waiting requests of the model that is left do not follow to the next one. */
+  function switchTo(id: string) { for (const part of parts) part.clear(); setRevision(null); setModelId(id); setNext(null); }
+  function choose(id: string) { if (id === modelId) setNext(null); else if (parts.some((part) => part.run || part.phase.kind === "loading")) setNext(id); else switchTo(id); }
+  // The range belongs to one set of valuation inputs on one model; new inputs or another model start a new range.
+  const rangeKey = (run: StoredRun | null) => (run ? JSON.stringify([run.model, run.input]) : null), base = apart(valuation) ? null : rangeKey(valuation.run);
+  const [range, setRange] = useState({ base: rangeKey(v0.run), ids: link.range });
   const saved = range.base === base ? range.ids : [], savedIds = saved.join(",");
+  const [valuationId, runwayId, planId] = parts.map((part) => (part.run && !apart(part) ? part.run.runId : null));
 
   // The address always names the runs on screen, so a reload shows the same ones.
   useEffect(() => {
-    window.history.replaceState(null, "", href({ project, model: modelId || null, valuation: valuation.run?.runId ?? null, runway: runway.run?.runId ?? null, plan: startup.run?.runId ?? null, range: savedIds ? savedIds.split(",") : [] }));
-  }, [project, modelId, valuation.run, runway.run, startup.run, savedIds]);
+    window.history.replaceState(null, "", href({ project, model: modelId || null, valuation: valuationId!, runway: runwayId!, plan: planId!, range: savedIds ? savedIds.split(",") : [] }));
+  }, [project, modelId, valuationId, runwayId, planId, savedIds]);
 
   const parsedRound = roundInput(round), parsedCash = runwayInput(cash, nextRound), parsedPlan = planInput(cash, plan);
-  const stale = (part: { run: StoredRun | null; opened: boolean }, parsed: Parsed) => !!part.run && !part.opened && !(parsed.ok && sameInput(parsed.input, part.run.input));
-  const good = (part: { run: StoredRun | null; opened: boolean }, parsed: Parsed) => !!part.run?.output && !stale(part, parsed);
+  const stale = (part: { run: StoredRun | null; opened: boolean }, parsed: Parsed) => !!part.run && !part.opened && !apart(part) && !(parsed.ok && sameInput(parsed.input, part.run.input));
+  const good = (part: { run: StoredRun | null; opened: boolean }, parsed: Parsed) => !!part.run?.output && !apart(part) && !stale(part, parsed);
   const roundOk = good(valuation, parsedRound), cashOk = good(runway, parsedCash);
   const results = [["Valuation", valuation, roundOk], ["Runway", runway, cashOk], ["Customer plan", startup, good(startup, parsedPlan)]] as const;
   const cannot = bench ? null : models.length ? "Choose the model these runs are stored on." : "You can read this pack. Calculating needs a model in this project that you may use.";
@@ -90,11 +117,13 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
     <div className="col" style={{ gap: 28 }} data-testid="round-pack">
       <section className="card col" aria-label="Project">
         <dl className="kvs"><dt>Project</dt><dd className="any">{project}</dd><dt>Amounts</dt><dd>US dollars, exact to the cent</dd><dt>Data</dt><dd className="b">{DATASET_STATEMENT}</dd></dl>
-        {models.length > 1 && <Choice id="model" label="Stored on model" value={modelId} onChange={setModelId} options={[["", "Choose a model"], ...models.map((row): [string, string] => [row.id, `${row.name} · version ${row.version}`])]} />}
-        {model && models.length === 1 && <p>Runs are stored on {model.name}, version {model.version}.</p>}
+        {models.length > 1 && <Choice id="model" label="Stored on model" value={modelId} onChange={choose} options={[["", "Choose a model"], ...models.map((row): [string, string] => [row.id, `${row.name} · version ${row.version}`])]} />}
+        {next !== null && <SwitchModel from={model?.name ?? "this model"} to={models.find((row) => row.id === next)?.name ?? null} confirm={() => { switchTo(next); focusField("model"); }} keep={() => { setNext(null); focusField("model"); }} />}
+        {model && identity && <p data-testid="pack-model">{identity.modelVersion === model.version ? `Runs are stored on ${model.name}, version ${model.version}.`
+          : `These results are stored on version ${identity.modelVersion} of ${model.name}. A new calculation uses version ${model.version} and starts a new pack.`}</p>}
         {cannot && <p data-testid="read-only">{cannot}</p>}
         {models.length === 0 && <p><Link href={setupHref(project)}>Set up this project</Link>, if you are an owner or administrator.</p>}
-        {model && <SavedRounds link={link} modelId={model.id} current={valuation.run?.runId ?? null} />}
+        {model && <SavedRounds key={model.id} link={link} modelId={model.id} current={valuation.run?.runId ?? null} />}
       </section>
 
       <div className="g2" style={{ alignItems: "start" }}>
@@ -102,11 +131,11 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
           copy={() => valuation.clear()}>
           {(errors) => <RoundFields form={round} set={setRound} errors={errors} />}
         </PartForm>
-        <Results id="valuation" title="Implied value" part={valuation} stale={stale(valuation, parsedRound)} projectId={project} empty="Enter the round to see a value. No example figures are filled in for you." first="investment">
+        <Results id="valuation" title="Implied value" part={valuation} apart={apart(valuation)} stale={stale(valuation, parsedRound)} projectId={project} empty="Enter the round to see a value. No example figures are filled in for you." first="investment">
           {(run) => <Valuation run={run} />}
         </Results>
       </div>
-      {valuation.run?.output && !stale(valuation, parsedRound) && <>
+      {valuation.run?.output && base && !stale(valuation, parsedRound) && <>
         <Timeline run={valuation.run} />
         <RangeTable key={base} projectId={project} bench={bench} base={valuation.run} saved={saved} onRuns={(ids) => setRange({ base, ids })} />
       </>}
@@ -115,8 +144,8 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
         <PartForm title="Cash to the next round" id="runway" part={runway} stale={stale(runway, parsedCash)} canRun={!!bench} parsed={parsedCash} button="Calculate the runway" copy={() => runway.clear()}>
           {(errors) => <CashFields form={cash} set={setCash} errors={errors} nextRound={nextRound} />}
         </PartForm>
-        <Results id="runway" title="Will cash last?" part={runway} stale={stale(runway, parsedCash)} projectId={project} empty="Enter the cash balance and monthly amounts to compare cash with the next round." first="openingCash">
-          {(run) => <Runway run={run} valuation={roundOk ? valuation.run : null} nextRound={nextRound} />}
+        <Results id="runway" title="Will cash last?" part={runway} apart={apart(runway)} stale={stale(runway, parsedCash)} projectId={project} empty="Enter the cash balance and monthly amounts to compare cash with the next round." first="openingCash">
+          {(run) => <Runway run={run} apart={apart(runway)} valuation={roundOk && !apart(runway) ? valuation.run : null} nextRound={nextRound} />}
         </Results>
       </div>
 
@@ -124,8 +153,8 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
         <PartForm title="Customer plan (optional)" id="plan" part={startup} stale={stale(startup, parsedPlan)} canRun={!!bench} parsed={parsedPlan} button="Calculate the customer plan" copy={() => startup.clear()}>
           {(errors) => <PlanFields form={plan} set={setPlan} errors={errors} />}
         </PartForm>
-        <Results id="plan" title="Cash from the customer plan" part={startup} stale={stale(startup, parsedPlan)} projectId={project} empty="Optional. Builds receipts from customers, on the cash balance, hires and dates entered for the runway." first="customers">
-          {(run) => <Plan run={run} runway={cashOk ? runway.run : null} />}
+        <Results id="plan" title="Cash from the customer plan" part={startup} apart={apart(startup)} stale={stale(startup, parsedPlan)} projectId={project} empty="Optional. Builds receipts from customers, on the cash balance, hires and dates entered for the runway." first="customers">
+          {(run) => <Plan run={run} runway={cashOk && !apart(startup) ? runway.run : null} />}
         </Results>
       </div>
 
@@ -135,26 +164,36 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
         <p className="mu">This checks the arithmetic on example cases. It does not check your inputs or forecast a return.</p>
       </section>
 
-      <SendForReview projectId={project} missing={roundOk ? (cashOk ? null : "openingCash") : "investment"} goTo={focusField}
+      <SendForReview workspace={tenantId} projectId={project} missing={roundOk ? (cashOk ? null : runway.opened ? "runway-results" : "openingCash") : valuation.opened ? "valuation-results" : "investment"} goTo={focusField}
         results={results.flatMap(([name, part, ok]) => (ok && part.run ? [{ name, runId: part.run.runId }] : []))} />
       <p className="sm mu">These are results of the inputs shown, not a fair value, a forecast or advice to invest.</p>
     </div>
   );
 }
 
+/** Asks before the results of one model leave the page. They stay stored, and the typed inputs stay here. */
+function SwitchModel({ from, to, confirm, keep }: { from: string; to: string | null; confirm: () => void; keep: () => void }) {
+  return <Message id="pack-switch" title={to ? `Switch this pack to ${to}?` : "Close these results?"}>
+    <p>Your typed inputs stay. The results stored on {from} leave this page, and a calculation still running is no longer awaited. Open them again under &quot;Open an earlier valuation&quot; on {from}.</p>
+    <div className="row"><button type="button" className="btn p" style={tall} onClick={confirm}>{to ? "Switch model" : "Close results"}</button><button type="button" className="btn" style={tall} onClick={keep}>Keep this pack</button></div></Message>;
+}
+
 type PartState<V extends PackVersion> = Part<V> & { phase: Phase; answered: number; run: StoredRun<V> | null; send: (input: Record<string, unknown>) => void; clear: () => void };
 
-function usePart<V extends PackVersion>(bench: Workbench | null, versionId: V, initial: Part<V>, id: string): PartState<V> {
+function usePart<V extends PackVersion>(bench: Workbench | null, versionId: V, initial: Part<V>, id: string, onAnswer: (run: StoredRun) => void): PartState<V> {
   const [part, setPart] = useState(initial);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [answered, setAnswered] = useState(0);
-  const keys = useRef(new Map<string, string>());
+  const keys = useRef(new Map<string, string>()), waiting = useRef<AbortController | null>(null);
   async function send(input: Record<string, unknown>) {
     if (!bench) return;
     const request = new AbortController();
+    waiting.current = request;
     setPhase({ kind: "loading", request });
     const answer = await calculate(bench, versionId, input, keys.current, request.signal);
-    if (answer.ok) { setPart({ run: answer.run, opened: false }); setPhase({ kind: "idle" }); }
+    // Cleared or sent again meanwhile: this answer is about a selection that is no longer on the page.
+    if (waiting.current !== request) return;
+    if (answer.ok) { onAnswer(answer.run); setPart({ run: answer.run, opened: false }); setPhase({ kind: "idle" }); }
     else setPhase({ kind: "refused", state: answer.state });
     setAnswered((value) => value + 1);
   }
@@ -166,7 +205,7 @@ function usePart<V extends PackVersion>(bench: Workbench | null, versionId: V, i
     focusField(field && document.getElementById(field) ? field : `${id}-results`);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each answer
   }, [answered]);
-  return { ...part, phase, answered, send, clear: () => { setPart({ run: null, opened: false }); setPhase({ kind: "idle" }); } };
+  return { ...part, phase, answered, send, clear: () => { waiting.current?.abort(); waiting.current = null; setPart({ run: null, opened: false }); setPhase({ kind: "idle" }); } };
 }
 
 /** The guide opens beside the page, so typed inputs and results stay as they are (#1533). */
@@ -197,7 +236,7 @@ function PartForm<V extends PackVersion>({ title, id, part, stale, canRun, parse
   );
 }
 
-function Results<V extends PackVersion>({ id, title, part, stale, projectId, empty, first, children }: { id: string; title: string; part: PartState<V>; stale: boolean; projectId: string; empty: string; first: string;
+function Results<V extends PackVersion>({ id, title, part, apart, stale, projectId, empty, first, children }: { id: string; title: string; part: PartState<V>; /** Stored on another version than the rest of the pack. */ apart: boolean; stale: boolean; projectId: string; empty: string; first: string;
   children: (run: StoredRun<V>) => React.ReactNode }) {
   const { run, phase } = part, refusal = run && refusalOf(run);
   const announce = phase.kind === "loading" ? "Calculating…" : phase.kind === "refused" ? "No answer was confirmed." : !run || !part.answered ? ""
@@ -210,6 +249,7 @@ function Results<V extends PackVersion>({ id, title, part, stale, projectId, emp
       {phase.kind === "refused" && <NoAnswer state={phase.state} retry={part} />}
       {!run && phase.kind === "idle" && <div data-state={`${id}.empty`}><p>{empty}</p><button type="button" className="btn" style={tall} onClick={() => focusField(first)}>Go to the first field</button></div>}
       {run && <>
+        {apart && <p className="st b" data-state="pack-apart">These results are stored on version {run.model.modelVersion} of the model, not on the version of this pack. They are not compared, sent for review or kept in the address. To replace them, copy the inputs and calculate again.</p>}
         {stale && <p className="st b" data-state="G11-S20.changed">These results are from before your last change. Calculate again to replace them.</p>}
         <div className="row"><span className="chip ol">Calculation: {refusal ? "refused or undefined" : "calculated"}</span><span className="chip ol">Experiment: Not run</span></div>
         {refusal && <div className="st" data-state={refusal.state}><p className="b">{refusal.rule}</p><p>{refusal.message}</p><p className="sm mu">Run status: {run.status}. Code: <code>{refusal.code}</code></p>
@@ -345,11 +385,11 @@ function Timeline({ run }: { run: StoredRun<typeof vcVersionId> }) {
 
 const reached = (crossing: { date: string | null }) => crossing.date ?? "Not reached";
 
-function Runway({ run, valuation, nextRound }: { run: StoredRun<typeof runwayVersionId>; valuation: StoredRun<typeof vcVersionId> | null; nextRound: string | null }) {
+function Runway({ run, apart, valuation, nextRound }: { run: StoredRun<typeof runwayVersionId>; apart: boolean; valuation: StoredRun<typeof vcVersionId> | null; nextRound: string | null }) {
   const { projection, dataFreshness, warnings } = run.output!, answer = cashAnswer(valuation, run);
   return <>
     {warnings.includes("stale_source_observation") && <p className="st" data-state="G11-S24.staleinputwarned">The cash balance is older than the age you allow. The runway is shown with this warning because you chose to continue.</p>}
-    {valuation ? <p className="b" data-state={answer.state} data-testid="cash-answer">{answer.text}</p> : <p data-state="G11-S24.novaluation">Calculate the valuation to compare cash with its next round.</p>}
+    {valuation ? <p className="b" data-state={answer.state} data-testid="cash-answer">{answer.text}</p> : !apart && <p data-state="G11-S24.novaluation">Calculate the valuation to compare cash with its next round.</p>}
     {answer.state === "G11-S24.datesdiffer" && valuation && <p>Calculate the runway again to use the round date from the valuation.</p>}
     <p className="sm mu">Payments and hiring costs are posted at month end, so cash can dip within a month. This compares two stored runs; it is not a third calculation.</p>
     <dl className="kvs">
