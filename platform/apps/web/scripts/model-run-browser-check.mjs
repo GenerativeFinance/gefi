@@ -172,7 +172,8 @@ try {
     assert.equal(first.key, second.key);
     assert.equal(first.body, second.body);
     assert.deepEqual(JSON.parse(second.body).input, recorded.input);
-    assert.equal(await page.evaluate(() => document.activeElement?.id), "model-run-result");
+    // The panel moves the focus one frame after it shows the result.
+    await page.waitForFunction(() => document.activeElement?.id === "model-run-result");
     const saving = page.waitForEvent("download");
     await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
     const kept = await readFile(await (await saving).path());
