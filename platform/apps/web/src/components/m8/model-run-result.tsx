@@ -4,7 +4,7 @@ import { resultSeries, rowField, type FieldUnit, type ResultTable } from "@gefi/
 import { useId, useState } from "react";
 import { humanize, inputChanges } from "@/lib/m8/model-run-form";
 import { factDifferences, moneyOfRun, readable, reasonText, resultFacts, tableCsv, tableRows, unitName, type Money, type ShownRun } from "@/lib/m8/model-run";
-import { mainFields, mainResults, mainText, orderedTables, type RunSummary } from "@/lib/m8/model-run-summary";
+import { firstField, mainFields, mainResults, mainText, orderedTables, type RunSummary } from "@/lib/m8/model-run-summary";
 import { MAX_LINES, ModelRunChart, type ChartLine } from "./model-run-chart";
 
 export const runButton = "min-h-11 rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-60";
@@ -48,8 +48,7 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
   if (!rows.length) return <p className="text-sm">{placeText(table.path)}: this run has no rows.</p>;
   const series = resultSeries(table, run.output).filter(item => new Set(item.points.filter(point => point.plot !== null && point.x !== null).map(point => point.x)).size > 1);
   const fields = [...new Set(series.map(item => item.field))];
-  // Without a main result in this table, the balance at the end of each period says more than the first column.
-  const field = [chosen, first, fields.find(name => /(^|\.)closing[A-Z]/.test(name))].find(name => name && fields.includes(name)) ?? fields[0];
+  const field = fields.includes(chosen) ? chosen : firstField(series, first);
   const groups = [...new Set(series.filter(item => item.field === field).map(item => item.group))];
   // The two runs of a comparison share one group, so a line's colour always means the run there.
   const single = groups.length > MAX_LINES || other !== null && groups.length > 1, only = single ? groups.includes(group) ? group : groups[0]! : null;
