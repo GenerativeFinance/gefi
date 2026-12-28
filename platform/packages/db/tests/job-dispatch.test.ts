@@ -13,6 +13,7 @@ import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository } from "../src/repository.js";
+import { applicationUrl, setUpApplicationRole } from "./application-role.js";
 
 const url = process.env.TEST_JOB_DISPATCH_DATABASE_URL;
 const id = (n: number) => `15220000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -67,6 +68,7 @@ describe.skipIf(!url)("job dispatch against PostgreSQL", () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
     sql = postgres(url!, { max: 2, onnotice: () => undefined });
     await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await setUpApplicationRole(sql);
     await sql`insert into organizations(id, name, slug) values (${ORG}, 'Dispatch', 'dispatch'), (${OTHER}, 'Other', 'other')`;
     await sql`insert into domain_projects(organization_id, id) values (${ORG}, 'dispatch'), (${OTHER}, 'dispatch')`;
     for (const [user, who, role, permissions] of people) {
@@ -74,8 +76,8 @@ describe.skipIf(!url)("job dispatch against PostgreSQL", () => {
       await sql`insert into memberships(organization_id, user_id, role) values (${who.organizationId}, ${user}, ${role})`;
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${who.organizationId}, 'dispatch', ${user}, ${permissions as unknown as string[]})`;
     }
-    first = postgresRepository(url!);
-    second = postgresRepository(url!);
+    first = postgresRepository(applicationUrl(url!));
+    second = postgresRepository(applicationUrl(url!));
     const manifest = await buildManifest({ schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: "synthetic", modelVersionId: "v1",
       sourceRevision: "a".repeat(40), sourceDigest: "b".repeat(64), environmentDigest: "c".repeat(64), engine: artifact, datasets: [], transforms: [],
       numericalSemanticsId: "exact", parameters: {}, policies: ["d".repeat(64)], ceilings, requestedAssurance: "none" });

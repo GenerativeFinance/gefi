@@ -15,6 +15,7 @@ import type { RateCard } from "../../schemas/src/domain/compute-quote.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { serviceReport, type Partition, type ServiceObjective } from "../../schemas/src/domain/service-report.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
+import { applicationUrl, setUpApplicationRole } from "./application-role.js";
 
 const url = process.env.TEST_SERVICE_REPORT_DATABASE_URL;
 const EACH = 25, FAILING = 5, orgs = [1, 2, 3, 4].map(n => `15270000-0000-4000-8000-00000000000${n}`);
@@ -75,6 +76,7 @@ describe.skipIf(!url)("service report against PostgreSQL", () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
     sql = postgres(url!, { max: 2, onnotice: () => undefined });
     await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await setUpApplicationRole(sql);
     for (const [n, org] of orgs.entries()) {
       const user = `15270000-0000-4000-8000-00000000001${n}`;
       await sql`insert into organizations(id, name, slug) values (${org}, ${"service" + n}, ${"service" + n})`;
@@ -83,7 +85,7 @@ describe.skipIf(!url)("service report against PostgreSQL", () => {
       await sql`insert into memberships(organization_id, user_id, role) values (${org}, ${user}, 'owner')`;
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${org}, 'service', ${user}, ${["jobs:write", "jobs:work", "jobs:recover", "runs:read", "runs:write"]})`;
     }
-    repo = postgresRepository(url!);
+    repo = postgresRepository(applicationUrl(url!));
     services.push(...await Promise.all(orgs.map(organisation)));
     // The organisations are independent, so they run side by side. Within one, every step waits for the tenant lock anyway.
     await Promise.all(services.map(async service => { for (let n = 0; n < EACH; n++) await service.run(`op${n}`, n < FAILING); }));
