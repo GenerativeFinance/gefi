@@ -1,0 +1,647 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M08",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-mortgage-default-prepay",
+    "modelVersionId": "mortgage-hazard-1_1_0",
+    "module": "gefi_quant.mortgage_dated_path",
+    "path": "services/quant-engine/gefi_quant/mortgage_dated_path.py",
+    "version": "mortgage-hazard-1.1.0",
+    "entry": "gefi_quant.mortgage_dated_path.project_mortgage_path",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-mortgage_dated_path",
+      "sha256": "beaa408b384998d68c0b4df6923ad446c7a0915b4ed90c23c4fbfac7299ff417",
+      "mediaType": "text/x-python",
+      "bytes": 8575
+    }
+  },
+  "source": {
+    "revision": "1045afb7e5ff284763bc4760eabc5a9a726f72a9",
+    "digest": "25c03502df8a2d43fb5b0c7ed28c673d6d6de282dc301e47e9e5e2232e963b25"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "c055508a01ae8561c863069f6a906ec7bf35d359cbdf38c46ad893057d7c2ba3",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-mortgage-default-prepay",
+      "modelVersionId": "mortgage-hazard-1_1_0",
+      "sourceRevision": "1045afb7e5ff284763bc4760eabc5a9a726f72a9",
+      "sourceDigest": "25c03502df8a2d43fb5b0c7ed28c673d6d6de282dc301e47e9e5e2232e963b25",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-mortgage_dated_path",
+        "sha256": "beaa408b384998d68c0b4df6923ad446c7a0915b4ed90c23c4fbfac7299ff417",
+        "mediaType": "text/x-python",
+        "bytes": 8575
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M08",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M08",
+        "experimentVersion": "v1",
+        "protocolSha256": "e5b65cea88bcdac44d218ca9135b19843ab00fb6e8def88ee33a7b03010ea9f0",
+        "populationInputSha256": "1e8ffb9657ff5c94e28aa244f27ee1a388f6e497cdd561bce28cb5268b63891e",
+        "population": [
+          "payments_without_any_event",
+          "a_third_defaults_a_third_repays",
+          "half_repays_early_each_month",
+          "a_fall_in_house_prices",
+          "one_month_with_a_low_market_rate",
+          "older_loans_repay_more_often",
+          "a_month_too_few_rejected",
+          "a_gap_between_months_rejected",
+          "an_exponent_above_the_limit_rejected",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "mortgage-path-hand-2026-12-27",
+        "producer": {
+          "module": "gefi_quant.mortgage_dated_path",
+          "path": "services/quant-engine/gefi_quant/mortgage_dated_path.py",
+          "version": "mortgage-hazard-1.1.0",
+          "entry": "gefi_quant.mortgage_dated_path.project_mortgage_path",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m08.py",
+          "sha256": "94ffb31a42c01cb85474754538a3d4243fd9f2c77cb1351e45f24264ede8cfc4",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M08",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "c055508a01ae8561c863069f6a906ec7bf35d359cbdf38c46ad893057d7c2ba3",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 69,
+        "description": "Every hand-derived check of the frozen mortgage-path-hand-2026-12-27 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose loan, scenario, months or end state do not belong to the input"
+      },
+      {
+        "id": "plan-mismatch-count",
+        "metricId": "plan-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Instalments, house values, ratios of loan to house value, rate differences or months that differ from the recomputation"
+      },
+      {
+        "id": "chance-mismatch-count",
+        "metricId": "chance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Monthly or cumulative chances of default, early repayment or survival that differ from the recomputation by more than half of the last decimal"
+      },
+      {
+        "id": "cash-mismatch-count",
+        "metricId": "cash-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Expected interest, principal, defaults, recoveries, losses, investor cash or balance of a month that differ from the sum over all ways to end by more than half a minor unit"
+      },
+      {
+        "id": "total-mismatch-count",
+        "metricId": "total-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Totals over all months that differ from the sum over all ways to end by more than half a minor unit"
+      },
+      {
+        "id": "shorter-path-mismatch-count",
+        "metricId": "shorter-path-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the same path without its last month changes an earlier month"
+      },
+      {
+        "id": "price-unit-mismatch-count",
+        "metricId": "price-unit-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which house-price levels in another unit, base and path together, change the result"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "2829242a98a29812e710f04d4c6ff65c0c02f9e8f0faa2e4987749d2e6cdc59c",
+  "attempt": {
+    "id": "GF-M08-attempt-1",
+    "runId": "GF-M08",
+    "manifestId": "c055508a01ae8561c863069f6a906ec7bf35d359cbdf38c46ad893057d7c2ba3",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-28T01:23:46.897Z"
+  },
+  "receipt": {
+    "id": "GF-M08-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M08",
+    "attemptId": "GF-M08-attempt-1",
+    "manifestId": "c055508a01ae8561c863069f6a906ec7bf35d359cbdf38c46ad893057d7c2ba3",
+    "modelVersionId": "mortgage-hazard-1_1_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M08",
+      "sha256": "5c4739c05550826f3e18b39a5e5468a173bef6b85a9d7cd12a93a19975417042",
+      "mediaType": "application/json",
+      "bytes": 8749
+    },
+    "createdAt": "2026-12-28T01:24:46.890Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M08-result-1",
+    "experimentId": "GF-M08",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M08",
+      "status": "passed",
+      "sourceRevision": "1045afb7e5ff284763bc4760eabc5a9a726f72a9"
+    },
+    "attemptId": "GF-M08-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "c055508a01ae8561c863069f6a906ec7bf35d359cbdf38c46ad893057d7c2ba3",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "ecec5383f0065f0d0f865c873a47e5a7a920af30d21f382d2a50e4aac7ab0b11",
+    "criteriaDigest": "2829242a98a29812e710f04d4c6ff65c0c02f9e8f0faa2e4987749d2e6cdc59c",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 69,
+        "unit": "checks",
+        "denominator": 69,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 96,
+        "interval": null
+      },
+      {
+        "id": "plan-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 8800,
+        "interval": null
+      },
+      {
+        "id": "chance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 10976,
+        "interval": null
+      },
+      {
+        "id": "cash-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17408,
+        "interval": null
+      },
+      {
+        "id": "total-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 576,
+        "interval": null
+      },
+      {
+        "id": "shorter-path-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 90,
+        "interval": null
+      },
+      {
+        "id": "price-unit-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 90,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 26,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 96,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "compared-month-count",
+        "value": 2176,
+        "unit": "months",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "largest-loss-share",
+        "value": 0.625,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "default-forecast-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 306,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M08-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-28T01:23:46.897Z",
+    "completedAt": "2026-12-28T01:24:46.890Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric default-forecast-error has no value (protocol): unavailable: no permitted record of real loans is part of this study"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M08",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M08-attempt-1",
+    "status": "passed",
+    "sourceRevision": "1045afb7e5ff284763bc4760eabc5a9a726f72a9",
+    "manifestId": "c055508a01ae8561c863069f6a906ec7bf35d359cbdf38c46ad893057d7c2ba3",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "ecec5383f0065f0d0f865c873a47e5a7a920af30d21f382d2a50e4aac7ab0b11",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 69,
+        "description": "Every hand-derived check of the frozen mortgage-path-hand-2026-12-27 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose loan, scenario, months or end state do not belong to the input"
+      },
+      {
+        "id": "plan-mismatch-count",
+        "metricId": "plan-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Instalments, house values, ratios of loan to house value, rate differences or months that differ from the recomputation"
+      },
+      {
+        "id": "chance-mismatch-count",
+        "metricId": "chance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Monthly or cumulative chances of default, early repayment or survival that differ from the recomputation by more than half of the last decimal"
+      },
+      {
+        "id": "cash-mismatch-count",
+        "metricId": "cash-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Expected interest, principal, defaults, recoveries, losses, investor cash or balance of a month that differ from the sum over all ways to end by more than half a minor unit"
+      },
+      {
+        "id": "total-mismatch-count",
+        "metricId": "total-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Totals over all months that differ from the sum over all ways to end by more than half a minor unit"
+      },
+      {
+        "id": "shorter-path-mismatch-count",
+        "metricId": "shorter-path-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the same path without its last month changes an earlier month"
+      },
+      {
+        "id": "price-unit-mismatch-count",
+        "metricId": "price-unit-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which house-price levels in another unit, base and path together, change the result"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 69,
+        "unit": "checks",
+        "denominator": 69,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 96,
+        "interval": null
+      },
+      {
+        "id": "plan-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 8800,
+        "interval": null
+      },
+      {
+        "id": "chance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 10976,
+        "interval": null
+      },
+      {
+        "id": "cash-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17408,
+        "interval": null
+      },
+      {
+        "id": "total-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 576,
+        "interval": null
+      },
+      {
+        "id": "shorter-path-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 90,
+        "interval": null
+      },
+      {
+        "id": "price-unit-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 90,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 26,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 96,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "compared-month-count",
+        "value": 2176,
+        "unit": "months",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "largest-loss-share",
+        "value": 0.625,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "default-forecast-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 306,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric default-forecast-error has no value (protocol): unavailable: no permitted record of real loans is part of this study"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "5c4739c05550826f3e18b39a5e5468a173bef6b85a9d7cd12a93a19975417042"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M08.json",
+    "sha256": "5c4739c05550826f3e18b39a5e5468a173bef6b85a9d7cd12a93a19975417042",
+    "bytes": 8749,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M08\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 121,\n  \"modelDefinitionId\": \"model-mortgage-default-prepay\",\n  \"protocolSha256\": \"e5b65cea88bcdac44d218ca9135b19843ab00fb6e8def88ee33a7b03010ea9f0\",\n  \"population\": {\n    \"study\": \"mortgage-path-hand-2026-12-27\",\n    \"inputSha256\": \"1e8ffb9657ff5c94e28aa244f27ee1a388f6e497cdd561bce28cb5268b63891e\",\n    \"referenceCases\": 10,\n    \"modelExecutions\": 306\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m08.py from the declared rules: every way in which the loan can end (default or early repayment in each month, or none) with its chance and its own cash by month, added up over all ways; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 69,\n      \"description\": \"Every hand-derived check of the frozen mortgage-path-hand-2026-12-27 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"metricId\": \"status-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions of the study and grid that return no result, or whose loan, scenario, months or end state do not belong to the input\"\n    },\n    {\n      \"id\": \"plan-mismatch-count\",\n      \"metricId\": \"plan-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Instalments, house values, ratios of loan to house value, rate differences or months that differ from the recomputation\"\n    },\n    {\n      \"id\": \"chance-mismatch-count\",\n      \"metricId\": \"chance-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Monthly or cumulative chances of default, early repayment or survival that differ from the recomputation by more than half of the last decimal\"\n    },\n    {\n      \"id\": \"cash-mismatch-count\",\n      \"metricId\": \"cash-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Expected interest, principal, defaults, recoveries, losses, investor cash or balance of a month that differ from the sum over all ways to end by more than half a minor unit\"\n    },\n    {\n      \"id\": \"total-mismatch-count\",\n      \"metricId\": \"total-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Totals over all months that differ from the sum over all ways to end by more than half a minor unit\"\n    },\n    {\n      \"id\": \"shorter-path-mismatch-count\",\n      \"metricId\": \"shorter-path-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which the same path without its last month changes an earlier month\"\n    },\n    {\n      \"id\": \"price-unit-mismatch-count\",\n      \"metricId\": \"price-unit-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which house-price levels in another unit, base and path together, change the result\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"status-mismatch-count\": \"passed\",\n    \"plan-mismatch-count\": \"passed\",\n    \"chance-mismatch-count\": \"passed\",\n    \"cash-mismatch-count\": \"passed\",\n    \"total-mismatch-count\": \"passed\",\n    \"shorter-path-mismatch-count\": \"passed\",\n    \"price-unit-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m08.py\",\n    \"sha256\": \"94ffb31a42c01cb85474754538a3d4243fd9f2c77cb1351e45f24264ede8cfc4\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 69.0,\n      \"unit\": \"checks\",\n      \"denominator\": 69,\n      \"interval\": null\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 96,\n      \"interval\": null\n    },\n    {\n      \"id\": \"plan-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 8800,\n      \"interval\": null\n    },\n    {\n      \"id\": \"chance-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 10976,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cash-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 17408,\n      \"interval\": null\n    },\n    {\n      \"id\": \"total-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 576,\n      \"interval\": null\n    },\n    {\n      \"id\": \"shorter-path-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 90,\n      \"interval\": null\n    },\n    {\n      \"id\": \"price-unit-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 90,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 26,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 96.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"compared-month-count\",\n      \"value\": 2176.0,\n      \"unit\": \"months\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"largest-loss-share\",\n      \"value\": 0.625,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"default-forecast-error\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 306,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"default-forecast-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted record of real loans is part of this study\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
