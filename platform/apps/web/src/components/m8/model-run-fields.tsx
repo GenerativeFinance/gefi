@@ -100,10 +100,12 @@ function ListField({ node, path, name, ...shared }: Shared & { node: Extract<For
   const [shown, setShown] = useState(PAGE), [open, setOpen] = useState<Record<number, boolean>>({});
   const put = (next: Draft[]) => shared.onChange(withDraft(shared.root, path, choice ? { option: choice.option, value: { items: next } } : { items: next }));
   const full = node.max !== null && items.length >= node.max;
-  const isRow = node.item.kind === "object" || node.item.kind === "list";
+  const nested = (item: FormNode) => item.kind === "object" || item.kind === "list";
+  const isRow = nested(node.item) || (node.item.kind === "choice" && node.item.options.some(option => nested(option.node)));
   const visible = Math.max(shown, ...under(shared.problems, path).map(item => Number(item.path.slice(path.length + 1).split(".")[0]) + 1 || 0));
   const title = (item: Draft, index: number) => {
-    const fields = typeof item === "object" && "fields" in item ? item.fields : {};
+    const chosen = typeof item === "object" && "option" in item ? item.value : item;
+    const fields = typeof chosen === "object" && "fields" in chosen ? chosen.fields : {};
     const known = ["id", "name", "startDate", "date", "facilityId"].map(key => fields[key]).find(value => typeof value === "string" && value);
     return `${index + 1}${known ? ` · ${known}` : ""}`;
   };
@@ -112,7 +114,7 @@ function ListField({ node, path, name, ...shared }: Shared & { node: Extract<For
     <Errors path={path} problems={shared.problems} />
     {items.slice(0, visible).map((item, index) => {
       const at = `${path}.${index}`, wrong = under(shared.problems, at).length > 0;
-      const remove = <button type="button" className={action} disabled={items.length <= node.min} aria-label={`Remove ${humanize(name)} ${index + 1}`}
+      const remove = <button type="button" className={`${action} shrink-0`} disabled={items.length <= node.min} aria-label={`Remove ${humanize(name)} ${index + 1}`}
         onClick={() => put(items.filter((_, other) => other !== index))}>Remove</button>;
       if (!isRow) return <div key={index} className="flex min-w-0 items-end gap-2"><div className="min-w-0 grow"><ModelRunField {...shared} node={node.item} path={at} name={`${name} ${index + 1}`} /></div>{remove}</div>;
       return <details key={index} open={wrong || (open[index] ?? items.length <= 3)} className="min-w-0 rounded-md border border-slate-700 p-2"

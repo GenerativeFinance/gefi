@@ -156,7 +156,7 @@ def main():
     source_tree = git("ls-tree", "-r", "HEAD", "--", "evaluation", "services/quant-engine")
     from black_variance_curve_reference import run_black_variance_curve_reference
     from gfm44_v11_reference import run_gfm44_v11_reference
-    from gfm36_conversion_reference import run_gfm36_conversion_reference
+    from venture_references import run_venture_references
     from gfm57_causal_reference import run_gfm57_causal_reference
     from gfm73_execution_references import run_gfm73_execution_references
     from irrbb_nmd_admission import run_irrbb_nmd_reference
@@ -179,7 +179,7 @@ def main():
         *run_s07_model_references(),
         *run_gfm73_execution_references(),
         run_gfm57_causal_reference(),
-        run_gfm36_conversion_reference(),
+        *run_venture_references(),
         run_gfm44_v11_reference(),
     ]
     with args.output.open("x") as file:
