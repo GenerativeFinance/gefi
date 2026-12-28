@@ -11,6 +11,7 @@ the browser in clear.
 | Sign-in | The callback verifies the ID token, then calls `POST /v1/browser-sessions`. The session ends after one hour or when the token expires, whichever is first. |
 | Second sign-in | The callback first ends the session whose cookie it received. If the API does not confirm that, the sign-in stops and the cookie is cleared. |
 | Request | The control proxy sends the token and `X-GeFi-Session` in every web mode but `demo`. The API checks both, then re-reads membership. |
+| Change | A change must come from this site and be JSON. A change without any content needs no type. Anything else gets 403 or 415 in the web server. |
 | Sign-out | The web ends the session in the API, then clears the cookies. If the API does not answer, the page says that the server session was not ended. |
 | Administrator | An owner or admin calls `POST /v1/users/{userId}/browser-sessions/revocations`, which ends all of that member's sessions. |
 | Member removed or user disabled | A database trigger ends their sessions in the same transaction. Adding the member back does not revive them. |
@@ -43,3 +44,20 @@ app cannot sign anyone in through the old API. Cookies from before the change co
 A row is never deleted. Only the revocation and the notice acknowledgement (#1293) can be set, each once; a trigger
 refuses any other change. Opening and ending a session through the API writes `browser_session.created` and
 `browser_session.revoked` audit events. A revocation made by the database trigger is recorded on the row only.
+
+## The whole journey, checked locally (#2305)
+
+`scripts/session-journey-browser-check.mjs` signs in through the page, the callback and the sealed cookie. It injects no credential and
+intercepts no request. Its header gives the commands.
+
+| Part | In this check |
+| --- | --- |
+| Web app, relay, API in staging mode, identity relay, verifier worker, migrations, `gefi_app` role with row-level security | real |
+| Google, DNS, certificates | stand-ins on this computer; every other outbound call is refused and fails the check |
+| Clock | moved forward for the web app only, to let a pending sign-in run out |
+
+It covers an expired and a foreign callback, the wrong account and a second use of an invitation, a file that waits for a second person,
+access removed during a read, a session ended during an upload, sign-out, another person in the same browser, a turned-off account and a
+second organisation with the same names. The permission to send files for a data provider is given in SQL, because no page does that.
+
+The result is local. It says nothing about Google, Cloudflare or a deployment, and no hosted job runs it (#1230).
