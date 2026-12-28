@@ -1,0 +1,940 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed loans, coefficients, rates and price levels; no borrower or market data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. The recomputation keeps 60 digits. A reported chance has 12 decimals and a reported amount is a whole minor unit, so each may differ from the recomputed value by half of its last unit and not more. The numbers of refusals and the size of the losses are descriptive.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M08",
+  "issue": 121,
+  "modelDefinitionId": "model-mortgage-default-prepay",
+  "engine": "gefi_quant.mortgage_dated_path",
+  "population": {
+    "study": "mortgage-path-hand-2026-12-27",
+    "inputSha256": "1e8ffb9657ff5c94e28aa244f27ee1a388f6e497cdd561bce28cb5268b63891e",
+    "caseIds": [
+      "payments_without_any_event",
+      "a_third_defaults_a_third_repays",
+      "half_repays_early_each_month",
+      "a_fall_in_house_prices",
+      "one_month_with_a_low_market_rate",
+      "older_loans_repay_more_often",
+      "a_month_too_few_rejected",
+      "a_gap_between_months_rejected",
+      "an_exponent_above_the_limit_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "payments_without_any_event",
+      "asOfDate": "2025-07-31",
+      "priceUnit": "3.7",
+      "loans": [
+        {
+          "id": "young-and-high",
+          "loan": {
+            "balanceMinor": "30000001",
+            "noteRatePercent": "6.125",
+            "remainingTermMonths": 360,
+            "loanAgeMonths": 5,
+            "propertyValueMinor": "32000003"
+          }
+        },
+        {
+          "id": "ends-with-the-path",
+          "loan": {
+            "balanceMinor": "4999999",
+            "noteRatePercent": "4.0375",
+            "remainingTermMonths": 24,
+            "loanAgeMonths": 336,
+            "propertyValueMinor": "40000019"
+          }
+        },
+        {
+          "id": "no-interest",
+          "loan": {
+            "balanceMinor": "1200007",
+            "noteRatePercent": "0",
+            "remainingTermMonths": 48,
+            "loanAgeMonths": 0,
+            "propertyValueMinor": "1300021"
+          }
+        },
+        {
+          "id": "one-unit-of-money",
+          "loan": {
+            "balanceMinor": "1",
+            "noteRatePercent": "30",
+            "remainingTermMonths": 30,
+            "loanAgeMonths": 480,
+            "propertyValueMinor": "7"
+          }
+        },
+        {
+          "id": "very-large",
+          "loan": {
+            "balanceMinor": "900000000000000007",
+            "noteRatePercent": "11.99",
+            "remainingTermMonths": 480,
+            "loanAgeMonths": 120,
+            "propertyValueMinor": "700000000000000001"
+          }
+        }
+      ],
+      "responses": [
+        {
+          "id": "usual",
+          "default": {
+            "intercept": "-9.1",
+            "age": "0.004",
+            "ltv": "4.3",
+            "incentive": "-0.05"
+          },
+          "prepay": {
+            "intercept": "-4.6",
+            "age": "0.007",
+            "ltv": "-0.9",
+            "incentive": "0.71"
+          }
+        },
+        {
+          "id": "strong-to-prices",
+          "default": {
+            "intercept": "-14.03",
+            "age": "-0.011",
+            "ltv": "15.7",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-2.21",
+            "age": "0",
+            "ltv": "-1.03",
+            "incentive": "0.09"
+          }
+        },
+        {
+          "id": "nearly-certain",
+          "default": {
+            "intercept": "3.3",
+            "age": "0.01",
+            "ltv": "0.2",
+            "incentive": "0.1"
+          },
+          "prepay": {
+            "intercept": "4.1",
+            "age": "-0.01",
+            "ltv": "0",
+            "incentive": "0.3"
+          }
+        }
+      ],
+      "paths": [
+        {
+          "id": "rates-rise-then-fall",
+          "baseHousePriceIndex": "211.3",
+          "months": [
+            {
+              "marketRatePercent": "6.10",
+              "housePriceIndex": "212.1"
+            },
+            {
+              "marketRatePercent": "6.28",
+              "housePriceIndex": "213.0"
+            },
+            {
+              "marketRatePercent": "6.46",
+              "housePriceIndex": "213.9"
+            },
+            {
+              "marketRatePercent": "6.64",
+              "housePriceIndex": "214.8"
+            },
+            {
+              "marketRatePercent": "6.82",
+              "housePriceIndex": "215.7"
+            },
+            {
+              "marketRatePercent": "7.00",
+              "housePriceIndex": "216.6"
+            },
+            {
+              "marketRatePercent": "7.18",
+              "housePriceIndex": "217.5"
+            },
+            {
+              "marketRatePercent": "7.36",
+              "housePriceIndex": "218.4"
+            },
+            {
+              "marketRatePercent": "7.54",
+              "housePriceIndex": "219.3"
+            },
+            {
+              "marketRatePercent": "7.72",
+              "housePriceIndex": "220.2"
+            },
+            {
+              "marketRatePercent": "7.90",
+              "housePriceIndex": "221.1"
+            },
+            {
+              "marketRatePercent": "8.08",
+              "housePriceIndex": "222.0"
+            },
+            {
+              "marketRatePercent": "8.01",
+              "housePriceIndex": "222.9"
+            },
+            {
+              "marketRatePercent": "7.69",
+              "housePriceIndex": "223.8"
+            },
+            {
+              "marketRatePercent": "7.37",
+              "housePriceIndex": "224.7"
+            },
+            {
+              "marketRatePercent": "7.05",
+              "housePriceIndex": "225.6"
+            },
+            {
+              "marketRatePercent": "6.73",
+              "housePriceIndex": "226.5"
+            },
+            {
+              "marketRatePercent": "6.41",
+              "housePriceIndex": "227.4"
+            },
+            {
+              "marketRatePercent": "6.09",
+              "housePriceIndex": "228.3"
+            },
+            {
+              "marketRatePercent": "5.77",
+              "housePriceIndex": "229.2"
+            },
+            {
+              "marketRatePercent": "5.45",
+              "housePriceIndex": "230.1"
+            },
+            {
+              "marketRatePercent": "5.13",
+              "housePriceIndex": "231.0"
+            },
+            {
+              "marketRatePercent": "4.81",
+              "housePriceIndex": "231.9"
+            },
+            {
+              "marketRatePercent": "4.49",
+              "housePriceIndex": "232.8"
+            }
+          ]
+        },
+        {
+          "id": "house-prices-fall",
+          "baseHousePriceIndex": "100",
+          "months": [
+            {
+              "marketRatePercent": "5.50",
+              "housePriceIndex": "99.30"
+            },
+            {
+              "marketRatePercent": "5.19",
+              "housePriceIndex": "97.13"
+            },
+            {
+              "marketRatePercent": "4.88",
+              "housePriceIndex": "94.96"
+            },
+            {
+              "marketRatePercent": "4.57",
+              "housePriceIndex": "92.79"
+            },
+            {
+              "marketRatePercent": "4.26",
+              "housePriceIndex": "90.62"
+            },
+            {
+              "marketRatePercent": "3.95",
+              "housePriceIndex": "88.45"
+            },
+            {
+              "marketRatePercent": "3.64",
+              "housePriceIndex": "86.28"
+            },
+            {
+              "marketRatePercent": "3.33",
+              "housePriceIndex": "84.11"
+            },
+            {
+              "marketRatePercent": "3.02",
+              "housePriceIndex": "81.94"
+            },
+            {
+              "marketRatePercent": "2.71",
+              "housePriceIndex": "79.77"
+            },
+            {
+              "marketRatePercent": "2.40",
+              "housePriceIndex": "77.60"
+            },
+            {
+              "marketRatePercent": "2.09",
+              "housePriceIndex": "75.43"
+            },
+            {
+              "marketRatePercent": "1.78",
+              "housePriceIndex": "73.26"
+            },
+            {
+              "marketRatePercent": "1.47",
+              "housePriceIndex": "71.09"
+            },
+            {
+              "marketRatePercent": "1.16",
+              "housePriceIndex": "68.92"
+            },
+            {
+              "marketRatePercent": "0.85",
+              "housePriceIndex": "66.75"
+            },
+            {
+              "marketRatePercent": "0.54",
+              "housePriceIndex": "64.58"
+            },
+            {
+              "marketRatePercent": "0.23",
+              "housePriceIndex": "62.41"
+            },
+            {
+              "marketRatePercent": "-0.08",
+              "housePriceIndex": "63.71"
+            },
+            {
+              "marketRatePercent": "-0.39",
+              "housePriceIndex": "65.01"
+            },
+            {
+              "marketRatePercent": "-0.70",
+              "housePriceIndex": "66.31"
+            },
+            {
+              "marketRatePercent": "-1.01",
+              "housePriceIndex": "67.61"
+            },
+            {
+              "marketRatePercent": "-1.32",
+              "housePriceIndex": "68.91"
+            },
+            {
+              "marketRatePercent": "-1.63",
+              "housePriceIndex": "70.21"
+            }
+          ]
+        },
+        {
+          "id": "nothing-changes",
+          "baseHousePriceIndex": "1",
+          "months": [
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            },
+            {
+              "marketRatePercent": "4.0375",
+              "housePriceIndex": "1"
+            }
+          ]
+        }
+      ],
+      "lossSeverities": [
+        "0",
+        "0.3737"
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "scenario",
+              "sourceId"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "loan",
+                "score"
+              ],
+              1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "currency-in-small-letters",
+          "set": [
+            [
+              [
+                "loan",
+                "currency"
+              ],
+              "usd"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_CURRENCY"
+        },
+        {
+          "id": "vintage-of-two-digits",
+          "set": [
+            [
+              [
+                "loan",
+                "vintage"
+              ],
+              "16"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_PERIOD"
+        },
+        {
+          "id": "loan-of-zero",
+          "set": [
+            [
+              [
+                "loan",
+                "balanceMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DOMAIN"
+        },
+        {
+          "id": "house-of-zero",
+          "set": [
+            [
+              [
+                "loan",
+                "propertyValueMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DOMAIN"
+        },
+        {
+          "id": "loan-rate-above-thirty",
+          "set": [
+            [
+              [
+                "loan",
+                "noteRatePercent"
+              ],
+              "30.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DECIMAL_RANGE"
+        },
+        {
+          "id": "loan-rate-as-a-number",
+          "set": [
+            [
+              [
+                "loan",
+                "noteRatePercent"
+              ],
+              12
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "no-months-left",
+          "set": [
+            [
+              [
+                "loan",
+                "remainingTermMonths"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "coefficient-above-fifty",
+          "set": [
+            [
+              [
+                "model",
+                "prepay",
+                "ltv"
+              ],
+              "50.1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DECIMAL_RANGE"
+        },
+        {
+          "id": "coefficient-missing",
+          "set": [],
+          "remove": [
+            [
+              "model",
+              "default",
+              "age"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "more-months-than-the-loan-has",
+          "set": [
+            [
+              [
+                "loan",
+                "remainingTermMonths"
+              ],
+              2
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "HORIZON_BEYOND_TERM"
+        },
+        {
+          "id": "impossible-date",
+          "set": [
+            [
+              [
+                "scenario",
+                "asOfDate"
+              ],
+              "2024-11-31"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "base-level-of-zero",
+          "set": [
+            [
+              [
+                "scenario",
+                "baseHousePriceIndex"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DOMAIN"
+        },
+        {
+          "id": "loss-above-one",
+          "set": [
+            [
+              [
+                "scenario",
+                "lossSeverity"
+              ],
+              "1.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DECIMAL_RANGE"
+        },
+        {
+          "id": "no-path",
+          "set": [
+            [
+              [
+                "scenario",
+                "months"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ROW_LIMIT"
+        },
+        {
+          "id": "two-months-asked-three-given",
+          "set": [
+            [
+              [
+                "horizonMonths"
+              ],
+              2
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PATH_LENGTH"
+        },
+        {
+          "id": "month-thirteen",
+          "set": [
+            [
+              [
+                "scenario",
+                "months",
+                1,
+                "month"
+              ],
+              "2024-13"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_PERIOD"
+        },
+        {
+          "id": "month-twice",
+          "set": [
+            [
+              [
+                "scenario",
+                "months",
+                1,
+                "month"
+              ],
+              "2024-12"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PATH_MONTHS"
+        },
+        {
+          "id": "path-starts-in-the-month-of-the-balance",
+          "set": [
+            [
+              [
+                "scenario",
+                "asOfDate"
+              ],
+              "2024-12-01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PATH_MONTHS"
+        },
+        {
+          "id": "market-rate-above-forty",
+          "set": [
+            [
+              [
+                "scenario",
+                "months",
+                2,
+                "marketRatePercent"
+              ],
+              "40.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DECIMAL_RANGE"
+        },
+        {
+          "id": "price-level-of-zero",
+          "set": [
+            [
+              [
+                "scenario",
+                "months",
+                2,
+                "housePriceIndex"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DOMAIN"
+        },
+        {
+          "id": "house-value-below-one-unit",
+          "set": [
+            [
+              [
+                "scenario",
+                "months",
+                0,
+                "housePriceIndex"
+              ],
+              "0.0001"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DOMAIN"
+        },
+        {
+          "id": "exponent-above-a-thousand",
+          "set": [
+            [
+              [
+                "model",
+                "prepay",
+                "age"
+              ],
+              "11"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "LINEAR_PREDICTOR_RANGE"
+        },
+        {
+          "id": "exponent-below-minus-a-thousand",
+          "set": [
+            [
+              [
+                "model",
+                "default",
+                "age"
+              ],
+              "-10"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "LINEAR_PREDICTOR_RANGE"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m08.py from the declared rules: every way in which the loan can end (default or early repayment in each month, or none) with its chance and its own cash by month, added up over all ways; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 69,
+      "description": "Every hand-derived check of the frozen mortgage-path-hand-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose loan, scenario, months or end state do not belong to the input"
+    },
+    {
+      "id": "plan-mismatch-count",
+      "metricId": "plan-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Instalments, house values, ratios of loan to house value, rate differences or months that differ from the recomputation"
+    },
+    {
+      "id": "chance-mismatch-count",
+      "metricId": "chance-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Monthly or cumulative chances of default, early repayment or survival that differ from the recomputation by more than half of the last decimal"
+    },
+    {
+      "id": "cash-mismatch-count",
+      "metricId": "cash-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Expected interest, principal, defaults, recoveries, losses, investor cash or balance of a month that differ from the sum over all ways to end by more than half a minor unit"
+    },
+    {
+      "id": "total-mismatch-count",
+      "metricId": "total-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Totals over all months that differ from the sum over all ways to end by more than half a minor unit"
+    },
+    {
+      "id": "shorter-path-mismatch-count",
+      "metricId": "shorter-path-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the same path without its last month changes an earlier month"
+    },
+    {
+      "id": "price-unit-mismatch-count",
+      "metricId": "price-unit-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which house-price levels in another unit, base and path together, change the result"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "compared-month-count",
+      "unit": "months",
+      "method": "months compared over all executions"
+    },
+    {
+      "metricId": "largest-loss-share",
+      "unit": "ratio",
+      "method": "largest expected loss as a part of the loan over all compared executions"
+    },
+    {
+      "metricId": "default-forecast-error",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of real loans is part of this study"
+    }
+  ]
+}

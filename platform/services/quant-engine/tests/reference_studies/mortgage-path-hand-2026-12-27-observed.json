@@ -1,0 +1,1593 @@
+{
+  "profile": "mortgage-path-hand-2026-12-27",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "d1885d4de1041134e6cccfd6fe99714ed45a5b44",
+  "sourceTreeSha256": "a883c34a958e585a91a1bcb1c951c08e36fc30be478d068e455d9a2a3664c7e3",
+  "experimentStatus": "not_run",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "os": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "inputSha256": "1e8ffb9657ff5c94e28aa244f27ee1a388f6e497cdd561bce28cb5268b63891e",
+  "moduleSha256": "beaa408b384998d68c0b4df6923ad446c7a0915b4ed90c23c4fbfac7299ff417",
+  "command": [
+    "/tmp/claude-0/s/554534159807/scratchpad/venv/ci/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/wt-mo/platform/services/quant-engine/tests",
+    "-p",
+    "test_mortgage_path_hand_study.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 2,
+  "logSha256": "2c7230b8800011b9db3310a6c07c2079b023affc854c80190fdc5f8c9cb107dc",
+  "cases": [
+    {
+      "id": "payments_without_any_event",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "90000",
+          "noteRatePercent": "12",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "none"
+      },
+      "reference": "1% a month: 900 / (1 - 1.01^-3) = 30,601.99, posted as 30,602. Interest 900, then 602.98 -> 603 on 60,298, then 302.99 -> 303 on 30,299. The last payment clears the loan. December is followed by January.",
+      "checks": [
+        {
+          "path": "scheduledPaymentMinor",
+          "expected": "30602"
+        },
+        {
+          "path": "periods.0.cashFlowsMinor.interest",
+          "expected": "900"
+        },
+        {
+          "path": "periods.0.expectedSurvivingBalanceMinor",
+          "expected": "60298"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.interest",
+          "expected": "603"
+        },
+        {
+          "path": "periods.1.expectedSurvivingBalanceMinor",
+          "expected": "30299"
+        },
+        {
+          "path": "periods.2.investorCashMinor",
+          "expected": "30602"
+        },
+        {
+          "path": "periods.1.calendarMonth",
+          "expected": "2025-01"
+        },
+        {
+          "path": "periods.2.loanAgeMonths",
+          "expected": 103
+        },
+        {
+          "path": "totalsMinor.interest",
+          "expected": "1806"
+        },
+        {
+          "path": "totalsMinor.scheduledPrincipal",
+          "expected": "90000"
+        },
+        {
+          "path": "terminal.survival",
+          "expected": "1.000000000000"
+        },
+        {
+          "path": "terminal.survivorsMatured",
+          "expected": true
+        },
+        {
+          "path": "periods.0.ltv",
+          "expected": "0.900000000000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M08",
+        "modelVersion": "mortgage-hazard-1.1.0",
+        "configurationSha256": "a78683bd8e09b9efd99df5682b009e5ad2defe3c28c1503c80f5b0b11fe805ff",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "loanId": "made-up-loan",
+        "servicerId": "servicer-a",
+        "vintage": "2016",
+        "currency": "USD",
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "firstMonth": "2024-12",
+          "lastMonth": "2025-02"
+        },
+        "scheduledPaymentMinor": "30602",
+        "periods": [
+          {
+            "month": 1,
+            "calendarMonth": "2024-12",
+            "loanAgeMonths": 101,
+            "marketRatePercent": "12.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.900000000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.000000000000",
+            "survival": "1.000000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.000000000000",
+            "expectedSurvivingBalanceMinor": "60298",
+            "cashFlowsMinor": {
+              "interest": "900",
+              "scheduledPrincipal": "29702",
+              "prepaidPrincipal": "0",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "30602"
+          },
+          {
+            "month": 2,
+            "calendarMonth": "2025-01",
+            "loanAgeMonths": 102,
+            "marketRatePercent": "12.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.602980000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.000000000000",
+            "survival": "1.000000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.000000000000",
+            "expectedSurvivingBalanceMinor": "30299",
+            "cashFlowsMinor": {
+              "interest": "603",
+              "scheduledPrincipal": "29999",
+              "prepaidPrincipal": "0",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "30602"
+          },
+          {
+            "month": 3,
+            "calendarMonth": "2025-02",
+            "loanAgeMonths": 103,
+            "marketRatePercent": "12.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.302990000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.000000000000",
+            "survival": "1.000000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.000000000000",
+            "expectedSurvivingBalanceMinor": "0",
+            "cashFlowsMinor": {
+              "interest": "303",
+              "scheduledPrincipal": "30299",
+              "prepaidPrincipal": "0",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "30602"
+          }
+        ],
+        "terminal": {
+          "survival": "1.000000000000",
+          "cumulativeDefault": "0.000000000000",
+          "cumulativePrepay": "0.000000000000",
+          "massConserved": true,
+          "survivorsMatured": true
+        },
+        "totalsMinor": {
+          "interest": "1806",
+          "scheduledPrincipal": "90000",
+          "prepaidPrincipal": "0",
+          "defaultedBalance": "0",
+          "recovery": "0",
+          "loss": "0"
+        },
+        "servicingActions": "reviewer_decision_required",
+        "limitations": [
+          "hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here",
+          "no recovery lag, modification or cure states",
+          "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_third_defaults_a_third_repays",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "81000",
+          "noteRatePercent": "0",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "0",
+            "age": "0",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "0",
+            "age": "0",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "0",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "0",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "0",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "none"
+      },
+      "reference": "Both odds are 1, so each month one third defaults and one third repays early. Without interest 27,000 is due each month. 1/3, 1/9 and 1/27 of the loans default on 81,000, 54,000 and 27,000: 27,000 + 6,000 + 1,000. 40% of it is lost.",
+      "checks": [
+        {
+          "path": "scheduledPaymentMinor",
+          "expected": "27000"
+        },
+        {
+          "path": "periods.0.defaultHazard",
+          "expected": "0.333333333333"
+        },
+        {
+          "path": "periods.0.cashFlowsMinor.defaultedBalance",
+          "expected": "27000"
+        },
+        {
+          "path": "periods.0.cashFlowsMinor.scheduledPrincipal",
+          "expected": "9000"
+        },
+        {
+          "path": "periods.0.expectedSurvivingBalanceMinor",
+          "expected": "18000"
+        },
+        {
+          "path": "periods.0.investorCashMinor",
+          "expected": "52200"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.prepaidPrincipal",
+          "expected": "6000"
+        },
+        {
+          "path": "periods.1.survival",
+          "expected": "0.111111111111"
+        },
+        {
+          "path": "totalsMinor.defaultedBalance",
+          "expected": "34000"
+        },
+        {
+          "path": "totalsMinor.prepaidPrincipal",
+          "expected": "34000"
+        },
+        {
+          "path": "totalsMinor.scheduledPrincipal",
+          "expected": "13000"
+        },
+        {
+          "path": "totalsMinor.recovery",
+          "expected": "20400"
+        },
+        {
+          "path": "totalsMinor.loss",
+          "expected": "13600"
+        },
+        {
+          "path": "terminal.survival",
+          "expected": "0.037037037037"
+        },
+        {
+          "path": "terminal.cumulativeDefault",
+          "expected": "0.481481481481"
+        }
+      ],
+      "observed": {
+        "model": "GF-M08",
+        "modelVersion": "mortgage-hazard-1.1.0",
+        "configurationSha256": "a18266c24e8115a56e63799b288fd3049b2243d8164908109bbd200efbbbcb8b",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "loanId": "made-up-loan",
+        "servicerId": "servicer-a",
+        "vintage": "2016",
+        "currency": "USD",
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "firstMonth": "2024-12",
+          "lastMonth": "2025-02"
+        },
+        "scheduledPaymentMinor": "27000",
+        "periods": [
+          {
+            "month": 1,
+            "calendarMonth": "2024-12",
+            "loanAgeMonths": 101,
+            "marketRatePercent": "0.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.810000000000",
+            "defaultHazard": "0.333333333333",
+            "prepayHazard": "0.333333333333",
+            "survival": "0.333333333333",
+            "cumulativeDefault": "0.333333333333",
+            "cumulativePrepay": "0.333333333333",
+            "expectedSurvivingBalanceMinor": "18000",
+            "cashFlowsMinor": {
+              "interest": "0",
+              "scheduledPrincipal": "9000",
+              "prepaidPrincipal": "27000",
+              "defaultedBalance": "27000",
+              "recovery": "16200",
+              "loss": "10800"
+            },
+            "investorCashMinor": "52200"
+          },
+          {
+            "month": 2,
+            "calendarMonth": "2025-01",
+            "loanAgeMonths": 102,
+            "marketRatePercent": "0.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.540000000000",
+            "defaultHazard": "0.333333333333",
+            "prepayHazard": "0.333333333333",
+            "survival": "0.111111111111",
+            "cumulativeDefault": "0.444444444444",
+            "cumulativePrepay": "0.444444444444",
+            "expectedSurvivingBalanceMinor": "3000",
+            "cashFlowsMinor": {
+              "interest": "0",
+              "scheduledPrincipal": "3000",
+              "prepaidPrincipal": "6000",
+              "defaultedBalance": "6000",
+              "recovery": "3600",
+              "loss": "2400"
+            },
+            "investorCashMinor": "12600"
+          },
+          {
+            "month": 3,
+            "calendarMonth": "2025-02",
+            "loanAgeMonths": 103,
+            "marketRatePercent": "0.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.270000000000",
+            "defaultHazard": "0.333333333333",
+            "prepayHazard": "0.333333333333",
+            "survival": "0.037037037037",
+            "cumulativeDefault": "0.481481481481",
+            "cumulativePrepay": "0.481481481481",
+            "expectedSurvivingBalanceMinor": "0",
+            "cashFlowsMinor": {
+              "interest": "0",
+              "scheduledPrincipal": "1000",
+              "prepaidPrincipal": "1000",
+              "defaultedBalance": "1000",
+              "recovery": "600",
+              "loss": "400"
+            },
+            "investorCashMinor": "2600"
+          }
+        ],
+        "terminal": {
+          "survival": "0.037037037037",
+          "cumulativeDefault": "0.481481481481",
+          "cumulativePrepay": "0.481481481481",
+          "massConserved": true,
+          "survivorsMatured": true
+        },
+        "totalsMinor": {
+          "interest": "0",
+          "scheduledPrincipal": "13000",
+          "prepaidPrincipal": "34000",
+          "defaultedBalance": "34000",
+          "recovery": "20400",
+          "loss": "13600"
+        },
+        "servicingActions": "reviewer_decision_required",
+        "limitations": [
+          "hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here",
+          "no recovery lag, modification or cure states",
+          "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "half_repays_early_each_month",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "90000",
+          "noteRatePercent": "12",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "0",
+            "age": "0",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "none"
+      },
+      "reference": "The plan of the first case, and half of the rest repays early each month. Month 2: interest 603 / 2 = 301.5 -> 302, early 60,298 / 4 = 15,074.5 -> 15,074, planned 29,999 / 4 = 7,499.75. Totals are rounded once: interest 900 + 301.5 + 75.75 = 1,277.25.",
+      "checks": [
+        {
+          "path": "periods.0.cashFlowsMinor.interest",
+          "expected": "900"
+        },
+        {
+          "path": "periods.0.cashFlowsMinor.prepaidPrincipal",
+          "expected": "45000"
+        },
+        {
+          "path": "periods.0.cashFlowsMinor.scheduledPrincipal",
+          "expected": "14851"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.interest",
+          "expected": "302"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.prepaidPrincipal",
+          "expected": "15074"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.scheduledPrincipal",
+          "expected": "7500"
+        },
+        {
+          "path": "periods.1.expectedSurvivingBalanceMinor",
+          "expected": "7575"
+        },
+        {
+          "path": "totalsMinor.interest",
+          "expected": "1277"
+        },
+        {
+          "path": "totalsMinor.prepaidPrincipal",
+          "expected": "63862"
+        },
+        {
+          "path": "totalsMinor.scheduledPrincipal",
+          "expected": "26138"
+        },
+        {
+          "path": "terminal.cumulativePrepay",
+          "expected": "0.875000000000"
+        },
+        {
+          "path": "terminal.cumulativeDefault",
+          "expected": "0.000000000000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M08",
+        "modelVersion": "mortgage-hazard-1.1.0",
+        "configurationSha256": "75dc2ac2ca72b8a9a905749663925408132caa423e0065fd2bd50f99f801f709",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "loanId": "made-up-loan",
+        "servicerId": "servicer-a",
+        "vintage": "2016",
+        "currency": "USD",
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "firstMonth": "2024-12",
+          "lastMonth": "2025-02"
+        },
+        "scheduledPaymentMinor": "30602",
+        "periods": [
+          {
+            "month": 1,
+            "calendarMonth": "2024-12",
+            "loanAgeMonths": 101,
+            "marketRatePercent": "12.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.900000000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.500000000000",
+            "survival": "0.500000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.500000000000",
+            "expectedSurvivingBalanceMinor": "30149",
+            "cashFlowsMinor": {
+              "interest": "900",
+              "scheduledPrincipal": "14851",
+              "prepaidPrincipal": "45000",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "60751"
+          },
+          {
+            "month": 2,
+            "calendarMonth": "2025-01",
+            "loanAgeMonths": 102,
+            "marketRatePercent": "12.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.602980000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.500000000000",
+            "survival": "0.250000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.750000000000",
+            "expectedSurvivingBalanceMinor": "7575",
+            "cashFlowsMinor": {
+              "interest": "302",
+              "scheduledPrincipal": "7500",
+              "prepaidPrincipal": "15074",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "22876"
+          },
+          {
+            "month": 3,
+            "calendarMonth": "2025-02",
+            "loanAgeMonths": 103,
+            "marketRatePercent": "12.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.302990000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.500000000000",
+            "survival": "0.125000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.875000000000",
+            "expectedSurvivingBalanceMinor": "0",
+            "cashFlowsMinor": {
+              "interest": "76",
+              "scheduledPrincipal": "3787",
+              "prepaidPrincipal": "3787",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "7650"
+          }
+        ],
+        "terminal": {
+          "survival": "0.125000000000",
+          "cumulativeDefault": "0.000000000000",
+          "cumulativePrepay": "0.875000000000",
+          "massConserved": true,
+          "survivorsMatured": true
+        },
+        "totalsMinor": {
+          "interest": "1277",
+          "scheduledPrincipal": "26138",
+          "prepaidPrincipal": "63862",
+          "defaultedBalance": "0",
+          "recovery": "0",
+          "loss": "0"
+        },
+        "servicingActions": "reviewer_decision_required",
+        "limitations": [
+          "hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here",
+          "no recovery lag, modification or cure states",
+          "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_fall_in_house_prices",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "80000",
+          "noteRatePercent": "0",
+          "remainingTermMonths": 2,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-8",
+            "age": "0",
+            "ltv": "10",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "1",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "0",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "0",
+              "housePriceIndex": "50"
+            }
+          ]
+        },
+        "horizonMonths": 2,
+        "requestedAssurance": "none"
+      },
+      "reference": "Default has the exponent 10 * loan / house - 8. Month 1: 80,000 / 100,000 = 0.8 gives 0, so half defaults. Month 2: the loan is 40,000 and the house 50,000, which is 0.8 again. Everything that defaults is lost.",
+      "checks": [
+        {
+          "path": "periods.0.propertyValueMinor",
+          "expected": "100000"
+        },
+        {
+          "path": "periods.1.propertyValueMinor",
+          "expected": "50000"
+        },
+        {
+          "path": "periods.1.ltv",
+          "expected": "0.800000000000"
+        },
+        {
+          "path": "periods.1.defaultHazard",
+          "expected": "0.500000000000"
+        },
+        {
+          "path": "totalsMinor.loss",
+          "expected": "50000"
+        },
+        {
+          "path": "totalsMinor.recovery",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.cashFlowsMinor.scheduledPrincipal",
+          "expected": "20000"
+        },
+        {
+          "path": "terminal.survival",
+          "expected": "0.250000000000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M08",
+        "modelVersion": "mortgage-hazard-1.1.0",
+        "configurationSha256": "5ee56d0ef9cb5f889b212134bad7cafe8bd6f23abfe21f288227e87db36f32ff",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "loanId": "made-up-loan",
+        "servicerId": "servicer-a",
+        "vintage": "2016",
+        "currency": "USD",
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "firstMonth": "2024-12",
+          "lastMonth": "2025-01"
+        },
+        "scheduledPaymentMinor": "40000",
+        "periods": [
+          {
+            "month": 1,
+            "calendarMonth": "2024-12",
+            "loanAgeMonths": 101,
+            "marketRatePercent": "0.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.800000000000",
+            "defaultHazard": "0.500000000000",
+            "prepayHazard": "0.000000000000",
+            "survival": "0.500000000000",
+            "cumulativeDefault": "0.500000000000",
+            "cumulativePrepay": "0.000000000000",
+            "expectedSurvivingBalanceMinor": "20000",
+            "cashFlowsMinor": {
+              "interest": "0",
+              "scheduledPrincipal": "20000",
+              "prepaidPrincipal": "0",
+              "defaultedBalance": "40000",
+              "recovery": "0",
+              "loss": "40000"
+            },
+            "investorCashMinor": "20000"
+          },
+          {
+            "month": 2,
+            "calendarMonth": "2025-01",
+            "loanAgeMonths": 102,
+            "marketRatePercent": "0.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "50000",
+            "ltv": "0.800000000000",
+            "defaultHazard": "0.500000000000",
+            "prepayHazard": "0.000000000000",
+            "survival": "0.250000000000",
+            "cumulativeDefault": "0.750000000000",
+            "cumulativePrepay": "0.000000000000",
+            "expectedSurvivingBalanceMinor": "0",
+            "cashFlowsMinor": {
+              "interest": "0",
+              "scheduledPrincipal": "10000",
+              "prepaidPrincipal": "0",
+              "defaultedBalance": "10000",
+              "recovery": "0",
+              "loss": "10000"
+            },
+            "investorCashMinor": "10000"
+          }
+        ],
+        "terminal": {
+          "survival": "0.250000000000",
+          "cumulativeDefault": "0.750000000000",
+          "cumulativePrepay": "0.000000000000",
+          "massConserved": true,
+          "survivorsMatured": true
+        },
+        "totalsMinor": {
+          "interest": "0",
+          "scheduledPrincipal": "30000",
+          "prepaidPrincipal": "0",
+          "defaultedBalance": "50000",
+          "recovery": "0",
+          "loss": "50000"
+        },
+        "servicingActions": "reviewer_decision_required",
+        "limitations": [
+          "hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here",
+          "no recovery lag, modification or cure states",
+          "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "one_month_with_a_low_market_rate",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "90000",
+          "noteRatePercent": "12",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-50",
+            "age": "0",
+            "ltv": "0",
+            "incentive": "50"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "31",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "11",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "31",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "none"
+      },
+      "reference": "Early repayment has the exponent 50 * (12 - market rate) - 50. It is -1000 at 31% and 0 at 11%, so half repays in the second month only. Half of 60,298 is 30,149. Then half of 303 is 151.5 -> 152 and half of 30,299 is 15,149.5 -> 15,150.",
+      "checks": [
+        {
+          "path": "periods.0.incentivePercentagePoints",
+          "expected": "-19.000000000000"
+        },
+        {
+          "path": "periods.0.prepayHazard",
+          "expected": "0.000000000000"
+        },
+        {
+          "path": "periods.1.incentivePercentagePoints",
+          "expected": "1.000000000000"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.prepaidPrincipal",
+          "expected": "30149"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.interest",
+          "expected": "603"
+        },
+        {
+          "path": "periods.1.cashFlowsMinor.scheduledPrincipal",
+          "expected": "15000"
+        },
+        {
+          "path": "periods.1.investorCashMinor",
+          "expected": "45752"
+        },
+        {
+          "path": "periods.2.cashFlowsMinor.interest",
+          "expected": "152"
+        },
+        {
+          "path": "periods.2.cashFlowsMinor.scheduledPrincipal",
+          "expected": "15150"
+        },
+        {
+          "path": "terminal.cumulativePrepay",
+          "expected": "0.500000000000"
+        }
+      ],
+      "observed": {
+        "model": "GF-M08",
+        "modelVersion": "mortgage-hazard-1.1.0",
+        "configurationSha256": "bb9fb67b143726cdbeb9e3ce8f5cb201eec44a2fabc611695bbf2248a7625d80",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "loanId": "made-up-loan",
+        "servicerId": "servicer-a",
+        "vintage": "2016",
+        "currency": "USD",
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "firstMonth": "2024-12",
+          "lastMonth": "2025-02"
+        },
+        "scheduledPaymentMinor": "30602",
+        "periods": [
+          {
+            "month": 1,
+            "calendarMonth": "2024-12",
+            "loanAgeMonths": 101,
+            "marketRatePercent": "31.000000000000",
+            "incentivePercentagePoints": "-19.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.900000000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.000000000000",
+            "survival": "1.000000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.000000000000",
+            "expectedSurvivingBalanceMinor": "60298",
+            "cashFlowsMinor": {
+              "interest": "900",
+              "scheduledPrincipal": "29702",
+              "prepaidPrincipal": "0",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "30602"
+          },
+          {
+            "month": 2,
+            "calendarMonth": "2025-01",
+            "loanAgeMonths": 102,
+            "marketRatePercent": "11.000000000000",
+            "incentivePercentagePoints": "1.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.602980000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.500000000000",
+            "survival": "0.500000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.500000000000",
+            "expectedSurvivingBalanceMinor": "15150",
+            "cashFlowsMinor": {
+              "interest": "603",
+              "scheduledPrincipal": "15000",
+              "prepaidPrincipal": "30149",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "45752"
+          },
+          {
+            "month": 3,
+            "calendarMonth": "2025-02",
+            "loanAgeMonths": 103,
+            "marketRatePercent": "31.000000000000",
+            "incentivePercentagePoints": "-19.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "0.302990000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.000000000000",
+            "survival": "0.500000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.500000000000",
+            "expectedSurvivingBalanceMinor": "0",
+            "cashFlowsMinor": {
+              "interest": "152",
+              "scheduledPrincipal": "15150",
+              "prepaidPrincipal": "0",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "15301"
+          }
+        ],
+        "terminal": {
+          "survival": "0.500000000000",
+          "cumulativeDefault": "0.000000000000",
+          "cumulativePrepay": "0.500000000000",
+          "massConserved": true,
+          "survivorsMatured": true
+        },
+        "totalsMinor": {
+          "interest": "1654",
+          "scheduledPrincipal": "59851",
+          "prepaidPrincipal": "30149",
+          "defaultedBalance": "0",
+          "recovery": "0",
+          "loss": "0"
+        },
+        "servicingActions": "reviewer_decision_required",
+        "limitations": [
+          "hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here",
+          "no recovery lag, modification or cure states",
+          "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "older_loans_repay_more_often",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "1000000",
+          "noteRatePercent": "0",
+          "remainingTermMonths": 4,
+          "loanAgeMonths": 11,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-50",
+            "age": "0",
+            "ltv": "-50",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-12",
+            "age": "1",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "0",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "0",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 2,
+        "requestedAssurance": "none"
+      },
+      "reference": "Early repayment has the exponent age - 12: 0 at 12 months and 1 at 13 months. e / (1 + e) = 0.731058578630, and 0.5 + 0.5 * 0.73105857863 = 0.865529289315. The loan has two more months to run.",
+      "checks": [
+        {
+          "path": "periods.0.prepayHazard",
+          "expected": "0.500000000000"
+        },
+        {
+          "path": "periods.1.prepayHazard",
+          "expected": "0.731058578630"
+        },
+        {
+          "path": "terminal.cumulativePrepay",
+          "expected": "0.865529289315"
+        },
+        {
+          "path": "terminal.survivorsMatured",
+          "expected": false
+        },
+        {
+          "path": "periods.0.cashFlowsMinor.prepaidPrincipal",
+          "expected": "500000"
+        },
+        {
+          "path": "periods.1.loanAgeMonths",
+          "expected": 13
+        }
+      ],
+      "observed": {
+        "model": "GF-M08",
+        "modelVersion": "mortgage-hazard-1.1.0",
+        "configurationSha256": "40e4b53dd27436576dccf87b4ddf001e632ef573de89a940592a7fb39527f4df",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "loanId": "made-up-loan",
+        "servicerId": "servicer-a",
+        "vintage": "2016",
+        "currency": "USD",
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "firstMonth": "2024-12",
+          "lastMonth": "2025-01"
+        },
+        "scheduledPaymentMinor": "250000",
+        "periods": [
+          {
+            "month": 1,
+            "calendarMonth": "2024-12",
+            "loanAgeMonths": 12,
+            "marketRatePercent": "0.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "10.000000000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.500000000000",
+            "survival": "0.500000000000",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.500000000000",
+            "expectedSurvivingBalanceMinor": "375000",
+            "cashFlowsMinor": {
+              "interest": "0",
+              "scheduledPrincipal": "125000",
+              "prepaidPrincipal": "500000",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "625000"
+          },
+          {
+            "month": 2,
+            "calendarMonth": "2025-01",
+            "loanAgeMonths": 13,
+            "marketRatePercent": "0.000000000000",
+            "incentivePercentagePoints": "0.000000000000",
+            "propertyValueMinor": "100000",
+            "ltv": "7.500000000000",
+            "defaultHazard": "0.000000000000",
+            "prepayHazard": "0.731058578630",
+            "survival": "0.134470710685",
+            "cumulativeDefault": "0.000000000000",
+            "cumulativePrepay": "0.865529289315",
+            "expectedSurvivingBalanceMinor": "67235",
+            "cashFlowsMinor": {
+              "interest": "0",
+              "scheduledPrincipal": "33618",
+              "prepaidPrincipal": "274147",
+              "defaultedBalance": "0",
+              "recovery": "0",
+              "loss": "0"
+            },
+            "investorCashMinor": "307765"
+          }
+        ],
+        "terminal": {
+          "survival": "0.134470710685",
+          "cumulativeDefault": "0.000000000000",
+          "cumulativePrepay": "0.865529289315",
+          "massConserved": true,
+          "survivorsMatured": false
+        },
+        "totalsMinor": {
+          "interest": "0",
+          "scheduledPrincipal": "158618",
+          "prepaidPrincipal": "774147",
+          "defaultedBalance": "0",
+          "recovery": "0",
+          "loss": "0"
+        },
+        "servicingActions": "reviewer_decision_required",
+        "limitations": [
+          "hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here",
+          "no recovery lag, modification or cure states",
+          "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_month_too_few_rejected",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "90000",
+          "noteRatePercent": "12",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "none"
+      },
+      "reference": "Three months are asked for and two are supplied.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "PATH_LENGTH"
+        }
+      ],
+      "observed": {
+        "errorCode": "PATH_LENGTH",
+        "field": "scenario.months"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_gap_between_months_rejected",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "90000",
+          "noteRatePercent": "12",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "none"
+      },
+      "reference": "January is missing.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "PATH_MONTHS"
+        }
+      ],
+      "observed": {
+        "errorCode": "PATH_MONTHS",
+        "field": "scenario.months.1.month"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "an_exponent_above_the_limit_rejected",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "90000",
+          "noteRatePercent": "12",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "0",
+            "age": "10",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "none"
+      },
+      "reference": "10 * 101 months = 1,010 is above 1,000.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LINEAR_PREDICTOR_RANGE"
+        }
+      ],
+      "observed": {
+        "errorCode": "LINEAR_PREDICTOR_RANGE",
+        "field": "period.1.default"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "loan": {
+          "id": "made-up-loan",
+          "servicerId": "servicer-a",
+          "vintage": "2016",
+          "currency": "USD",
+          "minorDigits": 2,
+          "balanceMinor": "90000",
+          "noteRatePercent": "12",
+          "remainingTermMonths": 3,
+          "loanAgeMonths": 100,
+          "propertyValueMinor": "100000"
+        },
+        "model": {
+          "id": "typed-in",
+          "version": "1",
+          "default": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          },
+          "prepay": {
+            "intercept": "-50",
+            "age": "-5",
+            "ltv": "0",
+            "incentive": "0"
+          }
+        },
+        "scenario": {
+          "id": "path",
+          "sourceId": "made-up",
+          "asOfDate": "2024-11-30",
+          "baseHousePriceIndex": "100",
+          "lossSeverity": "0.4",
+          "months": [
+            {
+              "month": "2024-12",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-01",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            },
+            {
+              "month": "2025-02",
+              "marketRatePercent": "12",
+              "housePriceIndex": "100"
+            }
+          ]
+        },
+        "horizonMonths": 3,
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "No proof exists for this calculation.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M08",
+        "modelVersion": "mortgage-hazard-1.1.0",
+        "configurationSha256": "ad65d4bcc7669e8f841d84f6c9f776107c8216e64e8beabd834f62a85a3b7489",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

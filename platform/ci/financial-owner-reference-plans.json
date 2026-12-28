@@ -10280,5 +10280,215 @@
         }
       }
     }
+  },
+  {
+    "id": "mortgage-path-hand-2026-12-27",
+    "modelDefinitionId": "model-mortgage-default-prepay",
+    "producer": "gefi_quant.mortgage_dated_path.project_mortgage_path",
+    "fixtureSha256": "1e8ffb9657ff5c94e28aa244f27ee1a388f6e497cdd561bce28cb5268b63891e",
+    "protocolDigest": "e54855201f918c9af354d0c70cc1a7425d603df7116caafb6d8c1c9dc9b5500c",
+    "population": [
+      "a_fall_in_house_prices",
+      "a_gap_between_months_rejected",
+      "a_month_too_few_rejected",
+      "a_third_defaults_a_third_repays",
+      "an_exponent_above_the_limit_rejected",
+      "half_repays_early_each_month",
+      "older_loans_repay_more_often",
+      "one_month_with_a_low_market_rate",
+      "payments_without_any_event",
+      "proof_required_blocked"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "periods.0.cashFlowsMinor.defaultedBalance": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.cashFlowsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.cashFlowsMinor.prepaidPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.cashFlowsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.0.expectedSurvivingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.investorCashMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.propertyValueMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.cashFlowsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.1.cashFlowsMinor.prepaidPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.1.cashFlowsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.1.expectedSurvivingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.1.investorCashMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.propertyValueMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.cashFlowsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.cashFlowsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.investorCashMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "scheduledPaymentMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.defaultedBalance": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "totalsMinor.interest": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.loss": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.prepaidPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.recovery": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "totalsMinor.scheduledPrincipal": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.0.defaultHazard": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "periods.0.prepayHazard": {
+        "unit": "probability",
+        "denominator": 2
+      },
+      "periods.1.defaultHazard": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "periods.1.prepayHazard": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "periods.1.survival": {
+        "unit": "probability",
+        "denominator": 1
+      },
+      "terminal.cumulativeDefault": {
+        "unit": "probability",
+        "denominator": 2
+      },
+      "terminal.cumulativePrepay": {
+        "unit": "probability",
+        "denominator": 3
+      },
+      "terminal.survival": {
+        "unit": "probability",
+        "denominator": 3
+      },
+      "periods.0.incentivePercentagePoints": {
+        "unit": "percentage points",
+        "denominator": 1
+      },
+      "periods.1.incentivePercentagePoints": {
+        "unit": "percentage points",
+        "denominator": 1
+      },
+      "periods.0.ltv": {
+        "unit": "loan as a part of the house value",
+        "denominator": 1
+      },
+      "periods.1.ltv": {
+        "unit": "loan as a part of the house value",
+        "denominator": 1
+      },
+      "periods.1.calendarMonth": {
+        "unit": "calendar month",
+        "denominator": 1
+      },
+      "periods.1.loanAgeMonths": {
+        "unit": "months",
+        "denominator": 1
+      },
+      "periods.2.loanAgeMonths": {
+        "unit": "months",
+        "denominator": 1
+      },
+      "terminal.survivorsMatured": {
+        "unit": "true or false",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "de1149f03efb45e428b2db2c96aa55e90188bc961e7e65f3d99d168359174cce",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M08",
+      "algorithmVersion": "mortgage-hazard-1.1.0",
+      "unitlessOutcomes": {
+        "a_month_too_few_rejected": {
+          "errorCode": "PATH_LENGTH",
+          "field": "scenario.months"
+        },
+        "a_gap_between_months_rejected": {
+          "errorCode": "PATH_MONTHS",
+          "field": "scenario.months.1.month"
+        },
+        "an_exponent_above_the_limit_rejected": {
+          "errorCode": "LINEAR_PREDICTOR_RANGE",
+          "field": "period.1.default"
+        }
+      }
+    }
   }
 ]
