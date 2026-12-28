@@ -11,6 +11,7 @@ the browser in clear.
 | Sign-in | The callback verifies the ID token, then calls `POST /v1/browser-sessions`. The session ends after one hour or when the token expires, whichever is first. |
 | Second sign-in | The callback first ends the session whose cookie it received. If the API does not confirm that, the sign-in stops and the cookie is cleared. |
 | Request | The control proxy sends the token and `X-GeFi-Session` in every web mode but `demo`. The API checks both, then re-reads membership. |
+| Change | A change must come from this site and be JSON. A change without any content needs no type. Anything else gets 403 or 415 in the web server. |
 | Sign-out | The web ends the session in the API, then clears the cookies. If the API does not answer, the page says that the server session was not ended. |
 | Administrator | An owner or admin calls `POST /v1/users/{userId}/browser-sessions/revocations`, which ends all of that member's sessions. |
 | Member removed or user disabled | A database trigger ends their sessions in the same transaction. Adding the member back does not revive them. |

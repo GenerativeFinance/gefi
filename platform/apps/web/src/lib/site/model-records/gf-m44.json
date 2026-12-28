@@ -9,8 +9,11 @@
   "file": "renewable-1.1.0.json",
   "source": 0,
   "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded study of a wind farm measured this one. The other version is a separate calculation for a power purchase contract.",
-  "others": [{"file":"renewable-ppa-project-1.0.0.json","example":"renewable-ppa-project-1.0.0-example.json"}],
+  "reason": "Three versions were declared when this record was built. The recorded study of a wind farm measured this one. Of the other versions, renewable-ppa-project-1.0.0 is a separate calculation for a power purchase contract, and renewable-energy-ledger-1.0.0 shows where energy is lost.",
+  "others": [
+   {"file":"renewable-energy-ledger-1.0.0.json","example":"renewable-energy-ledger-1.0.0-example.json"},
+   {"file":"renewable-ppa-project-1.0.0.json","example":"renewable-ppa-project-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/renewable.py","entry":"gefi_quant.renewable.renewable_v1_1"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
@@ -51,8 +54,8 @@
   "does": "The calculation turns hours and plant size into energy, takes off the losses, and lowers the size of the plant a little every year. It multiplies the energy by the mixed price and passes the money to the project finance model.",
   "get": "You get the energy and money of each period, also when a price is negative, and the cash, debt and cover of the project.",
   "rules": [
-   {"text":"Generation = MW × (active hours−outage hours) × CF × (1−curtailment) × retained capacity. Retained capacity is (1−annual degradation)^completed calendar anniversaries at interval start","source":2,"place":"GF-M44 physical generation and project finance"},
-   {"text":"Negative electricity settlement is a payment, mapped to additional cash operating cost in the nonnegative-revenue project kernel, and separately exposed; it is never clipped away.","source":2,"place":"GF-M44 physical generation and project finance"},
+   {"text":"Generation = MW × (active hours−outage hours) × CF × (1−curtailment) × retained capacity. Retained capacity is (1−annual degradation)^completed calendar anniversaries at interval start","source":3,"place":"GF-M44 physical generation and project finance"},
+   {"text":"Negative electricity settlement is a payment, mapped to additional cash operating cost in the nonnegative-revenue project kernel, and separately exposed; it is never clipped away.","source":3,"place":"GF-M44 physical generation and project finance"},
    {"text":"Half-even for signed electricity settlement at the period level; apply the existing finance engine to the resulting cash.","source":0,"place":"rounding"}
   ]
  },
@@ -108,6 +111,15 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["renewable-energy-ledger-1.0.0"],
+   "items": [
+    {"text":"Claiming curtailment compensation, lost revenue or damages.","source":2,"place":"prohibitedUses[0]"},
+    {"text":"Yield certification, or a grid, lender, tax or investment decision.","source":2,"place":"prohibitedUses[1]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -119,6 +131,7 @@
  "sources": [
   {"path":"platform/services/quant-engine/declarations/renewable-1.1.0.json","sha256":"a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405"},
   {"path":"platform/services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json","sha256":"a3a10b8ff821021655cb226dac1cf1859882b0cc5eaa400bdc899072e2c14f6c"},
-  {"path":"platform/services/quant-engine/RENEWABLE-HANDOFF.md","sha256":"a88ec91efcc7bd81b2b9566f1c13e0e19c6589df666cc01b8c2243167421cd6e"}
+  {"path":"platform/services/quant-engine/declarations/renewable-energy-ledger-1.0.0.json","sha256":"fccf29a88f1c6d83dee44a77cd0c0f1ba9933bbd174860e31eab053e3a9a8620"},
+  {"path":"platform/services/quant-engine/RENEWABLE-HANDOFF.md","sha256":"3ef6593e25ad2e5ec0b0ccef19eca156983d6772405bbbb349dbc0e163d740c1"}
  ]
 }

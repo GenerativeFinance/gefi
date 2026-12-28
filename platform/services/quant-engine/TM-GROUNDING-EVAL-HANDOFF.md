@@ -121,3 +121,15 @@ Stored results are in `tests/results/tm-grounding-blinded-{1.1.0,1.2.0}.json` an
 
 ## Not claimed
 The cases are synthetic and the labels are the authoring agent's, not analyst dispositions. No review time was measured, because no reviewers took part. The results are counts on 109 sentences, with no statistical claim. There is no predictive utility and no proof: `proof_required` is blocked. Integration gates #81, #73 and #67 still apply.
+
+## Declaration (#124)
+
+`declarations/tm-grounding-eval-1.0.0.json` declares `evaluate_cases`. The producer is unchanged. The declaration points to the blinded set and its two recorded results. `evaluation/tests/test_evaluator_declarations_a.py` replays the examples, checks the hand-worked values and every refusal code, and sends seeded random inputs through the schemas. It also reproduces the recorded 1.2.0 result with the current checker.
+
+Known defects, listed in the declaration:
+- A case with a null draft and no labels raises an untyped `TypeError`. A case whose own `requestedAssurance` is `proof_required` raises an untyped `KeyError`. The input schema refuses both.
+- The result repeats each sentence as supplied, including any sensitive value in it.
+
+### Corrected version 1.1.0
+
+`gefi_quant/tm_grounding_eval_110.py` calls 1.0.0 unchanged and masks the case's declared `sensitiveValues` in the returned sentence text and citations. If that list cannot be read, the text is withheld. Decisions and counts are the same. Case and sentence ids are returned as supplied.

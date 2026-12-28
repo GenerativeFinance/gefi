@@ -1,0 +1,475 @@
+{
+  "input": {
+    "originals": [
+      {
+        "id": "O1",
+        "perceptualHash": "0000000000000000",
+        "imageQuality": "high"
+      },
+      {
+        "id": "O2",
+        "perceptualHash": "ffffffffffffffff",
+        "imageQuality": "low"
+      },
+      {
+        "id": "O3",
+        "perceptualHash": null,
+        "imageQuality": "high"
+      }
+    ],
+    "variants": [
+      {
+        "id": "V1",
+        "originalId": "O1",
+        "perturbationType": "jpeg",
+        "perceptualHash": "0000000000000000"
+      },
+      {
+        "id": "V2",
+        "originalId": "O1",
+        "perturbationType": "jpeg",
+        "perceptualHash": "0000000000000003"
+      },
+      {
+        "id": "V3",
+        "originalId": "O1",
+        "perturbationType": "crop",
+        "perceptualHash": "00000000000000ff"
+      },
+      {
+        "id": "V4",
+        "originalId": "O2",
+        "perturbationType": "jpeg",
+        "perceptualHash": "fffffffffffffff0"
+      },
+      {
+        "id": "V5",
+        "originalId": "O2",
+        "perturbationType": "crop",
+        "perceptualHash": null
+      },
+      {
+        "id": "V6",
+        "originalId": "O3",
+        "perturbationType": "bright",
+        "perceptualHash": "0000000000000000"
+      }
+    ],
+    "perturbationTypes": [
+      {
+        "id": "jpeg",
+        "category": "compression"
+      },
+      {
+        "id": "crop",
+        "category": "crop"
+      },
+      {
+        "id": "bright",
+        "category": "legitimate_edit"
+      }
+    ],
+    "imageQualityBuckets": [
+      "high",
+      "low"
+    ],
+    "hashBits": 64,
+    "nearDuplicateThreshold": 4,
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M12",
+    "modelVersion": "claim-image-eval-1.0.0",
+    "configurationSha256": "40fcff80ad89836dda6a54474b95f3b8091f7d11932de16b09bd590906817387",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "region": "normalised image coordinates [x0, y0, x1, y1] (decimal strings) in [0, 1], x0 < x1, y0 < y1",
+      "iou": "intersection area / union area of two regions, exact {numerator, denominator}",
+      "hammingDistance": "differing bits between equal-length hex perceptual hashes (integer)",
+      "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ",
+      "rates": "exact {numerator, denominator}; null when the denominator is zero"
+    },
+    "rules": {
+      "distance": "d = popcount(original_hash xor variant_hash) using slice-1 claim-anomaly hash parsing",
+      "retention": "match retained iff d <= nearDuplicateThreshold (slice-1 threshold, caller-declared in [0, hashBits/4]); retentionRate = retained / evaluated",
+      "baseline": "exact_hash_baseline: retained iff d == 0 (slice-1 evaluate_screening baseline)",
+      "abstention": "original or variant hash null -> abstention (original_hash_missing, variant_hash_missing, both_hashes_missing); counted and excluded",
+      "strata": "variants grouped by declared perturbation type, its declared category (compression, legitimate_edit, crop), the original image-quality bucket, and type x quality; empty groups listed",
+      "distanceSummary": "min, max and exact mean of d over evaluated variants; null when none",
+      "ordering": "variants by id; groups by declared id order (sorted)"
+    },
+    "hashSource": "caller_supplied_not_computed_here",
+    "perturbationGeneration": "not_performed",
+    "hashBits": 64,
+    "nearDuplicateThreshold": 4,
+    "thresholdSource": "claim-anomaly-1.0.0 nearDuplicateThreshold",
+    "sharedViewPolicy": "raw hashes omitted; original and variant ids retained for provenance",
+    "abstentions": {
+      "original_hash_missing": 1,
+      "variant_hash_missing": 1,
+      "both_hashes_missing": 0
+    },
+    "pooled": {
+      "variants": 6,
+      "abstentions": 2,
+      "evaluated": 4,
+      "retained": 3,
+      "retentionRate": {
+        "numerator": "3",
+        "denominator": "4"
+      },
+      "baselineRetained": 1,
+      "baselineRetentionRate": {
+        "numerator": "1",
+        "denominator": "4"
+      },
+      "minDistance": 0,
+      "maxDistance": 8,
+      "meanDistance": {
+        "numerator": "7",
+        "denominator": "2"
+      }
+    },
+    "byPerturbationType": {
+      "bright": {
+        "category": "legitimate_edit",
+        "variants": 1,
+        "abstentions": 1,
+        "evaluated": 0,
+        "retained": 0,
+        "retentionRate": null,
+        "baselineRetained": 0,
+        "baselineRetentionRate": null,
+        "minDistance": null,
+        "maxDistance": null,
+        "meanDistance": null
+      },
+      "crop": {
+        "category": "crop",
+        "variants": 2,
+        "abstentions": 1,
+        "evaluated": 1,
+        "retained": 0,
+        "retentionRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "baselineRetained": 0,
+        "baselineRetentionRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "minDistance": 8,
+        "maxDistance": 8,
+        "meanDistance": {
+          "numerator": "8",
+          "denominator": "1"
+        }
+      },
+      "jpeg": {
+        "category": "compression",
+        "variants": 3,
+        "abstentions": 0,
+        "evaluated": 3,
+        "retained": 3,
+        "retentionRate": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "baselineRetained": 1,
+        "baselineRetentionRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "minDistance": 0,
+        "maxDistance": 4,
+        "meanDistance": {
+          "numerator": "2",
+          "denominator": "1"
+        }
+      }
+    },
+    "byCategory": {
+      "compression": {
+        "variants": 3,
+        "abstentions": 0,
+        "evaluated": 3,
+        "retained": 3,
+        "retentionRate": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "baselineRetained": 1,
+        "baselineRetentionRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "minDistance": 0,
+        "maxDistance": 4,
+        "meanDistance": {
+          "numerator": "2",
+          "denominator": "1"
+        }
+      },
+      "legitimate_edit": {
+        "variants": 1,
+        "abstentions": 1,
+        "evaluated": 0,
+        "retained": 0,
+        "retentionRate": null,
+        "baselineRetained": 0,
+        "baselineRetentionRate": null,
+        "minDistance": null,
+        "maxDistance": null,
+        "meanDistance": null
+      },
+      "crop": {
+        "variants": 2,
+        "abstentions": 1,
+        "evaluated": 1,
+        "retained": 0,
+        "retentionRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "baselineRetained": 0,
+        "baselineRetentionRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "minDistance": 8,
+        "maxDistance": 8,
+        "meanDistance": {
+          "numerator": "8",
+          "denominator": "1"
+        }
+      }
+    },
+    "byImageQuality": {
+      "high": {
+        "variants": 4,
+        "abstentions": 1,
+        "evaluated": 3,
+        "retained": 2,
+        "retentionRate": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "baselineRetained": 1,
+        "baselineRetentionRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "minDistance": 0,
+        "maxDistance": 8,
+        "meanDistance": {
+          "numerator": "10",
+          "denominator": "3"
+        }
+      },
+      "low": {
+        "variants": 2,
+        "abstentions": 1,
+        "evaluated": 1,
+        "retained": 1,
+        "retentionRate": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "baselineRetained": 0,
+        "baselineRetentionRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "minDistance": 4,
+        "maxDistance": 4,
+        "meanDistance": {
+          "numerator": "4",
+          "denominator": "1"
+        }
+      }
+    },
+    "byTypeAndQuality": {
+      "bright": {
+        "high": {
+          "variants": 1,
+          "abstentions": 1,
+          "evaluated": 0,
+          "retained": 0,
+          "retentionRate": null,
+          "baselineRetained": 0,
+          "baselineRetentionRate": null,
+          "minDistance": null,
+          "maxDistance": null,
+          "meanDistance": null
+        },
+        "low": {
+          "variants": 0,
+          "abstentions": 0,
+          "evaluated": 0,
+          "retained": 0,
+          "retentionRate": null,
+          "baselineRetained": 0,
+          "baselineRetentionRate": null,
+          "minDistance": null,
+          "maxDistance": null,
+          "meanDistance": null
+        }
+      },
+      "crop": {
+        "high": {
+          "variants": 1,
+          "abstentions": 0,
+          "evaluated": 1,
+          "retained": 0,
+          "retentionRate": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "baselineRetained": 0,
+          "baselineRetentionRate": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "minDistance": 8,
+          "maxDistance": 8,
+          "meanDistance": {
+            "numerator": "8",
+            "denominator": "1"
+          }
+        },
+        "low": {
+          "variants": 1,
+          "abstentions": 1,
+          "evaluated": 0,
+          "retained": 0,
+          "retentionRate": null,
+          "baselineRetained": 0,
+          "baselineRetentionRate": null,
+          "minDistance": null,
+          "maxDistance": null,
+          "meanDistance": null
+        }
+      },
+      "jpeg": {
+        "high": {
+          "variants": 2,
+          "abstentions": 0,
+          "evaluated": 2,
+          "retained": 2,
+          "retentionRate": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "baselineRetained": 1,
+          "baselineRetentionRate": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "minDistance": 0,
+          "maxDistance": 2,
+          "meanDistance": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "low": {
+          "variants": 1,
+          "abstentions": 0,
+          "evaluated": 1,
+          "retained": 1,
+          "retentionRate": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "baselineRetained": 0,
+          "baselineRetentionRate": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "minDistance": 4,
+          "maxDistance": 4,
+          "meanDistance": {
+            "numerator": "4",
+            "denominator": "1"
+          }
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "V1",
+        "originalId": "O1",
+        "perturbationType": "jpeg",
+        "category": "compression",
+        "imageQuality": "high",
+        "status": "evaluated",
+        "hammingDistance": 0,
+        "retained": true
+      },
+      {
+        "id": "V2",
+        "originalId": "O1",
+        "perturbationType": "jpeg",
+        "category": "compression",
+        "imageQuality": "high",
+        "status": "evaluated",
+        "hammingDistance": 2,
+        "retained": true
+      },
+      {
+        "id": "V3",
+        "originalId": "O1",
+        "perturbationType": "crop",
+        "category": "crop",
+        "imageQuality": "high",
+        "status": "evaluated",
+        "hammingDistance": 8,
+        "retained": false
+      },
+      {
+        "id": "V4",
+        "originalId": "O2",
+        "perturbationType": "jpeg",
+        "category": "compression",
+        "imageQuality": "low",
+        "status": "evaluated",
+        "hammingDistance": 4,
+        "retained": true
+      },
+      {
+        "id": "V5",
+        "originalId": "O2",
+        "perturbationType": "crop",
+        "category": "crop",
+        "imageQuality": "low",
+        "status": "abstained",
+        "abstention": "variant_hash_missing"
+      },
+      {
+        "id": "V6",
+        "originalId": "O3",
+        "perturbationType": "bright",
+        "category": "legitimate_edit",
+        "imageQuality": "high",
+        "status": "abstained",
+        "abstention": "original_hash_missing"
+      }
+    ],
+    "notComputed": {
+      "falseMatchRate": "requires labelled distinct-image (negative) pairs"
+    },
+    "thresholds": "slice-1 threshold reused as declared; no acceptance threshold is declared or selected here",
+    "limitations": [
+      "Regions, region pairing and perceptual hashes are caller-supplied; no image is decoded, no hash or region is computed and no localisation or vision model is run here.",
+      "A predicted region is a place to look, not a proven explanation of any model decision.",
+      "Hash retention measures robustness to the declared perturbations only; the false-match rate between distinct images needs labelled negative pairs and is not computed here.",
+      "Perturbation types, categories and image-quality buckets are caller-declared; no perturbation is generated and no image is graded.",
+      "Abstentions are excluded, which can bias every metric."
+    ],
+    "notClaimed": "no fraud determination, no manipulation detection, no trained vision or localisation model, no threshold selection, no calibrated probability, no predictive utility; experiment GF-M12 is not_run"
+  }
+}
