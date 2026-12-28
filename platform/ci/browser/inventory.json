@@ -2257,6 +2257,19 @@
       "last_true_pass": null
     },
     {
+      "script": "sponsored-work-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "startup-funding-browser-check.mjs",
       "package_script": [],
       "needs": [],

@@ -5,14 +5,14 @@ import { test } from "node:test";
 import { DETAIL, explainFunding, gapResponse, nextRecords, RECORD, STAGE, toUnits } from "./funding-records.ts";
 
 const source = (file) => readFileSync(new URL(`../../../../../${file}`, import.meta.url), "utf8");
-const api = source("apps/api/src/funding-records.ts") + source("apps/api/src/funding-gaps.ts") + source("apps/api/src/funding-routes.ts") + source("apps/api/src/grant-shortlist.ts") + source("apps/api/src/award-accounts.ts");
+const api = source("apps/api/src/funding-records.ts") + source("apps/api/src/funding-gaps.ts") + source("apps/api/src/funding-routes.ts") + source("apps/api/src/grant-shortlist.ts") + source("apps/api/src/award-accounts.ts") + source("apps/api/src/sponsored-work.ts");
 const workflow = source("packages/schemas/src/domain/funding-workflow.ts"), lifecycle = source("packages/schemas/src/domain/funding-lifecycle.ts"), gaps = source("packages/schemas/src/domain/project-funding-gap.ts");
 const codes = (text, ...patterns) => patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((m) => m[1]));
 
 test("every refusal and reason of the service has a sentence", () => {
   const shortlist = codes(source("packages/schemas/src/domain/grant-shortlist.ts"), /"(grant_[a-z_]+)"/g);
   assert.equal(new Set(shortlist).size, 3);
-  const found = [...shortlist, ...codes(api, /new Error\("([a-z_]+)"\)/g, /AccessError\(\d+, "([a-z_]+)"\)/g, /error: "([a-z_]+)"/g), ...codes(gaps, /refuse\("([A-Z_]+)"/g).map((code) => `funding_gap_${code.toLowerCase()}`),
+  const found = [...shortlist, ...codes(api, /new Error\("([a-z_]+)"\)/g, /AccessError\(\d+, "([a-z_]+)"\)/g, /error: "([a-z_]+)"/g), ...codes(gaps + source("packages/schemas/src/domain/financing-comparison.ts"), /refuse\("([A-Z_]+)"/g).map((code) => `funding_gap_${code.toLowerCase()}`),
     ...codes(workflow.slice(workflow.indexOf("Application package (#1571)")), /push\("([a-z_]+)"\)/g, /push\(`([a-z_]+):/g, /no\("([a-z_]+)"\)/g), ...codes(lifecycle, /push\("([a-z_]+)"\)/g, /push\(`([a-z_]+):/g, /no\("([a-z_]+)"\)/g, /return \["([a-z_]+)"\]/g)];
   assert.ok(found.length > 90, `${found.length} codes found`);
   for (const code of new Set(found)) assert.ok(!explainFunding(code).includes("The service answered"), code);

@@ -65,9 +65,22 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 - **Cash.** The page never adds an award to available cash. Money that arrived and is not spent has to be entered by hand as restricted cash in a funding gap.
 - One document is one cost, so an invoice with several kinds of cost needs one document for each.
 
+## Stored sponsorships and bounties (#1570)
+
+`/funding/sponsored` and `/v1/projects/:projectId/funding/sponsored/**`. Offers, steps and amounts are versions in `domain_sponsored_records` (migration 0084); nothing is overwritten.
+
+- **Import.** A brief from the browser tab fills in the form. It names no real person or project, so the sponsor chooses those. The page shows exactly what would be saved and in which project. Saving needs the digest of that preview.
+- **Who sees it.** Only the people an offer names. In a competition, a contributor sees how many others take part, and another person's work only once it is accepted. Project audit events do not name the offer.
+- **Terms.** They can change while nobody has taken on the work and nothing was handed in. If two people save at once, the second keeps their text and sees what changed.
+- **Claims.** The database lets one person hold an exclusive task. The sponsor can free it only when that person lost access, and access that comes back does not bring the claim back.
+- **Work.** It names a model or dataset version stored in this project. The service takes that version's digest. Work cannot be accepted once the version is gone or different.
+- **Decisions.** The reviewer decides once. A dispute needs another reviewer. A sponsor can replace a reviewer only after a conflict of interest, a dispute or lost access. If part of accepted work may belong to somebody else, it stops counting as accepted.
+- **Amounts.** Asked for, promised in a document, and received with bank evidence are separate, for each currency. Accepted work changes none of them, approves no model and starts no service.
+- **Limits.** A digest shows that a file did not change, not that its content is right. GeFi keeps no copy of the file. Nobody is told by email when a step is due.
+
 ## Not done
 
-- No UI. `funding-brief.ts` still keeps drafts in the browser tab.
+- The brief page still keeps its drafts in the browser tab.
 - Permitted funding activities depend on #1254, which is unanswered.
 - Caller-supplied times, grants and notices are trusted here. A service must supply them.
 
@@ -108,7 +121,19 @@ Limits:
 
 - The restricted amount and the receipt classes are the caller's statements. A reviewer has to check them.
 - With one run as both schedules, the monthly comparison only shows that the run agrees with itself. The answer says so in `planIsIndependent`.
-- A contribution is one receipt. Fees, repayment, debt limits and dilution are not calculated.
+- A contribution is one receipt without costs. The comparison below has the costs.
 - Project, infrastructure and renewable cases (GF-M42 to GF-M44) are not supported.
+
+### Ways to close a gap
+
+`GET` and `POST …/gaps/:gapId/comparisons` compare up to 12 options against one stored gap and keep the result in `domain_financing_comparisons` (migration `0085_financing_comparisons`). The rules are in `financing-comparison.ts`. The gap, its figures and its digest do not change, and an application cites only the gap.
+
+- **Terms.** A person types them in and names where they come from. Each option has an amount, the day it is paid out, the calendar days until it can be spent, and fees. A credit also has repayments, what is owed already and a debt limit. New shares have the number of shares before and after, and a limit.
+- **Days.** What is due on a day counts before that day's other amounts, and the new money after them. Money that arrives on the day of the shortfall is therefore too late.
+- **What stops an option.** Another currency or company (then no figures are given), arrival after the 91 days, a restricted grant, more debt or dilution than the limit, a repayment before the money arrives. Limits are compared exactly, before rounding.
+- **What stays open.** A grant nobody awarded, a missing limit, repayments that do not cover the amount, and payments after the 91 days. The page names each one.
+- **Reading** calculates the gap and the comparison again, so both disappear together when an approval or a data right ends.
+- An option without costs gives the same balances as the calculation that is checked against Python. The parts with fees, repayments and dilution are checked with amounts worked out by hand, not by a second program.
+- Interest is an amount from the term sheet. GeFi does not calculate it from a rate. Tax, share classes and covenants other than one debt limit are not covered.
 
 `scripts/test-institutional-reports.sh` runs the tests with real cash runs.

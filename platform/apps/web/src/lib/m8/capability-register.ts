@@ -276,6 +276,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires PostgreSQL, the owner API and the cash producer; identity is fixture bearer tokens, not a login. People type in the entries, only a fictional recipient is accepted, and nothing is paid or sent.",
   },
   {
+    id: "sponsored-work",
+    operation: "Offer research or a task to invited people, take it on, hand in work for a stored version, have someone independent decide, dispute it, and record documents about money",
+    route: "/funding/sponsored",
+    endpoint: "/api/control/v1/projects/:projectId/funding/sponsored/**",
+    evidence: "scripts/sponsored-work-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login. Everyone and everything offered is fictional, nothing is paid, and accepted work approves no model.",
+  },
+  {
     id: "control-register",
     operation: "Record which made-up obligations apply, the controls and evidence that answer them, requests for that evidence, independent tests, time-limited exceptions and cases, let a reader see part of it, and save it as a file",
     route: "/governance/controls",

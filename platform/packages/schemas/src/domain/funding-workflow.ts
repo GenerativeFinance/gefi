@@ -1,5 +1,5 @@
-/** Offline reference for #1570, #1571 and #1572: sponsorship and bounty terms, an application package, and what people
- * recorded about it afterwards. It never submits, pays, contacts anyone or changes a project's cash. */
+/** The rules of #1570, #1571 and #1572: sponsorship and bounty terms, an application package, and what people
+ * recorded about it afterwards. Sponsored work is stored by apps/api/src/sponsored-work.ts. It never submits, pays, contacts anyone or changes a project's cash. */
 import { z } from "zod";
 import { Digest, Id, Timestamp, canonical, digest, immutable } from "./common";
 import { TimeZone, gapProblems } from "./funding-lifecycle";
@@ -14,7 +14,7 @@ const sum = (values: readonly string[]) => values.reduce((n, v) => n + BigInt(v)
 /* ---------- Sponsorships and bounties (#1570) ---------- */
 
 const terms = { id: Id, projectId: Id, revision: z.number().int().positive(), origin: z.enum(["entered", "imported_draft", "fixture"]), sponsorId: Id, purpose: Text, deliverables: z.array(Text).min(1),
-  rights: Text, amount: Money, evaluationRules: Text, milestones: z.array(z.strictObject({ id: Id, dueOn: z.iso.date() })).min(1), reviewerId: Id, maintenanceOwnerId: Id, withdrawalTerms: Text, disputeTerms: Text, invitedContributorIds: z.array(Id).min(1) };
+  rights: Text, amount: Money, minorDigits: z.number().int().min(0).max(6), evaluationRules: Text, milestones: z.array(z.strictObject({ id: Id, dueOn: z.iso.date() })).min(1), reviewerId: Id, maintenanceOwnerId: Id, withdrawalTerms: Text, disputeTerms: Text, invitedContributorIds: z.array(Id).min(1) };
 const distinctRoles = (t: { sponsorId: string; reviewerId: string; invitedContributorIds: string[] }) => t.reviewerId !== t.sponsorId && !t.invitedContributorIds.includes(t.reviewerId) && !t.invitedContributorIds.includes(t.sponsorId);
 export const FundingOffer = z.discriminatedUnion("type", [
   z.strictObject({ ...terms, type: z.literal("research_sponsorship") }),
@@ -40,26 +40,38 @@ export async function saveOffer(current: OfferDraft | null, input: unknown, requ
   return immutable({ offer, history: [...(current?.history ?? []), offer] }) as OfferDraft;
 }
 
+/** The stored version that a deliverable belongs to. The names of datasets and their versions can contain colons. */
+export const BoundName = z.string().min(1).max(256).regex(/^[\x21-\x7e]+$/);
+export const BoundVersion = z.strictObject({ kind: z.enum(["model_version", "dataset_version"]), id: BoundName, version: BoundName, digest: Digest });
 const WorkEvent = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("claim"), id: Id, actorId: Id }),
   z.strictObject({ kind: z.literal("release"), id: Id, actorId: Id }),
-  z.strictObject({ kind: z.literal("submit"), id: Id, actorId: Id, artifactDigest: Digest, testEvidenceDigest: Digest, ownershipTerms: Text }),
+  z.strictObject({ kind: z.literal("submit"), id: Id, actorId: Id, artifactDigest: Digest, testEvidenceDigest: Digest, ownershipTerms: Text, bound: BoundVersion }),
   z.strictObject({ kind: z.literal("decide"), id: Id, actorId: Id, submissionId: Id, decision: z.enum(["accept", "reject", "request_changes"]), rationale: Text, conflict: z.string().min(1).nullable() }),
   z.strictObject({ kind: z.literal("dispute"), id: Id, actorId: Id, submissionId: Id, ground: z.enum(["decision", "rights"]), rationale: Text }),
   z.strictObject({ kind: z.literal("hand_over"), id: Id, actorId: Id, successorId: Id, reason: Text }),
+  z.strictObject({ kind: z.literal("declare_conflict"), id: Id, actorId: Id, reason: Text }),
+  z.strictObject({ kind: z.literal("name_reviewer"), id: Id, actorId: Id, reviewerId: Id, reason: Text }),
+  z.strictObject({ kind: z.literal("free_claim"), id: Id, actorId: Id, holderId: Id, reason: Text }),
+  z.strictObject({ kind: z.literal("withdraw"), id: Id, actorId: Id, reason: Text }),
 ]);
 export type WorkEvent = z.infer<typeof WorkEvent>;
 export type WorkLog = { offer: FundingOffer; maintenanceOwnerId: string; events: WorkEvent[] };
 export const startWork = (offer: unknown): WorkLog => { const o = FundingOffer.parse(offer); return { offer: o, maintenanceOwnerId: o.maintenanceOwnerId, events: [] }; };
 
-const claimants = (log: WorkLog) => log.events.reduce((set, e) => { if (e.kind === "claim") set.add(e.actorId); if (e.kind === "release") set.delete(e.actorId); return set; }, new Set<string>());
+export const claimants = (log: WorkLog) => log.events.reduce((set, e) => { if (e.kind === "claim") set.add(e.actorId); if (e.kind === "release") set.delete(e.actorId); if (e.kind === "free_claim") set.delete(e.holderId); return set; }, new Set<string>());
+export const withdrawn = (log: WorkLog) => log.events.some(e => e.kind === "withdraw");
+const conflicted = (log: WorkLog, personId: string) => log.events.some(e => e.kind === "declare_conflict" && e.actorId === personId);
+/** Who decides now. The terms name the first reviewer, and a later event can name another one. */
+export const reviewerNow = (log: WorkLog) => log.events.reduce((who, e) => e.kind === "name_reviewer" ? e.reviewerId : who, log.offer.reviewerId);
 /** Accepted work is a reviewed deliverable. It is not model qualification, a live service or a payment. */
 export function submissionState(log: WorkLog, submissionId: string): "submitted" | "accepted" | "rejected" | "changes_requested" | "disputed" {
   const last = log.events.filter(e => (e.kind === "decide" || e.kind === "dispute") && e.submissionId === submissionId).at(-1);
   if (!last) return "submitted";
   return last.kind === "dispute" ? "disputed" : last.kind === "decide" && last.decision === "accept" ? "accepted" : last.kind === "decide" && last.decision === "reject" ? "rejected" : "changes_requested";
 }
-export function recordWork(log: WorkLog, input: unknown): { log: WorkLog; result: string } {
+/** `lost` holds the people who may no longer work in the project. Only then may the sponsor free a claim, name a successor, or replace a reviewer without another reason. */
+export function recordWork(log: WorkLog, input: unknown, lost: ReadonlySet<string> = new Set()): { log: WorkLog; result: string } {
   const e = WorkEvent.parse(input), no = (result: string) => ({ log, result });
   const before = log.events.find(x => x.id === e.id);
   if (before) return no(canonical(before) === canonical(e) ? "duplicate" : "event_id_conflict");
@@ -67,19 +79,33 @@ export function recordWork(log: WorkLog, input: unknown): { log: WorkLog; result
   const exclusive = log.offer.type === "research_sponsorship" || log.offer.claimRule === "exclusive";
   const submissions = log.events.filter(x => x.kind === "submit"), anyAccepted = submissions.some(s => submissionState(log, s.id) === "accepted");
   const holds = claimants(log);
-  if (e.kind === "hand_over") return e.actorId === log.maintenanceOwnerId && e.successorId !== e.actorId ? yes() : no("not_permitted");
+  if (e.kind === "hand_over") return e.successorId !== log.maintenanceOwnerId && (e.actorId === log.maintenanceOwnerId || e.actorId === log.offer.sponsorId && lost.has(log.maintenanceOwnerId)) ? yes() : no("not_permitted");
+  const reviewer = reviewerNow(log), states = submissions.map(s => submissionState(log, s.id));
+  if (e.kind === "declare_conflict") return e.actorId !== reviewer ? no("not_permitted") : conflicted(log, e.actorId) ? no("reviewer_conflicted") : yes();
+  if (e.kind === "name_reviewer" || e.kind === "free_claim" || e.kind === "withdraw") {
+    if (e.actorId !== log.offer.sponsorId) return no("not_permitted");
+    if (e.kind === "free_claim") return !holds.has(e.holderId) ? no("not_claimed") : lost.has(e.holderId) ? yes() : no("holder_still_works");
+    if (e.kind === "withdraw") return withdrawn(log) ? no("offer_withdrawn") : holds.size || states.some(state => state === "submitted" || state === "disputed" || state === "accepted") ? no("work_in_progress") : yes();
+    if (e.reviewerId === reviewer || !distinctRoles({ ...log.offer, reviewerId: e.reviewerId })) return no("reviewer_not_independent");
+    if (conflicted(log, e.reviewerId)) return no("reviewer_conflicted");
+    // A sponsor cannot look for a kinder reviewer: there has to be a reason that everyone can check.
+    return conflicted(log, reviewer) || lost.has(reviewer) || states.includes("disputed") ? yes() : no("reviewer_stays");
+  }
   if (e.kind === "decide" || e.kind === "dispute") {
     const submission = submissions.find(s => s.id === e.submissionId);
     if (!submission) return no("submission_unknown");
     const state = submissionState(log, submission.id);
     if (e.kind === "dispute") return ![submission.actorId, log.offer.sponsorId].includes(e.actorId) && e.ground === "decision" ? no("not_permitted") : state === "submitted" && e.ground === "decision" ? no("nothing_to_dispute") : yes();
-    if (e.actorId !== log.offer.reviewerId || e.actorId === submission.actorId) return no("not_permitted");
-    if (e.conflict !== null) return no("reviewer_conflicted");
+    if (e.actorId !== reviewer || e.actorId === submission.actorId) return no("not_permitted");
+    if (e.conflict !== null || conflicted(log, e.actorId)) return no("reviewer_conflicted");
     if (state !== "submitted" && state !== "disputed") return no("already_decided");
+    // Nobody decides again on a dispute about their own decision.
+    if (state === "disputed" && log.events.some(x => x.kind === "decide" && x.submissionId === submission.id && x.actorId === e.actorId)) return no("other_reviewer_required");
     return e.decision === "accept" && submissions.some(s => s.id !== submission.id && submissionState(log, s.id) === "accepted") ? no("already_accepted") : yes();
   }
   if (!log.offer.invitedContributorIds.includes(e.actorId)) return no("not_invited");
   if (e.kind === "release") return holds.has(e.actorId) ? yes() : no("not_claimed");
+  if (withdrawn(log)) return no("offer_withdrawn");
   if (anyAccepted) return no("already_accepted");
   if (e.kind === "claim") return holds.has(e.actorId) ? no("already_claimed") : exclusive && holds.size ? no("claimed_by_another") : yes();
   return holds.has(e.actorId) ? yes() : no("not_claimed");

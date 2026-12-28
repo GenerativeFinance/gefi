@@ -17,6 +17,7 @@ What was tried for each workflow, what happened, and what an owner still has to 
 | `funding-records-browser-check.mjs` | passed |
 | `grant-shortlist-browser-check.mjs` | passed |
 | `award-accounts-browser-check.mjs` | passed |
+| `sponsored-work-browser-check.mjs` | passed, on the commit that adds the page |
 | `control-register-browser-check.mjs` | passed |
 | `audit-exports-browser-check.mjs` | passed |
 | `access-control-browser-check.mjs` | passed |
@@ -103,9 +104,10 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "keeps the preparer, the reviewer, outsiders and the other organization apart"
   - "stops the export when the calculation, the notice, the reviewer or the package changes"
   - "stops reading a gap when a review, the source bytes or the data right changes"
+  - "compares ways to close a gap from its stored figures, and shows them only while the gap may be shown"
   - "keeps the list from other projects and institutions, and refuses writes that skip the service"
 - **Owner decides:** the home jurisdiction and counsel's review before a real funder is accepted (#1254). Whether a notice read 7 days ago still counts as current.
-- **Missing:** nothing reads a funder's website or submits anything. Fees, repayment and dilution are not calculated.
+- **Missing:** nothing reads a funder's website or submits anything. Interest is typed in, not calculated from a rate.
 
 ### Award money and reports (#1573)
 
@@ -116,6 +118,17 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "keeps the books from others, and refuses writes that skip the service"
 - **Owner decides:** nothing new. Real funders wait for #1254.
 - **Missing:** money left from an award is entered in a funding need by hand.
+
+### Sponsorships and bounties (#1570)
+
+- **Page:** `/funding/sponsored`
+- **Permission tests:**
+  - "shows an offer only to the people it names"
+  - "gives an exclusive task to one of two claims at the same time, and a competition to both"
+  - "answers somebody who lost access with nothing, and lets the sponsor go on without them"
+  - "refuses writes that skip the service, and keeps other institutions out"
+- **Owner decides:** nothing new. Real sponsors and payments wait for #1254.
+- **Missing:** the handed-in file is not kept in GeFi, only its digest. No notifications.
 
 ### Control register (#1555)
 
