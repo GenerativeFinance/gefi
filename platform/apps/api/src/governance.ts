@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Hono, Context } from 'hono';
+import { appendAuditEvent } from '@gefi/audit-events';
 import type { MemoryStore, Repository, GovernanceReview, GovernanceEvent, ReleaseAuthorization, ReleaseExecution } from '@gefi/db';
 import type { AppEnv } from './index.js';
 import { AccessError, currentPrincipal, authorizeRoute, type Principal } from './authorization.js';
@@ -69,7 +70,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
     const event = (state: MemoryStore, review: GovernanceReview, actor: Principal, kind: string, why: string, payload: Record<string, unknown> = {}) => {
         const row: GovernanceEvent = { id: randomUUID(), organizationId: review.organizationId, reviewId: review.id, actorId: actor.userId, kind, reason: why, payload, createdAt: new Date() };
         state.governanceEvents.push(row);
-        state.auditEvents.push({ id: randomUUID(), organizationId: review.organizationId, actorId: actor.userId, kind: `governance.${kind}`, subjectType: 'governance_review', subjectId: review.id, payload: { eventId: row.id }, createdAt: row.createdAt });
+        appendAuditEvent(state, { organizationId: review.organizationId, actorId: actor.userId, kind: `governance.${kind}`, subjectType: 'governance_review', subjectId: review.id, payload: { eventId: row.id }, record: { table: 'governance_events', row }, createdAt: row.createdAt });
         return row;
     };
     /** The recorded execution state of one authorization; never inferred from the authorization itself. */

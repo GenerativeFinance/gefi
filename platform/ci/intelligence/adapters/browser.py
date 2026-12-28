@@ -37,6 +37,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from intelligence import assertions, manifest  # noqa: E402
 from intelligence.adapters import common  # noqa: E402
+from intelligence.redaction import Redactor  # noqa: E402
 
 ADAPTER, VERSION = "browser-journeys", 1
 LANE, GROUP = "browser", "browser-journeys"
@@ -49,6 +50,11 @@ DETAIL_LIMIT = 400
 
 def script(journey):
     return f"platform/apps/web/scripts/{journey}-browser-check.mjs"
+
+
+def _clean(value):
+    """A journey's message can quote a page or a request, so it is redacted before it becomes evidence."""
+    return None if value is None else Redactor().redact_text(str(value))[0]
 
 
 def _clip(value):
@@ -114,7 +120,7 @@ def _journey(name, journey, revision, reasons):
     state, count, forced = journey.get("state"), journey.get("assertions"), journey.get("forced", False)
     item = {"id": assertions.identity(LANE, GROUP, script(name), [name]), "kind": "journey", "name": name,
             "outcome": state if state in STATES else "unknown", "assertions": count if type(count) is int else None,
-            "forced": forced is True, "detail": _clip(journey.get("detail"))}
+            "forced": forced is True, "detail": _clip(_clean(journey.get("detail")))}
     if state not in STATES or type(count) is not int or count < 0 or type(forced) is not bool:
         reasons.append(f"rejected|journey_inconsistent:{name}")
     elif journey.get("revision") is not None and journey.get("revision") != revision:

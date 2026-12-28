@@ -47,3 +47,6 @@ cross-tenant denial, the canonical repository adapter, PostgreSQL server
 restart, backup and restore, or GF-M38 execution. The private Pages-to-Hono
 route, region choice and production storage qualifications remain separate
 requirements under #1519 and #1283.
+
+The follow-up trial runs the canonical API and repository contract on all three engines, including GF-M38 and the private
+route: [`platform/research/cloudflare-storage`](../../platform/research/cloudflare-storage/README.md).

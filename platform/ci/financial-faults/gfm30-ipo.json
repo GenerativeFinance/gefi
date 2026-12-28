@@ -1,0 +1,589 @@
+{
+  "model": "GF-M30",
+  "module": "gefi_quant/ipo.py",
+  "producerVersion": "ipo-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "ipo.py",
+      "old": "        expiry < when\n        or ",
+      "new": "        expiry < when\n        or ",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "lockup-before-offering",
+      "rule": "a lock-up does not end before the offering",
+      "file": "ipo.py",
+      "old": "        expiry < when\n        or ",
+      "new": "        ",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "lockup-same-day-refused",
+      "rule": "a lock-up may end on the offering day",
+      "file": "ipo.py",
+      "old": "expiry < when",
+      "new": "expiry <= when",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "lockup-limit",
+      "rule": "at most 3660 days",
+      "file": "ipo.py",
+      "old": "> 3660",
+      "new": "> 3661",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "shoe-policy",
+      "rule": "only an exercised option on real shares is supported",
+      "file": "ipo.py",
+      "old": "        or c[\"overAllotmentPolicy\"]\n        != \"explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "split-inverted",
+      "rule": "the split multiplies shares",
+      "file": "ipo.py",
+      "old": "        integer(c[\"splitNumerator\"], 1, 1000000, \"splitNumerator\"),\n        integer(c[\"splitDenominator\"], 1, 1000000, \"splitDenominator\"),",
+      "new": "        integer(c[\"splitDenominator\"], 1, 1000000, \"splitDenominator\"),\n        integer(c[\"splitNumerator\"], 1, 1000000, \"splitNumerator\"),",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_split_invariance",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_result_validation.IPOResultValidationTests.test_nonidentity_conversion_and_split_have_exact_named_entitlements",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_split_adjusts_each_security_and_both_price_endpoints"
+      ]
+    },
+    {
+      "id": "split-ignored",
+      "rule": "the split applies to every security",
+      "file": "ipo.py",
+      "old": "Fraction(n, d) * split",
+      "new": "Fraction(n, d)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_split_invariance",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_result_validation.IPOResultValidationTests.test_nonidentity_conversion_and_split_have_exact_named_entitlements",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_split_adjusts_each_security_and_both_price_endpoints"
+      ]
+    },
+    {
+      "id": "conversion-inverted",
+      "rule": "units convert at numerator over denominator",
+      "file": "ipo.py",
+      "old": "Fraction(n, d) * split",
+      "new": "Fraction(d, n) * split",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_even_median_and_half_even_share_prices",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_comparables.IpoComparablesTests.test_nonpositive_equity_and_subunit_prices_are_unavailable",
+        "test_ipo_result_validation.IPOResultValidationTests.test_aggregate_share_total_does_not_hide_per_security_substitution",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_nonidentity_conversion_and_split_have_exact_named_entitlements",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_ipo_result_validation.IPOResultValidationTests.test_split_adjusts_each_security_and_both_price_endpoints",
+        "test_second_fault_batch.Ipo.test_holders_may_sell_everything_but_not_nothing",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_dilution_and_lockup_counts"
+      ]
+    },
+    {
+      "id": "duplicate-security",
+      "rule": "a security appears once",
+      "file": "ipo.py",
+      "old": "        ids.add(identity)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "unapproved-conversion",
+      "rule": "a conversion is approved",
+      "file": "ipo.py",
+      "old": "s[\"conversionStatus\"] != \"supplied_approved_conversion\"",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_unresolved_conversion_oversale_and_fee_gap"
+      ]
+    },
+    {
+      "id": "fractional-shares",
+      "rule": "shares are whole",
+      "file": "ipo.py",
+      "old": "or result.denominator != 1",
+      "new": "or False",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "primary-shoe-ignored",
+      "rule": "extra new shares are sold",
+      "file": "ipo.py",
+      "old": "        + _nonnegative(c[\"extraPrimaryShares\"], \"extraPrimaryShares\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_nonidentity_conversion_and_split_have_exact_named_entitlements",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_split_adjusts_each_security_and_both_price_endpoints",
+        "test_second_fault_batch.Ipo.test_cash_of_exactly_zero_is_enough",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_dilution_and_lockup_counts",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "secondary-shoe-ignored",
+      "rule": "extra existing shares are sold",
+      "file": "ipo.py",
+      "old": "        + _nonnegative(c[\"extraSecondaryShares\"], \"extraSecondaryShares\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_nonidentity_conversion_and_split_have_exact_named_entitlements",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_second_fault_batch.Ipo.test_holders_may_sell_everything_but_not_nothing",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_dilution_and_lockup_counts",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "secondary-above-existing",
+      "rule": "holders cannot sell more than they have",
+      "file": "ipo.py",
+      "old": "not pre or secondary > pre or",
+      "new": "not pre or",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_unresolved_conversion_oversale_and_fee_gap",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "secondary-all-refused",
+      "rule": "holders may sell every share",
+      "file": "ipo.py",
+      "old": "secondary > pre or",
+      "new": "secondary >= pre or",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_holders_may_sell_everything_but_not_nothing"
+      ]
+    },
+    {
+      "id": "nothing-offered",
+      "rule": "some shares are offered",
+      "file": "ipo.py",
+      "old": "or not primary + secondary:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_holders_may_sell_everything_but_not_nothing"
+      ]
+    },
+    {
+      "id": "no-existing-shares",
+      "rule": "there are existing shares",
+      "file": "ipo.py",
+      "old": "not pre or secondary > pre",
+      "new": "secondary > pre",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_holders_may_sell_everything_but_not_nothing"
+      ]
+    },
+    {
+      "id": "zero-price",
+      "rule": "a price is positive",
+      "file": "ipo.py",
+      "old": "any(x <= 0 for x in prices)",
+      "new": "any(x < 0 for x in prices)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "price-order",
+      "rule": "prices rise",
+      "file": "ipo.py",
+      "old": "or prices != sorted(set(prices))",
+      "new": "",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "price-duplicates",
+      "rule": "a price appears once",
+      "file": "ipo.py",
+      "old": "sorted(set(prices))",
+      "new": "sorted(prices)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "price-limit",
+      "rule": "at most 20 prices",
+      "file": "ipo.py",
+      "old": "<= 20:",
+      "new": "<= 21:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "security-limit",
+      "rule": "at most 100 securities",
+      "file": "ipo.py",
+      "old": "<= 100:",
+      "new": "<= 101:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "fee-rate-limit",
+      "rule": "the fee is at most the whole price",
+      "file": "ipo.py",
+      "old": "c[\"underwritingFeePpm\"], 0, 1000000",
+      "new": "c[\"underwritingFeePpm\"], 0, 1000001",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "issuer-fee-floor",
+      "rule": "half-even rounding",
+      "file": "ipo.py",
+      "old": "round_even(a * rate, 1000000)",
+      "new": "a * rate // 1000000",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_half_even_posts_issuer_and_seller_independently",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results"
+      ]
+    },
+    {
+      "id": "seller-fee-floor",
+      "rule": "half-even rounding",
+      "file": "ipo.py",
+      "old": "round_even(b * rate, 1000000)",
+      "new": "b * rate // 1000000",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_half_even_posts_issuer_and_seller_independently",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer"
+      ]
+    },
+    {
+      "id": "issuer-pays-all",
+      "rule": "sellers pay their own fee",
+      "file": "ipo.py",
+      "old": "af = round_even(a * rate, 1000000)",
+      "new": "af = round_even((a + b) * rate, 1000000)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_unresolved_conversion_oversale_and_fee_gap",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_half_even_posts_issuer_and_seller_independently",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_second_fault_batch.Ipo.test_cash_of_exactly_zero_is_enough",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "issuer-fixed-ignored",
+      "rule": "the company pays its fixed fees",
+      "file": "ipo.py",
+      "old": "checked(a - af - issuerfee)",
+      "new": "checked(a - af)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_unresolved_conversion_oversale_and_fee_gap",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_second_fault_batch.Ipo.test_cash_of_exactly_zero_is_enough",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "seller-fixed-ignored",
+      "rule": "sellers pay their fixed fees",
+      "file": "ipo.py",
+      "old": "checked(b - bf - sellerfee)",
+      "new": "checked(b - bf)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "secondary-to-issuer",
+      "rule": "money for existing shares goes to the sellers",
+      "file": "ipo.py",
+      "old": "endcash = checked(opening + issuer)",
+      "new": "endcash = checked(opening + issuer + seller)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_unresolved_conversion_oversale_and_fee_gap",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_second_fault_batch.Ipo.test_cash_of_exactly_zero_is_enough",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "opening-ignored",
+      "rule": "opening cash counts",
+      "file": "ipo.py",
+      "old": "endcash = checked(opening + issuer)",
+      "new": "endcash = checked(issuer)",
+      "expectedFailingTests": [
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "issuer-gap-hidden",
+      "rule": "a gap is shown",
+      "file": "ipo.py",
+      "old": "str(max(0, -endcash))",
+      "new": "\"0\"",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_unresolved_conversion_oversale_and_fee_gap",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results"
+      ]
+    },
+    {
+      "id": "seller-gap-hidden",
+      "rule": "a gap is shown",
+      "file": "ipo.py",
+      "old": "str(max(0, -seller))",
+      "new": "\"0\"",
+      "expectedFailingTests": [
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "issuer-gap-status",
+      "rule": "a company gap blocks the result",
+      "file": "ipo.py",
+      "old": "if endcash >= 0 and seller >= 0",
+      "new": "if seller >= 0",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_fees_can_block_a_derived_price",
+        "test_ipo_result_validation.IPOResultValidationTests.test_fee_deficits_and_block_states_are_preserved_at_each_endpoint",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results"
+      ]
+    },
+    {
+      "id": "seller-gap-status",
+      "rule": "a seller gap blocks the result",
+      "file": "ipo.py",
+      "old": "if endcash >= 0 and seller >= 0",
+      "new": "if endcash >= 0",
+      "expectedFailingTests": [
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_seller_fees_above_seller_proceeds_do_not_touch_issuer_cash"
+      ]
+    },
+    {
+      "id": "zero-cash-blocked",
+      "rule": "cash of exactly zero is enough",
+      "file": "ipo.py",
+      "old": "if endcash >= 0 and",
+      "new": "if endcash > 0 and",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Ipo.test_cash_of_exactly_zero_is_enough"
+      ]
+    },
+    {
+      "id": "zero-seller-blocked",
+      "rule": "sellers may net exactly zero",
+      "file": "ipo.py",
+      "old": "and seller >= 0",
+      "new": "and seller > 0",
+      "expectedFailingTests": [
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results"
+      ]
+    },
+    {
+      "id": "post-shares-with-secondary",
+      "rule": "existing shares are not new",
+      "file": "ipo.py",
+      "old": "\"postOfferingCommonShares\": str(checked(pre + primary))",
+      "new": "\"postOfferingCommonShares\": str(checked(pre + primary + secondary))",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_hand_conversion_mix_shoe_and_prices",
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_ipo_result_validation.IPOResultValidationTests.test_shareholder_sale_never_funds_the_issuer",
+        "test_ipo_result_validation.IPOResultValidationTests.test_split_adjusts_each_security_and_both_price_endpoints"
+      ]
+    },
+    {
+      "id": "offered-primary-only",
+      "rule": "both kinds are offered",
+      "file": "ipo.py",
+      "old": "\"publicOfferedShares\": str(checked(primary + secondary))",
+      "new": "\"publicOfferedShares\": str(checked(primary))",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results"
+      ]
+    },
+    {
+      "id": "retained-all",
+      "rule": "sold shares are not retained",
+      "file": "ipo.py",
+      "old": "\"retainedExistingShares\": str(pre - secondary)",
+      "new": "\"retainedExistingShares\": str(pre)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_second_fault_batch.Ipo.test_holders_may_sell_everything_but_not_nothing"
+      ]
+    },
+    {
+      "id": "locked-all",
+      "rule": "sold shares are not locked",
+      "file": "ipo.py",
+      "old": "\"retainedShares\": str(pre - secondary)",
+      "new": "\"retainedShares\": str(pre)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_second_fault_batch.Ipo.test_holders_may_sell_everything_but_not_nothing",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_dilution_and_lockup_counts"
+      ]
+    },
+    {
+      "id": "public-ownership-pre",
+      "rule": "ownership is after the offering",
+      "file": "ipo.py",
+      "old": "Fraction(primary + secondary, pre + primary)",
+      "new": "Fraction(primary + secondary, pre)",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_nonidentity_conversion_and_split_have_exact_named_entitlements",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results"
+      ]
+    },
+    {
+      "id": "dilution-with-secondary",
+      "rule": "only new shares dilute",
+      "file": "ipo.py",
+      "old": "\"primaryDilutionFraction\": ratio(Fraction(primary, pre + primary))",
+      "new": "\"primaryDilutionFraction\": ratio(Fraction(primary + secondary, pre + primary))",
+      "expectedFailingTests": [
+        "test_ipo.IPOTests.test_versioned_reference_study_replays",
+        "test_ipo_comparables.IpoComparablesTests.test_hand_equity_price_fee_and_share_bridge",
+        "test_ipo_result_validation.IPOResultValidationTests.test_no_producer_call_and_no_input_or_result_mutation",
+        "test_ipo_result_validation.IPOResultValidationTests.test_nonidentity_conversion_and_split_have_exact_named_entitlements",
+        "test_ipo_result_validation.IPOResultValidationTests.test_seven_frozen_hand_tables_and_genuine_complete_results",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_ipo_dilution_and_lockup_counts"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "lockup-before-offering",
+      "lockup-same-day-refused",
+      "lockup-limit",
+      "shoe-policy",
+      "duplicate-security",
+      "secondary-all-refused",
+      "nothing-offered",
+      "no-existing-shares",
+      "zero-price",
+      "price-duplicates",
+      "price-limit",
+      "security-limit",
+      "fee-rate-limit",
+      "zero-cash-blocked"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "lockup-before-offering",
+      "shoe-policy",
+      "duplicate-security",
+      "zero-price",
+      "fee-rate-limit"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_second_fault_batch",
+      "test_ipo",
+      "test_ipo_comparables",
+      "test_ipo_result_validation",
+      "test_separation_offering_gaps"
+    ]
+  }
+}

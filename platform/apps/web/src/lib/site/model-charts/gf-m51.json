@@ -1,0 +1,817 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M51",
+  "slug": "trend-following-engine",
+  "views": [
+    {
+      "id": "rule-and-holding",
+      "title": "Following the trend compared with simply holding",
+      "shows": "The average result of the trend rule and of simply holding, for made-up markets with trends and for made-up markets without any trend.",
+      "doesNotShow": "It does not show real markets, where trends are weaker and change over time, and it does not show the newer version of the model that is declared today.",
+      "form": "bars",
+      "unit": "gain per year divided by the size of its yearly ups and downs",
+      "units": [
+        {
+          "label": "gain per year divided by the size of its yearly ups and downs",
+          "stated": [
+            {
+              "text": "annualised_sharpe",
+              "source": "final",
+              "place": "metrics[\"sharpe-difference\"].unit"
+            }
+          ]
+        },
+        {
+          "label": "markets",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Kind of market",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm51-trend-following/final-attempt-1.json",
+          "sha256": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258"
+        }
+      ],
+      "lists": [
+        {
+          "source": "final",
+          "place": "holdout",
+          "recorded": 6,
+          "kept": 2,
+          "subset": "only the results of the two kinds of market."
+        }
+      ],
+      "series": [
+        {
+          "id": "rule",
+          "label": "Following the trend",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "meanStrategySharpe",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "holding",
+          "label": "Simply holding",
+          "role": "comparison",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "meanBuyAndHoldSharpe",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "difference",
+          "label": "Difference",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "meanSharpeDifference",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [
+        {
+          "id": "markets",
+          "label": "Markets tested",
+          "role": "result",
+          "unit": "markets",
+          "list": 0,
+          "field": "markets",
+          "value": "decimal"
+        },
+        {
+          "id": "better",
+          "label": "Markets in which the rule did better",
+          "role": "result",
+          "unit": "markets",
+          "list": 0,
+          "field": "marketsStrategyBetter",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Following the trend on made-up markets",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "final",
+        "place": "contract.states.computation",
+        "note": "The test is inconclusive: the recorded range for the difference between following the trend and simply holding includes zero, so the data cannot tell them apart.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "final",
+            "place": "contract.criterionOutcomes[\"sharpe-difference\"]"
+          },
+          {
+            "text": "-0.16637651784937882",
+            "source": "final",
+            "place": "metrics[\"sharpe-difference\"].interval.lower"
+          },
+          {
+            "text": "0.29085863921150834",
+            "source": "final",
+            "place": "metrics[\"sharpe-difference\"].interval.upper"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic markets only: one instrument per market, regime-persistent drift by construction in the trend world; no claim about real futures, where trend persistence is weaker and not stationary.",
+          "source": "final",
+          "place": "contract.limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"trend","name":"Markets built with trends","at":["trend"],"values":["0.005431619618441663","-0.05221129583967227","0.057642915458113925"],"cells":["80","36"]},
+        {"order":"null","name":"Markets without any trend","at":["null"],"values":["-0.09941331548771343","0.02436968440490747","-0.1237829998926209"],"cells":["80","32"]}
+      ]
+    },
+    {
+      "id": "difference-by-market",
+      "title": "Trend rule minus simply holding, for each made-up market with trends",
+      "shows": "For each made-up market with trends in the first run, which had chosen another trend rule than the final run, how much better or worse that rule did than simply holding, where a bar below zero means worse.",
+      "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer version of the model that is declared today.",
+      "form": "bars",
+      "unit": "gain per year divided by the size of its yearly ups and downs",
+      "units": [
+        {
+          "label": "gain per year divided by the size of its yearly ups and downs",
+          "stated": [
+            {
+              "text": "annualised_sharpe",
+              "source": "final",
+              "place": "metrics[\"sharpe-difference\"].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Made-up market",
+        "kind": "step",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm51-trend-following/final-attempt-1.json",
+          "sha256": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258"
+        },
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/gfm51-trend-following/development-attempt-1.json",
+          "sha256": "9bd0e86861bebff81f3c248b93af6481592d0a894c76130b830a584b4c680279"
+        },
+        {
+          "id": "markets",
+          "path": "platform/evaluation/results/gfm51-trend-following/provenance-retrieval.json",
+          "sha256": "2233272cd8d03c344ffee2ca2d2542d52d641ae1dccaca2f2a2bbc6ba3cfd9e5"
+        }
+      ],
+      "lists": [
+        {
+          "source": "markets",
+          "place": "perMarketRows.development.rows.holdout",
+          "recorded": 80,
+          "kept": 80,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "difference",
+          "label": "Difference",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "sharpeDifference",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "rule",
+          "label": "Following the trend",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "sharpe",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "holding",
+          "label": "Simply holding",
+          "role": "comparison",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "holdSharpe",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "First run on other made-up markets",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "first",
+        "place": "contract.states.computation",
+        "note": "The test is inconclusive: the recorded range for the difference between following the trend and simply holding includes zero, so the data cannot tell them apart.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"sharpe-difference\"]"
+          },
+          {
+            "text": "-0.08840019656260034",
+            "source": "first",
+            "place": "metrics[\"sharpe-difference\"].interval.lower"
+          },
+          {
+            "text": "0.22947036819202332",
+            "source": "first",
+            "place": "metrics[\"sharpe-difference\"].interval.upper"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic markets; provenance means the retained digests are reproduced from the registered generator, version and seed, not that any market data was admitted or licensed.",
+          "source": "markets",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"1","at":[0],"values":["1.3774820352183592","0.4554359673780612","-0.9220460678402981"],"cells":[]},
+        {"order":"2","at":[1],"values":["-0.6860741399814544","0.14102514197840488","0.8270992819598593"],"cells":[]},
+        {"order":"3","at":[2],"values":["0.4818400943036492","0.10097803863183658","-0.38086205567181264"],"cells":[]},
+        {"order":"4","at":[3],"values":["-0.5857334665243382","-0.5308658415308305","0.054867624993507676"],"cells":[]},
+        {"order":"5","at":[4],"values":["-0.5972961788831914","0.13254830826441752","0.729844487147609"],"cells":[]},
+        {"order":"6","at":[5],"values":["0.31770323523440097","0.5722350111751942","0.2545317759407932"],"cells":[]},
+        {"order":"7","at":[6],"values":["-1.541260271218326","-0.4718929703557074","1.0693673008626188"],"cells":[]},
+        {"order":"8","at":[7],"values":["0.07664025568268723","0.43250617414475434","0.3558659184620671"],"cells":[]},
+        {"order":"9","at":[8],"values":["0.7145171802975119","0.4413282881136258","-0.27318889218388615"],"cells":[]},
+        {"order":"10","at":[9],"values":["0.38811892649247715","-0.13618433661471221","-0.5243032631071893"],"cells":[]},
+        {"order":"11","at":[10],"values":["-0.2790049416297081","-0.4033329600544053","-0.12432801842469716"],"cells":[]},
+        {"order":"12","at":[11],"values":["0.13645593904079512","0.5890643227741987","0.4526083837334036"],"cells":[]},
+        {"order":"13","at":[12],"values":["1.1403343182956007","0.6617118049864428","-0.47862251330915795"],"cells":[]},
+        {"order":"14","at":[13],"values":["0.5606859682064368","0.3309703729462364","-0.2297155952602004"],"cells":[]},
+        {"order":"15","at":[14],"values":["-0.3780638284202233","0.1076551863597912","0.4857190147800145"],"cells":[]},
+        {"order":"16","at":[15],"values":["0.17260304018748163","0.15785609361570724","-0.014746946571774382"],"cells":[]},
+        {"order":"17","at":[16],"values":["-1.11244365922101","-0.4678975010169012","0.6445461582041088"],"cells":[]},
+        {"order":"18","at":[17],"values":["-0.15672710907648468","-0.9750904998890787","-0.818363390812594"],"cells":[]},
+        {"order":"19","at":[18],"values":["-0.9356020986774605","-0.19001161601391042","0.7455904826635501"],"cells":[]},
+        {"order":"20","at":[19],"values":["0.6941177458402366","1.3337935849114844","0.6396758390712478"],"cells":[]},
+        {"order":"21","at":[20],"values":["1.756869852491692","0.6643093845281915","-1.0925604679635004"],"cells":[]},
+        {"order":"22","at":[21],"values":["0.3737127713071256","0.16824531709041873","-0.20546745421670687"],"cells":[]},
+        {"order":"23","at":[22],"values":["-0.6142509502613098","-0.2877825043049069","0.32646844595640295"],"cells":[]},
+        {"order":"24","at":[23],"values":["0.47595580243865243","0.21815995645152","-0.25779584598713245"],"cells":[]},
+        {"order":"25","at":[24],"values":["0.06588774557222732","0.7084280986951118","0.6425403531228845"],"cells":[]},
+        {"order":"26","at":[25],"values":["0.034233626992039155","0.07362245896036793","0.03938883196832877"],"cells":[]},
+        {"order":"27","at":[26],"values":["-0.815501994466756","-0.10030850014509521","0.7151934943216608"],"cells":[]},
+        {"order":"28","at":[27],"values":["0.8414749700019684","0.5999395459539131","-0.24153542404805534"],"cells":[]},
+        {"order":"29","at":[28],"values":["0.8979042996046287","0.3475391192532848","-0.5503651803513439"],"cells":[]},
+        {"order":"30","at":[29],"values":["-0.7572898065368576","-0.5338243791448983","0.22346542739195932"],"cells":[]},
+        {"order":"31","at":[30],"values":["-0.6842252178959379","-0.1951410108998393","0.4890842069960986"],"cells":[]},
+        {"order":"32","at":[31],"values":["-0.13422149313052753","-0.3808856888902244","-0.24666419575969686"],"cells":[]},
+        {"order":"33","at":[32],"values":["-0.10176546400478817","-0.2563539370152692","-0.15458847301048104"],"cells":[]},
+        {"order":"34","at":[33],"values":["0.4989298998791419","0.10608448765359556","-0.3928454122255463"],"cells":[]},
+        {"order":"35","at":[34],"values":["1.1630129559879545","0.3803986949381895","-0.782614261049765"],"cells":[]},
+        {"order":"36","at":[35],"values":["1.0560870997168557","0.8107745327679912","-0.24531256694886455"],"cells":[]},
+        {"order":"37","at":[36],"values":["0.8114251846734859","0.46854800211144254","-0.34287718256204336"],"cells":[]},
+        {"order":"38","at":[37],"values":["0.5756924420548634","0.4135835049164119","-0.1621089371384515"],"cells":[]},
+        {"order":"39","at":[38],"values":["1.31998424801106","0.6496074420408543","-0.6703768059702058"],"cells":[]},
+        {"order":"40","at":[39],"values":["0.2844770348577701","0.045307924971071355","-0.23916910988669876"],"cells":[]},
+        {"order":"41","at":[40],"values":["-0.06555671174706934","-0.14669925597144856","-0.08114254422437922"],"cells":[]},
+        {"order":"42","at":[41],"values":["-0.529351804789244","-0.4941246486666707","0.035227156122573336"],"cells":[]},
+        {"order":"43","at":[42],"values":["-0.4929341190618066","-0.5765378179273836","-0.08360369886557692"],"cells":[]},
+        {"order":"44","at":[43],"values":["-0.35777562624910575","0.5226019588394726","0.8803775850885783"],"cells":[]},
+        {"order":"45","at":[44],"values":["-0.00656488798146598","0.019306256801796602","0.025871144783262582"],"cells":[]},
+        {"order":"46","at":[45],"values":["-0.2742833141588161","-0.5056927573457735","-0.23140944318695736"],"cells":[]},
+        {"order":"47","at":[46],"values":["-0.7979411943121505","-0.3933149671194755","0.404626227192675"],"cells":[]},
+        {"order":"48","at":[47],"values":["0.5429415611982473","0.11258740327758539","-0.4303541579206619"],"cells":[]},
+        {"order":"49","at":[48],"values":["0.8413023944300724","0.10654780840288347","-0.7347545860271889"],"cells":[]},
+        {"order":"50","at":[49],"values":["0.16621381826581533","0.24671961299818046","0.08050579473236515"],"cells":[]},
+        {"order":"51","at":[50],"values":["0.6266921381977071","0.03492068134313668","-0.5917714568545704"],"cells":[]},
+        {"order":"52","at":[51],"values":["-0.2820504497811561","0.35529077314766844","0.6373412229288246"],"cells":[]},
+        {"order":"53","at":[52],"values":["0.6154242209709453","0.27932080867611175","-0.3361034122948335"],"cells":[]},
+        {"order":"54","at":[53],"values":["0.3132789989314224","0.3370005381013545","0.023721539169932106"],"cells":[]},
+        {"order":"55","at":[54],"values":["-0.4327978668843505","-0.18778289546890473","0.24501497141544581"],"cells":[]},
+        {"order":"56","at":[55],"values":["-0.058447974539800385","-0.1959221972420234","-0.137474222702223"],"cells":[]},
+        {"order":"57","at":[56],"values":["-0.6757013195139072","-0.7651290688814386","-0.08942774936753141"],"cells":[]},
+        {"order":"58","at":[57],"values":["2.2361026380339357","0.784447363079312","-1.4516552749546239"],"cells":[]},
+        {"order":"59","at":[58],"values":["0.6965685008644514","0.5921130765741853","-0.10445542429026614"],"cells":[]},
+        {"order":"60","at":[59],"values":["1.094554098455798","1.028645190088716","-0.06590890836708198"],"cells":[]},
+        {"order":"61","at":[60],"values":["-0.7917196454726669","-0.1656136571308422","0.6261059883418247"],"cells":[]},
+        {"order":"62","at":[61],"values":["-0.543504244669292","-0.23013502750624673","0.31336921716304533"],"cells":[]},
+        {"order":"63","at":[62],"values":["0.41556996609341496","-0.19277348593960647","-0.6083434520330214"],"cells":[]},
+        {"order":"64","at":[63],"values":["-0.6730224666983387","-0.4522423200288829","0.22078014666945575"],"cells":[]},
+        {"order":"65","at":[64],"values":["0.6087556664031151","0.6296929836093077","0.020937317206192647"],"cells":[]},
+        {"order":"66","at":[65],"values":["-0.3009535042745795","-0.6986664663706093","-0.39771296209602974"],"cells":[]},
+        {"order":"67","at":[66],"values":["-0.6243741031287181","0.0889825982113458","0.7133567013400639"],"cells":[]},
+        {"order":"68","at":[67],"values":["0.23449114243030433","0.403214916230994","0.16872377380068965"],"cells":[]},
+        {"order":"69","at":[68],"values":["0.92708329846968","0.2968979074305181","-0.6301853910391618"],"cells":[]},
+        {"order":"70","at":[69],"values":["0.978262447303641","1.028187463600493","0.04992501629685204"],"cells":[]},
+        {"order":"71","at":[70],"values":["-0.7223040554281213","-0.5740059121561788","0.14829814327194243"],"cells":[]},
+        {"order":"72","at":[71],"values":["0.12047410358531452","0.2738106696947942","0.15333656610947966"],"cells":[]},
+        {"order":"73","at":[72],"values":["-0.8169894247830475","-0.12960462612897972","0.6873847986540678"],"cells":[]},
+        {"order":"74","at":[73],"values":["-0.8108324390509055","-0.8442817275546523","-0.033449288503746684"],"cells":[]},
+        {"order":"75","at":[74],"values":["-1.2643024353284873","-0.31324904244041846","0.9510533928880689"],"cells":[]},
+        {"order":"76","at":[75],"values":["-0.41680067243360497","-0.24034308436948496","0.17645758806412004"],"cells":[]},
+        {"order":"77","at":[76],"values":["-0.28324901370231853","-0.5910783226112929","-0.30782930890897436"],"cells":[]},
+        {"order":"78","at":[77],"values":["0.12252371269331663","0.6591342288682578","0.5366105161749412"],"cells":[]},
+        {"order":"79","at":[78],"values":["-0.5541531776694258","0.20712593803160598","0.7612791157010318"],"cells":[]},
+        {"order":"80","at":[79],"values":["0.5707008103288939","-0.16793385952500386","-0.7386346698538977"],"cells":[]}
+      ]
+    },
+    {
+      "id": "difference-by-market-without-trend",
+      "title": "Trend rule minus simply holding, for each made-up market without any trend",
+      "shows": "For each made-up market without any trend in the first run, which had chosen another trend rule than the final run, how much better or worse that rule did than simply holding, where a bar below zero means worse.",
+      "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer version of the model that is declared today.",
+      "form": "bars",
+      "unit": "gain per year divided by the size of its yearly ups and downs",
+      "units": [
+        {
+          "label": "gain per year divided by the size of its yearly ups and downs",
+          "stated": [
+            {
+              "text": "annualised_sharpe",
+              "source": "final",
+              "place": "metrics[\"sharpe-difference\"].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Made-up market",
+        "kind": "step",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm51-trend-following/final-attempt-1.json",
+          "sha256": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258"
+        },
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/gfm51-trend-following/development-attempt-1.json",
+          "sha256": "9bd0e86861bebff81f3c248b93af6481592d0a894c76130b830a584b4c680279"
+        },
+        {
+          "id": "markets",
+          "path": "platform/evaluation/results/gfm51-trend-following/provenance-retrieval.json",
+          "sha256": "2233272cd8d03c344ffee2ca2d2542d52d641ae1dccaca2f2a2bbc6ba3cfd9e5"
+        }
+      ],
+      "lists": [
+        {
+          "source": "markets",
+          "place": "perMarketRows.development.rows.nullHoldout",
+          "recorded": 80,
+          "kept": 80,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "difference",
+          "label": "Difference",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "sharpeDifference",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "rule",
+          "label": "Following the trend",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "sharpe",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "holding",
+          "label": "Simply holding",
+          "role": "comparison",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "holdSharpe",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "First run on other made-up markets",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "first",
+        "place": "contract.states.computation",
+        "note": "The test is inconclusive: the recorded range for the difference between following the trend and simply holding includes zero, so the data cannot tell them apart.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"sharpe-difference\"]"
+          },
+          {
+            "text": "-0.08840019656260034",
+            "source": "first",
+            "place": "metrics[\"sharpe-difference\"].interval.lower"
+          },
+          {
+            "text": "0.22947036819202332",
+            "source": "first",
+            "place": "metrics[\"sharpe-difference\"].interval.upper"
+          },
+          {
+            "text": "-0.16828170365479328",
+            "source": "first",
+            "place": "holdout.null.interval.lower"
+          },
+          {
+            "text": "0.17036788621307647",
+            "source": "first",
+            "place": "holdout.null.interval.upper"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic markets; provenance means the retained digests are reproduced from the registered generator, version and seed, not that any market data was admitted or licensed.",
+          "source": "markets",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"1","at":[0],"values":["-0.36343435229490717","-0.3290500973743673","0.03438425492053989"],"cells":[]},
+        {"order":"2","at":[1],"values":["-1.848893084890572","-1.5488529886973241","0.30004009619324784"],"cells":[]},
+        {"order":"3","at":[2],"values":["-0.019872953248455533","0.18586362549609017","0.2057365787445457"],"cells":[]},
+        {"order":"4","at":[3],"values":["-1.0506096407200505","-0.9220323921897562","0.12857724853029426"],"cells":[]},
+        {"order":"5","at":[4],"values":["0.10739609649682236","0.37627366961965153","0.26887757312282917"],"cells":[]},
+        {"order":"6","at":[5],"values":["-0.6655187961239608","-0.4156575571975434","0.24986123892641743"],"cells":[]},
+        {"order":"7","at":[6],"values":["0.9275881949217633","0.20896673622763945","-0.7186214586941237"],"cells":[]},
+        {"order":"8","at":[7],"values":["0.525876135925971","0.2320864019118197","-0.29378973401415137"],"cells":[]},
+        {"order":"9","at":[8],"values":["-0.7522341325142458","0.3951146031417","1.1473487356559458"],"cells":[]},
+        {"order":"10","at":[9],"values":["-0.45405156220647347","-0.8941879587645623","-0.4401363965580888"],"cells":[]},
+        {"order":"11","at":[10],"values":["0.6493326149640503","0.5311150890067462","-0.11821752595730402"],"cells":[]},
+        {"order":"12","at":[11],"values":["-0.13062641879174103","0.05584728553925038","0.18647370433099142"],"cells":[]},
+        {"order":"13","at":[12],"values":["-1.386849397238811","-1.2996776720417809","0.08717172519703015"],"cells":[]},
+        {"order":"14","at":[13],"values":["0.6788101986782126","0.050201294431825874","-0.6286089042463867"],"cells":[]},
+        {"order":"15","at":[14],"values":["-0.07406180648535403","-0.1903937597205486","-0.11633195323519456"],"cells":[]},
+        {"order":"16","at":[15],"values":["0.23459035029680683","-0.2472947788187221","-0.48188512911552894"],"cells":[]},
+        {"order":"17","at":[16],"values":["-0.516477288644665","-0.4787745134376821","0.03770277520698294"],"cells":[]},
+        {"order":"18","at":[17],"values":["-1.0800346115257122","-0.6595221771453533","0.42051243438035885"],"cells":[]},
+        {"order":"19","at":[18],"values":["-0.012771640265622636","-0.20465090909087613","-0.1918792688252535"],"cells":[]},
+        {"order":"20","at":[19],"values":["0.7323799660153778","0.11201428287535584","-0.6203656831400219"],"cells":[]},
+        {"order":"21","at":[20],"values":["-0.441801957636599","-0.25347027300921665","0.18833168462738234"],"cells":[]},
+        {"order":"22","at":[21],"values":["0.6192865818380862","0.043915183956615325","-0.5753713978814708"],"cells":[]},
+        {"order":"23","at":[22],"values":["-0.55944342553812","-0.46860445116931726","0.09083897436880274"],"cells":[]},
+        {"order":"24","at":[23],"values":["-0.5651200480554498","-0.42354443877369075","0.14157560928175908"],"cells":[]},
+        {"order":"25","at":[24],"values":["0.03757533005825592","-0.13470878672610712","-0.17228411678436303"],"cells":[]},
+        {"order":"26","at":[25],"values":["1.0742165757277866","0.19723050108889137","-0.8769860746388952"],"cells":[]},
+        {"order":"27","at":[26],"values":["-1.134662809514205","-0.7862609588264706","0.3484018506877345"],"cells":[]},
+        {"order":"28","at":[27],"values":["-0.5103474054320417","-0.39968757300230207","0.11065983242973967"],"cells":[]},
+        {"order":"29","at":[28],"values":["0.9698034670640236","0.2831240154656044","-0.6866794515984193"],"cells":[]},
+        {"order":"30","at":[29],"values":["0.02120350821306588","0.3665448684762596","0.34534136026319373"],"cells":[]},
+        {"order":"31","at":[30],"values":["1.0265826531630198","0.8688279020018795","-0.1577547511611403"],"cells":[]},
+        {"order":"32","at":[31],"values":["-1.0565961646178312","-0.5601137020451699","0.49648246257266143"],"cells":[]},
+        {"order":"33","at":[32],"values":["-0.3905504838107143","-0.0557408662300256","0.33480961758068867"],"cells":[]},
+        {"order":"34","at":[33],"values":["-0.17336526941960434","-0.19165160603749815","-0.018286336617893792"],"cells":[]},
+        {"order":"35","at":[34],"values":["1.1281652840566432","0.688023186718894","-0.4401420973377491"],"cells":[]},
+        {"order":"36","at":[35],"values":["0.43443492837418185","0.22988248821054255","-0.20455244016363927"],"cells":[]},
+        {"order":"37","at":[36],"values":["0.6562422712613473","0.8292067271191748","0.17296445585782752"],"cells":[]},
+        {"order":"38","at":[37],"values":["0.8145270194178484","0.43240029250959733","-0.3821267269082511"],"cells":[]},
+        {"order":"39","at":[38],"values":["0.08657104803623676","0.1991913039650592","0.11262025592882245"],"cells":[]},
+        {"order":"40","at":[39],"values":["0.036830924740572604","0.12742772518659434","0.09059680044602174"],"cells":[]},
+        {"order":"41","at":[40],"values":["-0.06029582213335577","-0.273959836509086","-0.21366401437573024"],"cells":[]},
+        {"order":"42","at":[41],"values":["-0.7663645508827354","-0.5058592768532846","0.2605052740294508"],"cells":[]},
+        {"order":"43","at":[42],"values":["0.5420637500910002","0.7979921709262959","0.2559284208352958"],"cells":[]},
+        {"order":"44","at":[43],"values":["1.2837439253783","0.46601618278634344","-0.8177277425919566"],"cells":[]},
+        {"order":"45","at":[44],"values":["-0.20439532306830194","-0.5582936998795337","-0.35389837681123176"],"cells":[]},
+        {"order":"46","at":[45],"values":["0.25678505671571716","0.19033533327473032","-0.06644972344098685"],"cells":[]},
+        {"order":"47","at":[46],"values":["-0.1563719534877659","0.5433432912059528","0.6997152446937187"],"cells":[]},
+        {"order":"48","at":[47],"values":["-1.131297936376111","-0.7260110871822961","0.4052868491938149"],"cells":[]},
+        {"order":"49","at":[48],"values":["0.7413054567051731","0.554517141334732","-0.18678831537044122"],"cells":[]},
+        {"order":"50","at":[49],"values":["2.2583773513618355","0.8260854862100475","-1.432291865151788"],"cells":[]},
+        {"order":"51","at":[50],"values":["1.1812079563631588","0.8277082728089081","-0.3534996835542507"],"cells":[]},
+        {"order":"52","at":[51],"values":["0.8266053121500279","0.9716443587700749","0.14503904662004702"],"cells":[]},
+        {"order":"53","at":[52],"values":["-0.1756328538883796","-0.008407185106083034","0.16722566878229655"],"cells":[]},
+        {"order":"54","at":[53],"values":["0.28847304497099385","0.4498925856922612","0.16141954072126735"],"cells":[]},
+        {"order":"55","at":[54],"values":["0.7242039474123882","0.2618026833876766","-0.46240126402471166"],"cells":[]},
+        {"order":"56","at":[55],"values":["0.18943474779883723","0.4840784332301795","0.2946436854313423"],"cells":[]},
+        {"order":"57","at":[56],"values":["0.944343449768527","0.5546507958232626","-0.38969265394526437"],"cells":[]},
+        {"order":"58","at":[57],"values":["-0.8834925972947543","-0.41541772381304043","0.4680748734817139"],"cells":[]},
+        {"order":"59","at":[58],"values":["-0.8018657863553371","-0.05436302627718535","0.7475027600781518"],"cells":[]},
+        {"order":"60","at":[59],"values":["0.9712195028882561","0.3244068442139396","-0.6468126586743165"],"cells":[]},
+        {"order":"61","at":[60],"values":["0.6520853820236392","0.6773843134929637","0.02529893146932448"],"cells":[]},
+        {"order":"62","at":[61],"values":["-1.5479858743390715","-0.9231234523791508","0.6248624219599207"],"cells":[]},
+        {"order":"63","at":[62],"values":["-1.5196005521546907","-0.3139501524822233","1.2056503996724675"],"cells":[]},
+        {"order":"64","at":[63],"values":["0.5311057140468542","0.40955036214110113","-0.12155535190575313"],"cells":[]},
+        {"order":"65","at":[64],"values":["0.6644094369625447","0.4159854625282788","-0.24842397443426598"],"cells":[]},
+        {"order":"66","at":[65],"values":["0.03643233015628708","-0.1147740186416776","-0.15120634879796468"],"cells":[]},
+        {"order":"67","at":[66],"values":["0.5892668638925956","0.14607418660800583","-0.4431926772845898"],"cells":[]},
+        {"order":"68","at":[67],"values":["-0.3360729551452072","-0.84179522851859","-0.5057222733733828"],"cells":[]},
+        {"order":"69","at":[68],"values":["-0.6779220603089016","-0.5806332258749126","0.09728883443398892"],"cells":[]},
+        {"order":"70","at":[69],"values":["-0.8379233176686447","0.5064768800519734","1.3444001977206181"],"cells":[]},
+        {"order":"71","at":[70],"values":["-0.3059092064328181","0.21504909114366505","0.5209582975764832"],"cells":[]},
+        {"order":"72","at":[71],"values":["0.9615834796227684","0.3808026146265888","-0.5807808649961795"],"cells":[]},
+        {"order":"73","at":[72],"values":["-0.3063608118376674","-0.9369457627003299","-0.6305849508626625"],"cells":[]},
+        {"order":"74","at":[73],"values":["0.8784581974580126","0.36932252499071055","-0.5091356724673021"],"cells":[]},
+        {"order":"75","at":[74],"values":["0.6967500412991696","-0.29656438769860377","-0.9933144289977733"],"cells":[]},
+        {"order":"76","at":[75],"values":["0.00300973130994181","-0.41739587114831905","-0.42040560245826086"],"cells":[]},
+        {"order":"77","at":[76],"values":["-1.0781685242473913","-0.371107122950955","0.7070614012964364"],"cells":[]},
+        {"order":"78","at":[77],"values":["-0.11357216902279896","0.13505239774610694","0.2486245667689059"],"cells":[]},
+        {"order":"79","at":[78],"values":["-1.1882982364341856","-0.9825520001537837","0.20574623628040192"],"cells":[]},
+        {"order":"80","at":[79],"values":["-0.4491942704986862","0.1422338523686745","0.5914281228673607"],"cells":[]}
+      ]
+    },
+    {
+      "id": "rules-tried",
+      "title": "Trend rules that were tried before one was chosen",
+      "shows": "The average result of each trend rule on the made-up markets that were kept for choosing, where the rule with the highest result was taken.",
+      "doesNotShow": "It does not show how the other rules would have done in the final test, and it does not show the newer version of the model that is declared today.",
+      "form": "bars",
+      "unit": "gain per year divided by the size of its yearly ups and downs",
+      "units": [
+        {
+          "label": "gain per year divided by the size of its yearly ups and downs",
+          "stated": [
+            {
+              "text": "annualised_sharpe",
+              "source": "final",
+              "place": "metrics[\"sharpe-difference\"].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Rule",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "final",
+          "path": "platform/evaluation/results/gfm51-trend-following/final-attempt-1.json",
+          "sha256": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258"
+        }
+      ],
+      "lists": [
+        {
+          "source": "final",
+          "place": "selection.grid",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "rule",
+          "label": "Result of the rule",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "meanSharpe",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "difference",
+          "label": "Difference from simply holding",
+          "role": "result",
+          "unit": "gain per year divided by the size of its yearly ups and downs",
+          "list": 0,
+          "field": "meanSharpeDifference",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Following the trend on made-up markets",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "final",
+        "place": "contract.states.computation",
+        "note": "The test is inconclusive: the recorded range for the difference between following the trend and simply holding includes zero, so the data cannot tell them apart.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "final",
+            "place": "contract.criterionOutcomes[\"sharpe-difference\"]"
+          },
+          {
+            "text": "-0.16637651784937882",
+            "source": "final",
+            "place": "metrics[\"sharpe-difference\"].interval.lower"
+          },
+          {
+            "text": "0.29085863921150834",
+            "source": "final",
+            "place": "metrics[\"sharpe-difference\"].interval.upper"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic markets only: one instrument per market, regime-persistent drift by construction in the trend world; no claim about real futures, where trend persistence is weaker and not stationary.",
+          "source": "final",
+          "place": "contract.limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Average of 20 days above average of 100 days","at":[0],"values":["0.10822134188920866","0.047186292193440234"],"cells":[]},
+        {"order":"2","name":"Average of 50 days above average of 200 days","at":[1],"values":["0.07409217637268184","-0.02256000855040567"],"cells":[]},
+        {"order":"3","name":"Price higher than 60 days before","at":[2],"values":["0.16424649783654627","0.1044068455212053"],"cells":[]},
+        {"order":"4","name":"Price higher than 120 days before","at":[3],"values":["0.08600541887740809","0.0002130089293370621"],"cells":[]},
+        {"order":"5","name":"Price higher than 250 days before","at":[4],"values":["0.21438188464001096","0.05827800493334471"],"cells":[]},
+        {"order":"6","name":"New highest or lowest price in 55 days","at":[5],"values":["0.09752975790568226","0.04469786098741561"],"cells":[]},
+        {"order":"7","name":"New highest or lowest price in 100 days","at":[6],"values":["0.06909206525633613","0.007500550507820553"],"cells":[]}
+      ]
+    },
+    {
+      "id": "contract-change",
+      "title": "Result when an expiring contract is replaced early, on the planned day or late",
+      "shows": "For five made-up price paths, the gain or loss after costs of one futures contract that is replaced by the next one on three different days.",
+      "doesNotShow": "It does not show which day is best in real markets, because the prices were written by hand.",
+      "form": "bars",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Made-up prices",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "panel",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "rolls",
+          "path": "platform/evaluation/results/gfm51-roll-development/summary.json",
+          "sha256": "0748266e76c4032ab53adfa6cf802de2fb3b61c12ce2a2389cbb86eff3c09b33"
+        },
+        {
+          "id": "rollRun",
+          "path": "platform/evaluation/results/gfm51-roll-development/development-1.json",
+          "sha256": "c626256b0369dddf8752b79bbc0537755908cf1c383fcaf92e0213c76c0c680f"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/trend-following-1.1.0.json",
+          "sha256": "79137ca1c82cf4f5c56bf6a03ba72b2373209ff3d2833727d7d12aa092298818"
+        }
+      ],
+      "lists": [
+        {
+          "source": "rolls",
+          "place": "rows",
+          "recorded": 15,
+          "kept": 5,
+          "subset": "only the rows with an early change."
+        },
+        {
+          "source": "rolls",
+          "place": "rows",
+          "recorded": 15,
+          "kept": 5,
+          "subset": "only the rows with a change on the planned day."
+        },
+        {
+          "source": "rolls",
+          "place": "rows",
+          "recorded": 15,
+          "kept": 5,
+          "subset": "only the rows with a late change."
+        }
+      ],
+      "series": [
+        {
+          "id": "early",
+          "label": "Early",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "netPnlUSD",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "planned",
+          "label": "On the planned day",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 1,
+          "field": "netPnlUSD",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "late",
+          "label": "Late",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 2,
+          "field": "netPnlUSD",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Arithmetic of the contract change",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "rollRun",
+        "place": "numericalStatus",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "trend-following-1.0.0",
+            "source": "rollRun",
+            "place": "producerVersion"
+          },
+          {
+            "text": "trend-following-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic numerical sensitivity; no predictive acceptance",
+          "source": "rolls",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"parallel-rising","name":"Prices rise","at":[0,1,2],"values":["3478.895103442000","3170.972911942000","2798.387060227000"],"cells":[]},
+        {"order":"parallel-falling","name":"Prices fall","at":[3,4,5],"values":["818.892277038000","694.420265538000","593.597936223000"],"cells":[]},
+        {"order":"deferred-reversal","name":"Price of the next contract turns around","at":[6,7,8],"values":["16.050000000000","178.370000000000","178.330000000000"],"cells":[]},
+        {"order":"front-reversal","name":"Price of the expiring contract turns around","at":[9,10,11],"values":["-43.720000000000","55.110000000000","35.080000000000"],"cells":[]},
+        {"order":"flat-then-trend","name":"Prices flat at first, then a trend","at":[12,13,14],"values":["99.370000000000","99.370000000000","98.330000000000"],"cells":[]}
+      ]
+    }
+  ]
+}

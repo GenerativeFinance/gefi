@@ -35,6 +35,18 @@ shared weight revision, rights-cleared knowledge libraries, a held-out task
 set and an independent evaluator. Adapter or separate-weight experiments
 would need the same tasks, tool budgets, and hardware profile.
 
+## Version 2: the added methods
+
+[`bounded-retrieval-v2.json`](fixtures/bounded-retrieval-v2.json) covers the 14 methods that policy version 2 adds: 15
+known answers and 12 refusals, each with its hand working beside it. The study was committed before its result was
+recorded in [`evidence/bounded-retrieval-v2-observed.json`](evidence/bounded-retrieval-v2-observed.json). Each study
+schema is bound to one policy version, so the version 1 result still reproduces byte for byte.
+
+The cases are synthetic, and one author wrote the cases and registered the methods. They show that the tools give these
+answers under these scopes. They do not measure a model, and they are not an independent review.
+
+The command runs version 2. For version 1, add `--study` with the version 1 fixture.
+
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m intelligence.specialists.evaluation \
   --implementation-revision "$(git rev-parse HEAD)" \

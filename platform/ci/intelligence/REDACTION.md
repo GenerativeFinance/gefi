@@ -38,7 +38,8 @@ This PR ships no production policy; the tests use a synthetic one.
 
 `private_key` (also an unterminated block), `github_token`, `aws_access_key_id`, `slack_token`, `slack_webhook`,
 `stripe_key`, `google_api_key`, `npm_token`, `llm_api_key`, `jwt`, `authorization` (header value), `bearer`,
-`url_userinfo`, `credential_assignment` (`*TOKEN*=`, `*SECRET*:`, `*PASSWORD*=` …), `high_entropy` (32+ characters
+`url_userinfo`, `cookie` (`Cookie:` and `Set-Cookie:` values), `cli_credential` (`-u user:password`,
+`--password value`, `--api-token value` …), `credential_assignment` (`*TOKEN*=`, `*SECRET*:`, `*PASSWORD*=`, `X-Auth*:` …; at least 8 characters, and a quoted value may contain spaces), `high_entropy` (32+ characters
 mixing lower case, upper case and digits, Shannon entropy ≥ 4.2), and `known_secret`.
 
 `known_secret` matches literals the caller registers (for example the values configured for a runner), together with
@@ -61,7 +62,8 @@ because any of those would let someone confirm a guess. `findings` lists `{path,
 
 - `Redactor.redact_log(text)` removes private-key blocks across lines first, then redacts each line.
 - `Redactor.redact_filename(name)` redacts each `/` component and replaces anything outside `[A-Za-z0-9._-]` with `_`,
-  so a redacted name is still a safe file name (`REDACTED-github_token`).
+  so a redacted name is still a safe file name (`REDACTED-github_token`). The name is never absolute, and `.` and `..`
+  become `_`.
 
 ## Operations
 
@@ -92,5 +94,7 @@ left alone.
   registered as a literal. This is why `secret` and `internal` classes exist: classify, do not rely on detection.
 - The high-entropy rule can redact a legitimate long mixed-case identifier. That is a deliberate trade toward
   over-redaction.
+- An unquoted password shorter than 8 characters (`PASSWORD=short7x`) is not detected, because shorter values match too
+  much ordinary text. Register it as a literal or classify the field as `secret`.
 - A private-key block collapses to one line in logs, so line numbers after it shift.
 - No hosted CI run yet, and no independent review.

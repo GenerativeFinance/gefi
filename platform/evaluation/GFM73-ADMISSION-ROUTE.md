@@ -1,6 +1,6 @@
 # GF-M73 admission route: decision packet
 
-Refs #185. **Status: not decided; no default applies.** This packet sets out the
+Refs #185. **Status: route (a) chosen by the owner on 24 December 2026** (`services/quant-engine/OWNER-DECISIONS-2026-12-24.md`). The text below is the packet as written before that. This packet sets out the
 two admission routes that are still open for the GF-M73 RL execution agent. It
 states what each route needs as of `origin/main` `7ea8ec55`. It approves
 nothing, registers nothing and changes no producer, protocol, retained result,

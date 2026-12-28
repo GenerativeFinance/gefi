@@ -102,3 +102,28 @@ result/product integration. No licensed data, actual borrow feed or registered
 market final holdout was supplied. An adaptive financing-aware policy needs a
 new specified protocol; this conditional ledger must not be presented as one.
 Proof-required remains `blocked/UNSUPPORTED_CAPABILITY`; all fills are simulated.
+
+## pairs-trading-1.0.0 declaration (S15-T07, Refs #170 criterion 1)
+
+The core GF-M58 signal producer, `pairs-trading-1.0.0`, now has its own model-version declaration:
+`declarations/pairs-trading-1.0.0.json`, with an observed example in `declarations/pairs-trading-1.0.0-example.json`.
+Both are written by `tests/build_pairs_trading_declaration.py`, and `--check` fails when a committed file differs from a
+rebuild. The producer is unchanged. The declaration pins `pairs_trading.py` (`0c3a98df…2b07`) and its import closure
+(`__init__.py`, `cash.py`, `reference_common.py`, `strategy_common.py`). These are the same bytes that the #411
+reference plan, the #918 unwind receipt and the frozen-pairs attempt 1 recorded. The closed input and output schemas
+are written from the producer's validation code. The declaration states price-level units, the hedge ratio in units of
+x per unit of y, a dimensionless z-score, cost as a fraction of gross notional, and P&L per unit of y. It also states
+the strictly-prior fit window and delayed fills, binary64 arithmetic without rounding, and the missing-value refusals.
+
+What it proves: the contract, the pins and the observed example match the current bytes. The three committed
+reference cases fit the schemas. The frozen-pairs outcome stays `inconclusive`: the bootstrap interval
+[-0.0074, 0.0087] does not meet the strict `> 0` rule. The full GF-M58 experiment stays `not_run`, and
+`proof_required` stays `blocked/UNSUPPORTED_CAPABILITY`. No performance is claimed.
+
+What stays blocked, and who decides:
+- Permitted pair, borrow and funding data: the repository owner (#85, #1256), with S07 supplying dated data.
+- An out-of-sample protocol and an admitted empirical GF-M58 experiment: the evaluation and admission owners (S08,
+  S09). Thresholds wait on #1258.
+- Registry version, authorized runs and the shared envelope: S06 (#82).
+- UI availability: S12 and S13.
+- Actual fill, borrow, collateral and recall policy: S01 and the model owner.

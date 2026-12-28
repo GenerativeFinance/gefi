@@ -43,22 +43,25 @@ try {
     assert.ok(compare, "the custom run opens with a comparison");
     const closing = await page.getByTestId("selected-closing").textContent();
 
-    await press(page.getByRole("link", { name: `How runway is calculated for ${run}` }));
+    await press(page.getByRole("link", { name: "How runway is calculated for Custom 3% growth" }));
     await page.waitForURL(/\/learn\?guide=runway&from-run=LOCAL-RUN-/);
     const help = page.getByTestId("origin-help");
     await help
       .getByRole("heading", {
-        name: `Help for Runway · full non-negative months · opened from ${run} compared with ${compare} · Scenarios`,
+        name: `Help for Runway · full non-negative months · opened from Custom 3% growth compared with ${compare} · Scenarios`,
       })
       .waitFor();
     await help.getByText("3 means 3% per month and is calculated as 0.03").waitFor();
     assert.equal(await page.getByTestId("origin-lost").count(), 0);
     const choice = page.getByTestId("runway-choice");
     const back = choice.getByRole("link", {
-      name: `Return to your analysis: ${run} compared with ${compare} · Scenarios`,
+      name: `Return to your analysis: Custom 3% growth compared with ${compare} · Scenarios`,
     });
     const example = choice.getByRole("link", { name: "Open the worked example: RUN-2291 baseline" });
     await back.waitFor();
+    assert.equal(new URL(await back.getAttribute("href"), base).searchParams.get("run"), run);
+    assert.equal((await page.locator("#workspace-main").innerText()).split(run).length, 2, "the exact ID is shown once");
+    await choice.getByRole("button", { name: `Copy ID ${run}` }).waitFor();
     assert.equal(await page.getByTestId("version-mismatch").count(), 0);
     // Discovery, prerequisites and compatibility are visible before choosing.
     const guide = page.getByRole("article", { name: "Open guide" });
@@ -74,7 +77,7 @@ try {
     await banner.waitFor();
     await noOverflow(page, `example ${width}`);
     await page.screenshot({ path: `${output}/worked-example-${width}.png`, fullPage: true });
-    await press(banner.getByRole("link", { name: `Return to your analysis: ${run} compared with ${compare} · Scenarios` }));
+    await press(banner.getByRole("link", { name: `Return to your analysis: Custom 3% growth compared with ${compare} · Scenarios` }));
     await page.waitForURL(/\/scenarios\?/);
     const returned = new URL(page.url());
     assert.equal(returned.searchParams.get("run"), run);

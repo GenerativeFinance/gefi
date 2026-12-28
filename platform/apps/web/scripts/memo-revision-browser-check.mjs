@@ -34,6 +34,26 @@ try {
       await page.getByRole("link", { name: "Read source-bound documents" }).press("Enter");
       await page.getByRole("heading", { name: "Source-bound documents", exact: true }).waitFor();
     }
+    // Without a reference the page says where documents come from. The two fields open on request and find the document.
+    await page.goto(base + "/reports/documents");
+    const main = page.locator("#workspace-main");
+    await main.getByRole("heading", { name: "Open a saved document", exact: true }).waitFor();
+    await main.getByRole("status").getByText("Choose a project under “I have a document reference”.", { exact: true }).waitFor();
+    const reference = main.getByLabel("Document reference");
+    assert.equal(await reference.isVisible(), false);
+    await main.getByText("I have a document reference", { exact: true }).press("Enter");
+    await main.getByRole("combobox", { name: /^Project/ }).selectOption(fixture.project);
+    await reference.and(page.locator(":enabled")).fill(fixture.after.id.slice(0, 8));
+    await reference.press("Enter");
+    await main.getByRole("status").getByText("Enter the complete document reference: 36 characters, with its hyphens.", { exact: true }).waitFor();
+    assert.equal(await reference.evaluate(field => field === document.activeElement), true);
+    await reference.fill(fixture.after.id);
+    await reference.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "document-heading");
+    assert.equal(new URL(page.url()).searchParams.get("draft"), fixture.after.id);
+    assert.equal(await reference.isVisible(), false, "the fields close once the document is open");
+    await main.getByText("Change saved document selection", { exact: true }).waitFor();
+
     await page.goto(reader(fixture.after.id));
     const compare = page.getByRole("region", { name: "Compare memo revisions" });
     await compare.getByLabel("Earlier memo revision ID").fill(fixture.before.id);

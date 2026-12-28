@@ -1,0 +1,186 @@
+{
+  "admission": "not_admitted",
+  "algorithmVersion": "stat-arb-causal-1.0.0",
+  "base": {
+    "path": "services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/causal-replay.json",
+    "pointer": "inputs/0",
+    "sha256": "edd3233eb0b86b105073fbd5bfe5a96bac5f94fe0ee44777c31f10b737cd4882"
+  },
+  "cases": [
+    {
+      "checks": 780,
+      "failedChecks": [],
+      "id": "baseline_retained_input",
+      "observed": {
+        "positionedFills": [
+          123,
+          169
+        ],
+        "refusals": {},
+        "selectedThreshold": [
+          1.5
+        ],
+        "summary": {
+          "borrowCost": 1.9999999999999985e-05,
+          "fundingCost": 0.0,
+          "grossPnl": -0.00019677484620928736,
+          "netPnlFractionOfInitialCapital": -0.0022164822017123557,
+          "transactionCost": 0.0019997073555030683,
+          "turnover": 3.9994147110061364
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "checks": 787,
+      "failedChecks": [],
+      "id": "short_borrow_unavailable_at_fill_refuses_basket",
+      "observed": {
+        "positionedFills": [
+          169
+        ],
+        "refusals": {
+          "123": "short_borrow_unavailable"
+        },
+        "selectedThreshold": [
+          1.5
+        ],
+        "summary": {
+          "borrowCost": 1e-05,
+          "fundingCost": 0.0,
+          "grossPnl": -0.0008255368862033485,
+          "netPnlFractionOfInitialCapital": -0.0018376173799104967,
+          "transactionCost": 0.001002080493707148,
+          "turnover": 2.0041609874142963
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "checks": 783,
+      "failedChecks": [],
+      "id": "short_borrow_unavailable_only_at_decision_bar_does_not_refuse",
+      "observed": {
+        "positionedFills": [
+          123,
+          169
+        ],
+        "refusals": {},
+        "selectedThreshold": [
+          1.5
+        ],
+        "summary": {
+          "borrowCost": 1.9999999999999985e-05,
+          "fundingCost": 0.0,
+          "grossPnl": -0.00019677484620928736,
+          "netPnlFractionOfInitialCapital": -0.0022164822017123557,
+          "transactionCost": 0.0019997073555030683,
+          "turnover": 3.9994147110061364
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "checks": 783,
+      "failedChecks": [],
+      "id": "long_name_borrow_unavailable_at_fill_does_not_refuse",
+      "observed": {
+        "positionedFills": [
+          123,
+          169
+        ],
+        "refusals": {},
+        "selectedThreshold": [
+          1.5
+        ],
+        "summary": {
+          "borrowCost": 1.9999999999999985e-05,
+          "fundingCost": 0.0,
+          "grossPnl": -0.00019677484620928736,
+          "netPnlFractionOfInitialCapital": -0.0022164822017123557,
+          "transactionCost": 0.0019997073555030683,
+          "turnover": 3.9994147110061364
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "checks": 791,
+      "failedChecks": [],
+      "id": "nonzero_funding_and_borrow_costs_reconcile",
+      "observed": {
+        "positionedFills": [
+          123,
+          169
+        ],
+        "refusals": {},
+        "selectedThreshold": [
+          1.5
+        ],
+        "summary": {
+          "borrowCost": 0.0002999999999999997,
+          "fundingCost": 0.00010000000000000007,
+          "grossPnl": -0.00019677484620928736,
+          "netPnlFractionOfInitialCapital": -0.0025964822017123554,
+          "transactionCost": 0.0019997073555030683,
+          "turnover": 3.9994147110061364
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "checks": 790,
+      "failedChecks": [],
+      "id": "short_constrained_name_delisted_in_test_settles_once",
+      "observed": {
+        "positionedFills": [
+          123,
+          169
+        ],
+        "refusals": {},
+        "selectedThreshold": [
+          1.5
+        ],
+        "summary": {
+          "borrowCost": 1.9999999999999985e-05,
+          "fundingCost": 0.0,
+          "grossPnl": 0.12729648730404053,
+          "netPnlFractionOfInitialCapital": 0.12552802657961257,
+          "transactionCost": 0.0017484607244279433,
+          "turnover": 3.4969214488558866
+        }
+      },
+      "status": "passed"
+    },
+    {
+      "checks": 3,
+      "failedChecks": [],
+      "id": "proof_required_blocked",
+      "observed": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "computationStatus": "blocked"
+      },
+      "status": "passed"
+    }
+  ],
+  "checks": 4717,
+  "claim": "Numerical conformance of the unchanged stat-arb-causal-1.0.0 borrow, funding and delisting ledger on declared edits of retained synthetic inputs. No borrow-market, short-availability, financing, cointegration, crowding or market-utility claim.",
+  "command": "cd platform && PYTHONPATH=services/quant-engine:evaluation python3 evaluation/gfm57_borrow_reference.py --write",
+  "experimentId": "GF-M57",
+  "experimentStatus": "not_run",
+  "failedChecks": 0,
+  "financialTierRegistration": "handed_off",
+  "fixtureCommit": "4d2c379e5e4aa060b25d134b6b5bbd2377612631",
+  "producer": "gefi_quant.stat_arb_causal.stat_arb_causal",
+  "profile": "gfm57-borrow-funding-cases-v1",
+  "scope": "public_synthetic_numerical_conformance",
+  "sources": {
+    "evaluation/fixtures/gfm57-borrow-funding-cases-v1.json": "d4cc66977a9d8f54150e9d13b34eab5298da2dfea5d6e231cc0e77915861b771",
+    "evaluation/gfm57_borrow_reference.py": "a5605b83f37f5f14ed3d5783c705d3096003280745ed2fdf89500c6d979865d7",
+    "services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "services/quant-engine/gefi_quant/stat_arb.py": "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf",
+    "services/quant-engine/gefi_quant/stat_arb_causal.py": "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
+    "services/quant-engine/gefi_quant/strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+  },
+  "status": "passed"
+}

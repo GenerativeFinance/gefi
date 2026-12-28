@@ -90,7 +90,7 @@ describe("readiness reports each precondition", () => {
   beforeAll(async () => {
     server = createServer((request, response) => {
       response.writeHead(200, { "content-type": "application/json" });
-      response.end(JSON.stringify({ ok: true, service: (request.url ?? "").includes("quant") ? "gefi-quant-engine" : "gefi-zk-verifier", mode: "demo" }));
+      response.end(JSON.stringify({ ok: true, service: (request.url ?? "").includes("quant") ? "gefi-quant-demo" : "gefi-zk-verifier", mode: "demo" }));
     });
     await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
     origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

@@ -2,6 +2,7 @@
 // identity token on every request, so a session can be ended before the token expires.
 import { createHash, randomUUID } from "node:crypto";
 import type { Hono, HonoRequest } from "hono";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore } from "@gefi/db";
 import { AccessError, currentPrincipal, isBrowserSessionCreateRoute } from "./authorization.js";
 import type { AppEnv } from "./index.js";
@@ -43,6 +44,7 @@ export function acknowledgeSessionNotice(store: MemoryStore, sessionId: string, 
   if (session.noticeVersion !== null) return;
   session.noticeVersion = version;
   session.noticeAcknowledgedAt = new Date();
+  audit(store, session, "browser_session.notice_acknowledged", session.userId, { noticeVersion: version });
 }
 
 function revoke(store: MemoryStore, row: MemoryStore["browserSessions"][number], reason: RevocationReason, actorId: string) {
@@ -53,8 +55,8 @@ function revoke(store: MemoryStore, row: MemoryStore["browserSessions"][number],
 }
 
 function audit(store: MemoryStore, row: MemoryStore["browserSessions"][number], kind: string, actorId: string, payload: Record<string, unknown>) {
-  store.auditEvents.push({ id: randomUUID(), organizationId: row.organizationId, actorId, kind, subjectType: "browser_session",
-    subjectId: row.id, payload, createdAt: new Date() });
+  appendAuditEvent(store, { organizationId: row.organizationId, actorId, kind, subjectType: "browser_session",
+    subjectId: row.id, payload });
 }
 
 /** `exp` and `nonce` of a bearer the private verifier has already accepted for this request. */

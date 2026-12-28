@@ -6,6 +6,7 @@ import {
   G07_NAV, g07Href, type BoardCard, type BoardChart, type BoardGate, type BoardRow, type BoardScreen, type BoardState,
   type Definition, type Pair, type RowAction,
 } from "@/lib/m8/g07-board";
+import { readerHasFocus, useCameWithPage } from "./focus-on-mount";
 import styles from "./g07-board.module.css";
 
 /**
@@ -31,11 +32,12 @@ export function BoardHeading({ screen, ctx, chips, children }: {
   screen: BoardScreen; ctx?: string; chips?: ReactNode; children?: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+  const cameWithPage = useCameWithPage();
+  useEffect(() => { if (!cameWithPage || !readerHasFocus()) heading.current?.focus({ preventScroll: true }); }, [cameWithPage]);
   return (
     <div className="ph">
       <div className="col" style={{ gap: 6, minWidth: 0 }}>
-        <h1 ref={heading} tabIndex={-1} className={styles.heading}>{screen.h1}</h1>
+        <h1 ref={heading} tabIndex={-1}>{screen.h1}</h1>
         <p>{screen.lede}</p>
         <p className={styles.ctx} data-testid="board-context">{ctx ?? screen.ctx}</p>
         <div className={styles.chips}>

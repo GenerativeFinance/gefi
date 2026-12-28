@@ -11,4 +11,5 @@ altered vintages. `report-provenance` recomputes each line from digest-bound inp
 Limits: synthetic inputs; report lines are sums and differences of inputs in one currency; no FX conversion and no
 rounding rule. A digest shows that an input is unchanged, not that it is true.
 
-Rollback: revert the change. Nothing imports or registers these methods.
+The specialist dispatcher registers these methods in policy version 2 (`specialists/dispatch.py`). Rollback: make version 1 the
+current policy again; both versions stay in the file.

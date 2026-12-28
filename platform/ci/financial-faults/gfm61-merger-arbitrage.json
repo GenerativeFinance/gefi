@@ -1,0 +1,539 @@
+{
+  "model": "GF-M61",
+  "module": "gefi_quant/merger_arbitrage.py",
+  "producerVersion": "merger-arbitrage-spread-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "merger_arbitrage.py",
+      "old": "        raise NumericalError(\"PUBLICATION_BEFORE_EFFECTIVE\", \"terms.publishedDate\")",
+      "new": "        raise NumericalError(\"PUBLICATION_BEFORE_EFFECTIVE\", \"terms.publishedDate\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "published-early",
+      "rule": "terms are not public before they apply",
+      "file": "merger_arbitrage.py",
+      "old": "        raise NumericalError(\"PUBLICATION_BEFORE_EFFECTIVE\", \"terms.publishedDate\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "empty",
+      "rule": "an offer has a value",
+      "file": "merger_arbitrage.py",
+      "old": "            raise NumericalError(\"EMPTY_CONSIDERATION\", \"terms\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "collar-order",
+      "rule": "the lower price is below the upper",
+      "file": "merger_arbitrage.py",
+      "old": "if not lower < upper:",
+      "new": "if not lower <= upper:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "collar-low",
+      "rule": "below the band the ratio is that at the lower edge",
+      "file": "merger_arbitrage.py",
+      "old": "stock[\"value\"] / stock[\"lower\"], \"below",
+      "new": "stock[\"value\"] / stock[\"upper\"], \"below",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "collar-high",
+      "rule": "above the band the ratio is that at the upper edge",
+      "file": "merger_arbitrage.py",
+      "old": "stock[\"value\"] / stock[\"upper\"], \"above",
+      "new": "stock[\"value\"] / stock[\"lower\"], \"above",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_a_collar"
+      ]
+    },
+    {
+      "id": "collar-low-edge",
+      "rule": "the lower edge is in the band",
+      "file": "merger_arbitrage.py",
+      "old": "acquirer_price < stock[\"lower\"]",
+      "new": "acquirer_price <= stock[\"lower\"]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_a_collar"
+      ]
+    },
+    {
+      "id": "collar-high-edge",
+      "rule": "the upper edge is in the band",
+      "file": "merger_arbitrage.py",
+      "old": "acquirer_price > stock[\"upper\"]",
+      "new": "acquirer_price >= stock[\"upper\"]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_a_collar"
+      ]
+    },
+    {
+      "id": "high-exposure",
+      "rule": "above the band the value moves with the buyer",
+      "file": "merger_arbitrage.py",
+      "old": "\"above_collar_fixed_ratio\"\n            sensitivity = shares",
+      "new": "\"above_collar_fixed_ratio\"\n            sensitivity = Fraction(0)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_a_collar"
+      ]
+    },
+    {
+      "id": "dates-order",
+      "rule": "the closing is after the date",
+      "file": "merger_arbitrage.py",
+      "old": "if not cutoff < expected <= outside:",
+      "new": "if not cutoff <= expected <= outside:",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "outside",
+      "rule": "the last date is not before the closing",
+      "file": "merger_arbitrage.py",
+      "old": "if not cutoff < expected <= outside:",
+      "new": "if not cutoff < expected:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "outside-same",
+      "rule": "the last date can be the closing",
+      "file": "merger_arbitrage.py",
+      "old": "if not cutoff < expected <= outside:",
+      "new": "if not cutoff < expected < outside:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_spread"
+      ]
+    },
+    {
+      "id": "discount-one",
+      "rule": "a discount factor of one is allowed",
+      "file": "merger_arbitrage.py",
+      "old": "if not 0 < discount <= 1:",
+      "new": "if not 0 < discount < 1:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_failure"
+      ]
+    },
+    {
+      "id": "discount-high",
+      "rule": "a discount factor is at most one",
+      "file": "merger_arbitrage.py",
+      "old": "if not 0 < discount <= 1:",
+      "new": "if not 0 < discount:",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "terms-limit",
+      "rule": "the number of terms has a limit",
+      "file": "merger_arbitrage.py",
+      "old": "not 1 <= len(c[\"termsVersions\"]) <= 32",
+      "new": "not c[\"termsVersions\"]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "terms-twice",
+      "rule": "terms have their own name",
+      "file": "merger_arbitrage.py",
+      "old": "            raise NumericalError(\"DUPLICATE_ID\", \"termsVersions.id\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "terms-day",
+      "rule": "two terms of one day are unclear",
+      "file": "merger_arbitrage.py",
+      "old": "        raise NumericalError(\"AMBIGUOUS_TERMS_VERSION\", \"termsVersions.effectiveDate\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "visible",
+      "rule": "later terms are not seen",
+      "file": "merger_arbitrage.py",
+      "old": "if v[\"published\"] <= cutoff), key",
+      "new": "if True), key",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "visible-day",
+      "rule": "terms of the day itself are seen",
+      "file": "merger_arbitrage.py",
+      "old": "if v[\"published\"] <= cutoff), key",
+      "new": "if v[\"published\"] < cutoff), key",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_which_terms_apply"
+      ]
+    },
+    {
+      "id": "latest",
+      "rule": "the latest terms apply",
+      "file": "merger_arbitrage.py",
+      "old": "active = visible[-1] if visible",
+      "new": "active = visible[0] if visible",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_which_terms_apply",
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "latest-date",
+      "rule": "the date of the terms decides",
+      "file": "merger_arbitrage.py",
+      "old": "key=lambda v: v[\"effective\"])",
+      "new": "key=lambda v: v[\"published\"])",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_which_terms_apply"
+      ]
+    },
+    {
+      "id": "terms-age",
+      "rule": "terms can be too old",
+      "file": "merger_arbitrage.py",
+      "old": "        reasons.append(\"terms_stale\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_ages_and_sources"
+      ]
+    },
+    {
+      "id": "terms-age-edge",
+      "rule": "the highest age itself is allowed",
+      "file": "merger_arbitrage.py",
+      "old": "(cutoff - active[\"published\"]).days > max_terms_age",
+      "new": "(cutoff - active[\"published\"]).days >= max_terms_age",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_ages_and_sources"
+      ]
+    },
+    {
+      "id": "market-source",
+      "rule": "a price has a source",
+      "file": "merger_arbitrage.py",
+      "old": "        reasons.append(\"market_source_missing\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_ages_and_sources"
+      ]
+    },
+    {
+      "id": "quote-later",
+      "rule": "a price is not from later",
+      "file": "merger_arbitrage.py",
+      "old": "        raise NumericalError(\"QUOTE_AFTER_CUTOFF\", \"market.quoteDate\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "quote-age-edge",
+      "rule": "the highest age of a price is allowed",
+      "file": "merger_arbitrage.py",
+      "old": "(cutoff - quote_date).days > max_quote_age",
+      "new": "(cutoff - quote_date).days >= max_quote_age and max_quote_age",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_ages_and_sources"
+      ]
+    },
+    {
+      "id": "buyer-price",
+      "rule": "shares need the price of the buyer",
+      "file": "merger_arbitrage.py",
+      "old": "            reasons.append(\"acquirer_price_missing_for_stock_consideration\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_stock_deal_without_acquirer_price_suspends"
+      ]
+    },
+    {
+      "id": "fail-limit",
+      "rule": "the number of cases has a limit",
+      "file": "merger_arbitrage.py",
+      "old": "not 1 <= len(c[\"failureScenarios\"]) <= 16",
+      "new": "not c[\"failureScenarios\"]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "fail-twice",
+      "rule": "a case has its own name",
+      "file": "merger_arbitrage.py",
+      "old": "            raise NumericalError(\"DUPLICATE_ID\", \"failureScenarios.id\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "event-limit",
+      "rule": "the number of events has a limit",
+      "file": "merger_arbitrage.py",
+      "old": "or len(c[\"events\"]) > 256:",
+      "new": "or False:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "event-twice",
+      "rule": "an event has its own name",
+      "file": "merger_arbitrage.py",
+      "old": "            raise NumericalError(\"DUPLICATE_ID\", \"events.id\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "event-kind",
+      "rule": "the kind of an event is known",
+      "file": "merger_arbitrage.py",
+      "old": "            raise NumericalError(\"EVENT_KIND\", \"events.kind\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "event-day",
+      "rule": "an event of the day itself is seen",
+      "file": "merger_arbitrage.py",
+      "old": "(timeline if when <= cutoff else excluded)",
+      "new": "(timeline if when < cutoff else excluded)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_events_and_outcomes_of_the_day_itself"
+      ]
+    },
+    {
+      "id": "event-order",
+      "rule": "events follow their dates",
+      "file": "merger_arbitrage.py",
+      "old": "    timeline.sort(key=lambda x: (x[0], x[1]))\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_events_and_outcomes_of_the_day_itself"
+      ]
+    },
+    {
+      "id": "resolved",
+      "rule": "a finished deal gives no signal",
+      "file": "merger_arbitrage.py",
+      "old": "        reasons.append(\"deal_resolved_by_cutoff\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_events_and_outcomes_of_the_day_itself"
+      ]
+    },
+    {
+      "id": "withdrawn",
+      "rule": "a withdrawn deal is finished",
+      "file": "merger_arbitrage.py",
+      "old": "in (\"completion\", \"withdrawal\") for",
+      "new": "in (\"completion\",) for",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_events_and_outcomes_of_the_day_itself"
+      ]
+    },
+    {
+      "id": "outcome-kind",
+      "rule": "the kind of outcome is known",
+      "file": "merger_arbitrage.py",
+      "old": "        raise NumericalError(\"OUTCOME_STATUS\", \"outcome.status\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_requests"
+      ]
+    },
+    {
+      "id": "outcome-date",
+      "rule": "an outcome has a date",
+      "file": "merger_arbitrage.py",
+      "old": "        raise NumericalError(\"OUTCOME_LABEL_DATE\", \"outcome.labelDate\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "outcome-day",
+      "rule": "an outcome of the day itself is known",
+      "file": "merger_arbitrage.py",
+      "old": "if label_date is not None and label_date <= cutoff:",
+      "new": "if label_date is not None and label_date < cutoff:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_events_and_outcomes_of_the_day_itself"
+      ]
+    },
+    {
+      "id": "visibility-day",
+      "rule": "such an outcome is shown as known",
+      "file": "merger_arbitrage.py",
+      "old": "\"known_at_cutoff\" if label_date <= cutoff",
+      "new": "\"known_at_cutoff\" if label_date < cutoff",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_events_and_outcomes_of_the_day_itself"
+      ]
+    },
+    {
+      "id": "break-discount",
+      "rule": "the break-even counts the time",
+      "file": "merger_arbitrage.py",
+      "old": "(target / discount - failure) / (value - failure)",
+      "new": "(target - failure) / (value - failure)",
+      "expectedFailingTests": [
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_breakeven_reprices_to_market",
+        "test_m61_merger_arbitrage.MergerArbitrageTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "break-zero",
+      "rule": "without a difference there is no break-even",
+      "file": "merger_arbitrage.py",
+      "old": "        if value == failure:\n            breakeven = None",
+      "new": "        if value == failure:\n            breakeven = Fraction(0)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_failure"
+      ]
+    },
+    {
+      "id": "down-percent",
+      "rule": "a loss is over the price",
+      "file": "merger_arbitrage.py",
+      "old": "(failure - target) / target",
+      "new": "(failure - target) / failure if failure else Fraction(-1)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_failure"
+      ]
+    },
+    {
+      "id": "up-down",
+      "rule": "the ratio needs a loss",
+      "file": "merger_arbitrage.py",
+      "old": "if target > failure else None",
+      "new": "if target != failure else None",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_failure"
+      ]
+    },
+    {
+      "id": "inside-low",
+      "rule": "a level below zero is outside",
+      "file": "merger_arbitrage.py",
+      "old": "0 <= breakeven <= 1",
+      "new": "breakeven <= 1",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_failure"
+      ]
+    },
+    {
+      "id": "inside-high",
+      "rule": "a level above one is outside",
+      "file": "merger_arbitrage.py",
+      "old": "0 <= breakeven <= 1",
+      "new": "0 <= breakeven",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_failure"
+      ]
+    },
+    {
+      "id": "outside-days",
+      "rule": "the last date has its own days",
+      "file": "merger_arbitrage.py",
+      "old": "Fraction(365, days_to_outside)",
+      "new": "Fraction(365, days_to_close)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_spread"
+      ]
+    },
+    {
+      "id": "stock-part",
+      "rule": "the share part leaves out the cash",
+      "file": "merger_arbitrage.py",
+      "old": "stock_value = value - active[\"cash\"]",
+      "new": "stock_value = value",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.MergerLimits.test_spread"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "empty",
+      "collar-order",
+      "collar-high",
+      "collar-low-edge",
+      "collar-high-edge",
+      "high-exposure",
+      "outside",
+      "outside-same",
+      "discount-one",
+      "terms-limit",
+      "terms-twice",
+      "terms-day",
+      "visible-day",
+      "latest-date",
+      "terms-age",
+      "terms-age-edge",
+      "market-source",
+      "quote-age-edge",
+      "fail-limit",
+      "fail-twice",
+      "event-limit",
+      "event-twice",
+      "event-kind",
+      "event-day",
+      "event-order",
+      "resolved",
+      "withdrawn",
+      "outcome-kind",
+      "outcome-day",
+      "visibility-day",
+      "break-zero",
+      "down-percent",
+      "up-down",
+      "inside-low",
+      "inside-high",
+      "outside-days",
+      "stock-part"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_m61_merger_arbitrage",
+      "test_carry_merger_limits"
+    ]
+  }
+}

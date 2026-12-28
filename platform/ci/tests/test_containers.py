@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -60,7 +61,11 @@ class ContextMapTests(unittest.TestCase):
         platform = containers.PLATFORM
         built = containers.compose_dockerfiles()
         on_disk = {f"infra/docker/{path.name}" for path in (platform / "infra/docker").glob("Dockerfile*")}
-        self.assertEqual(set(built.values()), on_disk, "every Dockerfile is built by compose and mapped")
+        # Compose starts long-running services. A calculation container lives for one attempt, so its own check builds it (#1521).
+        single_run = {"infra/docker/Dockerfile.calculation"}
+        self.assertIn("infra/docker/Dockerfile.calculation", (platform / "services/calculation-supervisor/check_container.py").read_text())
+        self.assertFalse(single_run & set(built.values()))
+        self.assertEqual(set(built.values()) | single_run, on_disk, "every other Dockerfile is built by compose and mapped")
         mapping = containers.context_map()
         for image, dockerfile in built.items():
             copied = containers.copy_sources((platform / dockerfile).read_text())
@@ -74,8 +79,20 @@ class ContextMapTests(unittest.TestCase):
         self.assertNotIn("apps/api", mapping["web"])
         self.assertIn("apps/api", mapping["api"])
         self.assertEqual({s for s in mapping["quant"] if s.startswith("services/")},
-                         {"services/quant-engine/requirements.txt", "services/quant-engine/main.py"})
+                         {"services/quant-engine/requirements.lock", "services/quant-engine/main.py"})
         self.assertTrue({"services/zk-verifier", "packages/service-contracts"} <= set(mapping["verifier"]))
+
+    def test_the_quant_image_installs_only_the_locked_wheels(self):
+        engine = Path(__file__).resolve().parents[2] / "services/quant-engine"
+        lock = (engine / "requirements.lock").read_text()
+        pins = dict(re.findall(r"^([a-z0-9.-]+)==([0-9.]+) \\$", lock, re.M))
+        asked = [line for line in (engine / "requirements.txt").read_text().splitlines() if line and not line.startswith("#")]
+        for line in asked:
+            name, operator, version = re.fullmatch(r"([a-z-]+)(>=|<)([0-9.]+)", line).groups()
+            pinned, limit = ([int(part) for part in value.split(".")] for value in (pins[name], version))
+            self.assertTrue(pinned >= limit if operator == ">=" else pinned < limit, f"renew requirements.lock: {line}, locked {pins[name]}")
+        self.assertEqual(len(pins), len(re.findall(r"^[^\s#]", lock, re.M)), "every locked package is an exact version")
+        self.assertIn("--require-hashes --only-binary=:all: -r requirements.lock", (engine.parents[1] / "infra/docker/Dockerfile.quant").read_text())
 
     def test_dockerfile_parsing_reads_continuations_flags_and_stages(self):
         text = ("FROM x AS b\n# COPY ignored /x\nCOPY --chown=1:1 a.json \\\n  dir/ ./out/\nCOPY --from=b /build/bin /bin\n"
@@ -285,24 +302,26 @@ class RequiredContainersTests(unittest.TestCase):
 
 class RequiredEntryPointTests(unittest.TestCase):
     """#963 end to end: the lane's own report, written by run.containers(), decides `aggregate.main()`, the command
-    the Platform / Required job runs. Other lanes are synthetic passing reports; the identity is fixed."""
+    the Platform / Required job runs. Other lanes are synthetic passing reports; the identity
+    is fixed, and so is the workflow run, because Required refuses a report from any other run (#1223)."""
 
     IDENTITY = {"revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "dirty": False}
 
-    def required(self, decided, smoke=SMOKE_OK, job=None, drop_report=False):
+    def required(self, decided, smoke=SMOKE_OK, job=None, drop_report=False, producing_run="100"):
         with tempfile.TemporaryDirectory() as directory:
             results = Path(directory)
             with patch.object(run, "RESULTS", results), patch.object(run, "identity", return_value=dict(self.IDENTITY)), \
                     patch.object(aggregate, "RESULTS", results), patch.object(aggregate, "identity", return_value=dict(self.IDENTITY)), \
                     patch.object(containers, "assess", return_value=decided), patch("sys.stdout"), \
                     patch.dict(os.environ, {"CI_CONTAINER_SMOKE_OUTPUT": str(results / "smoke"), "GITHUB_SHA": "candidate",
-                                            "CI_VALIDATION_TIER": "pr"}):
+                                            "CI_VALIDATION_TIER": "pr", "GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "1",
+                                            "GITHUB_JOB": "synthetic"}):
                 os.environ.pop("GITHUB_STEP_SUMMARY", None)
                 lane_code = run.containers(event="pull_request", smoke=smoke)
                 from test_runner import passing_reports
                 for lane, report in passing_reports(required_lanes("pr")).items():
                     if lane != "containers":
-                        (results / f"{lane}.json").write_text(json.dumps(report))
+                        (results / f"{lane}.json").write_text(json.dumps({**report, "producer": {**run.producer(), "run_id": producing_run}}))
                 if drop_report:
                     (results / "containers.json").unlink()
                 jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
@@ -316,6 +335,11 @@ class RequiredEntryPointTests(unittest.TestCase):
     AFFECTED = {"affected": True, "images": {"web": ["platform/apps/web/x.ts"]}, "changed_paths": 1,
                 "reason": "affected: 1 of 1 changed paths reach web"}
     UNAFFECTED = {"affected": False, "images": {}, "changed_paths": 2, "reason": "not affected: 0 of 2 changed paths in any Docker context"}
+
+    def test_passing_reports_of_another_run_fail_required(self):
+        _, code, required, check = self.required(self.UNAFFECTED, producing_run="99")
+        self.assertEqual((code, required["status"], check["status"]), (1, "failed", "passed"))
+        self.assertEqual({item["reason"] for item in required["checks"] if item["status"] == "failed"}, {"foreign_run"})
 
     def test_affected_build_failure_fails_required_with_the_smoke_as_first_failure(self):
         lane_code, code, required, check = self.required(self.AFFECTED, smoke=SMOKE_FAIL)

@@ -1,0 +1,266 @@
+{
+  "model": "GF-M22",
+  "module": "gefi_quant/accretion_dated.py",
+  "producerVersion": "accretion-dated-shares-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "accretion_dated.py",
+      "old": "        raise NumericalError(\"SHARE_TIMING_POLICY_REQUIRED\",\"shareTimingPolicy\")",
+      "new": "        raise NumericalError(\"SHARE_TIMING_POLICY_REQUIRED\",\"shareTimingPolicy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "policy",
+      "rule": "only the known policy is used",
+      "file": "accretion_dated.py",
+      "old": "        raise NumericalError(\"SHARE_TIMING_POLICY_REQUIRED\",\"shareTimingPolicy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_invalid_dates_terms_policy_and_sources_fail_without_mutation",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "event-limit",
+      "rule": "the number of splits has a limit",
+      "file": "accretion_dated.py",
+      "old": "if not isinstance(events,list) or len(events)>120:",
+      "new": "if not isinstance(events,list):",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.ShareResultLimits.test_split_events"
+      ]
+    },
+    {
+      "id": "event-first",
+      "rule": "a split can fall on the first day",
+      "file": "accretion_dated.py",
+      "old": "if not first <= date < end or",
+      "new": "if not first < date < end or",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice"
+      ]
+    },
+    {
+      "id": "event-last",
+      "rule": "a split falls before the end",
+      "file": "accretion_dated.py",
+      "old": "if not first <= date < end or",
+      "new": "if not first <= date <= end or",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_invalid_dates_terms_policy_and_sources_fail_without_mutation",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "event-twice",
+      "rule": "one split a day",
+      "file": "accretion_dated.py",
+      "old": "date <= prior",
+      "new": "date < prior",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_invalid_dates_terms_policy_and_sources_fail_without_mutation"
+      ]
+    },
+    {
+      "id": "ratio-swapped",
+      "rule": "a split of two for one doubles",
+      "file": "accretion_dated.py",
+      "old": "Fraction(integer(event[\"numerator\"],1,1000000,\"splitNumerator\"),integer(event[\"denominator\"],1,1000000,\"splitDenominator\"))",
+      "new": "Fraction(integer(event[\"denominator\"],1,1000000,\"splitDenominator\"),integer(event[\"numerator\"],1,1000000,\"splitNumerator\"))",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_leap_close_split_and_exact_exclusive_date_weighting",
+        "test_accretion_dated.DatedAccretionTests.test_midperiod_split_has_independent_daily_share_reference",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_split_before_close_adjusts_both_price_basis_and_issuance_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_two_intraperiod_splits_compose_without_losing_the_acquired_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "issue-date",
+      "rule": "new shares count from the closing",
+      "file": "accretion_dated.py",
+      "old": "if start >= close else",
+      "new": "if start > close else",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_leap_close_split_and_exact_exclusive_date_weighting",
+        "test_accretion_dated.DatedAccretionTests.test_midperiod_split_has_independent_daily_share_reference",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_split_before_close_adjusts_both_price_basis_and_issuance_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_two_intraperiod_splits_compose_without_losing_the_acquired_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "issue-split",
+      "rule": "new shares split too",
+      "file": "accretion_dated.py",
+      "old": "issued = newly_issued*factor if",
+      "new": "issued = newly_issued if",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_leap_close_split_and_exact_exclusive_date_weighting",
+        "test_accretion_dated.DatedAccretionTests.test_midperiod_split_has_independent_daily_share_reference",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_split_before_close_adjusts_both_price_basis_and_issuance_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_two_intraperiod_splits_compose_without_losing_the_acquired_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "close-boundary",
+      "rule": "the closing divides a period",
+      "file": "accretion_dated.py",
+      "old": "*([close] if a < close < b else [])",
+      "new": "*([])",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_midperiod_split_has_independent_daily_share_reference",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_split_before_close_adjusts_both_price_basis_and_issuance_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_two_intraperiod_splits_compose_without_losing_the_acquired_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "split-boundary",
+      "rule": "a split divides a period",
+      "file": "accretion_dated.py",
+      "old": "*[d for d in splits if a < d < b],",
+      "new": "",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_midperiod_split_has_independent_daily_share_reference",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_split_before_close_adjusts_both_price_basis_and_issuance_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_two_intraperiod_splits_compose_without_losing_the_acquired_cohort",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "factor-reset",
+      "rule": "splits add up over the periods",
+      "file": "accretion_dated.py",
+      "old": "    for period in forecast[\"periods\"]:\n        a,b",
+      "new": "    for period in forecast[\"periods\"]:\n        factor = Fraction(1)\n        a,b",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "baseline-total",
+      "rule": "the baseline uses the old shares",
+      "file": "accretion_dated.py",
+      "old": "[\"standaloneBuyerNetIncomeMinor\"]))/weighted_buyer",
+      "new": "[\"standaloneBuyerNetIncomeMinor\"]))/weighted_total",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "change-sign",
+      "rule": "a rise is positive",
+      "file": "accretion_dated.py",
+      "old": "change = eps-standalone",
+      "new": "change = standalone-eps",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "needed-owned",
+      "rule": "the synergy counts for the owned part",
+      "file": "accretion_dated.py",
+      "old": "(standalone*weighted_total-income)/owned",
+      "new": "(standalone*weighted_total-income)",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_dated.DatedAccretionTests.test_midperiod_split_has_independent_daily_share_reference",
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "needed-round",
+      "rule": "the synergy is rounded up",
+      "file": "accretion_dated.py",
+      "old": "str(checked(-(-required.numerator//required.denominator)))",
+      "new": "str(checked(required.numerator//required.denominator))",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "digest-order",
+      "rule": "the digest does not depend on the order",
+      "file": "accretion_dated.py",
+      "old": "sort_keys=True",
+      "new": "sort_keys=False",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_native_dated_share_references_and_full_observations",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_reference_study_replays",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "digest-financing",
+      "rule": "the loan has its own digest",
+      "file": "accretion_dated.py",
+      "old": "_digest(f[\"acquisitionDebt\"])",
+      "new": "_digest(f[\"acquisitionDebt\"][\"currency\"])",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "context-shift",
+      "rule": "each cell has its own source",
+      "file": "accretion_dated.py",
+      "old": "zip(result[\"cells\"],contexts[1:])",
+      "new": "zip(result[\"cells\"],contexts)",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "event-limit"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_accretion_dated",
+      "test_merger_forecast_limits"
+    ]
+  }
+}

@@ -1,0 +1,466 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M52",
+  "slug": "cross-sectional-mean-reversion",
+  "views": [
+    {
+      "id": "value-first-period",
+      "title": "Value of one unit of money put into the trading rule, by date, in the first test period",
+      "shows": "How one unit of money put into the paper trading rule grows or shrinks after trading costs and borrowing fees, in each of the made-up markets.",
+      "doesNotShow": "It does not show a result that could be traded, and where borrowed shares run out some of the trades could not have been made.",
+      "form": "line",
+      "unit": "value of one unit put in",
+      "units": [
+        {
+          "label": "value of one unit put in",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm52-nested-replay/attempt-1.json",
+          "sha256": "6f8529f2a7ee15ed2d4e5bdf8fd97a70569e5efd12128e793fa47fefa55a0714"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.1.0.json",
+          "sha256": "3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "windows[0].output.dated",
+          "recorded": 27,
+          "kept": 27,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "windows[2].output.dated",
+          "recorded": 27,
+          "kept": 27,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "windows[4].output.dated",
+          "recorded": 25,
+          "kept": 25,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "windows[6].output.dated",
+          "recorded": 27,
+          "kept": 27,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "swing-back",
+          "label": "Prices that swing back",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 0,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "keep-direction",
+          "label": "Prices that keep their direction",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 1,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "change",
+          "label": "Prices that change their behaviour",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 2,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "borrow-stress",
+          "label": "Borrowed shares run out",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 3,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "The market with prices that change their behaviour has no value on the first dates, because its test period starts later.",
+      "test": {
+        "name": "Paper trading test on made-up markets",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "cross-sectional-reversion-1.0.0",
+            "source": "result",
+            "place": "windows[0].output.modelVersion"
+          },
+          {
+            "text": "cross-sectional-reversion-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_nested_numerical_evaluation_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-15","at":[0,0,null,0],"values":["1.000000000000","1.000000000000",null,"1.000000000000"],"cells":[]},
+        {"order":"2028-02-16","at":[1,1,null,1],"values":["1.000000000000","1.000000000000",null,"1.000000000000"],"cells":[]},
+        {"order":"2028-02-17","at":[2,2,0,2],"values":["1.000000000000","1.000000000000","1.000000000000","1.000000000000"],"cells":[]},
+        {"order":"2028-02-18","at":[3,3,1,3],"values":["1.000000000000","1.000000000000","1.000000000000","1.000000000000"],"cells":[]},
+        {"order":"2028-02-19","at":[4,4,2,4],"values":["1.000000000000","1.000000000000","1.000000000000","1.000000000000"],"cells":[]},
+        {"order":"2028-02-20","at":[5,5,3,5],"values":["1.001063881377","0.998528052582","1.000791868060","0.998220491901"],"cells":[]},
+        {"order":"2028-02-21","at":[6,6,4,6],"values":["1.004900196767","0.997501641098","1.002328092048","1.000947952060"],"cells":[]},
+        {"order":"2028-02-22","at":[7,7,5,7],"values":["1.004300136311","0.996491643436","1.003702606129","0.999848119119"],"cells":[]},
+        {"order":"2028-02-23","at":[8,8,6,8],"values":["1.002723208784","0.995471822730","1.005079879475","0.999852581491"],"cells":[]},
+        {"order":"2028-02-24","at":[9,9,7,9],"values":["1.000659940146","0.994466611880","1.003812089216","1.000700511848"],"cells":[]},
+        {"order":"2028-02-25","at":[10,10,8,10],"values":["1.002345632234","0.993463943401","1.003505349914","0.998823657069"],"cells":[]},
+        {"order":"2028-02-26","at":[11,11,9,11],"values":["1.001379459960","0.992426435233","1.003181548847","0.999852996264"],"cells":[]},
+        {"order":"2028-02-27","at":[12,12,10,12],"values":["1.003957824647","0.991421282033","1.002834452106","1.000690558004"],"cells":[]},
+        {"order":"2028-02-28","at":[13,13,11,13],"values":["1.002564729871","0.990395085133","1.000198803028","0.997955833798"],"cells":[]},
+        {"order":"2028-02-29","at":[14,14,12,14],"values":["0.998447691361","0.989347526545","0.998217763787","1.000387451077"],"cells":[]},
+        {"order":"2028-03-01","at":[15,15,13,15],"values":["1.001387427801","0.988332281012","0.996240742125","1.001921046185"],"cells":[]},
+        {"order":"2028-03-02","at":[16,16,14,16],"values":["1.000193026754","0.987313319727","0.994277439309","0.999651384542"],"cells":[]},
+        {"order":"2028-03-03","at":[17,17,15,17],"values":["1.000056023524","0.986307646765","0.992331654328","1.001616475163"],"cells":[]},
+        {"order":"2028-03-04","at":[18,18,16,18],"values":["0.999337839407","0.985304469771","0.990369622206","0.998850696459"],"cells":[]},
+        {"order":"2028-03-05","at":[19,19,17,19],"values":["0.999468278682","0.984297120640","0.988395737504","0.998755281879"],"cells":[]},
+        {"order":"2028-03-06","at":[20,20,18,20],"values":["0.999002605913","0.983306863371","0.986462254601","1.002424696820"],"cells":[]},
+        {"order":"2028-03-07","at":[21,21,19,21],"values":["1.003776033062","0.982313641932","0.984492012835","1.001626527943"],"cells":[]},
+        {"order":"2028-03-08","at":[22,22,20,22],"values":["1.002322157911","0.981307554853","0.982545883140","1.005279449294"],"cells":[]},
+        {"order":"2028-03-09","at":[23,23,21,23],"values":["1.002494517085","0.980296825576","0.980602358192","1.004830484096"],"cells":[]},
+        {"order":"2028-03-10","at":[24,24,22,24],"values":["1.002410039357","0.979323455613","0.978635231731","1.007066287946"],"cells":[]},
+        {"order":"2028-03-11","at":[25,25,23,25],"values":["1.000866420611","0.978321354303","0.976674647182","1.007346959695"],"cells":[]},
+        {"order":"2028-03-12","at":[26,26,24,26],"values":["1.001489972405","0.977309870477","0.974723313331","1.003816958053"],"cells":[]}
+      ]
+    },
+    {
+      "id": "value-second-period",
+      "title": "Value of one unit of money put into the trading rule, by date, in the second test period",
+      "shows": "How one unit of money put into the paper trading rule grows or shrinks after trading costs and borrowing fees, in each of the made-up markets.",
+      "doesNotShow": "It does not show a result that could be traded, and where borrowed shares run out some of the trades could not have been made.",
+      "form": "line",
+      "unit": "value of one unit put in",
+      "units": [
+        {
+          "label": "value of one unit put in",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm52-nested-replay/attempt-1.json",
+          "sha256": "6f8529f2a7ee15ed2d4e5bdf8fd97a70569e5efd12128e793fa47fefa55a0714"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.1.0.json",
+          "sha256": "3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "windows[1].output.dated",
+          "recorded": 27,
+          "kept": 27,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "windows[3].output.dated",
+          "recorded": 27,
+          "kept": 27,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "windows[5].output.dated",
+          "recorded": 25,
+          "kept": 25,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "windows[7].output.dated",
+          "recorded": 27,
+          "kept": 27,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "swing-back",
+          "label": "Prices that swing back",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 0,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "keep-direction",
+          "label": "Prices that keep their direction",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 1,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "change",
+          "label": "Prices that change their behaviour",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 2,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "borrow-stress",
+          "label": "Borrowed shares run out",
+          "role": "result",
+          "unit": "value of one unit put in",
+          "list": 3,
+          "field": "researchEquity",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "The market with prices that change their behaviour has no value on the first dates, because its test period starts later.",
+      "test": {
+        "name": "Paper trading test on made-up markets",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "cross-sectional-reversion-1.0.0",
+            "source": "result",
+            "place": "windows[0].output.modelVersion"
+          },
+          {
+            "text": "cross-sectional-reversion-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_nested_numerical_evaluation_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-03-10","at":[0,0,null,0],"values":["1.000000000000","1.000000000000",null,"1.000000000000"],"cells":[]},
+        {"order":"2028-03-11","at":[1,1,null,1],"values":["1.000000000000","1.000000000000",null,"1.000000000000"],"cells":[]},
+        {"order":"2028-03-12","at":[2,2,0,2],"values":["1.000000000000","1.000000000000","1.000000000000","1.000000000000"],"cells":[]},
+        {"order":"2028-03-13","at":[3,3,1,3],"values":["1.000000000000","1.000000000000","1.000000000000","1.000000000000"],"cells":[]},
+        {"order":"2028-03-14","at":[4,4,2,4],"values":["1.000000000000","1.000000000000","1.000000000000","1.000000000000"],"cells":[]},
+        {"order":"2028-03-15","at":[5,5,3,5],"values":["0.946036726654","1.097652299813","1.095736565651","1.013913671096"],"cells":[]},
+        {"order":"2028-03-16","at":[6,6,4,6],"values":["0.943650100717","1.096830879102","1.094022932437","1.015433496750"],"cells":[]},
+        {"order":"2028-03-17","at":[7,7,5,7],"values":["0.942332390202","1.096003041053","1.092369977985","1.016062838829"],"cells":[]},
+        {"order":"2028-03-18","at":[8,8,6,8],"values":["0.945599386954","1.095203938418","1.090649455238","1.013489047851"],"cells":[]},
+        {"order":"2028-03-19","at":[9,9,7,9],"values":["0.947324010257","1.094008735852","1.088479856586","1.015566872063"],"cells":[]},
+        {"order":"2028-03-20","at":[10,10,8,10],"values":["0.945742514753","1.092982956093","1.086499631567","1.015088238339"],"cells":[]},
+        {"order":"2028-03-21","at":[11,11,9,11],"values":["0.943517906989","1.091940808913","1.084501113071","1.016820210881"],"cells":[]},
+        {"order":"2028-03-22","at":[12,12,10,12],"values":["0.943159669143","1.090924012207","1.082489763409","1.019017896417"],"cells":[]},
+        {"order":"2028-03-23","at":[13,13,11,13],"values":["0.942690842905","1.089887901826","1.080442004149","1.017794424697"],"cells":[]},
+        {"order":"2028-03-24","at":[14,14,12,14],"values":["0.942221920297","1.088860834478","1.078486146833","1.018697932707"],"cells":[]},
+        {"order":"2028-03-25","at":[15,15,13,15],"values":["0.939443780829","1.087812414967","1.076484625464","1.021649292174"],"cells":[]},
+        {"order":"2028-03-26","at":[16,16,14,16],"values":["0.943042289793","1.086779301447","1.074509402084","1.022360673077"],"cells":[]},
+        {"order":"2028-03-27","at":[17,17,15,17],"values":["0.940597622910","1.085712369935","1.072503789488","1.023484026203"],"cells":[]},
+        {"order":"2028-03-28","at":[18,18,16,18],"values":["0.941753132256","1.084670723540","1.070533941148","1.024632508409"],"cells":[]},
+        {"order":"2028-03-29","at":[19,19,17,19],"values":["0.940733384009","1.083619677859","1.068540832035","1.028750733757"],"cells":[]},
+        {"order":"2028-03-30","at":[20,20,18,20],"values":["0.942167407636","1.082579329997","1.066566186957","1.029950683730"],"cells":[]},
+        {"order":"2028-03-31","at":[21,21,19,21],"values":["0.941072714470","1.081568427887","1.064583149774","1.031605970773"],"cells":[]},
+        {"order":"2028-04-01","at":[22,22,20,22],"values":["0.938387616295","1.080569028729","1.062612275743","1.031831971131"],"cells":[]},
+        {"order":"2028-04-02","at":[23,23,21,23],"values":["0.939526559424","1.079561303075","1.060665466563","1.031640405630"],"cells":[]},
+        {"order":"2028-04-03","at":[24,24,22,24],"values":["0.939914792580","1.078533762256","1.058733396179","1.030874540059"],"cells":[]},
+        {"order":"2028-04-04","at":[25,25,23,25],"values":["0.937493665074","1.077507774773","1.056735807416","1.029438179290"],"cells":[]},
+        {"order":"2028-04-05","at":[26,26,24,26],"values":["0.938309812031","1.076491558015","1.054785098349","1.030231607010"],"cells":[]}
+      ]
+    },
+    {
+      "id": "chosen-and-fixed-settings",
+      "title": "Result with the settings that the model chose and with fixed settings",
+      "shows": "For each made-up market and test period, the gain or loss after trading costs and borrowing fees, with settings chosen on earlier prices and with settings that were fixed before the test.",
+      "doesNotShow": "It does not show a result that could be traded, and where borrowed shares run out some of the trades could not have been made.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Market and test period",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm52-nested-replay/attempt-1.json",
+          "sha256": "6f8529f2a7ee15ed2d4e5bdf8fd97a70569e5efd12128e793fa47fefa55a0714"
+        },
+        {
+          "id": "windows",
+          "path": "platform/evaluation/results/gfm52-nested-replay/window-readback.json",
+          "sha256": "35dde2e9fef3651edc32d839caea69657408bbf1bca95097985bfc40657430e1"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.1.0.json",
+          "sha256": "3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "windows",
+          "place": "windows",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "chosen",
+          "label": "Settings chosen on earlier prices",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "rawDiagnosticNetReturn",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "fixed",
+          "label": "Fixed settings",
+          "role": "comparison",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "fixedCandidateNetReturn",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "borrow",
+          "label": "Check that the shares could be borrowed, as recorded",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "borrowExecutionStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up markets",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "cross-sectional-reversion-1.0.0",
+            "source": "result",
+            "place": "windows[0].output.modelVersion"
+          },
+          {
+            "text": "cross-sectional-reversion-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_nested_numerical_evaluation_not_empirical_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Prices that swing back, first period","at":[0],"values":["0.001489972405","-0.001630990814"],"cells":["passed_supplied_boolean_checks"]},
+        {"order":"2","name":"Prices that swing back, second period","at":[1],"values":["-0.061690187969","0.010277520751"],"cells":["passed_supplied_boolean_checks"]},
+        {"order":"3","name":"Prices that keep their direction, first period","at":[2],"values":["-0.022690129523","-0.022706030326"],"cells":["passed_supplied_boolean_checks"]},
+        {"order":"4","name":"Prices that keep their direction, second period","at":[3],"values":["0.076491558015","0.078418418603"],"cells":["passed_supplied_boolean_checks"]},
+        {"order":"5","name":"Prices that change their behaviour, first period","at":[4],"values":["-0.025276686669","-0.025276686669"],"cells":["passed_supplied_boolean_checks"]},
+        {"order":"6","name":"Prices that change their behaviour, second period","at":[5],"values":["0.054785098349","0.054785098349"],"cells":["passed_supplied_boolean_checks"]},
+        {"order":"7","name":"Borrowed shares run out, first period","at":[6],"values":["0.003816958053","-0.008097061115"],"cells":["unavailable"]},
+        {"order":"8","name":"Borrowed shares run out, second period","at":[7],"values":["0.030231607010","0.042838080043"],"cells":["unavailable"]}
+      ]
+    }
+  ]
+}

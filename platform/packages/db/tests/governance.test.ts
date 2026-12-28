@@ -17,6 +17,7 @@ import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { createApp } from '../../../apps/api/src/index';
 import type { GovernanceObservation, GovernanceAdapter, DeploymentRequest, DeploymentReport } from '../../../apps/api/src/governance';
+import { verifyAuditChains } from '../src/audit-chain';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 const url = process.env.TEST_GOVERNANCE_DATABASE_URL, restore = process.env.RESTORE_GOVERNANCE_DATABASE_URL;
@@ -26,7 +27,7 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 let db: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>, observation: GovernanceObservation;
 const baseObservation = (): GovernanceObservation => ({ supported: true, manifestDigest: sha('synthetic manifest fixture'), datasetDigests: [sha('public synthetic dataset')], policyDigest: sha('fixture research policy'), proof: { status: 'passed', artifactDigest: sha('synthetic proof fixture, not a native proof') }, evaluation: { status: 'passed', artifactDigest: sha('synthetic evaluation fixture') }, monitoringPolicyDigest: sha('fixture monitoring policy'), allowedEnvironments: ['research', 'paper'] });
 const adapter: GovernanceAdapter = { inspect: () => structuredClone(observation) };
-const security: ApiSecurity = { mode: 'authenticated', audience: 'gefi-fixture', verifyIdentity: async (request) => { const i = Number(request.headers.get('authorization')?.split('_').at(-1)); const now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: `github|${101 + i}`, aud: 'gefi-fixture', iat: now - 1, exp: now + 120 } }; } };
+const security: ApiSecurity = { mode: 'authenticated', identityEnvironment: 'dev', audience: 'gefi-fixture', verifyIdentity: async (request) => { const i = Number(request.headers.get('authorization')?.split('_').at(-1)); const now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: `github|${101 + i}`, aud: 'gefi-fixture', iat: now - 1, exp: now + 120 } }; } };
 const app = () => createApp(repo, org, security, undefined, adapter);
 async function request(i: number, path: string, method = 'GET', body?: unknown, key = 'fixture', instance = app()) {
     return instance.request('/v1' + path, { method, headers: { authorization: `Bearer gho_${i}`, 'content-type': 'application/json', 'Idempotency-Key': key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -73,6 +74,23 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         expect(detail.releases.every((r: {
             executionState: string;
         }) => r.executionState === 'not_executed')).toBe(true);
+    });
+    // #1275: the decision made through the route is sealed in the audit chain, so editing its row afterwards is found.
+    it('names a decision that was edited after it was recorded', async () => {
+        const r = await approved();
+        const [decision] = await db `select id, reason from governance_events where review_id=${r.id} and kind='decision.recorded'`;
+        const [event] = await db `select id, payload from audit_events where payload->>'eventId'=${decision!.id}`;
+        expect(event!.payload.record).toMatchObject({ table: 'governance_events', id: decision!.id });
+        const chain = async () => (await verifyAuditChains(url!)).organizations.find(row => row.organizationId === org)!;
+        const edit = (reason: string) => db.begin(async tx => {
+            await tx `select set_config('session_replication_role', 'replica', true)`;
+            await tx `update governance_events set reason=${reason} where id=${decision!.id}`;
+        });
+        expect((await chain()).ok).toBe(true);
+        await edit('Another reason');
+        try { expect((await chain()).broken).toMatchObject({ reason: 'record_changed', eventId: event!.id }); }
+        finally { await edit(decision!.reason); }
+        expect((await chain()).ok).toBe(true);
     });
     it('rejects self-review and caller-provided approval/evidence fields', async () => {
         const input = { modelId: model, artifactId: artifact, intendedUse: 'fixture', reviewerIds: [users[1]], reason: 'fixture' };
@@ -694,7 +712,7 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             expect(calls).toHaveLength(3);
             expect((await rows(authorization.id)).map(r => r.kind)).toEqual(['completed', 'dispatched']);
         });
-        it('records failures and identity mismatches without accepting them as executed', async () => {
+        it('records failures without accepting them as executed', async () => {
             const failed = await authorized('exec-failed');
             behaviour = async (request) => report(request, { state: 'failed', deploymentRef: null, detailCode: 'runtime_health_check_failed' });
             const f = await execute(failed.authorization.id);
@@ -703,22 +721,23 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             const silent = await authorized('exec-no-ref');
             behaviour = async (request) => report(request, { deploymentRef: null });
             expect(await (await execute(silent.authorization.id)).json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'completed_without_deployment_ref' } });
-            for (const [key, patch] of [
-                ['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }],
-                ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }],
-                ['exec-other-policy', { monitoringPolicyDigest: sha('another policy') }], ['exec-other-target', { targetId: randomUUID() }],
-            ] as const) {
-                const { authorization } = await authorized(key);
-                behaviour = async (request) => report(request, patch as Partial<DeploymentReport>);
-                const response = await execute(authorization.id);
-                expect(response.status).toBe(502);
-                const body = await response.json();
-                expect(body).toMatchObject({ executionState: 'identity_mismatch', execution: { kind: 'identity_mismatch', detailCode: 'adapter_identity_mismatch', artifactDigest: fixtureDigest } });
-                behaviour = async (request) => report(request);
-                const replay = await execute(authorization.id);
-                expect(replay.status).toBe(200);
-                expect((await replay.json()).executionState).toBe('identity_mismatch');
-            }
+        });
+        // One test per field: each authorizes and executes a release, and all of them in one test came close to its time limit.
+        it.each([
+            ['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }],
+            ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }],
+            ['exec-other-policy', { monitoringPolicyDigest: sha('another policy') }], ['exec-other-target', { targetId: randomUUID() }],
+        ] as const)('records an identity mismatch without accepting it as executed: %s', async (key, patch) => {
+            const { authorization } = await authorized(key);
+            behaviour = async (request) => report(request, patch as Partial<DeploymentReport>);
+            const response = await execute(authorization.id);
+            expect(response.status).toBe(502);
+            const body = await response.json();
+            expect(body).toMatchObject({ executionState: 'identity_mismatch', execution: { kind: 'identity_mismatch', detailCode: 'adapter_identity_mismatch', artifactDigest: fixtureDigest } });
+            behaviour = async (request) => report(request);
+            const replay = await execute(authorization.id);
+            expect(replay.status).toBe(200);
+            expect((await replay.json()).executionState).toBe('identity_mismatch');
         });
         it('executes paper promotion, rollback and retirement with their own action and target', async () => {
             const research = await authorized('exec-lineage-research');
@@ -854,6 +873,11 @@ describe.skipIf(!url || !restore)('restored governance history', () => {
                 }).id)))]));
             const expected = await source.transaction(tenant.id, async (s) => normalized(s)), actual = await target.transaction(tenant.id, async (s) => { expect(s.governanceReviews.length).toBeGreaterThan(0); expect(s.governanceEvents.some(e => e.kind === 'decision.recorded')).toBe(true); expect(s.releaseAuthorizations.some(r => r.status === 'blocked')).toBe(true); expect(s.releaseAuthorizations.some(r => r.action === 'rollback' && r.status === 'authorized')).toBe(true); expect(s.releaseExecutions.some(e => e.kind === 'completed' && e.action === 'rollback')).toBe(true); expect(s.releaseExecutions.some(e => e.kind === 'identity_mismatch')).toBe(true); return normalized(s); });
             expect(actual).toEqual(expected);
+            for (const database of [url!, restore!]) {
+                const chains = await verifyAuditChains(database);
+                expect(chains.ok, JSON.stringify(chains)).toBe(true);
+                expect(chains.organizations.find(row => row.organizationId === tenant.id)!.intactThrough).toBeGreaterThan(0);
+            }
         }
         finally {
             await source.close();

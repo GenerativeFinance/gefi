@@ -1,8 +1,11 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
+import { CashNeedView } from "@/components/m8/cash-need-view";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import {
+  breachLines,
   cashObservations,
   incompatibleCashObservations,
   type CashObservation,
@@ -45,13 +48,15 @@ export default async function ObservedScenarios({
     baseline?: string | string[];
     comparison?: string | string[];
     runtime?: string | string[];
+    need?: string | string[];
   }>;
 }) {
+  const params = await searchParams;
   const {
     baseline = "constant-burn",
     comparison = "growth-differs-from-static",
     runtime = "typescript",
-  } = await searchParams;
+  } = params;
   const first = cashObservations.cases.find((entry) => entry.id === baseline);
   const second = cashObservations.cases.find(
     (entry) => entry.id === comparison,
@@ -97,10 +102,13 @@ export default async function ObservedScenarios({
         </div>
       </div>
       <Form
-        key={JSON.stringify([baseline, comparison, runtime])}
         action={route}
         className="card row"
       >
+        {/* Keeps the cash need case chosen further down the page (#1550). */}
+        {typeof params.need === "string" && (
+          <input type="hidden" name="need" value={params.need} />
+        )}
         {(
           [
             ["Baseline case", "baseline", first],
@@ -142,6 +150,7 @@ export default async function ObservedScenarios({
           </select>
         </label>
         <button className="btn p">Compare recorded cases</button>
+        <FieldsFollowPage values={{ baseline: first?.id ?? "", comparison: second?.id ?? "", runtime: runtimeKey ? String(runtime) : "" }} />
       </Form>
       {left && right && first && second ? (
         <section className="card col" aria-label="Recorded cash comparison">
@@ -158,6 +167,27 @@ export default async function ObservedScenarios({
             {selectedRuntime} · Source revision{" "}
             <code>{cashObservations.sourceRevision}</code>.
           </p>
+          <div className="col" data-testid="first-breach">
+            <h3 className="b">When cash first falls below the threshold</h3>
+            <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {breachLines(
+                { id: first.id, run: left, thresholdMinor: first.input.thresholdMinor },
+                { id: second.id, run: right, thresholdMinor: second.input.thresholdMinor },
+              ).map((line) => (
+                <li key={line.role} className="any">
+                  <b>
+                    {line.role}, {line.id}:
+                  </b>{" "}
+                  {line.text}
+                </li>
+              ))}
+            </ul>
+            <p className="sm mu">
+              Cash equal to the threshold is not below it. The zero-cash date is
+              a separate test, shown in the table. These are numerical test
+              cases, not a treasury plan.
+            </p>
+          </div>
           <div
             className="tw"
             tabIndex={0}
@@ -321,6 +351,7 @@ export default async function ObservedScenarios({
           Select two known cases and a recorded runtime.
         </StatePanel>
       )}
+      <CashNeedView params={params} action={route} />
       <Link className="btn" href="/scenarios">
         Back to Scenario Studio
       </Link>

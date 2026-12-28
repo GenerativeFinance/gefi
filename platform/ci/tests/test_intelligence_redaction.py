@@ -149,7 +149,7 @@ class Leakage(unittest.TestCase):
         self.assertEqual(record["message"], "failed after using [REDACTED:stripe_key] and [REDACTED:google_api_key];"
                                             " artifact " + DIGEST)
         log = record["steps"][1]["log"]
-        for marker in ["GITHUB_TOKEN=[REDACTED:github_token]", "Bearer [REDACTED:authorization]",
+        for marker in ["GITHUB_TOKEN=[REDACTED:github_token]", "Authorization: [REDACTED:authorization]",
                        "https://[REDACTED:url_userinfo]@git.example.invalid", "[REDACTED:aws_access_key_id]",
                        "[REDACTED:private_key]", "jwt=[REDACTED:jwt]",
                        "literal url-encoded [REDACTED:known_secret]", "literal base64 [REDACTED:known_secret]"]:

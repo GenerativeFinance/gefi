@@ -20,6 +20,10 @@
 .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
 .legend { list-style: none; padding: 0; margin: 0; gap: 14px; flex-wrap: wrap; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+/* In a narrow card the label goes above its value: side by side, a long label leaves the value a few letters wide. */
+.cards :global(.kvs) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.cards :global(.kvs dd) { margin-bottom: 8px; }
+.reference > summary { min-height: 44px; display: list-item; align-content: center; }
 .cell { overflow-wrap: anywhere; }
 .search { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .search input { min-height: 44px; min-width: min(100%, 260px); }
@@ -42,4 +46,4 @@
 }
 .toggle[aria-pressed="true"] { border-color: var(--prit); font-weight: 600; }
 /* The board is page chrome, not a report: printing /reports prints only what the report builder prints. */
-@media print { .board { display: none !important; } }
+@media print { .board, .reference { display: none !important; } }

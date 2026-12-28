@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,9 +6,12 @@ import { Fragment } from "react";
 import { SiteIcon } from "@/components/site/icon";
 import { ExampleChecksBadge } from "@/components/site/example-checks";
 import {
-  AVAILABILITY_LABEL, JOBS, catalogueExampleRows, catalogueResultKind, catalogueSummary, describeCatalogueQuery, filterInventory,
+  AVAILABILITY_LABEL, JOBS, catalogueExampleRows, catalogueResultKind, catalogueSummary,
   type Availability, type InventoryEntry,
 } from "@/lib/site/inventory";
+import { EvidenceChipLink } from "@/components/site/model-evidence";
+import { describePublicCatalogue, filterPublicCatalogue, isEvidenceFilter } from "@/lib/m8/model-register-filter";
+import { modelEvidenceFor } from "@/lib/site/model-evidence";
 import { RESULT_KINDS, RESULT_KIND_ORDER } from "@/lib/m8/result-kind";
 import { pct, runFor, runwayText } from "@/lib/site/runway-example";
 
@@ -19,17 +23,18 @@ export const metadata: Metadata = publicPageMetadata("/explore/models", {
 // Design source: canvas "GeFi public website — results & privacy" · Models
 // Filters are plain GET links and a GET search form, so the page works without script.
 
-type Params = { q?: string | string[]; job?: string | string[]; availability?: string | string[] };
+type Params = { q?: string | string[]; job?: string | string[]; availability?: string | string[]; evidence?: string | string[] };
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 const AVAIL_ORDER: Availability[] = ["run", "sample", "spec", "down"];
 const ST_CLASS: Record<Availability, string> = { run: "run", sample: "sample", spec: "spec", down: "down" };
 const ST_ICON: Record<Availability, string> = { run: "check", sample: "chart", spec: "doc", down: "warn" };
 
-function href(next: { q: string; job: string; availability: string }) {
+function href(next: { q: string; job: string; availability: string; evidence: string }) {
   const p = new URLSearchParams();
   if (next.q) p.set("q", next.q);
   if (next.job) p.set("job", next.job);
   if (next.availability) p.set("availability", next.availability);
+  if (next.evidence) p.set("evidence", next.evidence);
   const s = p.toString();
   return s ? `/explore/models?${s}` : "/explore/models";
 }
@@ -43,9 +48,11 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
   const q = one(sp.q).slice(0, 100);
   const job = JOBS.some((j) => j.id === one(sp.job)) ? one(sp.job) : "";
   const availability = AVAIL_ORDER.includes(one(sp.availability) as Availability) ? one(sp.availability) : "";
-  const { results, facetCounts, facetTotal } = filterInventory({ q, job, availability });
+  const evidence = isEvidenceFilter(one(sp.evidence)) ? one(sp.evidence) : "";
+  const query = { q, job, availability, evidence };
+  const { results, facetCounts, facetTotal, evidenceCounts, evidenceTotal } = filterPublicCatalogue(query);
   const all = catalogueSummary();
-  const view = describeCatalogueQuery({ q, job, availability }, results.length);
+  const view = describePublicCatalogue(query, results.length);
   const filtered = view.state !== "all";
   const empty = view.state === "empty";
   const exampleRows = catalogueExampleRows(results);
@@ -61,6 +68,7 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
             {all.total} model records, each with its real availability. {all.run === 0 ? "None runs" : `${count(all.run, "One")} ${all.run === 1 ? "runs" : "run"}`} in your browser now{all.down > 0 ? ` (${all.down} temporarily unavailable)` : ""},{" "}
             {count(all.sample, "one")} {all.sample === 1 ? "has" : "have"} a sample result you can read, and {all.spec} are research specifications that describe intended behaviour.
           </p>
+          {all.run > 0 && <Link className="btn" href="/explore/models/cash-flow-runway#try" style={{ marginTop: 16 }}>Run now: Cash-flow &amp; runway</Link>}
         </div>
       </section>
 
@@ -87,23 +95,25 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
           <h2 id="filters" className="skip">Filters</h2>
           <div className="card" style={{ padding: 20 }}>
             <form role="search" className="row" style={{ gap: 12 }} action="/explore/models" method="get">
-              <div className="fld" style={{ flex: "1 1 320px" }}>
+              <div className="fld" style={{ flex: "1 1 320px", minWidth: 0 }}>
                 <label htmlFor="q">Search models</label>
                 <input id="q" name="q" type="search" defaultValue={q} autoFocus={empty} placeholder="e.g. runway, DCF, working capital" maxLength={100} />
               </div>
               {job && <input type="hidden" name="job" value={job} />}
               {availability && <input type="hidden" name="availability" value={availability} />}
+              {evidence && <input type="hidden" name="evidence" value={evidence} />}
               <button className="btn p" type="submit" style={{ alignSelf: "flex-end" }}>Search</button>
+              <FieldsFollowPage values={{ q }} />
               {filtered && <Link href="/explore/models" className="sm" style={{ alignSelf: "flex-end", padding: "10px 0" }}>Clear filters</Link>}
             </form>
             <nav aria-label="Financial job" style={{ marginTop: 18 }}>
               <p className="sm b" style={{ marginBottom: 8 }}>Financial job</p>
               <div className="chips">
-                <Link className="chip" href={href({ q, job: "", availability })} aria-current={job === "" ? "true" : undefined}>
+                <Link className="chip" href={href({ ...query, job: "" })} aria-current={job === "" ? "true" : undefined}>
                   {job === "" && <SiteIcon name="check" size={14} />}All jobs
                 </Link>
                 {JOBS.map((j) => (
-                  <Link key={j.id} className="chip" href={href({ q, job: j.id, availability })} aria-current={job === j.id ? "true" : undefined}>
+                  <Link key={j.id} className="chip" href={href({ ...query, job: j.id })} aria-current={job === j.id ? "true" : undefined}>
                     {job === j.id && <SiteIcon name="check" size={14} />}{j.label}
                   </Link>
                 ))}
@@ -112,15 +122,31 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
             <nav aria-label="Availability" style={{ marginTop: 16 }}>
               <p className="sm b" style={{ marginBottom: 8 }}>Availability</p>
               <div className="seg">
-                <Link href={href({ q, job, availability: "" })} aria-current={availability === "" ? "true" : undefined}>
+                <Link href={href({ ...query, availability: "" })} aria-current={availability === "" ? "true" : undefined}>
                   All <span className="mono">{facetTotal}</span>
                 </Link>
                 {AVAIL_ORDER.map((a) => (
-                  <Link key={a} href={href({ q, job, availability: a })} aria-current={availability === a ? "true" : undefined}>
+                  <Link key={a} href={href({ ...query, availability: a })} aria-current={availability === a ? "true" : undefined}>
                     {AVAILABILITY_LABEL[a]} <span className="mono">{facetCounts[a]}</span>
                   </Link>
                 ))}
               </div>
+            </nav>
+            <nav aria-label="Recorded evidence" style={{ marginTop: 16 }}>
+              <p className="sm b" style={{ marginBottom: 8 }}>Recorded evidence</p>
+              <div className="seg">
+                <Link href={href({ ...query, evidence: "" })} style={{ minHeight: 44 }} aria-current={evidence === "" ? "true" : undefined}>
+                  All <span className="mono">{evidenceTotal}</span>
+                </Link>
+                {evidenceCounts.map((option) => (
+                  <Link key={option.state} href={href({ ...query, evidence: option.state })} style={{ minHeight: 44 }} aria-current={evidence === option.state ? "true" : undefined}>
+                    {option.label} <span className="mono">{option.count}</span>
+                  </Link>
+                ))}
+              </div>
+              <p className="sm mu" style={{ marginTop: 8, maxWidth: 760 }}>
+                Taken from the model evidence register. The cash-flow calculator is a separate calculator with its own checks, so it is not counted under any evidence label.
+              </p>
             </nav>
             <div style={{ marginTop: 20 }}>
               <p role="status" aria-live="polite" className="b">{view.countLine}</p>
@@ -182,7 +208,7 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
               {RESULT_KIND_ORDER.map((k) => (
                 <Fragment key={k}>
                   <dt className="b">{RESULT_KINDS[k].label}</dt>
-                  <dd style={{ margin: 0 }}>{RESULT_KINDS[k].rows[0][1]}.{RESULT_KINDS[k].available ? "" : " Not connected, so no result carries this label yet."}</dd>
+                  <dd style={{ margin: 0 }}>{RESULT_KINDS[k].rows[0][1]}.{RESULT_KINDS[k].available ? "" : ` ${RESULT_KINDS[k].rows.find(([term]) => term === "Today")?.[1] ?? "These pages do not show one yet"}.`}</dd>
                 </Fragment>
               ))}
             </dl>
@@ -243,6 +269,9 @@ function RunwayCard({ e }: { e: InventoryEntry }) {
 }
 
 function EntryCard({ e }: { e: InventoryEntry }) {
+  const evidence = modelEvidenceFor(e.sourceSlug);
+  // A row with nothing admitted reads "Research specification" on both chips, so say what the register holds.
+  const nothingAdmitted = evidence.headline.tone === "absent";
   return (
     <article className="card">
       <div className="split" style={{ gap: 28 }}>
@@ -250,7 +279,8 @@ function EntryCard({ e }: { e: InventoryEntry }) {
           <div className="row" style={{ gap: 8 }}>
             <span className={`st ${ST_CLASS[e.availability]}`}><SiteIcon name={ST_ICON[e.availability]} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
             <span className="st out">{e.output}</span>
-            <span className="st out">{e.availability === "sample" ? "Sample evaluation" : "Not evaluated"}</span>
+            {e.availability === "sample" && <span className="st out">Sample evaluation</span>}
+            <EvidenceChipLink chip={evidence.headline} axis="Evidence" />
           </div>
           <h3 className="h3" style={{ marginTop: 12 }}>
             <Link href={detailHref(e)} style={{ color: "#0B0E1A", textDecoration: "none" }}>{e.name}</Link>
@@ -258,6 +288,17 @@ function EntryCard({ e }: { e: InventoryEntry }) {
           {e.question && <p style={{ marginTop: 6 }}><b>Answers:</b> {e.question}</p>}
           <p className="sm mu" style={{ marginTop: 8 }}>{e.family}</p>
           <p className="sm" style={{ marginTop: 4 }}><span className="mu">Result kind:</span> {catalogueResultKind(e) ?? "None · research specification"}</p>
+          {nothingAdmitted && (
+            <p className="sm" style={{ marginTop: 4 }}>
+              No admitted evidence in the register.{evidence.items.length > 0 ? " Its registered studies are listed on the model page." : ""}
+            </p>
+          )}
+          {evidence.pairs.length > 0 && (
+            <p className="sm" style={{ marginTop: 4 }}>
+              The experiment and {evidence.pairs.length === 1 ? "a registered study" : `${evidence.pairs.length} registered studies`} disagree.{" "}
+              <Link href={`${detailHref(e)}#evidence`} style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} aria-label={`See both outcomes for ${e.name}`}>See both outcomes</Link>
+            </p>
+          )}
         </div>
         <div className="b" style={{ flexBasis: 300 }}>
           <Link className="btn sm" href={detailHref(e)}>{e.availability === "sample" ? "See the sample" : "Read specification"}</Link>

@@ -5,8 +5,13 @@ The register lists security gate rows. It never edits or restates platform/ci/ga
 import copy
 import json
 import re
+import sys
 import unittest
+from datetime import timedelta
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import image_scan_policy  # noqa: E402
 
 PLATFORM = Path(__file__).resolve().parents[2]
 REGISTER = PLATFORM / "security" / "release-gates.json"
@@ -98,6 +103,10 @@ class ReleaseGateRegisterTests(unittest.TestCase):
         scan = self.register["scanning_threshold"]
         self.assertEqual(scan["fail_at"], ["high", "critical"])
         self.assertIs(scan["dispositions_may_waive"], False)
+        # The one exception (owner, 24 December 2026) is for images, and the register states the limit the policy enforces.
+        exception = scan["image_exception"]
+        self.assertEqual(timedelta(days=exception["longest_acceptance_days"]), image_scan_policy.LONGEST_ACCEPTANCE)
+        self.assertTrue((Path(__file__).resolve().parents[3] / exception["enforced_by"]).is_file())
 
     def test_register_does_not_restate_gates_json_status(self):
         for row in self.register["rows"]:

@@ -1,0 +1,280 @@
+{
+  "model": "GF-M33",
+  "module": "gefi_quant/vc_portfolio_attribution.py",
+  "producerVersion": "vc-portfolio-attribution-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "vc_portfolio_attribution.py",
+      "old": "gain = realised + mark - cost",
+      "new": "gain = realised + mark - cost",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "gain-sign",
+      "rule": "cost lowers a gain",
+      "file": "vc_portfolio_attribution.py",
+      "old": "gain = realised + mark - cost",
+      "new": "gain = realised + mark + cost",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_position_multiples_and_contributions",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_recycled_proceeds_deployment_above_one",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "moic-mark",
+      "rule": "the multiple includes the value",
+      "file": "vc_portfolio_attribution.py",
+      "old": "moic = F(realised + mark, cost)\n        base",
+      "new": "moic = F(realised, cost)\n        base",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_a_position_multiple",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_position_multiples_and_contributions",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "split-swapped",
+      "rule": "proceeds and values stay apart",
+      "file": "vc_portfolio_attribution.py",
+      "old": "'realisedMultiple': ratio(F(realised, cost)), 'unrealisedMultiple': ratio(F(mark, cost)),\n                     'sliceOne",
+      "new": "'realisedMultiple': ratio(F(mark, cost)), 'unrealisedMultiple': ratio(F(realised, cost)),\n                     'sliceOne",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_position_multiples_and_contributions"
+      ]
+    },
+    {
+      "id": "own-residual",
+      "rule": "the position is compared with the first model",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(moic - F(int(base['numerator']), int(base['denominator'])))",
+      "new": "ratio(moic - moic)",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_a_position_multiple"
+      ]
+    },
+    {
+      "id": "share-own",
+      "rule": "a contribution is over all investments",
+      "file": "vc_portfolio_attribution.py",
+      "old": "'realised': ratio(F(realised, invested_total))",
+      "new": "'realised': ratio(F(realised, cost or 1))",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_position_multiples_and_contributions"
+      ]
+    },
+    {
+      "id": "gain-invested",
+      "rule": "a gain is over the money paid in",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(F(gain, paid_in)) if paid_in",
+      "new": "ratio(F(gain, invested_total)) if paid_in and invested_total",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_position_multiples_and_contributions",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_recycled_proceeds_deployment_above_one",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "stale-all",
+      "rule": "only old values count as old",
+      "file": "vc_portfolio_attribution.py",
+      "old": "for p in positions if p['stale'])",
+      "new": "for p in positions)",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_portfolio_split_keeps_marks_distinct_from_proceeds",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "split-residual",
+      "rule": "the parts are compared",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(F(realised, cost) + F(mark, cost) - moic)",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: both parts and the multiple are computed from the same three numbers, so the difference is always zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "contribution-residual",
+      "rule": "the contributions are compared",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(moic - contributions)",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the contributions and the multiple are computed from the same positions, so the difference is always zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "cash-residual",
+      "rule": "the cash is compared",
+      "file": "vc_portfolio_attribution.py",
+      "old": "str(cash - (paid - distributed + realised - cost))",
+      "new": "'0'",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_cash_and_values"
+      ]
+    },
+    {
+      "id": "nav-residual",
+      "rule": "the values are compared",
+      "file": "vc_portfolio_attribution.py",
+      "old": "str(int(gross['holdingNavMinor']) - mark)",
+      "new": "'0'",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_cash_and_values"
+      ]
+    },
+    {
+      "id": "fund-tvpi",
+      "rule": "distributions count",
+      "file": "vc_portfolio_attribution.py",
+      "old": "tvpi = F(distributed + fund_nav, paid)",
+      "new": "tvpi = F(fund_nav, paid)",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_the_fund_value",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_infeasible_net_status_keeps_gross_attribution",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_portfolio_to_fund_identities",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "deployment",
+      "rule": "the deployed part is over the paid in",
+      "file": "vc_portfolio_attribution.py",
+      "old": "'deploymentRatio': ratio(F(cost, paid))",
+      "new": "'deploymentRatio': ratio(F(cost, paid)) if cost <= paid else ratio(F(1))",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_recycled_proceeds_deployment_above_one",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "gain-residual",
+      "rule": "the gains are compared",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(tvpi - 1 - gains)",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_the_fund_value"
+      ]
+    },
+    {
+      "id": "identity-residual",
+      "rule": "the identity is computed",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(tvpi - 1 - F(cost, paid) * (F(realised + mark, cost) - 1))",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_the_fund_value"
+      ]
+    },
+    {
+      "id": "fees-sign",
+      "rule": "fees lower the result",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(net - 1 - gains - fees)",
+      "new": "ratio(net - 1 - gains + fees)",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_the_net_multiple",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_net_chain_reuses_recorded_fee_bridge",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "net-residual",
+      "rule": "the net result is compared",
+      "file": "vc_portfolio_attribution.py",
+      "old": "ratio(net - 1 - gains - fees)",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_the_net_multiple"
+      ]
+    },
+    {
+      "id": "zero-groups",
+      "rule": "a group without value stays",
+      "file": "vc_portfolio_attribution.py",
+      "old": "        groups[r[key]] = groups.get(r[key], 0) + int(r[amount])",
+      "new": "        if int(r[amount]):\n            groups[r[key]] = groups.get(r[key], 0) + int(r[amount])",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_concentration_by_nav_and_cost",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_embeds_unchanged_net_report_and_lineage",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_full_write_off_leaves_nav_concentration_unavailable",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "hhi",
+      "rule": "the index uses squares",
+      "file": "vc_portfolio_attribution.py",
+      "old": "sum(s * s for s in shares.values())",
+      "new": "sum(s for s in shares.values())",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_concentration_by_nav_and_cost",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_zero_cost_position_retained_and_ties_kept"
+      ]
+    },
+    {
+      "id": "one-largest",
+      "rule": "equal largest groups are all named",
+      "file": "vc_portfolio_attribution.py",
+      "old": "[k for k, s in shares.items() if s == top]",
+      "new": "[k for k, s in shares.items() if s == top][:1]",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_zero_cost_position_retained_and_ties_kept"
+      ]
+    },
+    {
+      "id": "bases-swapped",
+      "rule": "each basis has its amounts",
+      "file": "vc_portfolio_attribution.py",
+      "old": "(('holding_nav', 'unrealisedMarkMinor'), ('invested_cost', 'investedMinor'))",
+      "new": "(('holding_nav', 'investedMinor'), ('invested_cost', 'unrealisedMarkMinor'))",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_concentration_by_nav_and_cost",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_embeds_unchanged_net_report_and_lineage",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_full_write_off_leaves_nav_concentration_unavailable",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_zero_cost_position_retained_and_ties_kept"
+      ]
+    },
+    {
+      "id": "policy",
+      "rule": "only the known policy is used",
+      "file": "vc_portfolio_attribution.py",
+      "old": "        raise NumericalError('ATTRIBUTION_POLICY', 'attributionPolicy')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_validation_and_propagated_errors"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "own-residual",
+      "split-residual",
+      "contribution-residual",
+      "cash-residual",
+      "nav-residual",
+      "gain-residual",
+      "identity-residual",
+      "net-residual"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_vc_portfolio_attribution",
+      "test_vc_net_limits"
+    ]
+  }
+}

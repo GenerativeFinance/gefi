@@ -1,0 +1,431 @@
+{
+  "model": "GF-M73",
+  "module": "gefi_quant/paper_book_execution.py",
+  "producerVersion": "paper-book-execution-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "paper_book_execution.py",
+      "old": "if not 0 <= rate <= BPS:",
+      "new": "if not 0 <= rate <= BPS:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "fee-negative",
+      "rule": "a fee is not negative",
+      "file": "paper_book_execution.py",
+      "old": "if not 0 <= rate <= BPS:",
+      "new": "if not rate <= BPS:",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_invalid_action_clock_and_book_are_refused"
+      ]
+    },
+    {
+      "id": "fee-high",
+      "rule": "a fee is at most the whole amount",
+      "file": "paper_book_execution.py",
+      "old": "if not 0 <= rate <= BPS:",
+      "new": "if not 0 <= rate:",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "book-limit",
+      "rule": "there are at most 100 periods",
+      "file": "paper_book_execution.py",
+      "old": "<= len(book) <= MAX_BUCKETS",
+      "new": "<= len(book) <= MAX_BUCKETS + 1",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "locked-refused",
+      "rule": "equal bid and ask prices are allowed",
+      "file": "paper_book_execution.py",
+      "old": "if ask < bid:",
+      "new": "if ask <= bid:",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_equal_bid_and_ask"
+      ]
+    },
+    {
+      "id": "crossed-allowed",
+      "rule": "a bid above the ask is refused",
+      "file": "paper_book_execution.py",
+      "old": "            raise NumericalError('CROSSED_BOOK', 'book.quote')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_invalid_action_clock_and_book_are_refused"
+      ]
+    },
+    {
+      "id": "buy-at-bid",
+      "rule": "a buy pays the ask price",
+      "file": "paper_book_execution.py",
+      "old": "(ask, ask_size) if side == 'buy' else (bid, bid_size)",
+      "new": "(bid, ask_size) if side == 'buy' else (ask, bid_size)",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "wrong-depth",
+      "rule": "a buy uses the shares on offer",
+      "file": "paper_book_execution.py",
+      "old": "(ask, ask_size) if side == 'buy' else (bid, bid_size)",
+      "new": "(ask, bid_size) if side == 'buy' else (bid, ask_size)",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_no_lookahead_no_rollover_and_exclusive_deadline"
+      ]
+    },
+    {
+      "id": "length-mismatch",
+      "rule": "each list has one entry per period",
+      "file": "paper_book_execution.py",
+      "old": " or len(values) != horizon",
+      "new": "",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "latency-limit",
+      "rule": "there are at most 8 delays",
+      "file": "paper_book_execution.py",
+      "old": "<= len(values) <= MAX_LATENCIES",
+      "new": "<= len(values) <= MAX_LATENCIES + 1",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "latency-twice",
+      "rule": "a delay is used once",
+      "file": "paper_book_execution.py",
+      "old": "        raise NumericalError('DUPLICATE_LATENCY', 'latencyBuckets')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_invalid_action_clock_and_book_are_refused"
+      ]
+    },
+    {
+      "id": "position-outside",
+      "rule": "the first position is inside the limits",
+      "file": "paper_book_execution.py",
+      "old": "        raise NumericalError('OPENING_POSITION_OUTSIDE_LIMITS', 'position')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_invalid_action_clock_and_book_are_refused"
+      ]
+    },
+    {
+      "id": "position-sell",
+      "rule": "a sale is limited by the lowest position",
+      "file": "paper_book_execution.py",
+      "old": "upper - opening if sign == 1 else opening - lower",
+      "new": "upper - opening",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "position-used",
+      "rule": "earlier trades use up the position limit",
+      "file": "paper_book_execution.py",
+      "old": "'position': capacity - filled",
+      "new": "'position': capacity",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "delay-ignored",
+      "rule": "an order arrives after the delay",
+      "file": "paper_book_execution.py",
+      "old": "decision = bucket - delay",
+      "new": "decision = bucket",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides",
+        "test_paper_book_execution.PaperBookExecutionTests.test_no_lookahead_no_rollover_and_exclusive_deadline"
+      ]
+    },
+    {
+      "id": "volume-cap",
+      "rule": "a share of the volume limits the trade",
+      "file": "paper_book_execution.py",
+      "old": "int(cap * volume) if volume is not None else None",
+      "new": "volume",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides"
+      ]
+    },
+    {
+      "id": "remaining",
+      "rule": "no more than the order is traded",
+      "file": "paper_book_execution.py",
+      "old": "'remaining_order': quantity - filled,",
+      "new": "'remaining_order': quantity,",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a schedule adds up to at most the order and each entry arrives once, so an entry is never larger than what is left. Acceptance is the owner's decision"
+    },
+    {
+      "id": "depth-ignored",
+      "rule": "the shares shown limit the trade",
+      "file": "paper_book_execution.py",
+      "old": "'displayed_depth': depth,",
+      "new": "'displayed_depth': depth and quantity,",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides",
+        "test_paper_book_execution.PaperBookExecutionTests.test_no_lookahead_no_rollover_and_exclusive_deadline"
+      ]
+    },
+    {
+      "id": "binding",
+      "rule": "only the limit that held is named",
+      "file": "paper_book_execution.py",
+      "old": "if requested > fill and value == fill]",
+      "new": "if requested > fill]",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_baselines_are_forecast_only_and_fixed_across_latency",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay"
+      ]
+    },
+    {
+      "id": "missing-quote",
+      "rule": "a missing price is named",
+      "file": "paper_book_execution.py",
+      "old": "            binding.append('missing_quote')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_baselines_are_forecast_only_and_fixed_across_latency",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay"
+      ]
+    },
+    {
+      "id": "missing-volume",
+      "rule": "a missing volume is named",
+      "file": "paper_book_execution.py",
+      "old": "            binding.append('missing_market_volume')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_baselines_are_forecast_only_and_fixed_across_latency"
+      ]
+    },
+    {
+      "id": "fee-unit",
+      "rule": "a fee is in hundredths of a percent",
+      "file": "paper_book_execution.py",
+      "old": "fee = turnover * fee_rate / BPS",
+      "new": "fee = turnover * fee_rate / 100",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "movement-sign",
+      "rule": "a falling price costs a sale",
+      "file": "paper_book_execution.py",
+      "old": "bucket_movement = sign * fill",
+      "new": "bucket_movement = fill",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell"
+      ]
+    },
+    {
+      "id": "spread-sign",
+      "rule": "the spread costs a sale",
+      "file": "paper_book_execution.py",
+      "old": "bucket_spread = sign * fill",
+      "new": "bucket_spread = fill",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "cash-fee",
+      "rule": "a fee lowers the cash of a period",
+      "file": "paper_book_execution.py",
+      "old": "'netCashMinor': ratio(-sign * turnover - fee)",
+      "new": "'netCashMinor': ratio(-sign * turnover + fee)",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides"
+      ]
+    },
+    {
+      "id": "total-cash-fee",
+      "rule": "a fee lowers the total cash",
+      "file": "paper_book_execution.py",
+      "old": "'netCashMinor': ratio(-sign * gross - fees)",
+      "new": "'netCashMinor': ratio(-sign * gross + fees)",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "position-sign",
+      "rule": "a sale lowers the position",
+      "file": "paper_book_execution.py",
+      "old": "'positionShares': opening + sign * filled",
+      "new": "'positionShares': opening + filled",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell"
+      ]
+    },
+    {
+      "id": "closing-sign",
+      "rule": "a sale lowers the last position",
+      "file": "paper_book_execution.py",
+      "old": "'closingPositionShares': opening + sign * filled",
+      "new": "'closingPositionShares': opening + filled",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "cost-without-fee",
+      "rule": "the cost of a period includes its fee",
+      "file": "paper_book_execution.py",
+      "old": "ratio(bucket_movement + bucket_spread + fee)",
+      "new": "ratio(bucket_movement + bucket_spread)",
+      "expectedFailingTests": [
+        "test_execution_limits.PaperBookTests.test_sale_after_prices_fell",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides"
+      ]
+    },
+    {
+      "id": "expired",
+      "rule": "orders still under way at the end expire",
+      "file": "paper_book_execution.py",
+      "old": "schedule[len(snapshots) - delay:]",
+      "new": "schedule[len(snapshots):]",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides",
+        "test_paper_book_execution.PaperBookExecutionTests.test_no_lookahead_no_rollover_and_exclusive_deadline"
+      ]
+    },
+    {
+      "id": "opportunity-sign",
+      "rule": "a missed sale costs money when prices fall",
+      "file": "paper_book_execution.py",
+      "old": "opportunity = sign * unfilled",
+      "new": "opportunity = unfilled",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "penalty",
+      "rule": "the penalty is on what was not traded",
+      "file": "paper_book_execution.py",
+      "old": "penalty = unfilled * arrival",
+      "new": "penalty = filled * arrival",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_full_completion_has_no_terminal_cost_and_fixed_notional_denominator",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay"
+      ]
+    },
+    {
+      "id": "fees-not-in-cost",
+      "rule": "the total cost includes the fees",
+      "file": "paper_book_execution.py",
+      "old": "execution = movement + spread + fees",
+      "new": "execution = movement + spread",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay",
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_parent_child_and_cash_conservation_for_both_sides",
+        "test_paper_book_execution.PaperBookExecutionTests.test_sell_consumes_bid_inventory_and_deducts_fees_from_cash"
+      ]
+    },
+    {
+      "id": "reward-sign",
+      "rule": "a cost lowers the reward",
+      "file": "paper_book_execution.py",
+      "old": "'rewardBps': ratio(-objective",
+      "new": "'rewardBps': ratio(objective",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay"
+      ]
+    },
+    {
+      "id": "penalized-without",
+      "rule": "the penalty is in the last cost",
+      "file": "paper_book_execution.py",
+      "old": "'penalizedCostBps': ratio(objective * BPS",
+      "new": "'penalizedCostBps': ratio(shortfall * BPS",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay"
+      ]
+    },
+    {
+      "id": "over-order",
+      "rule": "a schedule is at most the order",
+      "file": "paper_book_execution.py",
+      "old": "    if sum(schedule) > order['quantity']:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_invalid_action_clock_and_book_are_refused"
+      ]
+    },
+    {
+      "id": "forecast-zero",
+      "rule": "a forecast has some volume",
+      "file": "paper_book_execution.py",
+      "old": "    if not sum(forecast):",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_invalid_action_clock_and_book_are_refused"
+      ]
+    },
+    {
+      "id": "latency-time",
+      "rule": "a delay is also given in time",
+      "file": "paper_book_execution.py",
+      "old": "'latencyMs': delay * duration",
+      "new": "'latencyMs': duration",
+      "expectedFailingTests": [
+        "test_paper_book_execution.PaperBookExecutionTests.test_independent_buy_accounting_and_delay"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "fee-high",
+      "book-limit",
+      "locked-refused",
+      "length-mismatch",
+      "latency-limit",
+      "remaining",
+      "movement-sign",
+      "position-sign"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_execution_limits",
+      "test_paper_book_execution"
+    ]
+  }
+}

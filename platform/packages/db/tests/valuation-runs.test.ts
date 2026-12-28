@@ -20,11 +20,12 @@ import { createRunManifestRepository } from "../../../apps/api/src/run-manifests
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import type { ValuationRequest } from "../../../apps/api/src/valuation-runs.js";
 import { postgresRepository } from "../src/repository.js";
+import { storedRunDenials } from "./stored-run-denials.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { canonical, digest as domainDigest } from "../../schemas/src/domain/common.js";
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
-import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
+import { MANIFEST_V2, Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const database = process.env.TEST_VALUATION_DATABASE_URL;
@@ -46,8 +47,8 @@ const adminSubject = "github|8013";
 const headers = { Authorization: "Bearer gho_valuationOwner", "Content-Type": "application/json" };
 const asReader = { ...headers, Authorization: "Bearer gho_valuationReader" };
 const asAdmin = { ...headers, Authorization: "Bearer gho_valuationAdmin" };
-const security: ApiSecurity = {
-  mode: "authenticated", audience: "valuation-test",
+const security: Extract<ApiSecurity, { mode: "authenticated" }> = {
+  mode: "authenticated", identityEnvironment: "dev", audience: "valuation-test",
   verifyIdentity: async request => ({ active: true, credential_type: "user",
     claims: { iss: "https://github.com", sub: request.headers.get("authorization") === asReader.Authorization ? readerSubject :
         request.headers.get("authorization") === asAdmin.Authorization ? adminSubject : subject,
@@ -115,6 +116,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
   const reopenedRepo = postgresRepository(database!);
   let app: ReturnType<typeof createApp>, second: ReturnType<typeof createApp>, unconfigured: ReturnType<typeof createApp>;
   let producers: Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>;
+  const denials = storedRunDenials({ sql, repo: reopenedRepo, app: () => unconfigured, security, headers, org, user, project, model,
+    versionId: "real-options-1_0_0", foreignOrg, privateTo: (parameters, artifact) => [parameters.inputSha256, parameters.scenario.source,
+      `"underlyingStaticNpvMinor":${JSON.stringify(artifact.output.underlyingStaticNpvMinor)}`] });
 
   beforeAll(async () => {
     producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_VALUATION_PYTHON });
@@ -323,6 +327,13 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect(retained.manifest.body.datasets).toEqual([selected.decision.binding]);
         expect(retained.manifest.body.parameters).toMatchObject({ inputSha256: original.contentDigest, datasetValuationDate: "2026-01-01" });
         expect(retained.manifest.body.parameters).not.toHaveProperty("input");
+        // #1266: the input came from the snapshot, so the manifest says so with the snapshot's own as-of.
+        expect(retained.manifest.body).toMatchObject({ manifestVersion: MANIFEST_V2, inputs: [{ name: "valuation_input", origin: "source_snapshot",
+          sha256: original.contentDigest, asOf: original.asOf, dataset: selected.decision.binding }] });
+        // The first run of this case sent the same bytes without the snapshot: they are only what the caller typed in.
+        const typed = await (await run(item.experiment, request)).json();
+        expect(typed.manifest.body).toMatchObject({ manifestVersion: MANIFEST_V2, datasets: [], inputs: [{ name: "valuation_input", origin: "caller_supplied",
+          sha256: original.contentDigest, asOf: null, dataset: null }] });
         expect(retained.result.dataVersions).toEqual([original.id]);
         const readBack = await second.request(retained.artifact.uri, { headers });
         expect(readBack.status).toBe(200);
@@ -335,6 +346,29 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect((await run("foreign-project", committed, foreign)).status).toBe(404);
         expect((await foreign.request(retained.artifact.uri, { headers })).status).toBe(404);
         expect((await foreign.request(`${datasetPath}/${dataset.id}`, { headers })).status).toBe(404);
+
+        // #1265: the manifest of this run holds only its input's digest, so a replay needs the same bytes supplied again.
+        const replay = async (key: string, body: unknown, target = app) => {
+          const response = await target.request(`${base}/runs/${retained.runId}/replays`,
+            { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
+          return { status: response.status, body: await response.json() };
+        };
+        await sql`update domain_project_grants set permissions = permissions || ARRAY['replay:read','replay:run']
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
+        const notStored = { status: 503, body: { output: null, runner: null, replay: { status: "blocked", reason: "input_not_stored", outputDigest: null } } };
+        expect(await replay("snapshot-replay-no-input", { mode: "exact_replay" })).toMatchObject({ ...notStored,
+          body: { ...notStored.body, replay: { ...notStored.body.replay, inputMatch: null } } });
+        expect(await replay("snapshot-replay-other-input", { mode: "exact_replay", input: { ...input, openingCashMinor: "1" } })).toMatchObject({ ...notStored,
+          body: { ...notStored.body, replay: { ...notStored.body.replay, inputMatch: false } } });
+        expect(await replay("snapshot-replay", { mode: "exact_replay", input })).toMatchObject({ status: 200, body: {
+          attempt: { parentAttemptId: retained.attempt.id, manifestId: retained.manifest.manifestId },
+          replay: { status: "passed", inputMatch: true, outputMatch: true, outputDigest: retained.receipt.artifact.sha256 } } });
+        expect(JSON.stringify(await sql`select binding, result from domain_valuation_replays`)).not.toContain("openingCashMinor");
+        await sql`update domain_project_grants set permissions = array_remove(permissions, 'datasets:read')
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
+        expect((await replay("snapshot-replay-no-dataset-grant", { mode: "exact_replay", input })).status).toBe(404);
+        await sql`update domain_project_grants set permissions = permissions || ARRAY['datasets:read']
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
 
         // Interrupt receipt insertion after the worker succeeds. All run writes must roll back.
         await sql`create function fixture_interrupt_valuation_receipt() returns trigger language plpgsql as $$
@@ -371,7 +405,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect(await raced.json()).toEqual({ error: "dataset_use_denied" });
         expect((await run("snapshot-run", committed, second)).status).toBe(403);
         expect((await second.request(retained.artifact.uri, { headers })).status).toBe(403);
+        expect(await replay("snapshot-replay-revoked", { mode: "exact_replay", input })).toEqual({ status: 403, body: { error: "dataset_use_denied" } });
         expect(await scopedCounts()).toEqual(beforeRevocation);
+        await sql`update domain_project_grants set permissions = array_remove(array_remove(permissions, 'replay:read'), 'replay:run')
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
 
         // Re-enrollment and correction create new provenance rather than rewriting the old receipt.
         const policyDigest = await datasets.policy({ ...policy, version: 3 });
@@ -617,6 +654,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           modelVersion: 2, inputSha256: originalSource.contentDigest, modelSnapshotDigest: sha2, scenario: { scenarioId: scenario.id, inputField: "assetValueMinor",
             amountMinor: input.assetValueMinor, source: "Approved asset value v2" },
         } } } });
+        expect(original.manifest.body.inputs).toEqual([
+          { name: "valuation_input", origin: "source_snapshot", sha256: originalSource.contentDigest, asOf: originalSource.asOf, dataset: original.manifest.body.datasets[0] },
+          { name: "scenario_assumption", origin: "caller_supplied", asOf: null, dataset: null,
+            sha256: await domainDigest("valuation-scenario-assumption-v1", original.manifest.body.parameters.scenario) }]);
         const firstBytes = await (await second.request(original.artifact.uri, { headers })).text();
         expect(digest(firstBytes)).toBe(original.receipt.artifact.sha256);
 
@@ -715,7 +756,12 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const rows = await sql`select o.receipt, m.manifest->'body'->'datasets'->0->>'snapshotId' as snapshot
       from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
+      join domain_run_attempts a on a.id=o.attempt_id and a.organization_id=o.organization_id and a.parent_attempt_id is null
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
+    // The one exact replay (#1265) has its own receipt, for a child attempt and the original's artifact.
+    expect(await sql`select r.result->>'status' as status, o.receipt->'artifact' = source.receipt->'artifact' as same
+      from domain_valuation_replays r join domain_run_outputs o on o.id=r.output_receipt_id
+      join domain_run_outputs source on source.attempt_id=r.original_attempt_id`).toEqual([{ status: "passed", same: true }]);
     // Eight liquidation and real-options receipts, four VC receipts, the spin-off output and funding
     // diagnostic, and the carve-out output with its two diagnostics.
     expect(rows).toHaveLength(17);
@@ -787,7 +833,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     // #82: the reopened run names the model it was pinned to; this run had no scenario.
     const reopened = await (await unconfigured.request(`${base}/runs/${receipt.runId}`, { headers })).json();
     expect(reopened).toMatchObject({ runId: receipt.runId, manifestId: receipt.manifestId,
-      pin: { status: "pinned", modelId: model, scenarioId: null } });
+      pin: { status: "pinned", modelId: model, scenarioId: null }, inputs: [{ name: "valuation_input" }] });
     const artifact = await unconfigured.request(`${base}/receipts/${receipt.id}/artifact`, { headers });
     expect(artifact.status).toBe(200);
     expect(digest(Buffer.from(await artifact.arrayBuffer()))).toBe(receipt.artifact.sha256);
@@ -879,99 +925,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     }
   }, 15_000);
 
-  // #1231 part 2: every surface that serves a stored valuation run rechecks current authorization on each read.
-  // Case ids SR-01 to SR-04 are stable so a later gate can require them by name. Revocation on the next request is
-  // #61's rule, applied here to stored runs. Each case puts back what it removed, so the rest of the suite is unchanged.
-  async function storedRun() {
-    const [row] = await sql`select o.receipt, m.manifest->'body'->'parameters' as parameters
-      from domain_run_outputs o join domain_run_manifests m on m.id=o.manifest_id and m.organization_id=o.organization_id
-      where o.organization_id=${org} and o.receipt->>'modelVersionId'='real-options-1_0_0'
-        and m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'runId' limit 1`;
-    const receipt = OutputReceipt.parse(row.receipt);
-    const base = `/v1/projects/${project}`;
-    const attempt = await (await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers })).json();
-    // The surfaces that serve a stored run: history list, reopen, attempt, receipt, evidence and artifact download.
-    const surfaces = {
-      list: `${base}/model-registry/real-options-1_0_0/runs?modelId=${model}`,
-      reopen: `${base}/runs/${receipt.runId}`,
-      attempt: `${base}/attempts/${receipt.attemptId}`,
-      receipt: `${base}/receipts/${receipt.id}`,
-      evidence: `${base}/evidence/${attempt.evidence.id}`,
-      artifact: `${base}/receipts/${receipt.id}/artifact`,
-    };
-    // Values private to this stored run: its identifiers and digests, the scenario's recorded source, and a result
-    // value from the artifact bytes. None may appear in a denial or in another workspace.
-    const artifact = JSON.parse(Buffer.from(await (await unconfigured.request(surfaces.artifact, { headers })).arrayBuffer()).toString());
-    const privateValues = [receipt.runId, receipt.id, receipt.manifestId, receipt.attemptId, attempt.evidence.id,
-      receipt.artifact.sha256, row.parameters.inputSha256, row.parameters.requestDigest, row.parameters.scenario.source,
-      `"underlyingStaticNpvMinor":${JSON.stringify(artifact.output.underlyingStaticNpvMinor)}`];
-    expect(privateValues.every(value => typeof value === "string" && value.length > 8)).toBe(true);
-    type Read = { status: number; text: string };
-    const readAll = async (target = unconfigured): Promise<Record<string, Read>> => Object.fromEntries(await Promise.all(Object.entries(surfaces).map(
-      async ([name, path]) => { const response = await target.request(path, { headers }); return [name, { status: response.status, text: await response.text() }]; })));
-    // The same app instance serves every read, so a denial after a success could only be skipped through a cache.
-    const expectServed = async () => {
-      for (const [name, read] of Object.entries(await readAll())) expect({ name, status: read.status }).toEqual({ name, status: 200 });
-    };
-    const expectHidden = (name: string, text: string) => {
-      for (const value of privateValues) expect({ name, leaked: text.includes(value) }).toEqual({ name, leaked: false });
-    };
-    const expectDenied = (reads: Record<string, Read>, status: number, error: string) => {
-      for (const [name, read] of Object.entries(reads)) {
-        // A recoverable denial: one status and JSON error code, and nothing else.
-        expect({ name, status: read.status, body: JSON.parse(read.text) }).toEqual({ name, status, body: { error } });
-        expectHidden(name, read.text);
-      }
-    };
-    return { readAll, expectServed, expectDenied };
-  }
-
-  it("#1231 SR-01: removing the membership denies every stored-run read on the next request, and re-adding restores it", async () => {
-    const { readAll, expectServed, expectDenied } = await storedRun();
-    await expectServed();
-    // Removing the membership also removes the member's project and provider grants (the foreign keys cascade).
-    const grants = await sql`select * from domain_project_grants where organization_id=${org} and user_id=${user}`;
-    const providerGrants = await sql`select * from domain_dataset_provider_grants where organization_id=${org} and user_id=${user}`;
-    const [membership] = await sql`delete from memberships where organization_id=${org} and user_id=${user} returning *`;
-    try {
-      expect(await sql`select 1 from domain_project_grants where organization_id=${org} and user_id=${user}`).toHaveLength(0);
-      expectDenied(await readAll(), 403, "membership_required");
-    } finally {
-      await sql`insert into memberships ${sql(membership)}`;
-      await sql`insert into domain_project_grants ${sql(grants)}`;
-      if (providerGrants.length) await sql`insert into domain_dataset_provider_grants ${sql(providerGrants)}`;
-    }
-    await expectServed();
-  }, 30_000);
-
-  it("#1231 SR-02: revoking the project grant denies every stored-run read without disclosure, and restoring it serves them", async () => {
-    const { readAll, expectServed, expectDenied } = await storedRun();
-    await expectServed();
-    await sql`update domain_project_grants set revoked_at=now() where organization_id=${org} and project_id=${project} and user_id=${user}`;
-    try {
-      expectDenied(await readAll(), 404, "not_found");
-    } finally {
-      await sql`update domain_project_grants set revoked_at=null where organization_id=${org} and project_id=${project} and user_id=${user}`;
-    }
-    await expectServed();
-  }, 30_000);
-
-  it("#1231 SR-03: after a tenant switch, the same person sees nothing of workspace A's stored run in workspace B", async () => {
-    const { readAll, expectServed, expectDenied } = await storedRun();
-    await expectServed();
-    // The same subject owns another organization holding a project with the same id, and asks it for A's model and
-    // run ids. Workspace B neither serves them nor says they exist.
-    const foreign = createApp(reopenedRepo, foreignOrg, security);
-    expectDenied(await readAll(foreign), 404, "not_found");
-    await expectServed();
-  }, 30_000);
-
-  it("#1231 SR-04: an identity with no membership in the organization is denied every stored-run read", async () => {
-    const { readAll, expectServed, expectDenied } = await storedRun();
-    const stranger = createApp(reopenedRepo, org, { ...security, verifyIdentity: async () => ({ active: true, credential_type: "user",
-      claims: { iss: "https://github.com", sub: "github|8099", aud: "valuation-test",
-        iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) });
-    expectDenied(await readAll(stranger), 403, "membership_required");
-    await expectServed();
-  }, 30_000);
+  // #1231 part 2, shared with the other suite that stores a run (stored-run-denials.ts).
+  it("#1231 SR-01: removing the membership denies every stored-run read on the next request, and re-adding restores it", () => denials.membershipRemoved(), 30_000);
+  it("#1231 SR-02: revoking the project grant denies every stored-run read without disclosure, and restoring it serves them", () => denials.grantRevoked(), 30_000);
+  it("#1231 SR-03: after a tenant switch, the same person sees nothing of workspace A's stored run in workspace B", () => denials.tenantSwitched(), 30_000);
+  it("#1231 SR-04: an identity with no membership in the organization is denied every stored-run read", () => denials.noMembership(), 30_000);
 });

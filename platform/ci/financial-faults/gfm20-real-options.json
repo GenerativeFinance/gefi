@@ -1,0 +1,443 @@
+{
+  "model": "GF-M20",
+  "module": "gefi_quant/real_options.py",
+  "producerVersion": "real-options-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. No evaluation test file reaches this producer.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "real_options.py",
+      "old": "    format_money(\"0\", c[\"currency\"], c[\"minorDigits\"])\n",
+      "new": "    format_money(\"0\", c[\"currency\"], c[\"minorDigits\"])\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "real_options.py",
+      "old": "    format_money(\"0\", c[\"currency\"], c[\"minorDigits\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_amounts_and_choices_outside_the_policy"
+      ]
+    },
+    {
+      "id": "same-day",
+      "rule": "an option lasts at least a day",
+      "file": "real_options.py",
+      "old": "integer((b - a).days, 1, 3650",
+      "new": "integer((b - a).days, 0, 3650",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_horizon_and_step_limits"
+      ]
+    },
+    {
+      "id": "horizon-limit",
+      "rule": "an option lasts at most 3,650 days",
+      "file": "real_options.py",
+      "old": "integer((b - a).days, 1, 3650",
+      "new": "integer((b - a).days, 1, 3651",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_horizon_and_step_limits"
+      ]
+    },
+    {
+      "id": "steps-limit",
+      "rule": "there are at most 512 steps",
+      "file": "real_options.py",
+      "old": "integer(c[\"steps\"], 1, 512",
+      "new": "integer(c[\"steps\"], 1, 513",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_horizon_and_step_limits"
+      ]
+    },
+    {
+      "id": "asset-zero",
+      "rule": "the asset has a value",
+      "file": "real_options.py",
+      "old": "        not s\n        or max",
+      "new": "        max",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_amounts_and_choices_outside_the_policy"
+      ]
+    },
+    {
+      "id": "amount-limit",
+      "rule": "amounts have a limit",
+      "file": "real_options.py",
+      "old": "max(s, cost, salvage) > 1000000000",
+      "new": "max(s, cost) > 1000000000",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_amounts_and_choices_outside_the_policy"
+      ]
+    },
+    {
+      "id": "action-unknown",
+      "rule": "the action is known",
+      "file": "real_options.py",
+      "old": "        or c[\"action\"] not in (\"delay\", \"expand\", \"abandon\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_amounts_and_choices_outside_the_policy"
+      ]
+    },
+    {
+      "id": "policy-unknown",
+      "rule": "the exercise rule is known",
+      "file": "real_options.py",
+      "old": "        or c[\"exercisePolicy\"] not in (\"terminal_only\", \"every_lattice_step\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_amounts_and_choices_outside_the_policy"
+      ]
+    },
+    {
+      "id": "measure-unknown",
+      "rule": "the pricing assumption is stated",
+      "file": "real_options.py",
+      "old": "        or c[\"pricingMeasure\"]\n        != \"assumed_spanned_asset_risk_neutral_not_physical_probability\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_amounts_and_choices_outside_the_policy",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "multiplier-ignored-delay",
+      "rule": "only expansion has a multiplier",
+      "file": "real_options.py",
+      "old": "(c[\"action\"] != \"expand\" and multiplier != 1)\n        or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_terms_of_another_action_are_refused"
+      ]
+    },
+    {
+      "id": "salvage-elsewhere",
+      "rule": "only abandonment has a sale value",
+      "file": "real_options.py",
+      "old": "        or (c[\"action\"] != \"abandon\" and salvage)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_invalid_pricing_grid_and_incompatible_actions",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_terms_of_another_action_are_refused",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "abandon-cost",
+      "rule": "abandonment has no cost",
+      "file": "real_options.py",
+      "old": "        or (c[\"action\"] == \"abandon\" and cost)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_terms_of_another_action_are_refused"
+      ]
+    },
+    {
+      "id": "day-basis",
+      "rule": "a year has 365 days",
+      "file": "real_options.py",
+      "old": "t = days / 365",
+      "new": "t = days / 360",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_analytic_convergence_and_repeatability",
+        "test_real_options.OptionTests.test_hand_known_decisions_and_zero_volatility",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_certain_growth_net_of_yield",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_end_only_abandonment_is_never_early",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_range_of_values_where_the_asset_is_given_up",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_yield_in_the_tree",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "delay-no-floor",
+      "rule": "waiting never costs more than nothing",
+      "file": "real_options.py",
+      "old": "return max(0.0, value - cost)",
+      "new": "return value - cost",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_analytic_convergence_and_repeatability",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_worthless_option_is_not_used",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_yield_in_the_tree",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "expand-whole",
+      "rule": "expansion adds only the extra part",
+      "file": "real_options.py",
+      "old": "(multiplier - 1) * value - cost",
+      "new": "multiplier * value - cost",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_hand_known_decisions_and_zero_volatility",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "expand-no-cost",
+      "rule": "expansion has a cost",
+      "file": "real_options.py",
+      "old": "(multiplier - 1) * value - cost",
+      "new": "(multiplier - 1) * value",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_hand_known_decisions_and_zero_volatility",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "abandon-sign",
+      "rule": "abandonment swaps the asset for its sale value",
+      "file": "real_options.py",
+      "old": "return max(0.0, salvage - value)",
+      "new": "return max(0.0, value - salvage)",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_abandon_boundary_and_no_flexibility_restrictions",
+        "test_real_options.OptionTests.test_hand_known_decisions_and_zero_volatility",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_end_only_abandonment_is_never_early",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_range_of_values_where_the_asset_is_given_up",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "certain-undiscounted",
+      "rule": "a certain payoff is discounted",
+      "file": "real_options.py",
+      "old": "(exp(-rate * i * dt) * payoff",
+      "new": "(payoff",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_hand_known_decisions_and_zero_volatility",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_certain_growth_net_of_yield",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "certain-no-yield",
+      "rule": "a yield lowers the certain growth",
+      "file": "real_options.py",
+      "old": "payoff(s * exp((rate - yieldrate) * i * dt)), i)",
+      "new": "payoff(s * exp(rate * i * dt)), i)",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_certain_growth_net_of_yield"
+      ]
+    },
+    {
+      "id": "certain-terminal",
+      "rule": "an end-only option waits until the end",
+      "file": "real_options.py",
+      "old": "range(n + 1) if c[\"exercisePolicy\"] == \"every_lattice_step\" else [n]",
+      "new": "range(n + 1)",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_certain_growth_net_of_yield"
+      ]
+    },
+    {
+      "id": "certain-late",
+      "rule": "an equal choice is made at once",
+      "file": "real_options.py",
+      "old": "key=lambda x: (x[0], -x[1])",
+      "new": "key=lambda x: (x[0], x[1])",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_hand_known_decisions_and_zero_volatility",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "certain-worthless",
+      "rule": "a worthless option is not used",
+      "file": "real_options.py",
+      "old": "if best == 0 and option > 0 else",
+      "new": "if best == 0 else",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_worthless_option_is_not_used"
+      ]
+    },
+    {
+      "id": "up-step",
+      "rule": "a step follows the square root of time",
+      "file": "real_options.py",
+      "old": "up = exp(vol * sqrt(dt))",
+      "new": "up = exp(vol * dt)",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_analytic_convergence_and_repeatability",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_range_of_values_where_the_asset_is_given_up",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_yield_in_the_tree",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "weight-no-yield",
+      "rule": "a yield lowers the up weight",
+      "file": "real_options.py",
+      "old": "(exp((rate - yieldrate) * dt) - down)",
+      "new": "(exp(rate * dt) - down)",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_yield_in_the_tree"
+      ]
+    },
+    {
+      "id": "weight-swapped",
+      "rule": "the up weight belongs to the up move",
+      "file": "real_options.py",
+      "old": "(1 - probability) * values[j] + probability * values[j + 1]",
+      "new": "probability * values[j] + (1 - probability) * values[j + 1]",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_abandon_boundary_and_no_flexibility_restrictions",
+        "test_real_options.OptionTests.test_frozen_analytic_convergence_and_repeatability",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_end_only_abandonment_is_never_early",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_range_of_values_where_the_asset_is_given_up",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_yield_in_the_tree",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "weight-range",
+      "rule": "a weight lies between zero and one",
+      "file": "real_options.py",
+      "old": "        if not 0 <= probability <= 1:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_invalid_pricing_grid_and_incompatible_actions",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "undiscounted",
+      "rule": "each step is discounted",
+      "file": "real_options.py",
+      "old": "discount = exp(-rate * dt)",
+      "new": "discount = 1.0",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_abandon_boundary_and_no_flexibility_restrictions",
+        "test_real_options.OptionTests.test_frozen_analytic_convergence_and_repeatability",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_end_only_abandonment_is_never_early",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_yield_in_the_tree",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "early-always",
+      "rule": "an end-only option is not used early",
+      "file": "real_options.py",
+      "old": "allowed = c[\"exercisePolicy\"] == \"every_lattice_step\"",
+      "new": "allowed = True",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_end_only_abandonment_is_never_early"
+      ]
+    },
+    {
+      "id": "early-never",
+      "rule": "an option may be used early",
+      "file": "real_options.py",
+      "old": "allowed = c[\"exercisePolicy\"] == \"every_lattice_step\"",
+      "new": "allowed = False",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_abandon_boundary_and_no_flexibility_restrictions",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_end_only_abandonment_is_never_early",
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_range_of_values_where_the_asset_is_given_up",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "early-tie",
+      "rule": "an equal choice waits",
+      "file": "real_options.py",
+      "old": "exercise > continuation",
+      "new": "exercise >= continuation",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_frozen_abandon_boundary_and_no_flexibility_restrictions"
+      ]
+    },
+    {
+      "id": "boundary-swap",
+      "rule": "the lowest use value is the minimum",
+      "file": "real_options.py",
+      "old": "min(exercise_states) if",
+      "new": "max(exercise_states) if",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_range_of_values_where_the_asset_is_given_up"
+      ]
+    },
+    {
+      "id": "base-delay",
+      "rule": "a delayed project is not owned yet",
+      "file": "real_options.py",
+      "old": "base = 0.0 if c[\"action\"] == \"delay\" else float(s)",
+      "new": "base = float(s)",
+      "expectedFailingTests": [
+        "test_real_options.OptionTests.test_hand_known_decisions_and_zero_volatility",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "comparable-all",
+      "rule": "an end-only delay is not compared",
+      "file": "real_options.py",
+      "old": "c[\"exercisePolicy\"] == \"every_lattice_step\" or c[\"action\"] != \"delay\"",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_controlled_outcomes_match_archive_exactly",
+        "test_s02_real_options_reference_study.RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+      ]
+    },
+    {
+      "id": "static-npv",
+      "rule": "the value today leaves out the cost",
+      "file": "real_options.py",
+      "old": "float(s - cost) if c[\"action\"]",
+      "new": "float(s) if c[\"action\"]",
+      "expectedFailingTests": [
+        "test_real_options_boundaries.RealOptionBoundaryTests.test_certain_growth_net_of_yield"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "currency-check",
+      "same-day",
+      "horizon-limit",
+      "steps-limit",
+      "asset-zero",
+      "amount-limit",
+      "action-unknown",
+      "policy-unknown",
+      "multiplier-ignored-delay",
+      "abandon-cost",
+      "certain-no-yield",
+      "certain-terminal",
+      "certain-worthless",
+      "weight-no-yield",
+      "early-always",
+      "boundary-swap",
+      "static-npv"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_real_options",
+      "test_real_options_boundaries",
+      "test_s02_real_options_reference_study",
+      "test_model_boundary_successors"
+    ]
+  }
+}

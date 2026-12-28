@@ -1,0 +1,538 @@
+{
+  "model": "GF-M08",
+  "module": "gefi_quant/mortgage_hazard.py",
+  "producerVersion": "mortgage-hazard-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "mortgage_hazard.py",
+      "old": "i = posted(b * monthly_rate)",
+      "new": "i = posted(b * monthly_rate)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "interest-floor",
+      "rule": "half-even interest",
+      "file": "mortgage_hazard.py",
+      "old": "i = posted(b * monthly_rate)",
+      "new": "i = int(b * monthly_rate)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_minor_unit_schedule"
+      ]
+    },
+    {
+      "id": "last-not-cleared",
+      "rule": "the last instalment clears the balance",
+      "file": "mortgage_hazard.py",
+      "old": "principal = b if t == term - 1 else min(b, payment - i)",
+      "new": "principal = min(b, payment - i)",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageHazard.test_a_zero_rate_schedule_ends_at_zero"
+      ]
+    },
+    {
+      "id": "overpays",
+      "rule": "principal is at most the balance",
+      "file": "mortgage_hazard.py",
+      "old": "else min(b, payment - i)",
+      "new": "else payment - i",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageHazard.test_a_zero_rate_schedule_ends_at_zero"
+      ]
+    },
+    {
+      "id": "zero-rate",
+      "rule": "a zero rate has equal instalments",
+      "file": "mortgage_hazard.py",
+      "old": "if monthly_rate == 0:",
+      "new": "if monthly_rate < 0:",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageHazard.test_a_zero_rate_schedule_ends_at_zero"
+      ]
+    },
+    {
+      "id": "zero-balance",
+      "rule": "the balance is positive",
+      "file": "mortgage_hazard.py",
+      "old": "if balance <= 0 or value <= 0:",
+      "new": "if balance < 0 or value <= 0:",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_validation"
+      ]
+    },
+    {
+      "id": "zero-value",
+      "rule": "the property value is positive",
+      "file": "mortgage_hazard.py",
+      "old": "if balance <= 0 or value <= 0:",
+      "new": "if balance <= 0 or value < 0:",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageHazard.test_the_property_value_is_positive"
+      ]
+    },
+    {
+      "id": "horizon-beyond-term",
+      "rule": "the horizon is within the term",
+      "file": "mortgage_hazard.py",
+      "old": "raise NumericalError('HORIZON_BEYOND_TERM', 'horizonMonths')",
+      "new": "horizon = term",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_validation"
+      ]
+    },
+    {
+      "id": "horizon-at-term-refused",
+      "rule": "the horizon may equal the term",
+      "file": "mortgage_hazard.py",
+      "old": "if horizon > term:",
+      "new": "if horizon >= term:",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_full_term_projection_is_fast_and_conserves_mass",
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_house_prices_drift_from_the_second_month",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash",
+        "test_third_fault_batch.MortgageHazard.test_the_current_month_counts_in_the_loan_age"
+      ]
+    },
+    {
+      "id": "rate-annual",
+      "rule": "the monthly rate is a twelfth",
+      "file": "mortgage_hazard.py",
+      "old": "r = note / 1200",
+      "new": "r = note / 100",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_full_term_projection_is_fast_and_conserves_mass",
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_house_prices_drift_from_the_second_month",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash"
+      ]
+    },
+    {
+      "id": "shock-bp",
+      "rule": "100 basis points are one point",
+      "file": "mortgage_hazard.py",
+      "old": "'scenario.rateShockBp'), 100)",
+      "new": "'scenario.rateShockBp'), 10)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_rate_and_house_price_shocks_move_the_right_hazard"
+      ]
+    },
+    {
+      "id": "hpi-shock-ignored",
+      "rule": "a price shock changes the value",
+      "file": "mortgage_hazard.py",
+      "old": "value * (1 + shock) * (1 + drift)",
+      "new": "value * (1 + drift)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_rate_and_house_price_shocks_move_the_right_hazard"
+      ]
+    },
+    {
+      "id": "hpi-shock-sign",
+      "rule": "a negative shock lowers the value",
+      "file": "mortgage_hazard.py",
+      "old": "(1 + shock)",
+      "new": "(1 - shock)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_rate_and_house_price_shocks_move_the_right_hazard"
+      ]
+    },
+    {
+      "id": "drift-one-month-early",
+      "rule": "the first month has no drift",
+      "file": "mortgage_hazard.py",
+      "old": "(1 + drift) ** (t - 1)",
+      "new": "(1 + drift) ** t",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageHazard.test_house_prices_drift_from_the_second_month"
+      ]
+    },
+    {
+      "id": "ltv-closing",
+      "rule": "the ratio uses the opening balance",
+      "file": "mortgage_hazard.py",
+      "old": "ltv = F(b0, house)",
+      "new": "ltv = F(b1, house)",
+      "expectedFailingTests": [
+        "test_mortgage_fit.MortgageFitTests.test_fitted_model_feeds_projection_with_matching_hazards",
+        "test_third_fault_batch.MortgageHazard.test_house_prices_drift_from_the_second_month"
+      ]
+    },
+    {
+      "id": "ltv-inverted",
+      "rule": "the ratio is balance over value",
+      "file": "mortgage_hazard.py",
+      "old": "ltv = F(b0, house)",
+      "new": "ltv = F(house, b0)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_rate_and_house_price_shocks_move_the_right_hazard",
+        "test_third_fault_batch.MortgageHazard.test_house_prices_drift_from_the_second_month"
+      ]
+    },
+    {
+      "id": "incentive-sign",
+      "rule": "the incentive is note less market",
+      "file": "mortgage_hazard.py",
+      "old": "incentive = note - market",
+      "new": "incentive = market - note",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_rate_and_house_price_shocks_move_the_right_hazard"
+      ]
+    },
+    {
+      "id": "age-off-by-one",
+      "rule": "age counts the current month",
+      "file": "mortgage_hazard.py",
+      "old": "'age': F(age0 + t)",
+      "new": "'age': F(age0 + t - 1)",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageHazard.test_the_current_month_counts_in_the_loan_age"
+      ]
+    },
+    {
+      "id": "independent-hazards",
+      "rule": "the hazards compete",
+      "file": "mortgage_hazard.py",
+      "old": "hd, hp = ed / (1 + ed + ep), ep / (1 + ed + ep)",
+      "new": "hd, hp = ed / (1 + ed), ep / (1 + ep)",
+      "expectedFailingTests": [
+        "test_mortgage_fit.MortgageFitTests.test_fitted_model_feeds_projection_with_matching_hazards",
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash",
+        "test_third_fault_batch.MortgageHazard.test_the_current_month_counts_in_the_loan_age"
+      ]
+    },
+    {
+      "id": "hazards-swapped",
+      "rule": "default uses the default coefficients",
+      "file": "mortgage_hazard.py",
+      "old": "hd, hp = ed / (1 + ed + ep), ep / (1 + ed + ep)",
+      "new": "hd, hp = ep / (1 + ed + ep), ed / (1 + ed + ep)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_rate_and_house_price_shocks_move_the_right_hazard"
+      ]
+    },
+    {
+      "id": "hazard-on-original",
+      "rule": "a hazard applies to survivors",
+      "file": "mortgage_hazard.py",
+      "old": "d, p = grid(survival * hd), grid(survival * hp)",
+      "new": "d, p = grid(hd / horizon), grid(hp / horizon)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash"
+      ]
+    },
+    {
+      "id": "interest-from-defaulted",
+      "rule": "a defaulting loan pays no interest",
+      "file": "mortgage_hazard.py",
+      "old": "(survival - d) * sched_interest[t - 1]",
+      "new": "survival * sched_interest[t - 1]",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash"
+      ]
+    },
+    {
+      "id": "interest-only-survivors",
+      "rule": "a prepaying loan pays interest",
+      "file": "mortgage_hazard.py",
+      "old": "(survival - d) * sched_interest[t - 1]",
+      "new": "s1 * sched_interest[t - 1]",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash"
+      ]
+    },
+    {
+      "id": "interest-next-month",
+      "rule": "interest is for the current month",
+      "file": "mortgage_hazard.py",
+      "old": "sched_interest[t - 1]",
+      "new": "sched_interest[min(t, term - 1)]",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash"
+      ]
+    },
+    {
+      "id": "recovery-is-loss",
+      "rule": "recovery is one less severity",
+      "file": "mortgage_hazard.py",
+      "old": "'recovery': d * b0 * (1 - severity), 'loss': d * b0 * severity",
+      "new": "'recovery': d * b0 * severity, 'loss': d * b0 * (1 - severity)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass",
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash"
+      ]
+    },
+    {
+      "id": "recovery-not-cash",
+      "rule": "recovery is investor cash",
+      "file": "mortgage_hazard.py",
+      "old": " + flows['prepaidPrincipal'] + flows['recovery']))",
+      "new": " + flows['prepaidPrincipal']))",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageHazard.test_recoveries_are_investor_cash"
+      ]
+    },
+    {
+      "id": "surviving-opening-balance",
+      "rule": "survivors owe the closing balance",
+      "file": "mortgage_hazard.py",
+      "old": "posted(survival * b1)",
+      "new": "posted(survival * b0)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass"
+      ]
+    },
+    {
+      "id": "totals-last-month",
+      "rule": "totals add up",
+      "file": "mortgage_hazard.py",
+      "old": "totals[k] += flows[k]",
+      "new": "totals[k] = flows[k]",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_hand_equal_hazards_and_exact_mass"
+      ]
+    },
+    {
+      "id": "matured-flag",
+      "rule": "survivors mature at the end of the term",
+      "file": "mortgage_hazard.py",
+      "old": "'survivorsMatured': horizon == term",
+      "new": "'survivorsMatured': True",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageProjectionTests.test_rate_and_house_price_shocks_move_the_right_hazard"
+      ]
+    },
+    {
+      "id": "horizon-order",
+      "rule": "horizons rise",
+      "file": "mortgage_hazard.py",
+      "old": "if sorted(set(horizons)) != horizons:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageEvaluation.test_refusals"
+      ]
+    },
+    {
+      "id": "duplicate-loan",
+      "rule": "a loan appears once",
+      "file": "mortgage_hazard.py",
+      "old": "        seen.add(ln['loanId'])\n        identity(ln['servicerId'])",
+      "new": "        identity(ln['servicerId'])",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageEvaluation.test_refusals"
+      ]
+    },
+    {
+      "id": "leak-vintage",
+      "rule": "training loans are older than the test vintages",
+      "file": "mortgage_hazard.py",
+      "old": "ln['vintage'] >= vintage_from or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_terminal_split_and_allocation_checks"
+      ]
+    },
+    {
+      "id": "leak-vintage-equal",
+      "rule": "the first test vintage is not training data",
+      "file": "mortgage_hazard.py",
+      "old": "ln['vintage'] >= vintage_from",
+      "new": "ln['vintage'] > vintage_from",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_terminal_split_and_allocation_checks"
+      ]
+    },
+    {
+      "id": "leak-servicer",
+      "rule": "test servicers are not training data",
+      "file": "mortgage_hazard.py",
+      "old": "ln['servicerId'] in servicers or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_terminal_split_and_allocation_checks"
+      ]
+    },
+    {
+      "id": "leak-period",
+      "rule": "training history ends before the test period",
+      "file": "mortgage_hazard.py",
+      "old": " or idx[-1] >= period_from:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageEvaluation.test_training_history_ends_before_the_test_period"
+      ]
+    },
+    {
+      "id": "leak-period-equal",
+      "rule": "the first test month is not training data",
+      "file": "mortgage_hazard.py",
+      "old": "idx[-1] >= period_from",
+      "new": "idx[-1] > period_from",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageEvaluation.test_training_history_ends_before_the_test_period"
+      ]
+    },
+    {
+      "id": "double-allocation",
+      "rule": "default and prepayment cannot exceed one",
+      "file": "mortgage_hazard.py",
+      "old": "if pd + pp > 1:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_terminal_split_and_allocation_checks"
+      ]
+    },
+    {
+      "id": "cumulative-decrease",
+      "rule": "a cumulative chance does not fall",
+      "file": "mortgage_hazard.py",
+      "old": "raise NumericalError('CUMULATIVE_DECREASE', f'loans.{i}.predicted.{b}')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_terminal_split_and_allocation_checks",
+        "test_third_fault_batch.MortgageEvaluation.test_refusals"
+      ]
+    },
+    {
+      "id": "decrease-prepay",
+      "rule": "both events are checked",
+      "file": "mortgage_hazard.py",
+      "old": "if pred[b][0] < pred[a][0] or pred[b][1] < pred[a][1]:",
+      "new": "if pred[b][0] < pred[a][0]:",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageEvaluation.test_refusals"
+      ]
+    },
+    {
+      "id": "event-at-horizon",
+      "rule": "an event in the horizon month counts",
+      "file": "mortgage_hazard.py",
+      "old": "t['months'] <= h:",
+      "new": "t['months'] < h:",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageEvaluation.test_an_event_in_the_horizon_month_has_happened"
+      ]
+    },
+    {
+      "id": "late-event-counts",
+      "rule": "an event after the horizon is not yet known",
+      "file": "mortgage_hazard.py",
+      "old": "if t['last'] in ('default', 'prepaid') and t['months'] <= h:",
+      "new": "if t['last'] in ('default', 'prepaid'):",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_hand_brier_censoring_and_cash_flow_error"
+      ]
+    },
+    {
+      "id": "censored-as-surviving",
+      "rule": "a loan lost before the horizon is left out",
+      "file": "mortgage_hazard.py",
+      "old": "elif t['months'] >= h:",
+      "new": "elif True:",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_hand_brier_censoring_and_cash_flow_error"
+      ]
+    },
+    {
+      "id": "censored-at-horizon",
+      "rule": "a loan seen to the horizon survives it",
+      "file": "mortgage_hazard.py",
+      "old": "elif t['months'] >= h:",
+      "new": "elif t['months'] > h:",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_hand_brier_censoring_and_cash_flow_error",
+        "test_third_fault_batch.MortgageEvaluation.test_an_event_in_the_horizon_month_has_happened"
+      ]
+    },
+    {
+      "id": "censored-not-counted",
+      "rule": "lost loans are counted",
+      "file": "mortgage_hazard.py",
+      "old": "                censored += 1\n                continue\n            included",
+      "new": "                continue\n            included",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_hand_brier_censoring_and_cash_flow_error"
+      ]
+    },
+    {
+      "id": "brier-absolute",
+      "rule": "the score is squared",
+      "file": "mortgage_hazard.py",
+      "old": "bd, bp = mean((p - y) ** 2 for p, y in yd), mean((p - y) ** 2 for p, y in yp)",
+      "new": "bd, bp = mean(abs(p - y) for p, y in yd), mean(abs(p - y) for p, y in yp)",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_hand_brier_censoring_and_cash_flow_error",
+        "test_third_fault_batch.MortgageEvaluation.test_an_event_in_the_horizon_month_has_happened"
+      ]
+    },
+    {
+      "id": "unmatched-scored",
+      "rule": "cash from another scenario is not scored",
+      "file": "mortgage_hazard.py",
+      "old": "        if not x['scenarioMatched']:\n            unmatched += 1\n            continue\n",
+      "new": "        unmatched += 0\n",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_hand_brier_censoring_and_cash_flow_error"
+      ]
+    },
+    {
+      "id": "cash-error-signed",
+      "rule": "cash errors do not cancel",
+      "file": "mortgage_hazard.py",
+      "old": "flows.append(abs(amount(",
+      "new": "flows.append((amount(",
+      "expectedFailingTests": [
+        "test_mortgage_hazard.MortgageEvaluationTests.test_hand_brier_censoring_and_cash_flow_error"
+      ]
+    },
+    {
+      "id": "observation-starts-at-one",
+      "rule": "the first record is month zero",
+      "file": "mortgage_hazard.py",
+      "old": "'months': len(hist) - 1",
+      "new": "'months': len(hist)",
+      "expectedFailingTests": [
+        "test_third_fault_batch.MortgageEvaluation.test_an_event_in_the_horizon_month_has_happened"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "last-not-cleared",
+      "overpays",
+      "zero-rate",
+      "zero-value",
+      "drift-one-month-early",
+      "age-off-by-one",
+      "recovery-not-cash",
+      "horizon-order",
+      "duplicate-loan",
+      "leak-period",
+      "leak-period-equal",
+      "decrease-prepay",
+      "event-at-horizon",
+      "observation-starts-at-one"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "recovery-not-cash",
+      "observation-starts-at-one"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_third_fault_batch",
+      "test_mortgage_hazard",
+      "test_mortgage_fit"
+    ]
+  }
+}

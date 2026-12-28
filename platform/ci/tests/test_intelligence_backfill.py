@@ -6,6 +6,7 @@ Hosted `python-ci-tests` discovers this file with the rest of `ci/tests`.
 """
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -129,7 +130,22 @@ class Duplicates(Base):
         self.assertEqual((processor.calls, summary["conflict"], summary["complete"]), ([], 1, False))
         stored = self.stored()
         self.assertEqual(stored["done"]["1001/1/501"]["artifact_digest"], ITEMS[0]["artifact_digest"])
-        self.assertEqual(stored["conflicts"]["1001/1/501"], {"kept": ITEMS[0]["artifact_digest"], "seen": "sha256:" + "f" * 64})
+        self.assertEqual(stored["conflicts"]["1001/1/501"], {"kept": ITEMS[0]["artifact_digest"], "seen": "sha256:" + "f" * 64,
+                                                             "kept_sha": ITEMS[0]["sha"], "seen_sha": ITEMS[0]["sha"]})
+
+    def test_same_digest_from_another_commit_is_a_conflict(self):
+        b.run(self.path, BINDING, ITEMS, Recorder())
+        summary = b.run(self.path, BINDING, [descriptor(1, sha="e" * 40)], Recorder())
+        self.assertEqual((summary["conflict"], summary["duplicate"], summary["complete"]), (1, 0, False))
+        self.assertEqual(self.stored()["done"]["1001/1/501"]["sha"], ITEMS[0]["sha"])
+
+    def test_a_failed_item_listed_twice_uses_one_attempt_per_run(self):
+        summary = b.run(self.path, BINDING, [ITEMS[0]] * 3, Recorder({501: "refused"}))
+        self.assertEqual((summary["processed"], summary["dead_letter"]), (1, 0))
+        self.assertEqual(self.stored()["failed"]["1001/1/501"]["attempts"], 1)
+
+    def test_an_empty_listing_is_not_complete(self):
+        self.assertFalse(b.run(self.path, BINDING, [], Recorder())["complete"])
 
 
 class Failures(Base):
@@ -145,7 +161,7 @@ class Failures(Base):
 
     def test_processor_exception_is_recorded_and_retried(self):
         b.run(self.path, BINDING, ITEMS, Recorder({502: RuntimeError("boom")}))
-        self.assertEqual(self.stored()["failed"]["1002/1/502"], {"artifact_digest": ITEMS[1]["artifact_digest"], "attempts": 1,
+        self.assertEqual(self.stored()["failed"]["1002/1/502"], {"artifact_digest": ITEMS[1]["artifact_digest"], "sha": ITEMS[1]["sha"], "attempts": 1,
                                                                  "reason": "process_error"})
         retry = Recorder()
         summary = b.run(self.path, BINDING, ITEMS, retry)
@@ -173,6 +189,24 @@ class Failures(Base):
             state = "dead_letter" if attempt == 3 else "failed"
             row = self.stored()[state]["1001/1/501"]
             self.assertEqual((row["artifact_digest"], row["attempts"]), (original["artifact_digest"], attempt))
+
+    def test_an_item_that_kills_the_process_is_dead_lettered_and_the_rest_continue(self):
+        code = f"""
+import os, sys
+sys.path.insert(0, {str(Path(b.__file__).resolve().parents[1])!r})
+from pathlib import Path
+from intelligence import backfill as b
+def process(item):
+    if item["artifact_id"] == 501: os._exit(137)
+    return {{"status": "collected"}}
+b.run(Path({str(self.path)!r}), b.Binding({REPO!r}, {INGESTER!r}, {BINDING.process_contract!r}), {ITEMS!r}, process)
+"""
+        exits = [subprocess.run([sys.executable, "-c", code], timeout=60).returncode for _ in range(4)]
+        self.assertEqual(exits, [137, 137, 137, 0])
+        stored = self.stored()
+        self.assertEqual((stored["dead_letter"]["1001/1/501"]["attempts"], stored["dead_letter"]["1001/1/501"]["reason"]),
+                         (3, "process_lost"))
+        self.assertEqual(len(stored["done"]), 4)
 
     def test_repeated_failure_moves_to_dead_letter(self):
         for _ in range(3):
@@ -274,6 +308,21 @@ class Integrity(Base):
         with self.assertRaises(b.CheckpointRefused) as caught:
             b.load(self.path, BINDING)
         self.assertEqual(caught.exception.reason, "checkpoint_contract_mismatch")
+
+    def test_resealed_malformed_entries_have_a_stable_refusal(self):
+        b.run(self.path, BINDING, ITEMS[:1], Recorder())
+        original = self.stored()
+        for name, value in (("done", {"1001/1/501": 7}), ("done", {"k": {"artifact_digest": "x"}}),
+                            ("failed", {"k": {"artifact_digest": ITEMS[0]["artifact_digest"], "attempts": "1"}}),
+                            ("cursor", 5), ("runs", True)):
+            self.path.write_text(json.dumps(b.seal({**original, name: value})))
+            with self.subTest(name=name, value=value), self.assertRaises(b.CheckpointRefused) as caught:
+                b.run(self.path, BINDING, ITEMS, Recorder())
+            self.assertEqual(caught.exception.reason, "checkpoint_shape_invalid")
+        self.path.write_text(json.dumps({**original, "rejected": {"\ud800": "x"}}))
+        with self.assertRaises(b.CheckpointRefused) as caught:
+            b.run(self.path, BINDING, ITEMS, Recorder())
+        self.assertEqual(caught.exception.reason, "checkpoint_not_json")
 
     def test_resealed_shape_change_is_still_refused(self):
         resealed = b.seal(dict(b.new_checkpoint(BINDING), done=[]))

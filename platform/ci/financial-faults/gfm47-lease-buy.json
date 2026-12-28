@@ -1,0 +1,568 @@
+{
+  "model": "GF-M47",
+  "module": "gefi_quant/lease_buy.py",
+  "producerVersion": "lease-buy-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "lease_buy.py",
+      "old": "checked(upfront + deposit)",
+      "new": "checked(upfront + deposit)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "deposit-not-paid",
+      "rule": "the deposit is paid at the start",
+      "file": "lease_buy.py",
+      "old": "checked(upfront + deposit)",
+      "new": "checked(upfront)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive",
+        "test_second_fault_batch.LeaseBuy.test_only_the_stated_refund_comes_back"
+      ]
+    },
+    {
+      "id": "upfront-ignored",
+      "rule": "the upfront lease payment is a cost",
+      "file": "lease_buy.py",
+      "old": "checked(upfront + deposit)",
+      "new": "checked(deposit)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "refund-at-horizon",
+      "rule": "the deposit comes back at termination",
+      "file": "lease_buy.py",
+      "old": "refund_index = terminate if terminate is not None else n",
+      "new": "refund_index = n",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs"
+      ]
+    },
+    {
+      "id": "refund-full-deposit",
+      "rule": "only the stated refund comes back",
+      "file": "lease_buy.py",
+      "old": "lease[refund_index] - refund)",
+      "new": "lease[refund_index] - deposit)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_only_the_stated_refund_comes_back"
+      ]
+    },
+    {
+      "id": "refund-is-a-cost",
+      "rule": "a refund lowers cost",
+      "file": "lease_buy.py",
+      "old": "lease[refund_index] - refund)",
+      "new": "lease[refund_index] + refund)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive",
+        "test_second_fault_batch.LeaseBuy.test_only_the_stated_refund_comes_back"
+      ]
+    },
+    {
+      "id": "residual-is-a-cost",
+      "rule": "the sale value lowers the cost of buying",
+      "file": "lease_buy.py",
+      "old": "buy[n] - residual)",
+      "new": "buy[n] + residual)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "residual-first-period",
+      "rule": "the sale value arrives at the end",
+      "file": "lease_buy.py",
+      "old": "buy[n] = checked(buy[n] - residual)",
+      "new": "buy[1] = checked(buy[1] - residual)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs"
+      ]
+    },
+    {
+      "id": "fee-every-period",
+      "rule": "the termination fee is paid once",
+      "file": "lease_buy.py",
+      "old": "penalty if i == terminate else 0",
+      "new": "penalty if terminate is not None else 0",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "fee-late",
+      "rule": "the fee is paid at termination",
+      "file": "lease_buy.py",
+      "old": "penalty if i == terminate else 0",
+      "new": "penalty if terminate is not None and i == terminate + 1 else 0",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs"
+      ]
+    },
+    {
+      "id": "fee-dropped",
+      "rule": "the termination fee is a cost",
+      "file": "lease_buy.py",
+      "old": "penalty if i == terminate else 0",
+      "new": "0",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "lease-maintenance-ignored",
+      "rule": "maintenance paid by the lessee is a cost",
+      "file": "lease_buy.py",
+      "old": "                + values[\"leaseMaintenanceMinor\"]\n                + values[\"replacementServiceMinor\"]",
+      "new": "                + values[\"replacementServiceMinor\"]",
+      "expectedFailingTests": [
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_a_cash_stream_common_to_both_choices_cancels",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "replacement-ignored",
+      "rule": "replacement service is a cost of leasing",
+      "file": "lease_buy.py",
+      "old": "                + values[\"replacementServiceMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_a_cash_stream_common_to_both_choices_cancels",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "buy-maintenance-ignored",
+      "rule": "maintenance of the bought asset is a cost",
+      "file": "lease_buy.py",
+      "old": "buy.append(values[\"buyMaintenanceMinor\"])",
+      "new": "buy.append(0)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_a_cash_stream_common_to_both_choices_cancels",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive",
+        "test_second_fault_batch.LeaseBuy.test_costs_round_half_to_even"
+      ]
+    },
+    {
+      "id": "payments-in-termination-period-refused",
+      "rule": "the period of termination may still have payments",
+      "file": "lease_buy.py",
+      "old": "and i > terminate",
+      "new": "and i >= terminate",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_tax_bearing_policies_are_refused_and_pre_tax_is_stated",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_undeclared_tax_jurisdiction_and_option_assumptions_are_refused",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_a_cash_stream_common_to_both_choices_cancels",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "payments-after-termination",
+      "rule": "no lease payments after termination",
+      "file": "lease_buy.py",
+      "old": "raise NumericalError(\"LEASE_PAYMENTS_AFTER_TERMINATION\", \"period\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_missing_policy_common_horizon_and_post_termination_payments",
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "late-maintenance-allowed",
+      "rule": "no lease maintenance after termination",
+      "file": "lease_buy.py",
+      "old": "(values[\"leasePaymentMinor\"] or values[\"leaseMaintenanceMinor\"])",
+      "new": "values[\"leasePaymentMinor\"]",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "replacement-without-termination",
+      "rule": "replacement needs a termination",
+      "file": "lease_buy.py",
+      "old": "raise NumericalError(\"REPLACEMENT_REQUIRES_TERMINATION\", \"period\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "refund-above-deposit",
+      "rule": "a refund cannot exceed the deposit",
+      "file": "lease_buy.py",
+      "old": "if refund > deposit or",
+      "new": "if False or",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_missing_policy_common_horizon_and_post_termination_payments",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "refund-equal-refused",
+      "rule": "a full refund is allowed",
+      "file": "lease_buy.py",
+      "old": "if refund > deposit or",
+      "new": "if refund >= deposit > 0 or",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_missing_policy_common_horizon_and_post_termination_payments",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_runs_do_not_mutate_or_alias_their_assumptions",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_tax_bearing_policies_are_refused_and_pre_tax_is_stated",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_undeclared_tax_jurisdiction_and_option_assumptions_are_refused",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_a_cash_stream_common_to_both_choices_cancels",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive",
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "fee-without-termination",
+      "rule": "a fee needs a termination",
+      "file": "lease_buy.py",
+      "old": "(terminate is None and penalty)",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "off-grid-date",
+      "rule": "every date is on the regular grid",
+      "file": "lease_buy.py",
+      "old": "if day(p[\"date\"], \"date\") != expected:",
+      "new": "if day(p[\"date\"], \"date\") < expected:",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_missing_policy_common_horizon_and_post_termination_payments",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "grid-from-first-period",
+      "rule": "period one ends one period after the start",
+      "file": "lease_buy.py",
+      "old": "days=i * period_days",
+      "new": "days=(i - 1) * period_days",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_runs_do_not_mutate_or_alias_their_assumptions",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_tax_bearing_policies_are_refused_and_pre_tax_is_stated",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_undeclared_tax_jurisdiction_and_option_assumptions_are_refused",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_a_cash_stream_common_to_both_choices_cancels",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive",
+        "test_second_fault_batch.LeaseBuy.test_costs_round_half_to_even",
+        "test_second_fault_batch.LeaseBuy.test_limits",
+        "test_second_fault_batch.LeaseBuy.test_only_the_stated_refund_comes_back",
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "termination-zero",
+      "rule": "the first period is 1",
+      "file": "lease_buy.py",
+      "old": "integer(terminate, 1, n",
+      "new": "integer(terminate, 0, n",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "termination-after-horizon",
+      "rule": "termination is within the horizon",
+      "file": "lease_buy.py",
+      "old": "integer(terminate, 1, n, ",
+      "new": "integer(terminate, 1, n + 1, ",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_termination_terms"
+      ]
+    },
+    {
+      "id": "policy-not-checked",
+      "rule": "only the pre-tax unlevered policy is supported",
+      "file": "lease_buy.py",
+      "old": "config[\"economicPolicy\"] != \"unlevered_pre_tax_no_accounting_policy\"",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_missing_policy_common_horizon_and_post_termination_payments",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_tax_bearing_policies_are_refused_and_pre_tax_is_stated"
+      ]
+    },
+    {
+      "id": "service-policy-not-checked",
+      "rule": "only equivalent service is supported",
+      "file": "lease_buy.py",
+      "old": "or config[\"servicePolicy\"] != \"equivalent_service_horizon_explicit_replacements\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyFrozenAssumptions.test_tax_bearing_policies_are_refused_and_pre_tax_is_stated"
+      ]
+    },
+    {
+      "id": "break-even-not-grown",
+      "rule": "break-even is a value at the end of the horizon",
+      "file": "lease_buy.py",
+      "old": "(buy_without_residual - lease_cost) * factor**n",
+      "new": "(buy_without_residual - lease_cost)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly"
+      ]
+    },
+    {
+      "id": "break-even-with-residual",
+      "rule": "break-even replaces the sale value",
+      "file": "lease_buy.py",
+      "old": "(buy_without_residual - lease_cost) * factor**n",
+      "new": "(buy_cost - lease_cost) * factor**n",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "residual-added-back-undiscounted",
+      "rule": "the sale value is removed at present value",
+      "file": "lease_buy.py",
+      "old": "buy_cost + Fraction(residual) / factor**n",
+      "new": "buy_cost + Fraction(residual)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly"
+      ]
+    },
+    {
+      "id": "scenario-undiscounted",
+      "rule": "a scenario value is discounted",
+      "file": "lease_buy.py",
+      "old": "buy_without_residual - Fraction(terminal) / factor**n",
+      "new": "buy_without_residual - Fraction(terminal)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly"
+      ]
+    },
+    {
+      "id": "scenario-on-base-case",
+      "rule": "a scenario replaces the sale value",
+      "file": "lease_buy.py",
+      "old": "cost = buy_without_residual - Fraction",
+      "new": "cost = buy_cost - Fraction",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly"
+      ]
+    },
+    {
+      "id": "scenario-sign",
+      "rule": "lease minus buy",
+      "file": "lease_buy.py",
+      "old": "ratio(lease_cost - cost)",
+      "new": "ratio(cost - lease_cost)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly"
+      ]
+    },
+    {
+      "id": "difference-sign",
+      "rule": "lease minus buy",
+      "file": "lease_buy.py",
+      "old": "difference = lease_cost - buy_cost",
+      "new": "difference = buy_cost - lease_cost",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "winner-swapped",
+      "rule": "the lower cost wins",
+      "file": "lease_buy.py",
+      "old": "\"buy\" if difference > 0 else \"lease\" if difference < 0",
+      "new": "\"lease\" if difference > 0 else \"buy\" if difference < 0",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_hand_three_period_present_costs",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_zero_rate_is_the_undiscounted_sum_and_signs_are_cost_positive"
+      ]
+    },
+    {
+      "id": "tie-goes-to-lease",
+      "rule": "equal costs are reported as equal",
+      "file": "lease_buy.py",
+      "old": "\"lease\" if difference < 0 else \"equal\"",
+      "new": "\"lease\"",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_hand_equivalence_residual_and_termination"
+      ]
+    },
+    {
+      "id": "lease-round-down",
+      "rule": "half-even rounding",
+      "file": "lease_buy.py",
+      "old": "checked(round_even(lease_cost.numerator, lease_cost.denominator))",
+      "new": "checked(lease_cost.numerator // lease_cost.denominator)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_costs_round_half_to_even"
+      ]
+    },
+    {
+      "id": "buy-round-down",
+      "rule": "half-even rounding",
+      "file": "lease_buy.py",
+      "old": "checked(round_even(buy_cost.numerator, buy_cost.denominator))",
+      "new": "checked(buy_cost.numerator // buy_cost.denominator)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_costs_round_half_to_even"
+      ]
+    },
+    {
+      "id": "period-limit",
+      "rule": "at most 120 periods",
+      "file": "lease_buy.py",
+      "old": "<= 120",
+      "new": "<= 121",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_limits"
+      ]
+    },
+    {
+      "id": "scenario-limit",
+      "rule": "at most 30 scenarios",
+      "file": "lease_buy.py",
+      "old": "> 30",
+      "new": "> 31",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_limits"
+      ]
+    },
+    {
+      "id": "float-factor",
+      "rule": "exact discounting",
+      "file": "lease_buy.py",
+      "old": "Fraction(1_000_000 + rate, 1_000_000)",
+      "new": "Fraction((1_000_000 + rate) / 1_000_000)",
+      "expectedFailingTests": [
+        "test_lease_buy.LeaseBuyTests.test_break_even_and_residual_sensitivity",
+        "test_lease_buy.LeaseBuyTests.test_versioned_reference_study_replays",
+        "test_lease_buy_frozen_assumptions_tax_pv.LeaseBuyPresentValue.test_break_even_residual_flips_the_ranking_exactly"
+      ]
+    },
+    {
+      "id": "overflow-leaks",
+      "rule": "a date outside the calendar is a typed refusal",
+      "file": "lease_buy.py",
+      "old": "except OverflowError as error:",
+      "new": "except KeyError as error:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_limits"
+      ]
+    },
+    {
+      "id": "period-days-zero",
+      "rule": "a period is at least one day",
+      "file": "lease_buy.py",
+      "old": "1, 366, \"periodDays\"",
+      "new": "0, 366, \"periodDays\"",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LeaseBuy.test_limits"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "refund-full-deposit",
+      "late-maintenance-allowed",
+      "replacement-without-termination",
+      "fee-without-termination",
+      "termination-zero",
+      "termination-after-horizon",
+      "lease-round-down",
+      "buy-round-down",
+      "period-limit",
+      "scenario-limit",
+      "overflow-leaks",
+      "period-days-zero"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_lease_buy",
+      "test_lease_buy_frozen_assumptions_tax_pv",
+      "test_second_fault_batch"
+    ]
+  }
+}

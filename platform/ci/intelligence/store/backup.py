@@ -35,7 +35,9 @@ FORMAT = "gefi.intel-store.snapshot.v1"
 # Foreign-key order: a row is restored only after every row it references.
 TABLES = ("projects", "batches", "artifacts", "claims", "evidence", "rights_history", "rights", "aliases",
           "receipts", "artifact_sources", "dedup_candidates", "register_resources", "register_evidence",
-          "register_versions", "register_crosswalk", "register_staging")
+          "register_versions", "register_crosswalk", "register_staging", "register_merge_proposals",
+          # The bytes of a delivery are backed up once it is recorded as an artifact, not while it waits in quarantine.
+          "ingest_deliveries", "ingest_nonces", "ingest_dead_letters")
 
 # Proposed operating targets. They are not approved: the owner sets them in #1608 (cost, retention, shutdown).
 PROPOSED_POLICY = {"rpo_hours": 24, "rto_hours": 4, "retention": {"daily": 7, "weekly": 4, "monthly": 12},
@@ -250,5 +252,7 @@ def restore(snap: Snapshot, cipher: Cipher, target: sqlite3.Connection, bucket: 
         target.execute("ROLLBACK")
         raise
     return {"format": FORMAT, "manifest_sha256": expected_manifest_sha256, "schema_sha256": m["schema_sha256"],
+            # Nothing decided after this moment is in the target. A right denied since then reads as granted again.
+            "snapshot_created_at": m["created_at"],
             "tables": {t: m["tables"][t]["rows"] for t in TABLES}, "blobs": len(m["blobs"]),
             "recovery_seconds": round(time.perf_counter() - started, 6)}

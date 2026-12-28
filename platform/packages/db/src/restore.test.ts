@@ -4,6 +4,7 @@ import { readMigrationFiles } from "drizzle-orm/migrator";
 import { fileURLToPath } from "node:url";
 import { postgresRepository } from "./repository";
 import { assertPostgresMigrations } from "./migration-state";
+import { DATABASE_ROLES } from "./row-level-security";
 
 const url = process.env.TEST_DATABASE_URL;
 const restoreUrl = process.env.RESTORE_DATABASE_URL;
@@ -29,6 +30,10 @@ describe.skipIf(!restoreUrl || !url)("restored accepted-state snapshot", () => {
         return normalize(state);
       });
       expect(actual).toEqual(expected);
+      // #1274: gefi_operator restores with --role=gefi_migrator, so no superuser owns anything the application reads.
+      const owners = await admin`select tableowner as owner from pg_tables where schemaname in ('public', 'drizzle')
+        union select pg_get_userbyid(datdba) from pg_database where datname = current_database()`;
+      expect(owners.map(row => row.owner)).toEqual([DATABASE_ROLES.migration]);
       const applied = await admin`select hash, created_at from drizzle.__drizzle_migrations order by id`;
       const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
       const journal = readMigrationFiles({ migrationsFolder });

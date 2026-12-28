@@ -25,3 +25,20 @@ it.each(file.refusals.map(v => [v.id, v] as const))("refuses: %s", async (_, v) 
   expect(error).toBeInstanceOf(DatedInputError);
   expect((error as DatedInputError).code).toBe(v.code);
 });
+
+it.each(["calendar.closed", "periods", "universe", "rows"] as const)("requires a JSON array for %s", async field => {
+  const base = request(file.vectors[0]!.request);
+  for (const invalid of [{}, "", null, 42, true, { "2026-03-31": true }]) {
+    const malformed = field === "calendar.closed"
+      ? { ...base, calendar: { ...base.calendar, closed: invalid } }
+      : { ...base, [field]: invalid };
+    await expect(datedInputView(request(malformed))).rejects.toMatchObject({ code: "INVALID_ARRAY", field });
+  }
+});
+
+it("distinguishes empty arrays from malformed collections", async () => {
+  const base = request(file.vectors[0]!.request);
+  const empty = { ...base, calendar: { ...base.calendar, closed: [] }, rows: [], universe: [] };
+  expect((await datedInputView(empty)).selected).toEqual([]);
+  await expect(datedInputView({ ...empty, periods: [] })).rejects.toMatchObject({ code: "DUPLICATE_OR_EMPTY", field: "periods" });
+});

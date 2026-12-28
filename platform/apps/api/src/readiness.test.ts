@@ -31,7 +31,7 @@ async function dependency(service: string) {
 
 describe("dependency readiness", () => {
   it("checks real HTTP dependencies and distinguishes readiness from liveness", async () => {
-    const quant = await dependency("gefi-quant-engine");
+    const quant = await dependency("gefi-quant-demo");
     const verifier = await dependency("gefi-zk-verifier");
     const readiness = createReadiness(readRuntimeConfig({ GEFI_MODE: "demo", QUANT_ENGINE_URL: quant.url, ZK_VERIFIER_URL: verifier.url }));
     cleanup.push(readiness.close);
@@ -54,7 +54,7 @@ describe("dependency readiness", () => {
   });
 
   it("does not report a configured but unavailable PostgreSQL database as ready", async () => {
-    const quant = await dependency("gefi-quant-engine");
+    const quant = await dependency("gefi-quant-demo");
     const verifier = await dependency("gefi-zk-verifier");
     const readiness = createReadiness(readRuntimeConfig({ GEFI_MODE: "demo", DATABASE_URL: "postgres://demo:demo@127.0.0.1:1/demo", QUANT_ENGINE_URL: quant.url, ZK_VERIFIER_URL: verifier.url }));
     cleanup.push(readiness.close);

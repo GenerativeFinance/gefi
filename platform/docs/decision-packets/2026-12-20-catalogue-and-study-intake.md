@@ -24,7 +24,7 @@ known absence of all implementation work.
 
 ### Historical screen 42
 
-The [historical screen ledger](../../../tasks/BUILD-LEDGER.md#L93) explicitly identifies screen
+The [historical screen ledger](../../../tasks/archive/2026-08-claude-design-queue/BUILD-LEDGER.md#L93) explicitly identifies screen
 42 as Project Finance Modeler with slug `project-finance-modeler`. That slug and source
 identity corroborate the link to `model-project-finance-modeler`, `GF-M42`, and
 [#154](https://github.com/GenerativeFinance/gefi/issues/154). The

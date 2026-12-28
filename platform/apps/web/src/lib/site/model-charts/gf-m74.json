@@ -1,0 +1,236 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M74",
+  "slug": "alt-data-alpha-scanner",
+  "views": [
+    {
+      "id": "coverage-by-delivery",
+      "title": "How much of the wanted data each delivery holds",
+      "shows": "For each made-up delivery of outside data, the share of the wanted companies that it covers and the share of companies that stayed the same since the delivery before.",
+      "doesNotShow": "It does not show whether the data help to predict anything.",
+      "form": "bars",
+      "unit": "share, from 0 to 1",
+      "units": [
+        {
+          "label": "share, from 0 to 1",
+          "stated": [
+            {
+              "text": "exact_fraction_of_declared_universe",
+              "source": "reference",
+              "place": "cases[0].observed.units.coverage"
+            },
+            {
+              "text": "exact_fraction_of_union",
+              "source": "reference",
+              "place": "cases[0].observed.units.jaccard"
+            }
+          ]
+        },
+        {
+          "label": "days",
+          "stated": [
+            {
+              "text": "calendar_days",
+              "source": "reference",
+              "place": "cases[0].observed.units.gapDays"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Delivery",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "snapshotId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/alt-data-panel-2026-12-04-observed.json",
+          "sha256": "84210e1ce2d4ac5024de2c837307c1a90fbc0dbc07f61b7b2dc5118bd417b9bc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.vintages",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "coverage",
+          "label": "Wanted companies covered",
+          "role": "result",
+          "unit": "share, from 0 to 1",
+          "list": 0,
+          "field": "coverage",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "same",
+          "label": "Same companies as before",
+          "role": "result",
+          "unit": "share, from 0 to 1",
+          "list": 0,
+          "field": "change.jaccard",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "date",
+          "label": "Collected on",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "collectedAt",
+          "value": "text"
+        },
+        {
+          "id": "gap",
+          "label": "Days since the delivery before",
+          "role": "result",
+          "unit": "days",
+          "list": 0,
+          "field": "change.gapDays",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A delivery that is left out has no values, and the first one has nothing before it to compare with.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"v1","name":"First delivery","at":[0],"values":["3/4",null],"cells":["2026-01-31",null]},
+        {"order":"v2","name":"Second delivery","at":[1],"values":["3/4","1/2"],"cells":["2026-02-28","28"]},
+        {"order":"vR","name":"Left out: no permission to use it","at":[2],"values":[null,null],"cells":["2026-03-15",null]},
+        {"order":"v3","name":"Third delivery","at":[3],"values":["1/4","1/3"],"cells":["2026-05-31","92"]},
+        {"order":"vL","name":"Left out: arrived after the decision","at":[4],"values":[null,null],"cells":["2026-08-01",null]}
+      ]
+    },
+    {
+      "id": "deliveries-by-case",
+      "title": "Deliveries used and left out, by tested case",
+      "shows": "For each made-up case, how many deliveries the model uses, how many it leaves out and how often the covered companies changed too much.",
+      "doesNotShow": "It does not show the size of the deliveries.",
+      "form": "bars",
+      "unit": "deliveries",
+      "units": [
+        {
+          "label": "deliveries",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/alt-data-panel-2026-12-04-observed.json",
+          "sha256": "84210e1ce2d4ac5024de2c837307c1a90fbc0dbc07f61b7b2dc5118bd417b9bc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "used",
+          "label": "Used",
+          "role": "result",
+          "unit": "deliveries",
+          "list": 0,
+          "field": "observed.summary.usedVintages",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "left-out",
+          "label": "Left out",
+          "role": "result",
+          "unit": "deliveries",
+          "list": 0,
+          "field": "observed.summary.excluded",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "changed",
+          "label": "Companies changed too much",
+          "role": "result",
+          "unit": "deliveries",
+          "list": 0,
+          "field": "observed.summary.compositionBreaks",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no counts, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference_vintages","name":"Five deliveries, two not allowed","at":[0],"values":["3","2","1"],"cells":[]},
+        {"order":"coverage_drop_equal_to_limit","name":"Loss of coverage just at the limit","at":[1],"values":["3","2","1"],"cells":[]},
+        {"order":"single_vintage_unavailable","name":"Stopped: only one delivery, nothing to compare","at":[2],"values":["1","0","0"],"cells":[]},
+        {"order":"empty_entity_sets","name":"Deliveries without any value","at":[3],"values":["2","0","0"],"cells":[]},
+        {"order":"invalid_threshold","name":"Input refused: limit above one","at":[4],"values":[null,null,null],"cells":[]},
+        {"order":"invalid_admission_revision_after_collection","name":"Input refused: correction dated after the delivery","at":[5],"values":[null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}

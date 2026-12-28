@@ -61,6 +61,13 @@ test("old catalogue slug redirects to the public runway page", async () => {
   assert.match(response.headers.get("location") ?? "", /\/explore\/models\/cash-flow-runway$/);
 });
 
+test("public runway slug redirects to the same model in the workspace, and only the page itself does", async () => {
+  const response = await fetch(`${base}/models/cash-flow-runway`, { redirect: "manual" });
+  assert.equal(response.status, 308);
+  assert.match(response.headers.get("location") ?? "", /^(?:https?:\/\/[^/]+)?\/models\/startup-runway-tracker$/);
+  assert.equal((await fetch(`${base}/models/cash-flow-runway/results`, { redirect: "manual" })).status, 404);
+});
+
 test("image optimizer handles a local image and rejects default-disallowed SVG", async () => {
   const image = await fetch(`${base}/_next/image?url=%2Ffavicon.ico&w=64&q=75`);
   assert.equal(image.status, 200);

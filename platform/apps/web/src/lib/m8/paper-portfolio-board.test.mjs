@@ -96,3 +96,9 @@ test("chartValue signs, rounds and never turns a missing value into zero", () =>
   assert.equal(chartValue({ decimals: 2, suffix: "%", signed: true }, 2.17), "+2.17%");
   assert.equal(chartValue({ decimals: 2 }, null), "Missing");
 });
+
+test("demo prices are never called real", () => {
+  assert.doesNotMatch(raw, /real valuation/i);
+  assert.doesNotMatch(raw, /except 30 Nov/i);
+  assert.equal(raw.match(/Demo data; 30 Nov is the frozen PF-01 price/g).length, 3);
+});

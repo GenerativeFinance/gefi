@@ -1,0 +1,265 @@
+{
+  "schema": "gefi.venture-sensitivity-view.v1",
+  "scope": "public_synthetic_reference_only",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/venture_sensitivity.py",
+    "sourceRevision": "0fcbb3b5773ac6a2a6089b6582e0a7f48fed7b25",
+    "sha256": "9775a280dc39c324a830fc1161e051292b05310238dc1c595a6c1629c8f1de6a"
+  },
+  "study": {
+    "path": "services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json",
+    "sha256": "b0d8acee3690f8a9e69aa6059cb5de265f035dbd78396a17779c1c2f760671dc",
+    "case": "annual-rate-target"
+  },
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "exitDate": "2030-12-31",
+    "investmentMinor": "100",
+    "exitMetricMinor": "1000",
+    "metricBasis": "revenue",
+    "exitMultiplePpm": 10000000,
+    "exitNetDebtMinor": "0",
+    "equityPolicy": "enterprise_less_net_debt_floor_zero",
+    "target": {
+      "kind": "annual_rate",
+      "valuePpm": 200000,
+      "dayCount": "ACT/365F_whole_years"
+    },
+    "dilutionRounds": [
+      {
+        "date": "2027-01-01",
+        "dilutionPpm": 200000
+      },
+      {
+        "date": "2028-01-01",
+        "dilutionPpm": 250000
+      }
+    ]
+  },
+  "result": {
+    "version": "venture-sensitivity-1.0.0",
+    "model": "GF-M32",
+    "modelVersion": "vc-valuation-1.0.0",
+    "inputSha256": "6dc640f803361e3ccfa973c9d06572e4c1d173785cf0596cf913ff2b7924742a",
+    "currency": "USD",
+    "minorDigits": 2,
+    "base": {
+      "impliedPreMoneyMinor": "2311",
+      "impliedPostMoneyMinor": "2411",
+      "requiredCurrentOwnership": {
+        "numerator": "648",
+        "denominator": "15625"
+      },
+      "feasibility": "feasible"
+    },
+    "tables": {
+      "exitMultiplePpm": [
+        {
+          "value": 8000000,
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "1829",
+          "impliedPostMoneyMinor": "1929",
+          "changeInPostMoneyMinor": "-482",
+          "requiredCurrentOwnership": {
+            "numerator": "162",
+            "denominator": "3125"
+          }
+        },
+        {
+          "value": 10000000,
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "2311",
+          "impliedPostMoneyMinor": "2411",
+          "changeInPostMoneyMinor": "0",
+          "requiredCurrentOwnership": {
+            "numerator": "648",
+            "denominator": "15625"
+          }
+        },
+        {
+          "value": 12000000,
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "2794",
+          "impliedPostMoneyMinor": "2894",
+          "changeInPostMoneyMinor": "483",
+          "requiredCurrentOwnership": {
+            "numerator": "108",
+            "denominator": "3125"
+          }
+        }
+      ],
+      "dilutionPpm": [
+        {
+          "value": [
+            0,
+            0
+          ],
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "3919",
+          "impliedPostMoneyMinor": "4019",
+          "changeInPostMoneyMinor": "1608",
+          "requiredCurrentOwnership": {
+            "numerator": "1944",
+            "denominator": "78125"
+          }
+        },
+        {
+          "value": [
+            200000,
+            250000
+          ],
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "2311",
+          "impliedPostMoneyMinor": "2411",
+          "changeInPostMoneyMinor": "0",
+          "requiredCurrentOwnership": {
+            "numerator": "648",
+            "denominator": "15625"
+          }
+        },
+        {
+          "value": [
+            300000,
+            350000
+          ],
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "1729",
+          "impliedPostMoneyMinor": "1829",
+          "changeInPostMoneyMinor": "-582",
+          "requiredCurrentOwnership": {
+            "numerator": "15552",
+            "denominator": "284375"
+          }
+        },
+        {
+          "value": [
+            200000,
+            1000000
+          ],
+          "status": "undefined",
+          "reason": "full_future_dilution",
+          "impliedPreMoneyMinor": null,
+          "impliedPostMoneyMinor": null,
+          "changeInPostMoneyMinor": null,
+          "requiredCurrentOwnership": null
+        }
+      ],
+      "exitDate": [
+        {
+          "value": "2028-12-31",
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "3372",
+          "impliedPostMoneyMinor": "3472",
+          "changeInPostMoneyMinor": "1061",
+          "requiredCurrentOwnership": {
+            "numerator": "18",
+            "denominator": "625"
+          }
+        },
+        {
+          "value": "2030-06-01",
+          "status": "refused",
+          "reason": "WHOLE_365_DAY_YEARS_REQUIRED",
+          "impliedPreMoneyMinor": null,
+          "impliedPostMoneyMinor": null,
+          "changeInPostMoneyMinor": null,
+          "requiredCurrentOwnership": null
+        },
+        {
+          "value": "2030-12-31",
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "2311",
+          "impliedPostMoneyMinor": "2411",
+          "changeInPostMoneyMinor": "0",
+          "requiredCurrentOwnership": {
+            "numerator": "648",
+            "denominator": "15625"
+          }
+        },
+        {
+          "value": "2032-12-30",
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "1574",
+          "impliedPostMoneyMinor": "1674",
+          "changeInPostMoneyMinor": "-737",
+          "requiredCurrentOwnership": {
+            "numerator": "23328",
+            "denominator": "390625"
+          }
+        }
+      ],
+      "targetPpm": [
+        {
+          "value": 100000,
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "3626",
+          "impliedPostMoneyMinor": "3726",
+          "changeInPostMoneyMinor": "1315",
+          "requiredCurrentOwnership": {
+            "numerator": "161051",
+            "denominator": "6000000"
+          }
+        },
+        {
+          "value": 200000,
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "2311",
+          "impliedPostMoneyMinor": "2411",
+          "changeInPostMoneyMinor": "0",
+          "requiredCurrentOwnership": {
+            "numerator": "648",
+            "denominator": "15625"
+          }
+        },
+        {
+          "value": 300000,
+          "status": "computed",
+          "reason": null,
+          "impliedPreMoneyMinor": "1516",
+          "impliedPostMoneyMinor": "1616",
+          "changeInPostMoneyMinor": "-795",
+          "requiredCurrentOwnership": {
+            "numerator": "371293",
+            "denominator": "6000000"
+          }
+        },
+        {
+          "value": 1500000,
+          "status": "infeasible",
+          "reason": "infeasible_ownership_above_one",
+          "impliedPreMoneyMinor": "-39",
+          "impliedPostMoneyMinor": "61",
+          "changeInPostMoneyMinor": "-2350",
+          "requiredCurrentOwnership": {
+            "numerator": "625",
+            "denominator": "384"
+          }
+        }
+      ]
+    },
+    "assumptions": [
+      "One assumption changes in each row; the others keep their approved value.",
+      "The exit value is the exit metric times the multiple, less net debt, and never below zero.",
+      "The holding period changes the value through the yearly return target."
+    ],
+    "unsupported": [
+      "probability weights or a most likely value",
+      "liquidation preferences, options and convertible notes",
+      "assumptions that move together",
+      "fair value for accounting"
+    ]
+  }
+}

@@ -7,7 +7,8 @@ Contract: `gefi.intel-infra.limits.v1` (`limits.v1.json`), checked by `intel_lim
 ## Budget: no ceiling is invented
 
 - `monthly_ceiling_minor` is `null` and its status is `owner_decision_required`.
-- The gate halts with `budget_unapproved` until the owner records a ceiling.
+- The gate halts with `budget_unapproved` until the owner records a ceiling, and with `budget_approval_from_future`
+  while the recorded approval is dated after the evaluation.
 - That record has three parts:
   - a positive integer number of minor units, never a float or a decimal string;
   - `status: approved`;
@@ -91,8 +92,8 @@ How the runbook is checked:
   `proposed`, and the owner confirms or changes them.
 - **Usage evidence must come from somewhere.** Producing it (from Cloudflare analytics with the `auditor` token, or
   counters in D1) is later work. Until it exists the gate halts with `usage_missing`.
-- **The gate is a reference in Python.** No Worker code exists yet, and the fixtures are the contract that code
-  must meet.
+- **The gate exists twice.** `decide` is the reference and `workers/gate.ts` is what a Worker runs. Both are tested on the
+  same fixtures (`WORKERS.md` names the one difference).
 - **Fixed platform retention.** Log retention can be fixed by Cloudflare's plan rather than chosen. The 7-day row
   records the requirement, and the operator verifies the plan meets it.
 - **Not tested live.** No budget notification, lifecycle rule or queue setting was created or tested against a

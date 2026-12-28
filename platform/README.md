@@ -20,7 +20,7 @@ platform/
 ├── services/
 │   ├── fl-coordinator       # FedAvg vertical slice (NumPy; Flower-ready)
 │   ├── fl-client
-│   ├── quant-engine         # FastAPI + NumPy Monte Carlo
+│   ├── quant-engine         # pinned models; main.py is a demo service only
 │   ├── secure-aggregation   # Rust SecAgg service
 │   ├── zk-prover            # operator-local FZKML research-fixture prover (no EZKL)
 │   └── zk-verifier          # Rust verification service

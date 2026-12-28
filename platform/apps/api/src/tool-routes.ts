@@ -3,6 +3,7 @@ import type { Hono } from 'hono';
 import { randomUUID,createHash } from 'node:crypto';
 import { z } from 'zod';
 import { invokeTool,ToolNameSchema,ToolArgumentSchemas } from '@gefi/ai-tools';
+import { appendAuditEvent } from '@gefi/audit-events';
 import type { MemoryStore,MemoryModel,MemoryArtifact,MemoryToolChange } from '@gefi/db';
 import { createBudget } from './privacy-budget';
 import { financialProjectAllowed,financialProjectOf,type FinancialPermission } from './project-admission.js';
@@ -18,8 +19,10 @@ function stable(value:unknown):string {
  if(typeof value==='number' && !Number.isFinite(value)) throw new Error('non_finite_model_state');
  return JSON.stringify(value);
 }
+/** Demo mode can run a tool before any organisation exists. Its in-memory events then chain under this id. */
+const DEMO_ORGANIZATION='00000000-0000-4000-8000-000000000000';
 function audit(store:MemoryStore,org:string|null,actor:string,kind:string,id:string,payload:Record<string,unknown>={}) {
- store.auditEvents.push({id:randomUUID(),organizationId:org,actorId:actor,kind,subjectType:kind.startsWith('ai.change.')?'tool_change':kind==='ai.export.created'?'artifact':'tool_call',subjectId:id,payload,createdAt:new Date()});
+ appendAuditEvent(store,{organizationId:org,actorId:actor,kind,subjectType:kind.startsWith('ai.change.')?'tool_change':kind==='ai.export.created'?'artifact':'tool_call',subjectId:id,payload});
 }
 function artifact(store:MemoryStore,model:MemoryModel,kind:string,actor:string):MemoryArtifact {
  const view={schemaVersion:'gefi.financial-export.v1',model:{id:model.id,organizationId:model.organizationId,name:model.name,version:model.version,status:model.status},
@@ -94,7 +97,7 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
    return c.json({tool:name.data,ok:true,result:receipt(output)});
   }
   const result=invokeTool(name.data,args);
-  if(result.ok)audit(store,model?.organizationId??tenantId??store.organizations[0]?.id??null,actor,`ai.tool.${name.data}`,result.audit.toolCallId,{ok:true,argumentHash:digest(stable(args)),modelVersion:model?.version??null});
+  if(result.ok)audit(store,model?.organizationId??tenantId??store.organizations[0]?.id??(principal?null:DEMO_ORGANIZATION),actor,`ai.tool.${name.data}`,result.audit.toolCallId,{ok:true,argumentHash:digest(stable(args)),modelVersion:model?.version??null});
   return c.json({...result,basis:{modelVersion:model?.version??null,assumptionSource:"request_arguments"}},result.ok?200:400);
  });
  app.get('/v1/ai/changes/:changeId',c=>{const store=c.get('store'),change=store.toolChanges.find(ch=>ch.id===c.req.param('changeId'));return change&&allowed(store,c.get('principal'),change,'models:read')?c.json(change):c.json({error:'not_found'},404);});

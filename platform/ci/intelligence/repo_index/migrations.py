@@ -102,7 +102,7 @@ def dialect_of(tree: GitTree, migration_set: dict, paths: set) -> str:
     if migration_set["order"] == "drizzle-journal":
         try:
             return json.loads(tree.read(migration_set["dir"] + "/meta/_journal.json")).get("dialect") or "unknown"
-        except ValueError:
+        except (ValueError, AttributeError, RecursionError):
             return "unknown"
     folder = migration_set["dir"]
     while folder:
@@ -126,7 +126,11 @@ def order(tree: GitTree, migration_set: dict) -> tuple[list[dict], list[dict]]:
         journal_path = folder + "/meta/_journal.json"
         try:
             entries = json.loads(tree.read(journal_path))["entries"]
-        except (ValueError, KeyError) as error:
+            if not isinstance(entries, list) or not all(
+                    isinstance(e, dict) and isinstance(e.get("tag"), str) and type(e.get("idx")) is int
+                    and type(e.get("when")) in (int, float) for e in entries):
+                raise ValueError("every entry needs a text tag, an integer idx and a numeric when")
+        except (ValueError, KeyError, TypeError, RecursionError) as error:
             finding("journal_unreadable", "error", journal_path, str(error)[:200])
             return [], findings
         tags = {e["tag"] for e in entries}
@@ -235,7 +239,7 @@ class Replay:
                                   and fk["fromTable"] in self.schema.tables]
                     self.find("drop_table", "breaking", name, "table dropped" +
                               (f"; still referenced by {sorted({fk['fromTable'] for fk in referenced})}" if referenced else ""))
-                    del self.schema.tables[name]
+                    self.forget_table(name)
                 elif not m.group("ie"):
                     self.find("drop_missing_table", "error", name, "DROP TABLE of a table that does not exist here")
             return
@@ -279,6 +283,15 @@ class Replay:
             return
         word = " ".join(body.split()[:3])[:60]
         self.find("statement_not_interpreted", "opaque", None, word)
+
+    def forget_table(self, name: str):
+        """A dropped table takes its indexes, triggers and resolved foreign keys with it."""
+        schema = self.schema
+        del schema.tables[name]
+        schema.indexes = {key: value for key, value in schema.indexes.items() if value["table"] != name}
+        schema.triggers = {key: value for key, value in schema.triggers.items() if not key.startswith(name + ".")}
+        # An orphan or forward reference stays listed as evidence of the finding.
+        schema.foreign_keys = [fk for fk in schema.foreign_keys if fk["fromTable"] != name or fk["status"] != "resolved"]
 
     # -- tables ---------------------------------------------------------------------------------------------------
     def create_table(self, name: str, body: str, if_not_exists: bool):
@@ -370,6 +383,10 @@ class Replay:
             new = S.sql_name(rename.group("new"))
             self.find("rename_table", "breaking", name, f"renamed to {new}")
             self.schema.tables[new] = self.schema.tables.pop(name)
+            for index in self.schema.indexes.values():
+                index["table"] = new if index["table"] == name else index["table"]
+            self.schema.triggers = {new + key[len(name):] if key.startswith(name + ".") else key: value
+                                    for key, value in self.schema.triggers.items()}
             for fk in self.schema.foreign_keys:
                 fk["fromTable"] = new if fk["fromTable"] == name else fk["fromTable"]
                 fk["toTable"] = new if fk["toTable"] == name else fk["toTable"]

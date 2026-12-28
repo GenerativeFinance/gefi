@@ -1,0 +1,410 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M84",
+  "slug": "basel-rwa-capital-calculator",
+  "views": [
+    {
+      "id": "how-much-counts",
+      "title": "How much of each loan counts when a bank works out its capital",
+      "shows": "For seven made-up loans, the amount at risk beside the amount that counts, which grows when a borrower is weaker.",
+      "doesNotShow": "It does not show the rules of a real country, because the weights come from an example that nobody has reviewed.",
+      "form": "bars",
+      "unit": "euro cents",
+      "units": [
+        {
+          "label": "euro cents",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "share of the amount",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Loan",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-observed.json",
+          "sha256": "ebcdd269d40018402514d7ac94971ea5a1f651d07e240e16abe2246c8d41ba9c"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/basel-rwa-1.0.1.json",
+          "sha256": "dbddd54dd47a7e8e59616b347183c11884c3892276378923140884429fce3e3e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.exposures",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "risk",
+          "label": "Amount at risk",
+          "role": "comparison",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "eadMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "counts",
+          "label": "Amount that counts",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "rwaMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "weight",
+          "label": "Fixed weight of the borrower",
+          "role": "result",
+          "unit": "share of the amount",
+          "list": 0,
+          "field": "obligorRiskWeight",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The loan that is weighed by the bank's own model has no fixed weight.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "basel-rwa-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "basel-rwa-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"corp-a","name":"Company with a good grade","at":[0],"values":["1000000","500000"],"cells":["1/2"]},
+        {"order":"corp-unrated-guaranteed","name":"Company without a grade, partly guaranteed by a state","at":[1],"values":["580000","280000"],"cells":["1/1"]},
+        {"order":"mortgage-75","name":"Home loan","at":[2],"values":["800000","240000"],"cells":["3/10"]},
+        {"order":"retail-cash-secured","name":"Small loan, partly secured by cash","at":[3],"values":["100000","45000"],"cells":["3/4"]},
+        {"order":"corp-bbb-equity-fx","name":"Company loan, partly secured by shares","at":[4],"values":["300000","171000"],"cells":["3/4"]},
+        {"order":"corp-defaulted","name":"Company that stopped paying","at":[5],"values":["50000","75000"],"cells":["3/2"]},
+        {"order":"corp-irb","name":"Company weighed by the bank's own model","at":[6],"values":["1000000","923168"],"cells":[null]}
+      ]
+    },
+    {
+      "id": "capital-and-minimum",
+      "title": "Capital of the bank compared with the least the example rules ask for",
+      "shows": "The bank's own money as a share of the amount that counts, for three kinds of capital, beside the lowest share allowed in the example.",
+      "doesNotShow": "It does not show that a real bank with these numbers keeps the law.",
+      "form": "bars",
+      "unit": "share of the amount that counts, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the amount that counts, from 0 to 1",
+          "stated": []
+        },
+        {
+          "label": "euro cents",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Kind of capital",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-observed.json",
+          "sha256": "ebcdd269d40018402514d7ac94971ea5a1f651d07e240e16abe2246c8d41ba9c"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/basel-rwa-1.0.1.json",
+          "sha256": "dbddd54dd47a7e8e59616b347183c11884c3892276378923140884429fce3e3e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.capitalRatios",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "share",
+          "label": "Share the bank has",
+          "role": "result",
+          "unit": "share of the amount that counts, from 0 to 1",
+          "list": 0,
+          "field": "ratio",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "least",
+          "label": "Lowest share allowed",
+          "role": "limit",
+          "unit": "share of the amount that counts, from 0 to 1",
+          "list": 0,
+          "field": "minimum",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "money",
+          "label": "Capital in money",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "numeratorMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "basel-rwa-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "basel-rwa-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"cet1","name":"Capital of the best quality","at":["cet1"],"values":["35000/279271","9/200"],"cells":["280000"]},
+        {"order":"tier1","name":"Capital of the best and the second quality","at":["tier1"],"values":["41250/279271","3/50"],"cells":["330000"]},
+        {"order":"total","name":"All capital","at":["total"],"values":["48750/279271","2/25"],"cells":["390000"]}
+      ]
+    },
+    {
+      "id": "capital-by-case",
+      "title": "Capital of the bank after small changes, by tested case",
+      "shows": "For each made-up case, the bank's own money as a share of the amount that counts.",
+      "doesNotShow": "It does not show how a bank would do in a real crisis.",
+      "form": "bars",
+      "unit": "share of the amount that counts, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the amount that counts, from 0 to 1",
+          "stated": []
+        },
+        {
+          "label": "euro cents",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-observed.json",
+          "sha256": "ebcdd269d40018402514d7ac94971ea5a1f651d07e240e16abe2246c8d41ba9c"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/basel-rwa-1.0.1.json",
+          "sha256": "dbddd54dd47a7e8e59616b347183c11884c3892276378923140884429fce3e3e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "best",
+          "label": "Capital of the best quality",
+          "role": "result",
+          "unit": "share of the amount that counts, from 0 to 1",
+          "list": 0,
+          "field": "observed.capitalRatios.cet1.ratio",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Capital of the best and the second quality",
+          "role": "result",
+          "unit": "share of the amount that counts, from 0 to 1",
+          "list": 0,
+          "field": "observed.capitalRatios.tier1.ratio",
+          "number": "fraction",
+          "opening": false
+        },
+        {
+          "id": "all",
+          "label": "All capital",
+          "role": "result",
+          "unit": "share of the amount that counts, from 0 to 1",
+          "list": 0,
+          "field": "observed.capitalRatios.total.ratio",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "counts",
+          "label": "Amount that counts, all loans",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "observed.totalRwaMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped or refused case has no share, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "basel-rwa-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "basel-rwa-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-sa-crm-firb","name":"Seven loans, one weighed by the bank's own model","at":[0],"values":["35000/279271","41250/279271","48750/279271"],"cells":["2234168"]},
+        {"order":"irb-pd-ten-basis-points","name":"Safer borrower in the bank's own model","at":[1],"values":["14000/80377","1500/7307","19500/80377"],"cells":["1607540"]},
+        {"order":"sa-only-capital-ratios","name":"Six loans, all with fixed weights","at":[2],"values":["280/1311","110/437","130/437"],"cells":["1311000"]},
+        {"order":"guarantee-not-beneficial","name":"Guarantee that does not help","at":[3],"values":["5000/45253","41250/316771","3750/24367"],"cells":["2534168"]},
+        {"order":"ltv-band-upper-boundary","name":"Home loan close to the value of the home","at":[4],"values":["35000/289271","41250/289271","48750/289271"],"cells":["2314168"]},
+        {"order":"unresolved-grade-ineligible-collateral","name":"Stopped: grade of a borrower is unknown","at":[5],"values":[null,null,null],"cells":["1734168"]},
+        {"order":"irb-not-authorised","name":"Input refused: own model not allowed","at":[6],"values":[null,null,null],"cells":[null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[7],"values":[null,null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

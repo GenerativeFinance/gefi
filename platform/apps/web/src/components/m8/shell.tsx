@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { DESTINATIONS, NAV, SEARCH_PAGES, breadcrumbHref, pagesFound, searchDestinations } from "@/lib/m8/navigation";
+import { breadcrumbHref, navigationFor, pagesFound, pilotKeyFor, searchDestinations, type NavItem } from "@/lib/m8/navigation";
+import { PrototypeLabel, useWebMode } from "@/components/web-mode";
 import { useBrowserOffline } from "@/components/site/use-browser-offline";
 import { Icon } from "./icon";
 import { FinancialNavLink } from "./financial-nav-link";
@@ -44,7 +46,7 @@ export type ShellSession = {
 };
 
 export function Shell({
-  active,
+  active: activeKey,
   crumbs,
   role = "Model builder",
   project,
@@ -68,10 +70,15 @@ export function Shell({
 }) {
   const contextProject=project??(crumbs.includes("Atlas Runway Plan")?"Atlas Runway Plan":crumbs.includes("SME Credit Pilot")?"SME Credit Pilot":"All demo projects");
   const projectId=contextProject==="Atlas Runway Plan"?"PRJ-014":contextProject==="SME Credit Pilot"?"PRJ-011":contextProject==="Synthetic Ledger Study"?"PRJ-016":"";
+  // #1293: staging shows the pilot pages only, and none of the demo's organisation, person or perspective.
+  const pathname = usePathname(), staging = useWebMode() === "staging";
+  const { groups, pages } = navigationFor(staging ? "staging" : "demo");
+  const active = staging ? pilotKeyFor(pathname) : activeKey;
+  const destinations = groups.flatMap(group => group.items);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const drawer = navigationOpen && narrow;
-  const currentPage = DESTINATIONS.find(item => item.key === active);
+  const currentPage = destinations.find(item => item.key === active);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   // Widening past the breakpoint turns the drawer back into the sidebar; focus stays where it is.
@@ -145,8 +152,8 @@ export function Shell({
   }, [drawer]);
   const search = useRef<HTMLInputElement>(null);
   const id = useId();
-  const results = searchDestinations(query);
-  const renderNavigationItems = (items: (typeof NAV)[number]["items"]) => items.map((it) => (
+  const results = searchDestinations(query, pages);
+  const renderNavigationItems = (items: NavItem[]) => items.map((it) => (
     <FinancialNavLink
       key={it.key}
       className={`nv${it.key === active ? " on" : ""}`}
@@ -170,7 +177,7 @@ export function Shell({
     <div className="app">
       <a className="skip-link" href="#workspace-main" inert={drawer}>Skip to workspace content</a>
       <header className="top" inert={drawer}>
-        <Link className="logo" href="/home" aria-label={session ? "Workspace home" : "Demo workspace home"}>
+        <Link className="logo" href={staging ? "/workspace/access" : "/home"} aria-label={session || staging ? "Workspace home" : "Demo workspace home"}>
           <i><Icon name="net" size={16} /></i>GeFi
         </Link>
         {session ? (
@@ -178,6 +185,8 @@ export function Shell({
             <Icon name="folder" size={13} />
             <span className="any">{session.project}</span>
           </Link>
+        ) : staging ? (
+          <Link className="ctx" href="/workspace/access"><Icon name="folder" size={13} /><span>Your projects</span></Link>
         ) : (
         <Link className="ctx" href={projectId?`/models?project=${projectId}`:"/models"} aria-label={`Browse demo project context: Northwind Analytics, ${contextProject}`}>
           <Icon name="folder" size={13} />
@@ -201,18 +210,18 @@ export function Shell({
           </div>
           {/* Mouse down in the panel keeps focus in the field, so a click is not lost to the blur rule where buttons do not take focus. */}
           {(query || listAll || searchOpen) ? <section className="search-results" aria-label="Page search results" onMouseDown={event => event.preventDefault()}>
-            <p id={`${id}-search-help`} className="xs mu">Local page search · demo workspace</p>
+            <p id={`${id}-search-help`} className="xs mu">{staging ? "Pilot pages only" : "Local page search · demo workspace"}</p>
             {offline && <p className="xs">Page search works offline. Opening a page that is not yet loaded needs a connection.</p>}
-            <p className="sm" role="status">{query ? (results.length ? pagesFound(results.length) : "No matching pages. Try models, data or reviews.") : listAll ? `${SEARCH_PAGES.length} workspace pages` : "Type to find a page"}</p>
+            <p className="sm" role="status">{query ? (results.length ? pagesFound(results.length) : staging ? "No matching pilot page. Try projects, round or review." : "No matching pages. Try models, data or reviews.") : listAll ? `${pages.length} workspace pages` : "Type to find a page"}</p>
             {query ? (
               <ul>{results.map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => setQuery("")}>{item.label}{item.matchedBy && ` (matches: ${item.matchedBy})`}</FinancialNavLink> <span className="xs mu mono">{item.href}</span></li>)}</ul>
             ) : listAll ? (
               <>
                 <p className="xs mu">Every page you can reach from the workspace, with its section and address. Pages marked &ldquo;Search&rdquo; are not in the sidebar.</p>
-                {NAV.map(group => (
+                {groups.map(group => (
                   <div key={group.group}>
                     <p className="xs mu2 search-section" id={`${id}-all-${group.group.replaceAll(" ", "-")}`}>{group.group}</p>
-                    <ul aria-labelledby={`${id}-all-${group.group.replaceAll(" ", "-")}`}>{SEARCH_PAGES.filter(item => item.section === group.group).map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => { setQuery(""); setListAll(false); }}>{item.label}</FinancialNavLink> <span className="xs mu mono">{item.href}</span>{item.shownIn === "search" && <span className="xs mu"> · Search</span>}</li>)}</ul>
+                    <ul aria-labelledby={`${id}-all-${group.group.replaceAll(" ", "-")}`}>{pages.filter(item => item.section === group.group).map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => { setQuery(""); setListAll(false); }}>{item.label}</FinancialNavLink> <span className="xs mu mono">{item.href}</span>{item.shownIn === "search" && <span className="xs mu"> · Search</span>}</li>)}</ul>
                   </div>
                 ))}
               </>
@@ -225,21 +234,21 @@ export function Shell({
           </section> : <span id={`${id}-search-help`} className="sr-only">Search navigation pages, not private model or run records.</span>}
         </div>
         <span className="sp" />
-        <span
+        {!staging && <span
           className="rolesel hide-sm"
           title="Demo page perspective; it does not sign you in or grant access"
         >
           <Icon name="eye" size={12} />
           Demo perspective: <b style={{ color: "#F1F3FC", fontWeight: 500 }}>{role}</b>
-        </span>
-        <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>
+        </span>}
+        {!staging && <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>}
         {session ? (
           <>
             <span className="ctxid">{session.identity}</span>
             {session.action && <Link className="btn ctxact" href={session.action.href}>{session.action.label}</Link>}
             <p className="sr-only" role="status">{session.announce}</p>
           </>
-        ) : (
+        ) : !staging && (
           <span className="av" role="img" aria-label="Demo persona: Ana Ribeiro">AR</span>
         )}
       </header>
@@ -253,10 +262,10 @@ export function Shell({
           </span>
         ))}
         <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
-            {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
+            {serviceScope ? "Service actions · current API authorization required" : staging ? "Example data · changes are not saved" : "Session-only demo · changes are not saved"}
         </span>
       </div>
-      <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. <span id="prototype-unavailable-note">Dimmed module controls are prototype-only and not connected.</span></>} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
+      <p className="prototype-boundary xs mu">{staging ? (serviceScope ? "Project, model, run and review records on this page come from the owner API." : "This page shows example data and saves nothing.") : serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. <span id="prototype-unavailable-note">Dimmed module controls are prototype-only and not connected.</span></>} {!staging && <><Link href="/integration-review">Integration status</Link> · </>}<Link href="/">{staging ? "Open the public site" : "Leave the demo for the public site"}</Link></p>
       </div>
       <div className="scope-mobile" inert={drawer}>
         <details>
@@ -270,13 +279,13 @@ export function Shell({
               </span>
             ))}
             <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
-              {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
+              {serviceScope ? "Service actions · current API authorization required" : staging ? "Example data · changes are not saved" : "Session-only demo · changes are not saved"}
             </span>
           </div>
-          <p className="xs demo-perspective"><Icon name="eye" size={12} /> Demo perspective: <b>{role}</b> — a fixed label for this page. It changes which parts of the page are emphasised. It is not a role, it cannot be changed here, and it grants nothing.</p>
-          <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. Dimmed module controls are prototype-only and not connected.</>} <Link href="/integration-review">Integration status</Link></p>
+          {!staging && <p className="xs demo-perspective"><Icon name="eye" size={12} /> Demo perspective: <b>{role}</b> — a fixed label for this page. It changes which parts of the page are emphasised. It is not a role, it cannot be changed here, and it grants nothing.</p>}
+          <p className="prototype-boundary xs mu">{staging ? (serviceScope ? "Project, model, run and review records on this page come from the owner API." : "This page shows example data and saves nothing.") : serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. Dimmed module controls are prototype-only and not connected.</>} {!staging && <Link href="/integration-review">Integration status</Link>}</p>
         </details>
-        <p className="prototype-boundary xs mu"><Link href="/">Leave the demo for the public site</Link></p>
+        <p className="prototype-boundary xs mu"><Link href="/">{staging ? "Open the public site" : "Leave the demo for the public site"}</Link></p>
       </div>
       <div className="lay">
         <button ref={menuButton} className="btn navigation-toggle" type="button" inert={drawer} aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
@@ -297,11 +306,11 @@ export function Shell({
           {drawer && (
             <div className="nav-drawer-head">
               <button ref={closeButton} type="button" className="btn" onClick={closeNavigation}><Icon name="x" size={12} /> Close navigation</button>
-              <p className="xs mu">{DESTINATIONS.length} pages in {NAV.length} groups.{currentPage && ` ${currentPage.label} is the current page.`}</p>
+              <p className="xs mu">{staging ? pagesFound(destinations.length).replace(" found", "") : `${destinations.length} pages in ${groups.length} groups`}.{currentPage && ` ${currentPage.label} is the current page.`}</p>
             </div>
           )}
         <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation">
-          {NAV.map((g) => g.secondary ? (
+          {groups.map((g) => g.secondary ? (
             <details key={g.group} className="advanced-navigation" open={g.items.some(it => it.key === active)}>
               <summary>{g.group}</summary>
               {renderNavigationItems(g.items)}
@@ -318,9 +327,10 @@ export function Shell({
         <main className="main" id="workspace-main" tabIndex={-1} inert={drawer}>
           <nav className="crumbs" aria-label="Breadcrumb"><ol>
             {crumbs.map((label, index) => <li key={`${index}-${label}`}>
-              {index < crumbs.length - 1 && breadcrumbHref(label) ? <Link href={breadcrumbHref(label)}>{label}</Link> : <span aria-current={index === crumbs.length - 1 ? "page" : undefined}>{label}</span>}
+              {index < crumbs.length - 1 && breadcrumbHref(label) && (!staging || pilotKeyFor(breadcrumbHref(label)!)) ? <Link href={breadcrumbHref(label)}>{label}</Link> : <span aria-current={index === crumbs.length - 1 ? "page" : undefined}>{label}</span>}
             </li>)}
           </ol></nav>
+          <PrototypeLabel />
           {children}
         </main>
       </div>

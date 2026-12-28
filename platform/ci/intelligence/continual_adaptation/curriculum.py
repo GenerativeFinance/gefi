@@ -34,6 +34,8 @@ def build_curriculum(reports, lessons, *, admitted_reports, reproduced_receipts,
             raise Refused("gap_report_not_independently_admitted")
         if report["counts"]["safety_violation_pairs"]:
             raise Refused("safety_observation_requires_independent_review")
+        if report["series_digest"] in revoked or any(row["task_digest"] in revoked for row in report["population"]):
+            raise Refused("gap_report_not_independently_admitted")
         cases = {row["task_id"]: row for row in report["population"]}
         case_hashes = {row["task_digest"] for row in cases.values()}
         if len(cases) != len(case_hashes) or not case_hashes:

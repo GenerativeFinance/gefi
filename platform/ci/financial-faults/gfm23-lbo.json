@@ -1,0 +1,376 @@
+{
+  "model": "GF-M23",
+  "module": "gefi_quant/lbo.py",
+  "producerVersion": "lbo-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Faults were written from the producer code before its tests were read. escapedBefore counts the faults that passed every test that loads this module before test_lbo_escaped_faults.py was added.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "lbo.py",
+      "old": "costpaid = min(available, exitfees + penalty)",
+      "new": "costpaid = min(available, exitfees + penalty)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "comment-only",
+      "rule": "none: a comment changes the bytes, so a failure here is a digest pin",
+      "file": "lbo.py",
+      "old": "from copy import deepcopy\n",
+      "new": "from copy import deepcopy\n# control\n",
+      "expectedFailingTests": [],
+      "acceptedEscape": "comment only: no rule changes"
+    },
+    {
+      "id": "exit-period-dropped",
+      "rule": "the hold runs through the chosen exit period",
+      "file": "lbo.py",
+      "old": "d[\"periods\"][:count]",
+      "new": "d[\"periods\"][:max(1, count - 1)]",
+      "expectedFailingTests": [
+        "test_transaction_owner_gaps.LeveragedStructures.test_scheduled_amortization_over_two_periods"
+      ]
+    },
+    {
+      "id": "policy-ignored",
+      "rule": "only the cash-free, debt-free policy is supported",
+      "file": "lbo.py",
+      "old": "if c[\"transactionPolicy\"] != \"cash_free_debt_free_no_interim_equity_flows\":",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_an_undeclared_transaction_policy_is_refused",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "arrears-interest-allowed",
+      "rule": "entry debt carries no unpaid interest",
+      "file": "lbo.py",
+      "old": "f[\"openingUnpaidInterestMinor\"] != \"0\" or ",
+      "new": "False or ",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_entry_debt_with_arrears_is_refused"
+      ]
+    },
+    {
+      "id": "arrears-fees-allowed",
+      "rule": "entry debt carries no unpaid fees",
+      "file": "lbo.py",
+      "old": " or f[\"openingUnpaidFeesMinor\"] != \"0\"\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_entry_debt_with_arrears_is_refused"
+      ]
+    },
+    {
+      "id": "sources-omit-debt",
+      "rule": "sources are debt plus equity",
+      "file": "lbo.py",
+      "old": "sources = checked(principal + equity)",
+      "new": "sources = checked(equity)",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.DatedManagementIncentiveTests.test_cliff_on_exit_counts_and_later_award_remains_unvested",
+        "test_lbo.LBOTests.test_early_exit_revolver_and_capped_overpayment",
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_lbo_escaped_faults.LboEscapedFaults.test_an_early_exit_leaves_the_input_unchanged",
+        "test_lbo_escaped_faults.LboEscapedFaults.test_an_entry_surplus_blocks_the_result",
+        "test_lbo_escaped_faults.LboEscapedFaults.test_debt_service_is_interest_principal_and_fees",
+        "test_lbo_escaped_faults.LboEscapedFaults.test_prepayment_fees_are_an_exit_cost",
+        "test_lbo_escaped_faults.LboEscapedFaults.test_uses_include_entry_fees_and_opening_cash",
+        "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+        "test_mbo.MBOTests.test_threshold_neighbors_and_unvested",
+        "test_mbo.MBOTests.test_unfunded_invalid_and_insolvent",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.LeveragedStructures.test_no_investment_outflow_has_no_irr_or_moic",
+        "test_transaction_owner_gaps.LeveragedStructures.test_scheduled_amortization_over_two_periods",
+        "test_transaction_owner_gaps.LeveragedStructures.test_sweep_repays_the_senior_revolver_before_the_term_loan",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "uses-omit-fees",
+      "rule": "uses include entry fees",
+      "file": "lbo.py",
+      "old": "uses = checked(entry + fees + cash)",
+      "new": "uses = checked(entry + cash)",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_uses_include_entry_fees_and_opening_cash"
+      ]
+    },
+    {
+      "id": "uses-omit-cash",
+      "rule": "uses include the opening cash",
+      "file": "lbo.py",
+      "old": "uses = checked(entry + fees + cash)",
+      "new": "uses = checked(entry + fees)",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_uses_include_entry_fees_and_opening_cash"
+      ]
+    },
+    {
+      "id": "entry-surplus-accepted",
+      "rule": "entry sources equal uses exactly",
+      "file": "lbo.py",
+      "old": "        sources != uses\n        or schedule",
+      "new": "        sources < uses\n        or schedule",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_an_entry_surplus_blocks_the_result"
+      ]
+    },
+    {
+      "id": "entry-residual-sign",
+      "rule": "the entry residual is sources less uses",
+      "file": "lbo.py",
+      "old": "str(sources - uses)",
+      "new": "str(uses - sources)",
+      "expectedFailingTests": [
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_lbo_escaped_faults.LboEscapedFaults.test_an_entry_surplus_blocks_the_result",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "debt-shortfall-ignored",
+      "rule": "a debt funding shortfall blocks the result",
+      "file": "lbo.py",
+      "old": "        or schedule[\"fundingStatus\"] != \"covered\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "blocked-reason-swapped",
+      "rule": "the blocking reason names what failed",
+      "file": "lbo.py",
+      "old": "\"blocked_entry_funding\" if sources != uses else \"blocked_debt_funding\"",
+      "new": "\"blocked_debt_funding\" if sources != uses else \"blocked_entry_funding\"",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_an_entry_surplus_blocks_the_result",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "owed-omits-principal",
+      "rule": "creditors are owed the closing principal",
+      "file": "lbo.py",
+      "old": "int(x[\"closingPrincipalMinor\"])\n            + ",
+      "new": "0 + ",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.DatedManagementIncentiveTests.test_cliff_on_exit_counts_and_later_award_remains_unvested",
+        "test_lbo.LBOTests.test_early_exit_revolver_and_capped_overpayment",
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_lbo_escaped_faults.LboEscapedFaults.test_prepayment_fees_are_an_exit_cost",
+        "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+        "test_mbo.MBOTests.test_threshold_neighbors_and_unvested",
+        "test_mbo.MBOTests.test_unfunded_invalid_and_insolvent",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.LeveragedStructures.test_no_investment_outflow_has_no_irr_or_moic",
+        "test_transaction_owner_gaps.LeveragedStructures.test_scheduled_amortization_over_two_periods",
+        "test_transaction_owner_gaps.LeveragedStructures.test_sweep_repays_the_senior_revolver_before_the_term_loan"
+      ]
+    },
+    {
+      "id": "owed-omits-interest",
+      "rule": "creditors are owed unpaid interest",
+      "file": "lbo.py",
+      "old": "            + int(x[\"unpaidInterestMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: any interest or fee unpaid at the exit date is a funding shortfall in debt_schedule, and lbo returns blocked_debt_funding before it adds up what creditors are owed, so this term is always zero here"
+    },
+    {
+      "id": "owed-omits-fees",
+      "rule": "creditors are owed unpaid fees",
+      "file": "lbo.py",
+      "old": "            + int(x[\"unpaidFeesMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: any interest or fee unpaid at the exit date is a funding shortfall in debt_schedule, and lbo returns blocked_debt_funding before it adds up what creditors are owed, so this term is always zero here"
+    },
+    {
+      "id": "exit-cash-ignored",
+      "rule": "closing cash is available at exit",
+      "file": "lbo.py",
+      "old": "checked(ev + int(last[\"closingCashMinor\"]))",
+      "new": "checked(ev)",
+      "expectedFailingTests": [
+        "test_transaction_owner_gaps.LeveragedStructures.test_scheduled_amortization_over_two_periods"
+      ]
+    },
+    {
+      "id": "penalty-omitted",
+      "rule": "prepayment fees are an exit cost",
+      "file": "lbo.py",
+      "old": "costpaid = min(available, exitfees + penalty)",
+      "new": "costpaid = min(available, exitfees)",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_prepayment_fees_are_an_exit_cost"
+      ]
+    },
+    {
+      "id": "costs-uncapped",
+      "rule": "exit costs are paid only from what is available",
+      "file": "lbo.py",
+      "old": "costpaid = min(available, exitfees + penalty)",
+      "new": "costpaid = exitfees + penalty",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_unpaid_exit_costs_alone_mean_insolvent",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "creditors-uncapped",
+      "rule": "creditors receive no more than what remains",
+      "file": "lbo.py",
+      "old": "creditors = min(owed, available - costpaid)",
+      "new": "creditors = owed",
+      "expectedFailingTests": [
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "creditors-before-costs",
+      "rule": "exit costs are paid before creditors",
+      "file": "lbo.py",
+      "old": "creditors = min(owed, available - costpaid)",
+      "new": "creditors = min(owed, available)",
+      "expectedFailingTests": [
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "solvency-ignores-costs",
+      "rule": "unpaid exit costs also mean insolvent",
+      "file": "lbo.py",
+      "old": "if unpaid or unpaidcosts else",
+      "new": "if unpaid else",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_unpaid_exit_costs_alone_mean_insolvent"
+      ]
+    },
+    {
+      "id": "solvency-ignores-creditors",
+      "rule": "unpaid creditors mean insolvent",
+      "file": "lbo.py",
+      "old": "if unpaid or unpaidcosts else",
+      "new": "if unpaidcosts else",
+      "expectedFailingTests": [
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "dscr-omits-fees",
+      "rule": "debt service includes fees paid",
+      "file": "lbo.py",
+      "old": "            + int(f[\"feesPaidMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_debt_service_is_interest_principal_and_fees"
+      ]
+    },
+    {
+      "id": "dscr-omits-principal",
+      "rule": "debt service includes mandatory principal",
+      "file": "lbo.py",
+      "old": "            + int(f[\"mandatoryPrincipalPaidMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_debt_service_is_interest_principal_and_fees"
+      ]
+    },
+    {
+      "id": "dscr-inverted",
+      "rule": "coverage is cash flow over debt service",
+      "file": "lbo.py",
+      "old": "Fraction(int(period[\"operatingCashFlowMinor\"]), service)",
+      "new": "Fraction(service, int(period[\"operatingCashFlowMinor\"]) or 1)",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_debt_service_is_interest_principal_and_fees",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "moic-on-profit",
+      "rule": "MOIC is proceeds over equity, not profit over equity",
+      "file": "lbo.py",
+      "old": "Fraction(proceeds, equity)",
+      "new": "Fraction(proceeds - equity, equity)",
+      "expectedFailingTests": [
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_s02_lbo_reference_study.LboReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "irr-from-exit-start",
+      "rule": "the entry flow falls on the entry date",
+      "file": "lbo.py",
+      "old": "sparse_dated_irrs({opening: -equity,",
+      "new": "sparse_dated_irrs({day(last[\"startDate\"], \"entryDate\"): -equity,",
+      "expectedFailingTests": [
+        "test_transaction_owner_gaps.LeveragedStructures.test_scheduled_amortization_over_two_periods"
+      ]
+    },
+    {
+      "id": "moic-zero-equity",
+      "rule": "MOIC is undefined without equity",
+      "file": "lbo.py",
+      "old": "if equity else None",
+      "new": "if equity else ratio(Fraction(0))",
+      "expectedFailingTests": [
+        "test_transaction_owner_gaps.LeveragedStructures.test_no_investment_outflow_has_no_irr_or_moic"
+      ]
+    },
+    {
+      "id": "input-mutated",
+      "rule": "the caller's debt input is not changed",
+      "file": "lbo.py",
+      "old": "d = deepcopy(c[\"debt\"])",
+      "new": "d = c[\"debt\"]",
+      "expectedFailingTests": [
+        "test_lbo_escaped_faults.LboEscapedFaults.test_an_early_exit_leaves_the_input_unchanged"
+      ]
+    }
+  ],
+  "measured": "23 Dec 2026, Python 3.13, local, on main f6d2c1396 plus this change: every quant-engine test file that has the module loaded after it runs, or that starts a process.",
+  "escapedBefore": 12,
+  "detection": {
+    "behavioural": 26,
+    "pinOnly": 0,
+    "experimentOnly": 0,
+    "timeoutOnly": 0,
+    "acceptedEscapes": 2
+  }
+}

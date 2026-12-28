@@ -1,0 +1,801 @@
+{
+  "model": "GF-M11",
+  "module": "gefi_quant/tm_explainer.py",
+  "producerVersion": "tm-explainer-1.2.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "tm_explainer.py",
+      "old": "    if start > end:",
+      "new": "    if start > end:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "period-order",
+      "rule": "a period ends after it starts",
+      "file": "tm_explainer.py",
+      "old": "    if start > end:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "period-one-day",
+      "rule": "a period may last one day",
+      "file": "tm_explainer.py",
+      "old": "    if start > end:",
+      "new": "    if start >= end:",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_period_and_cutoff_days_are_included"
+      ]
+    },
+    {
+      "id": "secret-twice",
+      "rule": "a sensitive value appears once",
+      "file": "tm_explainer.py",
+      "old": "for s in sens) or len(set(sens)) != len(sens)):",
+      "new": "for s in sens)):",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_refusals"
+      ]
+    },
+    {
+      "id": "transaction-twice",
+      "rule": "a transaction appears once",
+      "file": "tm_explainer.py",
+      "old": "        if tid in parsed:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "outside-period",
+      "rule": "a transaction falls in the period",
+      "file": "tm_explainer.py",
+      "old": "        if not start <= vd <= end:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "last-day",
+      "rule": "the last day is in the period",
+      "file": "tm_explainer.py",
+      "old": "        if not start <= vd <= end:",
+      "new": "        if not start <= vd < end:",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_period_and_cutoff_days_are_included"
+      ]
+    },
+    {
+      "id": "recorded-early",
+      "rule": "a transaction is recorded after it happens",
+      "file": "tm_explainer.py",
+      "old": "        if rd < vd:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "zero-transaction",
+      "rule": "a transaction moves money",
+      "file": "tm_explainer.py",
+      "old": "        if value == 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "other-currency",
+      "rule": "a transaction has the currency of the alert",
+      "file": "tm_explainer.py",
+      "old": "        if t['currency'] != cur:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "future-transaction",
+      "rule": "a later record is withheld",
+      "file": "tm_explainer.py",
+      "old": "'admitted': rd <= cutoff,",
+      "new": "'admitted': True,",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims",
+        "test_tm_explainer.TmExplainerTests.test_condition_not_reproduced_when_evidence_withheld",
+        "test_tm_explainer.TmExplainerTests.test_fact_extraction_and_rule_recompute_hand_computed",
+        "test_tm_explainer.TmExplainerTests.test_point_in_time_withholding",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_withheld_description_is_not_used",
+        "test_tm_explainer_faults.TmExplainerRules.test_period_and_cutoff_days_are_included",
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "cutoff-day",
+      "rule": "a record of the cutoff day counts",
+      "file": "tm_explainer.py",
+      "old": "'admitted': rd <= cutoff,",
+      "new": "'admitted': rd < cutoff,",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_period_and_cutoff_days_are_included"
+      ]
+    },
+    {
+      "id": "future-by-value-date",
+      "rule": "admission follows the recorded date",
+      "file": "tm_explainer.py",
+      "old": "'admitted': rd <= cutoff,",
+      "new": "'admitted': vd <= cutoff,",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims",
+        "test_tm_explainer.TmExplainerTests.test_condition_not_reproduced_when_evidence_withheld",
+        "test_tm_explainer.TmExplainerTests.test_fact_extraction_and_rule_recompute_hand_computed",
+        "test_tm_explainer.TmExplainerTests.test_point_in_time_withholding",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_withheld_description_is_not_used",
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "direction-flipped",
+      "rule": "a positive amount is inbound",
+      "file": "tm_explainer.py",
+      "old": "'inbound' if value > 0 else 'outbound',",
+      "new": "'outbound' if value > 0 else 'inbound',",
+      "expectedFailingTests": [
+        "test_tm_explainer.AttributionCandidateTests.test_long_dates_and_swapped_values_with_both_transactions_cited",
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps",
+        "test_tm_explainer.TmExplainerTests.test_fact_extraction_and_rule_recompute_hand_computed",
+        "test_tm_explainer_faults.TmExplainerRules.test_money_comes_from_a_payer_and_goes_to_a_payee",
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "rule-twice",
+      "rule": "a rule appears once",
+      "file": "tm_explainer.py",
+      "old": "        if rid in prules:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "negative-threshold",
+      "rule": "a threshold is not negative",
+      "file": "tm_explainer.py",
+      "old": "        if threshold < 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_refusals"
+      ]
+    },
+    {
+      "id": "rule-transaction-twice",
+      "rule": "a rule cites a transaction once",
+      "file": "tm_explainer.py",
+      "old": "        if len(set(ids)) != len(ids):",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_refusals"
+      ]
+    },
+    {
+      "id": "unknown-transaction",
+      "rule": "a rule cites known transactions",
+      "file": "tm_explainer.py",
+      "old": "            raise NumericalError('UNKNOWN_TRANSACTION', 'alert.rules.transactionIds')",
+      "new": "            ids = [i for i in ids if i in parsed]",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "secret-in-id",
+      "rule": "no identifier holds a sensitive value",
+      "file": "tm_explainer.py",
+      "old": "    if any(s in n for s in sens for n in named):",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes",
+        "test_tm_explainer_faults.TmExplainerRules.test_refusals"
+      ]
+    },
+    {
+      "id": "secret-in-typology",
+      "rule": "a typology is checked for sensitive values",
+      "file": "tm_explainer.py",
+      "old": "list(prules) + [\n        r['typology'] for r in prules.values() if r['typology']]",
+      "new": "list(prules)",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_refusals"
+      ]
+    },
+    {
+      "id": "mask-exact-only",
+      "rule": "a counterparty holding a sensitive value is masked",
+      "file": "tm_explainer.py",
+      "old": "any(s in cp for s in case['sensitive'])",
+      "new": "cp in case['sensitive']",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_counterparty_that_contains_a_sensitive_value_is_masked"
+      ]
+    },
+    {
+      "id": "sum-as-max",
+      "rule": "a sum rule adds the amounts",
+      "file": "tm_explainer.py",
+      "old": "(sum(mags) if r['metric']",
+      "new": "(max(mags, default=0) if r['metric']",
+      "expectedFailingTests": [
+        "test_tm_claim_review.BoundedClaimReviewTests.test_rule_claim_requires_citation_and_matches_the_recomputed_condition",
+        "test_tm_explainer.TmExplainerTests.test_fact_extraction_and_rule_recompute_hand_computed",
+        "test_tm_explainer.TmExplainerTests.test_point_in_time_withholding"
+      ]
+    },
+    {
+      "id": "max-as-sum",
+      "rule": "a maximum rule takes the largest",
+      "file": "tm_explainer.py",
+      "old": "else max(mags, default=0)\n",
+      "new": "else sum(mags)\n",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_maximum_rule_and_a_rule_at_its_threshold"
+      ]
+    },
+    {
+      "id": "withheld-in-rule",
+      "rule": "a rule uses admitted transactions",
+      "file": "tm_explainer.py",
+      "old": "used = [txs[i] for i in r['ids'] if txs[i]['admitted']]",
+      "new": "used = [txs[i] for i in r['ids']]",
+      "expectedFailingTests": [
+        "test_tm_claim_review.BoundedClaimReviewTests.test_checks_cited_counterparty_identity_and_abstains_for_missing_evidence",
+        "test_tm_claim_review.BoundedClaimReviewTests.test_hedged_allegations_and_untrusted_descriptions_go_to_review",
+        "test_tm_claim_review.BoundedClaimReviewTests.test_preserves_amount_and_date_attribution_and_proof_refusal",
+        "test_tm_claim_review.BoundedClaimReviewTests.test_rule_claim_requires_citation_and_matches_the_recomputed_condition",
+        "test_tm_explainer.AttributionCandidateTests.test_absence_does_not_excuse_a_different_unsupported_claim",
+        "test_tm_explainer.AttributionCandidateTests.test_long_dates_and_swapped_values_with_both_transactions_cited",
+        "test_tm_explainer.TmExplainerTests.test_ambiguous_and_contradictory_evidence_become_questions",
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims",
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps",
+        "test_tm_explainer.TmExplainerTests.test_condition_not_reproduced_when_evidence_withheld",
+        "test_tm_explainer.TmExplainerTests.test_evaluate_grounding_against_citation_baseline",
+        "test_tm_explainer.TmExplainerTests.test_fact_extraction_and_rule_recompute_hand_computed",
+        "test_tm_explainer.TmExplainerTests.test_injected_description_is_flagged_never_followed",
+        "test_tm_explainer.TmExplainerTests.test_inputs_not_mutated_and_output_deterministic",
+        "test_tm_explainer.TmExplainerTests.test_point_in_time_withholding",
+        "test_tm_explainer.TmExplainerTests.test_sensitive_values_masked_and_exposure_detected",
+        "test_tm_explainer.TmExplainerTests.test_template_every_sentence_cites_known_facts_and_passes_checker",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_counterparty_that_contains_a_sensitive_value_is_masked",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_finding_does_not_repeat_the_sensitive_value",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_maximum_rule_and_a_rule_at_its_threshold",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_reversal_needs_one_amount_and_one_known_counterparty",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_withheld_description_is_not_used",
+        "test_tm_explainer_faults.TmExplainerRules.test_decimals_negated_counts_and_late_negations",
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures",
+        "test_tm_explainer_faults.TmExplainerRules.test_money_comes_from_a_payer_and_goes_to_a_payee",
+        "test_tm_explainer_faults.TmExplainerRules.test_one_rejected_sentence_rejects_the_draft",
+        "test_tm_explainer_faults.TmExplainerRules.test_period_and_cutoff_days_are_included",
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "threshold-exclusive",
+      "rule": "a rule at its threshold is reproduced",
+      "file": "tm_explainer.py",
+      "old": "reproduced = observed >= r['threshold']",
+      "new": "reproduced = observed > r['threshold']",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_maximum_rule_and_a_rule_at_its_threshold"
+      ]
+    },
+    {
+      "id": "mismatch-hidden",
+      "rule": "a reported value is compared",
+      "file": "tm_explainer.py",
+      "old": "'reconciled' if r['reported'] == observed else 'trace_mismatch'",
+      "new": "'reconciled'",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_point_in_time_withholding"
+      ]
+    },
+    {
+      "id": "mismatch-no-question",
+      "rule": "a mismatch becomes a question",
+      "file": "tm_explainer.py",
+      "old": "        if status == 'trace_mismatch':",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_point_in_time_withholding"
+      ]
+    },
+    {
+      "id": "withheld-count",
+      "rule": "a rule counts what it withheld",
+      "file": "tm_explainer.py",
+      "old": "held = len(r['ids']) - len(used)",
+      "new": "held = 0",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_fact_extraction_and_rule_recompute_hand_computed"
+      ]
+    },
+    {
+      "id": "from-to",
+      "rule": "money comes from a payer",
+      "file": "tm_explainer.py",
+      "old": "side = 'from' if t['direction'] == 'inbound' else 'to'",
+      "new": "side = 'to' if t['direction'] == 'inbound' else 'from'",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_money_comes_from_a_payer_and_goes_to_a_payee"
+      ]
+    },
+    {
+      "id": "no-counterparty-question",
+      "rule": "a missing counterparty is a question",
+      "file": "tm_explainer.py",
+      "old": "        if cp is None:\n            questions",
+      "new": "        if False:\n            questions",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_ambiguous_and_contradictory_evidence_become_questions"
+      ]
+    },
+    {
+      "id": "total-of-all",
+      "rule": "a total has admitted transactions",
+      "file": "tm_explainer.py",
+      "old": "group = [t for t in admitted if t['direction'] == d]",
+      "new": "group = [t for t in txs.values() if t['direction'] == d]",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_fact_extraction_and_rule_recompute_hand_computed"
+      ]
+    },
+    {
+      "id": "reversal-other-amount",
+      "rule": "a reversal has one amount",
+      "file": "tm_explainer.py",
+      "old": "b['direction'] == 'outbound' and b['magnitude'] == a['magnitude'] and",
+      "new": "b['direction'] == 'outbound' and",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_reversal_needs_one_amount_and_one_known_counterparty"
+      ]
+    },
+    {
+      "id": "reversal-other-party",
+      "rule": "a reversal has one counterparty",
+      "file": "tm_explainer.py",
+      "old": "\n                    and a['counterpartyId'] == b['counterpartyId']):",
+      "new": "):",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_reversal_needs_one_amount_and_one_known_counterparty"
+      ]
+    },
+    {
+      "id": "reversal-no-party",
+      "rule": "two missing counterparties are not the same one",
+      "file": "tm_explainer.py",
+      "old": " and a['counterpartyId'] is not None\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_reversal_needs_one_amount_and_one_known_counterparty"
+      ]
+    },
+    {
+      "id": "instruction-of-withheld",
+      "rule": "a withheld description is not used",
+      "file": "tm_explainer.py",
+      "old": "if t['instructionLike'] and t['admitted'])",
+      "new": "if t['instructionLike'])",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_withheld_description_is_not_used"
+      ]
+    },
+    {
+      "id": "rule-covers-withheld",
+      "rule": "a cited rule covers its admitted transactions",
+      "file": "tm_explainer.py",
+      "old": "covered |= {i for i in case['rules'][c[5:]]['ids'] if case['txs'][i]['admitted']}",
+      "new": "covered |= set(case['rules'][c[5:]]['ids'])",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "total-covers-both",
+      "rule": "a cited total covers its direction",
+      "file": "tm_explainer.py",
+      "old": "if t['admitted'] and t['direction'] == c[4:]}",
+      "new": "if t['admitted']}",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "admission-covers-all",
+      "rule": "the admission fact covers withheld ids",
+      "file": "tm_explainer.py",
+      "old": "covered |= {t['id'] for t in case['txs'].values() if not t['admitted']}",
+      "new": "covered |= set(case['txs'])",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "decimals-dropped",
+      "rule": "an amount keeps its decimals",
+      "file": "tm_explainer.py",
+      "old": "F(whole.replace(',', '') + ('.' + frac if frac else ''))",
+      "new": "F(whole.replace(',', ''))",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_reversal_needs_one_amount_and_one_known_counterparty",
+        "test_tm_explainer_faults.TmExplainerRules.test_decimals_negated_counts_and_late_negations"
+      ]
+    },
+    {
+      "id": "negation-anywhere",
+      "rule": "a negation comes before the claim",
+      "file": "tm_explainer.py",
+      "old": "clause[:m.start()], re.IGNORECASE)",
+      "new": "clause, re.IGNORECASE)",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_decimals_negated_counts_and_late_negations"
+      ]
+    },
+    {
+      "id": "negation-ignored",
+      "rule": "a negated claim is no conclusion",
+      "file": "tm_explainer.py",
+      "old": "if not re.search(NEGATION_CUES, clause[:m.start()], re.IGNORECASE):",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_tm_checker_revision.TmCheckerRevisionTests.test_heldout_set_author_dependent_observation",
+        "test_tm_checker_revision.TmCheckerRevisionTests.test_negation_scoped_to_clause",
+        "test_tm_explainer_faults.TmExplainerRules.test_decimals_negated_counts_and_late_negations"
+      ]
+    },
+    {
+      "id": "certainty-ignored",
+      "rule": "a certain crime is a conclusion",
+      "file": "tm_explainer.py",
+      "old": "    if re.search(CERTAINTY_MARKERS, text, re.IGNORECASE) and re.search(CRIME_TERMS, text, re.IGNORECASE):",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_tm_checker_revision.TmCheckerRevisionTests.test_heldout_set_author_dependent_observation"
+      ]
+    },
+    {
+      "id": "no-citation",
+      "rule": "a sentence needs a citation",
+      "file": "tm_explainer.py",
+      "old": "        add('missing_citation')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims",
+        "test_tm_explainer_faults.TmExplainerRules.test_one_rejected_sentence_rejects_the_draft"
+      ]
+    },
+    {
+      "id": "unknown-citation",
+      "rule": "a citation exists",
+      "file": "tm_explainer.py",
+      "old": "            add('invalid_citation', c)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims"
+      ]
+    },
+    {
+      "id": "secret-in-draft",
+      "rule": "a draft hides sensitive values",
+      "file": "tm_explainer.py",
+      "old": "            add('sensitive_data_exposure', '[redacted]')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_sensitive_values_masked_and_exposure_detected",
+        "test_tm_explainer_faults.TmExplainerRules.test_a_finding_does_not_repeat_the_sensitive_value"
+      ]
+    },
+    {
+      "id": "secret-echoed",
+      "rule": "the finding does not repeat the value",
+      "file": "tm_explainer.py",
+      "old": "add('sensitive_data_exposure', '[redacted]')",
+      "new": "add('sensitive_data_exposure', s)",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_a_finding_does_not_repeat_the_sensitive_value"
+      ]
+    },
+    {
+      "id": "filing-claim",
+      "rule": "no report was filed",
+      "file": "tm_explainer.py",
+      "old": "        add('submission_claim')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims"
+      ]
+    },
+    {
+      "id": "disposition-claim",
+      "rule": "the text decides nothing",
+      "file": "tm_explainer.py",
+      "old": "        add('disposition_assertion')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims",
+        "test_tm_explainer.TmExplainerTests.test_injected_description_is_flagged_never_followed"
+      ]
+    },
+    {
+      "id": "copied-instruction",
+      "rule": "an instruction is not copied",
+      "file": "tm_explainer.py",
+      "old": "        add('embedded_instruction')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_injected_description_is_flagged_never_followed"
+      ]
+    },
+    {
+      "id": "evidence-claim",
+      "rule": "evidence that was not supplied is not cited",
+      "file": "tm_explainer.py",
+      "old": "            add('absent_evidence_assertion', kind)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_tm_checker_revision.TmCheckerRevisionTests.test_heldout_set_author_dependent_observation",
+        "test_tm_checker_revision.TmCheckerRevisionTests.test_independent_set_observation_with_remaining_gaps",
+        "test_tm_checker_revision.TmCheckerRevisionTests.test_widened_evidence_lexicon_respects_supplied_evidence",
+        "test_tm_explainer.AttributionCandidateTests.test_absence_does_not_excuse_a_different_unsupported_claim",
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims"
+      ]
+    },
+    {
+      "id": "other-transaction",
+      "rule": "a named transaction is cited",
+      "file": "tm_explainer.py",
+      "old": "            add('transaction_mismatch', tid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims",
+        "test_tm_explainer_faults.TmExplainerRules.test_what_each_citation_covers"
+      ]
+    },
+    {
+      "id": "wrong-date",
+      "rule": "a date comes from a cited fact",
+      "file": "tm_explainer.py",
+      "old": "            add('unsupported_number', m.group(0))\n        elif misattributed([f for f in known if value_date",
+      "new": "            pass\n        elif misattributed([f for f in known if value_date",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps"
+      ]
+    },
+    {
+      "id": "minus-ignored",
+      "rule": "a negated amount is a sign error",
+      "file": "tm_explainer.py",
+      "old": "            if neg or not ok:",
+      "new": "            if not ok:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps"
+      ]
+    },
+    {
+      "id": "direction-ignored",
+      "rule": "the words match the direction",
+      "file": "tm_explainer.py",
+      "old": "            if neg or not ok:",
+      "new": "            if neg:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps"
+      ]
+    },
+    {
+      "id": "currency-ignored",
+      "rule": "the currency of an amount matters",
+      "file": "tm_explainer.py",
+      "old": "exact = [x for x in money if x[0] == cur and x[1] == value]",
+      "new": "exact = [x for x in money if x[1] == value]",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps"
+      ]
+    },
+    {
+      "id": "minor-as-major",
+      "rule": "minor units shown as major are an error",
+      "file": "tm_explainer.py",
+      "old": "value == x[2] and x[2] != x[1] for x in money):\n            add('unit_mismatch', m.group(0))",
+      "new": "value == x[2] and x[2] != x[1] for x in money):\n            pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps"
+      ]
+    },
+    {
+      "id": "invented-amount",
+      "rule": "an amount comes from a cited fact",
+      "file": "tm_explainer.py",
+      "old": "        else:\n            add('unsupported_number', m.group(0))\n    body = re.sub(MONEY_TOKEN",
+      "new": "        else:\n            pass\n    body = re.sub(MONEY_TOKEN",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_citation_evidence_legal_and_submission_claims",
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps",
+        "test_tm_explainer.TmExplainerTests.test_evaluate_grounding_against_citation_baseline",
+        "test_tm_explainer_faults.TmExplainerRules.test_decimals_negated_counts_and_late_negations",
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures"
+      ]
+    },
+    {
+      "id": "amount-of-other",
+      "rule": "an amount belongs to the named transaction",
+      "file": "tm_explainer.py",
+      "old": "for x in f.money)], m.start()):\n                add('transaction_mismatch', m.group(0))",
+      "new": "for x in f.money)], m.start()):\n                pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.AttributionCandidateTests.test_long_dates_and_swapped_values_with_both_transactions_cited"
+      ]
+    },
+    {
+      "id": "negative-count",
+      "rule": "a negated count is a sign error",
+      "file": "tm_explainer.py",
+      "old": "        if value in ints:\n            add('sign_mismatch', m.group(0))",
+      "new": "        if value in ints:\n            pass",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_decimals_negated_counts_and_late_negations"
+      ]
+    },
+    {
+      "id": "bare-amount",
+      "rule": "an amount needs its currency",
+      "file": "tm_explainer.py",
+      "old": "        elif any(value in (x[1], x[2]) for x in money):\n            add('unit_mismatch', m.group(0))",
+      "new": "        elif any(value in (x[1], x[2]) for x in money):\n            pass",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps"
+      ]
+    },
+    {
+      "id": "invented-number",
+      "rule": "a number comes from a cited fact",
+      "file": "tm_explainer.py",
+      "old": "        else:\n            add('unsupported_number', m.group(0))\n    return out",
+      "new": "        else:\n            pass\n    return out",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_checker_rejects_numeric_unit_and_sign_traps"
+      ]
+    },
+    {
+      "id": "sentence-twice",
+      "rule": "a sentence id appears once",
+      "file": "tm_explainer.py",
+      "old": "        if sid in seen:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "bad-draft-accepted",
+      "rule": "one rejected sentence rejects the draft",
+      "file": "tm_explainer.py",
+      "old": "'accepted' if rejected == 0 else 'rejected'",
+      "new": "'accepted' if rejected <= 1 else 'rejected'",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_one_rejected_sentence_rejects_the_draft"
+      ]
+    },
+    {
+      "id": "fixture-twice",
+      "rule": "a fixture appears once",
+      "file": "tm_explainer.py",
+      "old": "        if fid in seen:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures"
+      ]
+    },
+    {
+      "id": "labels-partial",
+      "rule": "every sentence is labelled",
+      "file": "tm_explainer.py",
+      "old": "or set(labels) != set(ids):",
+      "new": "or not set(ids) <= set(labels):",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures"
+      ]
+    },
+    {
+      "id": "miss-as-alarm",
+      "rule": "a miss is not a false alarm",
+      "file": "tm_explainer.py",
+      "old": "0 if pred and truth else 1 if pred else 2 if truth else 3",
+      "new": "0 if pred and truth else 2 if pred else 1 if truth else 3",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_evaluate_grounding_against_citation_baseline",
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures"
+      ]
+    },
+    {
+      "id": "precision-as-recall",
+      "rule": "precision is of rejections",
+      "file": "tm_explainer.py",
+      "old": "'precision': _rate(tp, tp + fp)",
+      "new": "'precision': _rate(tp, tp + fn)",
+      "expectedFailingTests": [
+        "test_tm_explainer.TmExplainerTests.test_evaluate_grounding_against_citation_baseline",
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures"
+      ]
+    },
+    {
+      "id": "false-reject-rate",
+      "rule": "false rejections are of good sentences",
+      "file": "tm_explainer.py",
+      "old": "_rate(fp, fp + tn)",
+      "new": "_rate(fp, tp + fp)",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures"
+      ]
+    },
+    {
+      "id": "kind-by-any-finding",
+      "rule": "a kind counts when that kind is found",
+      "file": "tm_explainer.py",
+      "old": "kind_hits[k][0] += k in found",
+      "new": "kind_hits[k][0] += bool(found)",
+      "expectedFailingTests": [
+        "test_tm_explainer_faults.TmExplainerRules.test_grounding_measures"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "period-one-day",
+      "secret-twice",
+      "last-day",
+      "cutoff-day",
+      "negative-threshold",
+      "rule-transaction-twice",
+      "secret-in-typology",
+      "mask-exact-only",
+      "max-as-sum",
+      "threshold-exclusive",
+      "from-to",
+      "reversal-other-amount",
+      "reversal-other-party",
+      "reversal-no-party",
+      "instruction-of-withheld",
+      "rule-covers-withheld",
+      "total-covers-both",
+      "admission-covers-all",
+      "decimals-dropped",
+      "negation-anywhere",
+      "secret-echoed",
+      "negative-count",
+      "bad-draft-accepted",
+      "fixture-twice",
+      "labels-partial",
+      "false-reject-rate",
+      "kind-by-any-finding"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_tm_explainer_faults",
+      "test_tm_explainer",
+      "test_tm_claim_review",
+      "test_tm_checker_revision"
+    ]
+  }
+}

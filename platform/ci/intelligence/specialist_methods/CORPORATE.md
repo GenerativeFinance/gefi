@@ -11,4 +11,5 @@ the working-capital bridge, are answered by the dispatcher in #1783; only their 
 Limits: synthetic inputs, up to 60 periods, one currency, no mid-period discounting. The method does not judge whether a
 rate, growth or tax assumption is reasonable. A curriculum here is a scope list, not training data; nothing is trained.
 
-Rollback: revert the change. Nothing imports or registers these methods.
+The specialist dispatcher registers these methods in policy version 2 (`specialists/dispatch.py`). Rollback: make version 1 the
+current policy again; both versions stay in the file.

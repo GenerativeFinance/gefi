@@ -9,6 +9,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M32 VC method valuation | `vc-valuation-1_0_0` | `vc-valuation-1.0.0.json` |
 | GF-M25 Spin-off | `spin-off-1_0_0` | `spin-off-1.0.0.json` |
 | GF-M26 Carve-out | `carve-out-1_0_0` | `carve-out-1.0.0.json` |
+| GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
 ## Operator setup
 
@@ -32,6 +33,12 @@ A new recorded attempt returns 201. An identical authorized idempotent request r
 
 GF-M26 currency and exponent come from `input.separation`. Preserve its reported history, allocated history and standalone forecast as three views. Unresolved diligence returns `blocked` / `computed_with_diligence_gaps` and a diagnostic with the computed columns and unresolved dependency IDs. Unmapped ledger lines return `blocked` / `blocked_unmapped_ledger` with the offending IDs and null columns. A complete priced transaction or full accrual statement requires additional inputs and evaluation.
 
+For GF-M48, `passed` means that every period was calculated. It does not mean that the debt is funded: read `fundingStatus`,
+which is `shortfall` when a mandatory payment or the cash reserve is not covered. When a mandatory payment is missed before
+the last period, the run is `blocked` with `DEFAULT_OR_ARREARS_TERMS_REQUIRED`: the result holds the periods up to the miss
+and `blockedPeriodIndex`, and later periods are not calculated. Covenants are never evaluated. Terms that the model does not
+support fail with its own code, such as `MATURITY_PERIOD_BOUNDARY_REQUIRED`, and leave no result.
+
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
 
 | GF-M32 situation | Attempt outcome | Retained artifact |
@@ -41,6 +48,57 @@ For GF-M32, `passed` reports a computed result with a feasible required ownershi
 | Input fails the declared shape | `failed` with `valuation_input_invalid` | No receipt |
 
 Reopen a retained run at `GET /v1/projects/:projectId/runs/:runId`. It returns the catalogue version, manifest identity, and attempt identifiers. Each attempt and its output receipt can be read through the scoped `/attempts/:attemptId` and `/receipts/:receiptId` routes. Fetch `artifact.uri` under current project grants. Verify the bytes against `receipt.artifact.sha256` and `X-Content-SHA256`. Share that receipt URI only through the authenticated API. A revoked activation prevents new execution. Historical output remains available to readers who still hold the current project grants.
+
+## Input origins
+
+A new run is stored with a manifest v2 that names each input, where it came from and, for a dataset, its as-of time.
+
+| Input | `origin` | Recorded with it |
+| --- | --- | --- |
+| `valuation_input`, no `datasetSnapshotId` | `caller_supplied` | the digest of the submitted input |
+| `valuation_input` with `datasetSnapshotId` | `source_snapshot` | the same digest, the snapshot binding and the snapshot's `asOf` |
+| `scenario_assumption`, when a scenario is bound | `caller_supplied` | the digest of the recorded assumption: a project member entered it |
+
+The manifest also lists the interpreter and the model modules it loaded. An origin says where a number came from, not that
+it is right.
+
+A model version whose accountability record declares `dataRequirement: snapshot` is refused with
+`409 dataset_binding_required` when no snapshot is bound, and nothing is stored. No shipped version declares `snapshot`:
+runway, startup, VC method and fund cash declare `none`, and the others declare nothing yet.
+
+Runs stored before this change keep their v1 manifest, which records no origin. They are still returned and replayed, and
+are never rewritten. The response examples linked above are from such runs.
+
+## Replay a stored run
+
+`POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays` with an `Idempotency-Key` runs the pinned
+producer again on the run's own input. `GET` on the same path with `/:replayId` reads the outcome. The caller needs
+`models:read`, `runs:read`, `runs:write`, `evidence:read`, `replay:read` and `replay:run`, plus `datasets:read` for a run on a
+snapshot. Reading needs neither `runs:write` nor `replay:run`. An active activation is not required: a replay checks a
+stored result and does not produce a new one.
+
+| `mode` | Runs when | Outcome |
+| --- | --- | --- |
+| `exact_replay` | the model, source, engine, configuration and environment are the original's | `passed` when the output bytes equal the original receipt's, otherwise `failed` / `output_digest_mismatch` |
+| `approximate_rerun` | the same, but the environment may differ | always `inconclusive`. Compare `replay.outputDigest` with the original; the output is not stored |
+
+A replay adds a child attempt and one replay record with the runner's identity. The original manifest, attempt, receipt
+and result are only read. The database refuses a passed exact replay without a complete runner identity, with another
+runner than the original's, or with other output bytes.
+
+| HTTP | Meaning |
+| --- | --- |
+| 200 | `passed`, or `inconclusive` for an approximate rerun |
+| 202 | A request with this key is still running |
+| 422 | `failed`: other output, a producer error, or a process lost for more than 30 seconds |
+| 503 | `blocked`: this runner is not the original one, or `input_not_stored` |
+| 409 | `idempotency_conflict`, `valuation_output_unavailable` (the run kept no output) or `replay_input_already_stored` |
+
+The manifest of a run on a dataset snapshot holds only its input's digest. Send the same complete input in `input`; without
+it, or with other bytes, the replay reads `blocked` / `input_not_stored`. The snapshot's current policy must still permit the
+use, otherwise the answer is 403 `dataset_use_denied`.
+
+To check a run without this API, build an evidence bundle file and run `pnpm evidence:reproduce`.
 
 ## Execute against a selected dataset snapshot
 

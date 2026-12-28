@@ -12,6 +12,11 @@ FIXTURE = json.loads((Path(__file__).parent / "fixtures/project-funding-gap.json
 
 
 class ProjectFundingGapTest(unittest.TestCase):
+    def test_the_committed_output_is_reproduced_exactly(self):
+        # The TypeScript funding workflow reads this file, so both sides use one calculation.
+        expected = json.loads((Path(__file__).parent / "fixtures/project-funding-gap.expected.json").read_text())
+        self.assertEqual(project_funding_gap(FIXTURE), expected)
+
     def test_same_closing_amount_conceals_the_earlier_reserve_breach(self):
         result = project_funding_gap(FIXTURE)
         base = result["base"]

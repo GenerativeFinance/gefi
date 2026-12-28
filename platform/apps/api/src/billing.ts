@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Hono, Context } from 'hono';
+import { appendAuditEvent } from '@gefi/audit-events';
 import type { Repository, MemoryStore, BillingOperation } from '@gefi/db';
 import type { AppEnv } from './index.js';
 import { AccessError, currentPrincipal, authorizeRoute, type Principal } from './authorization.js';
@@ -79,7 +80,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>, repository: Repository,
         authorizeRoute(actor, c.req.method, c.req.path);
         return work(state, actor);
     });
-    const audit = (s: MemoryStore, actorId: string, kind: string, subjectId: string, payload: Record<string, unknown> = {}) => s.auditEvents.push({ id: randomUUID(), organizationId: tenantId!, actorId, kind: `billing.${kind}`, subjectType: 'billing_operation', subjectId, payload, createdAt: new Date(now()) });
+    const audit = (s: MemoryStore, actorId: string, kind: string, subjectId: string, payload: Record<string, unknown> = {}) => appendAuditEvent(s, { organizationId: tenantId!, actorId, kind: `billing.${kind}`, subjectType: 'billing_operation', subjectId, payload, createdAt: new Date(now()) });
     const response = (op: BillingOperation): Reply => op.state === 'completed' ? { status: 200, body: { operationId: op.id, ...op.result } } : { status: 202, body: { operationId: op.id, state: op.state, recoverable: true } };
     const errorResponse = (c: Context<AppEnv>, error: unknown) => { if (error instanceof BillingConflict)
         return c.json({error:error.message},409); if (error instanceof AccessError)

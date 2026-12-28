@@ -1,0 +1,465 @@
+{
+  "model": "GF-M88",
+  "module": "gefi_quant/monte_carlo.py",
+  "producerVersion": "monte-carlo-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "monte_carlo.py",
+      "old": "((stream << 1) | 1) & self.mask",
+      "new": "((stream << 1) | 1) & self.mask",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "stream-ignored",
+      "rule": "the stream changes the numbers",
+      "file": "monte_carlo.py",
+      "old": "((stream << 1) | 1) & self.mask",
+      "new": "1",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_official_pcg_vector_and_exact_seed_replay",
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_one_path_from_the_published_numbers",
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "normal-pair-reused",
+      "rule": "the second number of a pair is new",
+      "file": "monte_carlo.py",
+      "old": "self.spare = radius * math.sin(angle)",
+      "new": "self.spare = radius * math.cos(angle)",
+      "expectedFailingTests": [
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_check_detects_a_transposed_cholesky_factor",
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_marginal_volatility_unchanged_by_correlation",
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_realized_log_return_correlation_matches_declared_matrix",
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "radius",
+      "rule": "the normal numbers have a variance of one",
+      "file": "monte_carlo.py",
+      "old": "math.sqrt(-2 * math.log(u))",
+      "new": "math.sqrt(-math.log(u))",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_preregistered_analytic_moments_and_prefix_convergence",
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_marginal_volatility_unchanged_by_correlation",
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_one_path_from_the_published_numbers",
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "seed-leading-zero",
+      "rule": "a seed has one way of writing",
+      "file": "monte_carlo.py",
+      "old": "r\"0|[1-9][0-9]{0,19}\"",
+      "new": "r\"[0-9]{1,20}\"",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_seed_has_one_form_and_64_bits"
+      ]
+    },
+    {
+      "id": "seed-maximum",
+      "rule": "a seed fits in 64 bits",
+      "file": "monte_carlo.py",
+      "old": "or int(value) > maximum",
+      "new": "or False",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_seed_has_one_form_and_64_bits"
+      ]
+    },
+    {
+      "id": "correlation-range",
+      "rule": "a correlation is at most one",
+      "file": "monte_carlo.py",
+      "old": "                or abs(value) > 1\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_correlation_entries"
+      ]
+    },
+    {
+      "id": "correlation-self",
+      "rule": "a series matches itself exactly",
+      "file": "monte_carlo.py",
+      "old": "                or (i == j and value != 1)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_correlation_entries"
+      ]
+    },
+    {
+      "id": "correlation-asymmetric",
+      "rule": "both halves of the table agree",
+      "file": "monte_carlo.py",
+      "old": "        abs(correlation[i][j] - correlation[j][i]) > 1e-12",
+      "new": "        False",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_singular_correlation_and_invalid_covariance"
+      ]
+    },
+    {
+      "id": "correlation-impossible",
+      "rule": "an impossible table is refused",
+      "file": "monte_carlo.py",
+      "old": "                if residual < -1e-12:",
+      "new": "                if False:",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_singular_correlation_and_invalid_covariance"
+      ]
+    },
+    {
+      "id": "correlation-impossible-pair",
+      "rule": "an impossible pair is refused",
+      "file": "monte_carlo.py",
+      "old": "            elif abs(residual) > 1e-12:",
+      "new": "            elif False:",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_correlation_entries"
+      ]
+    },
+    {
+      "id": "correlation-dropped",
+      "rule": "a correlation is used",
+      "file": "monte_carlo.py",
+      "old": "lower[i][j] = residual / lower[j][j]",
+      "new": "lower[i][j] = 0.0",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_singular_correlation_and_invalid_covariance",
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_realized_log_return_correlation_matches_declared_matrix",
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_correlation_entries",
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "quantile-lower",
+      "rule": "a quantile lies between two values",
+      "file": "monte_carlo.py",
+      "old": " + (ordered[min(i + 1, len(ordered) - 1)] - ordered[i]) * (x - i)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "quantile-position",
+      "rule": "a quantile runs from first to last",
+      "file": "monte_carlo.py",
+      "old": "x = (len(ordered) - 1) * p",
+      "new": "x = len(ordered) * p",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "currency-allowed",
+      "rule": "an index has no currency",
+      "file": "monte_carlo.py",
+      "old": "        or config[\"currency\"] is not None\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_resource_and_invalid_units_seed_bounds"
+      ]
+    },
+    {
+      "id": "drift-unknown",
+      "rule": "the meaning of drift is known",
+      "file": "monte_carlo.py",
+      "old": "        or config[\"driftConvention\"] not in (\"arithmetic_sde_drift\", \"log_return_mean\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_unknown_policies"
+      ]
+    },
+    {
+      "id": "rng-unknown",
+      "rule": "the number generator is known",
+      "file": "monte_carlo.py",
+      "old": "        or config[\"rng\"] != \"pcg32-xsh-rr-64-32-box-muller-v1\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_unknown_policies"
+      ]
+    },
+    {
+      "id": "basis-unknown",
+      "rule": "the day count is known",
+      "file": "monte_carlo.py",
+      "old": "        or config[\"timeBasis\"] != \"ACT/365F\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_unknown_policies"
+      ]
+    },
+    {
+      "id": "steps-limit",
+      "rule": "there are at most 120 steps",
+      "file": "monte_carlo.py",
+      "old": "integer(config[\"steps\"], 1, 120",
+      "new": "integer(config[\"steps\"], 1, 121",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_size_limits"
+      ]
+    },
+    {
+      "id": "samples-limit",
+      "rule": "at most five sample paths",
+      "file": "monte_carlo.py",
+      "old": "min(paths, 5)",
+      "new": "min(paths, 6)",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_size_limits"
+      ]
+    },
+    {
+      "id": "state-limit",
+      "rule": "there are at most eight series",
+      "file": "monte_carlo.py",
+      "old": "len(states) <= 8",
+      "new": "len(states) <= 9",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_size_limits"
+      ]
+    },
+    {
+      "id": "work-limit",
+      "rule": "the work has a limit",
+      "file": "monte_carlo.py",
+      "old": "if paths * steps * len(states) > 250000:",
+      "new": "if paths * steps > 250000:",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_size_limits"
+      ]
+    },
+    {
+      "id": "duplicate-state",
+      "rule": "a series name is used once",
+      "file": "monte_carlo.py",
+      "old": "            raise NumericalError(\"DUPLICATE_STATE\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_series_names_and_levels"
+      ]
+    },
+    {
+      "id": "initial-zero",
+      "rule": "a level starts above zero",
+      "file": "monte_carlo.py",
+      "old": "not 0 < initial",
+      "new": "not 0 <= initial",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_series_names_and_levels"
+      ]
+    },
+    {
+      "id": "initial-limit",
+      "rule": "a starting level has a limit",
+      "file": "monte_carlo.py",
+      "old": "<= 1e12",
+      "new": "<= 1e13",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_series_names_and_levels"
+      ]
+    },
+    {
+      "id": "drift-correction",
+      "rule": "an arithmetic drift is lowered by half the variance",
+      "file": "monte_carlo.py",
+      "old": "mu - sigma * sigma / 2\n",
+      "new": "mu\n",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_preregistered_analytic_moments_and_prefix_convergence",
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_expected_square_stays_in_range",
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_one_path_from_the_published_numbers"
+      ]
+    },
+    {
+      "id": "moment-range",
+      "rule": "too large a result is refused",
+      "file": "monte_carlo.py",
+      "old": "            > 600\n",
+      "new": "            > 6000\n",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_expected_square_stays_in_range"
+      ]
+    },
+    {
+      "id": "day-basis",
+      "rule": "a year has 365 days",
+      "file": "monte_carlo.py",
+      "old": "dt = step / 365\n",
+      "new": "dt = step / 360\n",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_zero_volatility_and_distinct_log_mean",
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_one_path_from_the_published_numbers",
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "volatility-time",
+      "rule": "volatility follows the square root of time",
+      "file": "monte_carlo.py",
+      "old": "sigma * math.sqrt(dt) * z",
+      "new": "sigma * dt * z",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_one_path_from_the_published_numbers"
+      ]
+    },
+    {
+      "id": "correlated-partly",
+      "rule": "all correlated parts are added",
+      "file": "monte_carlo.py",
+      "old": "for k in range(j + 1))\n                try",
+      "new": "for k in range(j))\n                try",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_preregistered_analytic_moments_and_prefix_convergence",
+        "test_monte_carlo.MonteCarloTests.test_singular_correlation_and_invalid_covariance",
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_check_detects_a_transposed_cholesky_factor",
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_marginal_volatility_unchanged_by_correlation",
+        "test_monte_carlo_dependence.RealizedDependenceTests.test_realized_log_return_correlation_matches_declared_matrix",
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_one_path_from_the_published_numbers",
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "mean-correction",
+      "rule": "the expected level includes half the variance",
+      "file": "monte_carlo.py",
+      "old": "(log_mu + sigma * sigma / 2) * horizon",
+      "new": "log_mu * horizon",
+      "expectedFailingTests": [
+        "test_monte_carlo.MonteCarloTests.test_zero_volatility_and_distinct_log_mean",
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "second-moment",
+      "rule": "the expected square includes twice the variance",
+      "file": "monte_carlo.py",
+      "old": "(2 * log_mu + 2 * sigma * sigma) * horizon",
+      "new": "(2 * log_mu + sigma * sigma) * horizon",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "variance-biased",
+      "rule": "the variance is for a sample",
+      "file": "monte_carlo.py",
+      "old": "statistics.variance(values)",
+      "new": "statistics.pvariance(values)",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "one-path-variance",
+      "rule": "one path has no variance",
+      "file": "monte_carlo.py",
+      "old": "if paths > 1 else None",
+      "new": "if paths > 1 else 0.0",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_one_path_from_the_published_numbers"
+      ]
+    },
+    {
+      "id": "batch-boundary",
+      "rule": "256 paths are enough for an error",
+      "file": "monte_carlo.py",
+      "old": "paths >= 256",
+      "new": "paths > 256",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "batch-error",
+      "rule": "the error uses the number of batches",
+      "file": "monte_carlo.py",
+      "old": "statistics.stdev(batch) / math.sqrt(batches)",
+      "new": "statistics.stdev(batch)",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "mean-error",
+      "rule": "the error of the mean falls with more paths",
+      "file": "monte_carlo.py",
+      "old": "math.sqrt(variance / paths)",
+      "new": "math.sqrt(variance)",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "mean-gap-sign",
+      "rule": "the gap is result less expected",
+      "file": "monte_carlo.py",
+      "old": "mean - analytic_mean",
+      "new": "analytic_mean - mean",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "mean-path",
+      "rule": "the average path uses all paths",
+      "file": "monte_carlo.py",
+      "old": "[value / paths for value in row]",
+      "new": "[value / max(1, paths - 1) for value in row]",
+      "expectedFailingTests": [
+        "test_monte_carlo_run.MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+      ]
+    },
+    {
+      "id": "end-date",
+      "rule": "the end is all steps later",
+      "file": "monte_carlo.py",
+      "old": "timedelta(days=step * steps)",
+      "new": "timedelta(days=step)",
+      "expectedFailingTests": [
+        "test_monte_carlo_limits.MonteCarloLimitTests.test_end_date_after_all_steps"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "seed-leading-zero",
+      "seed-maximum",
+      "correlation-range",
+      "correlation-self",
+      "correlation-impossible-pair",
+      "drift-unknown",
+      "rng-unknown",
+      "basis-unknown",
+      "steps-limit",
+      "samples-limit",
+      "state-limit",
+      "work-limit",
+      "duplicate-state",
+      "initial-zero",
+      "initial-limit",
+      "moment-range",
+      "volatility-time",
+      "one-path-variance",
+      "end-date"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "correlation-range"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_monte_carlo_limits",
+      "test_monte_carlo",
+      "test_monte_carlo_dependence",
+      "test_monte_carlo_run"
+    ]
+  }
+}

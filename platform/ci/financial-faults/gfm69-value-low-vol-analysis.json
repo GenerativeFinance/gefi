@@ -1,0 +1,494 @@
+{
+  "model": "GF-M69",
+  "module": "gefi_quant/value_low_vol_analysis.py",
+  "producerVersion": "value-low-vol-analysis-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "value_low_vol_analysis.py",
+      "old": "        raise NumericalError('LOOK_AHEAD', 'characteristics.asOf')",
+      "new": "        raise NumericalError('LOOK_AHEAD', 'characteristics.asOf')",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "look-ahead",
+      "rule": "characteristics are not from later",
+      "file": "value_low_vol_analysis.py",
+      "old": "        raise NumericalError('LOOK_AHEAD', 'characteristics.asOf')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_invalid_inputs",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "same-day",
+      "rule": "characteristics can be of the same day",
+      "file": "value_low_vol_analysis.py",
+      "old": "'characteristics.asOf') > screen_as_of",
+      "new": "'characteristics.asOf') >= screen_as_of",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_both_selections_empty_overlap_is_null",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_immutability_metadata_and_proof_required",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_invalid_inputs",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_no_close_on_or_before_as_of_is_reported_not_removed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed",
+        "test_value_low_vol_analysis_limits.AnalysisLimits.test_a_close_on_the_date_itself",
+        "test_value_low_vol_analysis_limits.AnalysisLimits.test_the_number_of_variants"
+      ]
+    },
+    {
+      "id": "unknown",
+      "rule": "a characteristic belongs to a listed name",
+      "file": "value_low_vol_analysis.py",
+      "old": "            raise NumericalError('UNKNOWN_SECURITY', sid)",
+      "new": "            continue",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "later-close",
+      "rule": "a close after the date is not used",
+      "file": "value_low_vol_analysis.py",
+      "old": "dates = [d for d in dates if d <= as_of]",
+      "new": "dates = dates",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_no_close_on_or_before_as_of_is_reported_not_removed"
+      ]
+    },
+    {
+      "id": "close-same-day",
+      "rule": "a close on the date is used",
+      "file": "value_low_vol_analysis.py",
+      "old": "dates = [d for d in dates if d <= as_of]",
+      "new": "dates = [d for d in dates if d < as_of]",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis_limits.AnalysisLimits.test_a_close_on_the_date_itself"
+      ]
+    },
+    {
+      "id": "age-latest",
+      "rule": "the age is that of the latest close",
+      "file": "value_low_vol_analysis.py",
+      "old": "age = (as_of - dates[-1]).days",
+      "new": "age = (as_of - dates[0]).days",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed",
+        "test_value_low_vol_analysis_limits.AnalysisLimits.test_a_close_on_the_date_itself"
+      ]
+    },
+    {
+      "id": "age-limit",
+      "rule": "the maximum age itself is allowed",
+      "file": "value_low_vol_analysis.py",
+      "old": "if age > max_age",
+      "new": "if age >= max_age",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "gate-rank",
+      "rule": "stale names leave the ranking",
+      "file": "value_low_vol_analysis.py",
+      "old": "r[prefix + 'Rank'] is not None and r['id'] not in stale)",
+      "new": "r[prefix + 'Rank'] is not None)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "gate-order",
+      "rule": "the order of the first ranking is kept",
+      "file": "value_low_vol_analysis.py",
+      "old": "key=lambda r: r[prefix + 'Rank'])",
+      "new": "key=lambda r: -r[prefix + 'Rank'])",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "count-up",
+      "rule": "the number selected is rounded up",
+      "file": "value_low_vol_analysis.py",
+      "old": "math.ceil(fraction * len(order))",
+      "new": "math.floor(fraction * len(order))",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "count-after",
+      "rule": "the number selected counts names left",
+      "file": "value_low_vol_analysis.py",
+      "old": "math.ceil(fraction * len(order))",
+      "new": "math.ceil(fraction * len(rows))",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "number",
+      "rule": "ranks start at one",
+      "file": "value_low_vol_analysis.py",
+      "old": "for position, r in enumerate(order, 1):",
+      "new": "for position, r in enumerate(order):",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "reason-stale",
+      "rule": "stale names are counted",
+      "file": "value_low_vol_analysis.py",
+      "old": "                reasons['stale_price'] += 1",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "reason-twice",
+      "rule": "a stale name has one reason",
+      "file": "value_low_vol_analysis.py",
+      "old": "                if r['id'] not in stale:\n                    reasons",
+      "new": "                if True:\n                    reasons",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "excluded",
+      "rule": "left-out names are counted",
+      "file": "value_low_vol_analysis.py",
+      "old": "'excluded': len(rows) - len(order)",
+      "new": "'excluded': len(stale)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "agree-swap",
+      "rule": "one-sided names are on their own side",
+      "file": "value_low_vol_analysis.py",
+      "old": "(True, False): 'value_only', (False, True): 'low_vol_only'",
+      "new": "(True, False): 'low_vol_only', (False, True): 'value_only'",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1"
+      ]
+    },
+    {
+      "id": "value-universe",
+      "rule": "value is compared with names it can rank",
+      "file": "value_low_vol_analysis.py",
+      "old": "ids(lambda g: g['valueRank'] is not None))",
+      "new": "ids(lambda g: True))",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "vol-universe",
+      "rule": "volatility is compared with names it can rank",
+      "file": "value_low_vol_analysis.py",
+      "old": "ids(lambda g: g['lowVolRank'] is not None))",
+      "new": "ids(lambda g: True))",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "both-universe",
+      "rule": "the shared list is compared with names in both",
+      "file": "value_low_vol_analysis.py",
+      "old": "g['agreement'] not in ('not_comparable', 'removed_stale_price')",
+      "new": "g['agreement'] != 'removed_stale_price'",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "both-stale",
+      "rule": "stale names are not in the shared universe",
+      "file": "value_low_vol_analysis.py",
+      "old": "g['agreement'] not in ('not_comparable', 'removed_stale_price')",
+      "new": "g['agreement'] != 'not_comparable'",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "sector-known",
+      "rule": "shares are over names with a sector",
+      "file": "value_low_vol_analysis.py",
+      "old": "{k: F(n, len(known)) for k, n",
+      "new": "{k: F(n, len(group)) for k, n",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed"
+      ]
+    },
+    {
+      "id": "sector-missing",
+      "rule": "names without a sector are counted",
+      "file": "value_low_vol_analysis.py",
+      "old": "for k, n in Counter(known).items()}, len(group) - len(known)",
+      "new": "for k, n in Counter(known).items()}, 0",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed"
+      ]
+    },
+    {
+      "id": "active-sign",
+      "rule": "a difference is selection less universe",
+      "file": "value_low_vol_analysis.py",
+      "old": "sel.get(k, F(0)) - uni.get(k, F(0))",
+      "new": "uni.get(k, F(0)) - sel.get(k, F(0))",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "active-all",
+      "rule": "sectors of either side count",
+      "file": "value_low_vol_analysis.py",
+      "old": "sorted(set(sel) | set(uni))",
+      "new": "sorted(set(sel))",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "active-half",
+      "rule": "the total difference is halved",
+      "file": "value_low_vol_analysis.py",
+      "old": "sum(abs(v) for v in active.values()) / 2",
+      "new": "sum(abs(v) for v in active.values())",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "active-abs",
+      "rule": "differences do not cancel",
+      "file": "value_low_vol_analysis.py",
+      "old": "sum(abs(v) for v in active.values()) / 2",
+      "new": "sum(v for v in active.values()) / 2",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "mean-known",
+      "rule": "a mean is over known values",
+      "file": "value_low_vol_analysis.py",
+      "old": "(sum(known, F(0)) / len(known) if known else None)",
+      "new": "(sum(known, F(0)) / len(group) if known else None)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "mean-missing",
+      "rule": "unknown values are counted",
+      "file": "value_low_vol_analysis.py",
+      "old": "if known else None), len(group) - len(known)",
+      "new": "if known else None), 0",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "mean-sign",
+      "rule": "a difference is selection less universe",
+      "file": "value_low_vol_analysis.py",
+      "old": "'difference': ratio(sel - uni)",
+      "new": "'difference': ratio(uni - sel)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_value_exposures_hand_computed"
+      ]
+    },
+    {
+      "id": "empty-reason",
+      "rule": "the reason for no selection is named",
+      "file": "value_low_vol_analysis.py",
+      "old": "'unavailable_no_eligible_securities' if not universe else 'unavailable_empty_selection'",
+      "new": "'unavailable_no_eligible_securities'",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "overlap-union",
+      "rule": "the overlap is over all names",
+      "file": "value_low_vol_analysis.py",
+      "old": "F(len(a & b), len(union))",
+      "new": "F(len(a & b), len(a) or 1)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "overlap-turn",
+      "rule": "new names are in the variant only",
+      "file": "value_low_vol_analysis.py",
+      "old": "'entering': sorted(b - a), 'leaving': sorted(a - b)",
+      "new": "'entering': sorted(a - b), 'leaving': sorted(b - a)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "assurance",
+      "rule": "the inner screen asks for no proof",
+      "file": "value_low_vol_analysis.py",
+      "old": "not isinstance(screen, dict) or screen.get('requestedAssurance') != 'none'",
+      "new": "not isinstance(screen, dict)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "variants",
+      "rule": "the number of variants has a limit",
+      "file": "value_low_vol_analysis.py",
+      "old": "not isinstance(variants, list) or len(variants) > 20",
+      "new": "not isinstance(variants, list)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis_limits.AnalysisLimits.test_the_number_of_variants"
+      ]
+    },
+    {
+      "id": "variant-stale",
+      "rule": "a variant uses the same price rule",
+      "file": "value_low_vol_analysis.py",
+      "old": "_gate(run, stale, fraction)",
+      "new": "_gate(run, set(), fraction)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "variant-used",
+      "rule": "a variant uses its own window",
+      "file": "value_low_vol_analysis.py",
+      "old": "value_low_vol_screen({**screen, **v})",
+      "new": "value_low_vol_screen(screen)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_invalid_inputs",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "common",
+      "rule": "names in both rankings are counted",
+      "file": "value_low_vol_analysis.py",
+      "old": "len(set(base_ranks) & set(ranks))",
+      "new": "len(set(base_ranks) | set(ranks))",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names"
+      ]
+    },
+    {
+      "id": "retained",
+      "rule": "names left are counted",
+      "file": "value_low_vol_analysis.py",
+      "old": "'retained': len(ids) - len(stale)",
+      "new": "'retained': len(ids)",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    },
+    {
+      "id": "in-analysis",
+      "rule": "stale names are marked",
+      "file": "value_low_vol_analysis.py",
+      "old": "'inAnalysis': i not in stale",
+      "new": "'inAnalysis': True",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "close-same-day",
+      "variants"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_value_low_vol_analysis",
+      "test_value_low_vol_analysis_limits"
+    ]
+  }
+}

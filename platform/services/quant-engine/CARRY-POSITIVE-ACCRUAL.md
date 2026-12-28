@@ -30,6 +30,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=evaluation:services/quant-engine \
   python3 -m unittest discover -s evaluation/tests -p 'test_carry_trade*declaration.py' -v
 ```
 
-The suites passed 24 and 7 tests. The candidate requires review of the proposed
-domain policy before activation. Market-data provenance, empirical carry and
+The suites passed 24 and 7 tests. The owner accepted the domain policy on
+24 December 2026 and made 1.1.0 the current version. Independent review is still
+needed before activation. Market-data provenance, empirical carry and
 drawdown evidence, and approved hedge policy remain open. No order is routed.

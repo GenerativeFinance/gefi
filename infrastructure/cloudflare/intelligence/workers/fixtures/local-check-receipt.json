@@ -1,0 +1,43 @@
+{
+ "schema": "gefi.intel-infra.workers-local-check.v1",
+ "passed": true,
+ "checks": {
+  "collector: wrangler builds the rendered config without deploying": true,
+  "indexer: wrangler builds the rendered config without deploying": true,
+  "reader: wrangler builds the rendered config without deploying": true,
+  "a delivery crosses R2 and the queue into one D1 row": true,
+  "the same evidence under a new nonce adds no row": true,
+  "a replayed nonce and two malformed messages become dead letters": true,
+  "the reader answers a signed-in request with approved metadata": true,
+  "the reader refuses a request without an Access token": true,
+  "the shipped reader halts even with the switch released": true,
+  "the reader halts with the switch engaged": true
+ },
+ "inputs": {
+  "0001_intelligence_metadata.sql": "94eb7d346757d5f385aa5a2ad2896591cdc737b2b6faa0305d6f6b8d0a95e58c",
+  "0002_rights_history_and_dedup.sql": "f5e1287003ab07dc23fd3e1a7d13e0677cba7c067275a4c4ec1ddb3ab4e7baa8",
+  "0003_master_register.sql": "ce9df4e19f2c159e18160ab723be1efc7c19b29c2f24069873224a13ceba9a8f",
+  "0004_register_evidence_unlinked.sql": "49abc21bee122e98a6c03ac9c4fb79a0d882cbbbd72896ef165883c4d8abac95",
+  "0005_register_merge_proposals.sql": "d6abca4dd8a598c5afd9b70c1c23a7aa91ae369cbabffded6c33ac5896df2197",
+  "0006_history_cannot_be_replaced.sql": "40789999deb8a4e60ab95dc52aea6a66b3878a13b0f2538276e6e44bb3307a2b",
+  "0007_ingest_deliveries.sql": "c022a3ad299dc27a38cf217ca7509c1738d20800d9b44e5edb892f448b8b3a8e",
+  "access.ts": "09a428b7ee9bab3c71e986e40fc48cf615a452b755c5239165ef2670a0eb15c7",
+  "collector.ts": "0a664bca16a052c65eaa1ebb475051b3e5a583dd221f426099dde290c5153715",
+  "egress.ts": "f4321a3512a38454fb08088e0cd5a696f30c7699660fb25254238ef1d196e974",
+  "envelope.ts": "60add8917d9cf785b0b539aff142d22a70bb533f9cbe366bcea1032977921aa0",
+  "gate.ts": "c7839a4acd4bf8613386a1a525312b37439010c39ebd29c59cfb982bda8aab66",
+  "indexer.ts": "28e0a8057633d7f132b58b9e945c1c0c0d4f5cd88b20da2f4a4f7e3cfd4425e5",
+  "intel_plan.py": "7ba301353009e450e45b99a891b052efd92553a4213b7d6bf3f445e7dc581a17",
+  "isolation.v1.json": "f920f6ad818aa0b7afaf8fd9260e2270122ebc1002e6e47ac0f651362c30e2b2",
+  "limits.v1.json": "f8de7d77d7d77ab50b55f9bccd47cf499f39d8e29a2a5f098416fa2a514659b7",
+  "local_check.mjs": "e164538452a7eba43ec057df4cf246725f06895a686c8cd36cce7ec0f1c3ed02",
+  "reader.ts": "f2da31fe35a21037110c438f8015e8ab7d75926faeb100f101d0a8a84ae73e00",
+  "shutdown-fixtures.v1.json": "0976bbc25a8a8ce8d79c34f11d84944ef6c5f8b7ce1b29d1edf40c214a20ac84"
+ },
+ "runtime": {
+  "wrangler": "4.171.0",
+  "miniflare": "5.20261201.0-beta",
+  "workerd": "1.20261201.1"
+ },
+ "scope": "local Workers runtime in memory; nothing was provisioned or deployed"
+}

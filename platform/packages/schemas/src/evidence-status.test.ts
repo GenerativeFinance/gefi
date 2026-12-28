@@ -4,6 +4,7 @@ import capabilitySource from "../../../apps/web/src/lib/m8/run-evidence-states.t
 import inventorySource from "../../../apps/web/src/lib/site/inventory.ts?raw";
 import activationSource from "../../../apps/api/src/model-activations.ts?raw";
 import coverageSource from "../../../ci/experiment-coverage.mts?raw";
+import registerSource from "../../../docs/financial/model-evidence-register.json?raw";
 import { describe, expect, it } from "vitest";
 import gates from "../../../ci/gates.json";
 import {
@@ -17,6 +18,7 @@ import {
   STATUS_VOCABULARIES,
   gateStatusLabel,
   modelDisplayLabel,
+  registerEntryFromRow,
   statusMapping,
   type StatusVocabulary,
 } from "./evidence-status";
@@ -193,11 +195,50 @@ describe("modelDisplayLabel", () => {
     expect(() => modelDisplayLabel({ ...entry("reference_studies_only"), latestExperimentOutcome: "passed" })).toThrow(/disagrees/);
   });
 
-  it("carries the #1255 part 1 reference and does not record an answer or a default early", () => {
+  it("carries the owner's #1255 part 1 answer, and any other state would need its own record", () => {
     expect(MODEL_LABEL_DECISION.issue).toBe(1255);
     expect(MODEL_LABEL_DECISION.part).toBe(1);
+    expect(MODEL_LABEL_DECISION.state).toBe("answered");
     if (MODEL_LABEL_DECISION.state === "answered") expect(MODEL_LABEL_DECISION.reference).toMatch(/^https:\/\/github\.com\/GenerativeFinance\/gefi\/issues\/1255#issuecomment-\d+$/);
-    else if (MODEL_LABEL_DECISION.state === "default applied, not decided") expect(new Date().toISOString().slice(0, 10) > MODEL_LABEL_DECISION.due).toBe(true);
-    else expect(MODEL_LABEL_DECISION.reference).toBeNull();
+    else if (MODEL_LABEL_DECISION.state === "default applied, not decided") {
+      // The register's rule (decisions.md): a default may be recorded on its date, not only after it, and cites #1250.
+      expect(new Date().toISOString().slice(0, 10) >= MODEL_LABEL_DECISION.due).toBe(true);
+      expect(MODEL_LABEL_DECISION.reference).toMatch(/^https:\/\/github\.com\/GenerativeFinance\/gefi\/issues\/1250#issuecomment-\d+$/);
+    } else expect(MODEL_LABEL_DECISION.reference).toBeNull();
+  });
+});
+
+describe("model evidence register rows (#1277)", () => {
+  type Row = { experimentId: string; availability: { catalogue: string }; evidenceState: string; experiment: { status: string } | null };
+  const register = JSON.parse(registerSource) as { view: string; totals: Record<string, number>; models: Row[] };
+  const labels = register.models.map((row) => modelDisplayLabel(registerEntryFromRow(row)));
+  const count = (label: string) => labels.filter((l) => l === label).length;
+
+  it("gives every committed row one label, and the label counts equal the register's own totals", () => {
+    expect(register.view).toBe("model-evidence-register-v1");
+    expect(labels).toHaveLength(register.totals.models);
+    expect(count("Synthetic experiment passed")).toBe(register.totals.experimentPassed);
+    expect(count("Experiment failed")).toBe(register.totals.experimentFailed);
+    expect(count("Experiment inconclusive")).toBe(register.totals.experimentInconclusive);
+    expect(count("Experiment blocked")).toBe(register.totals.experimentBlocked);
+    expect(count("Experiment not run")).toBe(register.totals.experimentNotRun);
+    expect(count("Reference studies only")).toBe(register.totals.referenceStudiesOnly);
+    expect(count("Research specification") + count("No admitted evidence")).toBe(register.totals.noAdmittedEvidence);
+  });
+
+  it("never reads a register row as runnable without a project activation", () => {
+    expect(count("Runnable in this project")).toBe(0);
+  });
+
+  it("refuses a row with a disagreeing outcome, an unmapped value or a missing field", () => {
+    const row = register.models.find((m) => m.evidenceState === "experiment_failed");
+    if (!row) throw new Error("the register has no failed experiment to test with");
+    expect(modelDisplayLabel(registerEntryFromRow(row))).toBe("Experiment failed");
+    expect(() => registerEntryFromRow({ ...row, experiment: { status: "passed" } })).toThrow(/disagrees/);
+    expect(() => registerEntryFromRow({ ...row, experiment: null })).toThrow(/disagrees/);
+    expect(() => registerEntryFromRow({ ...row, evidenceState: "experiment_retired" })).toThrow();
+    expect(() => registerEntryFromRow({ ...row, availability: { catalogue: "production" } })).toThrow();
+    const { experiment: _omitted, ...withoutExperiment } = row;
+    expect(() => registerEntryFromRow(withoutExperiment)).toThrow();
   });
 });

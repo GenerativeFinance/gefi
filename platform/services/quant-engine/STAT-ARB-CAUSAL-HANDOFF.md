@@ -125,3 +125,19 @@ and genuine product availability. No licensed historical dataset, crowding feed,
 authorized execution identity or registered final holdout was supplied for these
 features. This patch neither executes a final holdout nor claims performance,
 complete-workload proof, private computation or live execution.
+
+## S15-T09 borrow/funding reference readback (Refs #169)
+
+`platform/evaluation/GFM57-BORROW-REFERENCE.md` adds an independent readback of
+this unchanged producer at its public entry point:
+
+- fill-bar short-borrow refusal of the whole basket;
+- no refusal when borrow is unavailable only at the decision bar or on a long name;
+- nonzero borrow and funding costs, checked against short and long gross;
+- the net identity and the summary totals;
+- a short-constrained delisting inside the test window that settles once.
+
+Its cases were frozen before observation. It proves synthetic numerical
+conformance only, and the producer bytes are untouched. Financial-tier
+registration is handed to S02/S09. The remaining criteria listed above still
+belong to their owners.

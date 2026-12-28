@@ -1,0 +1,547 @@
+{
+  "model": "GF-M44",
+  "module": "gefi_quant/renewable.py",
+  "producerVersion": "renewable-1.0.0 and renewable-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "renewable.py",
+      "old": "raise NumericalError(\"RESOURCE_POLICY\", \"resourcePolicy\")",
+      "new": "raise NumericalError(\"RESOURCE_POLICY\", \"resourcePolicy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "resource-policy",
+      "rule": "no probability of exceedance is claimed",
+      "file": "renewable.py",
+      "old": "raise NumericalError(\"RESOURCE_POLICY\", \"resourcePolicy\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_overgeneration_outages_and_invented_probability_rejected",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "zero-capacity",
+      "rule": "capacity is positive",
+      "file": "renewable.py",
+      "old": "c[\"capacityMilliMw\"], 1,",
+      "new": "c[\"capacityMilliMw\"], 0,",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "capacity-limit",
+      "rule": "capacity has a limit",
+      "file": "renewable.py",
+      "old": "1, 1000000000, \"capacityMilliMw\"",
+      "new": "1, 1000000001, \"capacityMilliMw\"",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "degradation-limit",
+      "rule": "degradation is at most 100%",
+      "file": "renewable.py",
+      "old": "c[\"annualDegradationPpm\"], 0, 1000000",
+      "new": "c[\"annualDegradationPpm\"], 0, 1000001",
+      "expectedFailingTests": [
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused"
+      ]
+    },
+    {
+      "id": "interval-count",
+      "rule": "one interval per period",
+      "file": "renewable.py",
+      "old": "        or len(intervals) != len(project[\"periods\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "interval-limit",
+      "rule": "at most 120 periods",
+      "file": "renewable.py",
+      "old": "<= 120",
+      "new": "<= 121",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "period-length",
+      "rule": "a period is at most 366 days",
+      "file": "renewable.py",
+      "old": "<= 366",
+      "new": "<= 367",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "revenue-supplied",
+      "rule": "revenue is calculated, not supplied",
+      "file": "renewable.py",
+      "old": " or period[\"revenueMinor\"] != \"0\":",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "hours-before-cod",
+      "rule": "no hours before commercial operation",
+      "file": "renewable.py",
+      "old": "(b - max(a, cod)).days * 24",
+      "new": "(b - a).days * 24",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_delayed_operation_carries_cash_interest_without_changing_financing",
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_unfunded_construction_interest_stops_at_the_missing_terms_boundary",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_credit_cash_is_refused_in_a_period_without_operation",
+        "test_renewable.RenewableTests.test_physical_envelope_and_cod_delay",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_operating_hours_start_at_cod_inside_the_period",
+        "test_second_fault_batch.Renewable.test_no_hours_before_operation"
+      ]
+    },
+    {
+      "id": "hours-negative",
+      "rule": "hours are never negative",
+      "file": "renewable.py",
+      "old": "hours = max(0, (b - max(a, cod)).days * 24)",
+      "new": "hours = (b - max(a, cod)).days * 24",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_no_hours_before_operation"
+      ]
+    },
+    {
+      "id": "outage-above-hours",
+      "rule": "an outage is within the active hours",
+      "file": "renewable.py",
+      "old": "x[\"outageHours\"], 0, hours,",
+      "new": "x[\"outageHours\"], 0, 8784,",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_operating_hours_start_at_cod_inside_the_period"
+      ]
+    },
+    {
+      "id": "cf-limit",
+      "rule": "the capacity factor is at most 100%",
+      "file": "renewable.py",
+      "old": "x[\"capacityFactorPpm\"], 0, 1000000",
+      "new": "x[\"capacityFactorPpm\"], 0, 1000001",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_overgeneration_outages_and_invented_probability_rejected"
+      ]
+    },
+    {
+      "id": "curtailment-limit",
+      "rule": "curtailment is at most 100%",
+      "file": "renewable.py",
+      "old": "x[\"curtailmentPpm\"], 0, 1000000",
+      "new": "x[\"curtailmentPpm\"], 0, 1000001",
+      "expectedFailingTests": [
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused"
+      ]
+    },
+    {
+      "id": "contract-limit",
+      "rule": "the contract share is at most 100%",
+      "file": "renewable.py",
+      "old": "x[\"contractSharePpm\"], 0, 1000000",
+      "new": "x[\"contractSharePpm\"], 0, 1000001",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "year-count",
+      "rule": "a year is complete on the anniversary",
+      "file": "renewable.py",
+      "old": " - ((a.month, a.day) < (cod.month, cod.day))",
+      "new": "",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary"
+      ]
+    },
+    {
+      "id": "anniversary-late",
+      "rule": "the anniversary day completes the year",
+      "file": "renewable.py",
+      "old": "< (cod.month, cod.day)",
+      "new": "<= (cod.month, cod.day)",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_total_is_order_free_but_a_per_loss_split_is_not",
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "anniversary-month-only",
+      "rule": "the day of the month counts",
+      "file": "renewable.py",
+      "old": "((a.month, a.day) < (cod.month, cod.day))",
+      "new": "(a.month < cod.month)",
+      "expectedFailingTests": [
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary"
+      ]
+    },
+    {
+      "id": "years-negative",
+      "rule": "years are never negative",
+      "file": "renewable.py",
+      "old": "years = max(0, a.year",
+      "new": "years = (0 + a.year",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "horizon-years",
+      "rule": "at most 100 years",
+      "file": "renewable.py",
+      "old": "if years > 100:",
+      "new": "if years > 101:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "linear-degradation",
+      "rule": "degradation compounds",
+      "file": "renewable.py",
+      "old": "Fraction(1000000 - degradation, 1000000) ** years",
+      "new": "(1 - Fraction(degradation, 1000000) * years)",
+      "expectedFailingTests": [
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year"
+      ]
+    },
+    {
+      "id": "degradation-ignored",
+      "rule": "degradation lowers energy",
+      "file": "renewable.py",
+      "old": "            * retain\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_split_reproduces_generation_exactly_for_every_interval",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_raising_any_one_loss_never_raises_generation",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_total_is_order_free_but_a_per_loss_split_is_not"
+      ]
+    },
+    {
+      "id": "envelope-units",
+      "rule": "the envelope is in MWh",
+      "file": "renewable.py",
+      "old": "Fraction(capacity * hours, 1000)",
+      "new": "Fraction(capacity * hours, 1)",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_split_reproduces_generation_exactly_for_every_interval",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_operating_hours_start_at_cod_inside_the_period",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_total_is_order_free_but_a_per_loss_split_is_not"
+      ]
+    },
+    {
+      "id": "energy-units",
+      "rule": "energy is in MWh",
+      "file": "renewable.py",
+      "old": "                1000 * 1000000**2,",
+      "new": "                1000000**2,",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_delayed_operation_carries_cash_interest_without_changing_financing",
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_negative_prices_use_supplied_curtailment_and_keep_the_cash_payment",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_physical_envelope_and_cod_delay",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_documented_hand_case_splits_6_mwh_availability_and_4_5_mwh_curtailment",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_split_reproduces_generation_exactly_for_every_interval",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_operating_hours_start_at_cod_inside_the_period",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_raising_any_one_loss_never_raises_generation",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_total_is_order_free_but_a_per_loss_split_is_not",
+        "test_second_fault_batch.Renewable.test_credit_cash_reaches_the_project",
+        "test_second_fault_batch.Renewable.test_settlement_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "outage-ignored",
+      "rule": "an outage lowers energy",
+      "file": "renewable.py",
+      "old": "capacity * (hours - outage) * cf",
+      "new": "capacity * hours * cf",
+      "expectedFailingTests": [
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_full_year_outage_produces_no_energy_and_cannot_service_debt",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_documented_hand_case_splits_6_mwh_availability_and_4_5_mwh_curtailment",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_split_reproduces_generation_exactly_for_every_interval",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_operating_hours_start_at_cod_inside_the_period",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_raising_any_one_loss_never_raises_generation",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_total_is_order_free_but_a_per_loss_split_is_not",
+        "test_second_fault_batch.Renewable.test_credit_cash_reaches_the_project",
+        "test_second_fault_batch.Renewable.test_settlement_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "curtailment-ignored",
+      "rule": "curtailment lowers energy",
+      "file": "renewable.py",
+      "old": "cf * (1000000 - curtail)",
+      "new": "cf * 1000000",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_negative_prices_use_supplied_curtailment_and_keep_the_cash_payment",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_documented_hand_case_splits_6_mwh_availability_and_4_5_mwh_curtailment",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_split_reproduces_generation_exactly_for_every_interval",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_raising_any_one_loss_never_raises_generation",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_total_is_order_free_but_a_per_loss_split_is_not",
+        "test_second_fault_batch.Renewable.test_credit_cash_reaches_the_project"
+      ]
+    },
+    {
+      "id": "curtailment-kept",
+      "rule": "curtailment is the part lost",
+      "file": "renewable.py",
+      "old": "(1000000 - curtail)",
+      "new": "curtail",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_delayed_operation_carries_cash_interest_without_changing_financing",
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_negative_prices_use_supplied_curtailment_and_keep_the_cash_payment",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_debt_left_after_the_last_period_is_not_a_computed_result",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_physical_envelope_and_cod_delay",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_documented_hand_case_splits_6_mwh_availability_and_4_5_mwh_curtailment",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_split_reproduces_generation_exactly_for_every_interval",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_degradation_year_completes_on_the_cod_anniversary",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_each_loss_at_its_bound_zeroes_generation_and_out_of_range_is_refused",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_four_losses_multiply_and_degradation_compounds_per_year",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_operating_hours_start_at_cod_inside_the_period",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_raising_any_one_loss_never_raises_generation",
+        "test_renewable_loss_compounding.RenewableLossCompounding.test_total_is_order_free_but_a_per_loss_split_is_not",
+        "test_second_fault_batch.Renewable.test_credit_cash_reaches_the_project",
+        "test_second_fault_batch.Renewable.test_settlement_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "contract-swapped",
+      "rule": "the contract share gets the contract price",
+      "file": "renewable.py",
+      "old": "contract * amount(x[\"contractPriceMinorPerMwh\"])\n            + (1000000 - contract) *",
+      "new": "(1000000 - contract) * amount(x[\"contractPriceMinorPerMwh\"])\n            + contract *",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_delayed_operation_carries_cash_interest_without_changing_financing",
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_negative_prices_use_supplied_curtailment_and_keep_the_cash_payment",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_debt_left_after_the_last_period_is_not_a_computed_result",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_documented_hand_case_splits_6_mwh_availability_and_4_5_mwh_curtailment"
+      ]
+    },
+    {
+      "id": "settlement-floor",
+      "rule": "half-even rounding",
+      "file": "renewable.py",
+      "old": "round_even(exact.numerator, exact.denominator)",
+      "new": "exact.numerator // exact.denominator",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_settlement_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "price-rounded-first",
+      "rule": "the price is not rounded",
+      "file": "renewable.py",
+      "old": "exact = energy * price",
+      "new": "exact = energy * round(price)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_settlement_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "credit-policy-old-version",
+      "rule": "1.0.0 keeps its recorded behaviour",
+      "file": "renewable.py",
+      "old": "if enforce_terminal_and_credit_policy and credits and not hours:",
+      "new": "if credits and not hours:",
+      "expectedFailingTests": [
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_credit_cash_is_refused_in_a_period_without_operation"
+      ]
+    },
+    {
+      "id": "credit-policy-dropped",
+      "rule": "1.1.0 refuses a credit with no operation",
+      "file": "renewable.py",
+      "old": "if enforce_terminal_and_credit_policy and credits and not hours:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_credit_cash_is_refused_in_a_period_without_operation",
+        "test_renewable.RenewableTests.test_physical_envelope_and_cod_delay"
+      ]
+    },
+    {
+      "id": "phase-always-operation",
+      "rule": "a period with no hours is construction",
+      "file": "renewable.py",
+      "old": "\"operation\" if hours else \"construction\"",
+      "new": "\"operation\"",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_delayed_operation_carries_cash_interest_without_changing_financing",
+        "test_renewable.RenewableTests.test_physical_envelope_and_cod_delay"
+      ]
+    },
+    {
+      "id": "negative-revenue",
+      "rule": "a negative settlement is not revenue",
+      "file": "renewable.py",
+      "old": "checked(max(0, settlement) + credits)",
+      "new": "checked(settlement + credits)",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_negative_prices_use_supplied_curtailment_and_keep_the_cash_payment",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_documented_hand_case_splits_6_mwh_availability_and_4_5_mwh_curtailment",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_rows_keep_their_pinned_shape_without_a_curtailment_field",
+        "test_renewable_loss_attribution.RenewableLossAttribution.test_split_reproduces_generation_exactly_for_every_interval"
+      ]
+    },
+    {
+      "id": "credits-dropped",
+      "rule": "credit cash is revenue",
+      "file": "renewable.py",
+      "old": "checked(max(0, settlement) + credits)",
+      "new": "checked(max(0, settlement))",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Renewable.test_credit_cash_reaches_the_project"
+      ]
+    },
+    {
+      "id": "negative-settlement-lost",
+      "rule": "a negative settlement is a cost",
+      "file": "renewable.py",
+      "old": "                + max(0, -settlement)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_negative_prices_use_supplied_curtailment_and_keep_the_cash_payment",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "row-negative-payment",
+      "rule": "the payment is shown",
+      "file": "renewable.py",
+      "old": "\"negativeSettlementPaymentMinor\": str(max(0, -settlement))",
+      "new": "\"negativeSettlementPaymentMinor\": \"0\"",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_negative_prices_use_supplied_curtailment_and_keep_the_cash_payment",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "excess-hidden",
+      "rule": "energy above the envelope is shown",
+      "file": "renewable.py",
+      "old": "max(Fraction(0), energy - envelope)",
+      "new": "Fraction(0)",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the outage lies within the hours, and the capacity factor, curtailment and degradation only lower energy, so energy never exceeds the envelope. Accepted by the owner on 24 December 2026"
+    },
+    {
+      "id": "terminal-debt-old-version",
+      "rule": "1.0.0 keeps its recorded behaviour",
+      "file": "renewable.py",
+      "old": "if enforce_terminal_and_credit_policy and status == \"computed\"",
+      "new": "if status == \"computed\"",
+      "expectedFailingTests": [
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_debt_left_after_the_last_period_is_not_a_computed_result"
+      ]
+    },
+    {
+      "id": "terminal-debt-dropped",
+      "rule": "1.1.0 reports debt left at the end",
+      "file": "renewable.py",
+      "old": "        status = \"blocked_terminal_debt\"\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_debt_left_after_the_last_period_is_not_a_computed_result"
+      ]
+    },
+    {
+      "id": "input-changed",
+      "rule": "the supplied project does not change",
+      "file": "renewable.py",
+      "old": "project = deepcopy(c[\"project\"])",
+      "new": "project = c[\"project\"]",
+      "expectedFailingTests": [
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_delayed_operation_carries_cash_interest_without_changing_financing",
+        "test_m44_renewable_acceptance.RenewableAcceptanceTests.test_unfunded_construction_interest_stops_at_the_missing_terms_boundary",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_credit_cash_is_refused_in_a_period_without_operation",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_debt_left_after_the_last_period_is_not_a_computed_result",
+        "test_renewable.RenewableTests.test_physical_envelope_and_cod_delay",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "zero-capacity",
+      "capacity-limit",
+      "interval-count",
+      "interval-limit",
+      "period-length",
+      "revenue-supplied",
+      "hours-negative",
+      "contract-limit",
+      "horizon-years",
+      "settlement-floor",
+      "price-rounded-first",
+      "credits-dropped",
+      "excess-hidden"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "settlement-floor"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_second_fault_batch",
+      "test_renewable",
+      "test_m44_renewable_acceptance",
+      "test_project_family_gaps",
+      "test_renewable_loss_attribution",
+      "test_renewable_loss_compounding"
+    ]
+  }
+}

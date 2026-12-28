@@ -41,7 +41,7 @@ const listen = async (handler: Parameters<typeof createServer>[1]) => {
 // Stand-in gefi-auth: the credential-free startup probe answers 401 auth_invalid, as the real verifier does.
 const auth = await listen((_request, response) => { response.writeHead(401, { "content-type": "application/json" }); response.end('{"ok":false,"error":"auth_invalid"}'); });
 const service = (name: string) => listen((_request, response) => { response.writeHead(200, { "content-type": "application/json" }); response.end(JSON.stringify({ ok: true, service: name, mode: "demo" })); });
-const quant = await service("gefi-quant-engine");
+const quant = await service("gefi-quant-demo");
 const verifier = await service("gefi-zk-verifier");
 const directory = await mkdtemp(join(tmpdir(), "gefi-staging-"));
 const socket = join(directory, "identity.sock");

@@ -1,0 +1,327 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M86",
+  "slug": "stablecoin-depeg-monitor",
+  "views": [
+    {
+      "id": "distance-from-the-promise",
+      "title": "How far the price of a stablecoin is from its promised value, by tested case",
+      "shows": "For each made-up case, the gap between the market price and the promised value, where a bar below zero means that the coin trades too low.",
+      "doesNotShow": "It does not show whether the coin can really be exchanged for its promised value.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/depeg-monitor-2026-12-04-observed.json",
+          "sha256": "13f105809ee1d129e5468339a2b24c90fd7308bb663b154c25ebf3b40782df02"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 14,
+          "kept": 14,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "gap",
+          "label": "Gap to the promised value",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "observed.deviationBps",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "state",
+          "label": "State after the check",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.alert.state",
+          "value": "text"
+        },
+        {
+          "id": "action",
+          "label": "What the model does",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.alert.action",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped case has no gap, and a refused input or request has no result at all.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-venues","name":"Small gap, no warning","at":[0],"values":["-1583/100"],"cells":["normal","none"]},
+        {"order":"open-warning","name":"Gap large enough for a warning","at":[1],"values":["-30/1"],"cells":["warning","open"]},
+        {"order":"deduplicated-warning","name":"Same gap, warning sent a moment ago","at":[2],"values":["-30/1"],"cells":["warning","continue_suppressed"]},
+        {"order":"renotify-warning","name":"Same gap, warning sent long ago","at":[3],"values":["-30/1"],"cells":["warning","renotify"]},
+        {"order":"escalate-alert","name":"Gap large enough for an alarm","at":[4],"values":["-150/1"],"cells":["alert","escalate"]},
+        {"order":"hysteresis-hold","name":"Gap smaller, warning kept","at":[5],"values":["-1583/100"],"cells":["warning","continue_held_by_hysteresis"]},
+        {"order":"resolve","name":"Gap nearly closed, warning ended","at":[6],"values":["-5/1"],"cells":["normal","resolve"]},
+        {"order":"venue-outage","name":"Stopped: too few trading places left","at":[7],"values":[null],"cells":["data_unavailable","data_unavailable"]},
+        {"order":"venue-outage-active-alert","name":"Stopped: too few trading places left, old warning kept","at":[8],"values":[null],"cells":["data_unavailable","data_unavailable_alert_held"]},
+        {"order":"peg-currency-change","name":"Stopped: no exchange rate for the promised currency","at":[9],"values":[null],"cells":["data_unavailable","data_unavailable"]},
+        {"order":"stale-fx","name":"Stopped: exchange rate too old","at":[10],"values":[null],"cells":["data_unavailable","data_unavailable"]},
+        {"order":"stale-reserve-document","name":"Small gap, report on the reserves too old","at":[11],"values":["-1583/100"],"cells":["normal","none"]},
+        {"order":"duplicate-venue","name":"Input refused: one trading place given twice","at":[12],"values":[null],"cells":[null,null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[13],"values":[null],"cells":[null,null]}
+      ]
+    },
+    {
+      "id": "price-by-trading-place",
+      "title": "Price of the coin at six trading places, and which prices count",
+      "shows": "The price at each made-up trading place beside the middle price that the model uses.",
+      "doesNotShow": "It does not show the price that a large order would really get.",
+      "form": "bars",
+      "unit": "price of one coin, where 1 is the promised value",
+      "units": [
+        {
+          "label": "price of one coin, where 1 is the promised value",
+          "stated": [
+            {
+              "text": "1",
+              "source": "reference",
+              "place": "cases[0].input.pegHistory[0].referenceValue"
+            }
+          ]
+        },
+        {
+          "label": "seconds",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Trading place",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "venueId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/depeg-monitor-2026-12-04-observed.json",
+          "sha256": "13f105809ee1d129e5468339a2b24c90fd7308bb663b154c25ebf3b40782df02"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.venueDecisions",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "price",
+          "label": "Price at this place",
+          "role": "result",
+          "unit": "price of one coin, where 1 is the promised value",
+          "list": 0,
+          "field": "midPeg",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "decision",
+          "label": "Does the price count",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "decision",
+          "value": "text"
+        },
+        {
+          "id": "age",
+          "label": "Age of the price",
+          "role": "result",
+          "unit": "seconds",
+          "list": 0,
+          "field": "ageSeconds",
+          "value": "decimal"
+        }
+      ],
+      "levels": [
+        {
+          "id": "middle",
+          "label": "Middle price that the model uses",
+          "unit": "price of one coin, where 1 is the promised value",
+          "value": "998417/1000000",
+          "source": "reference",
+          "place": "cases[0].observed.aggregateMidPeg"
+        }
+      ],
+      "periods": null,
+      "missing": "The model does not compare the price that is too old.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"V1","name":"First place","at":[0],"values":["1249/1250"],"cells":["eligible","30"]},
+        {"order":"V2","name":"Second place","at":[1],"values":["9983/10000"],"cells":["eligible","45"]},
+        {"order":"V3","name":"Third place, price in euros","at":[2],"values":["998417/1000000"],"cells":["eligible","20"]},
+        {"order":"V4","name":"Fourth place, too little on offer","at":[3],"values":["1901/2000"],"cells":["excluded_thin_depth","10"]},
+        {"order":"V5","name":"Fifth place, price too old","at":[4],"values":[null],"cells":["excluded_stale_quote","600"]},
+        {"order":"V6","name":"Sixth place, price far from the others","at":[5],"values":["9701/10000"],"cells":["excluded_outlier","5"]}
+      ]
+    },
+    {
+      "id": "money-on-offer",
+      "title": "Money on offer at each trading place",
+      "shows": "The smaller of the amounts that buyers and sellers offer at each made-up trading place, beside the least amount a place needs to count.",
+      "doesNotShow": "It does not show how the offers change later.",
+      "form": "bars",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].input.pegHistory[0].pegCurrency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Trading place",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "venueId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/depeg-monitor-2026-12-04-observed.json",
+          "sha256": "13f105809ee1d129e5468339a2b24c90fd7308bb663b154c25ebf3b40782df02"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.venueDecisions",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "offer",
+          "label": "Money on offer",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "depthPeg",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "least",
+          "label": "Input: least amount allowed",
+          "unit": "US dollars",
+          "value": "100000",
+          "source": "reference",
+          "place": "cases[0].input.policy.minDepthPeg"
+        }
+      ],
+      "periods": null,
+      "missing": "The model does not work out the offer behind the price that is too old.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"V1","name":"First place","at":[0],"values":["1500000/1"],"cells":[]},
+        {"order":"V2","name":"Second place","at":[1],"values":["1000000/1"],"cells":[]},
+        {"order":"V3","name":"Third place, price in euros","at":[2],"values":["868000/1"],"cells":[]},
+        {"order":"V4","name":"Fourth place, too little on offer","at":[3],"values":["1000/1"],"cells":[]},
+        {"order":"V5","name":"Fifth place, price too old","at":[4],"values":[null],"cells":[]},
+        {"order":"V6","name":"Sixth place, price far from the others","at":[5],"values":["5000000/1"],"cells":[]}
+      ]
+    }
+  ]
+}

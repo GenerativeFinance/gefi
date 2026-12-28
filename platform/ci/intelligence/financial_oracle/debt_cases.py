@@ -35,8 +35,10 @@ def text(value):
 
 
 def run_schedule(a: dict) -> dict:
+    # In the fixture a null fee list means "no fees", and every facility repays its balance in the last period.
+    fees = [0] * len(a["cfads"]) if a["fees"] is None else a["fees"]
     return debt.schedule(principal=a["principal"], cash=a["cash"], cfads=a["cfads"], rates=[q(r) for r in a["rates"]],
-                         scheduled_principal=a["scheduled"], fees=a["fees"], grace_periods=a["grace"],
+                         scheduled_principal=a["scheduled"], fees=fees, balloon_final=True, grace_periods=a["grace"],
                          arrears_rate=q(a["arrearsRate"]), default_after=a["defaultAfter"], sweep=q(a["sweep"]),
                          reserve=a["reserve"], rounding=a["rounding"])
 

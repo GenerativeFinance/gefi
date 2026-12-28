@@ -26,7 +26,6 @@ after removing only the input echo and input digests, each at its exact path.
 
 Lines marked "observation" pin current behaviour; they are not requirements.
 """
-from copy import deepcopy
 from datetime import timedelta
 from decimal import Decimal
 from fractions import Fraction as F
@@ -189,10 +188,10 @@ class SplitAgreement(unittest.TestCase):
     def test_schedule_violations_match_producer_refusals(self):
         base = o.walk_forward_schedule("2026-12-15", 3, 30, 1, 20)
         broken = []
-        s = deepcopy(base); s[1]["asOf"] = s[0]["asOf"]; broken.append(s)                        # equal decision dates
-        s = deepcopy(base); s[1]["asOf"] = "2026-12-01"; broken.append(s)                         # decreasing
-        s = deepcopy(base); s[2]["outcomeStart"] = s[2]["asOf"]; broken.append(s)                 # label starts on decision day
-        s = deepcopy(base); s[0]["outcomeEnd"] = "2026-12-15"; broken.append(s)                   # end before start
+        s = o.clone(base); s[1]["asOf"] = s[0]["asOf"]; broken.append(s)                        # equal decision dates
+        s = o.clone(base); s[1]["asOf"] = "2026-12-01"; broken.append(s)                         # decreasing
+        s = o.clone(base); s[2]["outcomeStart"] = s[2]["asOf"]; broken.append(s)                 # label starts on decision day
+        s = o.clone(base); s[0]["outcomeEnd"] = "2026-12-15"; broken.append(s)                   # end before start
         master = o.momentum_fixture(11)
         for sched in broken:
             req = o.walk_forward_fixture(master, [x["asOf"] for x in sched], 20, 5)
@@ -238,7 +237,7 @@ class EvaluatorAgreement(unittest.TestCase):
             for a in MOMENTUM_AS_OF:
                 for convention in ("standardised_by_dispersion", "percent_of_abs_consensus"):
                     c = dict(o.momentum_config(master, a), surpriseConvention=convention)
-                    out, want = momentum_screener(deepcopy(c)), o.momentum_reference(c)
+                    out, want = momentum_screener(o.clone(c)), o.momentum_reference(c)
                     for name, key in KEYS.items():
                         got = {r["id"]: (F(int(r[key]["exact"]["numerator"]), int(r[key]["exact"]["denominator"])), r["sector"])
                                for r in out["securities"] if r[key] is not None}
@@ -316,7 +315,7 @@ class FutureMutationInvariance(unittest.TestCase):
         for seed in SEEDS:
             for a in dates:
                 c = dict(fixture(seed), asOfDate=a)
-                known, base = o.visible_rows(c), o.strip(run(deepcopy(c)))
+                known, base = o.visible_rows(c), o.strip(run(o.clone(c)))
                 kinds = []
                 for kind, mutated in mutations(c, random.Random(seed * 7 + len(a))):
                     kinds.append(kind)
@@ -357,13 +356,13 @@ class FutureMutationInvariance(unittest.TestCase):
                 sid = c["securities"][0]["id"]
                 own = [p for p in c["prices"] if p["securityId"] == sid]
                 mom = o.split_adjusted_momentum(own, [s for s in c["corporateActions"] if s["securityId"] == sid], a, 63, 7, 4)
-                mutated = deepcopy(c)
+                mutated = o.clone(c)
                 for p in mutated["prices"]:
                     if p["securityId"] == sid and p["date"] == o.iso(mom[2]):
                         p["close"] = str(Decimal(p["close"]) * 3)
                 self.assertTrue(o.classify(momentum_screener, c, mutated).startswith("changed:"), (seed, a))
             mf = dict(o.multifactor_fixture(seed), asOfDate="2027-03-01")
-            gone = deepcopy(mf)
+            gone = o.clone(mf)
             gone["observations"] = [x for x in gone["observations"] if x["securityId"] != "M0" or x["publishedDate"] > "2027-03-01"]
             self.assertTrue(o.classify(multifactor_ranking, mf, gone).startswith("changed:"))
 
@@ -374,12 +373,12 @@ class FutureMutationInvariance(unittest.TestCase):
         outcomes, later = {}, set()
         for seed, i in cases:
             clean = request(seed)
-            base = rows_of(run(deepcopy(clean)))
+            base = rows_of(run(o.clone(clean)))
             c = dict(fixture(seed), asOfDate=dates[i])
             for kind, mutated in mutations(c, random.Random(seed + i)):
                 self.assertNotEqual(mutated, c, (seed, i, kind))
                 self.assertEqual(o.visible_rows(mutated), o.visible_rows(c), (seed, i, kind))
-                req = deepcopy(clean)  # same outcomes as the unmutated run
+                req = o.clone(clean)  # same outcomes as the unmutated run
                 for p in req["periods"]:
                     p["config"] = dict(mutated, asOfDate=p["config"]["asOfDate"])
                 status, out = outcome_of(run, req)
@@ -428,7 +427,7 @@ class FutureMutationInvariance(unittest.TestCase):
             # later forward returns (values, deletions) leave earlier rows identical
             for i in range(n - 1):
                 for how in ("values", "delete_name"):
-                    m = deepcopy(req)
+                    m = o.clone(req)
                     for p in m["periods"][i + 1:]:
                         if how == "values":  # reverse the cross-section of returns and shift one name
                             names = sorted(p["forwardReturns"])
@@ -442,7 +441,7 @@ class FutureMutationInvariance(unittest.TestCase):
                             self.assertEqual(row_bytes(out["rankings"][name]["periods"][j]), row_bytes(base["rankings"][name]["periods"][j]))
             # prefix run: periods[:k] reproduces rows[:k-1] exactly; the last prefix row differs at most in the overlap flag
             for k in range(2, n):
-                m = deepcopy(req); m["periods"] = m["periods"][:k]
+                m = o.clone(req); m["periods"] = m["periods"][:k]
                 out = momentum_walk_forward(m)
                 for name in KEYS:
                     rows, full = out["rankings"][name]["periods"], base["rankings"][name]["periods"]
@@ -459,7 +458,7 @@ class FutureMutationInvariance(unittest.TestCase):
         req = wf_momentum(11, horizon=50)
         base = momentum_walk_forward(req)["rankings"]["combined"]["periods"][0]
         self.assertTrue(base["outcomeOverlapsNextRebalance"])  # 2026-12-15 + 50d > 2027-01-29
-        m = deepcopy(req); m["periods"][1]["config"]["asOfDate"] = "2027-02-10"
+        m = o.clone(req); m["periods"][1]["config"]["asOfDate"] = "2027-02-10"
         m["periods"][1]["outcomeStartDate"] = "2027-02-11"; m["periods"][1]["outcomeEndDate"] = "2027-03-14"
         moved = momentum_walk_forward(m)["rankings"]["combined"]["periods"][0]
         self.assertEqual(o.changed_paths(o.strip(base, ("producerConfigurationSha256",)), o.strip(moved, ("producerConfigurationSha256",))),
@@ -472,11 +471,11 @@ class FutureMutationInvariance(unittest.TestCase):
         for breaker, code in ((lambda p: p["forwardReturns"].update({"S0": "x"}), "INVALID_DECIMAL"),
                               (lambda p: p.update(forwardReturns={"S0": "0.1", "S1": "0.2"}), "INSUFFICIENT_OUTCOMES"),
                               (lambda p: p["config"].update(topFraction="2"), "TOP_FRACTION")):
-            m = deepcopy(req); breaker(m["periods"][-1])
+            m = o.clone(req); breaker(m["periods"][-1])
             with self.assertRaises(NumericalError) as ctx:
                 momentum_walk_forward(m)
             self.assertEqual(ctx.exception.code, code)
-        m = deepcopy(req); m["periods"] = m["periods"][:1]
+        m = o.clone(req); m["periods"] = m["periods"][:1]
         with self.assertRaises(NumericalError) as ctx:
             momentum_walk_forward(m)
         self.assertEqual(ctx.exception.code, "PERIOD_LIMIT")
@@ -488,7 +487,7 @@ class FutureMutationInvariance(unittest.TestCase):
         membership or turnover."""
         req = wf_momentum(11)
         base = momentum_walk_forward(req)["rankings"]["priceOnly"]["periods"]
-        vals = deepcopy(req)
+        vals = o.clone(req)
         vals["periods"][0]["forwardReturns"] = {k: "0.0100" for k in vals["periods"][0]["forwardReturns"]}
         out = momentum_walk_forward(vals)["rankings"]["priceOnly"]["periods"]
         for key in ("topTurnover", "bottomTurnover", "topBucketActiveSectorShare", "evaluated", "bucketSizes"):
@@ -502,7 +501,7 @@ class FutureMutationInvariance(unittest.TestCase):
         self.assertEqual(base[1]["topTurnover"], float(frozen1["topTurnover"]))
 
         top_name = frozen0["groups"][0][0]
-        drop = deepcopy(req); drop["periods"][0]["forwardReturns"].pop(top_name)
+        drop = o.clone(req); drop["periods"][0]["forwardReturns"].pop(top_name)
         out = momentum_walk_forward(drop)["rankings"]["priceOnly"]["periods"]
         exact = o.evaluate_series(oracle_series(drop, momentum_scores("priceOnly")), 3, "0.0015")
         self.assertEqual(o.compare_series(out, exact, MOMENTUM_EXTRA, TOL), [])
@@ -590,14 +589,14 @@ class VintageSelection(unittest.TestCase):
         for seed in SEEDS:
             master = o.multifactor_fixture(seed)
             for a in MULTIFACTOR_AS_OF:
-                c = dict(deepcopy(master), asOfDate=a)
+                c = dict(o.clone(master), asOfDate=a)
                 want, ambiguous = o.latest_observation(c["observations"], a, 200)
                 self.assertFalse(ambiguous)
                 got = {(r["id"], f): s for r in multifactor_ranking(c)["ranking"] for f, s in r["sources"].items()}
                 self.assertEqual(got, {k: v["sourceId"] for k, v in want.items()}, (seed, a))
         c = dict(o.multifactor_fixture(11), asOfDate="2027-03-01")
         for published, used in (("2027-03-01", True), ("2027-03-02", False)):
-            m = deepcopy(c)
+            m = o.clone(c)
             m["observations"].append({"securityId": "M0", "factor": "value", "value": "4.99", "periodEnd": "2027-02-28",
                                       "publishedDate": published, "sourceId": "restated-M0"})
             row = next(r for r in multifactor_ranking(m)["ranking"] if r["id"] == "M0")
@@ -650,7 +649,7 @@ class CorporateActions(unittest.TestCase):
         ends 2027-02-22 and both splits are effective by the 2027-03-01 decision date."""
         c = o.momentum_config(o.momentum_fixture(11), "2027-03-01")
         c["corporateActions"] = []
-        plain = momentum_screener(deepcopy(c))
+        plain = momentum_screener(o.clone(c))
         self.assertEqual(plain["window"]["endInclusive"], "2027-02-22")
         for ex in ("2027-02-23", "2027-03-01"):
             m = dict(c, corporateActions=[{"securityId": "S0", "exDate": ex, "splitRatio": "3", "sourceId": "late"}])
@@ -709,12 +708,12 @@ class NegativeControls(unittest.TestCase):
                                ("topTurnover", lambda v: v + 2 ** -52), ("bucketSizes", lambda v: v[::-1] if v[0] != v[-1] else v + [0]),
                                ("outcomeOverlapsNextRebalance", lambda v: not v), ("evaluated", lambda v: v + 1),
                                ("bucketMeans", lambda v: [v[0] + 1e-9] + v[1:]), ("rankInformationCoefficient", lambda v: -v)):
-            row = deepcopy(self.out[1]); row[field] = corrupt(row[field])
+            row = o.clone(self.out[1]); row[field] = corrupt(row[field])
             self.assertTrue(o.compare_row(row, self.oracle[1]), field)
 
     def test_comparator_flags_shape_errors(self):
         """Every list, field set, period id and period count is part of the comparison."""
-        rows = lambda: deepcopy(self.out)  # noqa: E731
+        rows = lambda: o.clone(self.out)  # noqa: E731
         self.assertEqual(o.compare_series(rows(), self.oracle, MOMENTUM_EXTRA), [])
         for name, change in (("truncated", lambda v: v[:-1]), ("empty", lambda v: []), ("extra", lambda v: v + [0.0])):
             bad = rows(); bad[1]["bucketMeans"] = change(bad[1]["bucketMeans"])
@@ -732,17 +731,17 @@ class NegativeControls(unittest.TestCase):
         c = o.momentum_config(o.momentum_fixture(11), "2027-02-26")
         known = o.visible_rows(c)
         for key, field in (("prices", "close"), ("earnings", "actualEps"), ("expectations", "consensusEps")):
-            m = deepcopy(c); m[key][0][field] = "55.5"
+            m = o.clone(c); m[key][0][field] = "55.5"
             self.assertNotEqual(o.visible_rows(m), known, key)
-        m = deepcopy(c); m["market"]["prices"][0]["close"] = "1"
+        m = o.clone(c); m["market"]["prices"][0]["close"] = "1"
         self.assertNotEqual(o.visible_rows(m), known)
         for day, seen in (("2027-02-26", True), ("2027-02-27", False)):  # delisting is known only once it has happened
-            m = deepcopy(c); m["securities"][0]["delistDate"] = day
+            m = o.clone(c); m["securities"][0]["delistDate"] = day
             self.assertEqual(o.visible_rows(m) != known, seen, day)
 
     def test_comparator_flags_cost_omission(self):
         """A producer that forgot to deduct cost is caught (deduction here is >= 1e-12)."""
-        row = deepcopy(self.out[0]); row["topMinusBottomNet"] = row["topMinusBottom"]
+        row = o.clone(self.out[0]); row["topMinusBottomNet"] = row["topMinusBottom"]
         self.assertIn("topMinusBottomNet", o.compare_row(row, self.oracle[0])[0])
 
     def test_classifier_flags_planted_lookahead(self):
@@ -765,9 +764,9 @@ class NegativeControls(unittest.TestCase):
 
     def test_decision_bytes_detect_single_field_change(self):
         a = momentum_walk_forward(self.req)
-        b = deepcopy(a); b["rankings"]["combined"]["periods"][0]["topTurnover"] = 0.9999999999999999
+        b = o.clone(a); b["rankings"]["combined"]["periods"][0]["topTurnover"] = 0.9999999999999999
         self.assertNotEqual(o.decision_bytes(a), o.decision_bytes(b))
-        b = deepcopy(a); b["input"]["buckets"] = 9; b["configurationSha256"] = "0" * 64
+        b = o.clone(a); b["input"]["buckets"] = 9; b["configurationSha256"] = "0" * 64
         self.assertEqual(o.decision_bytes(a), o.decision_bytes(b))
 
     def test_only_the_exact_echo_paths_are_ignored(self):
@@ -775,10 +774,25 @@ class NegativeControls(unittest.TestCase):
         for change in (lambda x: x["rankings"]["combined"].update(input="leak"),
                        lambda x: x["rankings"]["combined"]["summary"].update(configurationSha256="leak"),
                        lambda x: x.update(producerConfigurationSha256="leak")):
-            b = deepcopy(a); change(b)
+            b = o.clone(a); change(b)
             self.assertNotEqual(o.decision_bytes(a), o.decision_bytes(b))
         with self.assertRaises(ValueError):  # NaN is not a comparable output
             o.classify(lambda c: {"x": float("nan")}, {}, {})
+
+
+class PlainCopy(unittest.TestCase):
+    def test_clone_is_an_independent_equal_copy(self):
+        for value in (o.momentum_fixture(SEEDS[0]), o.multifactor_fixture(SEEDS[0])):
+            copied = o.clone(value)
+            self.assertEqual(o.decision_bytes(copied), o.decision_bytes(value))
+            rows = next(k for k, v in value.items() if isinstance(v, list))
+            copied[rows][0].clear()
+            self.assertTrue(value[rows][0])
+
+    def test_clone_refuses_anything_else(self):
+        for value in ((1,), {1}, Decimal("1"), F(1, 2)):
+            with self.assertRaises(TypeError):
+                o.clone({"rows": [value]})
 
 
 if __name__ == "__main__":
