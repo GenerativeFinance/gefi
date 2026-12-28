@@ -1,0 +1,321 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M03",
+  "version": "v1",
+  "title": "Counts of listed words in filing texts, on made-up texts",
+  "registeredAt": "2026-12-28T03:02:53Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "From supplied made-up filing texts and a supplied word list, are the sentences, the words found, the counts, the shares and the change against the previous filing those of a separate reading, sign by sign?",
+    "rationale": "A sentence that is cut wrongly, or a \"not\" that reaches into the next sentence, turns the tone of a passage around."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, section-mismatch-count, passage-mismatch-count, term-mismatch-count, count-mismatch-count, share-mismatch-count, comparison-mismatch-count, list-order-mismatch-count, later-filing-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one sentence, word, place, count, share, comparison or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic texts.",
+    "prohibited": [
+      "Claims about how a person would judge the tone of a text",
+      "Forecasts of prices, returns or events from the tone of a filing",
+      "Claims about real filings, scanned pages or languages other than English"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "filing-language-110-2026-12-28",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed texts and word lists; no real filing, no licensed dictionary and no customer data",
+        "snapshotSha256": "0fc8e56a158b765e2ce7e1a4a48cd9ef2bcbec8184188203686c0c315f20cad2"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 114 checks of the reference study were known to pass. The engine had been read, and the refusal codes had been looked up. Version 1.0.0 was found to cut sentences at decimal points and to let a negation reach into the next sentence. Version 1.1.0, which is measured here, was written because of that."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen filing-language-110-2026-12-28 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions of the study and grid that return no result, or whose filing, word list or status do not belong to the input",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "section-mismatch-count",
+      "unit": "fields",
+      "description": "Sections used or left out, their reasons, and their numbers of words and passages that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "passage-mismatch-count",
+      "unit": "fields",
+      "description": "Passages whose place, text or label differs from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "term-mismatch-count",
+      "unit": "fields",
+      "description": "Terms whose place, text, list or negation differs from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "count-mismatch-count",
+      "unit": "fields",
+      "description": "Counts of terms and words that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "share-mismatch-count",
+      "unit": "fields",
+      "description": "Tone, terms per 1,000 words and share of the text used that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "comparison-mismatch-count",
+      "unit": "fields",
+      "description": "Previous filing, its changes, and numbers of filings left out that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which previous filings and word lists in reverse order change the answer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "later-filing-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions with a later or foreign filing, in which other texts in that filing change the answer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "passage-count",
+      "unit": "passages",
+      "description": "labelled passages over all executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "term-count",
+      "unit": "terms",
+      "description": "terms found over all executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "negated-term-count",
+      "unit": "terms",
+      "description": "positive terms after a negation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "agreement-with-human-readers",
+      "unit": "ratio",
+      "description": "unavailable: the study holds no texts with labels from people",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m03.py from the declared rules: one pass over the signs of a text without search patterns; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 114,
+      "description": "Every hand-derived check of the frozen filing-language-110-2026-12-28 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose filing, word list or status do not belong to the input",
+      "basis": "exact_invariant",
+      "rationale": "The answer must belong to the question."
+    },
+    {
+      "id": "section-mismatch-count",
+      "metricId": "section-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Sections used or left out, their reasons, and their numbers of words and passages that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "A section that is left out silently changes every share."
+    },
+    {
+      "id": "passage-mismatch-count",
+      "metricId": "passage-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Passages whose place, text or label differs from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "A reader checks the passage in the filing."
+    },
+    {
+      "id": "term-mismatch-count",
+      "metricId": "term-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Terms whose place, text, list or negation differs from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The terms are the evidence for a label."
+    },
+    {
+      "id": "count-mismatch-count",
+      "metricId": "count-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Counts of terms and words that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The shares rest on the counts."
+    },
+    {
+      "id": "share-mismatch-count",
+      "metricId": "share-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Tone, terms per 1,000 words and share of the text used that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "They are the main results."
+    },
+    {
+      "id": "comparison-mismatch-count",
+      "metricId": "comparison-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Previous filing, its changes, and numbers of filings left out that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "A comparison with the wrong filing shows a change that did not happen."
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "metricId": "list-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which previous filings and word lists in reverse order change the answer",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list has no meaning."
+    },
+    {
+      "id": "later-filing-mismatch-count",
+      "metricId": "later-filing-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions with a later or foreign filing, in which other texts in that filing change the answer",
+      "basis": "exact_invariant",
+      "rationale": "A filing that came later or belongs to another company may not be used."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Terms that are missing or contradict each other must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M03@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic texts only: a passed criterion says nothing about how well a word list describes real filings",
+    "An abbreviation before a space, such as U.S., ends a sentence",
+    "A negation turns positive words only",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M03.json",
+    "sha256": "0ac5c2999393ddbb8e026d2aca1b25625ce91f43719595b7d5a71594e7965fc0"
+  }
+}
