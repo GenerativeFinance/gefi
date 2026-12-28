@@ -9557,5 +9557,214 @@
         }
       }
     }
+  },
+  {
+    "id": "pairs-financing-110-2026-12-27",
+    "modelDefinitionId": "model-pairs-trading-engine",
+    "producer": "gefi_quant.pairs_financing_110.pairs_financing",
+    "fixtureSha256": "86c211c42e7199940ba1fd60f748077ca7c531728faf1e828baaeb69eab76245",
+    "protocolDigest": "60911f83eee840ed232654fe06d615041d27b65be5f37c05c661e69e9a08b7a5",
+    "population": [
+      "a_perfect_line",
+      "a_price_that_never_moves",
+      "above_the_size_limit",
+      "at_the_stop_limit_no_entry",
+      "buy_the_spread_when_it_is_too_narrow",
+      "exactly_at_the_entry_limit",
+      "exactly_at_the_size_limit",
+      "hedge_with_the_same_sign",
+      "just_below_the_entry_limit",
+      "no_loan_at_the_entry",
+      "no_loan_for_the_bought_leg_is_no_problem",
+      "proof_required_blocked",
+      "sell_the_spread_when_it_is_too_wide",
+      "the_loan_is_called_back",
+      "too_little_history_rejected",
+      "unit_root_diagnostic",
+      "zero_price_rejected"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "replay outcome",
+        "denominator": 1
+      },
+      "decisions.0.action": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 7
+      },
+      "trades.0.direction": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 1
+      },
+      "trades.0.exitReason": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 1
+      },
+      "trades.0.status": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 4
+      },
+      "decisions.0.hedgeRatio": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 2
+      },
+      "formation.hedgeRatio": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 1
+      },
+      "relationshipStability.meanHedgeRatio": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 1
+      },
+      "trades.0.quantities.x": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 3
+      },
+      "trades.0.quantities.y": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 1
+      },
+      "decisions.0.zScore": {
+        "unit": "standard deviations of the earlier residuals",
+        "denominator": 6
+      },
+      "falseDiscovery.controlRejectionRate": {
+        "unit": "fraction of the control pairs",
+        "denominator": 1
+      },
+      "falseDiscovery.controls.0.adfStatistic": {
+        "unit": "t value of the residual",
+        "denominator": 1
+      },
+      "formation.adfStatistic": {
+        "unit": "t value of the residual",
+        "denominator": 2
+      },
+      "formation.intercept": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "rows.2.netPnl": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "rows.3.netPnl": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "summary.maxDrawdown": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "summary.netPnl": {
+        "unit": "whole units of currency",
+        "denominator": 7
+      },
+      "summary.transactionCost": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "summary.turnover": {
+        "unit": "whole units of currency",
+        "denominator": 2
+      },
+      "trades.0.borrowCost": {
+        "unit": "whole units of currency",
+        "denominator": 4
+      },
+      "trades.0.entryCost": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.entryGrossNotional": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.exitGrossNotional": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.exitSlippage": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.fundingCost": {
+        "unit": "whole units of currency",
+        "denominator": 4
+      },
+      "trades.0.grossPnl": {
+        "unit": "whole units of currency",
+        "denominator": 4
+      },
+      "formation.rejectsUnitRoot": {
+        "unit": "whether the t value is below the supplied limit",
+        "denominator": 2
+      },
+      "relationshipStability.decisions": {
+        "unit": "count of bars",
+        "denominator": 1
+      },
+      "relationshipStability.decisionsWithoutFit": {
+        "unit": "count of bars",
+        "denominator": 1
+      },
+      "trades.0.barsHeld": {
+        "unit": "count of bars",
+        "denominator": 1
+      },
+      "summary.refusedTrades": {
+        "unit": "count of trades",
+        "denominator": 2
+      },
+      "summary.scheduledTrades": {
+        "unit": "count of trades",
+        "denominator": 4
+      },
+      "trades.0.entryBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "trades.0.exitBar": {
+        "unit": "bar index",
+        "denominator": 2
+      },
+      "trades.0.scheduledExitBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "trades.0.recalledLegs": {
+        "unit": "names of the legs without a loan",
+        "denominator": 1
+      },
+      "trades.0.unavailableBorrowLegs": {
+        "unit": "names of the legs without a loan",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "5eca0cccefdf12116d70afbd5bbdcdeda8e2b1e5433135f6a3975df95b093439",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M58",
+      "algorithmVersion": "pairs-financing-ledger-1.1.0",
+      "unitlessOutcomes": {
+        "zero_price_rejected": {
+          "errorCode": "NONPOSITIVE_PRICE",
+          "field": "signal.x"
+        },
+        "too_little_history_rejected": {
+          "errorCode": "INSUFFICIENT_HISTORY",
+          "field": "signal.evaluation.start"
+        }
+      }
+    }
   }
 ]

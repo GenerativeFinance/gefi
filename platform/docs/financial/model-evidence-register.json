@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 60,
-    "experimentPassed": 59,
+    "withExperiment": 61,
+    "experimentPassed": 60,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 8,
+    "referenceStudiesOnly": 7,
     "noAdmittedEvidence": 24,
-    "declaredVersions": 164,
+    "declaredVersions": 165,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
-    "studyOutcomeDisagreementModels": 6,
-    "studyOutcomeDisagreementPairs": 7,
-    "modelsWithRoutedApiVersion": 42,
+    "studyOutcomeDisagreementModels": 7,
+    "studyOutcomeDisagreementPairs": 8,
+    "modelsWithRoutedApiVersion": 43,
     "ownersAssigned": 0
   },
   "models": [
@@ -3564,15 +3564,29 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "e5b87e22482bc389c49908ba1bacf32c008793c8f0467f84042d61187cabc27e",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
+        {
+          "studyId": "pairs-financing-110-2026-12-27",
+          "status": "passed"
+        },
         {
           "studyId": "pairs-trading-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "pairs-financing-110-2026-12-27",
         "pairs-trading-2026-12-04"
       ],
       "declaredVersions": [
@@ -3580,14 +3594,21 @@
           "version": "pairs-financing-ledger-1.0.0",
           "file": "pairs-financing-ledger-1.0.0.json",
           "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "pairs-financing-ledger-1.1.0",
+          "file": "pairs-financing-ledger-1.1.0.json",
+          "sha256": "872a2a3a752272f46fe8d598cc1e539a37d9a3db256a3fdb1f6bac6166b8bb2e",
+          "relation": "admitted_version",
           "importClosure": "complete"
         },
         {
           "version": "pairs-trading-1.0.0",
           "file": "pairs-trading-1.0.0.json",
           "sha256": "a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         }
       ],
@@ -3605,8 +3626,20 @@
           }
         }
       ],
-      "disagreements": [],
-      "routedApiVersions": [],
+      "disagreements": [
+        {
+          "studyId": "gfm58-frozen-pairs",
+          "studyExperimentId": "GF-M58",
+          "studyProtocolSha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e",
+          "studyStatus": "inconclusive",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "e5b87e22482bc389c49908ba1bacf32c008793c8f0467f84042d61187cabc27e",
+          "direction": "experiment_passed_study_inconclusive"
+        }
+      ],
+      "routedApiVersions": [
+        "pairs-financing-ledger-1_1_0"
+      ],
       "issue": 170,
       "owner": "unassigned"
     },

@@ -3946,6 +3946,7 @@
      "title": "Average result after costs",
      "metric": "net-return",
      "test": "gfm58-frozen-pairs",
+     "notes": ["The test used the earlier version of the model."],
      "units": {"share of the money set aside for each pair":[]},
      "rows": [
       {
@@ -4054,7 +4055,7 @@
       "text": "The dates are made up.",
       "facts": {"First day scored":"result:cases[\"reversion-a\"].firstEvaluationUtc","Last day scored":"result:cases[\"reversion-a\"].lastEvaluationUtc"}
      },
-     "notes": ["The last two rows repeat the first pair under harder conditions. They do not count for the average."],
+     "notes": ["The test used the earlier version of the model.","The last two rows repeat the first pair under harder conditions. They do not count for the average."],
      "limits": [{"at":"plan:metrics.uncertainty","words":"The fixed synthetic case population is illustrative; the interval has no market coverage claim."}]
     },
     {
@@ -4063,6 +4064,7 @@
      "title": "Largest fall of each pair",
      "metric": "largest-fall",
      "test": "gfm58-frozen-pairs",
+     "notes": ["The test used the earlier version of the model."],
      "units": {"US dollars":["result:currency"]},
      "columns": [{"role":"model","label":"Rule of the model","value":"result:cases[\"{p}\"].metrics.maxDrawdown"}],
      "rows": [

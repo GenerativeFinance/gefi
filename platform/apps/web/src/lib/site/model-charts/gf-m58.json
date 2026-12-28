@@ -45,6 +45,11 @@
           "id": "protocol",
           "path": "platform/evaluation/protocols/gfm58-frozen-pairs-v1.json",
           "sha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/pairs-financing-ledger-1.1.0.json",
+          "sha256": "872a2a3a752272f46fe8d598cc1e539a37d9a3db256a3fdb1f6bac6166b8bb2e"
         }
       ],
       "lists": [
@@ -98,7 +103,7 @@
         "outcome": "inconclusive",
         "source": "result",
         "place": "syntheticOutcome",
-        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero.",
+        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "-0.007397341299790356",
@@ -114,6 +119,16 @@
             "text": "Pass only when the whole-case interval lower bound is strictly above zero; fail when upper bound is strictly below zero; otherwise inconclusive. The synthetic result leaves the registered empirical experiment unchanged.",
             "source": "protocol",
             "place": "thresholds.inference"
+          },
+          {
+            "text": "pairs-financing-ledger-1.0.0",
+            "source": "result",
+            "place": "versions.financing"
+          },
+          {
+            "text": "pairs-financing-ledger-1.1.0",
+            "source": "declaration",
+            "place": "producer.version"
           }
         ]
       },
@@ -174,6 +189,11 @@
           "id": "protocol",
           "path": "platform/evaluation/protocols/gfm58-frozen-pairs-v1.json",
           "sha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/pairs-financing-ledger-1.1.0.json",
+          "sha256": "872a2a3a752272f46fe8d598cc1e539a37d9a3db256a3fdb1f6bac6166b8bb2e"
         }
       ],
       "lists": [
@@ -234,7 +254,7 @@
         "outcome": "inconclusive",
         "source": "result",
         "place": "syntheticOutcome",
-        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero.",
+        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "-0.007397341299790356",
@@ -250,6 +270,16 @@
             "text": "Pass only when the whole-case interval lower bound is strictly above zero; fail when upper bound is strictly below zero; otherwise inconclusive. The synthetic result leaves the registered empirical experiment unchanged.",
             "source": "protocol",
             "place": "thresholds.inference"
+          },
+          {
+            "text": "pairs-financing-ledger-1.0.0",
+            "source": "result",
+            "place": "versions.financing"
+          },
+          {
+            "text": "pairs-financing-ledger-1.1.0",
+            "source": "declaration",
+            "place": "producer.version"
           }
         ]
       },

@@ -31,6 +31,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M23 LBO | `lbo-1_0_0` | `lbo-1.0.0.json` |
 | GF-M28 Purchase price allocation | `purchase-allocation-1_0_0` | `purchase-allocation-1.0.0.json` |
 | GF-M49 Working capital | `working-capital-1_0_0` | `working-capital-accounting-1.0.0.json` |
+| GF-M58 Pairs trading | `pairs-financing-ledger-1_1_0` | `pairs-financing-ledger-1.1.0.json` |
 | GF-M60 Fixed-income pair | `fixed-income-arb-1_0_1` | `fixed-income-arb-1.0.1.json` |
 | GF-M73 Order execution | `paper-book-execution-1_0_0` | `paper-book-execution-1.0.0.json` |
 | GF-M75 Strategy construction | `strategy-joint-lots-1_0_0` | `strategy-joint-lots-1.0.0.json` |
@@ -98,6 +99,7 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M23 | Sources and uses differ at entry (`blocked_entry_funding`), or the debt cannot be paid before the exit (`blocked_debt_funding`) | The exit value is supplied, and lenders may still lose money: read `solvencyStatus` before the return |
 | GF-M28 | A supplied value is unresolved (`blocked_unresolved_valuations`), or the price is below the net assets (`bargain_review_required`) | The allocation is provisional. Nobody has checked the fair values, useful lives or deferred tax |
 | GF-M49 | Never | Every flow is supplied, so it is not a forecast. The separate GF-M49 forecast study failed |
+| GF-M58 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A trade without a loan or above the size limit is a result, and its row says so | Supplied prices, loan terms and rates, at most 2,000 replayed bars. Every trade is filled in full at the closing price. Versions `pairs-trading-1.0.0` and `pairs-financing-ledger-1.0.0` can trade on rounding errors and cannot be run here |
 | GF-M60 | The input asks for a proof. A path on which the spread does not close still passes, and `convergence` says so | Yields, loan rates and costs are supplied, so it is no forecast. The loans never end early. The interest cost of a higher margin is not in the result. `fixed-income-arb-1.0.0` can label a path wrongly and cannot be run here |
 | GF-M73 | A proof is requested (`UNSUPPORTED_CAPABILITY`). An order that stays unfinished is a result with its missing shares | Fixed plans on supplied quotes, at most 100 buckets and eight delays. Quotes do not react to the order. Nothing is learned and no order is sent. The version with a learned plan is not offered: its test failed |
 | GF-M75 | No set of positions meets every limit (`NO_FEASIBLE_DECLARED_GRID_POINT`), there are more sets than asked for (`JOINT_CANDIDATE_LIMIT`), or no signal can be used (`NO_ELIGIBLE_SIGNAL`) | One to three assets and at most 20,000 sets of whole-lot positions. An asset whose signal cannot be used keeps its position. Volatility only decides whether an asset may trade; the covariance table gives the risk. No order is sent |

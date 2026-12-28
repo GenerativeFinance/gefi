@@ -239,6 +239,13 @@
       "basis": "registered_text",
       "derivation": "24 checks on the 6 frozen reference cases. 6 reference executions plus 7: 2 credit sales scales, 2 January to February shifts, 1 leap-year rebase and 2 zero denominators."
     },
+    "GF-M58": {
+      "protocolSha256": "e5b87e22482bc389c49908ba1bacf32c008793c8f0467f84042d61187cabc27e",
+      "referenceChecks": 82,
+      "modelExecutions": 469,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "82 checks on the 17 frozen reference cases. 17 reference executions plus 452: 5 markets x 3 sets of limits x 2 windows x 2 delays x 2 sets of terms = 120, each also with another future and in a smaller unit of currency (240), the 60 without loan or size limits also with a mirrored first price, and 32 refusals."
+    },
     "GF-M60": {
       "protocolSha256": "4d5fd8a57108b0755bc7e7e1a721a1ea2e3314842f2fb49e90586d5442c82c91",
       "referenceChecks": 25,
