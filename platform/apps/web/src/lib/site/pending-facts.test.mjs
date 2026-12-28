@@ -21,6 +21,8 @@ const sources = publicFiles.map((file) => ({ file: file.slice(web.length), text:
 test("every registry entry has an owner, a dated status and a meanwhile step", () => {
   assert.match(PENDING_AS_OF, /^\d{1,2} [A-Z][a-z]{2} \d{4}$/);
   for (const fact of pendingFacts()) {
+    assert.match(fact.asOf, /^\d{1,2} [A-Z][a-z]{2} \d{4}$/, fact.id);
+    assert.ok(Date.parse(fact.asOf) >= Date.parse(PENDING_AS_OF), `${fact.id}: its own date is later than the common one`);
     assert.ok(fact.item.length > 10, fact.id);
     assert.ok(Object.values(OWNERS).includes(fact.ownerName), fact.id);
     assert.ok(fact.meanwhile.endsWith("."), `${fact.id}: meanwhile should be a full sentence`);

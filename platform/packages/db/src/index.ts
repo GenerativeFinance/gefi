@@ -1,9 +1,11 @@
 export * from "./schema";
 export * from "./repository";
+export * from "./output-objects";
 export * from "./operator-report";
 export * from "./tenant-client";
 export { databaseBusy } from "./connection-limits";
 export * from "./migration-state";
+export { verifyAuditChains } from "./audit-chain";
 export * from "./personal-store";
 
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -22,6 +24,8 @@ export type MemoryOrg = {
   name: string;
   slug: string;
   createdAt: Date;
+  /** The cutoff of a leaving organisation (#1518). Only an operator's database role can change it. */
+  frozenAt?: Date | null;
 };
 
 export type MemoryModel = {

@@ -114,6 +114,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Provision browser sign-in (#61); until then a bearer credential is injected by the check, not by a login.",
   },
   {
+    id: "project-model-uses",
+    operation: "List a project's model uses, read one, see the result allowed for a purpose, and approve, suspend, remediate, reinstate or object under current project grants",
+    route: "/workspace/model-uses",
+    endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects · /api/control/v1/projects/:projectId/model-uses/**",
+    evidence: "scripts/project-model-uses-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Run an owner API on PostgreSQL with migration 0050 and provision browser sign-in (#61). Thresholds, uses, observations and releases are registered through the API only.",
+  },
+  {
     id: "project-access",
     operation: "List who in the organisation can open one project; give, change, end and remove a person's access",
     route: "/workspace/access/project",

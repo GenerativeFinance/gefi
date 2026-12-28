@@ -13,7 +13,7 @@ import { INVENTORY } from "./inventory.ts";
 import {
   ABSENT_MEASURE, FIGURE_ROLES, MADE_UP_DATA, MADE_UP_PRICES, MEASURE_KINDS, MODELS_WITH_A_FILE, NONE_RECORDED, NOT_A_SERVICE_TIME, NOT_A_ZERO, NO_CONTRIBUTORS,
   MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER, NO_RANGE, NO_TEST, OLDER_VERSION_NOTE, REGISTER_OWNER_UNREAD, UNDECLARED_VERSION_NOTE, ORIGIN_NOT_STATED, PASSED_MEANS, countOutcomes, disagreementsOf, isGapPlace, isOneCalculationTime, isRecordedNumber,
-  loadModelMeasures, measureGlance, measureProblems, measureRow, measureSet, measureSourceHref, measuredModel, modelPeople, modelStatistics, outcomeLabel,
+  loadModelMeasures, measureGlance, measureProblems, measureRow, measureSet, measureSourceHref, measuredModel, modelPeople, modelStatistics, registerOwnerSentence, outcomeLabel,
   outcomeWord, parseModelMeasures, shortFormNote, testsOnRecord, unreadStudies,
 } from "./model-measure.ts";
 import { MEASURE_FILES, OWNER_ROLES, RECORDED_REASONS, TEST_DATES } from "./model-measures/index.ts";
@@ -1048,19 +1048,26 @@ test("GeFi is the maintainer, only a recorded role is given as an owner, and no 
   }).sort();
   assert.deepEqual(Object.values(OWNER_ROLES).flat().map((item) => [item.path, item.role]).sort(), recorded);
   assert.ok(recorded.length > 0 && recorded.every(([, role]) => definitions.roles.includes(role)));
+  const ownerSentence = (row) => {
+    const owned = row.declaredVersions.filter(({ owner }) => owner !== null), all = row.declaredVersions.length;
+    return owned.length === 0 ? NO_REGISTER_OWNER
+      : `The evidence register records an owner for ${owned.length} of ${all} declared version${all === 1 ? "" : "s"}: ${owned.map(({ version, owner }) => `${version} (${owner})`).join(", ")}.`;
+  };
   for (const row of register.models) {
     const { people } = await measuredModel(row.experimentId);
     const roles = OWNER_ROLES[row.experimentId] ?? [];
     assert.deepEqual(people.sentences, [
-      MAINTAINER, MAINTAINER_MEANS, ...roles.map(({ role, version }) => `The version file of ${version} names a role as its owner: ${role}. It names no person.`), NO_REGISTER_OWNER, NO_CONTRIBUTORS,
+      MAINTAINER, MAINTAINER_MEANS, ...roles.map(({ role, version }) => `The version file of ${version} names a role as its owner: ${role}. It names no person.`), ownerSentence(row), NO_CONTRIBUTORS,
     ], row.experimentId);
     for (const { version } of roles) assert.ok(row.declaredVersions.some((item) => item.version === version), version);
   }
-  // The maintainer stands on the pages. The register itself still names nobody.
-  assert.ok(register.models.every(({ owner }) => owner === "unassigned"));
+  // The register names exactly the versions whose own file or companion record names an owner, and no version beside them (#2324).
+  assert.deepEqual(register.models.flatMap((row) => row.declaredVersions).filter(({ owner }) => owner !== null).map(({ version, owner }) => [version, owner]).sort(),
+    recorded.map(([path, role]) => [path.split("/").at(-1).replace(/\.json$/, ""), role]).sort());
+  assert.equal(registerOwnerSentence(rowOf("GF-M31")), "The evidence register records an owner for 1 of 3 declared versions: startup-1.0.0 (Founder).");
   assert.deepEqual([MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER], ["Maintainer: GeFi.", "GeFi keeps this page and its record. No person is named, and this is no approval of the model.", "The evidence register assigns no owner."]);
   assert.deepEqual([NO_CONTRIBUTORS], ["No contributor is named. There are no ratings, and none are collected."]);
-  assert.match(modelPeople("GF-M01", { ...rowOf("GF-M01"), owner: "somebody" }).sentences[2], /^The evidence register records an owner/);
+  assert.match(modelPeople("GF-M01", { ...rowOf("GF-M01"), declaredVersions: [{ version: "x-1.0.0", owner: "somebody" }] }).sentences[2], /^The evidence register records an owner/);
   // A register that could not be read does not say that nobody is assigned.
   const unread = modelPeople("GF-M01", null).sentences;
   assert.ok(unread.includes(REGISTER_OWNER_UNREAD) && !unread.includes(NO_REGISTER_OWNER) && unread[0] === MAINTAINER);
