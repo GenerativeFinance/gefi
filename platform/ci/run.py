@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import fnmatch
 import hashlib
 import json
 import os
@@ -949,12 +950,15 @@ def typescript():
 
 def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
     if each:
-        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files run
-        # as one more part. The counts are the sums, and a part that collected nothing empties the whole suite.
-        files = [None, *sorted({path.name for one in each for path in folder.glob(one)})]
+        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files
+        # are dealt out over eight more. The counts are the sums, and a part that collected nothing empties the whole suite.
+        names = sorted(path.name for path in folder.glob(pattern))
+        own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
+        rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
+        files = [part for part in (*(rest[start::8] for start in range(8)), *([name] for name in own)) if part]
         logs = [[] for _ in files]
         with ThreadPoolExecutor(max_workers=3) as pool:
-            parts = list(pool.map(lambda name, lines: run_python_suite(folder, name or pattern, extra_paths, () if name else (*exclude, *each), python=python, log=lines),
+            parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
                                   files, logs))
         if log is not None:
             log.extend(line for lines in logs for line in lines)
@@ -1006,7 +1010,7 @@ def python_tests():
         # module whose bytes are pinned by retained evidence cannot add the path itself.
         # The GF-M files run a whole registered experiment for each fault they test. In one process with the others they
         # reached the limit of 600 s on a hosted runner, and each new model adds one. The other two are the slowest of the
-        # rest: a third of its time, which also reached the limit on a slow runner.
+        # rest. The rest reached the limit too, so it runs in eight parts.
         ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (),
          ("test_gf_m*.py", "test_gfm_experiments.py", "test_holdout_register.py")),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
