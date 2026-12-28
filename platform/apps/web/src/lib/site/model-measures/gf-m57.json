@@ -6,7 +6,6 @@
   {"path":"platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-1.json","sha256":"c580a226af3434ac90a13636393f187394d58b5e022bb08fbe3a50544e3e7109"},
   {"path":"platform/services/quant-engine/tests/reference_studies/stat-arb-2026-12-04-observed.json","sha256":"eab795d7885757bc0a1ac6a9fe83a26779d0aa6a232755b51cf8efc9cfa3cad0"},
   {"path":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","sha256":"b41616f4f59a7d2c186bae8c421750b6da1d1093f67bade1c13413ff628bf1db"},
-  {"path":"platform/services/quant-engine/tests/reference_studies/stat-arb-hand-2026-12-27-observed.json","sha256":"7bc3360522f1568c913c492d62f38bccd095740b475d4435b2fd7a0627144a7a"},
   {"path":"platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-2.json","sha256":"ee8ce62522813daa1dde4d1d021d58c53d5b9fd9fec5bc4bd444d4829ec79468"},
   {"path":"platform/evaluation/results/stat-arb-selection-synthetic-v1/summary.json","sha256":"b85050c25383843cfe33d745919ccc4972165fa7d51e9ccb8d314afe533bd70d"},
   {"path":"platform/evaluation/results/stat-arb-selection-synthetic-v1/registered-protocol.json","sha256":"61f259dfc35f6f240d08069e7cb2572f1efad42839b66edd45c90659c8e0ed99"},
@@ -24,18 +23,18 @@
     "id": "stat-arb-selection-synthetic-v1-study",
     "name": "Paper trading test on made-up pairs, second attempt",
     "protocol": null,
-    "outcome": {"text":"passed","source":4,"place":"status"},
+    "outcome": {"text":"passed","source":3,"place":"status"},
     "otherAttempts": [
      {"label":"Earlier attempt","text":"failed","source":0,"place":"status"},
-     {"label":"Why it stopped","text":"The original audit canary was invalid; this is not evidence of future-price leakage by the causal ledger.","source":7,"place":"Retained attempt 001 and audit-only correction"}
+     {"label":"Why it stopped","text":"The original audit canary was invalid; this is not evidence of future-price leakage by the causal ledger.","source":6,"place":"Retained attempt 001 and audit-only correction"}
     ],
     "note": "Passed means that the recorded checks of the calculation agreed. The test sets no limit for the return. The first attempt failed because one of its checks was wrong. The check was corrected and the test ran again."
    },
-   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_descriptive_no_performance_gate","source":5,"place":"scope"}},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_descriptive_no_performance_gate","source":4,"place":"scope"}},
    "units": [
     {
      "label": "basis points (hundredths of a percent) of the starting amount",
-     "stated": [{"text":"bps of fixed initial gross capital, sum of three flat-ended outer folds per panel, mean of five panels","source":5,"place":"units"}]
+     "stated": [{"text":"bps of fixed initial gross capital, sum of three flat-ended outer folds per panel, mean of five panels","source":4,"place":"units"}]
     }
    ],
    "rows": [
@@ -48,16 +47,16 @@
        "value": "879.4231275662697",
        "unit": "basis points (hundredths of a percent) of the starting amount",
        "range": {"low":"564.8537195767046","high":"1069.2036164578485","place":"methods.by.panelNetPnlRangeBps"},
-       "source": 5,
+       "source": 4,
        "place": "methods.by.meanNetPnlBpsPerPanel",
        "missing": null
       }
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"133","source":5,"place":"methods.by.selectedPairFoldObservations"},
-      {"label":"Result before costs, in basis points","text":"1657.035212182014","source":5,"place":"methods.by.meanGrossPnlBpsPerPanel"},
-      {"label":"Trading cost, in basis points","text":"738.6220846157446","source":5,"place":"methods.by.transactionCostBpsPerPanel"},
-      {"label":"Result after costs with twice the trading cost, in basis points","text":"140.8010429505251","source":5,"place":"methods.by.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"133","source":4,"place":"methods.by.selectedPairFoldObservations"},
+      {"label":"Result before costs, in basis points","text":"1657.035212182014","source":4,"place":"methods.by.meanGrossPnlBpsPerPanel"},
+      {"label":"Trading cost, in basis points","text":"738.6220846157446","source":4,"place":"methods.by.transactionCostBpsPerPanel"},
+      {"label":"Result after costs with twice the trading cost, in basis points","text":"140.8010429505251","source":4,"place":"methods.by.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
      ],
      "outcome": null,
      "note": null
@@ -71,16 +70,16 @@
        "value": "820.1766647470749",
        "unit": "basis points (hundredths of a percent) of the starting amount",
        "range": {"low":"385.0191602475586","high":"993.3513436682701","place":"methods.bonferroni.panelNetPnlRangeBps"},
-       "source": 5,
+       "source": 4,
        "place": "methods.bonferroni.meanNetPnlBpsPerPanel",
        "missing": null
       }
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"127","source":5,"place":"methods.bonferroni.selectedPairFoldObservations"},
-      {"label":"Result before costs, in basis points","text":"1580.144447885928","source":5,"place":"methods.bonferroni.meanGrossPnlBpsPerPanel"},
-      {"label":"Trading cost, in basis points","text":"722.7977831388532","source":5,"place":"methods.bonferroni.transactionCostBpsPerPanel"},
-      {"label":"Result after costs with twice the trading cost, in basis points","text":"97.3788816082218","source":5,"place":"methods.bonferroni.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"127","source":4,"place":"methods.bonferroni.selectedPairFoldObservations"},
+      {"label":"Result before costs, in basis points","text":"1580.144447885928","source":4,"place":"methods.bonferroni.meanGrossPnlBpsPerPanel"},
+      {"label":"Trading cost, in basis points","text":"722.7977831388532","source":4,"place":"methods.bonferroni.transactionCostBpsPerPanel"},
+      {"label":"Result after costs with twice the trading cost, in basis points","text":"97.3788816082218","source":4,"place":"methods.bonferroni.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
      ],
      "outcome": null,
      "note": null
@@ -94,16 +93,16 @@
        "value": "705.582078099224",
        "unit": "basis points (hundredths of a percent) of the starting amount",
        "range": {"low":"429.85418252172667","high":"918.400178282027","place":"methods.bh.panelNetPnlRangeBps"},
-       "source": 5,
+       "source": 4,
        "place": "methods.bh.meanNetPnlBpsPerPanel",
        "missing": null
       }
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"141","source":5,"place":"methods.bh.selectedPairFoldObservations"},
-      {"label":"Result before costs, in basis points","text":"1458.9044524742499","source":5,"place":"methods.bh.meanGrossPnlBpsPerPanel"},
-      {"label":"Trading cost, in basis points","text":"713.8423743750261","source":5,"place":"methods.bh.transactionCostBpsPerPanel"},
-      {"label":"Result after costs with twice the trading cost, in basis points","text":"-8.260296275801933","source":5,"place":"methods.bh.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"141","source":4,"place":"methods.bh.selectedPairFoldObservations"},
+      {"label":"Result before costs, in basis points","text":"1458.9044524742499","source":4,"place":"methods.bh.meanGrossPnlBpsPerPanel"},
+      {"label":"Trading cost, in basis points","text":"713.8423743750261","source":4,"place":"methods.bh.transactionCostBpsPerPanel"},
+      {"label":"Result after costs with twice the trading cost, in basis points","text":"-8.260296275801933","source":4,"place":"methods.bh.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
      ],
      "outcome": null,
      "note": null
@@ -117,16 +116,16 @@
        "value": "615.6810774888074",
        "unit": "basis points (hundredths of a percent) of the starting amount",
        "range": {"low":"292.7029013226455","high":"917.4259679103621","place":"methods.raw_alpha.panelNetPnlRangeBps"},
-       "source": 5,
+       "source": 4,
        "place": "methods.raw_alpha.meanNetPnlBpsPerPanel",
        "missing": null
       }
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"147","source":5,"place":"methods.raw_alpha.selectedPairFoldObservations"},
-      {"label":"Result before costs, in basis points","text":"1360.094034945741","source":5,"place":"methods.raw_alpha.meanGrossPnlBpsPerPanel"},
-      {"label":"Trading cost, in basis points","text":"704.9329574569338","source":5,"place":"methods.raw_alpha.transactionCostBpsPerPanel"},
-      {"label":"Result after costs with twice the trading cost, in basis points","text":"-89.2518799681262","source":5,"place":"methods.raw_alpha.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"147","source":4,"place":"methods.raw_alpha.selectedPairFoldObservations"},
+      {"label":"Result before costs, in basis points","text":"1360.094034945741","source":4,"place":"methods.raw_alpha.meanGrossPnlBpsPerPanel"},
+      {"label":"Trading cost, in basis points","text":"704.9329574569338","source":4,"place":"methods.raw_alpha.transactionCostBpsPerPanel"},
+      {"label":"Result after costs with twice the trading cost, in basis points","text":"-89.2518799681262","source":4,"place":"methods.raw_alpha.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
      ],
      "outcome": null,
      "note": null
@@ -140,16 +139,16 @@
        "value": "61.624926751613245",
        "unit": "basis points (hundredths of a percent) of the starting amount",
        "range": {"low":"-414.14126071350256","high":"444.81040937397046","place":"methods.all.panelNetPnlRangeBps"},
-       "source": 5,
+       "source": 4,
        "place": "methods.all.meanNetPnlBpsPerPanel",
        "missing": null
       }
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"230","source":5,"place":"methods.all.selectedPairFoldObservations"},
-      {"label":"Result before costs, in basis points","text":"826.0407569934094","source":5,"place":"methods.all.meanGrossPnlBpsPerPanel"},
-      {"label":"Trading cost, in basis points","text":"723.4658302417964","source":5,"place":"methods.all.transactionCostBpsPerPanel"},
-      {"label":"Result after costs with twice the trading cost, in basis points","text":"-661.8409034901831","source":5,"place":"methods.all.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"230","source":4,"place":"methods.all.selectedPairFoldObservations"},
+      {"label":"Result before costs, in basis points","text":"826.0407569934094","source":4,"place":"methods.all.meanGrossPnlBpsPerPanel"},
+      {"label":"Trading cost, in basis points","text":"723.4658302417964","source":4,"place":"methods.all.transactionCostBpsPerPanel"},
+      {"label":"Result after costs with twice the trading cost, in basis points","text":"-661.8409034901831","source":4,"place":"methods.all.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
      ],
      "outcome": null,
      "note": null
@@ -163,16 +162,16 @@
        "value": "151.06942148365854",
        "unit": "basis points (hundredths of a percent) of the starting amount",
        "range": {"low":"-116.81137390970538","high":"285.68710051615153","place":"methods[\"all_fixed_0.75\"].panelNetPnlRangeBps"},
-       "source": 5,
+       "source": 4,
        "place": "methods[\"all_fixed_0.75\"].meanNetPnlBpsPerPanel",
        "missing": null
       }
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"230","source":5,"place":"methods[\"all_fixed_0.75\"].selectedPairFoldObservations"},
-      {"label":"Result before costs, in basis points","text":"942.676591176267","source":5,"place":"methods[\"all_fixed_0.75\"].meanGrossPnlBpsPerPanel"},
-      {"label":"Trading cost, in basis points","text":"748.0671696926087","source":5,"place":"methods[\"all_fixed_0.75\"].transactionCostBpsPerPanel"},
-      {"label":"Result after costs with twice the trading cost, in basis points","text":"-596.99774820895","source":5,"place":"methods[\"all_fixed_0.75\"].costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"230","source":4,"place":"methods[\"all_fixed_0.75\"].selectedPairFoldObservations"},
+      {"label":"Result before costs, in basis points","text":"942.676591176267","source":4,"place":"methods[\"all_fixed_0.75\"].meanGrossPnlBpsPerPanel"},
+      {"label":"Trading cost, in basis points","text":"748.0671696926087","source":4,"place":"methods[\"all_fixed_0.75\"].transactionCostBpsPerPanel"},
+      {"label":"Result after costs with twice the trading cost, in basis points","text":"-596.99774820895","source":4,"place":"methods[\"all_fixed_0.75\"].costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
      ],
      "outcome": null,
      "note": null
@@ -186,16 +185,16 @@
        "value": "-259.0837885642082",
        "unit": "basis points (hundredths of a percent) of the starting amount",
        "range": {"low":"-808.2986731652297","high":"-32.47895477744926","place":"methods.correlation_top4.panelNetPnlRangeBps"},
-       "source": 5,
+       "source": 4,
        "place": "methods.correlation_top4.meanNetPnlBpsPerPanel",
        "missing": null
       }
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"60","source":5,"place":"methods.correlation_top4.selectedPairFoldObservations"},
-      {"label":"Result before costs, in basis points","text":"180.2659508847977","source":5,"place":"methods.correlation_top4.meanGrossPnlBpsPerPanel"},
-      {"label":"Trading cost, in basis points","text":"415.3397394490062","source":5,"place":"methods.correlation_top4.transactionCostBpsPerPanel"},
-      {"label":"Result after costs with twice the trading cost, in basis points","text":"-674.4235280132145","source":5,"place":"methods.correlation_top4.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"60","source":4,"place":"methods.correlation_top4.selectedPairFoldObservations"},
+      {"label":"Result before costs, in basis points","text":"180.2659508847977","source":4,"place":"methods.correlation_top4.meanGrossPnlBpsPerPanel"},
+      {"label":"Trading cost, in basis points","text":"415.3397394490062","source":4,"place":"methods.correlation_top4.transactionCostBpsPerPanel"},
+      {"label":"Result after costs with twice the trading cost, in basis points","text":"-674.4235280132145","source":4,"place":"methods.correlation_top4.costSensitivityMeanNetBpsPerPanel[\"0.001\"]"}
      ],
      "outcome": null,
      "note": null
@@ -203,7 +202,7 @@
     {
      "label": "No position",
      "figures": [
-      {"role":"baseline","label":"Average of the made-up markets","value":"0","unit":"basis points (hundredths of a percent) of the starting amount","range":null,"source":5,"place":"methods.no_position.meanNetPnlBpsPerPanel","missing":null}
+      {"role":"baseline","label":"Average of the made-up markets","value":"0","unit":"basis points (hundredths of a percent) of the starting amount","range":null,"source":4,"place":"methods.no_position.meanNetPnlBpsPerPanel","missing":null}
      ],
      "about": [],
      "outcome": null,
@@ -214,43 +213,43 @@
     "state": "recorded",
     "text": "All pairs, the pairs that moved most alike, and no position.",
     "facts": [
-     {"label":"Names in the test plan","text":"all_nested","source":6,"place":"baselines[2]"},
-     {"label":"Name of the pairs that moved most alike","text":"correlation_top4_nested","source":6,"place":"baselines[3]"},
-     {"label":"Name for no position","text":"no_position","source":6,"place":"baselines[0]"}
+     {"label":"Names in the test plan","text":"all_nested","source":5,"place":"baselines[2]"},
+     {"label":"Name of the pairs that moved most alike","text":"correlation_top4_nested","source":5,"place":"baselines[3]"},
+     {"label":"Name for no position","text":"no_position","source":5,"place":"baselines[0]"}
     ]
    },
    "sample": {
     "state": "recorded",
     "text": null,
     "facts": [
-     {"label":"Made-up markets","text":"5","source":5,"place":"counts.panels"},
-     {"label":"Periods scored","text":"15","source":5,"place":"counts.folds"},
-     {"label":"Tests of candidate pairs","text":"470","source":5,"place":"counts.uniqueFormationHypotheses"}
+     {"label":"Made-up markets","text":"5","source":4,"place":"counts.panels"},
+     {"label":"Periods scored","text":"15","source":4,"place":"counts.folds"},
+     {"label":"Tests of candidate pairs","text":"470","source":4,"place":"counts.uniqueFormationHypotheses"}
     ]
    },
    "range": {
     "state": "recorded",
     "text": "The range runs from the lowest to the highest result of the single markets. It is not a statistical range.",
-    "facts": [{"label":"In the record","text":"Per-seed values/ranges retained; no iid-fold, iid-bar or market significance inference.","source":5,"place":"uncertainty"}]
+    "facts": [{"label":"In the record","text":"Per-seed values/ranges retained; no iid-fold, iid-bar or market significance inference.","source":4,"place":"uncertainty"}]
    },
-   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08T00:32:13.380164+00:00","source":8,"place":"registeredAt"}]},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08T00:32:13.380164+00:00","source":7,"place":"registeredAt"}]},
    "notes": ["In the recorded digits, e-05 means that the decimal point moves 5 places to the left."],
    "limits": [
-    {"text":"No predictive or profitability threshold: all method results, including failures and abstentions, are descriptive.","source":6,"place":"performanceAcceptance"},
-    {"text":"Locally generated public synthetic inputs; no customer or market observations.","source":6,"place":"dataRights"}
+    {"text":"No predictive or profitability threshold: all method results, including failures and abstentions, are descriptive.","source":5,"place":"performanceAcceptance"},
+    {"text":"Locally generated public synthetic inputs; no customer or market observations.","source":5,"place":"dataRights"}
    ],
    "notMeasured": [],
    "costs": {
     "state": "recorded",
     "text": null,
     "facts": [
-     {"label":"Cost for each unit traded, as a fraction of the amount","text":"0.0005","source":6,"place":"ledger.costPerTurnover"},
-     {"label":"Twice that cost, for the second result","text":"0.001","source":6,"place":"ledger.costSensitivity[1]"},
-     {"label":"Borrowing shares for one step of the prices, as a fraction of their value","text":"5e-05","source":6,"place":"ledger.borrowPerBar"},
-     {"label":"Borrowing money for one step of the prices, as a fraction of the amount","text":"2e-05","source":6,"place":"ledger.fundingPerBar"}
+     {"label":"Cost for each unit traded, as a fraction of the amount","text":"0.0005","source":5,"place":"ledger.costPerTurnover"},
+     {"label":"Twice that cost, for the second result","text":"0.001","source":5,"place":"ledger.costSensitivity[1]"},
+     {"label":"Borrowing shares for one step of the prices, as a fraction of their value","text":"5e-05","source":5,"place":"ledger.borrowPerBar"},
+     {"label":"Borrowing money for one step of the prices, as a fraction of the amount","text":"2e-05","source":5,"place":"ledger.fundingPerBar"}
     ]
    },
-   "period": {"state":"recorded","text":"The made-up prices are numbered and carry no dates.","facts":[{"label":"Prices in each market","text":"244","source":6,"place":"bars"}]},
+   "period": {"state":"recorded","text":"The made-up prices are numbered and carry no dates.","facts":[{"label":"Prices in each market","text":"244","source":5,"place":"bars"}]},
    "notice": "Made-up prices. Not real market history and not a forecast."
   },
   {
@@ -263,24 +262,24 @@
     "id": "stat-arb-selection-synthetic-v1-study",
     "name": "Paper trading test on made-up pairs, second attempt",
     "protocol": null,
-    "outcome": {"text":"passed","source":4,"place":"status"},
+    "outcome": {"text":"passed","source":3,"place":"status"},
     "otherAttempts": [
      {"label":"Earlier attempt","text":"failed","source":0,"place":"status"},
-     {"label":"Why it stopped","text":"The original audit canary was invalid; this is not evidence of future-price leakage by the causal ledger.","source":7,"place":"Retained attempt 001 and audit-only correction"}
+     {"label":"Why it stopped","text":"The original audit canary was invalid; this is not evidence of future-price leakage by the causal ledger.","source":6,"place":"Retained attempt 001 and audit-only correction"}
     ],
     "note": "Passed means that the recorded checks of the calculation agreed. The test sets no limit for the return. The first attempt failed because one of its checks was wrong. The check was corrected and the test ran again."
    },
-   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_descriptive_no_performance_gate","source":5,"place":"scope"}},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_descriptive_no_performance_gate","source":4,"place":"scope"}},
    "units": [{"label":"share of the chosen pairs, from 0 to 1","stated":[]}],
    "rows": [
     {
      "label": "Pairs that passed a strict test (Benjamini-Yekutieli)",
      "figures": [
-      {"role":"model","label":"Chosen without a real link","value":"0.007518796992481203","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":5,"place":"methods.by.pooledFalseSelectionFraction","missing":null}
+      {"role":"model","label":"Chosen without a real link","value":"0.007518796992481203","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":4,"place":"methods.by.pooledFalseSelectionFraction","missing":null}
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"133","source":5,"place":"methods.by.selectedPairFoldObservations"},
-      {"label":"Choices without a real link","text":"1","source":5,"place":"methods.by.unrelatedFalseSelections"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"133","source":4,"place":"methods.by.selectedPairFoldObservations"},
+      {"label":"Choices without a real link","text":"1","source":4,"place":"methods.by.unrelatedFalseSelections"}
      ],
      "outcome": null,
      "note": null
@@ -288,11 +287,11 @@
     {
      "label": "Pairs that passed a strict test (Bonferroni)",
      "figures": [
-      {"role":"model","label":"Chosen without a real link","value":"0.0","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":5,"place":"methods.bonferroni.pooledFalseSelectionFraction","missing":null}
+      {"role":"model","label":"Chosen without a real link","value":"0.0","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":4,"place":"methods.bonferroni.pooledFalseSelectionFraction","missing":null}
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"127","source":5,"place":"methods.bonferroni.selectedPairFoldObservations"},
-      {"label":"Choices without a real link","text":"0","source":5,"place":"methods.bonferroni.unrelatedFalseSelections"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"127","source":4,"place":"methods.bonferroni.selectedPairFoldObservations"},
+      {"label":"Choices without a real link","text":"0","source":4,"place":"methods.bonferroni.unrelatedFalseSelections"}
      ],
      "outcome": null,
      "note": null
@@ -300,11 +299,11 @@
     {
      "label": "Pairs that passed a milder test (Benjamini-Hochberg)",
      "figures": [
-      {"role":"model","label":"Chosen without a real link","value":"0.06382978723404255","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":5,"place":"methods.bh.pooledFalseSelectionFraction","missing":null}
+      {"role":"model","label":"Chosen without a real link","value":"0.06382978723404255","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":4,"place":"methods.bh.pooledFalseSelectionFraction","missing":null}
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"141","source":5,"place":"methods.bh.selectedPairFoldObservations"},
-      {"label":"Choices without a real link","text":"9","source":5,"place":"methods.bh.unrelatedFalseSelections"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"141","source":4,"place":"methods.bh.selectedPairFoldObservations"},
+      {"label":"Choices without a real link","text":"9","source":4,"place":"methods.bh.unrelatedFalseSelections"}
      ],
      "outcome": null,
      "note": null
@@ -312,11 +311,11 @@
     {
      "label": "Pairs that passed the test without any correction",
      "figures": [
-      {"role":"model","label":"Chosen without a real link","value":"0.09523809523809523","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":5,"place":"methods.raw_alpha.pooledFalseSelectionFraction","missing":null}
+      {"role":"model","label":"Chosen without a real link","value":"0.09523809523809523","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":4,"place":"methods.raw_alpha.pooledFalseSelectionFraction","missing":null}
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"147","source":5,"place":"methods.raw_alpha.selectedPairFoldObservations"},
-      {"label":"Choices without a real link","text":"14","source":5,"place":"methods.raw_alpha.unrelatedFalseSelections"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"147","source":4,"place":"methods.raw_alpha.selectedPairFoldObservations"},
+      {"label":"Choices without a real link","text":"14","source":4,"place":"methods.raw_alpha.unrelatedFalseSelections"}
      ],
      "outcome": null,
      "note": null
@@ -324,11 +323,11 @@
     {
      "label": "All pairs",
      "figures": [
-      {"role":"baseline","label":"Chosen without a real link","value":"0.391304347826087","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":5,"place":"methods.all.pooledFalseSelectionFraction","missing":null}
+      {"role":"baseline","label":"Chosen without a real link","value":"0.391304347826087","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":4,"place":"methods.all.pooledFalseSelectionFraction","missing":null}
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"230","source":5,"place":"methods.all.selectedPairFoldObservations"},
-      {"label":"Choices without a real link","text":"90","source":5,"place":"methods.all.unrelatedFalseSelections"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"230","source":4,"place":"methods.all.selectedPairFoldObservations"},
+      {"label":"Choices without a real link","text":"90","source":4,"place":"methods.all.unrelatedFalseSelections"}
      ],
      "outcome": null,
      "note": null
@@ -336,11 +335,11 @@
     {
      "label": "The pairs that moved most alike",
      "figures": [
-      {"role":"baseline","label":"Chosen without a real link","value":"1.0","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":5,"place":"methods.correlation_top4.pooledFalseSelectionFraction","missing":null}
+      {"role":"baseline","label":"Chosen without a real link","value":"1.0","unit":"share of the chosen pairs, from 0 to 1","range":null,"source":4,"place":"methods.correlation_top4.pooledFalseSelectionFraction","missing":null}
      ],
      "about": [
-      {"label":"Choices of a pair, counted over all markets and periods","text":"60","source":5,"place":"methods.correlation_top4.selectedPairFoldObservations"},
-      {"label":"Choices without a real link","text":"60","source":5,"place":"methods.correlation_top4.unrelatedFalseSelections"}
+      {"label":"Choices of a pair, counted over all markets and periods","text":"60","source":4,"place":"methods.correlation_top4.selectedPairFoldObservations"},
+      {"label":"Choices without a real link","text":"60","source":4,"place":"methods.correlation_top4.unrelatedFalseSelections"}
      ],
      "outcome": null,
      "note": null
@@ -350,19 +349,19 @@
     "state": "recorded",
     "text": "All pairs, and the pairs that moved most alike.",
     "facts": [
-     {"label":"Names in the test plan","text":"all_nested","source":6,"place":"baselines[2]"},
-     {"label":"Name of the pairs that moved most alike","text":"correlation_top4_nested","source":6,"place":"baselines[3]"}
+     {"label":"Names in the test plan","text":"all_nested","source":5,"place":"baselines[2]"},
+     {"label":"Name of the pairs that moved most alike","text":"correlation_top4_nested","source":5,"place":"baselines[3]"}
     ]
    },
    "sample": {
     "state": "recorded",
     "text": null,
-    "facts": [{"label":"Made-up markets","text":"5","source":5,"place":"counts.panels"},{"label":"Tests of candidate pairs","text":"470","source":5,"place":"counts.uniqueFormationHypotheses"}]
+    "facts": [{"label":"Made-up markets","text":"5","source":4,"place":"counts.panels"},{"label":"Tests of candidate pairs","text":"470","source":4,"place":"counts.uniqueFormationHypotheses"}]
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
-   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08T00:32:13.380164+00:00","source":8,"place":"registeredAt"}]},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08T00:32:13.380164+00:00","source":7,"place":"registeredAt"}]},
    "notes": [],
-   "limits": [{"text":"Locally generated public synthetic inputs; no customer or market observations.","source":6,"place":"dataRights"}],
+   "limits": [{"text":"Locally generated public synthetic inputs; no customer or market observations.","source":5,"place":"dataRights"}],
    "notMeasured": []
   }
  ],
@@ -377,8 +376,7 @@
    "place": "status",
    "note": "This check failed. Run a second time, the calculation gave results that were not exactly the same, because the order of its additions was not fixed. The file was kept. A later check of the same cases, after the correction, passed.",
    "stated": {"text":"Set iteration order changed float summation order between processes.","source":2,"place":"GF-M57 — residual reversal with nested walk-forward"}
-  },
-  {"id":"stat-arb-hand-2026-12-27","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null}
+  }
  ],
  "explained": [],
  "leftOut": []
