@@ -36,7 +36,7 @@ so building the same commit with the same configuration always gives the same by
 | Field | Meaning |
 |---|---|
 | `commit`, `tree` | full commit id and its tree id |
-| `config` | `include` prefixes, `exclude` globs, `maxBlobBytes`, `extractor` version, `languages` map, and their `digest` |
+| `config` | `include` files and folders (`platform` does not select `platform-private/`), `exclude` globs, `maxBlobBytes`, `extractor` version, `languages` map, and their `digest` |
 | `summary` | file count, symbol count, files by status |
 | `files[]` | one record per selected path, sorted by path |
 

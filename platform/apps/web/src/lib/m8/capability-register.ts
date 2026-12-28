@@ -96,6 +96,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Provision browser sign-in (#61); until then a bearer credential is injected by the check, not by a login.",
   },
   {
+    id: "project-access",
+    operation: "List who in the organisation can open one project; give, change, end and remove a person's access",
+    route: "/workspace/access/project",
+    endpoint: "GET /api/control/v1/members · GET /api/control/v1/projects/:id/grants · PUT /api/control/v1/projects/:id/grants/:user · POST /api/control/v1/projects/:id/grants/:user/revocations",
+    evidence: "scripts/project-people-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and admission bundles for the shared fixture; identities are fixture bearer tokens, not a login.",
+  },
+  {
     id: "run-record",
     operation: "Open one stored run with its twelve evidence items, verify its stored output, ask for a new run or an exact replay, and compare two runs",
     route: "/workspace/runs",
@@ -120,7 +129,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: "GET, POST /api/control/v1/projects/:id/evidence-reviews[/:review/decisions] · GET /api/control/v1/projects/:id/evidence-exports/:kind/:run",
     evidence: "scripts/evidence-review-browser-check.mjs",
     environment: "local Next.js + owner API on PostgreSQL",
-    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identities are fixture bearer tokens, not a login. Reviewer grants are seeded by the operator until project grants have a route (#1276).",
+    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identities are fixture bearer tokens, not a login. Reviewer grants are seeded by the fixture.",
   },
   {
     id: "governance-record",
@@ -220,6 +229,15 @@ export const CAPABILITIES: Capability[] = [
     evidence: "scripts/audit-activity-browser-check.mjs",
     environment: "local Next.js + synthetic owner upstream",
     operatorAction: "The subject-scoped feed (#1085) and the /admin entry link (#1194) are on main. Needs a provisioned owner API with browser sign-in (#61); the check injects a bearer credential for synthetic identities against the real GET /v1/audit handler on an in-memory store.",
+  },
+  {
+    id: "ai-token-usage",
+    operation: "Read an organization's monthly AI tokens, use by member, project and model, calls with unknown use and bought credits, as an owner or admin",
+    route: "/admin/ai-tokens",
+    endpoint: "/api/control/v1/usage/tokens",
+    evidence: "scripts/token-usage-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "No AI provider is connected (#1257) and no allowance is set, so a real organization sees no use. Point API_INTERNAL_URL at a provisioned owner API and repeat with a real owner session.",
   },
   {
     id: "personal-workspace",

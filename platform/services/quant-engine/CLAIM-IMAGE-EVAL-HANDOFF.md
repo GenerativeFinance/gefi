@@ -67,3 +67,11 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declarations (#125)
+
+`declarations/claim-image-eval-localisation-1.0.0.json` declares `evaluate_localisation`. `declarations/claim-image-eval-hash-robustness-1.0.0.json` declares `evaluate_hash_robustness`. Both entries belong to version `claim-image-eval-1.0.0`, and the producer is unchanged. `evaluation/tests/test_evaluator_declarations_a.py` replays the examples, checks the hand-worked values and every refusal code, and sends seeded random inputs through the schemas.
+
+Known defect, listed in the declaration: `evaluate_hash_robustness` raises an untyped `TypeError` when `originalId` or `perturbationType` is a list or an object. The input schema refuses both.
+
+No study has measured either entry. `claim-image-eval-1.1.0` is declared for both entries. It differs from 1.0.0 only in stating the decision authority on the hash-robustness result.
