@@ -10,6 +10,7 @@ import { decideReview, printedRefusal, printedReviewState, readSubjectReviews, t
 import { currentAccess, statusText } from "@/lib/m8/run-record";
 import { SCOPES, scopeLabel } from "@/lib/m8/review-scopes";
 import { ExportPanel } from "../export/export-panel";
+import { useFocusAfterAction } from "../focus-on-mount";
 import { EvidenceItems } from "../run-record/evidence-items";
 import { ClosedState, recordHref, type Closed } from "../run-record/run-record-view";
 import { RequestReview } from "./request-review";
@@ -46,7 +47,7 @@ export function BundleReviewView({ projectId, kind, id }: { projectId: string | 
 
 function Body({ projectId, view, reload }: { projectId: string; view: SubjectReviews; reload: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useFocusAfterAction(heading);
   const { subject, bundle, viewer } = view;
   const names = new Map((view.eligibleReviewers ?? []).map((person) => [person.userId, person.displayName]));
   const name = (userId: string) => userId === viewer.userId ? "You" : names.get(userId) ?? `Member ${userId}`;
