@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, EncryptJWT, jwtDecrypt, jwtVerify } from "jose";
 import { readWebConfig } from "../../runtime-config.mjs";
+import { memberReturn } from "./m8/organization-sign-in.ts";
 import identityIssuers from "./identity-issuers.json" with { type: "json" };
 
 const PRODUCTION_ORIGIN = "https://gefi.io";
@@ -7,8 +8,18 @@ const CALLBACK = "/api/auth/google/callback";
 const FLOW_COOKIE = "__Host-gefi-google-flow";
 const SESSION_COOKIE = "__Host-gefi-session";
 const SESSION_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const INVITATION = /^[A-Za-z0-9_-]{43}$/;
+/** Refusals of `POST /v1/invitations/acceptances` that the join page explains (`JOIN_PROBLEMS` in m8/join.ts). */
+const JOIN_REFUSALS = new Set(["not_found", "invitation_identity_mismatch", "account_unavailable", "invitation_expired", "invitation_revoked", "email_in_use"]);
 const FLOW_SECONDS = 600;
 const SESSION_SECONDS = 3600;
+/** Where a sign-in without a listed return address goes: a member to the organization's access page, and a person whose
+ * only session is a personal one to My workspace, because the access page would call that person signed out. */
+const AFTER_SIGN_IN = { member: "/workspace/access", personal: "/workspace/personal" };
+/** The only places a personal session may return to instead (#1256): My workspace, and its save step for a draft kept in
+ * the browser. Exact strings; nothing is parsed, joined or decoded. A member may also return to the workspace page that
+ * asked for the sign-in (`memberReturn`), and that page checks the access again. */
+const RETURN_PATHS: readonly string[] = ["/workspace/personal", "/workspace/personal?step=save"];
 const encoder = new TextEncoder();
 const randomValue = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
 const sessionHeaders = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
@@ -33,6 +44,11 @@ function keySet(url: string) {
   let keys = keySets.get(url);
   if (!keys) keySets.set(url, keys = createRemoteJWKSet(new URL(url)));
   return keys;
+}
+
+/** `value` when it is exactly one of the two listed paths; otherwise undefined. */
+export function allowedReturn(value: unknown): string | undefined {
+  return typeof value === "string" && RETURN_PATHS.includes(value) ? value : undefined;
 }
 
 function googleConfig(request: Request, env: Env, issuers: IssuerConfig = identityIssuers as unknown as IssuerConfig) {
@@ -65,10 +81,17 @@ function redirect(location: string, ...cookies: string[]) {
   return new Response(null, { status: 303, headers });
 }
 
+/** Tells the browser to drop what this site stored in it: drafts and retry keys belong to the person who typed them. */
+function clearStorage(response: Response) {
+  response.headers.set("Clear-Site-Data", '"storage"');
+  return response;
+}
+
 function signInError(clearSession = false, error: "google" | "mfa" | "access" = "google") {
   const cookies = [cookie(FLOW_COOKIE, "", 0)];
   if (clearSession) cookies.push(cookie(SESSION_COOKIE, "", 0));
-  return redirect(`/sign-in?error=${error}`, ...cookies);
+  const response = redirect(`/sign-in?error=${error}`, ...cookies);
+  return clearSession ? clearStorage(response) : response;
 }
 
 // Domain separation gives the browser session its own encryption key, derived
@@ -95,20 +118,24 @@ async function unseal(token: string, config: NonNullable<ReturnType<typeof googl
   return payload;
 }
 
-type Session = { id: string; token: string; email: string };
+/** `kind` is set only for the session of a person without a membership (#1256); an organisation session has none. */
+type Session = { id: string; token: string; email: string; kind?: "personal" };
+const SESSIONS = "/v1/browser-sessions", PERSONAL_SESSIONS = "/v1/personal/sessions";
 
-function callSessionApi(config: NonNullable<ReturnType<typeof googleConfig>>, path: string, token: string, id?: string, reason?: string) {
+function callSessionApi(config: NonNullable<ReturnType<typeof googleConfig>>, path: string, token: string, id?: string, body: Record<string, string> = {}) {
   const headers = new Headers({ ...config.apiHeaders, authorization: `Bearer ${token}`, "content-type": "application/json" });
   if (id) headers.set("x-gefi-session", id);
   return fetch(new URL(path, config.apiUrl), {
-    method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000), headers, body: JSON.stringify({ reason }),
+    method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000), headers, body: JSON.stringify(body),
   });
 }
 
 /** True once the API no longer accepts the session: revoked now, or already refused. */
 async function revokeSession(config: NonNullable<ReturnType<typeof googleConfig>>, session: Session, reason: "signed_out" | "replaced") {
   try {
-    const response = await callSessionApi(config, "/v1/browser-sessions/current/revocations", session.token, session.id, reason);
+    // A personal session is ended by the personal route. The organisation route would answer 401 for it, which reads
+    // as "ended" below while the session stayed open.
+    const response = await callSessionApi(config, `${session.kind === "personal" ? PERSONAL_SESSIONS : SESSIONS}/current/revocations`, session.token, session.id, { reason });
     await response.body?.cancel();
     return response.ok || response.status === 401;
   } catch {
@@ -116,11 +143,37 @@ async function revokeSession(config: NonNullable<ReturnType<typeof googleConfig>
   }
 }
 
+/**
+ * Accepts the invitation as the person Google has just identified (#1276), who is not a member yet. Returns undefined to go
+ * on to the session, or a code for the join page. An invitation this person has already used goes on too: the answer to
+ * their first try may have been lost, and the session still needs a current membership.
+ */
+async function acceptInvitation(config: NonNullable<ReturnType<typeof googleConfig>>, token: string, invitation: string): Promise<string | undefined> {
+  let error: unknown;
+  try {
+    const response = await callSessionApi(config, "/v1/invitations/acceptances", token, undefined, { token: invitation });
+    if (response.status === 201) { await response.body?.cancel(); return; }
+    error = (await response.json()).error;
+  } catch { return "unanswered"; }
+  if (error === "invitation_used" || error === "already_member") return;
+  return typeof error === "string" && JOIN_REFUSALS.has(error) ? error : "unanswered";
+}
+
 export function googleEnabled(request: Request, env: Env = process.env) {
   return Boolean(googleConfig(request, env));
 }
 
-export async function startGoogle(request: Request, env: Env = process.env) {
+/** Starts sign-in for an invited person. The invitation arrives in a form, so it is in no address and no server log. */
+export async function startInvitedGoogle(request: Request, env: Env = process.env) {
+  if (new URL(request.url).origin !== PRODUCTION_ORIGIN || request.headers.get("origin") !== PRODUCTION_ORIGIN) {
+    return new Response(null, { status: 403, headers: sessionHeaders });
+  }
+  const invitation = (await request.formData().catch(() => undefined))?.get("invitation");
+  if (typeof invitation !== "string" || !INVITATION.test(invitation)) return redirect("/join?error=not_found");
+  return startGoogle(request, env, invitation);
+}
+
+export async function startGoogle(request: Request, env: Env = process.env, invitation?: string) {
   const config = googleConfig(request, env);
   if (!config) return new Response("Google sign-in is unavailable.", { status: 503, headers: sessionHeaders });
   const state = randomValue();
@@ -131,8 +184,14 @@ export async function startGoogle(request: Request, env: Env = process.env) {
   target.search = new URLSearchParams({
     client_id: config.clientId, redirect_uri: config.callback, response_type: "code",
     scope: "openid email", state, nonce, code_challenge: challenge, code_challenge_method: "S256",
+    // An invitation names one address, so the person chooses the account even when Google knows only one.
+    ...(invitation ? { prompt: "select_account" } : {}),
   }).toString();
-  const flow = await seal({ state, nonce, verifier }, config, "flow", FLOW_SECONDS);
+  // Where to return afterwards travels inside the sealed flow cookie, never in the address sent to Google. An invited
+  // person has no page to return to.
+  const requested = new URL(request.url).searchParams.getAll("next");
+  const next = !invitation && requested.length === 1 ? allowedReturn(requested[0]) ?? memberReturn(requested[0]) : undefined;
+  const flow = await seal({ state, nonce, verifier, ...(next ? { next } : {}), ...(invitation ? { invitation } : {}) }, config, "flow", FLOW_SECONDS);
   return redirect(target.href, cookie(FLOW_COOKIE, flow, FLOW_SECONDS));
 }
 
@@ -147,7 +206,7 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
   let clearSession = false;
   const reject = (error?: "mfa" | "access") => signInError(clearSession, error);
   try {
-    const { state, nonce, verifier } = await unseal(flow, config, "flow");
+    const { state, nonce, verifier, next, invitation } = await unseal(flow, config, "flow");
     if (typeof state !== "string" || typeof nonce !== "string" || typeof verifier !== "string") return reject();
 
     // Only a browser with an authenticated pending flow is trying to replace its current session.
@@ -185,19 +244,42 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
     const assurance = mfa && [payload[mfa.claim]].flat();
     if (mfa && !assurance!.some(value => typeof value === "string" && mfa.anyOf.includes(value))) return reject("mfa");
 
-    const created = await callSessionApi(config, "/v1/browser-sessions", token);
+    const invited = typeof invitation === "string";
+    if (invited) {
+      const problem = await acceptInvitation(config, token, invitation);
+      if (problem) {
+        const refused = redirect(`/join?error=${problem}`, cookie(FLOW_COOKIE, "", 0), ...(clearSession ? [cookie(SESSION_COOKIE, "", 0)] : []));
+        return clearSession ? clearStorage(refused) : refused;
+      }
+    }
+    let created = await callSessionApi(config, SESSIONS, token);
+    let personal = false;
+    if (created.status === 403) {
+      // Not a member of the organisation here. The same token may open a personal session, where the deployment offers
+      // My workspace (#1256); anything but 201 keeps the answer a person without access gets today. An invitation to an
+      // organisation never ends in a personal session.
+      await created.body?.cancel();
+      if (invited) return reject("access");
+      created = await callSessionApi(config, PERSONAL_SESSIONS, token);
+      if (created.status !== 201) {
+        await created.body?.cancel();
+        return reject("access");
+      }
+      personal = true;
+    }
     if (created.status !== 201) {
       await created.body?.cancel();
-      return reject(created.status === 403 ? "access" : undefined);
+      return reject();
     }
     const { id, expiresAt } = await created.json();
     if (typeof id !== "string" || !SESSION_ID.test(id)) return reject();
     const now = Math.floor(Date.now() / 1000);
     const seconds = Math.min(SESSION_SECONDS, payload.exp! - now, Math.floor(Date.parse(expiresAt) / 1000) - now);
     if (!(seconds > 0)) return reject();
-    const session = await seal({ id, token, email: payload.email }, config, "session", seconds);
+    const session = await seal(personal ? { id, token, email: payload.email, kind: "personal" } : { id, token, email: payload.email }, config, "session", seconds);
     if (session.length > 3800) return reject();
-    return redirect("/workspace/access", cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    const signedIn = redirect(allowedReturn(next) ?? (personal ? AFTER_SIGN_IN.personal : memberReturn(next) ?? AFTER_SIGN_IN.member), cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    return previous && previous.email !== payload.email ? clearStorage(signedIn) : signedIn;
   } catch {
     return reject();
   }
@@ -209,8 +291,10 @@ export async function readGoogleSession(request: Request, env: Env = process.env
   const session = config && cookieValue(request.headers.get("cookie"), SESSION_COOKIE);
   if (!config || !session) return;
   try {
-    const { id, token, email } = await unseal(session, config, "session");
-    if (typeof id === "string" && typeof token === "string" && typeof email === "string") return { id, token, email };
+    const { id, token, email, kind } = await unseal(session, config, "session");
+    if (typeof id !== "string" || typeof token !== "string" || typeof email !== "string") return;
+    if (kind === undefined) return { id, token, email };
+    if (kind === "personal") return { id, token, email, kind };
   } catch {
     return;
   }
@@ -220,7 +304,7 @@ export function signOutGoogle(request: Request) {
   if (new URL(request.url).origin !== PRODUCTION_ORIGIN || request.headers.get("origin") !== PRODUCTION_ORIGIN) {
     return new Response(null, { status: 403, headers: sessionHeaders });
   }
-  return redirect("/sign-in", cookie(SESSION_COOKIE, "", 0), cookie(FLOW_COOKIE, "", 0));
+  return clearStorage(redirect("/sign-in", cookie(SESSION_COOKIE, "", 0), cookie(FLOW_COOKIE, "", 0)));
 }
 
 /** Sign-out: the same `Origin` check and cookies as `signOutGoogle`, after ending the session in the API. */

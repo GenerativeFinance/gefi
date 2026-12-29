@@ -69,6 +69,14 @@ describe("research protocol schema (#1268)", () => {
     expect(edited(p => { p.environment.randomness.generator = "pcg32"; })).toBeNull();
     expect(edited(p => { p.environment.randomness.generator = " "; })).toBe("environment.randomness.generator");
     expect(edited(p => { p.environment.randomness = { kind: "deterministic", generator: "pcg32" }; })).toBe("environment.randomness.generator");
+    expect(revised(p => { p.environment.randomness.streams = [54, 55]; })).toBeNull();
+    expect(revised(p => { p.environment.randomness.streams = []; })).toBe("environment.randomness.streams");
+    expect(revised(p => { p.environment.randomness.streams = [54, 55, 55]; })).toBe("environment.randomness.streams");
+    expect(edited(p => { p.environment.randomness.seeds = [42, 7, 42]; })).toBe("environment.randomness.seeds");
+    for (const key of ["seeds", "streams"]) for (const bad of [-1, true, 1.5]) {
+      expect(revised(p => { p.environment.randomness[key] = [bad]; })).toBe(`environment.randomness.${key}.0`);
+    }
+    expect(edited(p => { p.environment.randomness = { kind: "deterministic", streams: [54] }; })).toBe("environment.randomness.streams");
     expect(revised(p => { p.catalogueRevision.population = {}; })).toBe("catalogueRevision.population");
     expect(revised(p => { p.catalogueRevision.supersedes.note = "x"; })).toBe("catalogueRevision.supersedes.note");
     for (const key of ["path", "version", "sha256"]) expect(revised(p => { delete p.catalogueRevision.supersedes[key]; })).toBe(`catalogueRevision.supersedes.${key}`);
@@ -77,6 +85,24 @@ describe("research protocol schema (#1268)", () => {
     expect(revised(p => { p.data.priorAccess = { kind: "not_viewed", designation: "exploratory", statement: "Not opened." }; })).toBe("data.priorAccess.kind");
     expect(revised(p => { delete p.environment.randomness.generator; })).toBe("environment.randomness.generator");
     expect(revised(p => { p.environment.randomness = { kind: "deterministic" }; })).toBeNull();
+  });
+
+  it("lets a first catalogue version pin its own plan, and nothing else", () => {
+    const planned = (edit: (p: Json) => void) => edited(p => {
+      Object.assign(p, { experimentId: "GF-M36", cataloguePlan: { path: "evaluation/gfm_protocols/plans/GF-M36.json", sha256: "a".repeat(64) } });
+      p.environment.randomness = { kind: "deterministic" };
+      edit(p);
+    });
+    expect(planned(() => {})).toBeNull();
+    expect(planned(p => { p.cataloguePlan.path = "evaluation/gfm_protocols/GF-M36.json"; })).toBe("cataloguePlan.path");
+    expect(planned(p => { p.cataloguePlan.path = "evaluation/gfm_protocols/plans/GF-M35.json"; })).toBe("cataloguePlan.path");
+    expect(planned(p => { p.cataloguePlan.population = {}; })).toBe("cataloguePlan.population");
+    for (const key of ["path", "sha256"]) expect(planned(p => { delete p.cataloguePlan[key]; })).toBe(`cataloguePlan.${key}`);
+    expect(planned(p => { p.environment.randomness = { kind: "seeded", seeds: [1] }; })).toBe("environment.randomness.generator");
+    expect(planned(p => {
+      Object.assign(p, { version: "v2", catalogueRevision: { supersedes: { path: "evaluation/gfm_protocols/GF-M36.json", version: "v1", sha256: "a".repeat(64) }, change: "x" } });
+      p.data.priorAccess = { kind: "previously_viewed", designation: "exploratory", statement: "x" };
+    })).toBe("cataloguePlan");
   });
 
   it("matches the committed JSON Schema", () => {

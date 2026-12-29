@@ -1,0 +1,290 @@
+{
+ "experimentId": "GF-M04",
+ "experimentVersion": "v1",
+ "issue": 117,
+ "modelDefinitionId": "model-yield-curve-forecaster",
+ "protocolSha256": "acff01f37b36e7770f0e00a5fc184f239cace37eebbe8b3e8b56a00eebe4a02f",
+ "population": {
+  "study": "yield-curve-forecast-hand-2026-12-27",
+  "inputSha256": "959d85f0c6713c4e5fdbe44aa749b55db8951053791fb7e014b11c578c841c48",
+  "referenceCases": 14,
+  "modelExecutions": 217
+ },
+ "baseline": {
+  "kind": "independent exact-rational recomputation from the inputs",
+  "source": "recomputation in gfm_measures/gf_m04.py from the declared rules: the fit by orthogonal projection, the line through pairs from all differences between two pairs, each earlier forecast made again from the curves before it, and powers and logarithms of the growth of one unit of money; the study's own hand-derived checks"
+ },
+ "criteria": [
+  {
+   "id": "reference-check-agreement",
+   "metricId": "reference-check-agreement",
+   "unit": "checks",
+   "operator": "eq",
+   "threshold": 60,
+   "description": "Every hand-derived check of the frozen yield-curve-forecast-hand-2026-12-27 reference study matches (count registered when the study was frozen)"
+  },
+  {
+   "id": "status-mismatch-count",
+   "metricId": "status-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions of the study and grid that return no result, or whose curve, months, conventions or number of curves do not belong to the input"
+  },
+  {
+   "id": "factor-mismatch-count",
+   "metricId": "factor-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Next values of level, slope and curvature, or their methods, that differ from the recomputation"
+  },
+  {
+   "id": "rate-mismatch-count",
+   "metricId": "rate-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Forecast rates, changes, misses of the fit or unchanged rates that differ from the recomputation"
+  },
+  {
+   "id": "band-mismatch-count",
+   "metricId": "band-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Bands, their status or the number of earlier misses that differ from the recomputation"
+  },
+  {
+   "id": "discount-mismatch-count",
+   "metricId": "discount-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Discount factors of the forecast that differ from the recomputation"
+  },
+  {
+   "id": "implied-rate-mismatch-count",
+   "metricId": "implied-rate-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Rates implied by the last curve, or missing ones, that differ from the recomputation"
+  },
+  {
+   "id": "quote-unit-mismatch-count",
+   "metricId": "quote-unit-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which the same rates in the other unit change the result"
+  },
+  {
+   "id": "level-shift-mismatch-count",
+   "metricId": "level-shift-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which one percent more on every rate does not move every forecast and band by one percent"
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "metricId": "controlled-refusal-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Refusal changes to the base case that do not return their registered error code"
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "metricId": "reexecution-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+  }
+ ],
+ "criterionOutcomes": {
+  "reference-check-agreement": "passed",
+  "status-mismatch-count": "passed",
+  "factor-mismatch-count": "passed",
+  "rate-mismatch-count": "failed",
+  "band-mismatch-count": "passed",
+  "discount-mismatch-count": "passed",
+  "implied-rate-mismatch-count": "passed",
+  "quote-unit-mismatch-count": "passed",
+  "level-shift-mismatch-count": "passed",
+  "controlled-refusal-mismatch-count": "passed",
+  "reexecution-mismatch-count": "passed"
+ },
+ "measurement": {
+  "module": "gfm_measures/gf_m04.py",
+  "sha256": "d5bb89e0493555126e87a82944823abe3e0c8330ef3bed770b6eed3a10542668",
+  "dependencies": [
+   {
+    "module": "gfm_experiments.py",
+    "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+   },
+   {
+    "module": "gfm_measures/__init__.py",
+    "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+   },
+   {
+    "module": "gfm_s03.py",
+    "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+   },
+   {
+    "module": "gfm_s03_banking.py",
+    "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+   },
+   {
+    "module": "gfm_s03_common.py",
+    "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+   },
+   {
+    "module": "gfm_s03_grounding.py",
+    "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+   },
+   {
+    "module": "gfm_s03_project.py",
+    "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+   },
+   {
+    "module": "gfm_s03_transactions.py",
+    "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+   },
+   {
+    "module": "gfm_s03_venture.py",
+    "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+   }
+  ]
+ },
+ "metrics": [
+  {
+   "id": "reference-check-agreement",
+   "value": 60.0,
+   "unit": "checks",
+   "denominator": 60,
+   "interval": null
+  },
+  {
+   "id": "status-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 69,
+   "interval": null
+  },
+  {
+   "id": "factor-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 414,
+   "interval": null
+  },
+  {
+   "id": "rate-mismatch-count",
+   "value": 4.0,
+   "unit": "fields",
+   "denominator": 1392,
+   "interval": null
+  },
+  {
+   "id": "band-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 765,
+   "interval": null
+  },
+  {
+   "id": "discount-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 348,
+   "interval": null
+  },
+  {
+   "id": "implied-rate-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 348,
+   "interval": null
+  },
+  {
+   "id": "quote-unit-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 60,
+   "interval": null
+  },
+  {
+   "id": "level-shift-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 60,
+   "interval": null
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 23,
+   "interval": null
+  },
+  {
+   "id": "computed-executions",
+   "value": 69.0,
+   "unit": "executions",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "compared-term-count",
+   "value": 348.0,
+   "unit": "terms",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "largest-earlier-miss-bp",
+   "value": 300.0,
+   "unit": "basis points",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "real-rate-forecast-error",
+   "value": null,
+   "unit": "basis points",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 217,
+   "interval": null
+  }
+ ],
+ "unavailableMetrics": {
+  "real-rate-forecast-error": {
+   "source": "protocol",
+   "reason": "unavailable: no permitted record of real curves is part of this study"
+  }
+ },
+ "status": "failed",
+ "computation": "failed",
+ "proof": "not_run",
+ "proofScope": "unsupported_complete_workload",
+ "privacy": "not_run",
+ "environment": {
+  "python": "3.12.3",
+  "implementation": "CPython"
+ },
+ "limitations": [
+  "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+  "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+  "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+  "Passing invariants is not evidence of predictive accuracy or investment utility."
+ ]
+}

@@ -25,9 +25,15 @@ const stageLabel: Record<JobStage, string> = {
 function eventReason(event: JobState["events"][number]) {
   switch (event.reason) {
     case "lease_expired":
-      return event.stage === "queued"
-        ? "Expired lease recovered. Another attempt was queued."
+      if (event.stage === "queued")
+        return "Expired lease recovered. Another attempt was queued.";
+      return event.stage === "canceled"
+        ? "Expired lease recovered. The supervisor confirmed the requested stop."
         : "Expired lease recovered after the worker stopped.";
+    case "dispatch_redriven":
+      return "Sent again by an authorised person after the dispatch deadline passed";
+    case "lease_renewed":
+      return "Lease renewed by the worker's heartbeat";
     case "resource_limit_exceeded":
       return "Resource limit exceeded";
     case "wall_limit_exceeded":
@@ -166,7 +172,11 @@ export function JobHistory({ job }: { job: JobState }) {
       </div>
       <p data-testid="job-review-boundary">
         Reviewing or exporting this result is not offered here: the job has{" "}
-        {job.outputReceiptId ? "an output receipt, but" : "no output receipt and"}{" "}
+        {job.outputReceiptId
+          ? "an output receipt, but"
+          : stage === "completed"
+            ? "completed, but this snapshot names no output receipt and"
+            : "no output receipt and"}{" "}
         no linkage to a financial run is recorded in the job contract, so there
         is nothing reviewable to hand to evidence or reviews.
       </p>
@@ -198,7 +208,12 @@ export function JobHistory({ job }: { job: JobState }) {
           <dt>Recorded lease expiry (UTC)</dt>
           <dd>{job.leaseUntil ?? "No active lease in snapshot"}</dd>
           <dt>Output receipt</dt>
-          <dd>{job.outputReceiptId ?? "None recorded"}</dd>
+          <dd>
+            {job.outputReceiptId ??
+              (stage === "completed"
+                ? "Not named in this snapshot"
+                : "None recorded")}
+          </dd>
         </dl>
         <div
           className="tw"

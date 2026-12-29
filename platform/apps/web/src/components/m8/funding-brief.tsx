@@ -110,7 +110,7 @@ export function FundingBrief({ subject, briefId, demo, offlineState, lostState }
   return (
     <section className="col" aria-labelledby="brief-title" style={{ gap: 16 }}>
       <div className="card col">
-        <h2 className="b" id="brief-title">{FUNDING_PROJECT} · Atlas Runway Plan · funding brief</h2>
+        <h2 className="b" id="brief-title" tabIndex={-1}>{FUNDING_PROJECT} · Atlas Runway Plan · funding brief</h2>
         <ol className="steps" aria-label="Funding brief steps" style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {["Edit the brief", "Review it", "Retain the reviewed brief"].map((label, index) => (
             <li
@@ -269,6 +269,7 @@ export function FundingBrief({ subject, briefId, demo, offlineState, lostState }
           <BriefVisibility />
           <div className="acts">
             {!("limit" in receipt) && <Link className="btn p" href="/funding/requests">Your requests and pledges</Link>}
+            {!("limit" in receipt) && <Link className="btn" href="/funding/sponsored">Use it for an offer in a project</Link>}
             <button className="btn" type="button" onClick={() => edit("instrument")}>Edit this brief again</button>
             <button
               className="btn"

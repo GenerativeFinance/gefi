@@ -1,0 +1,162 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M58",
+ "slug": "pairs-trading-engine",
+ "name": "Pairs Trading Engine",
+ "version": {
+  "state": "described",
+  "version": "pairs-financing-ledger-1.1.0",
+  "file": "pairs-financing-ledger-1.1.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [
+   {"file":"pairs-financing-ledger-1.0.0.json","example":"pairs-financing-ledger-1.0.0-example.json"},
+   {"file":"pairs-trading-1.0.0.json","example":"pairs-trading-1.0.0-example.json"}
+  ],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/pairs_financing_110.py","entry":"gefi_quant.pairs_financing_110.pairs_financing"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Does the replay fit each hedge on earlier bars only, act exactly at its limits, make no trade on a price that does not move, and charge every trade its exact price move, fees, slippage, loan and money cost?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"summary.netPnl","label":"Result after all costs","kind":"money","unit":{"text":"Prices, notional values, costs and results are in whole units of the named currency, such as dollars, with decimals. They are exact and are not rounded to cents.","place":"units.amounts"}},
+   {"path":"trades","label":"Every trade with its start, end, costs and result","kind":"rows","unit":null},
+   {"path":"summary.maxDrawdown","label":"Largest fall from a high point","kind":"money","unit":{"text":"Prices, notional values, costs and results are in whole units of the named currency, such as dollars, with decimals. They are exact and are not rounded to cents.","place":"units.amounts"}}
+  ],
+  "all": {"currency":"string","formation":"object","relationshipStability":"object","falseDiscovery":"object","decisions":"array","trades":"array","rows":"array","summary":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","executionStatus","schedulePolicy","code"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"signal.y","label":"Prices of the first asset","kind":"rows","unit":null},
+   {"path":"signal.x","label":"Prices of the second asset","kind":"rows","unit":null},
+   {"path":"signal.lookbackBars","label":"Bars used for each fit","kind":"duration","unit":{"text":"Bars are counted from 0 in the order of the supplied prices. The model knows no dates.","place":"units.bars"}},
+   {"path":"signal.thresholds.entryZ","label":"Distance at which a trade starts","kind":"score","unit":{"text":"The z-score is the distance of y from the line, in standard deviations of the earlier residuals. It is not a probability.","place":"units.zScore"}},
+   {"path":"signal.thresholds.exitZ","label":"Distance at which a trade ends","kind":"score","unit":{"text":"The z-score is the distance of y from the line, in standard deviations of the earlier residuals. It is not a probability.","place":"units.zScore"}},
+   {"path":"maxEntryGrossNotional","label":"Largest value of a new trade","kind":"money","unit":{"text":"Prices, notional values, costs and results are in whole units of the named currency, such as dollars, with decimals. They are exact and are not rounded to cents.","place":"units.amounts"}},
+   {"path":"terms.y.borrowPerBar","label":"Loan rate of the first asset at each bar","kind":"rows","unit":null},
+   {"path":"terms.x.borrowPerBar","label":"Loan rate of the second asset at each bar","kind":"rows","unit":null}
+  ],
+  "all": {"currency":"string","maxEntryGrossNotional":"string","signal":"object","slippageBps":"string","terms":"object"},
+  "housekeeping": ["priceConvention","requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Prices, notional values, costs and results are in whole units of the named currency, such as dollars, with decimals. They are exact and are not rounded to cents.","source":1,"place":"units.amounts"},
+   {"text":"Every trade holds one unit of y. The quantity of x is the hedge ratio at the decision, with the opposite sign.","source":1,"place":"units.quantities"},
+   {"text":"Units of x for one unit of y, from the least-squares line y = a + b x, rounded to 12 decimals.","source":1,"place":"units.hedgeRatio"},
+   {"text":"The z-score is the distance of y from the line, in standard deviations of the earlier residuals. It is not a probability.","source":1,"place":"units.zScore"},
+   {"text":"borrowPerBar and fundingPerBar are parts of the value per bar: 0.001 is 0.1 percent. costPerUnitGross is a part of the traded value.","source":1,"place":"units.rates"},
+   {"text":"slippageBps is in basis points of the traded value, at the entry and at the exit.","source":1,"place":"units.slippage"},
+   {"text":"Bars are counted from 0 in the order of the supplied prices. The model knows no dates.","source":1,"place":"units.bars"},
+   {"text":"Means, deviations, returns and the unit-root statistic are binary numbers.","source":1,"place":"units.statistics"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give prices of two assets that move together, the number of bars for each fit, the distances at which a trade starts, ends or stops, the costs, and whether each asset can be borrowed and at what rate.",
+  "does": "At each bar the calculation fits a straight line between the two prices from earlier bars. If the gap to that line is far larger than usual, it trades against the gap, one or more bars later. It then follows the trade bar by bar, with the loan, the interest and the costs, until the gap is small again, a stop is reached or the loan is called back.",
+  "get": "You get every decision and every trade with its start, end and result, the result of each bar after costs, the largest fall, and a test of whether the two prices really move together. No order is sent.",
+  "rules": [
+   {"text":"Units of x for one unit of y, from the least-squares line y = a + b x, rounded to 12 decimals.","source":1,"place":"units.hedgeRatio"},
+   {"text":"The z-score is the distance of y from the line, in standard deviations of the earlier residuals.","source":1,"place":"units.zScore"},
+   {"text":"A decision at a bar is filled 1 to 20 bars later, and the last bar closes an open trade.","source":1,"place":"horizon"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "cases[sell_the_spread_when_it_is_too_wide].input",
+  "inputs": [
+   {"field":0,"place":"signal.y","rows":10},
+   {"field":1,"place":"signal.x","rows":10},
+   {"field":2,"place":"signal.lookbackBars","value":"6"},
+   {"field":3,"place":"signal.thresholds.entryZ","value":"2"},
+   {"field":4,"place":"signal.thresholds.exitZ","value":"0"},
+   {"field":5,"place":"maxEntryGrossNotional","value":"1000"},
+   {"field":6,"place":"terms.y.borrowPerBar","rows":10},
+   {"field":7,"place":"terms.x.borrowPerBar","rows":10},
+   {"label":"Bars between decision and trade","kind":"duration","unit":{"text":"Bars are counted from 0 in the order of the supplied prices. The model knows no dates.","place":"units.bars"},"place":"signal.fillDelayBars","value":"2"}
+  ],
+  "outputPlace": "cases[sell_the_spread_when_it_is_too_wide].observed",
+  "outputs": [
+   {"field":0,"place":"summary.netPnl","value":"2.554"},
+   {"field":1,"place":"trades","rows":1},
+   {"field":2,"place":"summary.maxDrawdown","value":"0.682"},
+   {"label":"Result of the trade before costs","kind":"money","place":"trades[0].grossPnl","value":"4"},
+   {"label":"Direction of the trade","kind":"status","place":"trades[0].direction","value":"short_spread"}
+  ],
+  "version": {"state":"recorded","text":"pairs-financing-ledger-1.1.0","source":2,"place":"cases[sell_the_spread_when_it_is_too_wide].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"The first six bars give y = 20 + 2x with a deviation of 1. At bar 6 y is 43 against 40, so z is 3. Two bars later 1 y is sold at 42 and 2 x are bought at 10: 62 in total. At the last bar y is 40 and x is 11, again 62. The result is 2 + 2 = 4. Fees are 1% of 62 twice, slippage 0.1% of 62 twice, the loan of y costs 0.001 * 42 and the money for x 0.002 * 20.","source":2,"place":"cases[sell_the_spread_when_it_is_too_wide].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"10 to 10,000 supplied closing prices per side. The replay covers 3 to 2,000 bars after the formation range. A decision at a bar is filled 1 to 20 bars later, and the last bar closes an open trade.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Every comparison with a limit, and every amount, is exact. Only the hedge is rounded, to 12 decimals, half to even.","source":1,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every price, loan flag and rate is required. A window in which x does not move, or without residuals, gives no hedge: the bar is listed with that reason and makes no decision.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Replay a trading rule on the gap between two supplied prices, with loan terms and costs, for research and review.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Placing, sizing or financing a real trade from this result.","source":1,"place":"prohibitedUses[0]"},
+   {"text":"Reading the result as an expected return, or the unit-root statistic as proof that two prices belong together.","source":1,"place":"prohibitedUses[1]"}
+  ]
+ },
+ "otherProhibitedUse": [
+  {
+   "versions": ["pairs-trading-1.0.0"],
+   "items": [
+    {"text":"Placing, routing or recommending any order, or sizing a live position, from these outputs: they are labelled research_replay_only_not_execution.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Treating the DF statistic as a cointegration conclusion without a declared critical value and multiple-testing control across pairs.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Claiming empirical or out-of-sample performance: the GF-M58 frozen-pairs synthetic attempt is inconclusive and the full GF-M58 experiment is not_run.","source":3,"place":"prohibitedUses[2]"},
+    {"text":"Use on real, licensed or customer market, borrow or funding data, or in a production workflow: no API producer, registry activation or data rights exist.","source":3,"place":"prohibitedUses[3]"}
+   ]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Prices, loan terms and rates are typed in. Nobody checked that a market offered them.","source":1,"place":"limitations[0]"},
+   {"text":"Every trade is filled in full at the closing price. The trade does not move the price, and there is no margin call.","source":1,"place":"limitations[1]"},
+   {"text":"The size limit is checked at the entry only.","source":1,"place":"limitations[2]"},
+   {"text":"The planned trades stay as they are. After a refusal or a recall no other trade takes their place.","source":1,"place":"limitations[3]"},
+   {"text":"Money from a sale earns no interest, and gains are not invested again.","source":1,"place":"limitations[4]"},
+   {"text":"The unit-root statistic is compared with the limit that you supply. It is not adjusted for the number of pairs that were tried.","source":1,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/evaluation/gfm_protocols/GF-M58.json","sha256":"e5b87e22482bc389c49908ba1bacf32c008793c8f0467f84042d61187cabc27e"},
+  {"path":"platform/services/quant-engine/declarations/pairs-financing-ledger-1.1.0.json","sha256":"872a2a3a752272f46fe8d598cc1e539a37d9a3db256a3fdb1f6bac6166b8bb2e"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/pairs-financing-110-2026-12-27-observed.json","sha256":"5eca0cccefdf12116d70afbd5bbdcdeda8e2b1e5433135f6a3975df95b093439"},
+  {"path":"platform/services/quant-engine/declarations/pairs-trading-1.0.0.json","sha256":"a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e"}
+ ]
+}

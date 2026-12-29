@@ -63,4 +63,10 @@ describe("persistence selection", () => {
     expect((await runtime.app.request("/live")).status).toBe(200);
     await runtime.repository.close();
   });
+  it("leaves the agent interface off, and refuses a value that is neither on nor off", () => {
+    const env = { GEFI_MODE: "demo", DATABASE_URL: "postgres://fixture.invalid/isolated_test", GEFI_ORGANIZATION_ID: "00000000-0000-4000-8000-000000000010" };
+    const security = { mode: "authenticated" as const, audience: "fixture", verifyIdentity: async () => ({}) };
+    expect(() => createRuntime({ ...env, GEFI_AGENT_INTERFACE: "true" }, security)).toThrow("GEFI_AGENT_INTERFACE");
+    for (const value of [undefined, "", "disabled", "enabled"]) expect(() => createRuntime({ ...env, GEFI_AGENT_INTERFACE: value }, security)).not.toThrow();
+  });
 });

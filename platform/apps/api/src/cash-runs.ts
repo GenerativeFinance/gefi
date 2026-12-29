@@ -15,6 +15,8 @@ import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
 import { currentDatasetUse, matchesCurrentDatasetBindings, snapshotAsOf } from "./dataset-rights.js";
+import { cashFiguresPermitted } from "./project-admission.js";
+import { institutionalReportMethods, type ReportSourceResult } from "./institutional-reports.js";
 import { cashReviewMethods } from "./cash-reviews.js";
 import { admitNewRunManifest, requireDataBinding, type DataRequirementResolver } from "./run-input-origin.js";
 import { assumptionChanges, assumptionConflicts, assumptionInputs, firstShortfall, type AssumptionConflict } from "./cash-explanations.js";
@@ -93,7 +95,8 @@ export type CashRunOptions = {
   producer: CashProducer;
   resolveGrants: DomainGrants;
   /** Resolve the current authorized scenario/use, governing currency and exact allowed dataset snapshots. */
-  resolvePolicy(state: MemoryStore, actor: Principal, identity: CashIdentity): z.infer<typeof Policy> | undefined | Promise<z.infer<typeof Policy> | undefined>;
+  /** `madeUnder` is the policy identity a stored run names: the answer is then that policy if it was only replaced since. */
+  resolvePolicy(state: MemoryStore, actor: Principal, identity: CashIdentity, madeUnder?: string): z.infer<typeof Policy> | undefined | Promise<z.infer<typeof Policy> | undefined>;
   /** #1266: a version declared `snapshot` is refused with `dataset_binding_required` when the policy binds no snapshot.
    * Undefined, or undefined for a version, means nothing is declared for it and no refusal applies. */
   dataRequirement?: DataRequirementResolver;
@@ -255,7 +258,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       modelId: row.modelId, scenarioId: row.scenarioId, projectId: row.projectId,
       modelVersion: parameters.modelVersion, input: parameters.input, proofRequired: manifest.body.requestedAssurance === "genuine_proof",
     });
-    const policy = await options.resolvePolicy(state, actor, Identity.parse(input));
+    const policy = await options.resolvePolicy(state, actor, Identity.parse(input), String(parameters.policyIdentity));
     if (!policy) {
       if (lapsedDatasetPolicies(state, scope, manifest.body.datasets, new Date()).length) throw new DatasetRightsLapsed(row.id);
       throw new AccessError(403, "cash_use_not_authorized");
@@ -318,7 +321,16 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     return { content: stored.content, sha256: stored.receipt.artifact.sha256 };
   }
 
-  const reviews = cashReviewMethods({
+  /** The checked bytes of one stored result, for a service that has already decided who may see them. */
+  function storedResult(state: MemoryStore, projectId: string, runId: string) {
+    const row = find(state, runId);
+    if (row.projectId !== projectId) throw new AccessError(404, "cash_run_not_found");
+    const output = state.runOutputs.find(record => record.id === row.receiptId);
+    if (!output) throw new AccessError(404, "cash_output_unavailable");
+    return bytesOf(state, row, OutputReceipt.parse(output.receipt));
+  }
+
+  const { authority, ...reviews } = cashReviewMethods({
     tenant, tx, find, allowed, readRecord,
     readBytes(state, row, record) {
       if (!record.receipt) throw new AccessError(404, "cash_output_unavailable");
@@ -326,8 +338,35 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     },
   });
 
+  /** One approved run for a report (#1552), whoever reads the report. It is checked as an assigned reviewer, whose current
+   * access an approval already requires, so a recipient without project access neither needs nor gains any. */
+  async function reportSource(state: MemoryStore, projectId: string, runId: string, reviewId: string): Promise<ReportSourceResult> {
+    const row = state.cashRuns.find(candidate => candidate.id === runId && candidate.projectId === projectId);
+    if (!row) return { ok: false, reason: "source_unknown" };
+    try {
+      const review = authority.findReview(state, row, reviewId);
+      const subject = state.users.find(candidate => candidate.id === review.reviewerIds[0])?.identitySubject;
+      if (!subject || !authority.canReview(state, review.reviewerIds[0]!, row)) return { ok: false, reason: "source_approval_lapsed" };
+      const reviewer = currentPrincipal(state, subject, tenant);
+      const current = await authority.view(state, reviewer, id => ({ tenantId: tenant, subjectId: reviewer.userId, ...options.resolveGrants(state, reviewer, id) }), row, review);
+      if (current.effectiveStatus !== "approved") return { ok: false, reason: `source_${current.effectiveStatus === "pending" ? "approval_lapsed" : current.effectiveStatus}` };
+      const { content, sha256: digestOfBytes } = bytesOf(state, row, OutputReceipt.parse(current.run.receipt));
+      // The same right that publishing a result's evidence needs (project-evidence-routes.ts).
+      const shareable = matchesCurrentDatasetBindings(state, { tenantId: tenant, projectId }, current.run.manifest.body.datasets, "marketplace_redistribution", "aggregate_metrics", new Date());
+      const dataAsOf = current.run.manifest.body.datasets.map(binding => state.datasetSnapshots.find(snapshot => snapshot.organizationId === tenant && snapshot.projectId === projectId &&
+        snapshot.id === scopedDomainId(projectId, binding.snapshotId))!.body as { asOf: string }).map(body => body.asOf).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? current.run.attempt.createdAt;
+      return { ok: true, shareable, row, review, content, sha256: digestOfBytes, inputDigest: String(current.run.manifest.body.parameters.inputDigest), limitations: current.run.limitations, dataAsOf,
+        decisions: state.cashReviewDecisions.filter(decision => decision.reviewId === review.id).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()) };
+    } catch (error) {
+      if (error instanceof AccessError) return { ok: false, reason: error instanceof DatasetRightsLapsed || error.message === "cash_use_not_authorized" || error.message === "cash_dataset_rights_unavailable" ? "source_rights_lapsed" : "source_unavailable" };
+      if (error instanceof Error && error.message === "cash_artifact_integrity_failed") return { ok: false, reason: "source_integrity_failed" };
+      throw error;
+    }
+  }
+
   return {
-    ...reviews,
+    ...reviews, storedResult,
+    reports: institutionalReportMethods({ tenant, tx, canReview: authority.canReview, holds: authority.holds, source: reportSource, permitted: (state, projectId, runId) => cashFiguresPermitted(state, tenant, projectId, runId) }),
     async execute(principal: Principal, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
       const input = CashRunInput.parse(raw);

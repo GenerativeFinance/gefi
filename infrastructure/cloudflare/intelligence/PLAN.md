@@ -13,6 +13,7 @@
 | `result` | `planned` (exit 0), `refused` (1) or `inconclusive` (3) |
 | `source`, `inputs`, `tools` | the commit; the four contract files and four tool files, each with its sha256 |
 | `production_inventory`, `pipeline_inputs` | the scanned production configurations, workspace manifest and workflow files, each with its sha256 |
+| `worker_sources` | the Worker sources and the two contracts they bundle, each with its sha256; written beside the rendered configs |
 | `rendered` | one wrangler config per Worker, by file name and sha256 |
 | `steps` | 19 ordered steps, each naming its #1606 identity and whether it is just in time, standing or external. Order: provision (D1, R2, Queue, Access app, R2 lifecycle rule), deploy (secrets by name, `wrangler deploy --dry-run` first), verify (auditor read-back; kill switch engaged), teardown (shutdown runbook, then delete in reverse) |
 | `approvals` | 10 pending decisions: owner authorization, independent review, budget, caps and retention, separate account, separate zone, live permission names, identity provider and holders, the #1281 gate rows, a usage-evidence source |
@@ -64,7 +65,6 @@ future provisioned system is the `teardown` phase of the plan.
 - **The plan is a review artifact.** Executing its steps needs every pending approval and separate authorization.
 - **Commands are text for the operator.** They are not executed, and the command for the Access application is a
   description, because Access is configured in the dashboard or through the API.
-- **`main: src/index.ts` does not exist yet.** Worker code is later work (#1595 and others), so even a filled-in
-  config would fail to build today.
-- **No real deployment has been rehearsed.** `wrangler deploy --dry-run` was not run, because wrangler is not part
-  of this folder's toolchain; this PR keeps the folder dependency-free on purpose.
+- **The Workers halt or refuse as shipped.** `WORKERS.md` lists the decisions they wait for.
+- **No real deployment has been rehearsed.** `workers/local_check.mjs` runs `wrangler deploy --dry-run` on the rendered
+  configs, which builds them and stops. It contacts no account, so placeholders, routes and permissions stay unproven.

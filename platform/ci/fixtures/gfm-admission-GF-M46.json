@@ -1,0 +1,504 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M46",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-re-acquisition-underwriter",
+    "modelVersionId": "re-underwriting-1_0_0",
+    "module": "gefi_quant.real_estate",
+    "path": "services/quant-engine/gefi_quant/real_estate.py",
+    "version": "re-underwriting-1.0.0",
+    "entry": "gefi_quant.real_estate.underwrite_acquisition",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-real_estate",
+      "sha256": "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
+      "mediaType": "text/x-python",
+      "bytes": 14444
+    }
+  },
+  "source": {
+    "revision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "digest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "e9dd400c16251f66a28442f53cc00bb808e25b7711e0ca26b261e2663726ddfe",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-re-acquisition-underwriter",
+      "modelVersionId": "re-underwriting-1_0_0",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+      "sourceDigest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-real_estate",
+        "sha256": "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
+        "mediaType": "text/x-python",
+        "bytes": 14444
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M46",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M46",
+        "experimentVersion": "v1",
+        "protocolSha256": "76010bc594ede091efe6333526685a327188c6b43fbdb681440a557563797ae0",
+        "populationInputSha256": "be86cce4ff62f1ebbf89eb426c51cae108c728a706d3e55a1039a7d7dc201b87",
+        "population": [
+          "reference-levered-two-year-hold",
+          "year-one-vacancy",
+          "selling-cost-two-percent",
+          "equity-shortfall-blocks-path",
+          "exit-below-payoff",
+          "noi-after-interest-policy",
+          "non-prepayable-loan-at-exit"
+        ],
+        "referencePlanId": "real-estate-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.real_estate",
+          "path": "services/quant-engine/gefi_quant/real_estate.py",
+          "version": "re-underwriting-1.0.0",
+          "entry": "gefi_quant.real_estate.underwrite_acquisition",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_venture.py",
+          "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M46",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "e9dd400c16251f66a28442f53cc00bb808e25b7711e0ca26b261e2663726ddfe",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 25,
+        "description": "Every hand-derived check of the frozen real-estate reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "rent-roll-reconciliation-residual-max",
+        "metricId": "rent-roll-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every reported period of computed executions (output without errorCode, including the blocked partial path; reference cases and grid points) of |grossPotentialRentMinor - sum of input annualRentMinor|, |occupiedGrossRentMinor - sum of half-even(annualRentMinor x occupancyPpm / 1e6) per rent line|, |concessionsMinor - sum of input concessionsMinor| and |effectiveRentMinor - (occupiedGrossRentMinor - concessionsMinor)|; integers from the input rent roll, never reading rentResidualMinor"
+      },
+      {
+        "id": "noi-definition-residual-max",
+        "metricId": "noi-definition-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over reported periods of computed executions of |noiMinor - (recomputed effective rent + input otherIncomeMinor - input propertyOperatingExpensesMinor)|, the declared NOI that excludes debt service, capex and income tax; plus max |noiMinor(t) of a loanDrawMinor or refinancing grid point - noiMinor(t) of reference-levered-two-year-hold|, since financing-only changes must not move NOI; never reading noiResidualMinor"
+      },
+      {
+        "id": "cash-flow-residual-max",
+        "metricId": "cash-flow-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over reported periods of computed executions of |O(t) + noiMinor - input capexMinor + debt.drawsMinor - debt.cashPaidMinor - investorDistributionMinor - closingCashMinor| and |debt.openingCashMinor - O(t)|, with O(0) = equityContributionMinor - purchasePriceMinor - acquisitionCostsMinor - initialCapexMinor and O(t) = previous closingCashMinor; and, for executions with an exit, |sum of investorCashFlows - (-equityContributionMinor + sum of distributions + exit.equityExitAfterPayoffRequirementMinor)| and |sum of propertyCashFlows - (-(purchase + acquisition costs + initial capex) + sum of (noiMinor - capexMinor) + exit.netSaleMinor)|; integers, never reading cashResidualMinor"
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "metricId": "exit-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over the exit and every exitSensitivities entry of computed executions with an exit of |grossSaleMinor - half-even(exitNextYearNoiMinor x 1e6 / cap)|, |sellingCostsMinor - (half-even(grossSaleMinor x sellingCostPpm / 1e6) + exitFixedCostMinor)|, |netSaleMinor - (grossSaleMinor - sellingCostsMinor)|, |equityExitAfterPayoffRequirementMinor - (last closingCashMinor + netSaleMinor - T)| and |exitFundingGapMinor - max(0, -equityExitAfterPayoffRequirementMinor)|, where cap is the entry's input exit cap (exitCapRatePpm, then exitCapScenariosPpm in order) and T = sum over the last reported period's debt facilities of closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor; plus |outstandingDebtAndArrearsBeforeExitMinor - T| for every computed execution; never reading exitResidualMinor"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "d19abe658619cf00bcec6678258c3f8e900b0e5c567a423e0c6b8049e302157b",
+  "attempt": {
+    "id": "GF-M46-attempt-1",
+    "runId": "GF-M46",
+    "manifestId": "e9dd400c16251f66a28442f53cc00bb808e25b7711e0ca26b261e2663726ddfe",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-26T23:41:12.153Z"
+  },
+  "receipt": {
+    "id": "GF-M46-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M46",
+    "attemptId": "GF-M46-attempt-1",
+    "manifestId": "e9dd400c16251f66a28442f53cc00bb808e25b7711e0ca26b261e2663726ddfe",
+    "modelVersionId": "re-underwriting-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M46",
+      "sha256": "37401665b369509f3659e9f4f0fe39d719949cdf7eaf23d06fda65f15e2c0f4d",
+      "mediaType": "application/json",
+      "bytes": 7553
+    },
+    "createdAt": "2026-12-26T23:41:22.453Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M46-result-1",
+    "experimentId": "GF-M46",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M46",
+      "status": "passed",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1"
+    },
+    "attemptId": "GF-M46-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "e9dd400c16251f66a28442f53cc00bb808e25b7711e0ca26b261e2663726ddfe",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c6b01b3de65c3481cb259a1bef6886b2182aa7937685f4ab59b42b572130ecef",
+    "criteriaDigest": "d19abe658619cf00bcec6678258c3f8e900b0e5c567a423e0c6b8049e302157b",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 25,
+        "unit": "checks",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "rent-roll-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "noi-definition-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "cash-flow-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 39,
+        "interval": null
+      },
+      {
+        "id": "investor-irr-reference",
+        "value": 0.10000000000022363,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "exit-cap-sensitivity",
+        "value": -200,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "leverage-sensitivity",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "vacancy-noi-sensitivity",
+        "value": -40,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unfunded-scenario-count",
+        "value": 2,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 16,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M46-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-26T23:41:12.153Z",
+    "completedAt": "2026-12-26T23:41:22.453Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M46",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M46-attempt-1",
+    "status": "passed",
+    "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "manifestId": "e9dd400c16251f66a28442f53cc00bb808e25b7711e0ca26b261e2663726ddfe",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c6b01b3de65c3481cb259a1bef6886b2182aa7937685f4ab59b42b572130ecef",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 25,
+        "description": "Every hand-derived check of the frozen real-estate reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "rent-roll-reconciliation-residual-max",
+        "metricId": "rent-roll-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every reported period of computed executions (output without errorCode, including the blocked partial path; reference cases and grid points) of |grossPotentialRentMinor - sum of input annualRentMinor|, |occupiedGrossRentMinor - sum of half-even(annualRentMinor x occupancyPpm / 1e6) per rent line|, |concessionsMinor - sum of input concessionsMinor| and |effectiveRentMinor - (occupiedGrossRentMinor - concessionsMinor)|; integers from the input rent roll, never reading rentResidualMinor"
+      },
+      {
+        "id": "noi-definition-residual-max",
+        "metricId": "noi-definition-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over reported periods of computed executions of |noiMinor - (recomputed effective rent + input otherIncomeMinor - input propertyOperatingExpensesMinor)|, the declared NOI that excludes debt service, capex and income tax; plus max |noiMinor(t) of a loanDrawMinor or refinancing grid point - noiMinor(t) of reference-levered-two-year-hold|, since financing-only changes must not move NOI; never reading noiResidualMinor"
+      },
+      {
+        "id": "cash-flow-residual-max",
+        "metricId": "cash-flow-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over reported periods of computed executions of |O(t) + noiMinor - input capexMinor + debt.drawsMinor - debt.cashPaidMinor - investorDistributionMinor - closingCashMinor| and |debt.openingCashMinor - O(t)|, with O(0) = equityContributionMinor - purchasePriceMinor - acquisitionCostsMinor - initialCapexMinor and O(t) = previous closingCashMinor; and, for executions with an exit, |sum of investorCashFlows - (-equityContributionMinor + sum of distributions + exit.equityExitAfterPayoffRequirementMinor)| and |sum of propertyCashFlows - (-(purchase + acquisition costs + initial capex) + sum of (noiMinor - capexMinor) + exit.netSaleMinor)|; integers, never reading cashResidualMinor"
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "metricId": "exit-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over the exit and every exitSensitivities entry of computed executions with an exit of |grossSaleMinor - half-even(exitNextYearNoiMinor x 1e6 / cap)|, |sellingCostsMinor - (half-even(grossSaleMinor x sellingCostPpm / 1e6) + exitFixedCostMinor)|, |netSaleMinor - (grossSaleMinor - sellingCostsMinor)|, |equityExitAfterPayoffRequirementMinor - (last closingCashMinor + netSaleMinor - T)| and |exitFundingGapMinor - max(0, -equityExitAfterPayoffRequirementMinor)|, where cap is the entry's input exit cap (exitCapRatePpm, then exitCapScenariosPpm in order) and T = sum over the last reported period's debt facilities of closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor; plus |outstandingDebtAndArrearsBeforeExitMinor - T| for every computed execution; never reading exitResidualMinor"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 25,
+        "unit": "checks",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "rent-roll-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "noi-definition-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "cash-flow-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 39,
+        "interval": null
+      },
+      {
+        "id": "investor-irr-reference",
+        "value": 0.10000000000022363,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "exit-cap-sensitivity",
+        "value": -200,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "leverage-sensitivity",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "vacancy-noi-sensitivity",
+        "value": -40,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unfunded-scenario-count",
+        "value": 2,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 16,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "37401665b369509f3659e9f4f0fe39d719949cdf7eaf23d06fda65f15e2c0f4d"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M46.json",
+    "sha256": "37401665b369509f3659e9f4f0fe39d719949cdf7eaf23d06fda65f15e2c0f4d",
+    "bytes": 7553,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M46\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 158,\n  \"modelDefinitionId\": \"model-re-acquisition-underwriter\",\n  \"protocolSha256\": \"76010bc594ede091efe6333526685a327188c6b43fbdb681440a557563797ae0\",\n  \"population\": {\n    \"study\": \"real-estate-2026-12-04\",\n    \"inputSha256\": \"be86cce4ff62f1ebbf89eb426c51cae108c728a706d3e55a1039a7d7dc201b87\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 16\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of real-estate-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 25,\n      \"description\": \"Every hand-derived check of the frozen real-estate reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"rent-roll-reconciliation-residual-max\",\n      \"metricId\": \"rent-roll-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every reported period of computed executions (output without errorCode, including the blocked partial path; reference cases and grid points) of |grossPotentialRentMinor - sum of input annualRentMinor|, |occupiedGrossRentMinor - sum of half-even(annualRentMinor x occupancyPpm / 1e6) per rent line|, |concessionsMinor - sum of input concessionsMinor| and |effectiveRentMinor - (occupiedGrossRentMinor - concessionsMinor)|; integers from the input rent roll, never reading rentResidualMinor\"\n    },\n    {\n      \"id\": \"noi-definition-residual-max\",\n      \"metricId\": \"noi-definition-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over reported periods of computed executions of |noiMinor - (recomputed effective rent + input otherIncomeMinor - input propertyOperatingExpensesMinor)|, the declared NOI that excludes debt service, capex and income tax; plus max |noiMinor(t) of a loanDrawMinor or refinancing grid point - noiMinor(t) of reference-levered-two-year-hold|, since financing-only changes must not move NOI; never reading noiResidualMinor\"\n    },\n    {\n      \"id\": \"cash-flow-residual-max\",\n      \"metricId\": \"cash-flow-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over reported periods of computed executions of |O(t) + noiMinor - input capexMinor + debt.drawsMinor - debt.cashPaidMinor - investorDistributionMinor - closingCashMinor| and |debt.openingCashMinor - O(t)|, with O(0) = equityContributionMinor - purchasePriceMinor - acquisitionCostsMinor - initialCapexMinor and O(t) = previous closingCashMinor; and, for executions with an exit, |sum of investorCashFlows - (-equityContributionMinor + sum of distributions + exit.equityExitAfterPayoffRequirementMinor)| and |sum of propertyCashFlows - (-(purchase + acquisition costs + initial capex) + sum of (noiMinor - capexMinor) + exit.netSaleMinor)|; integers, never reading cashResidualMinor\"\n    },\n    {\n      \"id\": \"exit-reconciliation-residual-max\",\n      \"metricId\": \"exit-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over the exit and every exitSensitivities entry of computed executions with an exit of |grossSaleMinor - half-even(exitNextYearNoiMinor x 1e6 / cap)|, |sellingCostsMinor - (half-even(grossSaleMinor x sellingCostPpm / 1e6) + exitFixedCostMinor)|, |netSaleMinor - (grossSaleMinor - sellingCostsMinor)|, |equityExitAfterPayoffRequirementMinor - (last closingCashMinor + netSaleMinor - T)| and |exitFundingGapMinor - max(0, -equityExitAfterPayoffRequirementMinor)|, where cap is the entry's input exit cap (exitCapRatePpm, then exitCapScenariosPpm in order) and T = sum over the last reported period's debt facilities of closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor; plus |outstandingDebtAndArrearsBeforeExitMinor - T| for every computed execution; never reading exitResidualMinor\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"rent-roll-reconciliation-residual-max\": \"passed\",\n    \"noi-definition-residual-max\": \"passed\",\n    \"cash-flow-residual-max\": \"passed\",\n    \"exit-reconciliation-residual-max\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_venture.py\",\n    \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 25.0,\n      \"unit\": \"checks\",\n      \"denominator\": 25,\n      \"interval\": null\n    },\n    {\n      \"id\": \"rent-roll-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 27,\n      \"interval\": null\n    },\n    {\n      \"id\": \"noi-definition-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 27,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cash-flow-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 27,\n      \"interval\": null\n    },\n    {\n      \"id\": \"exit-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 39,\n      \"interval\": null\n    },\n    {\n      \"id\": \"investor-irr-reference\",\n      \"value\": 0.10000000000022363,\n      \"unit\": \"annual rate\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"exit-cap-sensitivity\",\n      \"value\": -200.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"leverage-sensitivity\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"vacancy-noi-sensitivity\",\n      \"value\": -40.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unfunded-scenario-count\",\n      \"value\": 2.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 16,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

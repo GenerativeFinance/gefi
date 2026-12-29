@@ -1,0 +1,144 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M03",
+ "slug": "sentiment-from-filings",
+ "name": "Sentiment from Filings",
+ "version": {
+  "state": "described",
+  "version": "filing-sentiment-1.1.0",
+  "file": "filing-sentiment-1.1.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [
+   {"file":"filing-sentiment-1.0.0.json","example":"filing-sentiment-1.0.0-example.json"},
+   {"file":"sentiment-calibration-1.0.0.json","example":"sentiment-calibration-1.0.0-example.json"}
+  ],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/filing_sentiment_110.py","entry":"gefi_quant.filing_sentiment_110.analyse_filing"}
+ },
+ "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"aggregates.netTone","label":"Net tone of the text","kind":"number","unit":{"text":"Positive minus negative terms, divided by both together: from -1 to 1. Empty without such a term. It is not a probability.","place":"units.netTone"}},
+   {"path":"spans","label":"Sentences marked, each with its evidence words","kind":"rows","unit":null},
+   {"path":"aggregates.per1000Words.negative","label":"Negative words per thousand words","kind":"number","unit":{"text":"Terms for every 1,000 words of the sections that were read. Empty without words.","place":"units.per1000Words"}}
+  ],
+  "all": {"measurementStatus":"string","filing":"object","lexicon":"object","sections":"array","spans":"array","aggregates":"object","previousComparison":"null|object","previousExcluded":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","classProbabilities","calibrationStatus","limitations","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"filing.sections","label":"Sections of the filing","kind":"rows","unit":null},
+   {"path":"lexicon.categories.negative","label":"Words counted as negative","kind":"text","unit":null},
+   {"path":"lexicon.categories.positive","label":"Words counted as positive","kind":"text","unit":null},
+   {"path":"negationWindow","label":"How many words back a negation is looked for","kind":"number","unit":null},
+   {"path":"previousFilings","label":"Earlier filings to compare with","kind":"rows","unit":null}
+  ],
+  "all": {"filing":"object","lexicon":"object","previousFilings":"array","negationWindow":"integer"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"start and end count the signs (Unicode code points) of the section text from 0. end is the place after the last sign.","source":0,"place":"units.place"},
+   {"text":"Counts are whole numbers of terms. The longest term at a place counts, and terms do not overlap. A sentence with more than one label is listed once for each label, with the same terms.","source":0,"place":"units.counts"},
+   {"text":"Positive minus negative terms, divided by both together: from -1 to 1. Empty without such a term. It is not a probability.","source":0,"place":"units.netTone"},
+   {"text":"Terms for every 1,000 words of the sections that were read. Empty without words.","source":0,"place":"units.per1000Words"},
+   {"text":"Signs in the sections that were read, as a fraction of all signs. It says nothing about the source itself.","source":0,"place":"units.sourceCoverage"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the text of a filing by section, a word list with categories, and earlier filings of the same company if you have them.",
+  "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word in the same sentence turns it into a negative one. Sections that cannot be read are left out with a reason.",
+  "get": "You get the marked sentences with their evidence words, the counts for each category, the net tone and the share of the text that was measured.",
+  "rules": [
+   {"text":"Positive minus negative terms, divided by both together: from -1 to 1.","source":0,"place":"units.netTone"},
+   {"text":"A sentence ends at . ! or ? before a space, and at an empty line.","source":0,"place":"limitations[1]"},
+   {"text":"A negation turns only positive words, and only within the stated number of words before them.","source":0,"place":"limitations[2]"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"filing.sections","rows":1},
+   {"field":1,"place":"lexicon.categories.negative","values":["fall","loss","profit warning"]},
+   {"field":2,"place":"lexicon.categories.positive","values":["rose","improve","gains","record profit"]},
+   {"field":3,"place":"negationWindow","value":"3"},
+   {"field":4,"place":"previousFilings","rows":1},
+   {"label":"Text of the section","kind":"text","place":"filing.sections[0].text","value":"Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"aggregates.netTone","value":"0.000000000000"},
+   {"field":1,"place":"spans","rows":4},
+   {"field":2,"place":"aggregates.per1000Words.negative","value":"125.000000000000"},
+   {"label":"Positive words counted","kind":"count","unit":{"text":"Counts are whole numbers of terms.","place":"units.counts"},"place":"aggregates.termCounts.positive","value":"2"},
+   {"label":"Negative words counted","kind":"count","unit":{"text":"Counts are whole numbers of terms.","place":"units.counts"},"place":"aggregates.termCounts.negative","value":"2"}
+  ],
+  "version": {"state":"recorded","text":"filing-sentiment-1.1.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"made-up-words","source":1,"place":"input.lexicon.id","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One filing at its time of publication. The previous filing is the latest one of the same company that appeared before it. Nothing is said about later prices or returns.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {"state":"recorded","items":[{"text":"Exact fractions, written with 12 decimals, half to even.","source":0,"place":"rounding"}]},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A section in another language, without text, with more than 1 percent unreadable signs, or a scan with fewer letters than half its signs is left out with its reason. If one of the two filings could not be read, the change is empty and not zero.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Count the words of a supplied list in supplied English texts, and show the sentences they stand in.","source":0,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Trading, credit or other decisions on the tone of a text.","source":0,"place":"prohibitedUses[0]"},
+   {"text":"Reading netTone as a probability or as the opinion of a reader.","source":0,"place":"prohibitedUses[1]"},
+   {"text":"Using a word list or a filing without the right to do so.","source":0,"place":"prohibitedUses[2]"}
+  ]
+ },
+ "otherProhibitedUse": [
+  {
+   "versions": ["sentiment-calibration-1.0.0"],
+   "items": [
+    {"text":"Evidence that a sentiment score predicts returns or has investment value.","source":2,"place":"prohibitedUses[0]"},
+    {"text":"Release or approval of a classifier without a registered experiment on a permitted corpus.","source":2,"place":"prohibitedUses[1]"}
+   ]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"It counts words from a list. It does not understand the text, and it was not compared with labels from people.","source":0,"place":"limitations[0]"},
+   {"text":"A sentence ends at . ! or ? before a space, and at an empty line. An abbreviation such as U.S. therefore ends a sentence too.","source":0,"place":"limitations[1]"},
+   {"text":"A negation turns only positive words, and only within the stated number of words before them. Negations of more than one word have no effect.","source":0,"place":"limitations[2]"},
+   {"text":"Words are the letters A to Z with hyphens and apostrophes. A letter with an accent ends a word.","source":0,"place":"limitations[3]"},
+   {"text":"The result repeats passages of the filing, so it is as confidential as the filing.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"lexicon counts, not a validated classifier","source":1,"place":"output.limitations[0]"},
+  {"text":"no generated explanations","source":1,"place":"output.limitations[1]"},
+  {"text":"no return prediction","source":1,"place":"output.limitations[2]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","sha256":"14decd3fdce61f44da543f68393a6ae05414002ca29456fb8ded0efbac256977"},
+  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0-example.json","sha256":"29d50b659f8420e647c5782721438d0ef471cba6eae6254f6061c6990e12af52"},
+  {"path":"platform/services/quant-engine/declarations/sentiment-calibration-1.0.0.json","sha256":"03a5660d6e9136278192d07069ed4b3683dd84afd7adc1fedf4424d19cb00374"}
+ ]
+}

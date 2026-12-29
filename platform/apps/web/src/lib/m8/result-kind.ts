@@ -3,6 +3,7 @@
  * exactly one of these five labels, in words, beside its title and in the context bar. Pure data and
  * rules; no React, so the public site, workspace and tests read the same table.
  */
+import type { Axis } from "@/components/m8/shell";
 import type { RunSnapshot } from "./model-workspace.ts";
 
 export type ResultKind = "historical_study" | "research_specification" | "demo_fixture" | "browser_local" | "authorized_run";
@@ -21,7 +22,7 @@ export type ResultKindInfo = Readonly<{
   export: string;
   /** Explanatory card rows: [term, value]. */
   rows: readonly (readonly [string, string])[];
-  /** True only when results with this label can be produced today. */
+  /** True only when a page that uses these labels can show such a result today. */
   available: boolean;
 }>;
 
@@ -65,15 +66,15 @@ export const RESULT_KINDS: Readonly<Record<ResultKind, ResultKindInfo>> = Object
     available: true,
   },
   authorized_run: {
-    kind: "authorized_run", label: "Authorized run", chipText: "Authorized run · saved", tag: "Not connected",
+    kind: "authorized_run", label: "Authorized run", chipText: "Authorized run · saved", tag: "Not on these pages",
     privacyScope: "People with access to the project", survivesReload: "Yes, for people who still have access",
-    reviewAllowed: "With a recorded decision and receipt; the review service is not connected",
-    export: "Authorized report version; the report service is not connected",
+    reviewAllowed: "With a recorded decision and receipt; the demo pages are not connected to the review service",
+    export: "Authorized report version; the demo pages are not connected to the report service",
     rows: [["What it is", "A run recorded by the workspace service for people with access"],
       ["Numbers", "Stored with the run; reloaded exactly"],
       ["Identifier", "A durable run ID with model, assumptions and dataset versions"],
       ["Survives reload", "Yes, for people who still have access"],
-      ["Today", "Saved runs are not connected, so no result carries this label yet"]],
+      ["Today", "The demo and results pages cannot open a saved run, so none of their results carries this label yet. Stored cash runs open on the authorized cash page, for people with access to the project"]],
     available: false,
   },
 });
@@ -90,6 +91,19 @@ const PRIVACY_RANK: Readonly<Record<ComparableKind, number>> = { demo_fixture: 0
 export function comparisonResultKind(a: ComparableKind, b: ComparableKind): ComparableKind {
   return PRIVACY_RANK[a] >= PRIVACY_RANK[b] ? a : b;
 }
+
+/** The four header labels of a page about runway runs, in the words of the results pages. */
+export const resultAxes = (data: string, compute: string): Axis[] => [
+  { icon: "db", label: "Data", value: data },
+  { icon: "cpu", label: "Compute", value: compute },
+  { icon: "shield", label: "Verification", value: "Not integrated" },
+  { icon: "flag", label: "Environment", value: "Research" },
+];
+
+/** Header labels for the runs a page shows, the more private label of the two; a page that cannot open its run shows no result. */
+export const runAxes = (run?: Pick<RunSnapshot, "origin">, compare = run): Axis[] => run && compare
+  ? resultAxes(RESULT_KINDS[comparisonResultKind(runResultKind(run), runResultKind(compare))].chipText, "Local calculation")
+  : resultAxes("Run not resolved", "None");
 
 /** Rows for “How an authorized run differs from a browser-local run”: behaviour, browser-local, authorized. */
 export const AUTHORIZED_VS_LOCAL: readonly (readonly [string, string, string])[] = [

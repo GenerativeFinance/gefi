@@ -230,7 +230,8 @@ const R = (() => {
     };
   }
 
-  function downstreamUse(r, currentDigest, now, revokedCounts = true) {
+  // an approval given while the reviewer had access keeps counting for its exact version after that access ends
+  function downstreamUse(r, currentDigest, now) {
     const ds = standing(r),
       name = (g) => r.reviewers.find((x) => x.grantId === g).reviewerId;
     const conditions = ds.flatMap((d) =>
@@ -246,7 +247,7 @@ const R = (() => {
       }),
     );
     const approvals = ds
-      .filter((d) => (d.decision === "approve" || d.decision === "approve_with_conditions") && (revokedCounts || !revokedAt(r, d.grantId)))
+      .filter((d) => d.decision === "approve" || d.decision === "approve_with_conditions")
       .map((d) => name(d.grantId))
       .sort();
     const dissent = ds
@@ -634,7 +635,6 @@ const START = () => ({
   view: "",
   tgt: "osei",
   to: "varga",
-  cnt: true,
   cs: "",
   ca: false,
   wi: false,
@@ -695,8 +695,8 @@ export class Screen extends ScreenLogic {
         .map((x) => x.reviewerId)
         .filter((w) => !OWN(r, w) && gate(w, r) === "recorded")
         .sort();
-    const usageOf = (r, cnt = s.cnt, n = now) => {
-        const U = R.downstreamUse(r, curD, n, cnt),
+    const usageOf = (r, n = now) => {
+        const U = R.downstreamUse(r, curD, n),
           w = has(r, "withdraw_submission");
         return { ...U, ...(w ? { status: "withdrawn", allowed: false } : {}), outstanding: waits(r) };
       },
@@ -826,7 +826,7 @@ export class Screen extends ScreenLogic {
     const gonC = [
       ...(s.rec2
         ? [
-            ...CONDS(s.rec, usageOf(s.rec, true, has(s.rec, "supersede").at)).map((c) => ({
+            ...CONDS(s.rec, usageOf(s.rec, has(s.rec, "supersede").at)).map((c) => ({
               brief: c.brief,
               t:
                 c.brief +
@@ -888,8 +888,8 @@ export class Screen extends ScreenLogic {
     const stop = "var(--bad)",
       trav = "var(--wa)",
       fine = "var(--prit)",
-      lost = R.standing(live)
-        .filter((d) => /^approve/.test(d.decision) && R.revokedAt(live, d.grantId) && !s.cnt)
+      gone = R.standing(live)
+        .filter((d) => /^approve/.test(d.decision) && R.revokedAt(live, d.grantId))
         .map((d) => live.reviewers.find((x) => x.grantId === d.grantId).reviewerId);
     const earlier = s.rec2 ? usageOf(s.rec).dissent.filter((d) => !OWN(s.rec2, d.reviewerId)) : [],
       saidOf = (d) =>
@@ -929,7 +929,12 @@ export class Screen extends ScreenLogic {
                 : u.approvals.length < need
                   ? " Nobody else is waiting to decide."
                   : "") +
-          (lost.length ? " The approval by " + pplOf(lost) + " is not counted, because their access ended." : ""),
+          gone
+            .map(
+              (w) =>
+                " " + NM(w) + "\u2019s access ended on " + DAY(ENDED(live, w)) + ". Their approval still counts for this exact version.",
+            )
+            .join(""),
       },
       ...(cs.length
         ? cs.map((c) => ({
@@ -968,7 +973,13 @@ export class Screen extends ScreenLogic {
         ...keep,
         ...(keep.includes("osei") || keep.includes("varga") ? [] : able.filter((w) => w === "osei" || w === "varga").slice(0, 1)),
       ],
-      plan = [...indep, ...able.filter((w) => !indep.includes(w)).slice(0, Math.max(0, need - indep.length))];
+      // an approver whose access ended is replaced by somebody new, never by fewer reviewers
+      plan = [
+        ...indep,
+        ...able.filter((w) => !indep.includes(w)).slice(0, Math.max(0, need - indep.length, gone.length - (indep.length - keep.length))),
+      ],
+      noNew = gone.length > 0 && plan.length === keep.length,
+      cannot = plan.length < 2 || noNew;
     const step = (() => {
       const cO = cs.filter((c) => c.st === "open"),
         cR = cs.filter((c) => c.st === "expired" || c.st === "reassess"),
@@ -976,7 +987,7 @@ export class Screen extends ScreenLogic {
         fresh =
           s.term === 2
             ? "a further changed submission and review are needed. This demo stops at revision 2."
-            : plan.length < 2
+            : cannot
               ? few
               : "R. Lindqvist changes the submission and A. Okafor opens a new review.";
       if (wd) return "Next step: R. Lindqvist would have to submit again. That is not part of this demo, so use Reset demo to continue.";
@@ -984,10 +995,10 @@ export class Screen extends ScreenLogic {
         return (
           "Next step: keep " +
           (cs.length || gonC.length ? "the condition and " : "") +
-          "any dissent attached wherever RUN-2292 is used. Whether this approval is enough for memo RPT-0042 or a funding submission is an owner decision."
+          "any dissent attached wherever RUN-2292 is used. Memo RPT-0042 and a funding submission each need their own review first."
         );
       if (u.status === "stale_revision")
-        return "Next step: " + (plan.length < 2 ? few : "A. Okafor opens REV-0132 on revision 2. No approval is copied.");
+        return "Next step: " + (cannot ? few : "A. Okafor opens REV-0132 on revision 2. No approval is copied.");
       if (u.status === "pending") {
         const p2 = u.outstanding,
           miss = need - u.approvals.length,
@@ -1190,14 +1201,12 @@ export class Screen extends ScreenLogic {
                   DAY(mv_.at) +
                   "."
                 : yes
-                  ? c_
-                    ? (vr === live && offRev ? "Counts for revision 1 only. " : "Counts. ") +
-                      DEC[d.decision][0] +
-                      " on " +
-                      DAY(d.at) +
-                      "." +
-                      (en ? " Access ended " + DAY(en) + ". The approval keeps counting under the rule selected below." : "")
-                    : "Does not count. Approved on " + DAY(d.at) + ", but access ended " + DAY(en) + "."
+                  ? (vr === live && offRev ? "Counts for revision 1 only. " : "Counts. ") +
+                    DEC[d.decision][0] +
+                    " on " +
+                    DAY(d.at) +
+                    "." +
+                    (en ? " Access ended " + DAY(en) + ". The approval still counts for this exact version." : "")
                   : d
                     ? "Does not count. " +
                       DEC[d.decision][0] +
@@ -1423,7 +1432,9 @@ export class Screen extends ScreenLogic {
         return {
           a,
           b: MON({ currency: q, minor: c }) + ", closed " + DAY(d),
-          c: { met: "Met", reassess: "Needs a new decision" }[U.conditions[0].state] + (U.allowed ? ", so the result may be used" : ""),
+          c:
+            { met: "Met", reassess: "Needs a new decision" }[U.conditions[0].state] +
+            (U.allowed ? ", so the result may be used for the board cash section" : ""),
           k: U.allowed ? fine : stop,
         };
       });
@@ -1456,7 +1467,7 @@ export class Screen extends ScreenLogic {
               " in this simulation. " +
               (own
                 ? "Their decision stays in the history with name and date." +
-                  (/^approve/.test(own.decision) ? "" : " The dissent still travels.")
+                  (/^approve/.test(own.decision) ? " The approval still counts for this exact version." : " The dissent still travels.")
                 : "They hold no decision, so A. Okafor can still hand the place over.") +
               " May the result be used? " +
               answer(usageOf(r), r)
@@ -1468,17 +1479,6 @@ export class Screen extends ScreenLogic {
               ". " +
               NM(s.to) +
               " has to decide for themselves.",
-        );
-      };
-    const gone = R.standing(live)
-        .filter((d) => /^approve/.test(d.decision) && R.revokedAt(live, d.grantId))
-        .map((d) => live.reviewers.find((x) => x.grantId === d.grantId).reviewerId),
-      both = (c) => {
-        const U = usageOf(live, c);
-        return (
-          APR(U.approvals.length) +
-          ", " +
-          (U.allowed ? "may be used" : "may not be used" + (U.status === "pending" ? "" : ", because " + whyNot(U, live)))
         );
       };
     // changed submission and new review
@@ -1510,8 +1510,13 @@ export class Screen extends ScreenLogic {
       foc("rp1551");
     };
     const openGo = () => {
-      if (who === "okafor" && s.term === 2 && !wd && plan.length < 2) {
-        say_("rp", "Not opened. Fewer than two reviewers still have access, so two approvals could never be reached.");
+      if (who === "okafor" && s.term === 2 && !wd && cannot) {
+        say_(
+          "rp",
+          plan.length < 2
+            ? "Not opened. Fewer than two reviewers still have access, so two approvals could never be reached."
+            : "Not opened. The access of " + pplOf(gone) + " ended, and nobody new is left to take that place.",
+        );
         return;
       }
       send(
@@ -1645,7 +1650,7 @@ export class Screen extends ScreenLogic {
               : u.status === "pending"
                 ? "RUN-2292 is not approved: " + nAp + "." + (whyNot(u, live) ? " Also, " + whyNot(u, live) + "." : "")
                 : nAp + ", but " + whyNot(u, live) + "."),
-      tgtO = u.allowed ? "Reviewed for the board cash section only. Use here is an owner decision" : no_;
+      tgtO = u.allowed ? "Not covered. This use needs its own review" : no_;
     const pickDay = DAYS.map((d, i) =>
       ch(s.day === i, DAY(d) + (i < s.lock ? " (passed)" : ""), () => {
         if (i === s.day) return;
@@ -1867,7 +1872,15 @@ export class Screen extends ScreenLogic {
               ]
             : []),
           ["Scope", "Board cash section"],
-          ["Approved by", u.approvals.length ? pplOf(u.approvals) + (offRev ? ", for revision 1 only" : "") : wd ? "Nobody" : "Nobody yet"],
+          [
+            "Approved by",
+            u.approvals.length
+              ? AND(u.approvals.map((w) => NM(w) + (gone.includes(w) ? " (access ended " + DAY(ENDED(live, w)) + ")" : ""))) +
+                (offRev ? ", for revision 1 only" : "")
+              : wd
+                ? "Nobody"
+                : "Nobody yet",
+          ],
           ["Dissent", u.dissent.length ? u.dissent.map(saidOf).join(" ") : "None in force"],
           ...(earlier.length ? [["Earlier dissent", "REV-0131, not answered. " + earlier.map(saidOf).join(" ")]] : []),
           ["Condition", cs.length ? cs.map((c) => c.id + ": bridge of " + c.terms + ". " + c.word + ".").join(" ") : "None in force"],
@@ -1882,12 +1895,12 @@ export class Screen extends ScreenLogic {
                 c:
                   "Version 1 leaves the downside out. The open draft includes it and " +
                   (u.allowed
-                    ? "is no longer held back by " + lid + "."
+                    ? "stays blocked, because " + lid + " covers the board cash section only."
                     : wd
                       ? "stays blocked, because the submission was withdrawn."
                       : offRev
-                        ? "stays blocked until a review covers revision " + s.term + "."
-                        : "stays blocked by " + lid + "."),
+                        ? "stays blocked. No review covers revision " + s.term + ", and this memo needs its own."
+                        : "stays blocked. " + lid + " is not approved, and this memo needs its own review."),
               },
           { a: "Funding submission", b: tgtO, c: "Nothing is submitted from here." },
           {
@@ -1906,21 +1919,19 @@ export class Screen extends ScreenLogic {
         revGo: () => adm("access"),
         movGo: () => adm("move"),
         ac: mAt("ac"),
-        cnts: [
-          ch(s.cnt, "It keeps counting (proposed review rules)", () => set({ cnt: true, ...clr })),
-          ch(!s.cnt, "It stops counting (rule for stored cash reviews today)", () => set({ cnt: false, ...clr })),
-        ],
         cntT: gone.length
           ? "The access of " +
             pplOf(gone) +
-            " ended after they approved. If the approval keeps counting: " +
-            both(true) +
-            ". If it stops counting: " +
-            both(false) +
-            ". This page now uses: it " +
-            (s.cnt ? "keeps" : "stops") +
-            " counting."
-          : "No approver on " + lid + " has lost access, so both rules give the same answer now: " + both(true) + ".",
+            " ended after they approved. " +
+            (gone.length > 1 ? "Their approvals still count" : "That approval still counts") +
+            " for revision " +
+            (s.rec2 ? 2 : 1) +
+            ", so " +
+            lid +
+            " has " +
+            APR(u.approvals.length) +
+            "."
+          : "No approver on " + lid + " has lost access. " + lid + " has " + APR(u.approvals.length) + ".",
         cur: wd ? "Last submitted" : "Current",
         cmT: wd
           ? wdT +
@@ -1960,7 +1971,9 @@ export class Screen extends ScreenLogic {
         plT:
           plan.length < 2
             ? "Too few reviewers still have access, so it could not be opened now."
-            : "It copies no decision. It would start with 0 of 2 approvals and these reviewers: " + pplOf(plan) + ".",
+            : noNew
+              ? "The access of " + pplOf(gone) + " ended, and nobody new is left to take that place, so it could not be opened now."
+              : "It copies no decision. It would start with 0 of 2 approvals and these reviewers: " + pplOf(plan) + ".",
         css: CS.map(([k, t]) => ch(s.cs === k, t, () => set({ cs: s.cs === k ? "" : k }))),
         csO: !!s.cs,
         csL: cSel.l,

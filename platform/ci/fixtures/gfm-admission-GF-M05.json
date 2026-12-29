@@ -1,0 +1,722 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M05",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-commodities-flow-nowcast",
+    "modelVersionId": "commodity-flow-interface-1_1_0",
+    "module": "gefi_quant.commodity_flow_110",
+    "path": "services/quant-engine/gefi_quant/commodity_flow_110.py",
+    "version": "commodity-flow-interface-1.1.0",
+    "entry": "gefi_quant.commodity_flow_110.estimate_observed_flows",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-commodity_flow_110",
+      "sha256": "c29f1e64ce2841df3be6f0f8f42ffd05ca7c3d49a131e2261c73e01e4a827863",
+      "mediaType": "text/x-python",
+      "bytes": 9616
+    }
+  },
+  "source": {
+    "revision": "81e211e461a5bb9ffc9365897cb6a658f380fa86",
+    "digest": "80a5e2c3ad5fd4cfe54e603f6b3b22e13702d7bc22e82cfeca2c45cead9ee7fb"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "3506f954739d65afa99aa9cd3eb4883ecfc6a9d599fd288934db648dc952ea3a",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-commodities-flow-nowcast",
+      "modelVersionId": "commodity-flow-interface-1_1_0",
+      "sourceRevision": "81e211e461a5bb9ffc9365897cb6a658f380fa86",
+      "sourceDigest": "80a5e2c3ad5fd4cfe54e603f6b3b22e13702d7bc22e82cfeca2c45cead9ee7fb",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-commodity_flow_110",
+        "sha256": "c29f1e64ce2841df3be6f0f8f42ffd05ca7c3d49a131e2261c73e01e4a827863",
+        "mediaType": "text/x-python",
+        "bytes": 9616
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M05",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M05",
+        "experimentVersion": "v1",
+        "protocolSha256": "78ec31d4d011fcdd3b3c5d603b9a376d870fa6cbdeb64f9aac93cfe2533802d6",
+        "populationInputSha256": "2b9645cb95c748a4be036f478cc1ca9b5ff5b4e5534136dd6a0fd4aed842be23",
+        "population": [
+          "two_records_of_one_ship",
+          "one_ship_whose_record_changes_twice",
+          "between_the_two_changes",
+          "before_the_first_change",
+          "a_quantity_that_is_corrected",
+          "a_ship_that_has_not_arrived",
+          "received_at_the_moment_of_arrival",
+          "two_voyages_a_day_apart",
+          "two_voyages_with_a_shorter_limit",
+          "the_same_source_twice",
+          "ais_before_satellites",
+          "a_sunday_and_a_monday",
+          "a_week_that_begins_in_the_old_year",
+          "cubic_metres_of_oil",
+          "one_cubic_metre",
+          "tonnes_of_oil",
+          "tonnes_of_oil_without_a_factor",
+          "a_factor_that_cannot_be_right",
+          "a_factor_that_repeats_the_definition",
+          "a_port_outside_every_corridor",
+          "exactly_the_lowest_share",
+          "the_last_day_of_the_calendar",
+          "two_corrections_of_one_record",
+          "a_correction_of_another_ship",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "commodity-flow-110-2026-12-28",
+        "producer": {
+          "module": "gefi_quant.commodity_flow_110",
+          "path": "services/quant-engine/gefi_quant/commodity_flow_110.py",
+          "version": "commodity-flow-interface-1.1.0",
+          "entry": "gefi_quant.commodity_flow_110.estimate_observed_flows",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m05.py",
+          "sha256": "bbeca37c2d8ad6107ca43b3159e010e961960e5346d5ed3cdd6f84f6f2a59939",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M05",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "3506f954739d65afa99aa9cd3eb4883ecfc6a9d599fd288934db648dc952ea3a",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 80,
+        "description": "Every hand-derived check of the frozen commodity-flow-110-2026-12-28 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose time, cells or price state do not belong to the input"
+      },
+      {
+        "id": "record-count-mismatch-count",
+        "metricId": "record-count-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Numbers of records received later, replaced, not confirmed, not placed or joined that differ from the recomputation"
+      },
+      {
+        "id": "voyage-mismatch-count",
+        "metricId": "voyage-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Voyages whose record, corridor, week, source, joined records or conversion differ from the recomputation"
+      },
+      {
+        "id": "voyage-quantity-mismatch-count",
+        "metricId": "voyage-quantity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Quantities and relative errors of voyages that differ from the recomputation as exact fractions"
+      },
+      {
+        "id": "cell-quantity-mismatch-count",
+        "metricId": "cell-quantity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Weekly observed quantities and numbers of voyages that differ from the recomputation"
+      },
+      {
+        "id": "coverage-mismatch-count",
+        "metricId": "coverage-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Shares of ships seen, their states, estimates and limits that differ from the recomputation"
+      },
+      {
+        "id": "record-order-mismatch-count",
+        "metricId": "record-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which records, coverage and conversions in reverse order change the answer"
+      },
+      {
+        "id": "later-record-mismatch-count",
+        "metricId": "later-record-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which other quantities and ports in records received after the cutoff change the answer"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "fc49ff3e1f8e75156eff1e9b9aa2191bf6143ad4e55fe958485e59d2c4d82977",
+  "attempt": {
+    "id": "GF-M05-attempt-1",
+    "runId": "GF-M05",
+    "manifestId": "3506f954739d65afa99aa9cd3eb4883ecfc6a9d599fd288934db648dc952ea3a",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-28T09:29:10.466Z"
+  },
+  "receipt": {
+    "id": "GF-M05-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M05",
+    "attemptId": "GF-M05-attempt-1",
+    "manifestId": "3506f954739d65afa99aa9cd3eb4883ecfc6a9d599fd288934db648dc952ea3a",
+    "modelVersionId": "commodity-flow-interface-1_1_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M05",
+      "sha256": "4110f467f156fd15f966d9784f450f5fa331d871135501a82fcd960624dac793",
+      "mediaType": "application/json",
+      "bytes": 9606
+    },
+    "createdAt": "2026-12-28T09:29:56.435Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M05-result-1",
+    "experimentId": "GF-M05",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M05",
+      "status": "passed",
+      "sourceRevision": "81e211e461a5bb9ffc9365897cb6a658f380fa86"
+    },
+    "attemptId": "GF-M05-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "3506f954739d65afa99aa9cd3eb4883ecfc6a9d599fd288934db648dc952ea3a",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c03d36f8c28f65adbea9ad7507d3df0e7833eb740a59c49884facff2a41b704a",
+    "criteriaDigest": "fc49ff3e1f8e75156eff1e9b9aa2191bf6143ad4e55fe958485e59d2c4d82977",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 80,
+        "unit": "checks",
+        "denominator": 80,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 52,
+        "interval": null
+      },
+      {
+        "id": "record-count-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 260,
+        "interval": null
+      },
+      {
+        "id": "voyage-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 2674,
+        "interval": null
+      },
+      {
+        "id": "voyage-quantity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 874,
+        "interval": null
+      },
+      {
+        "id": "cell-quantity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3192,
+        "interval": null
+      },
+      {
+        "id": "coverage-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 6384,
+        "interval": null
+      },
+      {
+        "id": "record-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 32,
+        "interval": null
+      },
+      {
+        "id": "later-record-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 18,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 28,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 52,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "record-count",
+        "value": 1766,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "voyage-count",
+        "value": 437,
+        "unit": "voyages",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "replaced-record-count",
+        "value": 310,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "volume-mean-absolute-error",
+        "value": null,
+        "unit": "tonnes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "price-impact-error",
+        "value": null,
+        "unit": "currency per unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 135,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M05-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-28T09:29:10.466Z",
+    "completedAt": "2026-12-28T09:29:56.435Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric price-impact-error has no value (protocol): unavailable: no price model belongs to this version",
+      "metric volume-mean-absolute-error has no value (protocol): unavailable: the study holds no measured quantities"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M05",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M05-attempt-1",
+    "status": "passed",
+    "sourceRevision": "81e211e461a5bb9ffc9365897cb6a658f380fa86",
+    "manifestId": "3506f954739d65afa99aa9cd3eb4883ecfc6a9d599fd288934db648dc952ea3a",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c03d36f8c28f65adbea9ad7507d3df0e7833eb740a59c49884facff2a41b704a",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 80,
+        "description": "Every hand-derived check of the frozen commodity-flow-110-2026-12-28 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose time, cells or price state do not belong to the input"
+      },
+      {
+        "id": "record-count-mismatch-count",
+        "metricId": "record-count-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Numbers of records received later, replaced, not confirmed, not placed or joined that differ from the recomputation"
+      },
+      {
+        "id": "voyage-mismatch-count",
+        "metricId": "voyage-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Voyages whose record, corridor, week, source, joined records or conversion differ from the recomputation"
+      },
+      {
+        "id": "voyage-quantity-mismatch-count",
+        "metricId": "voyage-quantity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Quantities and relative errors of voyages that differ from the recomputation as exact fractions"
+      },
+      {
+        "id": "cell-quantity-mismatch-count",
+        "metricId": "cell-quantity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Weekly observed quantities and numbers of voyages that differ from the recomputation"
+      },
+      {
+        "id": "coverage-mismatch-count",
+        "metricId": "coverage-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Shares of ships seen, their states, estimates and limits that differ from the recomputation"
+      },
+      {
+        "id": "record-order-mismatch-count",
+        "metricId": "record-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which records, coverage and conversions in reverse order change the answer"
+      },
+      {
+        "id": "later-record-mismatch-count",
+        "metricId": "later-record-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which other quantities and ports in records received after the cutoff change the answer"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 80,
+        "unit": "checks",
+        "denominator": 80,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 52,
+        "interval": null
+      },
+      {
+        "id": "record-count-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 260,
+        "interval": null
+      },
+      {
+        "id": "voyage-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 2674,
+        "interval": null
+      },
+      {
+        "id": "voyage-quantity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 874,
+        "interval": null
+      },
+      {
+        "id": "cell-quantity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3192,
+        "interval": null
+      },
+      {
+        "id": "coverage-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 6384,
+        "interval": null
+      },
+      {
+        "id": "record-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 32,
+        "interval": null
+      },
+      {
+        "id": "later-record-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 18,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 28,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 52,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "record-count",
+        "value": 1766,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "voyage-count",
+        "value": 437,
+        "unit": "voyages",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "replaced-record-count",
+        "value": 310,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "volume-mean-absolute-error",
+        "value": null,
+        "unit": "tonnes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "price-impact-error",
+        "value": null,
+        "unit": "currency per unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 135,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric price-impact-error has no value (protocol): unavailable: no price model belongs to this version",
+      "metric volume-mean-absolute-error has no value (protocol): unavailable: the study holds no measured quantities"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "4110f467f156fd15f966d9784f450f5fa331d871135501a82fcd960624dac793"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M05.json",
+    "sha256": "4110f467f156fd15f966d9784f450f5fa331d871135501a82fcd960624dac793",
+    "bytes": 9606,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M05\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 118,\n  \"modelDefinitionId\": \"model-commodities-flow-nowcast\",\n  \"protocolSha256\": \"78ec31d4d011fcdd3b3c5d603b9a376d870fa6cbdeb64f9aac93cfe2533802d6\",\n  \"population\": {\n    \"study\": \"commodity-flow-110-2026-12-28\",\n    \"inputSha256\": \"2b9645cb95c748a4be036f478cc1ca9b5ff5b4e5534136dd6a0fd4aed842be23\",\n    \"referenceCases\": 25,\n    \"modelExecutions\": 135\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m05.py from the declared rules: records are followed from the last one received back to the first, voyages are joined as connected groups of pairs, and weeks are counted in days; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 80,\n      \"description\": \"Every hand-derived check of the frozen commodity-flow-110-2026-12-28 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"metricId\": \"status-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions of the study and grid that return no result, or whose time, cells or price state do not belong to the input\"\n    },\n    {\n      \"id\": \"record-count-mismatch-count\",\n      \"metricId\": \"record-count-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Numbers of records received later, replaced, not confirmed, not placed or joined that differ from the recomputation\"\n    },\n    {\n      \"id\": \"voyage-mismatch-count\",\n      \"metricId\": \"voyage-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Voyages whose record, corridor, week, source, joined records or conversion differ from the recomputation\"\n    },\n    {\n      \"id\": \"voyage-quantity-mismatch-count\",\n      \"metricId\": \"voyage-quantity-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Quantities and relative errors of voyages that differ from the recomputation as exact fractions\"\n    },\n    {\n      \"id\": \"cell-quantity-mismatch-count\",\n      \"metricId\": \"cell-quantity-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Weekly observed quantities and numbers of voyages that differ from the recomputation\"\n    },\n    {\n      \"id\": \"coverage-mismatch-count\",\n      \"metricId\": \"coverage-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Shares of ships seen, their states, estimates and limits that differ from the recomputation\"\n    },\n    {\n      \"id\": \"record-order-mismatch-count\",\n      \"metricId\": \"record-order-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which records, coverage and conversions in reverse order change the answer\"\n    },\n    {\n      \"id\": \"later-record-mismatch-count\",\n      \"metricId\": \"later-record-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which other quantities and ports in records received after the cutoff change the answer\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"status-mismatch-count\": \"passed\",\n    \"record-count-mismatch-count\": \"passed\",\n    \"voyage-mismatch-count\": \"passed\",\n    \"voyage-quantity-mismatch-count\": \"passed\",\n    \"cell-quantity-mismatch-count\": \"passed\",\n    \"coverage-mismatch-count\": \"passed\",\n    \"record-order-mismatch-count\": \"passed\",\n    \"later-record-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m05.py\",\n    \"sha256\": \"bbeca37c2d8ad6107ca43b3159e010e961960e5346d5ed3cdd6f84f6f2a59939\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 80.0,\n      \"unit\": \"checks\",\n      \"denominator\": 80,\n      \"interval\": null\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 52,\n      \"interval\": null\n    },\n    {\n      \"id\": \"record-count-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 260,\n      \"interval\": null\n    },\n    {\n      \"id\": \"voyage-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 2674,\n      \"interval\": null\n    },\n    {\n      \"id\": \"voyage-quantity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 874,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cell-quantity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 3192,\n      \"interval\": null\n    },\n    {\n      \"id\": \"coverage-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 6384,\n      \"interval\": null\n    },\n    {\n      \"id\": \"record-order-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 32,\n      \"interval\": null\n    },\n    {\n      \"id\": \"later-record-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 18,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 28,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 52.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"record-count\",\n      \"value\": 1766.0,\n      \"unit\": \"records\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"voyage-count\",\n      \"value\": 437.0,\n      \"unit\": \"voyages\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"replaced-record-count\",\n      \"value\": 310.0,\n      \"unit\": \"records\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"volume-mean-absolute-error\",\n      \"value\": null,\n      \"unit\": \"tonnes\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"price-impact-error\",\n      \"value\": null,\n      \"unit\": \"currency per unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 135,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"price-impact-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no price model belongs to this version\"\n    },\n    \"volume-mean-absolute-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the study holds no measured quantities\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

@@ -1,0 +1,3820 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-vc-portfolio-tracker",
+  "experimentId": "GF-M33",
+  "issue": 146,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "vc-portfolio-1.0.0",
+    "modelVersionId": "vc-portfolio-1_0_0",
+    "module": "gefi_quant.vc_portfolio",
+    "entry": "gefi_quant.vc_portfolio.vc_portfolio",
+    "path": "services/quant-engine/gefi_quant/vc_portfolio.py",
+    "sha256": "0807d67ce6a7a6db3c3935e51c8c152bbed3fddd7b77999a3c179a15a00f5393",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/dated_returns.py",
+        "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fund_performance.py",
+        "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/sparse_dated_returns.py",
+        "sha256": "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "vc-portfolio-s04-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M33.json",
+        "sha256": "fb92025e1d859034ace1b12542d184f053d491c02faefcdc84e4415af231fe71"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/vc-portfolio-s04-2026-12-04-inputs.json",
+        "sha256": "f08a45194cc3774200ca156820797c318c77e65cbde4d436ef79b00c00548659"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/vc-portfolio-s04-2026-12-04-observed.json",
+        "sha256": "ee9330a5358c4fb8c2d11cd46f6e919d81765218a649822f9fe41a7dbd63b32e"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment recomputed made-up portfolios by another exact method and got the same balances, multiples and returns. It did not compare a result with an audited report.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "money": "Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.",
+    "positionMoney": "Events and marks of a position are in the minor units of the currency of that position. The results are in minor units of the currency of the fund.",
+    "exchangeRate": "A rate is an exact fraction: minor units of the fund's currency for one minor unit of the other currency, on one date.",
+    "multiples": "dpi, rvpi and tvpi are exact fractions of all money paid in. A tvpi of 2 means twice the money.",
+    "returns": "annualRate is a decimal rate per year on ACT/365F: 0.1 is 10 percent.",
+    "shares": "Shares and units are whole numbers, written as text.",
+    "ownership": "Ownership and staleHoldingNavShare are exact fractions from 0 to 1.",
+    "counts": "markAgeDays, maxMarkAgeDays and vintage are whole numbers of days and a year."
+  },
+  "horizon": "From startDate to asOfDate. A mark counts at its value on asOfDate, and its age is shown.",
+  "rounding": "An amount in another currency rounds half to even to one minor unit of the fund's currency, record by record. Multiples and ownership stay exact.",
+  "missingValues": "Every field is required. A rate is needed for every date with money in another currency and is never carried over from another day. Multiples have no value when nothing was paid in. A return that does not exist, or cannot be found, is null with a reason.",
+  "permittedUse": [
+    "Add up supplied holdings, payments and marks of a fund into cash, value, multiples and returns, for planning and review."
+  ],
+  "prohibitedUses": [
+    "Reporting fund performance to investors, regulators or the public without qualified human review.",
+    "Reading the result as performance after fees, or as proof that a mark is right."
+  ],
+  "limitations": [
+    "The holdings, payments and marks are typed in. Nobody checked them against bank or share records.",
+    "Fund fees, expenses and carry are not part of the result, so it is before fees.",
+    "Units count as common shares after conversion. Preferred rights must be worked out before.",
+    "With several changes between money in and money out, there can be several returns or none. All are listed when the dates fit at most twelve equal steps. Otherwise none is given.",
+    "The value of a sector or a year of investment adds up supplied marks. It is no measure of risk.",
+    "No benchmark is supplied, so the result does not say whether the fund did well.",
+    "The names of positions and sectors are stored with the run. Use codes and not the names of people."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "modelCodes": [
+      "DATED_FX_REQUIRED",
+      "DUPLICATE_FX_ID",
+      "DUPLICATE_POSITION",
+      "EVENT_LIMIT",
+      "EXIT_UNITS_OR_WRITEOFF",
+      "FLOW_LIMIT",
+      "FUND_FLOW_ID_OR_DATE",
+      "FX_LIMIT",
+      "FX_QUOTE_DOMAIN",
+      "LEDGER_ID",
+      "MARK_UNITS_OR_DATE",
+      "NEGATIVE_FUND_NET_ASSETS",
+      "PORTFOLIO_POLICY",
+      "POSITION_EVENT_ORDER",
+      "POSITION_LIMIT",
+      "POSITIVE_UNITS_REQUIRED",
+      "STALE_MARK",
+      "STALE_POLICY",
+      "UNSUPPORTED_SECURITY_EVENT"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "startDate",
+      "asOfDate",
+      "openingCashMinor",
+      "fundingEvents",
+      "lpDistributions",
+      "maxMarkAgeDays",
+      "stalePolicy",
+      "accountingPolicy",
+      "positions",
+      "fxQuotes"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "startDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "asOfDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "openingCashMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "fundingEvents": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "date",
+            "amountMinor"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "date": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "amountMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      },
+      "lpDistributions": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "date",
+            "amountMinor"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "date": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "amountMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      },
+      "maxMarkAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3660
+      },
+      "stalePolicy": {
+        "enum": [
+          "block",
+          "allow_with_warning"
+        ]
+      },
+      "accountingPolicy": {
+        "const": "whole_as_converted_units_no_fund_fees"
+      },
+      "positions": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "currency",
+            "minorDigits",
+            "sector",
+            "vintage",
+            "events",
+            "mark"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "minorDigits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "sector": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "vintage": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 9999
+            },
+            "events": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "date",
+                  "kind",
+                  "shares",
+                  "amountMinor"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "invest",
+                      "sell",
+                      "dividend",
+                      "write_off"
+                    ]
+                  },
+                  "shares": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "amountMinor": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  }
+                }
+              }
+            },
+            "mark": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "valueMinor",
+                "companyFullyDilutedUnits"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "valueMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "companyFullyDilutedUnits": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fxQuotes": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 2000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "currency",
+            "date",
+            "baseMinorPerForeignMinorNumerator",
+            "baseMinorPerForeignMinorDenominator"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "date": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "baseMinorPerForeignMinorNumerator": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            },
+            "baseMinorPerForeignMinorDenominator": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "positions",
+      "holdingNavMinor",
+      "fundCashMinor",
+      "fundNavMinor",
+      "fundMetrics",
+      "cashPoints",
+      "fundingStatus",
+      "cashResidualMinor",
+      "navResidualMinor",
+      "staleHoldingNavShare",
+      "sectorNavMinor",
+      "fxQuoteIdsUsed",
+      "vintageNavMinor",
+      "metricBasis",
+      "benchmark"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M33"
+      },
+      "modelVersion": {
+        "const": "vc-portfolio-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "positions": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "sector",
+            "vintage",
+            "units",
+            "ownership",
+            "markId",
+            "markAgeDays",
+            "stale",
+            "navMinor",
+            "paidInMinor",
+            "distributedMinor",
+            "metrics",
+            "trace"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "sector": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "vintage": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 9999
+            },
+            "units": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "ownership": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "markId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "markAgeDays": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "navMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "paidInMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "distributedMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "metrics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dpi",
+                "rvpi",
+                "tvpi",
+                "irr",
+                "tvpiResidual"
+              ],
+              "properties": {
+                "dpi": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "finite"
+                        },
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "undefined"
+                        },
+                        "reason": {
+                          "const": "zero_paid_in"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "rvpi": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "finite"
+                        },
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "undefined"
+                        },
+                        "reason": {
+                          "const": "zero_paid_in"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "tvpi": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "finite"
+                        },
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "undefined"
+                        },
+                        "reason": {
+                          "const": "zero_paid_in"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "irr": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "annualRate",
+                        "dayCount",
+                        "lowerAnnualRate",
+                        "upperAnnualRate",
+                        "npvResidualMinor",
+                        "iterations",
+                        "rateAbsoluteTolerance",
+                        "npvAbsoluteToleranceMinor",
+                        "logOnePlusRateBounds",
+                        "method"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "unique"
+                        },
+                        "annualRate": {
+                          "type": "number",
+                          "exclusiveMinimum": -1
+                        },
+                        "dayCount": {
+                          "const": "ACT/365F"
+                        },
+                        "lowerAnnualRate": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "upperAnnualRate": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "npvResidualMinor": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "iterations": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 256
+                        },
+                        "rateAbsoluteTolerance": {
+                          "const": "1e-12"
+                        },
+                        "npvAbsoluteToleranceMinor": {
+                          "const": "1e-8"
+                        },
+                        "logOnePlusRateBounds": {
+                          "const": [
+                            "-32",
+                            "32"
+                          ]
+                        },
+                        "method": {
+                          "const": "single_sign_change_ACT_365F"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "method"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "undefined"
+                        },
+                        "reason": {
+                          "enum": [
+                            "identically_zero_cashflows",
+                            "no_opposite_sign_cashflows"
+                          ]
+                        },
+                        "annualRate": {
+                          "type": "null"
+                        },
+                        "method": {
+                          "const": "single_sign_change_ACT_365F"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "method"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "inconclusive"
+                        },
+                        "reason": {
+                          "enum": [
+                            "root_outside_declared_log_rate_bounds",
+                            "iteration_or_residual_limit"
+                          ]
+                        },
+                        "annualRate": {
+                          "type": "null"
+                        },
+                        "method": {
+                          "const": "single_sign_change_ACT_365F"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "dayCount",
+                        "gridDays",
+                        "polynomialDegree",
+                        "signChanges",
+                        "distinctRoots",
+                        "annualRateUnit",
+                        "domain",
+                        "gridRateBracketTolerance",
+                        "annualRangeWidthLimit",
+                        "npvResidualAbsoluteLimitMinor",
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "roots",
+                        "exactDistinctRootCount"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "all_roots_exact_sparse_day_polynomial"
+                        },
+                        "dayCount": {
+                          "const": "ACT/365F"
+                        },
+                        "gridDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3652058
+                        },
+                        "polynomialDegree": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 3652058
+                        },
+                        "signChanges": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 1000
+                        },
+                        "distinctRoots": {
+                          "const": true
+                        },
+                        "annualRateUnit": {
+                          "const": "annual_ratio"
+                        },
+                        "domain": {
+                          "const": "all_finite_real_rates_greater_than_minus_one"
+                        },
+                        "gridRateBracketTolerance": {
+                          "const": "0.000000000000000000000000000000000001"
+                        },
+                        "annualRangeWidthLimit": {
+                          "const": "1e-10"
+                        },
+                        "npvResidualAbsoluteLimitMinor": {
+                          "const": "1e-8"
+                        },
+                        "status": {
+                          "const": "unique"
+                        },
+                        "reason": {
+                          "type": "null"
+                        },
+                        "annualRate": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": -1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "roots": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 1,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "annualRate",
+                              "annualRateApproxDecimal",
+                              "logOnePlusAnnualRateApprox",
+                              "rateDisplayEncoding",
+                              "annualLowerApproxDecimal",
+                              "annualUpperApproxDecimal",
+                              "annualRangeWidthApprox",
+                              "annualizationPrecisionDigits",
+                              "annualizationIsNumericalApproximation",
+                              "gridRateLowerExact",
+                              "gridRateUpperExact",
+                              "npvResidualExactMinor",
+                              "precisionStatus"
+                            ],
+                            "properties": {
+                              "annualRate": {
+                                "oneOf": [
+                                  {
+                                    "type": "number",
+                                    "exclusiveMinimum": -1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "annualRateApproxDecimal": {
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "logOnePlusAnnualRateApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "rateDisplayEncoding": {
+                                "enum": [
+                                  "json_number_and_decimal",
+                                  "decimal_only"
+                                ]
+                              },
+                              "annualLowerApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualUpperApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualRangeWidthApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualizationPrecisionDigits": {
+                                "const": 80
+                              },
+                              "annualizationIsNumericalApproximation": {
+                                "const": true
+                              },
+                              "gridRateLowerExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "gridRateUpperExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "npvResidualExactMinor": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "precisionStatus": {
+                                "enum": [
+                                  "within_declared_limits",
+                                  "inconclusive"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "exactDistinctRootCount": {
+                          "const": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "dayCount",
+                        "gridDays",
+                        "polynomialDegree",
+                        "signChanges",
+                        "distinctRoots",
+                        "annualRateUnit",
+                        "domain",
+                        "gridRateBracketTolerance",
+                        "annualRangeWidthLimit",
+                        "npvResidualAbsoluteLimitMinor",
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "roots",
+                        "exactDistinctRootCount"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "all_roots_exact_sparse_day_polynomial"
+                        },
+                        "dayCount": {
+                          "const": "ACT/365F"
+                        },
+                        "gridDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3652058
+                        },
+                        "polynomialDegree": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 3652058
+                        },
+                        "signChanges": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 1000
+                        },
+                        "distinctRoots": {
+                          "const": true
+                        },
+                        "annualRateUnit": {
+                          "const": "annual_ratio"
+                        },
+                        "domain": {
+                          "const": "all_finite_real_rates_greater_than_minus_one"
+                        },
+                        "gridRateBracketTolerance": {
+                          "const": "0.000000000000000000000000000000000001"
+                        },
+                        "annualRangeWidthLimit": {
+                          "const": "1e-10"
+                        },
+                        "npvResidualAbsoluteLimitMinor": {
+                          "const": "1e-8"
+                        },
+                        "status": {
+                          "const": "multiple"
+                        },
+                        "reason": {
+                          "type": "null"
+                        },
+                        "annualRate": {
+                          "type": "null"
+                        },
+                        "roots": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "annualRate",
+                              "annualRateApproxDecimal",
+                              "logOnePlusAnnualRateApprox",
+                              "rateDisplayEncoding",
+                              "annualLowerApproxDecimal",
+                              "annualUpperApproxDecimal",
+                              "annualRangeWidthApprox",
+                              "annualizationPrecisionDigits",
+                              "annualizationIsNumericalApproximation",
+                              "gridRateLowerExact",
+                              "gridRateUpperExact",
+                              "npvResidualExactMinor",
+                              "precisionStatus"
+                            ],
+                            "properties": {
+                              "annualRate": {
+                                "oneOf": [
+                                  {
+                                    "type": "number",
+                                    "exclusiveMinimum": -1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "annualRateApproxDecimal": {
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "logOnePlusAnnualRateApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "rateDisplayEncoding": {
+                                "enum": [
+                                  "json_number_and_decimal",
+                                  "decimal_only"
+                                ]
+                              },
+                              "annualLowerApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualUpperApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualRangeWidthApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualizationPrecisionDigits": {
+                                "const": 80
+                              },
+                              "annualizationIsNumericalApproximation": {
+                                "const": true
+                              },
+                              "gridRateLowerExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "gridRateUpperExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "npvResidualExactMinor": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "precisionStatus": {
+                                "enum": [
+                                  "within_declared_limits",
+                                  "inconclusive"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "exactDistinctRootCount": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 12
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "dayCount",
+                        "gridDays",
+                        "polynomialDegree",
+                        "signChanges",
+                        "distinctRoots",
+                        "annualRateUnit",
+                        "domain",
+                        "gridRateBracketTolerance",
+                        "annualRangeWidthLimit",
+                        "npvResidualAbsoluteLimitMinor",
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "roots",
+                        "exactDistinctRootCount"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "all_roots_exact_sparse_day_polynomial"
+                        },
+                        "dayCount": {
+                          "const": "ACT/365F"
+                        },
+                        "gridDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3652058
+                        },
+                        "polynomialDegree": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 3652058
+                        },
+                        "signChanges": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 1000
+                        },
+                        "distinctRoots": {
+                          "const": true
+                        },
+                        "annualRateUnit": {
+                          "const": "annual_ratio"
+                        },
+                        "domain": {
+                          "const": "all_finite_real_rates_greater_than_minus_one"
+                        },
+                        "gridRateBracketTolerance": {
+                          "const": "0.000000000000000000000000000000000001"
+                        },
+                        "annualRangeWidthLimit": {
+                          "const": "1e-10"
+                        },
+                        "npvResidualAbsoluteLimitMinor": {
+                          "const": "1e-8"
+                        },
+                        "status": {
+                          "const": "none"
+                        },
+                        "reason": {
+                          "const": "no_finite_real_irr"
+                        },
+                        "annualRate": {
+                          "type": "null"
+                        },
+                        "roots": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "annualRate",
+                              "annualRateApproxDecimal",
+                              "logOnePlusAnnualRateApprox",
+                              "rateDisplayEncoding",
+                              "annualLowerApproxDecimal",
+                              "annualUpperApproxDecimal",
+                              "annualRangeWidthApprox",
+                              "annualizationPrecisionDigits",
+                              "annualizationIsNumericalApproximation",
+                              "gridRateLowerExact",
+                              "gridRateUpperExact",
+                              "npvResidualExactMinor",
+                              "precisionStatus"
+                            ],
+                            "properties": {
+                              "annualRate": {
+                                "oneOf": [
+                                  {
+                                    "type": "number",
+                                    "exclusiveMinimum": -1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "annualRateApproxDecimal": {
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "logOnePlusAnnualRateApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "rateDisplayEncoding": {
+                                "enum": [
+                                  "json_number_and_decimal",
+                                  "decimal_only"
+                                ]
+                              },
+                              "annualLowerApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualUpperApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualRangeWidthApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualizationPrecisionDigits": {
+                                "const": 80
+                              },
+                              "annualizationIsNumericalApproximation": {
+                                "const": true
+                              },
+                              "gridRateLowerExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "gridRateUpperExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "npvResidualExactMinor": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "precisionStatus": {
+                                "enum": [
+                                  "within_declared_limits",
+                                  "inconclusive"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "exactDistinctRootCount": {
+                          "const": 0
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "dayCount",
+                        "gridDays",
+                        "polynomialDegree",
+                        "signChanges",
+                        "distinctRoots",
+                        "annualRateUnit",
+                        "domain",
+                        "gridRateBracketTolerance",
+                        "annualRangeWidthLimit",
+                        "npvResidualAbsoluteLimitMinor",
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "roots",
+                        "exactDistinctRootCount"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "all_roots_exact_sparse_day_polynomial"
+                        },
+                        "dayCount": {
+                          "const": "ACT/365F"
+                        },
+                        "gridDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3652058
+                        },
+                        "polynomialDegree": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 3652058
+                        },
+                        "signChanges": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 1000
+                        },
+                        "distinctRoots": {
+                          "const": true
+                        },
+                        "annualRateUnit": {
+                          "const": "annual_ratio"
+                        },
+                        "domain": {
+                          "const": "all_finite_real_rates_greater_than_minus_one"
+                        },
+                        "gridRateBracketTolerance": {
+                          "const": "0.000000000000000000000000000000000001"
+                        },
+                        "annualRangeWidthLimit": {
+                          "const": "1e-10"
+                        },
+                        "npvResidualAbsoluteLimitMinor": {
+                          "const": "1e-8"
+                        },
+                        "status": {
+                          "const": "inconclusive"
+                        },
+                        "reason": {
+                          "const": "annualization_or_residual_precision_limit"
+                        },
+                        "annualRate": {
+                          "type": "null"
+                        },
+                        "roots": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "annualRate",
+                              "annualRateApproxDecimal",
+                              "logOnePlusAnnualRateApprox",
+                              "rateDisplayEncoding",
+                              "annualLowerApproxDecimal",
+                              "annualUpperApproxDecimal",
+                              "annualRangeWidthApprox",
+                              "annualizationPrecisionDigits",
+                              "annualizationIsNumericalApproximation",
+                              "gridRateLowerExact",
+                              "gridRateUpperExact",
+                              "npvResidualExactMinor",
+                              "precisionStatus"
+                            ],
+                            "properties": {
+                              "annualRate": {
+                                "oneOf": [
+                                  {
+                                    "type": "number",
+                                    "exclusiveMinimum": -1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "annualRateApproxDecimal": {
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "logOnePlusAnnualRateApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "rateDisplayEncoding": {
+                                "enum": [
+                                  "json_number_and_decimal",
+                                  "decimal_only"
+                                ]
+                              },
+                              "annualLowerApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualUpperApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualRangeWidthApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualizationPrecisionDigits": {
+                                "const": 80
+                              },
+                              "annualizationIsNumericalApproximation": {
+                                "const": true
+                              },
+                              "gridRateLowerExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "gridRateUpperExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "npvResidualExactMinor": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "precisionStatus": {
+                                "enum": [
+                                  "within_declared_limits",
+                                  "inconclusive"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "exactDistinctRootCount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "dayCount",
+                        "gridDays",
+                        "polynomialDegree",
+                        "signChanges",
+                        "distinctRoots",
+                        "annualRateUnit",
+                        "domain",
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "roots"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "all_roots_exact_sparse_day_polynomial"
+                        },
+                        "dayCount": {
+                          "const": "ACT/365F"
+                        },
+                        "gridDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3652058
+                        },
+                        "polynomialDegree": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 3652058
+                        },
+                        "signChanges": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 1000
+                        },
+                        "distinctRoots": {
+                          "const": true
+                        },
+                        "annualRateUnit": {
+                          "const": "annual_ratio"
+                        },
+                        "domain": {
+                          "const": "all_finite_real_rates_greater_than_minus_one"
+                        },
+                        "status": {
+                          "const": "inconclusive"
+                        },
+                        "reason": {
+                          "const": "exact_root_isolation_limit"
+                        },
+                        "annualRate": {
+                          "type": "null"
+                        },
+                        "roots": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "annualRate",
+                              "annualRateApproxDecimal",
+                              "logOnePlusAnnualRateApprox",
+                              "rateDisplayEncoding",
+                              "annualLowerApproxDecimal",
+                              "annualUpperApproxDecimal",
+                              "annualRangeWidthApprox",
+                              "annualizationPrecisionDigits",
+                              "annualizationIsNumericalApproximation",
+                              "gridRateLowerExact",
+                              "gridRateUpperExact",
+                              "npvResidualExactMinor",
+                              "precisionStatus"
+                            ],
+                            "properties": {
+                              "annualRate": {
+                                "oneOf": [
+                                  {
+                                    "type": "number",
+                                    "exclusiveMinimum": -1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "annualRateApproxDecimal": {
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "logOnePlusAnnualRateApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "rateDisplayEncoding": {
+                                "enum": [
+                                  "json_number_and_decimal",
+                                  "decimal_only"
+                                ]
+                              },
+                              "annualLowerApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualUpperApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualRangeWidthApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualizationPrecisionDigits": {
+                                "const": 80
+                              },
+                              "annualizationIsNumericalApproximation": {
+                                "const": true
+                              },
+                              "gridRateLowerExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "gridRateUpperExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "npvResidualExactMinor": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "precisionStatus": {
+                                "enum": [
+                                  "within_declared_limits",
+                                  "inconclusive"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "dayCount",
+                        "gridDays",
+                        "polynomialDegree",
+                        "signChanges",
+                        "distinctRoots",
+                        "annualRateUnit",
+                        "domain",
+                        "status",
+                        "reason",
+                        "annualRate",
+                        "roots"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "all_roots_exact_sparse_day_polynomial"
+                        },
+                        "dayCount": {
+                          "const": "ACT/365F"
+                        },
+                        "gridDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3652058
+                        },
+                        "polynomialDegree": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 3652058
+                        },
+                        "signChanges": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 1000
+                        },
+                        "distinctRoots": {
+                          "const": true
+                        },
+                        "annualRateUnit": {
+                          "const": "annual_ratio"
+                        },
+                        "domain": {
+                          "const": "all_finite_real_rates_greater_than_minus_one"
+                        },
+                        "status": {
+                          "const": "unavailable"
+                        },
+                        "reason": {
+                          "const": "sparse_day_polynomial_degree_limit"
+                        },
+                        "annualRate": {
+                          "type": "null"
+                        },
+                        "roots": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 0,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "annualRate",
+                              "annualRateApproxDecimal",
+                              "logOnePlusAnnualRateApprox",
+                              "rateDisplayEncoding",
+                              "annualLowerApproxDecimal",
+                              "annualUpperApproxDecimal",
+                              "annualRangeWidthApprox",
+                              "annualizationPrecisionDigits",
+                              "annualizationIsNumericalApproximation",
+                              "gridRateLowerExact",
+                              "gridRateUpperExact",
+                              "npvResidualExactMinor",
+                              "precisionStatus"
+                            ],
+                            "properties": {
+                              "annualRate": {
+                                "oneOf": [
+                                  {
+                                    "type": "number",
+                                    "exclusiveMinimum": -1
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "annualRateApproxDecimal": {
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "logOnePlusAnnualRateApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "rateDisplayEncoding": {
+                                "enum": [
+                                  "json_number_and_decimal",
+                                  "decimal_only"
+                                ]
+                              },
+                              "annualLowerApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualUpperApproxDecimal": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualRangeWidthApprox": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                                "maxLength": 200
+                              },
+                              "annualizationPrecisionDigits": {
+                                "const": 80
+                              },
+                              "annualizationIsNumericalApproximation": {
+                                "const": true
+                              },
+                              "gridRateLowerExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "gridRateUpperExact": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "npvResidualExactMinor": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|-?[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              },
+                              "precisionStatus": {
+                                "enum": [
+                                  "within_declared_limits",
+                                  "inconclusive"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "tvpiResidual": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "const": "0"
+                        },
+                        "denominator": {
+                          "const": "1"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "trace": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "eventId",
+                  "date",
+                  "closingUnits",
+                  "baseAmountMinor"
+                ],
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "closingUnits": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "baseAmountMinor": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "holdingNavMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "fundCashMinor": {
+        "type": "string",
+        "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+      },
+      "fundNavMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "fundMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dpi",
+          "rvpi",
+          "tvpi",
+          "irr",
+          "tvpiResidual"
+        ],
+        "properties": {
+          "dpi": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "finite"
+                  },
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "undefined"
+                  },
+                  "reason": {
+                    "const": "zero_paid_in"
+                  }
+                }
+              }
+            ]
+          },
+          "rvpi": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "finite"
+                  },
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "undefined"
+                  },
+                  "reason": {
+                    "const": "zero_paid_in"
+                  }
+                }
+              }
+            ]
+          },
+          "tvpi": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "finite"
+                  },
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "undefined"
+                  },
+                  "reason": {
+                    "const": "zero_paid_in"
+                  }
+                }
+              }
+            ]
+          },
+          "irr": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "annualRate",
+                  "dayCount",
+                  "lowerAnnualRate",
+                  "upperAnnualRate",
+                  "npvResidualMinor",
+                  "iterations",
+                  "rateAbsoluteTolerance",
+                  "npvAbsoluteToleranceMinor",
+                  "logOnePlusRateBounds",
+                  "method"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unique"
+                  },
+                  "annualRate": {
+                    "type": "number",
+                    "exclusiveMinimum": -1
+                  },
+                  "dayCount": {
+                    "const": "ACT/365F"
+                  },
+                  "lowerAnnualRate": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                    "maxLength": 200
+                  },
+                  "upperAnnualRate": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                    "maxLength": 200
+                  },
+                  "npvResidualMinor": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                    "maxLength": 200
+                  },
+                  "iterations": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 256
+                  },
+                  "rateAbsoluteTolerance": {
+                    "const": "1e-12"
+                  },
+                  "npvAbsoluteToleranceMinor": {
+                    "const": "1e-8"
+                  },
+                  "logOnePlusRateBounds": {
+                    "const": [
+                      "-32",
+                      "32"
+                    ]
+                  },
+                  "method": {
+                    "const": "single_sign_change_ACT_365F"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "method"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "undefined"
+                  },
+                  "reason": {
+                    "enum": [
+                      "identically_zero_cashflows",
+                      "no_opposite_sign_cashflows"
+                    ]
+                  },
+                  "annualRate": {
+                    "type": "null"
+                  },
+                  "method": {
+                    "const": "single_sign_change_ACT_365F"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "method"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "inconclusive"
+                  },
+                  "reason": {
+                    "enum": [
+                      "root_outside_declared_log_rate_bounds",
+                      "iteration_or_residual_limit"
+                    ]
+                  },
+                  "annualRate": {
+                    "type": "null"
+                  },
+                  "method": {
+                    "const": "single_sign_change_ACT_365F"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "dayCount",
+                  "gridDays",
+                  "polynomialDegree",
+                  "signChanges",
+                  "distinctRoots",
+                  "annualRateUnit",
+                  "domain",
+                  "gridRateBracketTolerance",
+                  "annualRangeWidthLimit",
+                  "npvResidualAbsoluteLimitMinor",
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "roots",
+                  "exactDistinctRootCount"
+                ],
+                "properties": {
+                  "method": {
+                    "const": "all_roots_exact_sparse_day_polynomial"
+                  },
+                  "dayCount": {
+                    "const": "ACT/365F"
+                  },
+                  "gridDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3652058
+                  },
+                  "polynomialDegree": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 3652058
+                  },
+                  "signChanges": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 1000
+                  },
+                  "distinctRoots": {
+                    "const": true
+                  },
+                  "annualRateUnit": {
+                    "const": "annual_ratio"
+                  },
+                  "domain": {
+                    "const": "all_finite_real_rates_greater_than_minus_one"
+                  },
+                  "gridRateBracketTolerance": {
+                    "const": "0.000000000000000000000000000000000001"
+                  },
+                  "annualRangeWidthLimit": {
+                    "const": "1e-10"
+                  },
+                  "npvResidualAbsoluteLimitMinor": {
+                    "const": "1e-8"
+                  },
+                  "status": {
+                    "const": "unique"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "annualRate": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": -1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "roots": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "annualRate",
+                        "annualRateApproxDecimal",
+                        "logOnePlusAnnualRateApprox",
+                        "rateDisplayEncoding",
+                        "annualLowerApproxDecimal",
+                        "annualUpperApproxDecimal",
+                        "annualRangeWidthApprox",
+                        "annualizationPrecisionDigits",
+                        "annualizationIsNumericalApproximation",
+                        "gridRateLowerExact",
+                        "gridRateUpperExact",
+                        "npvResidualExactMinor",
+                        "precisionStatus"
+                      ],
+                      "properties": {
+                        "annualRate": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": -1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annualRateApproxDecimal": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logOnePlusAnnualRateApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "rateDisplayEncoding": {
+                          "enum": [
+                            "json_number_and_decimal",
+                            "decimal_only"
+                          ]
+                        },
+                        "annualLowerApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualUpperApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualRangeWidthApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualizationPrecisionDigits": {
+                          "const": 80
+                        },
+                        "annualizationIsNumericalApproximation": {
+                          "const": true
+                        },
+                        "gridRateLowerExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "gridRateUpperExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "npvResidualExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "precisionStatus": {
+                          "enum": [
+                            "within_declared_limits",
+                            "inconclusive"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "exactDistinctRootCount": {
+                    "const": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "dayCount",
+                  "gridDays",
+                  "polynomialDegree",
+                  "signChanges",
+                  "distinctRoots",
+                  "annualRateUnit",
+                  "domain",
+                  "gridRateBracketTolerance",
+                  "annualRangeWidthLimit",
+                  "npvResidualAbsoluteLimitMinor",
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "roots",
+                  "exactDistinctRootCount"
+                ],
+                "properties": {
+                  "method": {
+                    "const": "all_roots_exact_sparse_day_polynomial"
+                  },
+                  "dayCount": {
+                    "const": "ACT/365F"
+                  },
+                  "gridDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3652058
+                  },
+                  "polynomialDegree": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 3652058
+                  },
+                  "signChanges": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 1000
+                  },
+                  "distinctRoots": {
+                    "const": true
+                  },
+                  "annualRateUnit": {
+                    "const": "annual_ratio"
+                  },
+                  "domain": {
+                    "const": "all_finite_real_rates_greater_than_minus_one"
+                  },
+                  "gridRateBracketTolerance": {
+                    "const": "0.000000000000000000000000000000000001"
+                  },
+                  "annualRangeWidthLimit": {
+                    "const": "1e-10"
+                  },
+                  "npvResidualAbsoluteLimitMinor": {
+                    "const": "1e-8"
+                  },
+                  "status": {
+                    "const": "multiple"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "annualRate": {
+                    "type": "null"
+                  },
+                  "roots": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "annualRate",
+                        "annualRateApproxDecimal",
+                        "logOnePlusAnnualRateApprox",
+                        "rateDisplayEncoding",
+                        "annualLowerApproxDecimal",
+                        "annualUpperApproxDecimal",
+                        "annualRangeWidthApprox",
+                        "annualizationPrecisionDigits",
+                        "annualizationIsNumericalApproximation",
+                        "gridRateLowerExact",
+                        "gridRateUpperExact",
+                        "npvResidualExactMinor",
+                        "precisionStatus"
+                      ],
+                      "properties": {
+                        "annualRate": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": -1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annualRateApproxDecimal": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logOnePlusAnnualRateApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "rateDisplayEncoding": {
+                          "enum": [
+                            "json_number_and_decimal",
+                            "decimal_only"
+                          ]
+                        },
+                        "annualLowerApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualUpperApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualRangeWidthApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualizationPrecisionDigits": {
+                          "const": 80
+                        },
+                        "annualizationIsNumericalApproximation": {
+                          "const": true
+                        },
+                        "gridRateLowerExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "gridRateUpperExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "npvResidualExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "precisionStatus": {
+                          "enum": [
+                            "within_declared_limits",
+                            "inconclusive"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "exactDistinctRootCount": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 12
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "dayCount",
+                  "gridDays",
+                  "polynomialDegree",
+                  "signChanges",
+                  "distinctRoots",
+                  "annualRateUnit",
+                  "domain",
+                  "gridRateBracketTolerance",
+                  "annualRangeWidthLimit",
+                  "npvResidualAbsoluteLimitMinor",
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "roots",
+                  "exactDistinctRootCount"
+                ],
+                "properties": {
+                  "method": {
+                    "const": "all_roots_exact_sparse_day_polynomial"
+                  },
+                  "dayCount": {
+                    "const": "ACT/365F"
+                  },
+                  "gridDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3652058
+                  },
+                  "polynomialDegree": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 3652058
+                  },
+                  "signChanges": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 1000
+                  },
+                  "distinctRoots": {
+                    "const": true
+                  },
+                  "annualRateUnit": {
+                    "const": "annual_ratio"
+                  },
+                  "domain": {
+                    "const": "all_finite_real_rates_greater_than_minus_one"
+                  },
+                  "gridRateBracketTolerance": {
+                    "const": "0.000000000000000000000000000000000001"
+                  },
+                  "annualRangeWidthLimit": {
+                    "const": "1e-10"
+                  },
+                  "npvResidualAbsoluteLimitMinor": {
+                    "const": "1e-8"
+                  },
+                  "status": {
+                    "const": "none"
+                  },
+                  "reason": {
+                    "const": "no_finite_real_irr"
+                  },
+                  "annualRate": {
+                    "type": "null"
+                  },
+                  "roots": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 0,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "annualRate",
+                        "annualRateApproxDecimal",
+                        "logOnePlusAnnualRateApprox",
+                        "rateDisplayEncoding",
+                        "annualLowerApproxDecimal",
+                        "annualUpperApproxDecimal",
+                        "annualRangeWidthApprox",
+                        "annualizationPrecisionDigits",
+                        "annualizationIsNumericalApproximation",
+                        "gridRateLowerExact",
+                        "gridRateUpperExact",
+                        "npvResidualExactMinor",
+                        "precisionStatus"
+                      ],
+                      "properties": {
+                        "annualRate": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": -1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annualRateApproxDecimal": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logOnePlusAnnualRateApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "rateDisplayEncoding": {
+                          "enum": [
+                            "json_number_and_decimal",
+                            "decimal_only"
+                          ]
+                        },
+                        "annualLowerApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualUpperApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualRangeWidthApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualizationPrecisionDigits": {
+                          "const": 80
+                        },
+                        "annualizationIsNumericalApproximation": {
+                          "const": true
+                        },
+                        "gridRateLowerExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "gridRateUpperExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "npvResidualExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "precisionStatus": {
+                          "enum": [
+                            "within_declared_limits",
+                            "inconclusive"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "exactDistinctRootCount": {
+                    "const": 0
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "dayCount",
+                  "gridDays",
+                  "polynomialDegree",
+                  "signChanges",
+                  "distinctRoots",
+                  "annualRateUnit",
+                  "domain",
+                  "gridRateBracketTolerance",
+                  "annualRangeWidthLimit",
+                  "npvResidualAbsoluteLimitMinor",
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "roots",
+                  "exactDistinctRootCount"
+                ],
+                "properties": {
+                  "method": {
+                    "const": "all_roots_exact_sparse_day_polynomial"
+                  },
+                  "dayCount": {
+                    "const": "ACT/365F"
+                  },
+                  "gridDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3652058
+                  },
+                  "polynomialDegree": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 3652058
+                  },
+                  "signChanges": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 1000
+                  },
+                  "distinctRoots": {
+                    "const": true
+                  },
+                  "annualRateUnit": {
+                    "const": "annual_ratio"
+                  },
+                  "domain": {
+                    "const": "all_finite_real_rates_greater_than_minus_one"
+                  },
+                  "gridRateBracketTolerance": {
+                    "const": "0.000000000000000000000000000000000001"
+                  },
+                  "annualRangeWidthLimit": {
+                    "const": "1e-10"
+                  },
+                  "npvResidualAbsoluteLimitMinor": {
+                    "const": "1e-8"
+                  },
+                  "status": {
+                    "const": "inconclusive"
+                  },
+                  "reason": {
+                    "const": "annualization_or_residual_precision_limit"
+                  },
+                  "annualRate": {
+                    "type": "null"
+                  },
+                  "roots": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "annualRate",
+                        "annualRateApproxDecimal",
+                        "logOnePlusAnnualRateApprox",
+                        "rateDisplayEncoding",
+                        "annualLowerApproxDecimal",
+                        "annualUpperApproxDecimal",
+                        "annualRangeWidthApprox",
+                        "annualizationPrecisionDigits",
+                        "annualizationIsNumericalApproximation",
+                        "gridRateLowerExact",
+                        "gridRateUpperExact",
+                        "npvResidualExactMinor",
+                        "precisionStatus"
+                      ],
+                      "properties": {
+                        "annualRate": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": -1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annualRateApproxDecimal": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logOnePlusAnnualRateApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "rateDisplayEncoding": {
+                          "enum": [
+                            "json_number_and_decimal",
+                            "decimal_only"
+                          ]
+                        },
+                        "annualLowerApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualUpperApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualRangeWidthApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualizationPrecisionDigits": {
+                          "const": 80
+                        },
+                        "annualizationIsNumericalApproximation": {
+                          "const": true
+                        },
+                        "gridRateLowerExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "gridRateUpperExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "npvResidualExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "precisionStatus": {
+                          "enum": [
+                            "within_declared_limits",
+                            "inconclusive"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "exactDistinctRootCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "dayCount",
+                  "gridDays",
+                  "polynomialDegree",
+                  "signChanges",
+                  "distinctRoots",
+                  "annualRateUnit",
+                  "domain",
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "roots"
+                ],
+                "properties": {
+                  "method": {
+                    "const": "all_roots_exact_sparse_day_polynomial"
+                  },
+                  "dayCount": {
+                    "const": "ACT/365F"
+                  },
+                  "gridDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3652058
+                  },
+                  "polynomialDegree": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 3652058
+                  },
+                  "signChanges": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 1000
+                  },
+                  "distinctRoots": {
+                    "const": true
+                  },
+                  "annualRateUnit": {
+                    "const": "annual_ratio"
+                  },
+                  "domain": {
+                    "const": "all_finite_real_rates_greater_than_minus_one"
+                  },
+                  "status": {
+                    "const": "inconclusive"
+                  },
+                  "reason": {
+                    "const": "exact_root_isolation_limit"
+                  },
+                  "annualRate": {
+                    "type": "null"
+                  },
+                  "roots": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 0,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "annualRate",
+                        "annualRateApproxDecimal",
+                        "logOnePlusAnnualRateApprox",
+                        "rateDisplayEncoding",
+                        "annualLowerApproxDecimal",
+                        "annualUpperApproxDecimal",
+                        "annualRangeWidthApprox",
+                        "annualizationPrecisionDigits",
+                        "annualizationIsNumericalApproximation",
+                        "gridRateLowerExact",
+                        "gridRateUpperExact",
+                        "npvResidualExactMinor",
+                        "precisionStatus"
+                      ],
+                      "properties": {
+                        "annualRate": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": -1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annualRateApproxDecimal": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logOnePlusAnnualRateApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "rateDisplayEncoding": {
+                          "enum": [
+                            "json_number_and_decimal",
+                            "decimal_only"
+                          ]
+                        },
+                        "annualLowerApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualUpperApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualRangeWidthApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualizationPrecisionDigits": {
+                          "const": 80
+                        },
+                        "annualizationIsNumericalApproximation": {
+                          "const": true
+                        },
+                        "gridRateLowerExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "gridRateUpperExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "npvResidualExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "precisionStatus": {
+                          "enum": [
+                            "within_declared_limits",
+                            "inconclusive"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "dayCount",
+                  "gridDays",
+                  "polynomialDegree",
+                  "signChanges",
+                  "distinctRoots",
+                  "annualRateUnit",
+                  "domain",
+                  "status",
+                  "reason",
+                  "annualRate",
+                  "roots"
+                ],
+                "properties": {
+                  "method": {
+                    "const": "all_roots_exact_sparse_day_polynomial"
+                  },
+                  "dayCount": {
+                    "const": "ACT/365F"
+                  },
+                  "gridDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3652058
+                  },
+                  "polynomialDegree": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 3652058
+                  },
+                  "signChanges": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 1000
+                  },
+                  "distinctRoots": {
+                    "const": true
+                  },
+                  "annualRateUnit": {
+                    "const": "annual_ratio"
+                  },
+                  "domain": {
+                    "const": "all_finite_real_rates_greater_than_minus_one"
+                  },
+                  "status": {
+                    "const": "unavailable"
+                  },
+                  "reason": {
+                    "const": "sparse_day_polynomial_degree_limit"
+                  },
+                  "annualRate": {
+                    "type": "null"
+                  },
+                  "roots": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 0,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "annualRate",
+                        "annualRateApproxDecimal",
+                        "logOnePlusAnnualRateApprox",
+                        "rateDisplayEncoding",
+                        "annualLowerApproxDecimal",
+                        "annualUpperApproxDecimal",
+                        "annualRangeWidthApprox",
+                        "annualizationPrecisionDigits",
+                        "annualizationIsNumericalApproximation",
+                        "gridRateLowerExact",
+                        "gridRateUpperExact",
+                        "npvResidualExactMinor",
+                        "precisionStatus"
+                      ],
+                      "properties": {
+                        "annualRate": {
+                          "oneOf": [
+                            {
+                              "type": "number",
+                              "exclusiveMinimum": -1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annualRateApproxDecimal": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "logOnePlusAnnualRateApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "rateDisplayEncoding": {
+                          "enum": [
+                            "json_number_and_decimal",
+                            "decimal_only"
+                          ]
+                        },
+                        "annualLowerApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualUpperApproxDecimal": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualRangeWidthApprox": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+                          "maxLength": 200
+                        },
+                        "annualizationPrecisionDigits": {
+                          "const": 80
+                        },
+                        "annualizationIsNumericalApproximation": {
+                          "const": true
+                        },
+                        "gridRateLowerExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "gridRateUpperExact": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "npvResidualExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "precisionStatus": {
+                          "enum": [
+                            "within_declared_limits",
+                            "inconclusive"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "tvpiResidual": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "const": "0"
+                  },
+                  "denominator": {
+                    "const": "1"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "cashPoints": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 502001,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "kind",
+            "cashMinor"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "kind": {
+              "enum": [
+                "opening",
+                "posting"
+              ]
+            },
+            "cashMinor": {
+              "type": "string",
+              "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      },
+      "fundingStatus": {
+        "enum": [
+          "funded",
+          "unfunded"
+        ]
+      },
+      "cashResidualMinor": {
+        "const": "0"
+      },
+      "navResidualMinor": {
+        "const": "0"
+      },
+      "staleHoldingNavShare": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sectorNavMinor": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        }
+      },
+      "fxQuoteIdsUsed": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 2000,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "uniqueItems": true
+      },
+      "vintageNavMinor": {
+        "type": "object",
+        "propertyNames": {
+          "pattern": "^[0-9]{4}$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        }
+      },
+      "metricBasis": {
+        "const": "gross_no_fund_fees_net_metrics_unavailable"
+      },
+      "benchmark": {
+        "const": {
+          "status": "unavailable",
+          "reason": "no_approved_cohort"
+        }
+      }
+    }
+  }
+}

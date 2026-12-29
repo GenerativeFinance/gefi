@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 import contextlib
@@ -155,7 +157,8 @@ class RunnerTests(unittest.TestCase):
     def test_postgres_phase_cannot_disappear_from_reports(self):
         def one_phase(command, *, env, timeout):
             directory = Path(env["GEFI_POSTGRES_REPORT_DIR"])
-            for name, suite in run.POSTGRES_SUITES.items():
+            # Two scripts run at a time, so each writes its own reports only, as the real ones do.
+            for name, suite in run.POSTGRES_FIXTURES[command[-1].removeprefix("scripts/")].items():
                 if name == "postgres-restore":
                     continue
                 (directory / f"{name}.json").write_text(json.dumps({
@@ -355,6 +358,21 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(produced({"producer_status": "producer_unknown", "producer": None}), " [producer unknown]")
         self.assertEqual(produced({"name": "aggregate-checkout"}), "")
 
+    def test_the_required_report_names_the_bytes_each_verdict_is_about(self):
+        """#1220: the release assessment repeats these digests."""
+        import aggregate
+        written = {"python": b'{"lane": "python"}', "rust": b"{"}
+        with tempfile.TemporaryDirectory() as directory:
+            for lane, raw in written.items():
+                (Path(directory) / f"{lane}.json").write_bytes(raw)
+            with (patch.object(aggregate, "RESULTS", Path(directory)), patch.object(aggregate, "write_report", return_value=1) as report,
+                  patch.object(aggregate, "identity", return_value={"source_sha256": "s", "revision": "r", "dirty": False}),
+                  patch.dict(os.environ, {"CI_VALIDATION_TIER": "genuine", "GITHUB_SHA": "r", "CI_JOB_RESULTS": "{}"})):
+                os.environ.pop("GITHUB_STEP_SUMMARY", None)
+                self.assertEqual(aggregate.main(), 1)
+        digests = {check["name"]: check["report_sha256"] for check in report.call_args.args[1] if "report_sha256" in check}
+        self.assertEqual(digests, {lane: hashlib.sha256(written[lane]).hexdigest() if lane in written else None for lane in BASE_LANES})
+
     def test_pull_requests_and_main_pushes_require_financial_conformance(self):
         # #617 merged green and #624 then broke the financial tier, because the financial job ran only on a
         # manual dispatch. The "pr" tier (pull requests and pushes to main) now requires it like a base lane.
@@ -420,6 +438,141 @@ class RunnerTests(unittest.TestCase):
             checks = {check["name"]: check for check in report.call_args.args[1]}
             self.assertEqual(checks["python-privacy-accountant-tests"]["status"], "blocked")
 
+    def test_python_suites_run_two_at_a_time_and_report_in_table_order(self):
+        both = threading.Barrier(2, timeout=30)
+        lock, running, most, started = threading.Lock(), 0, 0, []
+
+        def suite(folder, pattern, *extra, python=None, log=None):
+            nonlocal running, most
+            with lock:
+                running, most = running + 1, max(most, running + 1)
+                started.append((folder, pattern))
+                first = len(started) <= 2
+            if first:
+                both.wait()  # Times out unless a second suite starts while this one runs.
+            failed = pattern in ("test_mechanism_path.py", "test_lp_treasury_declaration.py")
+            if failed:
+                log.append(f"FAIL: test_a ({Path(pattern).stem}.T.test_a)\nAssertionError: 1 != 2\n")
+            with lock:
+                running -= 1
+            return (1, run.counts(1, 0, 1)) if failed else (0, run.counts(1, 1))
+
+        with patch.object(run, "run_python_suite", side_effect=suite), patch.object(run, "write_report", return_value=1) as report:
+            self.assertEqual(run.python_tests(), 1)
+        checks = report.call_args.args[1]
+        self.assertEqual(most, 2)
+        names = [check["name"] for check in checks]
+        self.assertEqual(names[:3], ["python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests"])
+        self.assertEqual(names[-2:], ["python-privacy-accountant-tests", "python-privacy-mechanism-tests"])
+        self.assertEqual([check["name"] for check in checks if check["status"] == "failed"],
+                         ["python-fl-mechanism-tests", "python-lp-treasury-declaration-tests"])
+
+    def test_a_suite_in_parts_runs_every_file_once_and_adds_the_counts(self):
+        case = "import unittest\nclass T(unittest.TestCase):\n    def test_a(self): %s\n    def test_b(self): pass\n"
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for name in ("test_big_1.py", "test_big_2.py", "test_other.py"):
+                (folder / name).write_text(case % "pass")
+            log = []
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(6, 6)))
+            self.assertEqual("".join(log).count("test_a ("), 3)
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), ("test_other.py",), ("test_big_1.py",)), (0, run.counts(4, 4)))
+            # More of the other files than there are parts for them: each still runs once, and a fault in any of them counts.
+            more = [f"test_more_{number}.py" for number in range(11)]
+            for name in more:
+                (folder / name).write_text(case % "pass")
+            log = []
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(28, 28)))
+            for name in (*more, "test_other.py", "test_big_1.py", "test_big_2.py"):
+                self.assertEqual("".join(log).count(f"test_a ({name[:-3]}."), 1, name)
+            (folder / more[-1]).write_text(case % "self.fail()")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(28, 27, 1)))
+            for name in more:
+                (folder / name).unlink()
+            (folder / "test_big_2.py").write_text(case % "self.fail()")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(6, 5, 1)))
+            # A file that defines no test may not disappear among the others.
+            (folder / "test_big_2.py").write_text("")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",))[1], run.counts(0, 0))
+
+    def test_two_suites_in_parts_share_one_process_limit(self):
+        lock, running, most, order = threading.Lock(), 0, 0, []
+
+        def execute(command, *_, **__):
+            nonlocal running, most
+            report, folder, excluded = Path(command[3]), Path(command[4]), json.loads(command[6])
+            with lock:
+                running, most = running + 1, max(most, running + 1)
+                order.append((folder.name, sorted({path.name for path in folder.glob("test_*.py")} - set(excluded))))
+            time.sleep(0.05)
+            with lock:
+                running -= 1
+            report.write_text(json.dumps(run.counts(1, 1)))
+            return 0, ""
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(run, "execute", side_effect=execute):
+            folders = [Path(directory) / name for name in ("one", "two")]
+            for folder in folders:
+                folder.mkdir()
+                for name in ("test_a.py", "test_b.py", "test_c.py", "test_d.py", "test_slow_1.py", "test_slow_2.py"):
+                    (folder / name).write_text("")
+            suites = [threading.Thread(target=run.run_python_suite, args=(folder, "test_*.py", (), (), ("test_slow_*.py",))) for folder in folders]
+            for suite in suites:
+                suite.start()
+            for suite in suites:
+                suite.join()
+        self.assertEqual(most, run.PYTHON_PROCESS_LIMIT)
+        for folder in ("one", "two"):
+            parts = [files for name, files in order if name == folder]
+            self.assertEqual(sorted(name for files in parts for name in files),
+                             ["test_a.py", "test_b.py", "test_c.py", "test_d.py", "test_slow_1.py", "test_slow_2.py"])
+
+    def test_the_slow_files_of_a_suite_start_first(self):
+        started = []
+
+        def execute(command, *_, **__):
+            started.append(set(path.name for path in Path(command[4]).glob("test_*.py")) - set(json.loads(command[6])))
+            Path(command[3]).write_text(json.dumps(run.counts(1, 1)))
+            return 0, ""
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(run, "execute", side_effect=execute), \
+                patch.object(run, "PYTHON_PROCESS_LIMIT", 1):
+            for name in ("test_a.py", "test_b.py", "test_slow_1.py", "test_slow_2.py"):
+                (Path(directory) / name).write_text("")
+            run.run_python_suite(Path(directory), "test_*.py", (), (), ("test_slow_*.py",))
+        self.assertEqual(started, [{"test_slow_1.py"}, {"test_slow_2.py"}, {"test_a.py"}, {"test_b.py"}])
+
+    def test_the_slow_files_named_for_the_lane_exist(self):
+        with patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))) as suite, patch.object(run, "write_report", return_value=0):
+            run.python_tests()
+        named = {call.args[0]: call.args[4] for call in suite.call_args_list if len(call.args) > 4}
+        self.assertEqual({folder.relative_to(run.ROOT).as_posix() for folder in named}, {"ci/tests", "evaluation/tests"})
+        for folder, patterns in named.items():
+            for pattern in patterns:
+                self.assertTrue(list(folder.glob(pattern)), pattern)
+
+    def test_output_of_suites_running_together_is_not_interleaved(self):
+        lines = []
+
+        class Slow(io.TextIOBase):
+            """Like a pipe: one long write reaches it in pieces, and another thread can run between them."""
+
+            def write(self, text):
+                for line in text.splitlines():
+                    lines.append(line)
+                    time.sleep(0.001)
+                return len(text)
+
+        script = "import sys\nfor n in range(50): print(sys.argv[1])"
+        with contextlib.redirect_stdout(Slow()):
+            workers = [threading.Thread(target=run.execute, args=([sys.executable, "-c", script, letter],)) for letter in "abc"]
+            for worker in workers:
+                worker.start()
+            for worker in workers:
+                worker.join()
+        self.assertEqual(len(lines), 150)
+        self.assertEqual(sum(one != two for one, two in zip(lines, lines[1:])), 2)
+
     def test_quant_declaration_modules_have_exactly_one_counted_group(self):
         engine = run.ROOT / "services/quant-engine"
         folder = engine / "declaration-tests"
@@ -432,6 +585,7 @@ class RunnerTests(unittest.TestCase):
             "test_fund_cash_dispersion_declaration.py": (engine, engine / "tests"),
             "test_lp_treasury_declaration.py": (engine,),
             "test_s11_version_declarations.py": (engine, engine / "tests"),
+            "test_tax_residency_110.py": (engine, engine / "tests"),
             "test_gfm12_decision_authority_110.py": (engine, engine / "tests"),
             "test_vol_arb_width_declaration.py": (engine, engine / "tests"),
         }
@@ -446,6 +600,7 @@ class RunnerTests(unittest.TestCase):
         names = [row["name"] for row in report.call_args.args[1]]
         for check in ("python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
                       "python-s11-version-declaration-tests",
+                      "python-tax-residency-110-declaration-tests",
                       "python-gfm12-decision-authority-declaration-tests",
                       "python-vol-arb-width-declaration-tests"):
             self.assertEqual(names.count(check), 1)
@@ -459,6 +614,7 @@ class RunnerTests(unittest.TestCase):
                        "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                        "python-study-execution-declaration-tests", "python-fund-cash-dispersion-declaration-tests",
                        "python-lp-treasury-declaration-tests", "python-s11-version-declaration-tests",
+                       "python-tax-residency-110-declaration-tests",
                        "python-gfm12-decision-authority-declaration-tests",
                        "python-vol-arb-width-declaration-tests")
         for name in suite_names:
@@ -494,7 +650,8 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(run.financial_report(path, "candidate"), (False, {}))
 
     def test_python_exclusion_routes_tests_and_import_errors_to_the_owning_suite(self):
-        with tempfile.TemporaryDirectory() as directory:
+        # The nested suites echo their own unittest output, which must not read as this suite's results.
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             folder = Path(directory)
             (folder / "test_m61_counted.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n")
             (folder / "test_other.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): pass\n")
@@ -531,6 +688,12 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("gfm-research-handoff-tests", MEASURED["financial"])
         self.assertIn("contribution-review-tests", MEASURED["typescript"])
         self.assertIn("contribution-allocation-stability-tests", MEASURED["typescript"])
+        for name, suite in run.RESEARCH_REFERENCE_SUITES.items():  # #1224: every one of them is a file, and Required measures it.
+            self.assertTrue((run.ROOT / "research" / name / suite).is_file())
+            self.assertIn(f"research-{name}-tests", MEASURED["typescript"])
+        # The Cloudflare studies are local trials that start workerd. They are run by hand, as their README files say.
+        trials = {"cloudflare-outputs", "cloudflare-queue", "cloudflare-storage"}
+        self.assertEqual({path.parent.name for path in (run.ROOT / "research").glob("*/*.test.mts")}, {*run.RESEARCH_REFERENCE_SUITES, *trials})
 
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),

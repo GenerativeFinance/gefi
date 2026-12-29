@@ -2,15 +2,17 @@
 
 // #82: the authorized model workspace entry. The project and version come from the URL, so reloading or sharing the
 // link reopens the same resources after the session is checked again. A project switch aborts the previous reads and
-// ignores any answer that arrives late. Registry reads create nothing; the fund
-// and runway runners below create runs only after an explicit user request.
+// ignores any answer that arrives late. Registry reads create nothing; the fund, runway
+// and contract-driven runners below create runs only after an explicit user request.
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ValuationHistory } from "./valuation-history";
-import { RunwayRunPanel } from "./runway-run-panel";
+import { emptyRunwayDraft, RunwayRunPanel, type RunwayDraft } from "./runway-run-panel";
+import { emptyModelRunDraft, ModelRunPanel, type ModelRunDraft } from "./model-run-panel";
 import { SelectedRunPanel, type RunGate } from "./selected-run-panel";
 import { usePublishServiceSession } from "./service-frame";
+import { useProjectLabels } from "./use-project-names";
 import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
 import { FundCashRunner } from "./fund-cash-runner";
@@ -60,6 +62,7 @@ export function ProjectModelRegistry() {
   const projectId = params.get("project");
   const versionId = params.get("version");
   const historicalReceipt = params.get("runwayReceipt");
+  const compareReceipt = params.get("compareReceipt");
   // G01-S08: `run` names a selected cash run unless it travels with a saved-valuation `model`.
   const runParam = runParamState(params.get("run"), params.get("model"));
   const selectedRun = runParam.kind === "none" ? null : runParam.runId;
@@ -70,6 +73,13 @@ export function ProjectModelRegistry() {
   const [attempt, setAttempt] = useState(0);
   const [loadedProject, setLoadedProject] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
+  // The runway request being typed lives here so a tab switch or an opened receipt does not lose it. It stays in memory,
+  // belongs to one organization, user, project and version, and shows again only after access is rechecked.
+  const [heldRunway, setHeldRunway] = useState<{ owner: string; draft: RunwayDraft }>({ owner: "", draft: emptyRunwayDraft });
+  // The same rule for the form that every other runnable version gets from its contract.
+  const [heldRun, setHeldRun] = useState<{ owner: string; draft: ModelRunDraft }>({ owner: "", draft: emptyModelRunDraft });
+  const [runsStored, setRunsStored] = useState(0);
+  const runwayFocus = useRef(false);
   const sequence = useRef(0);
   const focusAfterRead = useRef(false);
   // Set only by an in-page action (Retry, a project or version choice). A fresh page load or a tab return reads
@@ -86,7 +96,8 @@ export function ProjectModelRegistry() {
       const query = new URLSearchParams();
       const project = next.project === undefined ? projectId : next.project;
       const selected = next.version === undefined ? versionId : next.version;
-      // A run is never carried across a project or version change.
+      // A run is never carried across a project or version change. An open runway receipt and its comparison are
+      // closed on purpose by any choice made here.
       const run = next.run !== undefined ? next.run : project === projectId && selected === versionId ? selectedRun : null;
       if (project) query.set("project", project);
       if (project && selected) query.set("version", selected);
@@ -201,6 +212,7 @@ export function ProjectModelRegistry() {
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
         sequence.current += 1;
+        runwayFocus.current = false; // a tab return never moves focus
         setAccess({ kind: "loading" });
         setRegistry({ kind: "idle" });
         setVersion({ kind: "idle" });
@@ -214,6 +226,7 @@ export function ProjectModelRegistry() {
   useEffect(() => {
     const onOffline = () => {
       sequence.current += 1;
+      runwayFocus.current = false;
       focusAfterRead.current = true;
       setOffline(true);
       setAccess({ kind: "offline" });
@@ -239,6 +252,13 @@ export function ProjectModelRegistry() {
     setAttempt((n) => n + 1);
   };
   const session = access.kind === "ok" ? access.data : null;
+  const projects = useProjectLabels(session?.projectIds);
+  const runwayOwner = session ? JSON.stringify([session.organizationId, session.userId, projectId, versionId]) : null;
+  // A change of organization, user, project or version drops the previous draft for good instead of keeping it out of sight.
+  if (runwayOwner !== null && heldRunway.owner !== runwayOwner) setHeldRunway({ owner: runwayOwner, draft: emptyRunwayDraft });
+  if (runwayOwner !== null && heldRun.owner !== runwayOwner) setHeldRun({ owner: runwayOwner, draft: emptyModelRunDraft });
+  const updateRunwayDraft = (change: (draft: RunwayDraft) => RunwayDraft) =>
+    setHeldRunway((held) => held.owner === runwayOwner ? { ...held, draft: change(held.draft) } : held);
   const list = registry.kind === "ok" && loadedProject === projectId ? registry.data : null;
   const detail = list && version.kind === "ok" && version.data.version.id === versionId ? version.data : null;
   const execution = executionSummary(detail?.execution);
@@ -248,7 +268,9 @@ export function ProjectModelRegistry() {
     (detail.execution.status === "available" || detail.execution.reason !== "valuation_version_unsupported");
   const runwaySelected = !!session && !!detail &&
     detail.version.id === runwayVersionId && detail.version.definitionId === runwayDefinitionId;
+  const runsFromContract = !!session && !!detail && valuationVersion && !runwaySelected && detail.version.id !== "fund-cash-model-1_0_0";
   const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
+  const publicPage = detail && definitionOf(detail.version.definitionId)?.slug;
   const projectHint = workspaceProjectHint(params.toString());
   const accessHref = projectHint.kind === "project" && session?.projectIds.includes(projectHint.projectId)
     ? workspaceProjectHref("/workspace/access", projectHint.projectId)
@@ -305,12 +327,18 @@ export function ProjectModelRegistry() {
           onChange={(event) => {
             const next = event.currentTarget.value;
             if (!session || (next && !session.projectIds.includes(next))) return;
-            navigate({ project: next || null, version: null });
+            // A public model page links to a version without a project. It stays selected for the first project chosen.
+            navigate({ project: next || null, version: projectId ? null : versionId });
           }}
         >
           <option value="">Select a project</option>
-          {session?.projectIds.map((id) => <option key={id} value={id}>{id}</option>)}
+          {session?.projectIds.map((id) => <option key={id} value={id}>{projects.label(id)}</option>)}
         </select>
+        {!projectId && versionId && isId(versionId) && (
+          <p className="break-words text-sm" data-testid="registry-version-hint">
+            You opened version <code>{versionId}</code> from a model page. Select a project to see whether it has this version and may run it.
+          </p>
+        )}
       </section>
 
       {projectId && (registry.kind !== "idle" || access.kind === "offline") && (
@@ -412,11 +440,12 @@ export function ProjectModelRegistry() {
                 {definitionOf(detail.version.definitionId)?.experimentId ?? detail.version.definitionId} ·{" "}
                 {definitionOf(detail.version.definitionId)?.name ?? "definition not in catalogue"} · version {detail.version.version}
               </p>
+              {publicPage && <p className="text-sm"><Link className="text-cyan-300 underline" href={`/explore/models/${publicPage}`}>Read the method, tests and limits of this model</Link></p>}
               <section aria-label={detail.version.id === "fund-cash-model-1_0_0" ? "Fund forecast execution" : "Valuation execution"} className="space-y-2" data-testid="registry-execution">
                 <h3 className="font-semibold">{detail.version.id === "fund-cash-model-1_0_0" ? execution.title.replace("Valuation", "Fund forecast") : execution.title}</h3>
                 <p className="text-sm">{detail.version.id === "fund-cash-model-1_0_0" ? execution.detail.replaceAll("valuation", "fund forecast") : execution.detail}</p>
                 {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
-                {detail.version.id !== "fund-cash-model-1_0_0" && !runwaySelected && <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>}
+                {detail.version.id !== "fund-cash-model-1_0_0" && !runwaySelected && !runsFromContract && <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>}
                 {detail.execution?.status === "available" && <details className="text-sm">
                   <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect the execution binding</summary>
                   <dl className="space-y-1 break-all pt-2">
@@ -430,9 +459,17 @@ export function ProjectModelRegistry() {
               </section>
               {detail.version.id === "fund-cash-model-1_0_0" && <FundCashRunner key={`${projectId}:${versionId}`} projectId={projectId} detail={detail} recheck={retry} />}
               {runwaySelected && projectId && (
-                <RunwayRunPanel key={JSON.stringify([session.userId, projectId, versionId, historicalReceipt])}
-                  tenantId={session.organizationId} projectId={projectId} pathname={pathname}
-                  historicalReceipt={historicalReceipt} canRun={detail.execution?.status === "available"} />
+                <RunwayRunPanel key={JSON.stringify([session.organizationId, session.userId, projectId, versionId, historicalReceipt])}
+                  tenantId={session.organizationId} projectId={projectId} userId={session.userId} versionId={detail.version.id}
+                  pathname={pathname} search={query} historicalReceipt={historicalReceipt} compareReceipt={compareReceipt}
+                  canRun={detail.execution?.status === "available"} draft={heldRunway.draft} onDraft={updateRunwayDraft}
+                  focusNext={runwayFocus} onStored={() => setRunsStored((n) => n + 1)} />
+              )}
+              {runsFromContract && projectId && (
+                <ModelRunPanel key={runwayOwner} projectId={projectId} tenantId={session.organizationId} versionId={detail.version.id}
+                  canRun={detail.execution?.status === "available"} held={heldRun.draft}
+                  onHeld={(draft) => setHeldRun((held) => held.owner === runwayOwner ? { ...held, draft } : held)}
+                  onStored={() => setRunsStored((n) => n + 1)} />
               )}
               <dl className="grid gap-2 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-4">
                 <dt className="font-semibold">Capabilities declared</dt><dd>{detail.version.capabilities.join(", ")}</dd>
@@ -465,12 +502,13 @@ export function ProjectModelRegistry() {
               )}
               {session && (historyRequested || valuationVersion ?
                 <ValuationHistory key={`${session.userId}:${projectId}:${versionId}:${attempt}`} projectId={projectId}
-                  tenantId={session.organizationId} versionId={versionId} definitionId={detail.version.definitionId} /> :
+                  tenantId={session.organizationId} versionId={versionId} definitionId={detail.version.definitionId}
+                  storedRuns={runsStored} onOpenRunway={() => { runwayFocus.current = true; }} /> :
                 <Link className="text-sm text-cyan-300 underline" scroll={false}
                   href={`${pathname}?${new URLSearchParams({ project: projectId, version: versionId, history: "1" })}`}>
                   Browse saved valuations
                 </Link>)}
-              <p className="text-xs text-slate-400">{detail.version.id === "fund-cash-model-1_0_0" ? "The fund forecast submits only explicit requests to the owner API. Activation remains a separate authorized owner action." : "Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page."}</p>
+              <p className="text-xs text-slate-400">{detail.version.id === "fund-cash-model-1_0_0" ? "The fund forecast submits only explicit requests to the service. Activation remains a separate authorized owner action." : runwaySelected ? "A runway run starts only when you ask for one, and it is stored in this project. This page does not activate models or create organizations or versions." : runsFromContract ? "A run starts only when you ask for one, and it is stored in this project. This page does not activate models or create organizations or versions." : "Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page."}</p>
             </>
           )}
         </section>

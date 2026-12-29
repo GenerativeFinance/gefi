@@ -235,6 +235,24 @@ if (url) describe("stored review of suggestions", () => {
     try { expect(await shadowed()).toBe("23514"); } finally { await admin.unsafe(`revoke temporary on database "${database}" from gefi_app`); }
   }, 60_000);
 
+  it("a leaving organisation accepts and releases nothing new after its cutoff, and can still reject, review and draft", async () => {
+    await as(ANA).decide("p1", "leaving-inputs", 0, due, model, yes, document);
+    await as(ANA).save("p1", "leaving", 0, paragraph, model, approved);
+    const frozen = async (work: Promise<unknown>) => { try { await work; return "ok"; } catch (error) { return `${(error as any).code} ${(error as any).message}`; } };
+    await admin`update organizations set frozen_at = now() where id = ${A}`;
+    try {
+      const before = await as(READER).history("p1", "leaving-inputs");
+      expect(await frozen(as(ANA).decide("p1", "leaving-inputs", 1, total, model, { accept: true, confirmed: true }, document))).toBe("GF001 organization_frozen");
+      expect(await as(READER).history("p1", "leaving-inputs")).toEqual(before);
+      expect(await frozen(as(ANA).decide("p1", "leaving-inputs", 1, total, model, no, document))).toBe("ok");
+      expect(await frozen(as(CHO).save("p1", "leaving", 1, { ...paragraph, text: "Closing cash was {{bank/cash}}." }, person, approved))).toBe("GF001 organization_frozen");
+      expect(await frozen(approve(BEN, "leaving", 1))).toBe("ok");
+      expect(await frozen(as(ANA).export("p1", "leaving", 1, "draft", approved))).toBe("ok");
+      expect(await frozen(as(ANA).export("p1", "leaving", 1, "release", approved))).toBe("GF001 organization_frozen");
+    } finally { await admin`update organizations set frozen_at = null where id = ${A}`; }
+    expect(await frozen(as(ANA).export("p1", "leaving", 1, "release", approved))).toBe("ok");
+  }, 60_000);
+
   it("history survives a crashed server, and altered content is refused", async () => {
     await as(ANA).save("p1", "crash", 0, paragraph, model, approved);
     await approve(BEN, "crash", 1, approved);

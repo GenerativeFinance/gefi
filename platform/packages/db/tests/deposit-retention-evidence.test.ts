@@ -195,7 +195,7 @@ describe("GF-M83 retained deposit evidence", () => {
       await repo.close();
       repo = postgresRepository(database!);
       const app = createApp(repo, org, {
-        mode: "authenticated", audience: "deposit-evidence-fixture",
+        mode: "authenticated", identityEnvironment: "dev", audience: "deposit-evidence-fixture",
         async verifyIdentity(request) {
           if (request.headers.get("authorization") !== "Bearer gho_depositfixture") return { active: false };
           const now = Math.floor(Date.now() / 1000);

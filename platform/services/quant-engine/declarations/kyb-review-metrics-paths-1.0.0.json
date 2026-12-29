@@ -1,0 +1,951 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-kyb-graph",
+  "experimentId": "GF-M15",
+  "issue": 128,
+  "producer": {
+    "version": "kyb-review-metrics-1.0.0",
+    "modelVersionId": "kyb-review-metrics-1_0_0",
+    "module": "gefi_quant.kyb_review_metrics",
+    "entry": "gefi_quant.kyb_review_metrics.evaluate_path_completeness",
+    "path": "services/quant-engine/gefi_quant/kyb_review_metrics.py",
+    "sha256": "29f17706b24a364ad6e924e23ecbc023815607652565aae42738298961a88caf",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/kyb_graph.py",
+        "sha256": "3c2e9c1b21f2c31a85140c9fe69f1dbc5d1b1a99d5718cdee7e9914cbf60f359"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": {
+    "share": "fraction of the owned entity in [0,1] (exact ratio)",
+    "effectiveOwnership": "fraction of the subject (exact ratio)",
+    "dates": "ISO calendar dates",
+    "pathMetrics": "fraction of paths or hops (exact ratio); null when the denominator is 0"
+  },
+  "horizon": "One subject at one informationCutoff, with at most 300 records, 1000 ownership edges and 1000 expert paths of 2 to 50 records.",
+  "rounding": "None. Completeness, precision and recall are exact ratios.",
+  "refusals": {
+    "typed": "Input that inputSchema accepts gives a result or one of the codes listed in errors. Check inputSchema first: some values it rejects, such as a list in place of an id, stop the producer with an untyped Python error.",
+    "assurance": "requestedAssurance proof_required returns a blocked result."
+  },
+  "missingValues": {
+    "afterCutoff": "Records, edges, links and labels dated after informationCutoff are withheld and counted.",
+    "unknownShare": "Undeclared ownership stays unresolved exposure. It is never filled in.",
+    "collapsed": "An expert path that repeats an entity after record matching is excluded and listed.",
+    "emptyModel": "Precision is null when the graph returns no path. With no usable expert path the call is refused with EVALUATION_TOO_SMALL."
+  },
+  "permittedUse": [
+    "Compare declared-graph ownership paths with paths labelled by reviewers, on synthetic or permitted records."
+  ],
+  "prohibitedUses": [
+    "Drawing a legal conclusion on control, ownership or beneficial ownership.",
+    "Sanctions screening, or onboarding, refusing or closing a customer on the result.",
+    "Use on real company or personal records without separate authorization.",
+    "Reporting completeness as the share of real ownership paths found."
+  ],
+  "limitations": [
+    "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Control bases and thresholds are caller-declared synthetic policy, not any jurisdiction's definition of control. Expert paths and reviews are caller-supplied labels; agreement statistics describe those labels only.",
+    "No registry, identity or document is checked. Every record is taken as supplied.",
+    "Precision counts every graph path with no expert label as wrong. If the expert list is partial, precision is too low.",
+    "The matching rules and the labels can come from the same records. No held-out split is enforced.",
+    "The version string kyb-review-metrics-1.0.0 is shared by three entries. Each entry has its own declaration name."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field). It is a refusal, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "DUPLICATE_EXPERT_PATH_ID",
+      "EVALUATION_TOO_SMALL",
+      "EXPERT_PATH_COUNT",
+      "EXPERT_PATH_LENGTH",
+      "EXPERT_PATH_SUBJECT",
+      "UNKNOWN_RECORD"
+    ],
+    "innerProducerCodes": [
+      "ASSURANCE_POLICY",
+      "CONTROL_SHARE_NOT_NULL",
+      "DECIMAL_RANGE",
+      "DUPLICATE_EDGE_ID",
+      "DUPLICATE_LEGAL_FORM_TOKEN",
+      "DUPLICATE_RECORD_ID",
+      "EDGE_COUNT",
+      "IDENTIFIER_PAIR",
+      "INPUT_FIELDS",
+      "INVALID_DATE",
+      "INVALID_DECIMAL",
+      "INVALID_EDGE_KIND",
+      "INVALID_ENTITY_TYPE",
+      "INVALID_ID",
+      "INVALID_IDENTIFIER",
+      "INVALID_JSON_INPUT",
+      "INVALID_LEGAL_FORM_TOKENS",
+      "INVALID_NAME",
+      "NO_CURRENT_RECORDS",
+      "OWNERSHIP_CONSERVATION",
+      "PATH_LIMIT",
+      "PERSON_OWNED",
+      "POLICY_NOT_EFFECTIVE",
+      "RECORD_COUNT",
+      "SELF_EDGE",
+      "SHARE_RANGE",
+      "SUBJECT_NOT_CURRENT",
+      "SUBJECT_TYPE",
+      "THRESHOLD_ORDER",
+      "THRESHOLD_RANGE"
+    ]
+  },
+  "errorNotes": {
+    "OWNERSHIP_CONSERVATION": "Defensive check that two ways of computing the unresolved share agree. No input is known to reach it.",
+    "INVALID_JSON_INPUT": "Raised only for a value JSON cannot represent, such as NaN. inputSchema excludes it."
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_kyb_review_metrics.py",
+      "evaluation/tests/test_evaluator_declarations_b.py"
+    ],
+    "retainedStudies": [],
+    "noRetainedStudy": "No retained study ran this entry. The gfm15-review-trace receipt records these producer bytes and 11 of 11 passing unit tests in test_kyb_review_metrics.py.",
+    "unitTestReceipt": {
+      "path": "evaluation/results/gfm15-review-trace/attempt-1/receipt.json",
+      "sha256": "141b028b4beeb24e29b272c6a524ab0a34522763114d17375c9646e9811494ae"
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "matchRules": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "legalFormTokens",
+          "mergeThreshold",
+          "reviewThreshold"
+        ],
+        "properties": {
+          "mergeThreshold": {
+            "$ref": "#/$defs/unitInterval"
+          },
+          "reviewThreshold": {
+            "$ref": "#/$defs/unitInterval"
+          },
+          "legalFormTokens": {
+            "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-z]{1,20}$"
+            }
+          }
+        }
+      },
+      "record": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "jurisdiction",
+          "name",
+          "observedDate",
+          "registry",
+          "registryId",
+          "sourceId",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "type": {
+            "enum": [
+              "organisation",
+              "person"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "jurisdiction": {
+            "$ref": "#/$defs/id"
+          },
+          "registry": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registryId": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceId": {
+            "$ref": "#/$defs/id"
+          },
+          "observedDate": {
+            "$ref": "#/$defs/date"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "registry": {
+                "type": "null"
+              },
+              "registryId": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "registry": {
+                "$ref": "#/$defs/id"
+              },
+              "registryId": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "records": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 300,
+        "items": {
+          "$ref": "#/$defs/record"
+        }
+      },
+      "unitInterval": {
+        "type": "string",
+        "pattern": "^(?:1(?:\\.0{1,12})?|0\\.(?=[0-9]*[1-9])[0-9]{1,12})$",
+        "$comment": "decimal string in (0, 1] with at most 12 fractional digits"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "informationCutoff",
+      "matchRules",
+      "records",
+      "ownershipEdges",
+      "subject",
+      "beneficialOwnerPolicy",
+      "expertPaths",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "informationCutoff": {
+        "$ref": "#/$defs/date"
+      },
+      "matchRules": {
+        "$ref": "#/$defs/matchRules"
+      },
+      "records": {
+        "$ref": "#/$defs/records"
+      },
+      "ownershipEdges": {
+        "type": "array",
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "observedDate",
+            "owned",
+            "owner",
+            "share",
+            "sourceId"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "owner": {
+              "$ref": "#/$defs/id"
+            },
+            "owned": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "enum": [
+                "shareholding",
+                "control"
+              ]
+            },
+            "share": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/unitInterval"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceId": {
+              "$ref": "#/$defs/id"
+            },
+            "observedDate": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "kind": {
+                  "const": "shareholding"
+                },
+                "share": {
+                  "$ref": "#/$defs/unitInterval"
+                }
+              }
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "control"
+                },
+                "share": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "subject": {
+        "$ref": "#/$defs/id"
+      },
+      "beneficialOwnerPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "effectiveFrom",
+          "jurisdiction",
+          "policyId",
+          "threshold"
+        ],
+        "properties": {
+          "policyId": {
+            "$ref": "#/$defs/id"
+          },
+          "jurisdiction": {
+            "$ref": "#/$defs/id"
+          },
+          "threshold": {
+            "$ref": "#/$defs/unitInterval"
+          },
+          "effectiveFrom": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      },
+      "expertPaths": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "recordPath",
+            "reviewerId",
+            "labelledDate"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "recordPath": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "reviewerId": {
+              "$ref": "#/$defs/id"
+            },
+            "labelledDate": {
+              "$ref": "#/$defs/date"
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "limitations",
+          "notClaimed",
+          "slice1Version",
+          "informationCutoff",
+          "subjectEntityId",
+          "ownershipCoverageStatus",
+          "expertPathCount",
+          "withheldExpertPaths",
+          "excludedExpertPaths",
+          "matchedPaths",
+          "missingPaths",
+          "unlabelledModelPaths",
+          "baseline",
+          "modelMinusBaseline",
+          "thresholds"
+        ],
+        "properties": {
+          "model": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "matchedPathCount",
+              "pathCompleteness",
+              "modelPathCount",
+              "pathPrecision",
+              "expertHopCount",
+              "matchedHopCount",
+              "hopRecall"
+            ],
+            "properties": {
+              "matchedPathCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pathCompleteness": {
+                "$ref": "#/$defs/ratio"
+              },
+              "modelPathCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pathPrecision": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expertHopCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "matchedHopCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hopRecall": {
+                "$ref": "#/$defs/ratio"
+              }
+            }
+          },
+          "modelVersion": {
+            "const": "kyb-review-metrics-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "share": "fraction of the owned entity in [0,1] (exact ratio)",
+              "effectiveOwnership": "fraction of the subject (exact ratio)",
+              "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+              "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+              "dates": "ISO calendar dates",
+              "ageDays": "calendar days before informationCutoff",
+              "votingShare": "fraction of the controlled entity's votes in (0,1] (exact ratio)",
+              "boardSeats": "integer seats appointed out of integer total seats",
+              "pathMetrics": "fraction of paths or hops (exact ratio); null when the denominator is 0",
+              "agreement": "fraction of shared items (exact ratio)",
+              "kappa": "Cohen's kappa (exact ratio, may be negative)"
+            }
+          },
+          "rules": {
+            "const": {
+              "graphReuse": "records, matching, ownership edges and the subject are analysed by kyb-graph-1.0.0 unchanged; control links are mapped to its resolved entities",
+              "pointInTime": "control links, expert paths and reviews dated after informationCutoff are withheld and counted; a link or expert path touching a withheld record is withheld",
+              "linkKinds": "voting_rights (votingShare in (0,1]), board_appointment (seatsAppointed <= seatsTotal), control_agreement (agreementId); fields of other kinds must be null",
+              "linkConsolidation": "per (controller entity, controlled entity, kind): equal values -> one basis keeping every evidence id; different values -> conflicting_evidence; a link that becomes a self-link after entity resolution is listed and ignored",
+              "totals": "consistent voting shares into one entity summing above 1 -> unsupported_total for every voting basis into it; consistent board links into one entity with different seatsTotal -> conflicting_evidence; appointed seats summing above the declared total -> unsupported_total",
+              "basisTest": "voting_rights met when votingShare <comparison> votingThreshold; board_appointment met when seatsAppointed/seatsTotal <comparison> boardThreshold; control_agreement met when declared",
+              "linkStatus": "controls if any basis is met; otherwise undetermined if any basis is conflicting_evidence or unsupported_total; otherwise not_controlling",
+              "controlPaths": "simple paths of controls links from an entity to the subject (control is transitive along a chain and is never multiplied); paths never revisit an entity, so traversal terminates",
+              "ultimateController": "controller of the subject with no incoming controls link",
+              "controlCoverage": "undetermined_links_present when an undetermined link points at the subject or at an entity with a declared control link path to the subject; otherwise determined",
+              "controlVsOwnership": "per entity: ownership_and_control, control_without_economic_ownership, control_with_undetermined_ownership or ownership_without_control; control never enters ownership percentages and ownership never implies control",
+              "pathCompleteness": "expert paths (record ids owner..subject) are mapped to resolved entities; a path that repeats an entity after mapping is excluded (collapsed_by_resolution). completeness = distinct expert paths returned by the model / distinct expert paths; precision = matched / model paths; only computed owners return paths, so cycles and conflicts reduce completeness",
+              "pathBaseline": "direct holdings only: one-hop paths [owner, subject] for every consistent consolidated shareholding edge into the subject",
+              "reviewerAgreement": "per reviewer pair over items both reviewed: agreement = equal labels / shared items; chance agreement pe = sum over categories of pA(k) * pB(k) from each reviewer's labels on the shared items; kappa = (po - pe) / (1 - pe), null when pe = 1",
+              "disagreementCases": "items with at least two reviews and more than one distinct label"
+            }
+          },
+          "limitations": {
+            "const": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Control bases and thresholds are caller-declared synthetic policy, not any jurisdiction's definition of control. Expert paths and reviews are caller-supplied labels; agreement statistics describe those labels only."
+          },
+          "notClaimed": {
+            "const": "agreement with caller-labelled synthetic paths; not evidence of production path recovery"
+          },
+          "slice1Version": {
+            "const": "kyb-graph-1.0.0"
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "subjectEntityId": {
+            "$ref": "#/$defs/id"
+          },
+          "ownershipCoverageStatus": {
+            "enum": [
+              "complete",
+              "incomplete_unattributed",
+              "cycle_detected",
+              "conflicting_evidence",
+              "unsupported_ownership_total"
+            ]
+          },
+          "expertPathCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "withheldExpertPaths": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expertPathId",
+                "reason"
+              ],
+              "properties": {
+                "expertPathId": {
+                  "$ref": "#/$defs/id"
+                },
+                "reason": {
+                  "enum": [
+                    "labelled_after_cutoff",
+                    "references_withheld_record"
+                  ]
+                }
+              }
+            }
+          },
+          "excludedExpertPaths": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expertPathId",
+                "reason",
+                "entities"
+              ],
+              "properties": {
+                "expertPathId": {
+                  "$ref": "#/$defs/id"
+                },
+                "reason": {
+                  "const": "collapsed_by_resolution"
+                },
+                "entities": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 50,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          },
+          "matchedPaths": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "entities",
+                "expertPathIds",
+                "reviewerIds"
+              ],
+              "properties": {
+                "entities": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 50,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "expertPathIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "reviewerIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          },
+          "missingPaths": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entities",
+                    "expertPathIds",
+                    "reviewerIds",
+                    "reason",
+                    "hop"
+                  ],
+                  "properties": {
+                    "entities": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 50,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "expertPathIds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "reviewerIds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "reason": {
+                      "const": "hop_not_in_declared_edges"
+                    },
+                    "hop": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entities",
+                    "expertPathIds",
+                    "reviewerIds",
+                    "reason",
+                    "hop"
+                  ],
+                  "properties": {
+                    "entities": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 50,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "expertPathIds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "reviewerIds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "reason": {
+                      "enum": [
+                        "owner_status_cycle_detected",
+                        "owner_status_conflicting_evidence",
+                        "owner_status_unsupported_ownership_total"
+                      ]
+                    },
+                    "hop": {
+                      "type": "null"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "unlabelledModelPaths": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "baseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "matchedPathCount",
+              "pathCompleteness",
+              "modelPathCount",
+              "pathPrecision",
+              "rule"
+            ],
+            "properties": {
+              "matchedPathCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pathCompleteness": {
+                "$ref": "#/$defs/ratio"
+              },
+              "modelPathCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pathPrecision": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rule": {
+                "const": "direct holdings only: one-hop paths [owner, subject] for every consistent consolidated shareholding edge into the subject"
+              }
+            }
+          },
+          "modelMinusBaseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pathCompleteness",
+              "pathPrecision"
+            ],
+            "properties": {
+              "pathCompleteness": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/signedRatio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pathPrecision": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/signedRatio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "thresholds": {
+            "const": "none declared; no pass/fail is inferred"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M15"
+          },
+          "modelVersion": {
+            "const": "kyb-review-metrics-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

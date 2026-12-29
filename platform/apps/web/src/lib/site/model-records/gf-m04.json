@@ -1,0 +1,153 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M04",
+ "slug": "yield-curve-forecaster",
+ "name": "Yield-Curve Forecaster",
+ "version": {
+  "state": "described",
+  "version": "yield-curve-forecast-1.0.0",
+  "file": "yield-curve-forecast-1.0.0.json",
+  "source": 2,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"yield-curve-1.0.0.json","example":"yield-curve-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/yield_curve_forecast.py","entry":"gefi_quant.yield_curve_forecast.curve_forecast"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"From a history of made-up curves, are the fitted level, slope and curvature, their next values, the forecast rates, the band from earlier misses, the discount factors and the implied rates those of a separate calculation?","source":0,"place":"researchQuestion.question"},
+  "others": [
+   {"kind":"research","text":"The target for GF-M04 is the future zero-coupon spot yield at a fixed residual maturity, with a timestamped geography and curve-construction methodology.","source":1,"place":"Which interest rate are we actually predicting?"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"points","label":"Forecast rate, band and discount factor for each term","kind":"rows","unit":null},
+   {"path":"factors.level.forecastPercent","label":"Forecast level of the curve","kind":"percent","unit":{"text":"Output rates and factors are in percent.","place":"units.rates"}},
+   {"path":"interval.maturedErrors","label":"Number of earlier forecasts behind the band","kind":"number","unit":null}
+  ],
+  "all": {"geography":"string","constructionVersion":"string","compounding":"string","originCurveId":"string","originPeriod":"string","originPublishedAt":"string","targetPeriod":"string","horizonMonths":"integer","historyCurves":"integer","factors":"object","interval":"object","points":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","dayCount","comparisons","permittedUse","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"curves","label":"Monthly curves, from the oldest to the newest","kind":"rows","unit":null},
+   {"path":"curves[].compounding","label":"How interest is compounded","kind":"status","unit":null},
+   {"path":"horizonMonths","label":"Months to look ahead","kind":"duration","unit":{"text":"Months","place":"inputSchema.required[2]"}},
+   {"path":"minHistory","label":"Curves needed before an earlier forecast counts","kind":"number","unit":null},
+   {"path":"intervalLevel","label":"Share of earlier misses that the band covers","kind":"number","unit":null}
+  ],
+  "all": {"curves":"array","informationCutoff":"string","horizonMonths":"integer","lambdaPerMonth":"string","minHistory":"integer","intervalLevel":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Input zero rates are decimal strings in percent or basis points (curve unit). Output rates and factors are in percent.","source":2,"place":"units.rates"},
+   {"text":"changeFromOriginBp and originFitResidualBp are in basis points.","source":2,"place":"units.changes"},
+   {"text":"Dimensionless, under the curves' own compounding.","source":2,"place":"units.discountFactors"},
+   {"text":"Integer months; the year fraction is months/12.","source":2,"place":"units.tenors"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give at least three monthly curves of zero rates with the day each was published, the day after which nothing may be used, and the number of months to look ahead.",
+  "does": "The calculation fits a level, a slope and a curvature to every curve. For each of the three it draws a line from one month to a later one and reads off the next value. It then makes every earlier forecast again and measures how far each one missed.",
+  "get": "You get a rate, a discount factor and a band for each term. Next to them stand the rates of the last curve and the rates that it implies, for comparison.",
+  "rules": [
+   {"text":"An AR(1) estimated from few pairs can be explosive. Only the input rate domain bounds it.","source":2,"place":"limitations[2]"},
+   {"text":"The band is null when too few earlier forecasts have matured.","source":2,"place":"missingValues"},
+   {"text":"Each factor is forecast on its own; joint movements and arbitrage limits are not modelled.","source":2,"place":"limitations[1]"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "cases[a_level_that_rises_by_one].input",
+  "inputs": [
+   {"field":0,"place":"curves","rows":5},
+   {"field":1,"place":"curves[0].compounding","value":"annual"},
+   {"field":2,"place":"horizonMonths","value":"1"},
+   {"field":3,"place":"minHistory","value":"2"},
+   {"field":4,"place":"intervalLevel","value":"0.5"},
+   {"label":"Rate in the fourth month, in percent","kind":"number","place":"curves[3].points[0].rate","value":"4"},
+   {"label":"Rate in the fifth and last month, in percent","kind":"number","place":"curves[4].points[0].rate","value":"5"}
+  ],
+  "outputPlace": "cases[a_level_that_rises_by_one].observed",
+  "outputs": [
+   {"field":0,"place":"points","rows":4},
+   {"field":1,"place":"factors.level.forecastPercent","value":"6.000000000000"},
+   {"field":2,"place":"interval.maturedErrors","value":"3"},
+   {"label":"Forecast rate for the first term","kind":"percent","place":"points[0].forecastRatePercent","value":"6.000000000000"},
+   {"label":"Lower end of the band for the first term","kind":"percent","place":"points[0].intervalLowPercent","value":"5.000000000000"},
+   {"label":"Upper end of the band for the first term","kind":"percent","place":"points[0].intervalHighPercent","value":"7.000000000000"}
+  ],
+  "version": {"state":"recorded","text":"yield-curve-forecast-1.0.0","source":3,"place":"cases[a_level_that_rises_by_one].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":3,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Flat curves of 1% to 5%. Each level is the one before plus 1, so the next is 6%. Earlier forecasts: 2 instead of 3, 3 instead of 4 (no line through fewer than three pairs), 5 instead of 5. The second smallest of the misses 0, 1, 1 is 1. The discount factor is 1 / 1.06.","source":3,"place":"cases[a_level_that_rises_by_one].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1 to 120 months after the last curve's period. 3 to 240 consecutive monthly curves, all published at or before informationCutoff.","source":2,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Rates are exact rationals; discount factors and exponentials use a 40-digit Decimal context. Rates, factors and basis points are rounded half-even to 12 decimals, discount factors to 18.","source":2,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input field is required and no missing curve or tenor is filled. The band is null when too few earlier forecasts have matured. A forward-implied rate that would need extrapolation is null.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Research forecasts from synthetic or permitted curve histories.","source":2,"place":"permittedUse[0]"},
+   {"text":"caller_supplied_curve_history_research_forecast","source":3,"place":"cases[a_level_that_rises_by_one].observed.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Presenting the band as a guaranteed or calibrated probability.","source":2,"place":"prohibitedUses[0]"},
+   {"text":"Presenting a forward-implied rate as the forecast.","source":2,"place":"prohibitedUses[1]"},
+   {"text":"Pricing, trading or advice on the basis of a result.","source":2,"place":"prohibitedUses[2]"},
+   {"text":"Use in a production or automated workflow without separate authorization.","source":2,"place":"prohibitedUses[3]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The forecast includes the Nelson-Siegel fit residual, reported per tenor as originFitResidualBp. With unchanged factors the forecast is the fitted curve, not the last curve.","source":2,"place":"limitations[0]"},
+   {"text":"Each factor is forecast on its own; joint movements and arbitrage limits are not modelled.","source":2,"place":"limitations[1]"},
+   {"text":"An AR(1) estimated from few pairs can be explosive. Only the input rate domain bounds it.","source":2,"place":"limitations[2]"},
+   {"text":"The band assumes earlier errors are exchangeable with the next one. Its coverage has not been measured on real curves.","source":2,"place":"limitations[3]"},
+   {"text":"Curve provenance and rights are declared by the caller and not verified.","source":2,"place":"limitations[4]"},
+   {"text":"No GF-M04 study was run on this version, and nothing shows that it beats an unchanged curve.","source":2,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"NumericalError codes added to yield-curve-1.0.0: CURVE_CONVENTION_CHANGE, NON_CONSECUTIVE_PERIODS, CURVE_AVAILABILITY_ORDER, CURVE_AFTER_CUTOFF, INSUFFICIENT_HISTORY, FORECAST_OUT_OF_DOMAIN (outside -20 % to 100 %, never clipped), DATE_RANGE.","source":2,"place":"refusals.typed"},
+   {"text":"proof_required returns a blocked result.","source":2,"place":"refusals.assurance"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/gfm_protocols/GF-M04.json","sha256":"acff01f37b36e7770f0e00a5fc184f239cace37eebbe8b3e8b56a00eebe4a02f"},
+  {"path":"_research/yield-curve-forecasting-evidence.md","sha256":"c28799b34b5b19a77b239e875bf3697a975793c1548166ee36c8be3ccaccb282"},
+  {"path":"platform/services/quant-engine/declarations/yield-curve-forecast-1.0.0.json","sha256":"9ddf470ed5da0ffd3086c7cce63f48aebf87523333144a810b140af9eff842f1"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/yield-curve-forecast-hand-2026-12-27-observed.json","sha256":"ea25c10430d01cf6b228bedd7c40897c332e3c50a268b6bffe3dd47502f10c62"}
+ ]
+}

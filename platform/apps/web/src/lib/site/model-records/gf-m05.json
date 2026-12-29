@@ -1,0 +1,135 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M05",
+ "slug": "commodities-flow-nowcast",
+ "name": "Commodities Flow Nowcast",
+ "version": {
+  "state": "described",
+  "version": "commodity-flow-interface-1.1.0",
+  "file": "commodity-flow-interface-1.1.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"commodity-flow-interface-1.0.0.json","example":"commodity-flow-interface-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/commodity_flow_110.py","entry":"gefi_quant.commodity_flow_110.estimate_observed_flows"}
+ },
+ "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"cells[].estimate","label":"Estimated cargo for a lane, week and cargo type","kind":"quantity","unit":{"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","place":"units.quantity"}},
+   {"path":"cells[].interval.lower","label":"Lower end from the declared source errors","kind":"quantity","unit":{"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","place":"units.quantity"}},
+   {"path":"cells[].interval.upper","label":"Upper end from the declared source errors","kind":"quantity","unit":{"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","place":"units.quantity"}}
+  ],
+  "all": {"asOf":"string","cells":"array","voyages":"array","counts":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","priceImpact","limitations","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"observations","label":"Ship and customs records","kind":"rows","unit":null},
+   {"path":"observations[].quantity","label":"Quantity in each record, in the unit that the record names","kind":"number","unit":null},
+   {"path":"coverage[].fraction","label":"Share of ships the source can see","kind":"ratio","unit":{"text":"fraction","place":"inputSchema.properties.coverage.items.required[2]"}},
+   {"path":"weeks","label":"Weeks to report","kind":"text","unit":null},
+   {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":{"text":"The requested weeks, as known at asOf. A record received at that moment still counts. Nothing is forecast.","place":"horizon"}}
+  ],
+  "all": {"asOf":"string","canonicalUnits":"object","conversions":"array","corridors":"array","observations":"array","coverage":"array","weeks":"array","minCoverage":"string","overlapToleranceHours":"integer"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","source":0,"place":"units.quantity"},
+   {"text":"quantity and relativeError of a voyage are exact fractions.","source":0,"place":"units.voyageQuantity"},
+   {"text":"A fraction of the quantity, supplied with each record: 0.1 is 10 percent. It is not a tested error.","source":0,"place":"units.relativeError"},
+   {"text":"Share of the ships of a corridor and week that the sources can see, from 0 to 1.","source":0,"place":"units.fraction"},
+   {"text":"Weeks of the ISO calendar, from Monday to Sunday in UTC. A voyage belongs to the week of its arrival.","source":0,"place":"units.weeks"},
+   {"text":"overlapToleranceHours are hours between the end of one record and the start of the next.","source":0,"place":"units.hours"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give ship tracking, customs and satellite records, the lanes and weeks to report, and how much of each lane the source can see.",
+  "does": "The calculation keeps only records received by the cut-off, converts them to one unit, joins records of the same voyage, and adds the voyages up by week of arrival. A cell below the coverage floor gets no estimate.",
+  "get": "You get the observed quantity, an estimate with a lower and an upper end, and the voyages behind them.",
+  "rules": [
+   {"text":"Of a record and its revisions, only the last one received by asOf counts.","source":0,"place":"limitations[0]"},
+   {"text":"Records of one ship, corridor and cargo class whose times at sea overlap are one voyage. Customs speak before AIS, and AIS before satellites.","source":0,"place":"limitations[1]"},
+   {"text":"A week without a share of ships seen, or with a share below minCoverage, has no estimate.","source":0,"place":"missingValues"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"observations","rows":4},
+   {"field":1,"label":"Quantity in the first record","place":"observations[0].quantity","value":"1000"},
+   {"field":2,"place":"coverage[0].fraction","value":"0.9"},
+   {"field":3,"place":"weeks","values":["2026-W02","2026-W03"]},
+   {"field":4,"place":"asOf","value":"2026-01-31T00:00:00Z"},
+   {"label":"Unit of the first record","kind":"text","place":"observations[0].unit","value":"tonnes"},
+   {"label":"Quantity in the second record","kind":"number","place":"observations[1].quantity","value":"950000"},
+   {"label":"Unit of the second record","kind":"text","place":"observations[1].unit","value":"kg"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"cells[0].estimate","value":"1350.000000000000"},
+   {"field":1,"place":"cells[0].interval.lower","value":"1231.000000000000"},
+   {"field":2,"place":"cells[0].interval.upper","value":"1469.000000000000"},
+   {"label":"Unit of the estimate","kind":"text","place":"cells[0].unit","value":"tonnes"},
+   {"label":"Voyages counted","kind":"number","place":"cells[0].voyages","value":"2"}
+  ],
+  "version": {"state":"recorded","text":"commodity-flow-interface-1.1.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"ship-1","source":1,"place":"input.observations[0].vesselId","madeUp":false},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [{"text":"The requested weeks, as known at asOf. A record received at that moment still counts. Nothing is forecast.","source":0,"place":"horizon"}]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Exact fractions. Weekly quantities, limits and shares are written with 12 decimals, half to even.","source":0,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A week without a share of ships seen, or with a share below minCoverage, has no estimate. What was seen stays visible as observedQuantity. A record whose arrival is not confirmed does not count and is listed as provisionalArrival.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Add up supplied ship, customs and satellite records by corridor and week, for research.","source":0,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Trading or price decisions on the result alone.","source":0,"place":"prohibitedUses[0]"},
+   {"text":"Reading the limits as a confidence interval.","source":0,"place":"prohibitedUses[1]"},
+   {"text":"Using ship or customs data without the right to do so.","source":0,"place":"prohibitedUses[2]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Of a record and its revisions, only the last one received by asOf counts.","source":0,"place":"limitations[0]"},
+   {"text":"Records of one ship, corridor and cargo class whose times at sea overlap are one voyage. Customs speak before AIS, and AIS before satellites. The quantities are not added up, so a cargo declared in parts is counted with one part only.","source":0,"place":"limitations[1]"},
+   {"text":"Nothing is added for ships that were not seen.","source":0,"place":"limitations[2]"},
+   {"text":"Ships are told apart by the supplied names only.","source":0,"place":"limitations[3]"},
+   {"text":"The limits add up the supplied errors. They were not compared with measured quantities.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"an estimate is the sum of the records that count: nothing is added for ships that were not seen","source":1,"place":"output.limitations[0]"},
+  {"text":"records of one voyage are not added up: one of them gives the quantity","source":1,"place":"output.limitations[1]"},
+  {"text":"ships are told apart by the supplied names only","source":1,"place":"output.limitations[2]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","sha256":"4bd7914c5cdc126ef603345f7ef775f7ddff5f609e8cab2f6218300f791d0749"},
+  {"path":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0-example.json","sha256":"ef2e27e8e409c824ade701f8755940e09e1b9d3ed31881fa79313c1af3fadb15"}
+ ]
+}

@@ -302,7 +302,8 @@ function View({ v }: { v: Values }) {
                         </p>
                         <p style={st.smallMuted}>{v.wiD}</p>
                         <p style={st.small}>
-                          REV-0131 covers the board cash section only. Whether that is enough for this committee memo is an owner decision.
+                          REV-0131 covers the board cash section only. This committee memo needs its own review, also when REV-0131 is
+                          approved.
                         </p>
                       </div>
                     ) : null}

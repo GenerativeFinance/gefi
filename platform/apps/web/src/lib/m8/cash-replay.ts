@@ -3,6 +3,7 @@
 // exact match AND the returned output digest equals the digest this browser verified for the run's receipt.
 import { z } from "zod";
 import { API_BASE } from "../utils.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const artifactIdentity = z.object({ id: z.string(), sha256: digest, mediaType: z.string(), bytes: z.number().int().nonnegative() });
@@ -83,6 +84,10 @@ const REASON: Record<string, string> = {
   exact_output_digest_match: "The new output's digest equals the original receipt's digest.",
   output_digest_mismatch: "The new output's digest differs from the original receipt's digest.",
   new_attempt_no_exact_reproduction_claim: "A new attempt ran. A re-run makes no claim that it reproduces the original.",
+  no_week_with_enough_coverage: "The sources saw too few ships in every requested week, or their share is not known. The result shows what was seen, without an estimate.",
+  no_section_could_be_read: "No section of the filing could be read. The result gives the reason for each section.",
+  documents_need_review: "No difference was found, but some texts could not be used. A person must read them first.",
+  route_search_stopped_early: "The search stopped at its largest number of routes, so a better route may exist.",
   execution_in_progress: "The owner is still executing the replay.",
   original_input_or_context_mismatch: "The stored input no longer matches the digest recorded for the original run.",
   replay_feature_snapshot_binding_unavailable: "This run uses more than one dataset snapshot, which replay cannot bind yet.",
@@ -134,7 +139,7 @@ export function interpretReplay(view: ReplayView, verifiedReceiptSha: string): R
 export function replayErrorText(status: number, error: string): { title: string; detail: string; retrySameKey: boolean } {
   if (status === 0)
     return { title: "No answer from the owner", detail: "The request may or may not have reached the owner. Retrying reuses the same request key, so it cannot start a second replay.", retrySameKey: true };
-  if (status === 401) return { title: "Sign-in required · nothing was replayed", detail: "Your identity was not accepted or has expired.", retrySameKey: true };
+  if (status === 401) return { title: SIGNED_OUT.title, detail: `${SIGNED_OUT.text} Nothing was replayed.`, retrySameKey: true };
   if (status === 403) return { title: "Replay is not permitted for your access", detail: "Replaying needs replay:read, replay:run and runs:write on this project. Nothing was executed.", retrySameKey: false };
   if (status === 404) return { title: "Run or replay not found", detail: "The owner answers “not found” both when a record does not exist and when your access no longer covers it.", retrySameKey: false };
   if (status === 429) return { title: "Too many requests · nothing new was started", detail: "Wait, then retry with the same request key.", retrySameKey: true };
@@ -146,8 +151,8 @@ export function replayErrorText(status: number, error: string): { title: string;
 
 /** Reading stored evidence executes nothing, so its errors never mention a replay. */
 export function historicalErrorText(status: number, error: string): { title: string; detail: string } {
-  if (status === 0) return { title: "No answer from the owner", detail: "Nothing was read. Try again." };
-  if (status === 401) return { title: "Sign-in required", detail: "Your identity was not accepted or has expired. Nothing was read." };
+  if (status === 0) return { title: NO_ANSWER.title, detail: NO_ANSWER.readText };
+  if (status === 401) return { title: SIGNED_OUT.title, detail: SIGNED_OUT.text };
   if (status === 403) return { title: "Reading stored evidence is not permitted for your access", detail: "It needs replay:read on this project." };
   if (status === 404) return { title: "Stored evidence not found", detail: "The owner answers “not found” both when a record does not exist and when your access no longer covers it." };
   if (status === 502) return { title: "Unexpected answer from the owner", detail: "The response did not match the historical-evidence contract, so it is not shown." };

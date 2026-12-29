@@ -1,4 +1,4 @@
-"""Run one approved calculation in one isolated container (#1521). Synthetic data only; nothing in the platform calls it.
+"""Run one approved calculation in one isolated container (#1521). Synthetic data only. `client.py` gives it jobs of the platform.
 
 The supervisor is trusted and stays outside. The container is not trusted. It gets the input bytes on standard input
 and gives output bytes on standard output, and nothing else: no network, no credential, no tenant name, no mounted
@@ -41,6 +41,7 @@ ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
 SHA = re.compile(r"[0-9a-f]{64}")
 CODE = re.compile(rb"[A-Z][A-Z0-9_]{0,63}")
 STOP_SECONDS = 10
+MEMORY_CODE = "MEMORY_LIMIT"  # From worker.py, which reads the kernel's count of memory kills.
 
 
 class Refused(Exception):
@@ -370,6 +371,8 @@ class Supervisor:
                 code = None
                 with suppress(queue.Empty):
                     code = codes.get(timeout=1)
+                if code == MEMORY_CODE:  # The engine can report the kill late, or never.
+                    return "memory_limit", None
                 return f"worker:{code}" if code else f"worker_exit:{state['exitCode']}", None
             if reason or output is None:
                 return reason or "output_missing", None

@@ -9,3 +9,5 @@ PYTHONPATH=platform/services/quant-engine python3 -m unittest discover -s platfo
 ```
 
 Nine tests cover the worked example, split charging, duplicate external settlements, corrected invoice and terms revisions, withdrawn permission, reporting date, cross-project or cross-currency mismatches, and exact report lineage even when totals match. A draft reconciliation names the charge, settlement and expense evidence and keeps its review state pending. This reference does not assign review authority. Milestone schedules, accepted award storage, independent review, recipient redaction and the cash-schedule adapter still require their owner contracts. Reviewer roles are grants controller and independent report reviewer.
+
+Since #1573 the application has its own version of these rules in `packages/schemas/src/domain/award-accounts.ts`. `packages/db/tests/award-accounts.test.ts` compares 300 generated cases with this reference, by digest and by refusal.

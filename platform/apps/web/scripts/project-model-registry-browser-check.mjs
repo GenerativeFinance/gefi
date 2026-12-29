@@ -144,7 +144,7 @@ try {
 
   // Signed out: nothing about any project is requested.
   await page.goto(`${base}/workspace/models?project=alpha&version=runway-v1`);
-  await status.filter({ hasText: "current browser session is required" }).waitFor();
+  await status.filter({ hasText: "so you need to sign in" }).waitFor();
   assert.equal(calls.filter((c) => c.includes("model-registry")).length, 0);
   assert.equal(await detail.count(), 0);
   const signInLink = page.getByTestId("registry-signed-out").getByRole("link", { name: "Sign in through your organization" });
@@ -175,8 +175,11 @@ try {
   await page.reload();
   await page.getByTestId("registry-evidence").filter({ hasText: "5b90ae9f00d1" }).waitFor();
   assert.equal(await select.inputValue(), "alpha");
-  assert.deepEqual(calls.sort(), ["GET /v1/auth/me", "GET /v1/projects", "GET /v1/projects/alpha/model-registry", "GET /v1/projects/alpha/model-registry/runway-v1"].sort());
-  report.push("reload: same project alpha and version runway-v1 reopened with 4 GETs");
+  // The names of the two listed projects arrive beside the registry reads; nothing else is asked.
+  for (let tries = 0; tries < 50 && calls.length < 6; tries += 1) await wait(100);
+  assert.deepEqual(calls.sort(), ["GET /v1/auth/me", "GET /v1/projects", "GET /v1/projects/alpha/model-registry", "GET /v1/projects/alpha/model-registry/runway-v1",
+    "GET /v1/projects/alpha/name", "GET /v1/projects/beta/name"].sort());
+  report.push("reload: same project alpha and version runway-v1 reopened with 4 GETs and 2 name reads");
 
   // A version without bound evidence reports its blocked state and revoked activation, not a success.
   await versions.getByRole("button", { name: /version 1\.1\.0/ }).click();
@@ -245,7 +248,7 @@ try {
   await page.getByTestId("registry-evidence").waitFor();
   token = "expired";
   await page.getByRole("button", { name: "Check access again" }).click();
-  await status.filter({ hasText: "current browser session is required" }).waitFor();
+  await status.filter({ hasText: "so you need to sign in" }).waitFor();
   assert.equal(await detail.count(), 0);
   assert.equal(await versions.count(), 0);
   token = "first";

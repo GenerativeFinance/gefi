@@ -22,13 +22,35 @@ admitted or released. Any current reviewer other than its producer can renew the
 `reviewed`; it must then be admitted again. A review that still holds cannot be repeated, and superseded or revoked
 records cannot be renewed. A successor needs a current review and cannot be put in place by its own producer.
 
-The evidence resolver is the handoff from the provenance and rights store (#1620–#1624). Its observations
-must come from reviewed evidence and a current rights view. A caller must provide consistent policy and
+The evidence resolver is the handoff from the provenance and rights store (#1620–#1624). `store_evidence.StoreEvidence`
+reads the current store: commits come from the batches that wrote the claim and the artifact, bytes are hashed again, and
+the rights receipt covers the whole decision history of the required rights. Contested, contradicted or non-supporting
+evidence is unverified, and so is one of two different artifacts recorded for the same URL and revision until a person
+decides. Its observations must come from reviewed evidence and a current rights view. A caller must provide consistent policy and
 rights snapshots for one transaction. The ledger consumes no asserted rights or approval from a candidate.
 This library does not read credentials, deploy the local specialist, or establish a person's authority.
 
 Run with `PYTHONPATH=platform/ci python3 -m unittest discover -s platform/ci/tests -p 'test_intelligence_knowledge*.py'`.
 Tests use only synthetic principals, evidence and rights receipts.
+
+## After a restore
+
+A restored copy has forgotten what was decided after its snapshot. These values, kept outside the files they protect, stop
+it from bringing revoked knowledge back:
+
+| Value | Recorded with | Refusal |
+| --- | --- | --- |
+| Latest decision on every right, withdrawn artifacts | `store_evidence.decision_heads(store)` | `rights_history_rollback` |
+| Which bytes have which id, conflicting sources, contradicted claims | the same | `decision_history_rollback` |
+| Last admission event and the digest of all events | `Ledger.head()`, passed as `minimum_head` | `ledger_rollback` |
+| Minimum revocation epoch | the revocation authority | `revocation_rollback` |
+
+Record them after each decision. Without `minimum_head` the ledger cannot tell an old copy from the current one, and
+an old copy would admit revoked text again under a new id. The revocation feed does not catch that, because it names
+candidates and not their text.
+
+`store_evidence.releases_to_revoke` lists released candidates that could not be released today, with the reason. The
+revocation authority decides what to publish.
 
 ## Signed generations and local synchronization
 
@@ -81,3 +103,28 @@ observed identity before an outcome can replace one already counted.
 
 The local receipt records `independent_review: pending`. It measures synthetic controls on the
 recorded revision. It conveys no knowledge approval, live collector qualification, or deployment authority.
+
+## Status of each item
+
+`status.report` lists every register row, artifact and submitted revision with seven separate facts: discovered, reviewed,
+rights-verified, tested, admitted, withdrawn and revoked. None is derived from another, so a disagreement stays visible, such
+as an admitted revision whose rights were denied later. A row of the Master Register is only ever `discovered`. `null` means
+that a fact does not apply or could not be established.
+
+`status.record_test` appends a test result for one exact revision, with the digest of the result file. The recorder must be a
+reviewer who did not produce it. **Test results do not gate admission.** Making them a condition is an owner decision. The test
+records are in the ledger file, but no recorded head covers them, so a restored copy can lack recent results.
+
+## Foundation receipt (INT-01 to INT-05)
+
+`foundation.py` runs every test module behind issues #1605 to #1629 once, at one exact commit, and writes one receipt. For
+seven threats it also names the cases that must work and the cases that must be refused: unauthorized access, bad signatures,
+malformed artifacts, poisoned metadata, duplicate delivery, revoked material and a compromised collector. A skipped, missing
+or renamed test blocks. From a clean checkout, with Node 22.18 or later and OpenSSL:
+
+```bash
+PYTHONPATH=platform/ci python3 -m intelligence.knowledge.foundation --source-sha "$(git rev-parse HEAD)"
+```
+
+The same commit and tools give the same receipt. Each issue lists what no test here can show, under `open`. The receipt is the
+author's evidence, `independent_review` always reads `pending`, and it closes no issue.

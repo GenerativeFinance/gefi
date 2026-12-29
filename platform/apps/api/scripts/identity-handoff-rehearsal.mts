@@ -75,7 +75,7 @@ async function stop(process: ReturnType<typeof start>, signal: NodeJS.Signals = 
 const freePort = async () => { const s = createServer().listen(0, "127.0.0.1"); await once(s, "listening"); const { port } = s.address() as AddressInfo; s.close(); return port; };
 const relayEnv = (origin: string) => ({ GEFI_IDENTITY_RELAY_SOCKET: socket, GEFI_AUTH_ORIGIN: origin });
 const apiEnv = (port: number) => ({ NODE_ENV: "test", GEFI_MODE: "demo", PORT: String(port), DATABASE_URL: databaseUrl!,
-  GEFI_ORGANIZATION_ID: organizationId, GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: audience });
+  GEFI_ORGANIZATION_ID: organizationId, GEFI_IDENTITY_ENVIRONMENT: "dev", GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: audience });
 // Startup errors surface as an uncaught throw; capture only the operator-facing message, never the environment.
 const startupMessage = (logs: string) => logs.match(/Error: (The private identity verifier[^\n]*|PostgreSQL[^\n]*)/)?.[1];
 

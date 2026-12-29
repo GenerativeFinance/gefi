@@ -7,10 +7,6 @@ import { test } from "node:test";
 // service exists, so a summary may name one only as proposed, unavailable or absent.
 const leads = JSON.parse(readFileSync(new URL("./model-leads.json", import.meta.url), "utf8"));
 
-// alt-data-alpha-scanner's summary is being rewritten by its owner in #676; it joins this check
-// when that lands.
-const OWNED_ELSEWHERE = new Set(["alt-data-alpha-scanner"]);
-
 const unsupported = (text) => {
   const found = [];
   if (/federat/i.test(text) && !/unavailable|no federated network/i.test(text)) found.push("federated, not marked unavailable");
@@ -23,7 +19,6 @@ const unsupported = (text) => {
 
 test("no catalogue summary presents federated, live or real-time capability as present", () => {
   const failures = Object.entries(leads)
-    .filter(([slug]) => !OWNED_ELSEWHERE.has(slug))
     .map(([slug, text]) => [slug, unsupported(text)])
     .filter(([, found]) => found.length);
   assert.deepEqual(failures, []);

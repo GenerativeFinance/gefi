@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PF_01 } from "./fixtures.ts";
-import { parseFee, parseReserve, proposeRebalance, proposalId, simulateOrders } from "./paper-rebalance.ts";
+import { parseFee, parseReserve, proposeRebalance, shortfallMessage, proposalId, simulateOrders } from "./paper-rebalance.ts";
 
 const base = { fee: "10", reserve: "0", condition: "complete" };
 
@@ -61,6 +61,33 @@ test("insufficient cash blocks with the cash figures instead of trimming orders"
   assert.ok(proposeRebalance({ ...base, reserve: "5433" }).ok);
   assert.equal(parseReserve("").ok, false);
   assert.equal(parseReserve("5,000").ok, true);
+});
+
+test("cash to keep: commas only group digits in threes; a decimal comma is refused, never read as a larger amount", () => {
+  for (const raw of ["1,5", "10,50", "50,00", "2500,50", "1,,000", "5,40,000", ",500", "5.000", "1234,567", "1 000", "-5"]) {
+    const parsed = parseReserve(raw);
+    assert.equal(parsed.ok, false, raw);
+    assert.equal(parsed.error.field, "reserve");
+    assert.match(parsed.error.message, /Use a period for decimals, and commas only to group digits in threes\.$/);
+  }
+  for (const [raw, usd] of [["0", 0], ["5,000", 5000], ["5000.50", 5000.5], ["1,234,567.89", 1234567.89], [" 6000 ", 6000], ["999999999", 999999999]])
+    assert.deepEqual(parseReserve(raw), { ok: true, usd }, raw);
+  const p = proposeRebalance({ ...base, reserve: "10,50" });
+  assert.equal(p.ok, false);
+  assert.deepEqual(p.fieldErrors.map(e => e.field), ["reserve"]);
+  assert.equal(p.cashShortfall, undefined, "a malformed entry is not a cash shortfall");
+});
+
+test("cash to keep: an amount over the limit is refused with the limit stated", () => {
+  assert.equal(parseReserve("999,999,999.99").ok, true);
+  assert.match(parseReserve("1,000,000,000").error.message, /from 0 to 999,999,999\.99/);
+});
+
+test("a shortfall smaller than a cent never says an amount is below itself", () => {
+  const message = (fee, reserve) => shortfallMessage(proposeRebalance({ ...base, fee, reserve }).cashShortfall);
+  assert.equal(message("10", "6000"), "Ending cash would be USD 5,433.99, below the USD 6,000.00 you asked to keep.");
+  assert.equal(message("25", "5412.84"), "Ending cash would be USD 5,412.8363, below the USD 5,412.8400 you asked to keep.");
+  assert.equal(message("48.91", "5379.11"), "Ending cash would be USD 5,379.10999950, below the USD 5,379.11000000 you asked to keep.");
 });
 
 test("unavailable price and unsupported asset name the blocking holding and make no proposal", () => {

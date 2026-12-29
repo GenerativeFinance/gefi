@@ -72,6 +72,15 @@ try {
     assert.match(await start.innerText(), new RegExp(`${runId}[\\s\\S]*MDL-0007 v1\\.3`));
     assert.match(await start.innerText(), /Kept in this browser tab only/);
     assert.equal((await start.getByTestId("resume-result").innerText()).trim(), expectedResult, `${width}: result line`);
+    // The person's own run comes first in the list, by its name, and each of its links opens exactly that run.
+    const own = page.getByRole("region", { name: "Runs you can open" }).getByRole("list").first().locator("> li").first();
+    assert.match(await own.innerText(), /^Custom 3% growth\s+In this tab · unsaved/, `${width}: the run made here is listed first`);
+    for (const [name, path] of [["Open Custom 3% growth", "/models/builder"], ["Build a report from Custom 3% growth", "/reports"], ["Review Custom 3% growth", "/reviews"]])
+      assert.equal(await own.getByRole("link", { name, exact: true }).getAttribute("href"), `${path}?model=MDL-0007&source=demo&run=${runId}`, `${width}: ${name}`);
+    // My workspace is not on every site, and the card says so.
+    const mine = page.getByRole("navigation", { name: "Go to" }).getByRole("link", { name: /^My workspace/ });
+    assert.equal(await mine.getAttribute("href"), "/workspace/personal");
+    assert.match(await mine.innerText(), /where this site offers it/);
     await page.screenshot({ path: `${output}/home-resume-${width}.png`, fullPage: width <= 390 });
     // The run ID is shown above; the action label stays short enough to fit inside the button at 320 px.
     const resumeLink = start.getByRole("link", { name: "Resume this run" });
@@ -137,6 +146,8 @@ try {
   await home.getByRole("heading", { name: "Resume analysis" }).waitFor();
   await page.reload({ waitUntil: "networkidle" });
   await home.getByRole("heading", { name: "Your local run was cleared by the reload" }).waitFor();
+  // #94: the page that stores a result is named where one was lost, and the link opens it.
+  assert.equal(await home.getByTestId("where-to-store").getByRole("link", { name: "Venture round pack" }).getAttribute("href"), "/venture-round-pack");
   assert.match(await home.innerText(), new RegExp(`${lostRun} existed only in the previous page load and cannot be resumed`));
   assert.equal(await home.getByRole("link", { name: "Open the local sample" }).getAttribute("href"), "/models/builder?source=demo&model=MDL-0007");
   await page.screenshot({ path: `${output}/home-after-reload-1440.png` });

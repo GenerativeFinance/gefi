@@ -102,6 +102,9 @@ function parseRow(row: DatedRow): Known {
   return { row, published, retrieved };
 }
 
+/** Refuse one row that breaks a rule of its own, before it is compared with any other. */
+export function checkDatedRow(row: DatedRow): void { parseRow(row); }
+
 const content = ({ row }: Known) => canonical({ ...row, deliveryId: null, retrievedAt: null });
 
 /** Select one revision per entity and period, using only what was published and held here by the cutoff. */

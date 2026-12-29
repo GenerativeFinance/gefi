@@ -1,0 +1,689 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-claim-fraud-vision",
+  "experimentId": "GF-M12",
+  "issue": 125,
+  "producer": {
+    "version": "claim-image-eval-1.1.0",
+    "modelVersionId": "claim-image-eval-1_1_0",
+    "module": "gefi_quant.claim_image_eval_110",
+    "entry": "gefi_quant.claim_image_eval_110.evaluate_localisation",
+    "path": "services/quant-engine/gefi_quant/claim_image_eval_110.py",
+    "sha256": "a1908d4613e5667e5eda4b707642fd5bcf4181d0f03a7bc1a4059965d5b97b18",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/claim_anomaly.py",
+        "sha256": "6298bafdb39775c26bf2f50f7e5399d8cee17a5d132ffa51ef68692476d71101"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/claim_image_eval.py",
+        "sha256": "b42adb170f9aa73d728e84e8d8bd3404858bbd5c46dc88ee1af7d38014c32e3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "operationScope": "external_region_localisation_evaluation",
+  "units": {
+    "region": "[x0, y0, x1, y1] decimal strings in [0,1] of image width and height, with x0 < x1 and y0 < y1",
+    "iou": "intersection area over union area, exact ratio",
+    "timestamps": "UTC YYYY-MM-DDTHH:MM:SSZ",
+    "rates": "exact {numerator, denominator} ratios"
+  },
+  "horizon": {
+    "asOf": "One asOf per call. A reference annotated after it is withheld and listed.",
+    "limits": "1 to 2000 region pairs."
+  },
+  "rounding": "None. Every value is an exact ratio.",
+  "missingValues": {
+    "regions": "A null predicted or reference region is an abstention. It is counted and left out of the IoU figures. A null reference has no date, so it is always treated as admitted.",
+    "rates": "A rate, mean, minimum or maximum over no records is null."
+  },
+  "permittedUse": [
+    "Score predicted regions supplied by an external model against reference regions, for a reviewer of that model, on synthetic or permitted research images."
+  ],
+  "prohibitedUses": [
+    "Treating a predicted region as proof of manipulation or as the reason for a model decision.",
+    "Denying a claim, finding fraud or scoring a claimant on the result.",
+    "Choosing an operating threshold, or accepting a model or hash for use, on these figures. No acceptance threshold is registered.",
+    "Use on real claims, images or claimant data without separate authorization."
+  ],
+  "limitations": [
+    "Regions, region pairing and perceptual hashes are caller-supplied; no image is decoded, no hash or region is computed and no localisation or vision model is run here.",
+    "A predicted region is a place to look, not a proven explanation of any model decision.",
+    "Hash retention measures robustness to the declared perturbations only; the false-match rate between distinct images needs labelled negative pairs and is not computed here.",
+    "Perturbation types, categories and image-quality buckets are caller-declared; no perturbation is generated and no image is graded.",
+    "Abstentions are excluded, which can bias every metric.",
+    "Each record is one declared pair. Missed or extra regions in an image are seen only if the caller lists them with a null side.",
+    "Several regions of one image count as separate records."
+  ],
+  "refusals": {
+    "typed": "Invalid input raises a NumericalError with a code and a field. errors.codes lists every code this entry can raise.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no metric. The other input fields are not validated in that case."
+  },
+  "errors": {
+    "codes": {
+      "ANNOTATION_TIME_REQUIRED": "A reference has no referenceAnnotatedAt.",
+      "ANNOTATION_TIME_WITHOUT_REFERENCE": "A record has referenceAnnotatedAt but no reference.",
+      "ASSURANCE_POLICY": "requestedAssurance is not an allowed value.",
+      "DECIMAL_RANGE": "A decimal is larger than 1000000 in size.",
+      "DUPLICATE_REGION_ID": "Two region records have the same id.",
+      "INPUT_FIELDS": "An object is missing a field, has an unknown field, or is not an object.",
+      "INVALID_DECIMAL": "A decimal is not a plain decimal string with at most 12 decimal places.",
+      "INVALID_ID": "An id is not 1 to 128 letters, digits or _ . : - characters.",
+      "INVALID_JSON_INPUT": "The input holds a value JSON cannot represent, such as NaN.",
+      "INVALID_REGION": "A region is not four numbers in 0 to 1 with x0 < x1 and y0 < y1.",
+      "INVALID_TIMESTAMP": "A timestamp is not a real UTC time written YYYY-MM-DDTHH:MM:SSZ.",
+      "IOU_THRESHOLD_RANGE": "iouThreshold is not above 0 and at most 1.",
+      "REGION_COUNT": "regions does not have 1 to 2000 records."
+    }
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/declaration-tests/test_gfm12_decision_authority_110.py",
+      "evaluation/tests/test_grounding_and_image_110_declarations.py"
+    ],
+    "retainedStudies": []
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "timestamp": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+      },
+      "unit": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "regions",
+      "iouThreshold",
+      "asOf",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "regions": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "imageId",
+            "predicted",
+            "reference",
+            "referenceAnnotatedAt"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "imageId": {
+              "$ref": "#/$defs/id"
+            },
+            "predicted": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "$ref": "#/$defs/unit"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reference": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "$ref": "#/$defs/unit"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "referenceAnnotatedAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "iouThreshold": {
+        "$ref": "#/$defs/unit"
+      },
+      "asOf": {
+        "$ref": "#/$defs/timestamp"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "rate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "timestamp": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "localisationModel",
+          "decisionAuthority",
+          "thresholds",
+          "limitations",
+          "notClaimed",
+          "asOf",
+          "iouThreshold",
+          "counts",
+          "abstentionRate",
+          "metrics",
+          "baseline",
+          "records"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-image-eval-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "region": "normalised image coordinates [x0, y0, x1, y1] (decimal strings) in [0, 1], x0 < x1, y0 < y1",
+              "iou": "intersection area / union area of two regions, exact {numerator, denominator}",
+              "hammingDistance": "differing bits between equal-length hex perceptual hashes (integer)",
+              "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ",
+              "rates": "exact {numerator, denominator}; null when the denominator is zero"
+            }
+          },
+          "rules": {
+            "const": {
+              "pairing": "each record is one caller-declared predicted/reference pair; no matching or assignment is done here",
+              "referenceAdmission": "a reference region is admitted iff referenceAnnotatedAt <= asOf; a later reference is withheld, counted and excluded (not an abstention)",
+              "abstention": "admitted record with predicted null, reference null or both -> abstention (predicted_missing, reference_missing, both_missing); counted and excluded from IoU statistics",
+              "iou": "inter = max(0, min(x1) - max(x0)) * max(0, min(y1) - max(y0)); union = area_p + area_r - inter; IoU = inter / union (exact)",
+              "hit": "IoU >= iouThreshold (declared by caller in (0, 1]); hitRate = hits / evaluated",
+              "meanIou": "arithmetic mean of IoU over evaluated records",
+              "abstentionRate": "abstentions / admitted records",
+              "baseline": "whole_image_baseline: predicted region = [0, 0, 1, 1] on the same evaluated records, so its IoU equals the reference area",
+              "ordering": "records by id"
+            }
+          },
+          "localisationModel": {
+            "const": "external_regions_taken_as_supplied_not_run_here"
+          },
+          "decisionAuthority": {
+            "const": "human_investigator"
+          },
+          "thresholds": {
+            "const": "iouThreshold is caller-declared; no acceptance threshold is declared or selected here"
+          },
+          "limitations": {
+            "const": [
+              "Regions, region pairing and perceptual hashes are caller-supplied; no image is decoded, no hash or region is computed and no localisation or vision model is run here.",
+              "A predicted region is a place to look, not a proven explanation of any model decision.",
+              "Hash retention measures robustness to the declared perturbations only; the false-match rate between distinct images needs labelled negative pairs and is not computed here.",
+              "Perturbation types, categories and image-quality buckets are caller-declared; no perturbation is generated and no image is graded.",
+              "Abstentions are excluded, which can bias every metric."
+            ]
+          },
+          "notClaimed": {
+            "const": "no fraud determination, no manipulation detection, no trained vision or localisation model, no threshold selection, no calibrated probability, no predictive utility; experiment GF-M12 is not_run"
+          },
+          "asOf": {
+            "$ref": "#/$defs/timestamp"
+          },
+          "iouThreshold": {
+            "$ref": "#/$defs/rate"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "records",
+              "referencesWithheldAfterAsOf",
+              "withheldIds",
+              "admitted",
+              "abstentions",
+              "abstained",
+              "evaluated"
+            ],
+            "properties": {
+              "records": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2000
+              },
+              "referencesWithheldAfterAsOf": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "withheldIds": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "admitted": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "abstentions": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "predicted_missing",
+                  "reference_missing",
+                  "both_missing"
+                ],
+                "properties": {
+                  "predicted_missing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "reference_missing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "both_missing": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  }
+                }
+              },
+              "abstained": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "evaluated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
+          },
+          "abstentionRate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evaluated",
+              "hits",
+              "hitRate",
+              "meanIou",
+              "minIou",
+              "maxIou"
+            ],
+            "properties": {
+              "evaluated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "hits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "hitRate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "meanIou": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minIou": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxIou": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "baseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "evaluated",
+              "hits",
+              "hitRate",
+              "meanIou",
+              "minIou",
+              "maxIou"
+            ],
+            "properties": {
+              "rule": {
+                "const": "whole_image_baseline"
+              },
+              "evaluated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "hits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "hitRate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "meanIou": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minIou": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxIou": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "records": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2000,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "imageId",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "imageId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "reference_withheld_after_asOf"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "imageId",
+                    "status",
+                    "abstention"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "imageId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "abstained"
+                    },
+                    "abstention": {
+                      "enum": [
+                        "predicted_missing",
+                        "reference_missing",
+                        "both_missing"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "imageId",
+                    "status",
+                    "iou",
+                    "hit",
+                    "baselineIou",
+                    "baselineHit"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "imageId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "evaluated"
+                    },
+                    "iou": {
+                      "$ref": "#/$defs/rate"
+                    },
+                    "hit": {
+                      "type": "boolean"
+                    },
+                    "baselineIou": {
+                      "$ref": "#/$defs/rate"
+                    },
+                    "baselineHit": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-image-eval-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

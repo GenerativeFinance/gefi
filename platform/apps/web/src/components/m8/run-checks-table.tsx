@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { RUN_CHECK_STATUS_LABEL, runChecks, type RunCheckStatus } from "@/lib/m8/run-checks";
 import type { RunSnapshot } from "@/lib/m8/model-workspace";
+import { runName } from "@/lib/m8/run-name";
 import { Icon } from "./icon";
+import { RunLabel } from "./run-label";
 
 const STATUS_ICON: Record<RunCheckStatus, { name: string; className: string }> = {
   passes: { name: "check", className: "ok-t" },
@@ -27,11 +29,11 @@ export function RunChecksTable({
   return (
     <section className="card col" aria-labelledby="run-checks-h" data-testid="run-checks">
       <h2 className="b" id="run-checks-h">
-        Financial validation · {run.modelId} v{run.modelVersion} · <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span>
+        Financial validation · {run.modelId} v{run.modelVersion} · <RunLabel run={run} />
       </h2>
       <div className="tw" role="region" tabIndex={0} aria-labelledby="run-checks-cap">
         <table className="tbl">
-          <caption id="run-checks-cap">Checks for {run.id}</caption>
+          <caption id="run-checks-cap">Checks for {runName(run)}</caption>
           <thead>
             <tr>
               <th scope="col">Check</th>
@@ -76,7 +78,7 @@ export function RunChecksTable({
       </div>
       {blocked && (
         <p className="xs mu" id="run-checks-blocked">
-          Review is withheld for {run.id} because C-01 does not reconcile. Recalculate the run first.
+          Review is withheld for {runName(run)} because C-01 does not reconcile. Recalculate the run first.
         </p>
       )}
     </section>

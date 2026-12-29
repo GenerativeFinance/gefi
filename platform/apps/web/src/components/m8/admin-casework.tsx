@@ -25,6 +25,7 @@ import {
   type CaseSelection,
   type Queue,
 } from "@/lib/m8/admin-casework";
+import { readerHasFocus, useCameWithPage } from "./focus-on-mount";
 import { Icon } from "./icon";
 import styles from "./admin-casework.module.css";
 
@@ -36,10 +37,14 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
   const [actor, setActor] = useState("kenji");
   const [reason, setReason] = useState("");
   const [ready, setReady] = useState(false);
+  const [restarted, setRestarted] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const openSupportLink = useRef<HTMLAnchorElement>(null);
   const openSecurityLink = useRef<HTMLAnchorElement>(null);
   const previousSelection = useRef(selection);
+  // A page opened by a link to a case moves focus to that case, unless the reader is on a control by then: moving it would
+  // also lose the key they are pressing.
+  const opening = useRef(useCameWithPage());
   // Counter, not a boolean: focus must move after every action even when two land in one render.
   const [focus, setFocus] = useState<{ caseId: string; tick: number }>({ caseId: "", tick: 0 });
   const results = useRef<Record<string, HTMLDivElement | null>>({});
@@ -57,10 +62,13 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
   }, [state, actor, ready]);
   useEffect(() => {
     if (!ready) return;
-    if (selection !== "queues") heading.current?.focus();
-    else if (previousSelection.current === "security" || window.location.hash === "#ac-open-security") openSecurityLink.current?.focus();
-    else if (previousSelection.current !== "queues" || window.location.hash === "#ac-open-support") openSupportLink.current?.focus();
+    const from = previousSelection.current, leave = opening.current && readerHasFocus();
     previousSelection.current = selection;
+    opening.current = false;
+    if (leave) return;
+    if (selection !== "queues") heading.current?.focus();
+    else if (from === "security" || window.location.hash === "#ac-open-security") openSecurityLink.current?.focus();
+    else if (from !== "queues" || window.location.hash === "#ac-open-support") openSupportLink.current?.focus();
   }, [ready, selection]);
   useEffect(() => {
     if (focus.tick) results.current[focus.caseId]?.focus();
@@ -160,9 +168,10 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
           </div>
         </section>
       ))}
-      {selection === "queues" && <button type="button" className="btn" style={{ alignSelf: "flex-start" }} onClick={() => { setState(startCasework()); setReason(""); }}>
+      {selection === "queues" && <button type="button" className="btn" style={{ alignSelf: "flex-start" }} onClick={() => { setState(startCasework()); setReason(""); setRestarted((n) => n + 1); }}>
         Restart all sample cases
       </button>}
+      {selection === "queues" && <p role="status" className="sm">{restarted > 0 && state.log.length === 0 && <span key={restarted}>All sample cases are back at their start, and the simulation log is empty.</span>}</p>}
       {selection === "queues" && state.log.length > 0 && (
         <details>
           <summary className="sm">Simulation log · {state.log.length} {state.log.length === 1 ? "step" : "steps"}</summary>

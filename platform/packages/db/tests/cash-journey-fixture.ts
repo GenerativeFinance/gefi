@@ -35,6 +35,9 @@ export const journey = {
   edit: { scenario: "downside" as const, key: "monthly_payments", before: 150000, after: 250000, source: "Board plan v2" },
 };
 
+/** Another institution's copy of the model needs ids of its own. */
+export type JourneyIds = Pick<typeof journey, "model" | "snapshot" | "name" | "scenarios">;
+
 /** Assumptions recorded per scenario: the values each scenario's cash input is computed from. */
 function assumptionsOf(name: string) {
   const cash = scenarioInputs[name];
@@ -52,42 +55,42 @@ function assumptionsOf(name: string) {
  * review and edit through the API afterwards (docs/financial/cash-api.md, "Financial journey").
  */
 export async function seedJourneyModel(repository: Repository, sql: Sql,
-  producer: CashProducer, target: { organizationId: string; subject: string; projectId: string; createdBy: string }) {
+  producer: CashProducer, target: { organizationId: string; subject: string; projectId: string; createdBy: string }, at: JourneyIds = journey) {
   const { organizationId: org, projectId } = target;
   const createdAt = new Date();
-  const names = Object.keys(journey.scenarios) as (keyof typeof journey.scenarios)[];
-  const scenarios = names.map(name => ({ id: journey.scenarios[name].id, modelId: journey.model, name: journey.scenarios[name].name,
+  const names = Object.keys(at.scenarios) as (keyof typeof journey.scenarios)[];
+  const scenarios = names.map(name => ({ id: at.scenarios[name].id, modelId: at.model, name: at.scenarios[name].name,
     description: null, createdAt }));
-  const assumptions = names.flatMap(name => assumptionsOf(name).map(({ key, value }) => ({ id: randomUUID(), modelId: journey.model,
-    scenarioId: journey.scenarios[name].id, key, value, unit: key.endsWith("_ppm") ? "ppm" : key.endsWith("_days") ? "days" : "currency",
+  const assumptions = names.flatMap(name => assumptionsOf(name).map(({ key, value }) => ({ id: randomUUID(), modelId: at.model,
+    scenarioId: at.scenarios[name].id, key, value, unit: key.endsWith("_ppm") ? "ppm" : key.endsWith("_days") ? "days" : "currency",
     source: "Board plan v1", confidence: null, effectiveFrom: createdAt })));
   const snapshot = canonical({ schemaVersion: "gefi.financial-export.v1",
-    model: { id: journey.model, organizationId: org, name: journey.name, version: 1, status: "draft" },
+    model: { id: at.model, organizationId: org, name: at.name, version: 1, status: "draft" },
     scenarios: scenarios.map(row => ({ ...row, createdAt: createdAt.toISOString() })),
     assumptions: assumptions.map(row => ({ ...row, effectiveFrom: createdAt.toISOString() })), calculations: [] });
   await repository.transaction(org, async state => {
-    state.models.push({ id: journey.model, organizationId: org, name: journey.name, version: 1, status: "draft", contentHash: hash(snapshot),
+    state.models.push({ id: at.model, organizationId: org, name: at.name, version: 1, status: "draft", contentHash: hash(snapshot),
       createdAt, updatedAt: createdAt });
     state.scenarios.push(...scenarios);
     state.assumptions.push(...assumptions);
-    state.artifacts.push({ id: journey.snapshot, organizationId: org, modelId: journey.model, modelVersion: 1, kind: "version_snapshot",
+    state.artifacts.push({ id: at.snapshot, organizationId: org, modelId: at.model, modelVersion: 1, kind: "version_snapshot",
       content: snapshot, sha256: hash(snapshot), mediaType: "application/json", createdBy: target.createdBy, createdAt });
-    state.modelVersions.push({ id: randomUUID(), modelId: journey.model, version: 1, contentHash: hash(snapshot),
-      artifactUri: `/v1/artifacts/${journey.snapshot}`, createdAt });
+    state.modelVersions.push({ id: randomUUID(), modelId: at.model, version: 1, contentHash: hash(snapshot),
+      artifactUri: `/v1/artifacts/${at.snapshot}`, createdAt });
   });
-  await admitJourneyVersion(repository, sql, producer, target, 1);
+  await admitJourneyVersion(repository, sql, producer, target, 1, undefined, at);
   return hash(snapshot);
 }
 
 /** Admit the exact cash component and approve cash policies for `modelVersion` of the journey model. */
 export async function admitJourneyVersion(repository: Repository, sql: Sql,
   producer: CashProducer, target: { organizationId: string; subject: string; projectId: string },
-  modelVersion: number, scenarios: (keyof typeof journey.scenarios)[] = ["base", "downside", "upside"]) {
+  modelVersion: number, scenarios: (keyof typeof journey.scenarios)[] = ["base", "downside", "upside"], at: JourneyIds = journey) {
   const { organizationId: org, projectId } = target;
   await admitCashComponentVersion(repository, target, producer,
-    { projectId, modelId: journey.model, modelVersion, sample: scenarioInputs.base });
+    { projectId, modelId: at.model, modelVersion, sample: scenarioInputs.base });
   for (const name of scenarios) {
     await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
-      values (${org},${projectId},${journey.model},${journey.scenarios[name].id},${modelVersion},'USD',2,ARRAY['snapshot-1'])`;
+      values (${org},${projectId},${at.model},${at.scenarios[name].id},${modelVersion},'USD',2,ARRAY['snapshot-1'])`;
   }
 }

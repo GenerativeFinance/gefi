@@ -1,24 +1,45 @@
 import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
+import { registerModelUseRoutes } from "./model-use-routes.js";
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
+import { registerEvidenceReviewRoutes } from "./evidence-review-routes.js";
 import { registerProjectNameRoutes } from "./project-names.js";
 import { registerProjectRoutes } from "./project-routes.js";
 import { registerModelVersionRoutes } from "./model-version-routes.js";
 import { registerProjectGrantRoutes } from "./project-grant-routes.js";
+import { registerAccessChangeRoutes } from "./access-changes.js";
+import { registerAccessElevationRoutes } from "./access-elevations.js";
+import { registerAccessReviewRoutes } from "./access-review.js";
 import { registerMemberRoutes } from "./member-routes.js";
+import { isPersonalRoute, registerPersonalRoutes } from "./personal/routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
+import { registerJobRoutes } from "./job-routes.js";
+import { AGENT_PATH, RECEIPT_KIND, registerAgentRoutes, usageOf } from "./agent-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
+import type { RuntimeMode } from "./runtime-config.js";
+import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
 import { registerCashRoutes } from "./cash-routes.js";
+import { registerReportRoutes } from "./report-routes.js";
+import { registerControlRoutes } from "./control-routes.js";
+import { registerFundingRoutes } from "./funding-routes.js";
+import { registerQuestionRoutes } from "./question-routes.js";
+import { registerAuditExportRoutes } from "./audit-export-routes.js";
+import { registerDatasetUploadRoutes } from "./dataset-upload-routes.js";
+import { registerCashDataRoutes } from "./cash-data.js";
+import { registerDatasetSetupRoutes } from "./dataset-setup.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import type { ValuationProducers } from "./valuation-producer.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
+import { registerSpendRoutes, type SpendingOptions } from "./spend-routes.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
+import { receiveBody } from "./request-body.js";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isValuationHistoryRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelUseRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isCashDataRoute, isDatasetSetupRoute, isFundingRoute, isQuestionRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles } from "./authorization.js";
+import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
 import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
@@ -28,12 +49,13 @@ import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION }
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { appendAuditEvent } from "@gefi/audit-events";
-import { memoryRepository, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
+import { databaseBusy, memoryRepository, type Admission, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
   createBudget,
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
+import { tokenReport } from "./token-allowance.js";
 import type { Readiness } from "./readiness.js";
 import { visibleAuditEvents } from "./audit-visibility.js";
 
@@ -88,20 +110,24 @@ export function createApp(
   bundles?: AdmissionBundleOptions,
   grounded?: GroundedOptions,
   valuations?: ValuationProducers,
+  mode?: RuntimeMode,
+  spending?: SpendingOptions,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
+  const staging = mode === "staging" || process.env.GEFI_MODE === "staging";
   const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
   if (demo && process.env.NODE_ENV === "production" && (process.env.GEFI_MODE !== "demo" || repository.kind !== "memory")) {
     throw new Error("demo_mode_forbidden_in_production");
   }
-  if (demo && process.env.GEFI_MODE === "staging") throw new Error("demo_mode_forbidden_in_staging");
+  if (demo && staging) throw new Error("demo_mode_forbidden_in_staging");
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
+  const allowedOrigins = ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"];
   app.use("*", cors({
-    origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"],
+    origin: allowedOrigins,
     exposeHeaders: ["ETag", "X-Content-SHA256"],
   }));
   app.use("/v1/federation/*",bodyLimit({maxSize:16*1024,onError:c=>c.json({error:"federation_payload_too_large"},413)}));
@@ -127,8 +153,10 @@ export function createApp(
     }
     try {
       if(c.req.method==='POST'&&c.req.path==='/v1/billing/webhook'){await next();return;}
+      if (isPersonalRoute(c.req.path)) { await next(); return; }
       let delegated=false;
-      const managedAcceptance=c.req.method==='POST'&&/^\/v1\/federation\/rounds\/[^/]+\/aggregate$/.test(c.req.path);
+      // These own their transactions. Checking a proof waits for the verifier, up to ten seconds, and must not hold the institution's lock.
+      const managedAcceptance=c.req.method==='POST'&&/^\/v1\/federation\/rounds\/[^/]+\/(?:aggregate|proofs\/verify)$/.test(c.req.path);
       let subject: string | null = null, identity: VerifiedIdentity | null = null;
       const participantRequest = !demo && c.req.method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(c.req.path) && (c.req.header("authorization") ?? "").startsWith("Participant ");
       if (!demo && !participantRequest) {
@@ -136,12 +164,22 @@ export function createApp(
         identity = await verifiedIdentity(c.req.raw, security);
         subject = identity.subject;
       }
+      if (!await receiveBody(c.req)) { c.res = c.json({ error: "request_too_large" }, 413); return; }
       const administers = isProjectAdministrationRoute(c.req.method, c.req.path);
       if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
       if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
-      await repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!(tenantId, async (store: MemoryStore, provision?: ProvisionInvitedUser) => {
+      const { readAs } = repository, reader = subject;
+      const unitOfWork: (tenantId: string | null, work: (store: MemoryStore, provision?: ProvisionInvitedUser) => Promise<void>, admission?: Admission) => Promise<void> =
+        reader !== null && readAs && isValuationHistoryRoute(c.req.method, c.req.path) ? (id, work, admission) => readAs(id, reader, state => work(state), admission)
+          : repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!;
+      await unitOfWork(tenantId, async (store, provision) => {
+        // The caller left while waiting for the lock and will never read an answer, so a retry must find nothing done.
+        if (c.req.raw.signal.aborted) { c.res = c.json({ error: "client_closed_request" }, 499 as 408); throw new RequestRollback(); }
         if (joins && identity) {
+          // Not a member yet, so nothing of the institution's: its own allowance must not depend on who tries a code.
+          const wait = security?.mode === "authenticated" ? security.quota?.take({ userId: identity.subject, organizationId: `invitation ${identity.subject}` }) : null;
+          if (wait) throw new AccessError(429, "too_many_requests", wait);
           c.set("store", store); c.set("tenantId", tenantId); c.set("principal", null);
           c.set("identity", identity); c.set("provisionInvitedUser", provision);
           await next();
@@ -152,26 +190,43 @@ export function createApp(
         if (subject && tenantId) checkBrowserSession(store, c.req, subject, tenantId);
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
+        // Before the principal is set: a refused AI request must not add a rejection record for each attempt.
+        const wait = principal && security?.mode === "authenticated" && isQuotaRoute(c.req.method, c.req.path) ? security.quota?.take(principal) : null;
+        if (wait) throw new AccessError(429, "too_many_requests", wait);
         c.set("principal", principal);
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
+        if (staging) requirePilotNotice(store, c.req);
+        if (c.req.path === AGENT_PATH) { delegated = true; return; } // It opens no transaction of its own: each tool call does.
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelUseRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||spendRouteRoles(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isQuestionRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isCashDataRoute(c.req.method,c.req.path)||isDatasetSetupRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
         if (c.res.status >= 400) throw new RequestRollback();
-      });
+      }, { signal: c.req.raw.signal });
       // This route owns its phase transactions, including durable failure history.
       if(delegated)await next();
     } catch (error) {
       if (error instanceof RequestRollback) return;
-      if (error instanceof AccessError) { c.res = c.json({ error: error.message }, error.status); return; }
+      if (error instanceof AccessError) {
+        c.res = c.json({ error: error.message }, error.status, error.retryAfterSeconds ? { "Retry-After": String(error.retryAfterSeconds) } : undefined);
+        return;
+      }
       const code = (error as { code?: string }).code;
+      if (code === "GF001") { c.res = c.json({ error: "organization_frozen" }, 409); return; } // #1518: migration 0079
       if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
     }
+  });
+
+  // Every route ends here, whichever transaction it uses. All but a busy database is answered as Hono does by default.
+  app.onError((error, c) => {
+    if (databaseBusy(error)) return c.json({ error: "database_busy" }, 503, { "Retry-After": "5" });
+    if ("getResponse" in error) return error.getResponse();
+    console.error(error);
+    return c.text("Internal Server Error", 500);
   });
 
   app.get("/live", (c) => c.json({ ok: true, service: "gefi-api" }));
@@ -203,6 +258,19 @@ export function createApp(
   });
 
   registerBrowserSessionRoutes(app);
+  registerPilotNoticeRoutes(app, staging);
+  // Each agent tool call leaves one receipt, visible only to its caller (subject type tool_call), with digests and no content.
+  registerAgentRoutes(app, { enabled: security?.mode === "authenticated" && security.agents === true, allowedOrigins,
+    record: async (principal, receipt) => {
+      const id = randomUUID();
+      await repository.transaction(tenantId, async store => {
+        appendAuditEvent(store, { id, organizationId: principal.organizationId, actorId: principal.userId, kind: RECEIPT_KIND, subjectType: "tool_call", subjectId: id, payload: receipt });
+      });
+      return id;
+    },
+    usage: (principal, since) => repository.transaction(tenantId, async store => usageOf(store.auditEvents, principal, since)),
+    ...(security?.mode === "authenticated" && security.agentBudget && { budget: security.agentBudget }),
+    ...(security?.mode === "authenticated" && security.agentClock && { now: security.agentClock }) });
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {
@@ -366,15 +434,32 @@ export function createApp(
   registerGroundedRoutes(app,repository,tenantId,grounded);
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerCashRoutes(app, repository, tenantId, cash);
+  registerReportRoutes(app, repository, tenantId, cash);
+  registerControlRoutes(app, repository, tenantId);
+  registerFundingRoutes(app, repository, tenantId);
+  registerQuestionRoutes(app, repository, tenantId, cash);
+  registerDatasetUploadRoutes(app, repository, tenantId);
+  registerCashDataRoutes(app, repository, tenantId);
+  registerDatasetSetupRoutes(app, repository, tenantId);
+  registerAuditExportRoutes(app, repository, tenantId);
   registerProjectModelRoutes(app, repository, cash, bundles, valuations);
   registerModelVersionRoutes(app, repository, valuations);
+  registerModelUseRoutes(app, repository);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
-  registerProjectEvidenceRoutes(app, repository);
+  registerJobRoutes(app, repository);
+  registerSpendRoutes(app, repository, spending);
+  // Before the project evidence routes: their GET pattern would also match a review id.
+  registerEvidenceReviewRoutes(app, repository, bundles?.readProtocol);
+  registerProjectEvidenceRoutes(app, repository, { readProtocol: bundles?.readProtocol, readRegisterRow: bundles?.readRegisterRow });
   registerProjectNameRoutes(app);
   registerProjectRoutes(app);
   registerProjectGrantRoutes(app);
+  registerAccessElevationRoutes(app);
+  registerAccessChangeRoutes(app);
+  registerAccessReviewRoutes(app);
   registerMemberRoutes(app);
+  registerPersonalRoutes(app, { repository, tenantId, security, demo });
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---
@@ -566,6 +651,15 @@ export function createApp(
     if (!budget || !modelAllowed(c, budget.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0),
       accounting: LEGACY_ACCOUNTING, privacyClaim: CURRENT_PRIVACY_CLAIM });
+  });
+
+  // Read only: the operator sets the allowance and the credits (token-allowance-cli.ts), so nobody raises their own.
+  app.get("/v1/usage/tokens", (c) => {
+    c.header("Cache-Control", "private, no-store");
+    const month = c.req.query("month") ?? new Date().toISOString().slice(0, 7);
+    if (!tenantId || !c.get("principal")) return c.json({ error: "not_found" }, 404);
+    if (!/^2[0-9]{3}-(0[1-9]|1[0-2])$/.test(month)) return c.json({ error: "invalid_month" }, 422);
+    return c.json(tokenReport(c.get("store"), tenantId, month));
   });
 
   app.get("/v1/audit", (c) => {

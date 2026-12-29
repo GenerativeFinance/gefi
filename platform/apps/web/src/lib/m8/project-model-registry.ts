@@ -5,6 +5,7 @@
 import { Digest, Id } from "@gefi/schemas/domain/common";
 import { ArtifactIdentity, ModelVersion } from "@gefi/schemas/domain/models";
 import { z } from "zod";
+import { SIGNED_OUT } from "./service-state-copy.ts";
 
 const Availability = z.enum(["planned", "implemented"]);
 
@@ -59,9 +60,11 @@ export const projectModelVersion = z.object({
 export type ProjectRegistry = z.infer<typeof projectRegistry>;
 export type ProjectModelVersion = z.infer<typeof projectModelVersion>;
 
-const EXECUTION_REASONS: Record<string, string> = {
+export const EXECUTION_REASONS: Record<string, string> = {
   valuation_runtime_unavailable: "The valuation runtime is not configured for this service. Ask its operator to configure the reviewed runtime, then check again.",
   valuation_activation_unavailable: "There is no current deterministic activation for this version. Inspect the activation below; a revoked or superseded approval cannot authorize a new run.",
+  model_version_suspended: "This version is suspended in this project after a finding about the version itself. New runs need its reinstatement by the named validator. Stored runs stay readable.",
+  model_use_not_current: "No approved use of this version is current in this project: its evidence or review date has passed, or a case is open. New runs need a new decision by the named validator. Stored runs stay readable.",
   valuation_version_binding_mismatch: "The runtime does not match this version's engine or configuration. The operator must reconcile the exact declaration before a new run.",
   valuation_version_unsupported: "The service does not support valuation execution for this version.",
 };
@@ -82,7 +85,7 @@ export type Failure =
 export type Outcome<T> = { kind: "ok"; data: T } | { kind: Failure; status: number | null };
 
 export const FAILURE_MESSAGES: Record<Failure, string> = {
-  signed_out: "A current browser session is required. Sign in through your organization and try again.",
+  signed_out: SIGNED_OUT.text,
   denied: "This session is not permitted to read models in this project.",
   not_found: "Not found in this project. It may never have existed here, or this session no longer has it.",
   invalid_identity: "That identifier is not valid. Choose a project and version from the lists instead.",

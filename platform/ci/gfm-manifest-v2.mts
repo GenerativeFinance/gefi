@@ -34,7 +34,7 @@ function prose(protocol: GfmProtocol): string {
   return ids.reduce((text, id) => text.split(id).join(""), JSON.stringify(protocol));
 }
 
-/** The generator is not a manifest field: the manifest binds it through the protocol digest. */
+/** The generator and its streams are not manifest fields: the manifest binds them through the protocol digest. */
 export function declaredRandomness(protocol: GfmProtocol): { kind: "deterministic" } | { kind: "seeded"; seeds: number[] } | null {
   const typed = protocol.randomness;
   if (typed) return typed.kind === "seeded" ? { kind: "seeded", seeds: typed.seeds } : { kind: "deterministic" };

@@ -7,7 +7,7 @@
 .workflow h2 { font-size:20px; }
 .workflow h3 { font-size:16px; }
 .workflow h4 { font-size:14px; }
-.workflow summary { cursor:pointer; padding-block:8px; }
+.workflow summary { cursor:pointer; padding-block:12px; }
 .workflow ul { padding-left:20px; }
 .workflow li+li { margin-top:8px; }
 .workflow caption { text-align:left; padding:12px 0; font-weight:600; }
@@ -22,3 +22,9 @@
 .request { font-family:var(--font-jbm),ui-monospace,monospace; min-height:220px!important; }
 @media(max-width:900px) { .openForm { grid-template-columns:1fr; } }
 @media(max-width:700px) { .workflow { gap:20px; } .workflow h2 { font-size:18px; } .value { min-width:130px; } }
+.choices { min-width:0; margin:0; padding:12px 0; border:0; border-block-start:1px solid var(--ln); }
+.choices legend { padding:0 8px 0 0; font-weight:600; }
+.choice { display:flex; gap:12px; align-items:flex-start; padding-block:10px; }
+.choice input { flex:none; margin-top:4px; }
+.choice span { min-width:0; overflow-wrap:anywhere; }
+.choice span span { display:block; }

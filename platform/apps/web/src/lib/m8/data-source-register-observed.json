@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "gefi.data-source-register-view.v1",
+  "schema": {
+    "path": "packages/schemas/src/domain/data-sources.ts",
+    "sha256": "73026a45fb5683c2a200114766694bace82b5b8b87b1b237e8e2b73defd53d75"
+  },
+  "entries": [
+    {
+      "file": {
+        "path": "data-sources/ecb-yield-curve-aaa-svensson.json",
+        "sha256": "c112c8cba5cc7678e9523a5729848269c9fda425db7b8f9f00ca5871fef5e51b"
+      },
+      "id": "ecb-yield-curve-aaa-svensson",
+      "name": "ECB euro area AAA nominal sovereign Svensson spot curve",
+      "kind": "public",
+      "terms": {
+        "url": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+        "reference": null,
+        "version": "escb-usage-policy-unreviewed",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Terms text not retrieved: the host is outside this session's network allowlist. Retrieval is part of legal review (#1257 row 4)."
+      },
+      "permittedUses": [],
+      "permittedOutputs": [],
+      "usesBasis": "none",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "answered",
+        "note": "Row 4, answered by the owner on 2026-12-25 (https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8067552826): counsel reviews each source, and the committed record stays while that runs. Counsel has not reviewed this source or the answer, so no use is permitted."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/eng28-synthetic-cashflow-generator.json",
+        "sha256": "903caa8742abe2807b1073d9cfc719633dcaaf4938a5299a526d4f2cce03d6cf"
+      },
+      "id": "eng28-synthetic-cashflow-generator",
+      "name": "ENG-28 synthetic cash-flow generator",
+      "kind": "generated",
+      "terms": {
+        "url": null,
+        "reference": "Repository-authored generator (evaluation/eng28_handoff.py); GeFi proprietary licence (LICENSE).",
+        "version": "repository-generator-v1",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Repository-authored; no external terms text."
+      },
+      "permittedUses": [
+        "training",
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "aggregate_metrics"
+      ],
+      "usesBasis": "repository_owned_synthetic",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "answered",
+        "note": "Rows 1 and 2, answered by the owner on 2026-12-23 (https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8008719445): before #1287 records go, only synthetic, fictional or public-source data is held. Counsel has not reviewed the answer."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/noaa-marinecadastre-ais.json",
+        "sha256": "d0ce734c83b7abeee949a00ed7ea0c2dbccc79a5dca731ffd2ed395a8afac7dd"
+      },
+      "id": "noaa-marinecadastre-ais",
+      "name": "NOAA InPort 73064 and MarineCadastre AIS metadata",
+      "kind": "public",
+      "terms": {
+        "url": "https://www.fisheries.noaa.gov/inport/item/73064",
+        "reference": null,
+        "version": "noaa-inport-73064-unreviewed",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Terms text not retrieved in this session. Retrieval is part of legal review (#1257 row 4)."
+      },
+      "permittedUses": [],
+      "permittedOutputs": [],
+      "usesBasis": "none",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "answered",
+        "note": "Row 4, answered by the owner on 2026-12-25 (https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8067552826): counsel reviews each source, and the committed record stays while that runs. Counsel has not reviewed this source or the answer, so no use is permitted."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/operator-cash-fixture.json",
+        "sha256": "661f8030ede9e3277cf3503dca3cbafb9ee7270f6beadff67ff35bbf9501b1e0"
+      },
+      "id": "operator-cash-fixture",
+      "name": "Operator cash fixture (authorized-cash-fixture.mjs)",
+      "kind": "fixture",
+      "terms": {
+        "url": null,
+        "reference": "Repository-authored fictional figures under platform/apps/web/scripts/authorized-cash-fixture.mjs; GeFi proprietary licence (LICENSE).",
+        "version": "repository-fixture-v1",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Repository-authored; no external terms text."
+      },
+      "permittedUses": [
+        "derived_artifact"
+      ],
+      "permittedOutputs": [
+        "derived_artifact",
+        "aggregate_metrics"
+      ],
+      "usesBasis": "repository_owned_synthetic",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "answered",
+        "note": "Rows 1 and 2, answered by the owner on 2026-12-23 (https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8008719445): before #1287 records go, only synthetic, fictional or public-source data is held. Counsel has not reviewed the answer."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/tenant-supplied.json",
+        "sha256": "029648dd70e9ac8fbc20c526827ef4168af57012b0a32764e818e74fff7112fc"
+      },
+      "id": "tenant-supplied",
+      "name": "Tenant-supplied inputs entered or registered by a project member",
+      "kind": "tenant-supplied",
+      "terms": {
+        "url": null,
+        "reference": "The tenant's own DataPolicy for each dataset. No customer agreement exists; none is implied by this entry.",
+        "version": "tenant-policy-v1",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "No terms text: rights are the tenant's per-dataset DataPolicy."
+      },
+      "permittedUses": [
+        "derived_artifact",
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "derived_artifact",
+        "aggregate_metrics",
+        "commitment"
+      ],
+      "usesBasis": "tenant_policy",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "answered",
+        "note": "Rows 1 and 2, answered by the owner on 2026-12-23 (https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8008719445): before #1287 records go, only synthetic, fictional or public-source data is held. Counsel has not reviewed the answer."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/usda-fgis-grain-inspections.json",
+        "sha256": "b0a82ded65dedc22441f454f94e92732c09e28257b34f40a8b63e4c061cc4f89"
+      },
+      "id": "usda-fgis-grain-inspections",
+      "name": "USDA AMS Grain Transportation Report and FGIS inspection statistics",
+      "kind": "public",
+      "terms": {
+        "url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "reference": null,
+        "version": "us-government-works-unreviewed",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Terms text not retrieved in this session. Retrieval is part of legal review (#1257 row 4)."
+      },
+      "permittedUses": [],
+      "permittedOutputs": [],
+      "usesBasis": "none",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "answered",
+        "note": "Row 4, answered by the owner on 2026-12-25 (https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8067552826): counsel reviews each source, and the committed record stays while that runs. Counsel has not reviewed this source or the answer, so no use is permitted."
+      },
+      "withdrawnAt": null
+    }
+  ]
+}

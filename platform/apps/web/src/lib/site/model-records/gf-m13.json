@@ -1,0 +1,199 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M13",
+ "slug": "trade-finance-doc-ai",
+ "name": "Trade Finance Doc AI",
+ "version": {
+  "state": "described",
+  "version": "trade-doc-recon-1.2.0",
+  "file": "trade-doc-recon-1.2.0.json",
+  "source": 2,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [
+   {"file":"trade-doc-bundle-1.0.0.json","example":"trade-doc-bundle-1.0.0-example.json"},
+   {"file":"trade-doc-bundle-1.1.0.json","example":"trade-doc-bundle-1.1.0-example.json"},
+   {"file":"trade-doc-bundle-confidence-1.0.0.json","example":"trade-doc-bundle-confidence-1.0.0-example.json"},
+   {"file":"trade-doc-bundle-confidence-1.1.0.json","example":"trade-doc-bundle-confidence-1.1.0-example.json"},
+   {"file":"trade-doc-extraction-evaluation-1.0.0.json","example":"trade-doc-extraction-evaluation-1.0.0-example.json"},
+   {"file":"trade-doc-field-type-evaluation-1.0.0.json","example":"trade-doc-field-type-evaluation-1.0.0-example.json"},
+   {"file":"trade-doc-ocr-recovery-1.0.0.json","example":"trade-doc-ocr-recovery-1.0.0-example.json"},
+   {"file":"trade-doc-page-integrity-evaluation-1.0.0.json","example":"trade-doc-page-integrity-evaluation-1.0.0-example.json"},
+   {"file":"trade-doc-presentation-1.0.0.json","example":"trade-doc-presentation-1.0.0-example.json"},
+   {"file":"trade-doc-presentation-1.1.0.json","example":"trade-doc-presentation-1.1.0-example.json"},
+   {"file":"trade-doc-recon-1.0.0.json","example":"trade-doc-recon-1.0.0-example.json"},
+   {"file":"trade-doc-recon-1.1.0.json","example":"trade-doc-recon-1.1.0-example.json"},
+   {"file":"trade-document-review-1.0.0.json","example":"trade-document-review-1.0.0-example.json"},
+   {"file":"trade-document-review-1.1.0.json","example":"trade-document-review-1.1.0-example.json"}
+  ],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/trade_doc_120.py","entry":"gefi_quant.trade_doc_120.reconcile_documents"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"use_case","text":"Which inconsistencies could delay or block a trade?","source":0,"place":"use case review-trade-documents"},
+  "others": [
+   {"kind":"study","text":"From supplied texts of made-up invoices, bills of lading, letters of credit and certificates, are the values read, the comparisons, the differences and the list for a person those of a separate calculation in whole numbers?","source":1,"place":"researchQuestion.question"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"bundleStatus","label":"Result of the comparison","kind":"status","unit":null},
+   {"path":"discrepancies","label":"Differences found","kind":"rows","unit":null},
+   {"path":"reviewQueue","label":"What a person must look at","kind":"rows","unit":null}
+  ],
+  "all": {"bundleId":"string","ruleSet":"object","informationCutoff":"string","minConfidence":"object","withheldAfterCutoff":"object","documents":"array","missingDocuments":"array","fields":"array","checks":"array","discrepancies":"array","reviewQueue":"array","counts":"object","bundleStatus":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","rules","complianceDetermination","exportStatus","extraction","limitations","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"documents","label":"Documents, as text read from the pages","kind":"rows","unit":null},
+   {"path":"ruleSet.checks","label":"Comparisons between the documents","kind":"rows","unit":null},
+   {"path":"minConfidence","label":"Lowest reading confidence that is accepted","kind":"number","unit":{"text":"Confidence is a fraction from 0 to 1, supplied with each text. It is not a tested probability.","place":"units.confidence"}},
+   {"path":"requiredDocuments.documentTypes","label":"Documents that must be there","kind":"rows","unit":null},
+   {"path":"informationCutoff","label":"Last day of the documents used","kind":"date","unit":null}
+  ],
+  "all": {"bundleId":"string","informationCutoff":"string","minConfidence":"string","currencyMinorDigits":"object","quantityUnits":"object","partySuffixes":"array","requiredDocuments":"object","ruleSet":"object","documents":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"amountMinor and the bounds of an amount are whole or exact numbers of minor units of the stated currency. Money is never converted.","source":2,"place":"units.money"},
+   {"text":"baseQuantity is an exact number in the base unit, the one with factor 1 in quantityUnits. 1 MT with factor 1000 is 1000 kg.","source":2,"place":"units.quantity"},
+   {"text":"lower and upper are fractions of the value on the right side: 0.05 is 5 percent. deviation is left minus right as a fraction of right.","source":2,"place":"units.tolerance"},
+   {"text":"Confidence is a fraction from 0 to 1, supplied with each text. It is not a tested probability.","source":2,"place":"units.confidence"},
+   {"text":"tolerance.days and daysAfter are calendar days.","source":2,"place":"units.days"},
+   {"text":"page is a page number. bbox gives the corners of the text as fractions of the page width and height.","source":2,"place":"units.place"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the texts read from an invoice, a bill of lading, a letter of credit and a certificate, how sure each reading is, and the comparisons to make.",
+  "does": "The calculation turns each text into an amount, a weight, a date, a name or a code. A text it cannot read, or that was read with too little confidence, is left to a person. It compares the others exactly, or within the limits you give.",
+  "get": "You get each comparison with its result, the differences found, and a list of texts and comparisons that a person must look at. It is a draft and approves nothing.",
+  "rules": [
+   {"text":"same currency (money) and right*(1-lower) <= left <= right*(1+upper)","source":3,"place":"output.rules.within_tolerance"},
+   {"text":"missing document, missing field or field under review -> review_required (not consistent)","source":3,"place":"output.rules.checkPreconditions"},
+   {"text":"A number such as 0,500 cannot be that and goes to a person.","source":2,"place":"missingValues"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"documents","rows":3},
+   {"field":1,"place":"ruleSet.checks","rows":5},
+   {"field":2,"place":"minConfidence","value":"0.9"},
+   {"field":3,"place":"requiredDocuments.documentTypes","rows":3},
+   {"field":4,"place":"informationCutoff","value":"2026-06-30"},
+   {"label":"Amount, as written on the invoice","kind":"text","place":"documents[0].fields[0].rawValue","value":"USD 105,000.01"},
+   {"label":"Amount, as written on the letter of credit","kind":"text","place":"documents[2].fields[0].rawValue","value":"100000 USD"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"bundleStatus","value":"discrepancies_found"},
+   {"field":1,"place":"discrepancies","rows":1},
+   {"field":2,"place":"reviewQueue","rows":0},
+   {"label":"Invoice amount in cents","kind":"text","place":"checks[0].left.canonical","value":"USD:10500001"},
+   {"label":"Result of the amount comparison","kind":"status","place":"checks[0].status","value":"discrepancy"},
+   {"label":"Comparisons that agree","kind":"number","place":"counts.consistent","value":"4"}
+  ],
+  "version": {"state":"recorded","text":"trade-doc-recon-1.2.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"bundle-1","source":3,"place":"input.bundleId","madeUp":false},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One set of up to four documents, one of each type, as received up to the day informationCutoff. A document that came later is counted and not used.","source":2,"place":"horizon"}
+  ]
+ },
+ "rounding": {"state":"recorded","items":[{"text":"Nothing is rounded. An amount with more decimals than its currency has goes to a person.","source":2,"place":"rounding"}]},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A missing document or field, a text that cannot be read and a reading below minConfidence give review_required and never consistent. A required document that is missing is also a discrepancy. A comma separates thousands and a point separates decimals. A number such as 0,500 cannot be that and goes to a person.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Compare supplied texts of trade documents under supplied rules, as a draft for a person who checks it.","source":2,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Deciding whether documents comply with a letter of credit, UCP 600 or ISBP.","source":2,"place":"prohibitedUses[0]"},
+   {"text":"Paying, refusing or exporting on the result, or screening for sanctions.","source":2,"place":"prohibitedUses[1]"},
+   {"text":"Reading no_discrepancy_detected as acceptance of the documents.","source":2,"place":"prohibitedUses[2]"}
+  ]
+ },
+ "otherProhibitedUse": [
+  {
+   "versions": ["trade-doc-bundle-1.0.0","trade-doc-bundle-1.1.0","trade-doc-bundle-confidence-1.0.0","trade-doc-bundle-confidence-1.1.0"],
+   "items": [
+    {"text":"Sanctions or other screening. An accepted reference only means that it cites the current registered version.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Deciding whether documents comply with a letter of credit, UCP 600 or ISBP, or are authentic.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Reading no_integrity_issue_detected as acceptance of the documents.","source":4,"place":"prohibitedUses[2]"},
+    {"text":"Use on real trade documents, or in a production or automated workflow, without separate authorization.","source":4,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
+   "versions": ["trade-doc-extraction-evaluation-1.0.0","trade-doc-field-type-evaluation-1.0.0","trade-doc-page-integrity-evaluation-1.0.0"],
+   "items": [
+    {"text":"Reporting the rates as extraction accuracy, compliance accuracy or expected performance on real documents.","source":8,"place":"prohibitedUses[0]"},
+    {"text":"Accepting a version for use because it beats the baseline here. No acceptance threshold is registered.","source":8,"place":"prohibitedUses[1]"},
+    {"text":"Use on real trade documents without separate authorization.","source":8,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["trade-doc-presentation-1.0.0","trade-doc-presentation-1.1.0","trade-doc-recon-1.0.0","trade-doc-recon-1.1.0","trade-document-review-1.1.0"],
+   "items": [
+    {"text":"Deciding whether documents comply with a letter of credit, UCP 600 or ISBP.","source":11,"place":"prohibitedUses[0]"},
+    {"text":"Sanctions screening, goods classification, or paying, refusing or exporting on the result.","source":11,"place":"prohibitedUses[1]"},
+    {"text":"Reading no_discrepancy_detected as acceptance of the documents.","source":11,"place":"prohibitedUses[2]"},
+    {"text":"Use on real trade documents, or in a production or automated workflow, without separate authorization.","source":11,"place":"prohibitedUses[3]"}
+   ]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No page is read here. The texts, their places and their confidence are supplied.","source":2,"place":"limitations[0]"},
+   {"text":"1,500 is read as fifteen hundred. Where a comma separates decimals, such a number is read wrongly.","source":2,"place":"limitations[1]"},
+   {"text":"A name matches when it is equal without accents, signs and the listed legal forms. Two companies that differ only in the legal form therefore match.","source":2,"place":"limitations[2]"},
+   {"text":"Names in other alphabets go to a person.","source":2,"place":"limitations[3]"},
+   {"text":"The result repeats the supplied texts, so it is as confidential as the documents.","source":2,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"No OCR or document understanding is run; extraction quality is entirely caller-supplied.","source":3,"place":"output.limitations[0]"},
+  {"text":"Rule ids are declared configuration; no UCP 600 / ISBP / legal compliance determination is made.","source":3,"place":"output.limitations[1]"},
+  {"text":"No sanctions screening, goods classification or transliteration; non-Latin names go to review.","source":3,"place":"output.limitations[2]"},
+  {"text":"Money is never converted between currencies; a currency mismatch is a discrepancy.","source":3,"place":"output.limitations[3]"},
+  {"text":"A reviewer must resolve every review item before any export enters an operational workflow.","source":3,"place":"output.limitations[4]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M13.json","sha256":"7a5250e780bd8a577b07d31eef985369e04e16cd0b42697a55e8394ff4f08965"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-recon-1.2.0.json","sha256":"47613e2ef20a664f7508ea73e92512fd5a6f8a637b93a51f71573465d33ed9c1"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-recon-1.2.0-example.json","sha256":"2d539d75120143d058b57a2998de0a14a1c0a46d3ccd35b2fa501b28a9dc6be1"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-1.0.0.json","sha256":"a23beffbf25247ac4a614baf2167fbe3baf840fe8df6636159a09f8111f2a1ce"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-1.1.0.json","sha256":"ddb210928eee1656a99f22418687724e029abbbe332169e2ff52d837446a4e61"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-confidence-1.0.0.json","sha256":"5a4408d47ec69c7b13386877542049a3ae798f2950a3694a346c9ff7ea8bba3f"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-confidence-1.1.0.json","sha256":"7399666ded06215f80550e18d2d9f72e6e23a9852a9b9c8c6da4496019bb323a"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-extraction-evaluation-1.0.0.json","sha256":"b6bc3ed7125cf70de216501d8655ff0e8ff84d84ac3f17b4e35f7d4e3c0fb074"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-field-type-evaluation-1.0.0.json","sha256":"7dddbcb36277bb52914b5f334cc43a22b4b59749f0c49f37f6a6891f7f06872a"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-page-integrity-evaluation-1.0.0.json","sha256":"ffc987ce3f07dc68d488489305c313eabd9a5019fe69122e2a41193547c7b73e"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-presentation-1.0.0.json","sha256":"e492bca5871ce82244dbf6c9492f4ae647eb4439feee2119103e08b68b324e05"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-presentation-1.1.0.json","sha256":"b38ecd2251cf0c0d3198843132f57023b6585cf8c7adb2acff943267e5906c12"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-recon-1.0.0.json","sha256":"7fc0e91a78fc84c35d73ea26ad14286ddf8f613bb6edee91b9bdeaf21fe29933"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-recon-1.1.0.json","sha256":"e3335c57bf4be3a88130e62fdbae5c891747e56624f0725477c6711ba345367c"},
+  {"path":"platform/services/quant-engine/declarations/trade-document-review-1.1.0.json","sha256":"dad8396861f5efb275bcebced2013d6f56f454c0e9ff64af73424ab3ddf25c6d"}
+ ]
+}

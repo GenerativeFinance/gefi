@@ -727,7 +727,7 @@ const costOf = (r, g, c) =>
       ? "Not known, one cost is missing"
       : g.perReceipt[c]
         ? R.each(g.perReceipt[c], c).text
-        : "No accepted result";
+        : "No successful result";
 const budOf = (rv, c) => {
   const b = rv.budget[c];
   return !b
@@ -1427,7 +1427,7 @@ export class Screen extends ScreenLogic {
             R.each(gr.cost.USD, "USD").text +
             " and " +
             R.each(gr.cost.EUR, "EUR").text +
-            ". The proposed code counts that way. This page counts every accepted result" +
+            ". The proposed code counts that way. The rule is to divide by the results that finished successfully. This page counts a result when its receipt was accepted, also a late one" +
             (unit.length ? " with a cost in USD or EUR" : "") +
             "."
           : "";
@@ -1694,7 +1694,7 @@ export class Screen extends ScreenLogic {
           : sp.USD === null
             ? "Not known, because one cost is missing. A missing cost is not zero."
             : ["USD", "EUR"].map((c) => costOf(r, gr, c)).join(" and ") +
-              " for each accepted result" +
+              " for each result that finished successfully" +
               (unit.length ? " with a cost in USD or EUR" : "") +
               ".",
         ctP:
@@ -1705,7 +1705,7 @@ export class Screen extends ScreenLogic {
               " and " +
               sl("EUR") +
               ". ") +
-          "Currencies are never added together." +
+          "Failed and cancelled operations are included too. Currencies are never added together." +
           (unit.length ? " One result in " + unit.join(", ") + " is left out of both lines." : ""),
         altC,
         PT,

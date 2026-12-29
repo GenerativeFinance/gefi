@@ -8,7 +8,7 @@
     "title": "Decision this screen answers",
     "paragraphs": [
      "Can upload UPL-0118 (demo) become a usable dataset, DS-081 version 1, and what still blocks it?",
-     "For: A. Okafor, treasurer and owner, and controller, who takes responsibility for a difference and answers the question. R. Lindqvist sends the files. M. Haddad is the second person who admits."
+     "For: A. Okafor, treasurer and owner, and controller, who explains a difference and answers the question. R. Lindqvist sends the files. M. Haddad is the second person who admits."
     ],
     "items": [],
     "ordered": false
@@ -20,7 +20,7 @@
      "Read down from the first card: the answer, the next step, the four stages, then the waiting file beside the accepted data.",
      "Press Enter on “File 1, G3” or another source cell. What is written and what was read change together, and the result is announced.",
      "Press Enter on “Show the whole sheet and try an amount”, then type an amount. The result is announced while typing. Nothing is kept.",
-     "The page opens as A. Okafor, with the form for taking responsibility. A form shows only for the person who may act. For anyone else, “Continue as …” opens it and moves focus there.",
+     "The page opens as A. Okafor, with the form for explaining the difference. A form shows only for the person who may act. For anyone else, “Continue as …” opens it and moves focus there.",
      "After each step, focus moves to the result. If a reason is missing, focus moves to that field.",
      "As R. Lindqvist, choose the file to send and press Enter on “Send this file (simulated)”.",
      "As M. Haddad, open the current file first. Then the admit button appears. If something changed since, a warning says so.",
@@ -59,7 +59,7 @@
     "items": [
      "Real customer files: Fictional files only. The security review (#1287) comes first.",
      "Export of the read values: The rule that makes text safe is proposed in open pull request #1882 and is not in the product. The page previews one line only.",
-     "Accepting a difference that is still open: Any difference blocks, also one cent. No limit above zero is set, and nobody can override it. Only a corrected file settles it.",
+     "Accepting a difference without an explanation: Not possible. Decided by the owner on 25 Dec 2026: an upload with an unexplained difference above zero is blocked until the difference is explained or corrected. One cent counts too. GeFi does not enforce this today.",
      "Choosing or sending a file: GeFi does not offer upload yet. The sending step on this page is simulated.",
      "Download of the raw file, telling anyone outside: Neither is offered.",
      "A stored dataset DS-081: Exists only in this demo, after the simulated admission. The datasets page on main takes only a snapshot with exactly one record."
@@ -163,7 +163,7 @@
     "title": "Held or unavailable here",
     "paragraphs": [],
     "items": [
-     "Export to the board, sending to S. Brandt, real links: Held. It needs an owner decision, #1537 and #1250. A yes from the terms sends nothing and is not an approval to share.",
+     "Export to the board, sending to S. Brandt, real links: Unavailable. Decided by the owner on 25 Dec 2026: a total from a private dataset goes to a person without access only when the data owner approves that share, with the person, the purpose and an end date. Legal counsel has not reviewed this. GeFi has no function for such an approval. A yes from the terms sends nothing and is not that approval.",
      "Granting or extending access: Only the person or organisation that decides the terms can change them. A. Okafor’s revision is simulated here. Nobody at Northwind can change the terms of Fjord Data Cooperative (demo). A drafted request is not sent.",
      "Licensed external feeds: No licensed feed is enabled. The checks on this screen must work before one is.",
      "Holding, deleting, asking a partner: Nothing in GeFi puts a result on hold, deletes it or writes to Fjord Data Cooperative (demo) from this rule. Deletion is planned under #1253.",
@@ -195,7 +195,8 @@
     "items": [
      "Answers are calculated from demo terms of DS-031, DS-052, DS-083 and DS-084. No real agreement and no licensed feed is used.",
      "Nothing is exported, sent or published from this screen. A permitted use is a decision only, and it shows no amounts.",
-     "New or longer rights cannot be granted here. The revision, the kept versions, the hold and the deletion are simulated on this page."
+     "New or longer rights cannot be granted here. The revision, the kept versions, the hold and the deletion are simulated on this page.",
+     "A run on a dataset is blocked until the permitted uses of the dataset are recorded. The owner decided this on the same day, and legal counsel has not reviewed it either. The page shows the rule only. GeFi does not check it today."
     ],
     "ordered": false
    },
@@ -271,7 +272,8 @@
      "Allocation or trading on rankings: Unavailable. GeFi does not allocate or trade on a ranking.",
      "Live grant or market feed: Unavailable. Only invented deliveries are used here. No feed has been chosen yet.",
      "Storing deliveries, cutoffs and revised studies: Proposed. The selection rule exists as offline code in TypeScript and Python. No page, API or run uses it.",
-     "Overwriting the original study: Unavailable for everyone. STY-0440 keeps its id, rows, scores and order. New outcomes go into STY-0441."
+     "Overwriting the original study: Unavailable for everyone. STY-0440 keeps its id, rows, scores and order. New outcomes go into STY-0441.",
+     "Starting a study on a dataset without recorded permitted uses: Blocked on this page. Decided by the owner on 25 Dec 2026: no run on a dataset before its permitted uses are recorded. Legal counsel has not reviewed this. The demo assumes that the uses of DS-085 are recorded. Demo conditions show the other case. GeFi does not check this today."
     ],
     "ordered": false
    },
@@ -320,7 +322,7 @@
    {
     "title": "Decision this screen answers",
     "paragraphs": [
-     "Can SNAP-0082-v1 be used? Only if the reading is complete, every row equals the file, and a second person accepts it. There is no “close enough”: one cent off is not usable. The answer covers completeness and matching only: permitted uses, retention and outside sharing of DS-082 are not recorded yet (#1537).",
+     "Can SNAP-0082-v1 be used? Only if the reading is complete, every row equals the file, and a second person accepts it. There is no “close enough”: one cent off is not usable. The answer covers completeness and matching only: permitted uses, retention and outside sharing of DS-082 are not recorded yet (#1537). Until the permitted uses are recorded, no run on it may start.",
      "For: A. Okafor, treasurer and owner at Northwind Analytics (demo), who manages the connection. R. Lindqvist proposes the mapping, and M. Haddad accepts the rows. No one decides on their own work."
     ],
     "items": [],
@@ -373,7 +375,8 @@
      "Publishing the integration contract: This screen shows a first draft. No draft exists in GeFi, and nothing is published.",
      "Storing a credential: None exists. The proposed place is a secret for the sandbox only.",
      "Loading a real customer file, exporting rows to outsiders: Not possible here. The file route is proposed in #1536.",
-     "Storing a reading, a mapping or an acceptance: Not in the product. The rules for reading and comparing are in open pull request #1882. The mapping and the acceptance are new on this page."
+     "Storing a reading, a mapping or an acceptance: Not in the product. The rules for reading and comparing are in open pull request #1882. The mapping and the acceptance are new on this page.",
+     "Running RUN-2350 on DS-082: Blocked, also after the rows are accepted. Decided by the owner on 25 Dec 2026: no run on a dataset before its permitted uses are recorded. Legal counsel has not reviewed this. What to record for DS-082 is still open. GeFi does not check this today."
     ],
     "ordered": false
    },

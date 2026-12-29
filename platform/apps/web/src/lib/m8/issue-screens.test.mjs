@@ -75,6 +75,24 @@ test("a screen only reaches into its own frame, so nothing it starts outlives it
   }
 });
 
+// Pull requests that are on main. A merge is final, so this list never goes stale; add a number when a screen cites one more.
+const ON_MAIN = [1864, 1881, 1889, 1892, 1905, 1917, 1922, 1924, 1925, 1933, 1947, 1948, 1956, 2012, 2049, 2054];
+
+test("no screen or note calls a pull request that is on main open, a draft or not merged", () => {
+  const stale = new RegExp(
+    `(?:\\bopen (?:draft )?(?:pull requests?|change)|\\bproposed (?:change|(?:code|in)(?: of| in)?(?: pull request)?)) #(?:${ON_MAIN.join("|")})\\b` +
+      `|#(?:${ON_MAIN.join("|")})\\b[^.;#]{0,100}(?:, open\\b|\\bopen and not merged|\\bnot on main|, proposed\\b|\\bopen pull request)`,
+    "i",
+  );
+  assert.match("Rules in open pull request #1892.", stale);
+  assert.match("#1892 pull request with the rules of this screen, open, not on main", stale);
+  for (const dir of [LOGIC, VIEWS])
+    for (const file of readdirSync(dir)) {
+      const text = readFileSync(new URL(file, dir), "utf8").replace(/\s+/g, " ");
+      assert.equal(text.match(stale)?.[0], undefined, file);
+    }
+});
+
 test("no screen or note carries a real address, a private document or an outside service", () => {
   // Reserved example domains are the only addresses a fictional record may use; the one real
   // address allowed is this repository, where the public evidence files are.

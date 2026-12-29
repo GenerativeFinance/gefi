@@ -43,7 +43,8 @@ REQUIRED = "Platform / Required"
 VERIFY = "Typecheck + test"
 MAIN = "refs/heads/main"
 ENVIRONMENTS = ("staging", "prod")
-# Deploy order is the workflow's: auth, compliance, regional api siblings (prod only), then the edge api.
+# Release order: auth, compliance, regional api siblings (prod only), then the edge api. `verify` still builds and binds all
+# of them while their sources are in the repository; since #1256 the deploy job deploys only auth.
 COMPONENTS = {"staging": ("auth", "compliance", "api"), "prod": ("auth", "compliance", "api-eu", "api-us", "api")}
 # Components with a D1 `DB` binding, and the Worker source directory whose `migrations/` that database takes (the
 # regional siblings are built from api's sources). auth has no database. A release that leaves one of these out, or

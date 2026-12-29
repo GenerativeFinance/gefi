@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent } from "react";
@@ -44,10 +45,11 @@ function VersionProfile({ version }: { version: ModelVersion }) {
   );
 }
 
-export function MarketplaceVersionComparison({ listing, first, second, screen, single, unavailable = false }: {
+export function MarketplaceVersionComparison({ listing, first, second, chosen, screen, single, unavailable = false }: {
   listing: MarketState;
   first?: ModelVersion;
   second?: ModelVersion;
+  chosen: { first: string; second: string };
   /** G07-S03 copy; optional so the page still renders without the board. */
   screen?: BoardScreen;
   /** A model with one registered version: there is nothing to compare (G07-S03.oneversion). */
@@ -110,17 +112,18 @@ export function MarketplaceVersionComparison({ listing, first, second, screen, s
       <form className="card col" onSubmit={compare}>
         <div className="market-filter-grid">
           <label className="col sm">First version
-            <select className="btn" name="first" defaultValue={first?.version ?? "0.5"}>
+            <select className="btn" name="first" defaultValue={chosen.first}>
               {VERSIONS.map(({ version }) => <option key={version} value={version}>v{version}</option>)}
             </select>
           </label>
           <label className="col sm">Second version
-            <select className="btn" name="second" defaultValue={second?.version ?? "0.6"}>
+            <select className="btn" name="second" defaultValue={chosen.second}>
               {VERSIONS.map(({ version }) => <option key={version} value={version}>v{version}</option>)}
             </select>
           </label>
         </div>
         <button className="btn" type="submit">Compare selected versions</button>
+        <FieldsFollowPage values={chosen} />
         {(!first || !second) && !banner && <p role="status">Choose two different versions from this listing to compare.</p>}
       </form>
       {first && second && !unavailable && <>

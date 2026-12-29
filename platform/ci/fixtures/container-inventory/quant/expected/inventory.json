@@ -20,6 +20,7 @@
       ],
       "name": "quant-fixture",
       "payloadPaths": [
+        "app/requirements.txt",
         "usr/local/bin/python3.12",
         "var/lib/dpkg/info/libfixture1:amd64.list",
         "var/lib/dpkg/status"
@@ -166,8 +167,7 @@
       ],
       "name": "quant-fixture-first-party",
       "payloadPaths": [
-        "app/main.py",
-        "app/requirements.txt"
+        "app/main.py"
       ],
       "requiredTexts": [],
       "rightsDecisionId": null,
@@ -177,7 +177,7 @@
       },
       "softwareLicenseExpression": "LicenseRef-GeFi-Proprietary",
       "source": {
-        "artifactDigest": "dfe67267e58310b6434a836bf5aeb03883795541991a07cc079060370c61fa44",
+        "artifactDigest": "da3a78612b45c9ac03d854d2fc0c026ea3538136919b17e4c0bad846f558dbec",
         "path": "platform/ci/fixtures/container-inventory/quant/context",
         "repository": "https://github.com/GenerativeFinance/gefi",
         "revision": "ffffffffffffffffffffffffffffffffffffffff"
@@ -197,7 +197,7 @@
     {
       "bytes": 43,
       "componentIds": [
-        "first-party-quant-fixture"
+        "image-quant-fixture"
       ],
       "path": "app/requirements.txt",
       "sha256": "eebd5aafc6fa1c352c499f1f06a971386cc3f85a6a4b3e1761da367a0a973cb2"

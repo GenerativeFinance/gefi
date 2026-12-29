@@ -31,8 +31,12 @@ Each change is a new module. Old versions, declarations, results and attempts ar
   declared precision is refused. `null` means the displayed price is the price that trades.
 - **Variance order (GF-M63).** It applies to options with equal forwards. With different forwards the comparison is not an arbitrage
   condition, and the result says `not_comparable`. Only the supplied volatilities are tested, not the quoted prices or scenarios.
+  Equal total variance is accepted. The model takes two legs with one strike, so unequal strikes, one expiry or two equal
+  expiries are already refused by `1.0.1`, and nothing is checked across strikes.
 - **Separate periods (GF-M68).** Periods are taken earliest first. One that starts before the last scored outcome ends is listed under
   `refusedPeriods` and not scored, even if its own outcome starts later. The choice uses dates alone, and at least two periods must remain.
+  A rebalance on the day the last scored outcome ends is scored. Dates are compared as given, so gaps may be irregular. The last period
+  has no next rebalance, so its outcome may end at any later date.
 
 ## Still open
 

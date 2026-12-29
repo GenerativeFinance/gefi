@@ -1,0 +1,1875 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-28",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed networks, fees and quotes; no provider or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Amounts are whole minor units, costs are exact fractions and times are whole minutes, so every reported value must agree exactly. The numbers of routes and reasons are descriptive.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M14",
+  "issue": 127,
+  "modelDefinitionId": "model-cross-border-payment-router",
+  "engine": "gefi_quant.payment_router",
+  "population": {
+    "study": "payment-router-hand-2026-12-28",
+    "inputSha256": "0cee5fae0d04956c9e30126c99161d67d3479aad5405d00b06c5df1a300f6459",
+    "caseIds": [
+      "two_steps_beat_the_direct_route",
+      "the_fastest_route",
+      "a_currency_without_cents",
+      "a_quote_that_ends_when_the_step_begins",
+      "a_step_that_begins_too_late",
+      "the_largest_amount_of_a_step",
+      "a_quote_from_after_the_request",
+      "no_route_is_possible",
+      "fees_above_the_amount",
+      "a_latest_arrival",
+      "a_search_that_stops_early",
+      "only_direct_routes",
+      "two_equal_routes",
+      "a_quote_that_ends_before_it_begins_rejected",
+      "a_quote_for_other_currencies_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "two_steps_beat_the_direct_route",
+      "places": [
+        "start",
+        "east",
+        "north",
+        "west",
+        "end"
+      ],
+      "currencies": {
+        "USD": 2,
+        "JPY": 0,
+        "KWD": 3
+      },
+      "requestTime": "2024-02-28T09:07:00Z",
+      "networks": [
+        {
+          "id": "one-currency",
+          "steps": [
+            [
+              3,
+              4,
+              "USD",
+              "USD",
+              "0",
+              "0.0015",
+              null,
+              true,
+              -30,
+              132,
+              1291,
+              134,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              4,
+              "USD",
+              "USD",
+              "75",
+              "0.0005",
+              null,
+              false,
+              -30,
+              260,
+              1060,
+              112,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              2,
+              "USD",
+              "USD",
+              "75",
+              "0.0020",
+              null,
+              true,
+              -30,
+              148,
+              1126,
+              1,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              4,
+              "USD",
+              "USD",
+              "25",
+              "0.0040",
+              null,
+              false,
+              -30,
+              121,
+              930,
+              84,
+              [
+                false,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              1,
+              "USD",
+              "USD",
+              "0",
+              "0.0025",
+              null,
+              true,
+              -30,
+              99,
+              876,
+              104,
+              [
+                true,
+                false,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              1,
+              "USD",
+              "USD",
+              "0",
+              "0.0005",
+              null,
+              false,
+              -30,
+              407,
+              1005,
+              163,
+              [
+                true,
+                true,
+                true
+              ],
+              "100000"
+            ],
+            [
+              3,
+              4,
+              "USD",
+              "USD",
+              "50",
+              "0.0040",
+              null,
+              false,
+              -30,
+              86,
+              1242,
+              4,
+              [
+                true,
+                false,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              2,
+              "USD",
+              "USD",
+              "50",
+              "0.0015",
+              null,
+              false,
+              -30,
+              419,
+              1149,
+              91,
+              [
+                true,
+                true,
+                true
+              ],
+              "10000"
+            ],
+            [
+              3,
+              1,
+              "USD",
+              "USD",
+              "50",
+              "0.0040",
+              null,
+              true,
+              -30,
+              210,
+              767,
+              164,
+              [
+                true,
+                true,
+                true
+              ],
+              "10000"
+            ],
+            [
+              0,
+              1,
+              "USD",
+              "USD",
+              "25",
+              "0.0035",
+              null,
+              false,
+              -30,
+              421,
+              1221,
+              149,
+              [
+                true,
+                true,
+                false
+              ],
+              null
+            ],
+            [
+              2,
+              3,
+              "USD",
+              "USD",
+              "50",
+              "0.0030",
+              null,
+              false,
+              -30,
+              414,
+              873,
+              146,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              3,
+              "USD",
+              "USD",
+              "75",
+              "0.0035",
+              null,
+              true,
+              5,
+              193,
+              1206,
+              79,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              1,
+              "USD",
+              "USD",
+              "0",
+              "0.0030",
+              null,
+              false,
+              -30,
+              320,
+              1182,
+              51,
+              [
+                true,
+                false,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              1,
+              "USD",
+              "USD",
+              "75",
+              "0.0030",
+              null,
+              true,
+              -30,
+              78,
+              1084,
+              165,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              3,
+              "USD",
+              "USD",
+              "50",
+              "0.0010",
+              null,
+              false,
+              -30,
+              350,
+              1195,
+              162,
+              [
+                true,
+                true,
+                false
+              ],
+              null
+            ],
+            [
+              0,
+              4,
+              "USD",
+              "USD",
+              "25",
+              "0.0035",
+              null,
+              false,
+              -30,
+              98,
+              1198,
+              146,
+              [
+                false,
+                true,
+                true
+              ],
+              null
+            ]
+          ]
+        },
+        {
+          "id": "two-currencies",
+          "steps": [
+            [
+              1,
+              4,
+              "USD",
+              "USD",
+              "50",
+              "0.0015",
+              null,
+              false,
+              -30,
+              345,
+              989,
+              77,
+              [
+                true,
+                true,
+                true
+              ],
+              "1000"
+            ],
+            [
+              1,
+              4,
+              "JPY",
+              "USD",
+              "50",
+              "0.0000",
+              "0.006653",
+              true,
+              -30,
+              69,
+              875,
+              171,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              4,
+              "JPY",
+              "USD",
+              "50",
+              "0.0015",
+              "148.363550",
+              false,
+              -30,
+              195,
+              937,
+              177,
+              [
+                false,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              3,
+              "USD",
+              "JPY",
+              "0",
+              "0.0030",
+              "151.044776",
+              true,
+              5,
+              243,
+              737,
+              16,
+              [
+                true,
+                true,
+                true
+              ],
+              "10000"
+            ],
+            [
+              3,
+              4,
+              "USD",
+              "USD",
+              "0",
+              "0.0015",
+              null,
+              true,
+              -30,
+              138,
+              1279,
+              152,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              4,
+              "JPY",
+              "USD",
+              "0",
+              "0.0035",
+              "0.006767",
+              true,
+              -30,
+              442,
+              925,
+              148,
+              [
+                true,
+                true,
+                true
+              ],
+              "10000000"
+            ],
+            [
+              3,
+              4,
+              "USD",
+              "USD",
+              "50",
+              "0.0025",
+              null,
+              true,
+              -30,
+              117,
+              1158,
+              105,
+              [
+                true,
+                true,
+                false
+              ],
+              null
+            ],
+            [
+              3,
+              4,
+              "USD",
+              "USD",
+              "75",
+              "0.0040",
+              null,
+              false,
+              -30,
+              367,
+              1061,
+              128,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              1,
+              "USD",
+              "USD",
+              "75",
+              "0.0015",
+              null,
+              true,
+              -30,
+              154,
+              796,
+              138,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              3,
+              "USD",
+              "USD",
+              "50",
+              "0.0005",
+              null,
+              false,
+              -30,
+              361,
+              767,
+              59,
+              [
+                true,
+                false,
+                true
+              ],
+              "100000"
+            ],
+            [
+              3,
+              1,
+              "USD",
+              "JPY",
+              "0",
+              "0.0040",
+              "148.358209",
+              true,
+              -30,
+              271,
+              1015,
+              173,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              3,
+              "USD",
+              "JPY",
+              "50",
+              "0.0000",
+              "149.701493",
+              true,
+              5,
+              367,
+              744,
+              42,
+              [
+                false,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              3,
+              "USD",
+              "USD",
+              "75",
+              "0.0035",
+              null,
+              true,
+              -30,
+              90,
+              716,
+              131,
+              [
+                true,
+                true,
+                true
+              ],
+              "10000"
+            ],
+            [
+              2,
+              1,
+              "USD",
+              "USD",
+              "50",
+              "0.0035",
+              null,
+              false,
+              -30,
+              244,
+              735,
+              0,
+              [
+                true,
+                false,
+                true
+              ],
+              "100000000"
+            ],
+            [
+              3,
+              4,
+              "JPY",
+              "USD",
+              "25",
+              "0.0010",
+              null,
+              true,
+              -30,
+              112,
+              842,
+              114,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              2,
+              "JPY",
+              "JPY",
+              "25",
+              "0.0035",
+              null,
+              false,
+              -30,
+              177,
+              962,
+              35,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              4,
+              "USD",
+              "USD",
+              "75",
+              "0.0025",
+              null,
+              false,
+              -30,
+              280,
+              1015,
+              45,
+              [
+                false,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              2,
+              "JPY",
+              "JPY",
+              "25",
+              "0.0010",
+              null,
+              true,
+              -30,
+              346,
+              926,
+              68,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              4,
+              "USD",
+              "USD",
+              "0",
+              "0.0005",
+              null,
+              false,
+              -30,
+              216,
+              736,
+              26,
+              [
+                true,
+                false,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              4,
+              "USD",
+              "USD",
+              "25",
+              "0.0030",
+              null,
+              false,
+              -30,
+              294,
+              970,
+              22,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ]
+          ]
+        },
+        {
+          "id": "three-currencies",
+          "steps": [
+            [
+              0,
+              4,
+              "USD",
+              "USD",
+              "50",
+              "0.0015",
+              null,
+              true,
+              -30,
+              371,
+              985,
+              142,
+              [
+                true,
+                true,
+                true
+              ],
+              "100000000"
+            ],
+            [
+              1,
+              2,
+              "KWD",
+              "KWD",
+              "75",
+              "0.0040",
+              null,
+              false,
+              -30,
+              329,
+              984,
+              110,
+              [
+                true,
+                false,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              4,
+              "JPY",
+              "USD",
+              "0",
+              "0.0005",
+              "0.006586",
+              true,
+              -30,
+              447,
+              1038,
+              168,
+              [
+                true,
+                true,
+                true
+              ],
+              "1000000"
+            ],
+            [
+              3,
+              4,
+              "USD",
+              "USD",
+              "75",
+              "0.0010",
+              null,
+              true,
+              -30,
+              408,
+              951,
+              60,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              2,
+              "JPY",
+              "KWD",
+              "0",
+              "0.0035",
+              "484.590037",
+              false,
+              -30,
+              216,
+              1006,
+              69,
+              [
+                true,
+                true,
+                true
+              ],
+              "1000"
+            ],
+            [
+              0,
+              1,
+              "USD",
+              "USD",
+              "0",
+              "0.0005",
+              null,
+              false,
+              -30,
+              112,
+              765,
+              117,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              1,
+              "USD",
+              "JPY",
+              "75",
+              "0.0030",
+              "148.656716",
+              true,
+              -30,
+              100,
+              1111,
+              127,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              3,
+              "USD",
+              "JPY",
+              "0",
+              "0.0040",
+              "0.006788",
+              false,
+              5,
+              263,
+              1006,
+              23,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              4,
+              "KWD",
+              "USD",
+              "25",
+              "0.0005",
+              "0.303444",
+              false,
+              -30,
+              363,
+              854,
+              86,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              4,
+              "USD",
+              "USD",
+              "50",
+              "0.0040",
+              null,
+              false,
+              -30,
+              83,
+              938,
+              59,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              4,
+              "JPY",
+              "USD",
+              "0",
+              "0.0025",
+              "0.006787",
+              true,
+              -30,
+              385,
+              1299,
+              46,
+              [
+                true,
+                true,
+                true
+              ],
+              "100000"
+            ],
+            [
+              3,
+              2,
+              "KWD",
+              "KWD",
+              "50",
+              "0.0020",
+              null,
+              true,
+              -30,
+              73,
+              1020,
+              148,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              1,
+              "USD",
+              "JPY",
+              "0",
+              "0.0005",
+              null,
+              true,
+              -30,
+              109,
+              1105,
+              109,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              1,
+              "USD",
+              "JPY",
+              "0",
+              "0.0040",
+              "149.253731",
+              true,
+              -30,
+              176,
+              1237,
+              31,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              2,
+              "USD",
+              "JPY",
+              "0",
+              "0.0015",
+              "149.701493",
+              true,
+              -30,
+              357,
+              857,
+              18,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              4,
+              "JPY",
+              "USD",
+              "0",
+              "0.0030",
+              "148.955820",
+              false,
+              -30,
+              414,
+              969,
+              171,
+              [
+                true,
+                true,
+                true
+              ],
+              "10000"
+            ],
+            [
+              1,
+              4,
+              "KWD",
+              "USD",
+              "75",
+              "0.0015",
+              null,
+              false,
+              5,
+              351,
+              1135,
+              55,
+              [
+                true,
+                true,
+                true
+              ],
+              "1000"
+            ],
+            [
+              3,
+              4,
+              "JPY",
+              "USD",
+              "50",
+              "0.0040",
+              "0.006667",
+              true,
+              -30,
+              409,
+              1038,
+              130,
+              [
+                true,
+                false,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              3,
+              "JPY",
+              "JPY",
+              "25",
+              "0.0025",
+              null,
+              false,
+              -30,
+              192,
+              1082,
+              141,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              2,
+              3,
+              "JPY",
+              "KWD",
+              "75",
+              "0.0000",
+              null,
+              true,
+              5,
+              183,
+              708,
+              9,
+              [
+                true,
+                true,
+                false
+              ],
+              null
+            ],
+            [
+              1,
+              3,
+              "USD",
+              "KWD",
+              "50",
+              "0.0020",
+              "0.308923",
+              true,
+              5,
+              223,
+              799,
+              18,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              3,
+              "USD",
+              "JPY",
+              "25",
+              "0.0015",
+              "147.910448",
+              true,
+              -30,
+              237,
+              1159,
+              91,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              0,
+              1,
+              "USD",
+              "USD",
+              "75",
+              "0.0005",
+              null,
+              false,
+              -30,
+              66,
+              1229,
+              150,
+              [
+                true,
+                true,
+                true
+              ],
+              "100000000"
+            ],
+            [
+              1,
+              2,
+              "KWD",
+              "JPY",
+              "50",
+              "0.0010",
+              "485.559701",
+              true,
+              -30,
+              114,
+              813,
+              117,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              3,
+              4,
+              "KWD",
+              "USD",
+              "50",
+              "0.0005",
+              "0.313332",
+              false,
+              -30,
+              222,
+              794,
+              96,
+              [
+                true,
+                true,
+                true
+              ],
+              null
+            ],
+            [
+              1,
+              4,
+              "USD",
+              "USD",
+              "0",
+              "0.0000",
+              null,
+              true,
+              -30,
+              315,
+              1213,
+              10,
+              [
+                true,
+                true,
+                true
+              ],
+              "100000"
+            ]
+          ]
+        }
+      ],
+      "amounts": [
+        "777",
+        "1234567",
+        "90000000001"
+      ],
+      "searches": [
+        {
+          "maxHops": 2,
+          "maxPaths": 10000
+        },
+        {
+          "maxHops": 4,
+          "maxPaths": 10000
+        },
+        {
+          "maxHops": 6,
+          "maxPaths": 4
+        }
+      ],
+      "wishes": [
+        {
+          "objective": "min_cost",
+          "minutesAllowed": null
+        },
+        {
+          "objective": "earliest_arrival",
+          "minutesAllowed": 200
+        }
+      ],
+      "closedStep": [
+        0,
+        4,
+        "USD",
+        "USD",
+        "0",
+        "0",
+        null,
+        true,
+        0,
+        1,
+        1439,
+        0,
+        [
+          true,
+          true,
+          false
+        ],
+        null
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "payment",
+              "deadline"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "note"
+              ],
+              "x"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "no-currencies",
+          "set": [
+            [
+              [
+                "currencies"
+              ],
+              {}
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURRENCY_TABLE"
+        },
+        {
+          "id": "unknown-currency",
+          "set": [
+            [
+              [
+                "payment",
+                "sourceCurrency"
+              ],
+              "CHF"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNDECLARED_CURRENCY"
+        },
+        {
+          "id": "amount-of-zero",
+          "set": [
+            [
+              [
+                "payment",
+                "amountMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_AMOUNT"
+        },
+        {
+          "id": "amount-as-a-number",
+          "set": [
+            [
+              [
+                "payment",
+                "amountMinor"
+              ],
+              100000
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_AMOUNT"
+        },
+        {
+          "id": "payment-to-the-same-place",
+          "set": [
+            [
+              [
+                "payment",
+                "destinationNode"
+              ],
+              "US"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SAME_ENDPOINT"
+        },
+        {
+          "id": "reference-rate-of-zero",
+          "set": [
+            [
+              [
+                "payment",
+                "referenceRate"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "REFERENCE_RATE_POLICY"
+        },
+        {
+          "id": "latest-arrival-before-the-request",
+          "set": [
+            [
+              [
+                "payment",
+                "deadline"
+              ],
+              "2026-06-30T08:59:59Z"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DEADLINE_BEFORE_REQUEST"
+        },
+        {
+          "id": "time-without-a-zone",
+          "set": [
+            [
+              [
+                "payment",
+                "requestTime"
+              ],
+              "2026-06-30T09:00:00"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_TIMESTAMP"
+        },
+        {
+          "id": "too-many-steps",
+          "set": [
+            [
+              [
+                "search",
+                "maxHops"
+              ],
+              7
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-routes-allowed",
+          "set": [
+            [
+              [
+                "search",
+                "maxPaths"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "unknown-objective",
+          "set": [
+            [
+              [
+                "objective"
+              ],
+              "safest"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_OBJECTIVE"
+        },
+        {
+          "id": "no-steps",
+          "set": [
+            [
+              [
+                "hops"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "HOP_COUNT"
+        },
+        {
+          "id": "step-twice",
+          "set": [
+            [
+              [
+                "hops",
+                1,
+                "hopId"
+              ],
+              "direct"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_HOP_ID"
+        },
+        {
+          "id": "step-to-itself",
+          "set": [
+            [
+              [
+                "hops",
+                1,
+                "toNode"
+              ],
+              "US"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SELF_LOOP"
+        },
+        {
+          "id": "fee-of-everything",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "percentageFee"
+              ],
+              "1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FEE_RANGE"
+        },
+        {
+          "id": "fee-below-zero",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "fixedFeeMinor"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "closing-time-of-24",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "cutoffTime"
+              ],
+              "24:00"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_TIME"
+        },
+        {
+          "id": "open-as-a-word",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "available"
+              ],
+              "yes"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_FLAG"
+        },
+        {
+          "id": "quote-without-a-change-of-currency",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "toCurrency"
+              ],
+              "USD"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FX_QUOTE_NOT_ALLOWED"
+        },
+        {
+          "id": "quote-for-other-currencies",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "fxQuote",
+                "quoteCurrency"
+              ],
+              "GBP"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "QUOTE_CURRENCY_MISMATCH"
+        },
+        {
+          "id": "rate-of-zero",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "fxQuote",
+                "rate"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_RATE"
+        },
+        {
+          "id": "quote-that-ends-first",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "fxQuote",
+                "expiresAt"
+              ],
+              "2026-06-30T08:00:00Z"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "QUOTE_WINDOW"
+        },
+        {
+          "id": "time-below-zero",
+          "set": [
+            [
+              [
+                "hops",
+                0,
+                "settlementMinutes"
+              ],
+              -1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m14.py from the declared rules: every order of places between the two ends, every choice of steps for it, amounts with whole-number division, times in minutes since the request, and places found by counting the better routes; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 69,
+      "description": "Every hand-derived check of the frozen payment-router-hand-2026-12-28 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose payment, objective or limits do not belong to the input"
+    },
+    {
+      "id": "route-mismatch-count",
+      "metricId": "route-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Routes that are missing, extra or on the wrong side of possible and rejected, wrong counts and wrong marks of a search that stopped early"
+    },
+    {
+      "id": "amount-mismatch-count",
+      "metricId": "amount-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Amounts, fees, conversions, remainders or quotes of a step that differ from the recomputation"
+    },
+    {
+      "id": "time-mismatch-count",
+      "metricId": "time-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Starts, arrivals or durations that differ from the recomputation"
+    },
+    {
+      "id": "reason-mismatch-count",
+      "metricId": "reason-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Reasons against a route or a step, or lists of quotes from after the request, that differ from the recomputation"
+    },
+    {
+      "id": "cost-mismatch-count",
+      "metricId": "cost-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Amounts received, reference amounts, costs, fees by currency or ends of quotes that differ from the recomputation"
+    },
+    {
+      "id": "order-mismatch-count",
+      "metricId": "order-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Places, recommended routes or result names that differ from the recomputation"
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "metricId": "list-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the steps in reverse order change the answer"
+    },
+    {
+      "id": "closed-step-mismatch-count",
+      "metricId": "closed-step-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Complete grid searches in which one more closed step changes a possible route or its place"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "compared-route-count",
+      "unit": "routes",
+      "method": "routes compared over all executions"
+    },
+    {
+      "metricId": "possible-route-count",
+      "unit": "routes",
+      "method": "routes among them without any reason against them"
+    },
+    {
+      "metricId": "stopped-search-count",
+      "unit": "executions",
+      "method": "executions whose search stopped early"
+    },
+    {
+      "metricId": "real-cost-saving",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of real quotes, fees and arrivals is part of this study"
+    }
+  ]
+}

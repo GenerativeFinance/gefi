@@ -35,7 +35,9 @@ FORMAT = "gefi.intel-store.snapshot.v1"
 # Foreign-key order: a row is restored only after every row it references.
 TABLES = ("projects", "batches", "artifacts", "claims", "evidence", "rights_history", "rights", "aliases",
           "receipts", "artifact_sources", "dedup_candidates", "register_resources", "register_evidence",
-          "register_versions", "register_crosswalk", "register_staging", "register_merge_proposals")
+          "register_versions", "register_crosswalk", "register_staging", "register_merge_proposals",
+          # The bytes of a delivery are backed up once it is recorded as an artifact, not while it waits in quarantine.
+          "ingest_deliveries", "ingest_nonces", "ingest_dead_letters")
 
 # Proposed operating targets. They are not approved: the owner sets them in #1608 (cost, retention, shutdown).
 PROPOSED_POLICY = {"rpo_hours": 24, "rto_hours": 4, "retention": {"daily": 7, "weekly": 4, "monthly": 12},

@@ -52,6 +52,17 @@ describe("claim support and document boundary", () => {
       expect((JSON.parse(prompts[0]!.data) as { documents: unknown }).documents).toEqual([{ sourceId: "bank", id: "note", text }]);
     }
   });
+  it("refuses a sign, bracket, operator or scale beside a placeholder", () => {
+    const check = (text: string) => checkAnswer({ status: "answered", claims: [{ kind: "prose", text, cites: [{ sourceId: "bank", factId: "cash" }] }] }, base(), { bank: "rev1-bank" });
+    for (const text of ["Cash moved by -{{bank/cash}}.", "Cash moved by \u2212 {{bank/cash}}.", "A loss of ({{bank/cash}}).", "Cash is minus {{bank/cash}}.", "Cash is Negative {{bank/cash}}.",
+      "Cash is {{bank/cash}} bn.", "Cash is {{bank/cash}}k.", "Cash is {{bank/cash}} * rate.", "Cash is >{{bank/cash}}."]) expect(check(text), text).toEqual({ status: "refused", reason: "figure_altered" });
+    for (const text of ["Cash is {{bank/cash}}.", "At {{bank/cash}}, cash is enough.", "Cash, {{bank/cash}}; no more.", "{{bank/cash}} may be enough."]) expect(check(text), text).toMatchObject({ status: "supported" });
+  });
+  it("labels a forecast in prose and in a comparison", () => {
+    const cite = (factId: string) => ({ sourceId: "bank", factId }), check = (claim: unknown) => checkAnswer({ status: "answered", claims: [claim] }, base(), { bank: "rev1-bank" });
+    expect(check({ kind: "prose", text: "The ratio was {{bank/plan}}.", cites: [cite("plan")] })).toMatchObject({ statements: ["The ratio was 5.10 percent [forecast]."] });
+    expect(check({ kind: "comparison", left: cite("plan"), relation: "above", right: cite("minimum") })).toMatchObject({ statements: ["planned_cash_ratio (5.10 percent [forecast]) is above cash_ratio_minimum (4.49 percent)"] });
+  });
   it("compares decimals exactly", () => {
     expect([compareDecimals("4.48", "4.49"), compareDecimals("4.480", "4.48"), compareDecimals("-0.1", "-0.09"), compareDecimals("9007199254740993", "9007199254740992")]).toEqual([-1, 0, -1, 1]);
   });

@@ -44,6 +44,7 @@ export function acknowledgeSessionNotice(store: MemoryStore, sessionId: string, 
   if (session.noticeVersion !== null) return;
   session.noticeVersion = version;
   session.noticeAcknowledgedAt = new Date();
+  audit(store, session, "browser_session.notice_acknowledged", session.userId, { noticeVersion: version });
 }
 
 function revoke(store: MemoryStore, row: MemoryStore["browserSessions"][number], reason: RevocationReason, actorId: string) {
@@ -97,9 +98,10 @@ export function registerBrowserSessionRoutes(app: Hono<AppEnv>) {
   app.post("/v1/users/:userId/browser-sessions/revocations", (c) => {
     const store = c.get("store"), principal = c.get("principal");
     const userId = c.req.param("userId");
-    if (!principal || !store.memberships.some(m => m.userId === userId && m.organizationId === principal.organizationId)) {
-      return c.json({ error: "not_found" }, 404);
-    }
+    const member = principal && store.memberships.find(m => m.userId === userId && m.organizationId === principal.organizationId);
+    if (!principal || !member) return c.json({ error: "not_found" }, 404);
+    // As for a role change or a removal (`member-routes.ts`): only an owner acts on an owner.
+    if (principal.role !== "owner" && member.role === "owner") return c.json({ error: "role_exceeds_actor" }, 403);
     return c.json({ revoked: revokeUserSessions(store, { organizationId: principal.organizationId, userId }, "administrator", principal.userId) });
   });
 }
