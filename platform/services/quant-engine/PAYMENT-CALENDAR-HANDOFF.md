@@ -82,3 +82,7 @@ Two limits are recorded in the declarations. The producer is unchanged.
 
 - Dates must be in years 1001 to 9998. Near year 1 or year 9999 the producer can raise an untyped `OverflowError`. Before year 1000 it prints the year with fewer than four digits.
 - `evaluate_arrivals` accepts an observed arrival before the payment request and scores it as on time. Remove such records before the call.
+
+### Corrected version 1.1.0
+
+`gefi_quant/payment_arrivals_110.py` calls `evaluate_arrivals` unchanged and refuses an observed arrival before the payment request (`ARRIVAL_BEFORE_REQUEST`). Version 1.0.0 scored it as on time.
