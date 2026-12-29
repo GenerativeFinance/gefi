@@ -64,6 +64,19 @@ class EsgMateriality120(unittest.TestCase):
         request['evidence'][-1]['metric'] = 'dust'
         self.assertEqual(esg_materiality(request)['flags'], [])
 
+    def test_the_largest_move_can_be_upwards(self):
+        # Air has 5 and 0, the others 3 and 3. With half and half air has 2.5 and place 4, with 0.75 for money 3.75 and place 1.
+        request = of('equal_at_every_weight')
+        request['assessments'][0]['score'], request['assessments'][1]['score'] = 5, 0
+        self.assertEqual(esg_materiality(request)['compositeScore']['sensitivity'][1], {
+            'financialWeight': {'numerator': '3', 'denominator': '4'}, 'rankChanges': {'air': -3, 'pay': 1, 'rules': 1, 'water': 1}, 'maxAbsoluteRankShift': 3})
+
+    def test_flags_are_in_the_order_of_their_evidence(self):
+        request = of('one_source_contradicts_itself')
+        request['evidence'].append({**request['evidence'][-1], 'id': 'm3', 'sourceId': 'survey'})
+        flags = esg_materiality(request)['flags']
+        self.assertEqual([(flag['evidenceIds'], flag['sameSource']) for flag in flags], [(['m1', 'm2'], True), (['m1', 'm3'], False)])
+
     def test_refusals(self):
         base = of('one_source_contradicts_itself')
         framework = lambda **change: {**base, 'framework': {**base['framework'], **change}}  # noqa: E731
