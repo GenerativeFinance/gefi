@@ -32,7 +32,7 @@ Generated. Exactly these entries, in this order, in the sidebar and in page sear
 Hidden from both:
 
 <!-- generated:hidden -->
-Home, Datasets, Connections, Provider proposals, Dataset rights, Connector recovery, Registry, Authorized models, Model Builder, Scenario Studio, Evaluation, Marketplace, Reviews, Authorized cash review, Cases, Evidence & privacy, Portfolio (paper), Reports, Collaboration, Funding & bounties, Learning & docs, Administration, Activity, Federations, Deployments, Job history, Monitoring.
+Home, Datasets, Connections, Provider proposals, Dataset rights, Connector recovery, Registry, Authorized models, Model Builder, Scenario Studio, Evaluation, Marketplace, Reviews, Authorized cash review, Models in use, Cases, Evidence & privacy, Portfolio (paper), Reports, Collaboration, Funding & bounties, Learning & docs, Administration, Activity, AI token usage, Federations, Deployments, Job history, Monitoring.
 <!-- /generated:hidden -->
 
 - A hidden page opened by its address prints "Prototype" and "Not part of the pilot", with one link: "Back to your projects".
