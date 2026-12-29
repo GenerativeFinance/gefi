@@ -14,8 +14,12 @@
    {"file":"fund-cash-1.0.0.json","example":"fund-cash-1.0.0-example.json"},
    {"file":"fund-cash-dispersion-1.0.0.json","example":null},
    {"file":"fund-cash-dispersion-1.1.0.json","example":null},
+   {"file":"fund-cash-forecast-error-1.1.0.json","example":"fund-cash-forecast-error-1.1.0-example.json"},
+   {"file":"fund-cash-reconciliation-1.1.0.json","example":"fund-cash-reconciliation-1.1.0-example.json"},
    {"file":"fund-cash-scenarios-1.0.0.json","example":"fund-cash-scenarios-1.0.0-example.json"},
-   {"file":"fund-cash-stress-1.0.0.json","example":"fund-cash-stress-1.0.0-example.json"}
+   {"file":"fund-cash-scenarios-forecast-error-1.0.0.json","example":"fund-cash-scenarios-forecast-error-1.0.0-example.json"},
+   {"file":"fund-cash-stress-1.0.0.json","example":"fund-cash-stress-1.0.0-example.json"},
+   {"file":"fund-cash-stress-reconciliation-1.0.0.json","example":"fund-cash-stress-reconciliation-1.0.0-example.json"}
   ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/fund_cash_model.py","entry":"gefi_quant.fund_cash_model.fund_cash_model"}
  },
@@ -61,8 +65,8 @@
   "does": "The calculation calls money from each investor by the amount still open and pays out by the original promise. Every period it adds what comes in and subtracts what goes out. It works out the return before and after fees.",
   "get": "You get the cash of every period, any amount that is missing, what each investor still owes, and the return before and after fees.",
   "rules": [
-   {"text":"Calls use the preserved remaining-uncalled-commitment allocation policy; distributions use original commitment proportions. Defaults are not silently reassigned to other LPs.","source":8,"place":"Financial contract"},
-   {"text":"Explicit period fees OR original-commitment × annual PPM × actual days / 365.","source":8,"place":"Financial contract"},
+   {"text":"Calls use the preserved remaining-uncalled-commitment allocation policy; distributions use original commitment proportions. Defaults are not silently reassigned to other LPs.","source":12,"place":"Financial contract"},
+   {"text":"Explicit period fees OR original-commitment × annual PPM × actual days / 365.","source":12,"place":"Financial contract"},
    {"text":"Accepted LP largest-remainder allocation/ID ties and half-even fulfillment.","source":2,"place":"rounding"}
   ]
  },
@@ -128,6 +132,30 @@
     {"text":"Presenting a plan as a forecast of realised calls, distributions or fund performance.","source":5,"place":"prohibitedUses[1]"},
     {"text":"Use on real fund or investor records, or in a production or automated workflow, without separate authorization.","source":5,"place":"prohibitedUses[2]"}
    ]
+  },
+  {
+   "versions": ["fund-cash-forecast-error-1.1.0","fund-cash-scenarios-1.0.0"],
+   "items": [
+    {"text":"Issuing capital calls or distribution notices.","source":6,"place":"prohibitedUses[0]"},
+    {"text":"Reporting the error as expected accuracy for another fund or period.","source":6,"place":"prohibitedUses[1]"},
+    {"text":"Use on real fund or LP records without separate authorization.","source":6,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["fund-cash-reconciliation-1.1.0"],
+   "items": [
+    {"text":"Treating passed as an audit opinion.","source":7,"place":"prohibitedUses[0]"},
+    {"text":"Issuing capital calls or distribution notices.","source":7,"place":"prohibitedUses[1]"},
+    {"text":"Use on real fund or LP records without separate authorization.","source":7,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["fund-cash-stress-1.0.0"],
+   "items": [
+    {"text":"Treating passed as an audit opinion or as proof that the plan is unchanged.","source":11,"place":"prohibitedUses[0]"},
+    {"text":"Issuing capital calls or distribution notices.","source":11,"place":"prohibitedUses[1]"},
+    {"text":"Use on real fund or LP records without separate authorization.","source":11,"place":"prohibitedUses[2]"}
+   ]
   }
  ],
  "limits": {
@@ -158,8 +186,12 @@
   {"path":"platform/services/quant-engine/declarations/fund-cash-model-1.0.0-example.json","sha256":"78479b767aeaa0eb1c0e85ebc4bad62c2666fcfab53bc9a74d75854f503f5361"},
   {"path":"platform/services/quant-engine/declarations/accountability/fund-cash-model-1.0.0.json","sha256":"b656ab8e3dadfe03bfb8008981a4f80bb969944cfbe0352fa3012cf83638daa6"},
   {"path":"platform/services/quant-engine/declarations/fund-cash-1.0.0.json","sha256":"f4f652f9cb18d3ab6e87737e15bdf4714eeff57f732e9b06541971c6d7c4ae28"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-forecast-error-1.1.0.json","sha256":"c295b2248ebffc2ea97f065d5f43ff874f4b4f533613ac4a6887d153dd6d1a56"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-reconciliation-1.1.0.json","sha256":"18679a61faaf80ca88753ad8c4e79b277ab8806207a32be7e9b0feacb823ba62"},
   {"path":"platform/services/quant-engine/declarations/fund-cash-scenarios-1.0.0.json","sha256":"5ab9103f98813380c05981367fad99c75ee2fcf9ec6a6e96d93c0efacfc876ed"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-scenarios-forecast-error-1.0.0.json","sha256":"c306365701f2892e6613b289f18db0ce5ae8f09e0dca177887763284ed0c0b82"},
   {"path":"platform/services/quant-engine/declarations/fund-cash-stress-1.0.0.json","sha256":"2a2af28c91276997f196739446e70f4a959f99cf7c0e244a954acadafeb25d03"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-stress-reconciliation-1.0.0.json","sha256":"bd395c84fc77ba710f179aeacaa73db6921c3804349ccd63fb4319295f047c6b"},
   {"path":"platform/services/quant-engine/FUND-CASH-MODEL-HANDOFF.md","sha256":"5feb5b80d726659b3677d360efc84311b90c55c2b1212e9abd489698c46b4a69"}
  ]
 }
