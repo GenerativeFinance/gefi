@@ -1,0 +1,1039 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of fixed plans on supplied records: nothing is fitted, trained, calibrated or tuned, so there is no training or validation data and no holdout reuse. This is route (a) of GFM73-ADMISSION-ROUTE.md, chosen by the owner on 24 December 2026."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed orders, quotes and volumes; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Every number is an exact fraction or a whole number and is compared for equality. The numbers of filled, missing and late shares are descriptive. Which plan is cheaper is not a criterion. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M73",
+  "issue": 185,
+  "modelDefinitionId": "model-rl-execution-agent",
+  "engine": "gefi_quant.paper_book_execution",
+  "population": {
+    "study": "paper-book-execution-2026-12-27",
+    "inputSha256": "c10ad593972e822c568a701aae56f48a1c26b2ec2c7eed5b842f065ff43bea91",
+    "caseIds": [
+      "buy_in_a_rising_market_at_two_delays",
+      "sell_in_a_rising_market",
+      "little_on_offer",
+      "share_of_volume_is_rounded_down",
+      "no_quote_and_no_volume",
+      "nothing_on_offer_is_a_known_zero",
+      "position_limit",
+      "everything_arrives_too_late",
+      "a_plan_for_part_of_the_order",
+      "falling_price_favours_the_buyer",
+      "whole_shares_by_forecast",
+      "equal_remainders_take_the_earliest",
+      "crossed_quote_rejected",
+      "plan_larger_than_the_order_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "buy_in_a_rising_market_at_two_delays",
+      "delays": [
+        3,
+        0,
+        1
+      ],
+      "shiftedDelay": 2,
+      "currencyFactor": 7,
+      "roomFactor": 2,
+      "markets": [
+        {
+          "id": "calm",
+          "note": "A narrow spread and much on offer.",
+          "arrivalPriceMinor": "250",
+          "terminalReferenceMinor": "250.5",
+          "forecastVolumes": [
+            90,
+            100,
+            110,
+            100,
+            90,
+            110
+          ],
+          "book": [
+            {
+              "marketVolume": 95,
+              "quote": {
+                "bidMinor": "249.75",
+                "askMinor": "250.25",
+                "bidShares": 40,
+                "askShares": 45
+              }
+            },
+            {
+              "marketVolume": 105,
+              "quote": {
+                "bidMinor": "249.5",
+                "askMinor": "250",
+                "bidShares": 38,
+                "askShares": 60
+              }
+            },
+            {
+              "marketVolume": 88,
+              "quote": {
+                "bidMinor": "250",
+                "askMinor": "250.5",
+                "bidShares": 55,
+                "askShares": 41
+              }
+            },
+            {
+              "marketVolume": 120,
+              "quote": {
+                "bidMinor": "250.25",
+                "askMinor": "250.75",
+                "bidShares": 47,
+                "askShares": 52
+              }
+            },
+            {
+              "marketVolume": 97,
+              "quote": {
+                "bidMinor": "250",
+                "askMinor": "250.25",
+                "bidShares": 60,
+                "askShares": 39
+              }
+            },
+            {
+              "marketVolume": 101,
+              "quote": {
+                "bidMinor": "250.25",
+                "askMinor": "250.5",
+                "bidShares": 44,
+                "askShares": 48
+              }
+            }
+          ]
+        },
+        {
+          "id": "rising-with-gaps",
+          "note": "The price rises. One bucket has no quote and one no volume.",
+          "arrivalPriceMinor": "100.4",
+          "terminalReferenceMinor": "113.7",
+          "forecastVolumes": [
+            40,
+            0,
+            70,
+            30,
+            60,
+            50
+          ],
+          "book": [
+            {
+              "marketVolume": 64,
+              "quote": {
+                "bidMinor": "100",
+                "askMinor": "100.8",
+                "bidShares": 21,
+                "askShares": 17
+              }
+            },
+            {
+              "marketVolume": 55,
+              "quote": null
+            },
+            {
+              "marketVolume": 71,
+              "quote": {
+                "bidMinor": "104.2",
+                "askMinor": "105.3",
+                "bidShares": 9,
+                "askShares": 26
+              }
+            },
+            {
+              "marketVolume": null,
+              "quote": {
+                "bidMinor": "107",
+                "askMinor": "107",
+                "bidShares": 30,
+                "askShares": 14
+              }
+            },
+            {
+              "marketVolume": 47,
+              "quote": {
+                "bidMinor": "109.9",
+                "askMinor": "111.1",
+                "bidShares": 12,
+                "askShares": 33
+              }
+            },
+            {
+              "marketVolume": 59,
+              "quote": {
+                "bidMinor": "112.5",
+                "askMinor": "114.1",
+                "bidShares": 25,
+                "askShares": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "little-on-offer",
+          "note": "Few shares, and buckets with nothing on offer or no trade.",
+          "arrivalPriceMinor": "1999.99",
+          "terminalReferenceMinor": "2010",
+          "forecastVolumes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "book": [
+            {
+              "marketVolume": 21,
+              "quote": {
+                "bidMinor": "1990",
+                "askMinor": "2010",
+                "bidShares": 3,
+                "askShares": 5
+              }
+            },
+            {
+              "marketVolume": 34,
+              "quote": {
+                "bidMinor": "1995.5",
+                "askMinor": "2008.25",
+                "bidShares": 0,
+                "askShares": 0
+              }
+            },
+            {
+              "marketVolume": 0,
+              "quote": {
+                "bidMinor": "1988",
+                "askMinor": "2013",
+                "bidShares": 7,
+                "askShares": 2
+              }
+            },
+            {
+              "marketVolume": 13,
+              "quote": {
+                "bidMinor": "2001",
+                "askMinor": "2004.75",
+                "bidShares": 11,
+                "askShares": 6
+              }
+            },
+            {
+              "marketVolume": 29,
+              "quote": {
+                "bidMinor": "1997.125",
+                "askMinor": "2002",
+                "bidShares": 4,
+                "askShares": 9
+              }
+            },
+            {
+              "marketVolume": 17,
+              "quote": {
+                "bidMinor": "2003",
+                "askMinor": "2019",
+                "bidShares": 8,
+                "askShares": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "falling-with-wide-spread",
+          "note": "The price falls and the spread widens. The third bucket has neither quote nor volume.",
+          "arrivalPriceMinor": "37.5",
+          "terminalReferenceMinor": "21.25",
+          "forecastVolumes": [
+            500,
+            400,
+            300,
+            200,
+            100,
+            0
+          ],
+          "book": [
+            {
+              "marketVolume": 300,
+              "quote": {
+                "bidMinor": "37.4",
+                "askMinor": "37.6",
+                "bidShares": 80,
+                "askShares": 90
+              }
+            },
+            {
+              "marketVolume": 210,
+              "quote": {
+                "bidMinor": "35",
+                "askMinor": "36.2",
+                "bidShares": 70,
+                "askShares": 20
+              }
+            },
+            {
+              "marketVolume": null,
+              "quote": null
+            },
+            {
+              "marketVolume": 140,
+              "quote": {
+                "bidMinor": "30.1",
+                "askMinor": "32.9",
+                "bidShares": 15,
+                "askShares": 65
+              }
+            },
+            {
+              "marketVolume": 77,
+              "quote": {
+                "bidMinor": "26",
+                "askMinor": "29.5",
+                "bidShares": 50,
+                "askShares": 10
+              }
+            },
+            {
+              "marketVolume": 1,
+              "quote": {
+                "bidMinor": "20.5",
+                "askMinor": "25",
+                "bidShares": 35,
+                "askShares": 45
+              }
+            }
+          ]
+        }
+      ],
+      "orders": [
+        {
+          "id": "buy-early",
+          "note": "Most shares are bought at the start.",
+          "side": "buy",
+          "quantity": 60,
+          "schedule": [
+            30,
+            15,
+            10,
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "sell-late",
+          "note": "Most shares are sold at the end, so a delay loses many.",
+          "side": "sell",
+          "quantity": 47,
+          "schedule": [
+            0,
+            1,
+            6,
+            0,
+            17,
+            23
+          ]
+        },
+        {
+          "id": "buy-part-only",
+          "note": "The plan asks for half of the order.",
+          "side": "buy",
+          "quantity": 38,
+          "schedule": [
+            7,
+            0,
+            0,
+            12,
+            0,
+            0
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "id": "wide",
+          "note": "The size on offer decides.",
+          "participationCap": "1",
+          "openingShares": 5,
+          "minimumShares": -500,
+          "maximumShares": 500
+        },
+        {
+          "id": "small-share-of-volume",
+          "note": "An eighth of the volume, rounded down.",
+          "participationCap": "0.125",
+          "openingShares": 0,
+          "minimumShares": -60,
+          "maximumShares": 60
+        },
+        {
+          "id": "near-the-position-limit",
+          "note": "Room for 19 shares more or 22 fewer.",
+          "participationCap": "0.4",
+          "openingShares": -11,
+          "minimumShares": -33,
+          "maximumShares": 8
+        }
+      ],
+      "costs": [
+        {
+          "id": "free",
+          "note": "No fee and no charge for missing shares.",
+          "feeBps": "0",
+          "completionPenaltyBps": "0"
+        },
+        {
+          "id": "fee-and-charge",
+          "note": "A fee with decimals, and a charge for missing shares.",
+          "feeBps": "3.75",
+          "completionPenaltyBps": "120"
+        }
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "feeBps"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "position",
+                "averagePrice"
+              ],
+              "100"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "unknown-side",
+          "set": [
+            [
+              [
+                "order",
+                "side"
+              ],
+              "short"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_SIDE"
+        },
+        {
+          "id": "no-shares",
+          "set": [
+            [
+              [
+                "order",
+                "quantity"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "half-a-share",
+          "set": [
+            [
+              [
+                "order",
+                "quantity"
+              ],
+              1.5
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-arrival-price",
+          "set": [
+            [
+              [
+                "order",
+                "arrivalPriceMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        },
+        {
+          "id": "currency-in-small-letters",
+          "set": [
+            [
+              [
+                "order",
+                "currency"
+              ],
+              "usd"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_CURRENCY"
+        },
+        {
+          "id": "no-buckets",
+          "set": [
+            [
+              [
+                "book"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BOOK_LENGTH"
+        },
+        {
+          "id": "bid-above-ask",
+          "set": [
+            [
+              [
+                "book",
+                1,
+                "quote",
+                "bidMinor"
+              ],
+              "102.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CROSSED_BOOK"
+        },
+        {
+          "id": "no-bid",
+          "set": [
+            [
+              [
+                "book",
+                1,
+                "quote",
+                "bidMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        },
+        {
+          "id": "size-below-zero",
+          "set": [
+            [
+              [
+                "book",
+                0,
+                "quote",
+                "askShares"
+              ],
+              -1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "volume-below-zero",
+          "set": [
+            [
+              [
+                "book",
+                0,
+                "marketVolume"
+              ],
+              -1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "half-a-quote",
+          "set": [],
+          "remove": [
+            [
+              "book",
+              0,
+              "quote",
+              "bidShares"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "plan-of-another-length",
+          "set": [
+            [
+              [
+                "schedule"
+              ],
+              [
+                5,
+                5,
+                0
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "HORIZON_MISMATCH"
+        },
+        {
+          "id": "plan-larger-than-order",
+          "set": [
+            [
+              [
+                "schedule"
+              ],
+              [
+                5,
+                5,
+                0,
+                1
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SCHEDULE_EXCEEDS_ORDER"
+        },
+        {
+          "id": "plan-that-goes-back",
+          "set": [
+            [
+              [
+                "schedule"
+              ],
+              [
+                6,
+                -1,
+                5,
+                0
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "forecast-of-another-length",
+          "set": [
+            [
+              [
+                "forecastVolumes"
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "HORIZON_MISMATCH"
+        },
+        {
+          "id": "forecast-of-nothing",
+          "set": [
+            [
+              [
+                "forecastVolumes"
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FORECAST_PROFILE_ZERO"
+        },
+        {
+          "id": "no-delay-asked",
+          "set": [
+            [
+              [
+                "latencyBuckets"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "LATENCY_COUNT"
+        },
+        {
+          "id": "nine-delays",
+          "set": [
+            [
+              [
+                "latencyBuckets"
+              ],
+              [
+                0,
+                1,
+                2,
+                3,
+                4,
+                0,
+                1,
+                2,
+                3
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "LATENCY_COUNT"
+        },
+        {
+          "id": "same-delay-twice",
+          "set": [
+            [
+              [
+                "latencyBuckets"
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_LATENCY"
+        },
+        {
+          "id": "delay-beyond-the-period",
+          "set": [
+            [
+              [
+                "latencyBuckets"
+              ],
+              [
+                5
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "bucket-without-time",
+          "set": [
+            [
+              [
+                "bucketDurationMs"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-share-of-volume",
+          "set": [
+            [
+              [
+                "participationCap"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PARTICIPATION_CAP_RANGE"
+        },
+        {
+          "id": "more-than-the-volume",
+          "set": [
+            [
+              [
+                "participationCap"
+              ],
+              "1.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PARTICIPATION_CAP_RANGE"
+        },
+        {
+          "id": "share-as-a-percentage",
+          "set": [
+            [
+              [
+                "participationCap"
+              ],
+              "25%"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "holding-outside-its-limits",
+          "set": [
+            [
+              [
+                "position",
+                "openingShares"
+              ],
+              21
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "OPENING_POSITION_OUTSIDE_LIMITS"
+        },
+        {
+          "id": "fee-below-zero",
+          "set": [
+            [
+              [
+                "feeBps"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BPS_RANGE"
+        },
+        {
+          "id": "fee-above-the-price",
+          "set": [
+            [
+              [
+                "feeBps"
+              ],
+              "10000.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BPS_RANGE"
+        },
+        {
+          "id": "charge-below-zero",
+          "set": [
+            [
+              [
+                "completionPenaltyBps"
+              ],
+              "-0.1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BPS_RANGE"
+        },
+        {
+          "id": "no-closing-reference",
+          "set": [
+            [
+              [
+                "terminalReferenceMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "replay in gfm_measures/gf_m73.py from the declared rules of paper-book-execution-1.0.0: every share is offered alone and filled only when each limit still has room for one more; the shortfall is the gain of a paper order filled at arrival less the gain of the cash and shares really held, both valued at the closing reference; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 77,
+      "description": "Every hand-derived check of the frozen paper-book-execution-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose described order, prices, limits, delays or plan statuses differ from the input and the replay"
+    },
+    {
+      "id": "plan-mismatch-count",
+      "metricId": "plan-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Shares of the supplied, even or forecast plan that differ from the replay, or a plan that asks for more than the order"
+    },
+    {
+      "id": "fill-mismatch-count",
+      "metricId": "fill-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Requested, filled, cancelled, late, missing or held shares that differ from the replay"
+    },
+    {
+      "id": "limit-mismatch-count",
+      "metricId": "limit-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Reasons for a smaller fill that differ from the replay, or fills above the size on offer, the share of volume, the order or the position limit"
+    },
+    {
+      "id": "cash-mismatch-count",
+      "metricId": "cash-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Prices, fees or cash of a bucket or plan that differ from the replay"
+    },
+    {
+      "id": "shortfall-mismatch-count",
+      "metricId": "shortfall-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Shortfall, its parts, the charge for missing shares or the reward that differ from the replay, or parts that do not add up"
+    },
+    {
+      "id": "currency-scale-mismatch-count",
+      "metricId": "currency-scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which seven times every price does not give the same shares, seven times every amount and the same fractions"
+    },
+    {
+      "id": "delay-shift-mismatch-count",
+      "metricId": "delay-shift-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a delay of two buckets differs from the same plan written two buckets later without delay"
+    },
+    {
+      "id": "single-delay-mismatch-count",
+      "metricId": "single-delay-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a delay gives another result when it is asked for alone"
+    },
+    {
+      "id": "mirror-mismatch-count",
+      "metricId": "mirror-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the opposite order in the mirrored market does not fill the same shares at the same costs before fees"
+    },
+    {
+      "id": "more-room-loss-count",
+      "metricId": "more-room-loss-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which twice the size on offer and twice the volume leave fewer shares filled at the end of any bucket"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "compared-plan-count",
+      "unit": "plans",
+      "method": "replayed plans in all compared executions"
+    },
+    {
+      "metricId": "incomplete-plan-count",
+      "unit": "plans",
+      "method": "compared plans that leave shares missing"
+    },
+    {
+      "metricId": "late-share-count",
+      "unit": "shares",
+      "method": "shares of compared plans that arrive after the period"
+    },
+    {
+      "metricId": "live-shortfall-forecast-error",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of real orders is part of this study"
+    },
+    {
+      "metricId": "trained-policy-saving",
+      "unit": "ratio",
+      "availability": "unavailable: no policy is trained or measured in this study"
+    }
+  ]
+}

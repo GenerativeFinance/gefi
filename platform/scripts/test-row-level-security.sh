@@ -59,3 +59,8 @@ TEST_AUTH_DATABASE_URL="postgres://gefi@127.0.0.1:$GEFI_RLS_PORT/gefi_restricted
 docker exec "$fixture" createdb -U gefi gefi_database_load_test
 TEST_DATABASE_LOAD_URL="postgres://gefi@127.0.0.1:$GEFI_RLS_PORT/gefi_database_load_test" \
   run_suite postgres-database-load tests/database-load.test.ts --reporter=verbose
+
+# #2307 one page of the valuation history, compared with the reader that loads the whole organisation.
+docker exec "$fixture" createdb -U gefi gefi_valuation_history_test
+TEST_VALUATION_HISTORY_DATABASE_URL="postgres://gefi@127.0.0.1:$GEFI_RLS_PORT/gefi_valuation_history_test" \
+  run_suite postgres-valuation-history tests/valuation-history.test.ts --reporter=verbose

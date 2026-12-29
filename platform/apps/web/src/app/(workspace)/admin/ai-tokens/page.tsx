@@ -9,7 +9,7 @@ export const metadata = { title: "AI token usage — GeFi" };
 export default async function AiTokensPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const current = new Date().toISOString().slice(0, 7), month = chosenMonth((await searchParams).month, current);
   return (
-    <Shell active="admin" crumbs={["Northwind Analytics", "Administration", "AI token usage"]} role="Organization owner or admin" axes={[
+    <Shell active="ai-tokens" crumbs={["Administration", "AI token usage"]} role="Organization owner or admin" serviceScope axes={[
       { icon: "db", label: "Data", value: "Your organization's usage record" },
       { icon: "cpu", label: "Compute", value: "Read only" },
       { icon: "shield", label: "Verification", value: "Use as the AI provider reported it" },

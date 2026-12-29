@@ -1,0 +1,769 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M61",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-merger-arbitrage-tracker",
+    "modelVersionId": "merger-arbitrage-spread-1_0_0",
+    "module": "gefi_quant.merger_arbitrage",
+    "path": "services/quant-engine/gefi_quant/merger_arbitrage.py",
+    "version": "merger-arbitrage-spread-1.0.0",
+    "entry": "gefi_quant.merger_arbitrage.merger_arbitrage",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-merger_arbitrage",
+      "sha256": "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
+      "mediaType": "text/x-python",
+      "bytes": 14066
+    }
+  },
+  "source": {
+    "revision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "digest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "8b3b5cd2074d3951b19f8f4deb8008f97bdcee55da7a95d19a3eb9d073c11a74",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-merger-arbitrage-tracker",
+      "modelVersionId": "merger-arbitrage-spread-1_0_0",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+      "sourceDigest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-merger_arbitrage",
+        "sha256": "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
+        "mediaType": "text/x-python",
+        "bytes": 14066
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M61",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M61",
+        "experimentVersion": "v1",
+        "protocolSha256": "4dfae9d61d41b72d996a9814feff0dfda24b5138031ead4a7378982d9018eb92",
+        "populationInputSha256": "d5254dc6ccc8c8782218816b17eea21bdf6fd731d023262665a98578c741b7f1",
+        "population": [
+          "mixed-fixed-ratio",
+          "all-cash",
+          "collar-inside",
+          "collar-below",
+          "repriced-visible",
+          "repricing-after-cutoff-excluded",
+          "stale-quote-suspends",
+          "missing-announcement-suspends",
+          "future-label-evaluation-only",
+          "known-label-suspends",
+          "future-event-excluded",
+          "quote-after-cutoff-rejected"
+        ],
+        "referencePlanId": "merger-arbitrage-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.merger_arbitrage",
+          "path": "services/quant-engine/gefi_quant/merger_arbitrage.py",
+          "version": "merger-arbitrage-spread-1.0.0",
+          "entry": "gefi_quant.merger_arbitrage.merger_arbitrage",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m61.py",
+          "sha256": "3e6c2f5d4641ebc8bc106af982eb3fd1fbd92c0e7bb288fcc6ff12bb72df09ce",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M61",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "8b3b5cd2074d3951b19f8f4deb8008f97bdcee55da7a95d19a3eb9d073c11a74",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 36,
+        "description": "Every hand-derived check of the frozen merger-arbitrage-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "consideration-mismatch-count",
+        "metricId": "consideration-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: considerationRegime, considerationPerShare, cashPerShare, stockValuePerShare, acquirerSharesPerTargetShare, considerationSensitivityPerAcquirerPriceUnit and acquirerPriceUsed differing from the exact recomputation (exact ratio, or float not equal to the float of the exact ratio)"
+      },
+      {
+        "id": "spread-mismatch-count",
+        "metricId": "spread-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: targetPrice, spreadPerShare, spreadPercent, daysToExpectedClose, daysToOutsideDate and both simple ACT/365F annualised spreads differing from the exact recomputation"
+      },
+      {
+        "id": "scenario-mismatch-count",
+        "metricId": "scenario-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per failure scenario of each computed execution: id order, targetFailurePrice, downsidePerShare, downsidePercent, upsideToDownsideRatio (null unless target > failure), breakevenCompletionLevel (null when consideration = failure) and breakevenInsideUnitInterval differing from the exact recomputation"
+      },
+      {
+        "id": "point-in-time-violation-count",
+        "metricId": "point-in-time-violation-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per execution: activeTermsId not the latest-effective terms published by the cutoff, futureTermsExcluded not exactly the terms published after it, a timeline event dated after the cutoff or out of (date, id) order, eventsAfterCutoffExcluded not exactly the later events, outcome visibility wrong, or usedInSignal not false"
+      },
+      {
+        "id": "suspension-mismatch-count",
+        "metricId": "suspension-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose signalStatus or sorted suspensionReasons differ from the independently derived reasons, or that are suspended with a non-null spread, exposure or non-empty scenarios"
+      },
+      {
+        "id": "collar-shape-violation-count",
+        "metricId": "collar-shape-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over the collarAcquirerPrices sweep: consideration decreasing between adjacent prices, a regime not matching below / inside / above the collar, non-zero sensitivity inside the collar, or consideration at either bound not equal to cash + stock value"
+      },
+      {
+        "id": "discount-monotonicity-violation-count",
+        "metricId": "discount-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over the discountFactors sweep on both bases: a breakeven completion level that increases with the discount factor while consideration exceeds the failure price, or any spread field that changes with the discount factor"
+      },
+      {
+        "id": "cutoff-invariance-mismatch-count",
+        "metricId": "cutoff-invariance-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "cutoffInvariance mutations whose spread, acquirer exposure, scenarios, activeTermsId or signalStatus differ from the unmutated base"
+      },
+      {
+        "id": "price-homogeneity-mismatch-count",
+        "metricId": "price-homogeneity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per priceScales execution: per-share values not exactly k times the unscaled values, or spreadPercent, annualised spreads, acquirer shares, breakeven levels or the regime not exactly unchanged"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal mutations that do not return their registered error code (proof-required: computationStatus blocked with code UNSUPPORTED_CAPABILITY)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "f031052979d819078b85a4883251c7a3e1c68a73e8e3eb5d32a30f7f63b5e500",
+  "attempt": {
+    "id": "GF-M61-attempt-1",
+    "runId": "GF-M61",
+    "manifestId": "8b3b5cd2074d3951b19f8f4deb8008f97bdcee55da7a95d19a3eb9d073c11a74",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T12:34:01.046Z"
+  },
+  "receipt": {
+    "id": "GF-M61-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M61",
+    "attemptId": "GF-M61-attempt-1",
+    "manifestId": "8b3b5cd2074d3951b19f8f4deb8008f97bdcee55da7a95d19a3eb9d073c11a74",
+    "modelVersionId": "merger-arbitrage-spread-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M61",
+      "sha256": "cd43fa21381d17b35e62f299812521c8a0a5335e43b988ebbd40b4a71a38c4f6",
+      "mediaType": "application/json",
+      "bytes": 13034
+    },
+    "createdAt": "2026-12-27T12:34:10.445Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M61-result-1",
+    "experimentId": "GF-M61",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M61",
+      "status": "passed",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab"
+    },
+    "attemptId": "GF-M61-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "8b3b5cd2074d3951b19f8f4deb8008f97bdcee55da7a95d19a3eb9d073c11a74",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "010e4347da7edda4f6fc190d5b07e2d5ebf8c67c94eeffd94464c3ef0726601a",
+    "criteriaDigest": "f031052979d819078b85a4883251c7a3e1c68a73e8e3eb5d32a30f7f63b5e500",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 36,
+        "unit": "checks",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "consideration-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 59,
+        "interval": null
+      },
+      {
+        "id": "spread-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 59,
+        "interval": null
+      },
+      {
+        "id": "scenario-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 59,
+        "interval": null
+      },
+      {
+        "id": "point-in-time-violation-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "suspension-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "collar-shape-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "discount-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "cutoff-invariance-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "price-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "reference-spread-percent",
+        "value": 0.041666666666666664,
+        "unit": "fraction",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-annualised-spread",
+        "value": 0.1267361111111111,
+        "unit": "fraction per year",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-breakeven-completion-level",
+        "value": 0.8737373737373737,
+        "unit": "fraction",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "failure-grid-breakevens-outside-unit-interval",
+        "value": 2,
+        "unit": "scenarios",
+        "denominator": 7,
+        "interval": null
+      },
+      {
+        "id": "suspended-executions",
+        "value": 9,
+        "unit": "executions",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "market-deal-completion-rate",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-spread-return",
+        "value": null,
+        "unit": "fraction",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "calibrated-completion-probability",
+        "value": null,
+        "unit": "probability",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 85,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M61-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T12:34:01.046Z",
+    "completedAt": "2026-12-27T12:34:10.445Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric calibrated-completion-probability has no value (protocol): unavailable: the producer computes a breakeven level conditional on supplied inputs and never calibrates a completion probability; no labelled outcome data are permitted",
+      "metric market-deal-completion-rate has no value (protocol): unavailable: no permitted, timestamped population of announced deals and outcomes exists (#85); the study is hand-built synthetic terms",
+      "metric realised-spread-return has no value (protocol): unavailable: no permitted target and acquirer price histories or executions; no authorized run path (#82)"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M61",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M61-attempt-1",
+    "status": "passed",
+    "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "manifestId": "8b3b5cd2074d3951b19f8f4deb8008f97bdcee55da7a95d19a3eb9d073c11a74",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "010e4347da7edda4f6fc190d5b07e2d5ebf8c67c94eeffd94464c3ef0726601a",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 36,
+        "description": "Every hand-derived check of the frozen merger-arbitrage-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "consideration-mismatch-count",
+        "metricId": "consideration-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: considerationRegime, considerationPerShare, cashPerShare, stockValuePerShare, acquirerSharesPerTargetShare, considerationSensitivityPerAcquirerPriceUnit and acquirerPriceUsed differing from the exact recomputation (exact ratio, or float not equal to the float of the exact ratio)"
+      },
+      {
+        "id": "spread-mismatch-count",
+        "metricId": "spread-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: targetPrice, spreadPerShare, spreadPercent, daysToExpectedClose, daysToOutsideDate and both simple ACT/365F annualised spreads differing from the exact recomputation"
+      },
+      {
+        "id": "scenario-mismatch-count",
+        "metricId": "scenario-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per failure scenario of each computed execution: id order, targetFailurePrice, downsidePerShare, downsidePercent, upsideToDownsideRatio (null unless target > failure), breakevenCompletionLevel (null when consideration = failure) and breakevenInsideUnitInterval differing from the exact recomputation"
+      },
+      {
+        "id": "point-in-time-violation-count",
+        "metricId": "point-in-time-violation-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per execution: activeTermsId not the latest-effective terms published by the cutoff, futureTermsExcluded not exactly the terms published after it, a timeline event dated after the cutoff or out of (date, id) order, eventsAfterCutoffExcluded not exactly the later events, outcome visibility wrong, or usedInSignal not false"
+      },
+      {
+        "id": "suspension-mismatch-count",
+        "metricId": "suspension-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose signalStatus or sorted suspensionReasons differ from the independently derived reasons, or that are suspended with a non-null spread, exposure or non-empty scenarios"
+      },
+      {
+        "id": "collar-shape-violation-count",
+        "metricId": "collar-shape-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over the collarAcquirerPrices sweep: consideration decreasing between adjacent prices, a regime not matching below / inside / above the collar, non-zero sensitivity inside the collar, or consideration at either bound not equal to cash + stock value"
+      },
+      {
+        "id": "discount-monotonicity-violation-count",
+        "metricId": "discount-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over the discountFactors sweep on both bases: a breakeven completion level that increases with the discount factor while consideration exceeds the failure price, or any spread field that changes with the discount factor"
+      },
+      {
+        "id": "cutoff-invariance-mismatch-count",
+        "metricId": "cutoff-invariance-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "cutoffInvariance mutations whose spread, acquirer exposure, scenarios, activeTermsId or signalStatus differ from the unmutated base"
+      },
+      {
+        "id": "price-homogeneity-mismatch-count",
+        "metricId": "price-homogeneity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per priceScales execution: per-share values not exactly k times the unscaled values, or spreadPercent, annualised spreads, acquirer shares, breakeven levels or the regime not exactly unchanged"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal mutations that do not return their registered error code (proof-required: computationStatus blocked with code UNSUPPORTED_CAPABILITY)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 36,
+        "unit": "checks",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "consideration-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 59,
+        "interval": null
+      },
+      {
+        "id": "spread-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 59,
+        "interval": null
+      },
+      {
+        "id": "scenario-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 59,
+        "interval": null
+      },
+      {
+        "id": "point-in-time-violation-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "suspension-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "collar-shape-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "discount-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "cutoff-invariance-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "price-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "reference-spread-percent",
+        "value": 0.041666666666666664,
+        "unit": "fraction",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-annualised-spread",
+        "value": 0.1267361111111111,
+        "unit": "fraction per year",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-breakeven-completion-level",
+        "value": 0.8737373737373737,
+        "unit": "fraction",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "failure-grid-breakevens-outside-unit-interval",
+        "value": 2,
+        "unit": "scenarios",
+        "denominator": 7,
+        "interval": null
+      },
+      {
+        "id": "suspended-executions",
+        "value": 9,
+        "unit": "executions",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "market-deal-completion-rate",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-spread-return",
+        "value": null,
+        "unit": "fraction",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "calibrated-completion-probability",
+        "value": null,
+        "unit": "probability",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 85,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric calibrated-completion-probability has no value (protocol): unavailable: the producer computes a breakeven level conditional on supplied inputs and never calibrates a completion probability; no labelled outcome data are permitted",
+      "metric market-deal-completion-rate has no value (protocol): unavailable: no permitted, timestamped population of announced deals and outcomes exists (#85); the study is hand-built synthetic terms",
+      "metric realised-spread-return has no value (protocol): unavailable: no permitted target and acquirer price histories or executions; no authorized run path (#82)"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "cd43fa21381d17b35e62f299812521c8a0a5335e43b988ebbd40b4a71a38c4f6"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M61.json",
+    "sha256": "cd43fa21381d17b35e62f299812521c8a0a5335e43b988ebbd40b4a71a38c4f6",
+    "bytes": 13034,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M61\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 173,\n  \"modelDefinitionId\": \"model-merger-arbitrage-tracker\",\n  \"protocolSha256\": \"4dfae9d61d41b72d996a9814feff0dfda24b5138031ead4a7378982d9018eb92\",\n  \"population\": {\n    \"study\": \"merger-arbitrage-2026-12-04\",\n    \"inputSha256\": \"d5254dc6ccc8c8782218816b17eea21bdf6fd731d023262665a98578c741b7f1\",\n    \"referenceCases\": 12,\n    \"modelExecutions\": 85\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m61.py from the declared conventions of merger-arbitrage-spread-1.0.0: terms visible when published on or before the information cutoff, active = latest effective date among visible; consideration = cash + shares x acquirer price with shares = exchange ratio (fixed ratio) or stockValue / clamp(acquirer price, lower, upper) (fixed-value collar), sensitivity = shares outside the collar and 0 inside; spread = consideration - target; spread percent = spread / target; annualised = spread percent x 365 / days to expected close (and outside date); per failure price F: downside F - target, downside percent, upside/downside = spread / (target - F) when target > F, breakeven = (target / discount - F) / (consideration - F) unless consideration = F; events and labels dated after the cutoff excluded; suspension reasons from missing sources, stale quote or terms, missing acquirer price for stock consideration, resolution or known label by the cutoff; the reference study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 36,\n      \"description\": \"Every hand-derived check of the frozen merger-arbitrage-2026-12-04 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"consideration-mismatch-count\",\n      \"metricId\": \"consideration-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per computed execution: considerationRegime, considerationPerShare, cashPerShare, stockValuePerShare, acquirerSharesPerTargetShare, considerationSensitivityPerAcquirerPriceUnit and acquirerPriceUsed differing from the exact recomputation (exact ratio, or float not equal to the float of the exact ratio)\"\n    },\n    {\n      \"id\": \"spread-mismatch-count\",\n      \"metricId\": \"spread-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per computed execution: targetPrice, spreadPerShare, spreadPercent, daysToExpectedClose, daysToOutsideDate and both simple ACT/365F annualised spreads differing from the exact recomputation\"\n    },\n    {\n      \"id\": \"scenario-mismatch-count\",\n      \"metricId\": \"scenario-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per failure scenario of each computed execution: id order, targetFailurePrice, downsidePerShare, downsidePercent, upsideToDownsideRatio (null unless target > failure), breakevenCompletionLevel (null when consideration = failure) and breakevenInsideUnitInterval differing from the exact recomputation\"\n    },\n    {\n      \"id\": \"point-in-time-violation-count\",\n      \"metricId\": \"point-in-time-violation-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per execution: activeTermsId not the latest-effective terms published by the cutoff, futureTermsExcluded not exactly the terms published after it, a timeline event dated after the cutoff or out of (date, id) order, eventsAfterCutoffExcluded not exactly the later events, outcome visibility wrong, or usedInSignal not false\"\n    },\n    {\n      \"id\": \"suspension-mismatch-count\",\n      \"metricId\": \"suspension-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose signalStatus or sorted suspensionReasons differ from the independently derived reasons, or that are suspended with a non-null spread, exposure or non-empty scenarios\"\n    },\n    {\n      \"id\": \"collar-shape-violation-count\",\n      \"metricId\": \"collar-shape-violation-count\",\n      \"unit\": \"grid steps\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over the collarAcquirerPrices sweep: consideration decreasing between adjacent prices, a regime not matching below / inside / above the collar, non-zero sensitivity inside the collar, or consideration at either bound not equal to cash + stock value\"\n    },\n    {\n      \"id\": \"discount-monotonicity-violation-count\",\n      \"metricId\": \"discount-monotonicity-violation-count\",\n      \"unit\": \"grid steps\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over the discountFactors sweep on both bases: a breakeven completion level that increases with the discount factor while consideration exceeds the failure price, or any spread field that changes with the discount factor\"\n    },\n    {\n      \"id\": \"cutoff-invariance-mismatch-count\",\n      \"metricId\": \"cutoff-invariance-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"cutoffInvariance mutations whose spread, acquirer exposure, scenarios, activeTermsId or signalStatus differ from the unmutated base\"\n    },\n    {\n      \"id\": \"price-homogeneity-mismatch-count\",\n      \"metricId\": \"price-homogeneity-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per priceScales execution: per-share values not exactly k times the unscaled values, or spreadPercent, annualised spreads, acquirer shares, breakeven levels or the regime not exactly unchanged\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal mutations that do not return their registered error code (proof-required: computationStatus blocked with code UNSUPPORTED_CAPABILITY)\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"consideration-mismatch-count\": \"passed\",\n    \"spread-mismatch-count\": \"passed\",\n    \"scenario-mismatch-count\": \"passed\",\n    \"point-in-time-violation-count\": \"passed\",\n    \"suspension-mismatch-count\": \"passed\",\n    \"collar-shape-violation-count\": \"passed\",\n    \"discount-monotonicity-violation-count\": \"passed\",\n    \"cutoff-invariance-mismatch-count\": \"passed\",\n    \"price-homogeneity-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m61.py\",\n    \"sha256\": \"3e6c2f5d4641ebc8bc106af982eb3fd1fbd92c0e7bb288fcc6ff12bb72df09ce\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 36.0,\n      \"unit\": \"checks\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"consideration-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 59,\n      \"interval\": null\n    },\n    {\n      \"id\": \"spread-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 59,\n      \"interval\": null\n    },\n    {\n      \"id\": \"scenario-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 59,\n      \"interval\": null\n    },\n    {\n      \"id\": \"point-in-time-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 68,\n      \"interval\": null\n    },\n    {\n      \"id\": \"suspension-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 68,\n      \"interval\": null\n    },\n    {\n      \"id\": \"collar-shape-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"grid steps\",\n      \"denominator\": 11,\n      \"interval\": null\n    },\n    {\n      \"id\": \"discount-monotonicity-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"grid steps\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cutoff-invariance-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 5,\n      \"interval\": null\n    },\n    {\n      \"id\": \"price-homogeneity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 13,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-spread-percent\",\n      \"value\": 0.041666666666666664,\n      \"unit\": \"fraction\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-annualised-spread\",\n      \"value\": 0.1267361111111111,\n      \"unit\": \"fraction per year\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-breakeven-completion-level\",\n      \"value\": 0.8737373737373737,\n      \"unit\": \"fraction\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"failure-grid-breakevens-outside-unit-interval\",\n      \"value\": 2.0,\n      \"unit\": \"scenarios\",\n      \"denominator\": 7,\n      \"interval\": null\n    },\n    {\n      \"id\": \"suspended-executions\",\n      \"value\": 9.0,\n      \"unit\": \"executions\",\n      \"denominator\": 68,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-deal-completion-rate\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"realised-spread-return\",\n      \"value\": null,\n      \"unit\": \"fraction\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"calibrated-completion-probability\",\n      \"value\": null,\n      \"unit\": \"probability\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 85,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"calibrated-completion-probability\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the producer computes a breakeven level conditional on supplied inputs and never calibrates a completion probability; no labelled outcome data are permitted\"\n    },\n    \"market-deal-completion-rate\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted, timestamped population of announced deals and outcomes exists (#85); the study is hand-built synthetic terms\"\n    },\n    \"realised-spread-return\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted target and acquirer price histories or executions; no authorized run path (#82)\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

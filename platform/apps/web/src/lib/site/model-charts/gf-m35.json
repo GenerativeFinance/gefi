@@ -41,6 +41,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
           "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/waterfall-1.0.0.json",
+          "sha256": "47c9627768dcc639834779aec9b8c2963e6a448102a9766dc89c9412741ade2d"
         }
       ],
       "lists": [
@@ -84,8 +89,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "waterfall-grid-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "waterfall-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -141,6 +157,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
           "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/waterfall-1.0.0.json",
+          "sha256": "47c9627768dcc639834779aec9b8c2963e6a448102a9766dc89c9412741ade2d"
         }
       ],
       "lists": [
@@ -184,8 +205,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "waterfall-grid-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "waterfall-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -242,6 +274,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
           "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/waterfall-1.0.0.json",
+          "sha256": "47c9627768dcc639834779aec9b8c2963e6a448102a9766dc89c9412741ade2d"
         }
       ],
       "lists": [
@@ -295,8 +332,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "waterfall-grid-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "waterfall-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -351,6 +399,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
           "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/waterfall-1.0.0.json",
+          "sha256": "47c9627768dcc639834779aec9b8c2963e6a448102a9766dc89c9412741ade2d"
         }
       ],
       "lists": [
@@ -441,8 +494,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "waterfall-grid-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "waterfall-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

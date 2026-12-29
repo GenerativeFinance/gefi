@@ -564,7 +564,7 @@ const PERSONAL_ROUTES = ["GET /v1/personal/workspace", "POST /v1/personal/worksp
   // Stored private report drafts and erasing a run (apps/api/src/personal/reports.ts).
   "POST /v1/personal/reports", "GET /v1/personal/reports", "GET /v1/personal/reports/:reportId", "POST /v1/personal/reports/:reportId/versions",
   "POST /v1/personal/reports/:reportId/versions/:version/self-check", "GET /v1/personal/reports/:reportId/versions/:version/export",
-  "POST /v1/personal/runs/:runId/erasure"];
+  "POST /v1/personal/runs/:runId/erasure", "GET /v1/personal/activity"];
 /** A browser's identity token for one sign-in, registered with the stub verifier: three parts, the middle one carrying `nonce` and `exp`. Synthetic. */
 function browserToken(subject: string, claims: { nonce?: string; exp?: number } = {}) {
   const payload = { sub: subject, nonce: claims.nonce ?? randomUUID(), exp: claims.exp ?? Math.floor(Date.now() / 1000) + 3600 };
@@ -1652,6 +1652,12 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
       for (const secret of [ownReport.json.recordId, runQ.recordId, runQ.inputDigest, runQ.resultDigest, "125622"]) expect(answer.text, `${path}: ${secret}`).not.toContain(secret);
     }
     expect((await call("GET", `/v1/personal/reports/${ownReport.json.recordId}`, "Bearer gho_P")).json).toEqual({ error: "not_found" });
+    // Each history names its own person's work only: two runs, two reports and one self-check of P; one of each of Q.
+    const [historyP, historyQ] = [await call("GET", "/v1/personal/activity", "Bearer gho_P"), await call("GET", "/v1/personal/activity", "Bearer gho_Q")];
+    const kinds = (answer: { json: { events: { kind: string }[] } }) => answer.json.events.map(event => event.kind).sort();
+    expect([historyP.status, kinds(historyP)]).toEqual([200, ["report_saved", "report_saved", "report_self_checked", "run_saved", "run_saved", "workspace_created"]]);
+    expect([historyQ.status, kinds(historyQ)]).toEqual([200, ["report_saved", "report_self_checked", "run_saved", "workspace_created"]]);
+    hides(historyQ.text, secretsOfP());
     expect(await rowsOfPerson(P)).toBe(before);
   });
 

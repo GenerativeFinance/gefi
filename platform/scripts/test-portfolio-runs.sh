@@ -29,5 +29,7 @@ server_options="-c listen_addresses='' -k $fixture -p 5432"
 
 
 export PGHOST="$fixture" PGPORT=5432 PGUSER=gefi
+# With a runner present, a refusal comes from the missing activation and not from a service that could run nothing.
+export TEST_PORTFOLIO_PYTHON="${TEST_PORTFOLIO_PYTHON:-${TEST_CASH_PYTHON:?set an absolute path to the reviewed Python interpreter}}"
 export TEST_PORTFOLIO_DATABASE_URL=postgresql:///postgres
 run_suite postgres-portfolio tests/portfolio-runs.test.ts

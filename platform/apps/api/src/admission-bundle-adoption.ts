@@ -30,8 +30,8 @@ export type AdmissionBundleOptions = {
   verify(bundle: unknown): Promise<VerifiedAdmissionBundle>;
   /** The producer module bytes at `path` in the checkout this API serves, or undefined if it holds none there. */
   readProducer(path: string): Promise<Uint8Array | undefined>;
-  /** The registered protocol of an experiment in that checkout; a review of its result (#1264) binds these bytes. */
-  readProtocol?(experimentId: string): Promise<Uint8Array | undefined>;
+  /** The version of an experiment's registered protocol with this digest in that checkout; a review of its result (#1264) binds these bytes. */
+  readProtocol?(experimentId: string, sha256: string): Promise<Uint8Array | undefined>;
   /** One model's row of that checkout's model evidence register; an export (#1267) prints the label it gives. */
   readRegisterRow?(modelDefinitionId: string): Promise<unknown>;
 };

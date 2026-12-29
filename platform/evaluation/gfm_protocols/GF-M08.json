@@ -1,0 +1,284 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M08",
+  "version": "v1",
+  "title": "Expected cash, defaults and early repayments of one mortgage from supplied coefficients and a supplied path, on made-up loans",
+  "registeredAt": "2026-12-27T23:17:37Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "With supplied coefficients and one market rate and house-price level for each month, are the monthly chances, the expected cash and the expected losses those of a separate sum over every way in which the loan can end?",
+    "rationale": "A loan that is counted twice, or cash that is taken from the wrong month, changes the expected loss without any visible sign."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, plan-mismatch-count, chance-mismatch-count, cash-mismatch-count, total-mismatch-count, shorter-path-mismatch-count, price-unit-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one instalment, chance, expected amount, total, state or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic loans.",
+    "prohibited": [
+      "Estimating coefficients",
+      "Forecasting default or early repayment",
+      "Decisions about a real borrower"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "mortgage-path-hand-2026-12-27",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed loans, coefficients, rates and price levels; no borrower or market data",
+        "snapshotSha256": "1e8ffb9657ff5c94e28aa244f27ee1a388f6e497cdd561bce28cb5268b63891e"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 69 checks of the reference study were known to pass. The engine had been read, and it had projected other random loans without a broken identity. The refusal codes had been looked up. The final study of version 1.0.0 on synthetic loan histories failed on future months and on new servicers. That result stays, and this plan neither repeats nor replaces it."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen mortgage-path-hand-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions of the study and grid that return no result, or whose loan, scenario, months or end state do not belong to the input",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "plan-mismatch-count",
+      "unit": "fields",
+      "description": "Instalments, house values, ratios of loan to house value, rate differences or months that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "chance-mismatch-count",
+      "unit": "fields",
+      "description": "Monthly or cumulative chances of default, early repayment or survival that differ from the recomputation by more than half of the last decimal",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "cash-mismatch-count",
+      "unit": "fields",
+      "description": "Expected interest, principal, defaults, recoveries, losses, investor cash or balance of a month that differ from the sum over all ways to end by more than half a minor unit",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "total-mismatch-count",
+      "unit": "fields",
+      "description": "Totals over all months that differ from the sum over all ways to end by more than half a minor unit",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "shorter-path-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which the same path without its last month changes an earlier month",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "price-unit-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which house-price levels in another unit, base and path together, change the result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "compared-month-count",
+      "unit": "months",
+      "description": "months compared over all executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "largest-loss-share",
+      "unit": "ratio",
+      "description": "largest expected loss as a part of the loan over all compared executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "default-forecast-error",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of real loans is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m08.py from the declared rules: every way in which the loan can end (default or early repayment in each month, or none) with its chance and its own cash by month, added up over all ways; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 69,
+      "description": "Every hand-derived check of the frozen mortgage-path-hand-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose loan, scenario, months or end state do not belong to the input",
+      "basis": "exact_invariant",
+      "rationale": "The answer must belong to the question."
+    },
+    {
+      "id": "plan-mismatch-count",
+      "metricId": "plan-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Instalments, house values, ratios of loan to house value, rate differences or months that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The chances follow from these numbers."
+    },
+    {
+      "id": "chance-mismatch-count",
+      "metricId": "chance-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Monthly or cumulative chances of default, early repayment or survival that differ from the recomputation by more than half of the last decimal",
+      "basis": "exact_invariant",
+      "rationale": "Each loan ends in one way only."
+    },
+    {
+      "id": "cash-mismatch-count",
+      "metricId": "cash-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Expected interest, principal, defaults, recoveries, losses, investor cash or balance of a month that differ from the sum over all ways to end by more than half a minor unit",
+      "basis": "exact_invariant",
+      "rationale": "Expected cash is the sum over all ways to end."
+    },
+    {
+      "id": "total-mismatch-count",
+      "metricId": "total-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Totals over all months that differ from the sum over all ways to end by more than half a minor unit",
+      "basis": "exact_invariant",
+      "rationale": "A total is rounded once, from exact amounts."
+    },
+    {
+      "id": "shorter-path-mismatch-count",
+      "metricId": "shorter-path-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the same path without its last month changes an earlier month",
+      "basis": "exact_invariant",
+      "rationale": "A month must not depend on later ones."
+    },
+    {
+      "id": "price-unit-mismatch-count",
+      "metricId": "price-unit-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which house-price levels in another unit, base and path together, change the result",
+      "basis": "exact_invariant",
+      "rationale": "Only the change of house prices counts."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Terms that are missing or contradict each other must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M08@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic loans only: a passed criterion says nothing about real defaults or repayments",
+    "Coefficients and paths are supplied. Nothing is estimated here",
+    "A default and its recovery fall in the same month. There are no late payments, cures or changed terms",
+    "The failed final study of version 1.0.0 stays failed",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M08.json",
+    "sha256": "7155532ced4cf170a5c507da6eda439ebe3a4e15e6a6422426937d0b6b0fef18"
+  }
+}

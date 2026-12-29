@@ -260,17 +260,22 @@ type Entry = { id: string; stores: string[]; fields: string[]; legalRole: string
 const inventory = JSON.parse(readFileSync(new URL("docs/operations/privacy-inventory.json", platform), "utf8")) as { entries: Entry[]; notPersonal: Record<string, string> };
 
 it("lists every stored column that identifies a person", () => {
-  const schema = readFileSync(new URL("packages/db/src/schema.ts", platform), "utf8"), columns: string[] = [];
+  const schema = readFileSync(new URL("packages/db/src/schema.ts", platform), "utf8"), columns: string[] = [], every: string[] = [];
   for (const block of schema.split(/export const \w+ ?= ?pgTable\(\s*"/).slice(1)) {
     const table = block.slice(0, block.indexOf('"'));
-    for (const [, column] of block.matchAll(/(?:text|uuid|jsonb)\("([a-z_0-9]+)"/g)) if (/email|display_name|subject|sign_in|actor|user_id|_by$|reviewer|owner|developer|validator/.test(column!)) columns.push(`${table}.${column}`);
+    for (const [, column, rest] of block.matchAll(/(?:text|uuid|jsonb)\("([a-z_0-9]+)"((?:(?!\w+\("[a-z_0-9]+").)*)/g)) {
+      every.push(`${table}.${column}`);
+      if (/references\(\(\) ?=> ?users\.id/.test(rest!) || /email|display_name|subject|sign_in|actor|user_id|_by$|reviewer|owner|developer|validator/.test(column!)) columns.push(`${table}.${column}`);
+    }
   }
   expect(columns.length).toBeGreaterThan(60);
   const listed = [...inventory.entries.flatMap(e => e.stores), ...Object.keys(inventory.notPersonal)];
   const covers = (rule: string, column: string) => rule === column || rule === column.replace(/^[^.]+/, "*") || (rule.endsWith(".*") && column.startsWith(rule.slice(0, -1)));
   expect(columns.filter(c => !listed.some(rule => covers(rule, c)))).toEqual([]);
   // A rule that no longer matches anything is stale.
-  expect(listed.filter(rule => rule.includes(".") && !rule.includes("/") && !rule.endsWith(".*") && !columns.some(c => covers(rule, c)))).toEqual([]);
+  expect(listed.filter(rule => rule.includes(".") && !rule.includes("/") && !rule.endsWith(".*") && !every.some(c => covers(rule, c)))).toEqual([]);
+  // Two columns whose names do not say that they hold a person: who was let in to see a control, and who owns one.
+  for (const column of ["domain_control_records.subject_id", "domain_control_records.outcome"]) expect(inventory.entries.find(e => e.id === "actor_reference")!.stores).toContain(column);
 });
 
 it("leaves every legal role and period open until counsel answers, and points to files that exist", () => {

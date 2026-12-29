@@ -24,6 +24,17 @@ try {
     assert.match(await focusedText(page), new RegExp(passed.runId));
     assert.equal(await page.locator('[data-testid="evidence-items"] dt').count(), 12);
     assert.match(await page.locator("#item-8").innerText(), /Not recorded for this run\. No run kind records redacted logs yet\./);
+    // The model's own warnings are shown before anyone relies on the figures; an unread list is never worded as "none".
+    await page.getByRole("heading", { name: "Warnings kept with this run", level: 2 }).waitFor();
+    await page.getByTestId("receipt-warnings").getByText(/^(The model reported no warnings\.|This model does not report warnings in its output\.)/).waitFor();
+    if (width === WIDTHS[0]) {
+      await page.route("**/warnings", (route) => route.fulfill({ status: 503, json: { error: "unavailable" } }));
+      await page.reload();
+      await page.getByText(/The stored warnings could not be read, so this run may have some\./).waitFor();
+      await page.unroute("**/warnings");
+      await pressKey(page, page.getByRole("button", { name: "Read warnings again" }));
+      await page.getByTestId("receipt-warnings").getByText(/^(The model reported no warnings\.|This model does not report warnings in its output\.)/).waitFor();
+    }
     await pressKey(page, page.getByRole("button", { name: "Read stored evidence", exact: true }));
     await state(page, "G11-S14.match").waitFor();
     assert.ok((await page.getByTestId("read-result").innerText()).includes(passed.receipt.artifact.sha256));
@@ -85,6 +96,18 @@ try {
   await page.goto(href(failed.runId));
   await state(page, "G11-S10.failed").waitFor();
   assert.ok(await page.getByText("No output is stored for this run.").isVisible());
+
+  // #2313: the attempt opens its experiment's stored results from the service, and nothing stays when access ends.
+  await page.goto(href(passed.runId));
+  await pressKey(page, page.getByRole("link", { name: "Experiment history of attempt" }));
+  const history = page.getByTestId("experiment-history");
+  await history.getByText("This is the only stored result of this experiment in this project.").waitFor();
+  assert.ok((await page.getByTestId("opened-result").innerText()).includes(passed.receipt.manifestId));
+  await api.setGrant("analyst", api.grants.analyst.filter((permission) => permission !== "evidence:read"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.getByText("Not found or not shared with you.").waitFor();
+  assert.equal(await history.count(), 0);
+  await api.setGrant("analyst", api.grants.analyst);
 
   // Run again: a lost answer is retried under the same key and creates one run; the next press is a new request.
   await page.goto(href(passed.runId));

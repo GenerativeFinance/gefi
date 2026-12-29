@@ -87,6 +87,8 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
     mode, workspaceLimit,
     /** subject → { view, rows: saved versions in save order, keys: Idempotency-Key → { body, answer } } */
     people: new Map(),
+    /** subject → the projects an organization lets this person open: [{ id, name }]. Absent: no member of one. */
+    projects: new Map(),
     requests: [],
     clock: 0,
   };
@@ -161,6 +163,14 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
   /** One request. `authorization` is the header value, `workspace` and `visitor` the query fields; `body` is the parsed JSON body or undefined. */
   function handle(method, path, { authorization, idempotencyKey, workspace, visitor } = {}, body) {
     state.requests.push({ method, path, authorization: authorization ?? null, idempotencyKey: idempotencyKey ?? null, workspace: workspace ?? null, visitor: visitor ?? null });
+    // The organization's own project routes, as far as the home view reads them.
+    if (method === "GET" && (path === "/v1/projects" || path === "/v1/financial/cash-projects" || /^\/v1\/projects\/[^/]+\/name$/.test(path))) {
+      const mine = state.projects.get(PEOPLE[/^Bearer (\S+)$/.exec(authorization ?? "")?.[1]]);
+      if (!mine) return refuse(401, "session_required");
+      if (path === "/v1/projects") return [200, { organizationId: "synthetic-organization", projectIds: mine.map((row) => row.id) }];
+      const one = mine.find((row) => path === `/v1/projects/${encodeURIComponent(row.id)}/name`);
+      return one ? [200, { projectId: one.id, name: one.name }] : refuse(404, "not_found");
+    }
     if (path !== "/v1/personal" && !path.startsWith("/v1/personal/")) return [404, "Not Found"];
     // The order a real deployment would use: what the deployment offers first, then who is asking.
     const refusal = MODES[state.mode];
@@ -192,6 +202,15 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
     if (!person) return refuse(404, "not_found");
     if (route === "/runs" && write) return saveRun(person, idempotencyKey, body);
     if (method !== "GET") return refuse(404, "not_found");
+    if (route === "/activity") {
+      const events = [{ kind: "workspace_created", at: person.view.createdAt }], erased = new Map();
+      for (const row of person.rows) {
+        events.push({ kind: "run_saved", at: row.savedAt, displayId: displayId(row), version: row.version });
+        if (row.erasedAt) erased.set(row.runNumber, { kind: "run_erased", at: row.erasedAt, displayId: displayId(row), version: row.version });
+      }
+      events.push(...erased.values());
+      return [200, { total: events.length, events: events.reverse().sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100) }];
+    }
     if (route === "/runs") {
       const latest = new Map(person.rows.map((row) => [row.runNumber, row]));
       return [200, { runs: views([...latest.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt) || b.runNumber - a.runNumber)) }];

@@ -1,0 +1,92 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "proceedsMinor": "4000000000",
+    "electionPolicy": "class_best_response_preference_on_tie",
+    "roundingPolicy": "largest_remainder_id_tie",
+    "classes": [
+      {
+        "id": "common",
+        "kind": "common",
+        "seniority": 100,
+        "asConvertedShares": "6000000",
+        "investedMinor": "0",
+        "preferenceMultiplePpm": 0,
+        "participationCapMultiplePpm": null,
+        "conversionRight": "already_common"
+      },
+      {
+        "id": "series-a",
+        "kind": "non_participating",
+        "seniority": 1,
+        "asConvertedShares": "2000000",
+        "investedMinor": "400000000",
+        "preferenceMultiplePpm": 1000000,
+        "participationCapMultiplePpm": null,
+        "conversionRight": "elect_common"
+      },
+      {
+        "id": "series-b",
+        "kind": "participating",
+        "seniority": 0,
+        "asConvertedShares": "2000000",
+        "investedMinor": "600000000",
+        "preferenceMultiplePpm": 1000000,
+        "participationCapMultiplePpm": 3000000,
+        "conversionRight": "elect_common"
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M35",
+    "modelVersion": "waterfall-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "proceedsMinor": "4000000000",
+    "classes": [
+      {
+        "classId": "common",
+        "payoutExactMinor": {
+          "numerator": "2040000000",
+          "denominator": "1"
+        },
+        "payoutMinor": "2040000000",
+        "election": "common",
+        "preferenceClaimMinor": "0",
+        "participationCapMinor": null
+      },
+      {
+        "classId": "series-a",
+        "payoutExactMinor": {
+          "numerator": "680000000",
+          "denominator": "1"
+        },
+        "payoutMinor": "680000000",
+        "election": "converted_common",
+        "preferenceClaimMinor": "400000000",
+        "participationCapMinor": null
+      },
+      {
+        "classId": "series-b",
+        "payoutExactMinor": {
+          "numerator": "1280000000",
+          "denominator": "1"
+        },
+        "payoutMinor": "1280000000",
+        "election": "preference",
+        "preferenceClaimMinor": "600000000",
+        "participationCapMinor": "1800000000"
+      }
+    ],
+    "conservationResidualMinor": "0",
+    "exactConservationResidualMinor": {
+      "numerator": "0",
+      "denominator": "1"
+    },
+    "electionProfilesEvaluated": 4,
+    "unresolvedClauseCount": 0
+  }
+}

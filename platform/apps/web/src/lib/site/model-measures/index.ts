@@ -145,7 +145,7 @@ export const OWNER_ROLES: Readonly<Record<string, readonly OwnerRole[]>> = Objec
   "GF-M31": [{"role":"Founder","version":"startup-1.0.0","path":"platform/services/quant-engine/declarations/accountability/startup-1.0.0.json","sha256":"3a864aff8fcbf4453668bf46ea02e504bcffc61a2e615bf12f0655da99d1fbe8","place":"owner"}],
   "GF-M32": [{"role":"Founder","version":"vc-valuation-1.0.0","path":"platform/services/quant-engine/declarations/accountability/vc-valuation-1.0.0.json","sha256":"755b89ea523983dc0ed5270416edcf98dc767633011db0719265914c9ac6f552","place":"owner"}],
   "GF-M38": [{"role":"Founder","version":"runway-1.0.0","path":"platform/services/quant-engine/declarations/accountability/runway-1.0.0.json","sha256":"fe10b8e508447ce00d412286b531126bf703e57d47524f854d73fc5f338b76fb","place":"owner"}],
-  "GF-M40": [{"role":"Founder","version":"fund-performance-1.0.1","path":"platform/services/quant-engine/declarations/fund-performance-1.0.1.json","sha256":"732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e","place":"owner"}],
+  "GF-M40": [{"role":"Founder","version":"fund-performance-1.0.1","path":"platform/services/quant-engine/declarations/fund-performance-1.0.1.json","sha256":"c1943f3bc93594975ad7b9369ce475b0082dcfdd492a8fd8fb80772c5c523227","place":"owner"}],
   "GF-M56": [{"role":"Quant research","version":"carry-trade-1.1.0","path":"platform/services/quant-engine/declarations/carry-trade-1.1.0.json","sha256":"68f50115b3a9656b55e3d88b5807ccf0bce95f98ec002a32fd3213d6e5bafd0f","place":"owner"}],
 });
 

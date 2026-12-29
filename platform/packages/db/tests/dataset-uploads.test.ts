@@ -83,6 +83,39 @@ describe.skipIf(!url)("uploaded files in quarantine on PostgreSQL", () => {
     expect(audit).not.toMatch(/Acme|1,250|INV-1/);
   });
 
+  it("keeps an unfinished file in its uploader's unfinished work until its totals were compared or its time ran out", async () => {
+    const bytes = ledger("unfinished"), id = await open(bytes), late = await open(ledger("too-late"));
+    const mine = async (person: Person = "uploader") => (await call(person, "GET", "/v1/open-work")).body.unfinished.filter((row: { id: string }) => [id, late].includes(row.id));
+    const item = (reason: string, which = id) => ({ kind: "file", id: which, projectId: PROJECT, reason });
+    expect(await mine()).toEqual([item("not_sent"), item("not_sent", late)]);
+    for (const person of ["colleague", "controller", "analyst"] as const) expect(await mine(person), person).toEqual([]);
+    expect((await step("uploader", late, "withdrawal", { reason: "Wrong file" })).status).toBeLessThan(300);
+    expect((await part("uploader", id, 1, bytes)).status).toBe(201);
+    expect(await mine()).toEqual([item("not_sent")]);
+    expect((await step("uploader", id, "completion")).body.state).toBe("queued");
+    expect(await mine()).toEqual([item("not_checked")]);
+    expect((await step("uploader", id, "checks", { profile, control })).body.state).toBe("reconciled");
+    expect(await mine()).toEqual([]);
+    expect((await step("uploader", id, "withdrawal", { reason: "Only a test" })).status).toBeLessThan(300);
+  });
+
+  it("gives a refused or rejected file back to its uploader until a corrected one names it", async () => {
+    const mine = async (id: string) => (await call("uploader", "GET", "/v1/open-work")).body.unfinished.filter((row: { id: string }) => row.id === id).map((row: { reason: string }) => row.reason);
+    const refused = await queue(ledger("unread", ["E1,invoice,2026-01-05,=NOTE,INV-1,USD,1.00,"]));
+    expect((await step("uploader", refused, "checks", { profile, control })).body.state).toBe("refused");
+    expect(await mine(refused)).toEqual(["to_correct"]);
+    const bytes = ledger("sent-back"), rejected = await reconcile(bytes);
+    expect(await mine(rejected)).toEqual([]);
+    expect((await step("controller", rejected, "reviews", { decision: "reject", sha256: sha(bytes), reason: "Wrong month" })).body.state).toBe("rejected");
+    expect(await mine(rejected)).toEqual(["sent_back"]);
+    // The correction answers it. Once that is taken back, the first file needs one again.
+    const next = await open(ledger("sent-back-2"), { corrects: { uploadId: rejected, reason: "Right month" } });
+    expect(await mine(rejected)).toEqual([]); expect(await mine(next)).toEqual(["not_sent"]);
+    expect((await step("uploader", next, "withdrawal", { reason: "Wrong again" })).status).toBeLessThan(300);
+    expect(await mine(rejected)).toEqual(["sent_back"]); expect(await mine(next)).toEqual([]);
+    for (const id of [refused, rejected]) { expect((await step("uploader", id, "withdrawal", { reason: "Not needed" })).status).toBeLessThan(300); expect(await mine(id)).toEqual([]); }
+  });
+
   it("records refusals and exceptions, and resolves an exception only with a corrected file that names it", async () => {
     const formula = await queue(ledger("formula", ["E1,invoice,2026-01-05,=NOTE,INV-1,USD,1.00,"]));
     expect((await step("uploader", formula, "checks", { profile, control })).body).toMatchObject({ state: "refused", check: { refused: { code: "FORMULA_REFUSED", where: "row 2" }, totals: null } });

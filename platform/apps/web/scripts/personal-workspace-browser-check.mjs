@@ -14,6 +14,9 @@
 // keeps focus and says what it found; it is not offered where the answer is a standing one. 9 the sign-in page a
 // signed-out person is sent to, where no provider is configured: both ways in, one sentence, and the way back.
 // 10 erasing a run removes the figures of every version and nothing else, and no failure reads as erased.
+// 12 a stored draft (answered by scripts/fixtures/personal-drafts.mjs): its checks are kept only once every one is ticked,
+// its file is downloaded with the service's digest, a changed file is refused, and a new visit still offers the file.
+// 11 the home view as one overview: report drafts, projects and history beside the runs, each with its own recovery.
 // Private report (?view=report): with two versions saved, v1 is picked from the list (no text field for an id),
 // previewed, the owner's checks are ticked and the JSON is downloaded; its source ids and figures equal v1. Choosing
 // v2 afterwards blocks the download until it is previewed again. The report is never stored: no write is sent.
@@ -27,7 +30,11 @@ import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { startPersonalOwner } from "./fixtures/personal-owner.mjs";
+import { INPUT_IDS, NOTICE_VERSION, startPersonalOwner } from "./fixtures/personal-owner.mjs";
+
+// The drafts fixture holds its answers to the shared contract, whose TypeScript sources plain Node reads through this hook.
+await import("./ts-extension-hook.mjs");
+const { draftService } = await import("./fixtures/personal-drafts.mjs");
 
 const evidence = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-personal-workspace";
 mkdirSync(evidence, { recursive: true });
@@ -174,7 +181,7 @@ try {
     assert.match(await page.getByTestId("personal-draft").innerText(), /4% a month/);
     assert.equal(await page.evaluate(() => document.activeElement === document.body), true, "a page load moves no focus");
     await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), "Skip to content");
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), "Skip to workspace content");
     // The home view, signed out: nothing private, no list. It does not say that nothing has been saved: it cannot know.
     await page.goto(`${base}/workspace/personal`);
     await page.getByTestId("personal-signed-out").waitFor();
@@ -1361,9 +1368,145 @@ try {
     report.steps.push("10 a run is erased after a tick, by keyboard and on phones, and never while a version is being saved; no failure reads as erased, and after a lost answer none reads as not erased; its ids and digests stay; the same inputs can be saved again");
   }
 
+  // 11. The home view as one overview: saved runs, report drafts, the person's projects and their own history.
+  {
+    const [status] = owner.handle("POST", "/v1/personal/runs", { authorization: "Bearer person-a", idempotencyKey: "00000000-0000-4000-8000-000000000011", workspace: owner.state.people.get("simulated-subject-a").view.workspaceId },
+      { engine: "example-runway-1", inputs: Object.fromEntries(INPUT_IDS.map((id, i) => [id, [250000, 40000, 0.04, 0.7, 90000, 0.01][i]])), dataClass: "synthetic", noticeVersion: NOTICE_VERSION, consent: { copies: "six_inputs", destination: "my_workspace" } });
+    assert.equal(status, 201);
+    const saved = `RUN-${String(rowsOf("simulated-subject-a").at(-1).runNumber).padStart(4, "0")}`;
+    const kept = [{ displayId: "RPT-0001", version: 2, recordId: "5f0c1c1e-0000-4000-8000-000000000011", state: "private_draft", audience: "only_you", dataClass: "synthetic", review: "not_independently_reviewed",
+      source: { runId: saved, version: 1, recordId: "5f0c1c1e-0000-4000-8000-000000000012", resultDigest: "c".repeat(64), erased: false }, contents: ["answer", "limits"],
+      savedAt: "2026-12-25T10:00:00.000Z", previousVersion: 1, selfCheck: null, export: { available: false, reason: "self_check_required" } }];
+    owner.state.projects.set("simulated-subject-a", [{ id: "synthetic-project-one", name: "Synthetic fund one" }, { id: "synthetic-project-two", name: null }]);
+    for (const width of [1440, 390, 320]) {
+      const { context, page } = await session("person-a", width);
+      // The fake keeps no report draft, so that list is answered here.
+      await page.route(/\/personal\/reports\?/, (route) => route.fulfill({ json: { reports: kept } }));
+      await page.goto(`${base}/workspace/personal`);
+      const drafts = page.locator('section[data-testid="personal-drafts"]'), projects = page.locator('section[data-testid="personal-projects"]'), activity = page.locator('section[data-testid="personal-activity"]');
+      await drafts.getByRole("rowheader", { name: "RPT-0001 v2" }).waitFor();
+      await projects.getByText("Synthetic fund one · synthetic-project-one").waitFor();
+      assert.match(await projects.innerText(), /My workspace holds no files, and nothing you save here is added to a project\./);
+      for (const [name, path] of [["Files", "/data/uploads"], ["Jobs", "/workspace/jobs"], ["Reports", "/reports/institutional"]]) for (const [id, label] of [["synthetic-project-one", "Synthetic fund one"], ["synthetic-project-two", "synthetic-project-two"]])
+        assert.equal(await projects.getByRole("link", { name: `${name} of ${label}`, exact: true }).getAttribute("href"), `${path}?project=${id}`);
+      const run = activity.getByRole("link", { name: `Saved run ${saved} v1`, exact: true });
+      await run.waitFor();
+      const history = await activity.innerText();
+      assert.match(history, /Erased the figures of run RUN-0001, up to v\d/);
+      assert.match(history, /Created My workspace/);
+      assert.doesNotMatch(history, /\$|months/, "a history holds no figure");
+      // Nothing is left to open of an erased run, so its saves are named without a link.
+      assert.equal(await activity.getByRole("link", { name: /RUN-0001/ }).count(), 0);
+      await fits(page, "overview");
+      await tall(page, "overview");
+      await page.screenshot({ path: join(evidence, `overview-${width}.png`), fullPage: true });
+      await run.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForURL(`${base}/workspace/personal?run=${saved}&v=1`);
+      await page.getByTestId("personal-run").waitFor();
+      await page.goBack();
+      await run.waitFor();
+      await context.close();
+    }
+    // Each list fails and recovers on its own, by keyboard, and focus is never lost. A failed read is not called an empty list.
+    const { context, page } = await session("person-a");
+    let down = true;
+    const paths = { "personal-drafts": /\/personal\/reports\?/, "personal-projects": /\/v1\/projects$/, "personal-activity": /\/personal\/activity\?/ };
+    for (const path of Object.values(paths)) await page.route(path, (route) => (down ? route.abort() : path === paths["personal-drafts"] ? route.fulfill({ json: { reports: [] } }) : route.fallback()));
+    await page.goto(`${base}/workspace/personal`);
+    for (const id of Object.keys(paths)) await page.locator(`section[data-testid="${id}"]`).getByRole("alert").filter({ hasText: "could not be read just now" }).waitFor();
+    await page.getByTestId("personal-runs").getByRole("link", { name: new RegExp(saved) }).waitFor();
+    for (const id of Object.keys(paths)) {
+      const button = page.locator(`section[data-testid="${id}"]`).getByRole("button");
+      down = true;
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await button.filter({ hasText: "Read again" }).waitFor();
+      assert.ok(await hasFocus(button), `${id}: a second failure keeps focus`);
+      down = false;
+      await page.keyboard.press("Enter");
+      await page.locator(`section[data-testid="${id}"]`).getByRole("alert").waitFor({ state: "detached" });
+      assert.ok(await hasFocus(page.locator(`#${id}`)), `${id}: focus goes to the heading of what replaced the button`);
+    }
+    await page.getByText("No report draft. A report is made from a run you saved.").waitFor();
+    // A sign-in without an organization keeps its workspace. A list that arrives after another account signed in is not shown.
+    owner.state.projects.delete("simulated-subject-a");
+    await page.reload();
+    await page.getByText("This sign-in cannot open projects. They belong to an organization, and its administrator gives access.").waitFor();
+    assert.equal(await page.getByTestId("personal-workspace").getAttribute("data-access"), "ok");
+    owner.state.projects.set("simulated-subject-a", []);
+    await page.reload();
+    await page.getByText("You have no project yet.").waitFor();
+    owner.state.projects.set("simulated-subject-b", [{ id: "synthetic-project-of-b", name: "Synthetic fund of B" }]);
+    await page.route(/\/v1\/projects$/, async (route) => {
+      // The application header asks for the projects too, before the workspace is open. The other account signs in after that.
+      if (!(await page.evaluate(() => document.querySelector('[data-testid="personal-workspace"]')?.getAttribute("data-access") === "ok"))) return route.fallback();
+      await context.unroute(PROXIED);
+      await context.route(PROXIED, (next) => next.continue({ headers: { ...next.request().headers(), authorization: "Bearer person-b" } }));
+      await route.continue({ headers: { ...route.request().headers(), authorization: "Bearer person-b" } });
+    });
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('[data-testid="personal-workspace"]')?.getAttribute("data-access") === "changed");
+    assert.doesNotMatch(await text(page), /fund of B|synthetic-project-of-b/);
+    await context.close();
+    report.steps.push("11 the home view lists runs, report drafts, projects with links to their files, jobs and reports, and the person's own history; each list fails and recovers alone by keyboard; another account's projects are never shown");
+  }
+
+  // 12. A stored draft keeps the person's checks, and the service's own file of it can be downloaded, also on a later visit.
+  {
+    const kept = rowsOf("simulated-subject-a").filter((row) => !row.erasedAt).map((row) => `RUN-${String(row.runNumber).padStart(4, "0")}`)[0];
+    const drafts = draftService({ versions: [`${kept}/1`] });
+    const visit = async () => {
+      const { context, page } = await session("person-a");
+      await page.route(/\/api\/control\/v1\/personal\/reports/, async (route) => {
+        const request = route.request(), body = request.postData();
+        const [status, answer, more] = drafts.handle(request.method(), new URL(request.url()).pathname.replace("/api/control", ""), { idempotencyKey: request.headers()["idempotency-key"] }, body ? JSON.parse(body) : undefined);
+        await route.fulfill({ status, headers: { "content-type": "application/json", ...more }, body: typeof answer === "string" ? answer : JSON.stringify(answer) });
+      });
+      await page.goto(`${base}/workspace/personal?view=report&run=${kept}&v=1`);
+      await page.getByTestId("personal-report-versions").getByRole("radio", { name: /^v1 ·/, checked: true }).waitFor();
+      return { context, page, note: page.getByTestId("personal-report-drafts-note"), keep: page.getByTestId("personal-report-keep-checks"), file: page.getByTestId("personal-report-stored-file") };
+    };
+    const { context, page, note, keep, file } = await visit();
+    await page.getByTestId("personal-report-drafts-save").click();
+    await note.filter({ hasText: "Saved to My workspace · RPT-0001 v1." }).waitFor();
+    // Before every check is ticked the button says why and sends nothing.
+    assert.equal(await keep.getAttribute("aria-disabled"), "true");
+    await keep.dispatchEvent("click");
+    assert.equal(drafts.writes().length, 1);
+    assert.equal(await file.count(), 0);
+    await page.getByTestId("personal-report-preview-button").click();
+    await page.getByTestId("personal-report-checks").waitFor();
+    for (const box of await page.getByTestId("personal-report-checks").getByRole("checkbox").all()) await box.check();
+    await keep.focus();
+    await page.keyboard.press("Enter");
+    await note.filter({ hasText: "Your checks are kept with RPT-0001 v1. They are not an independent review." }).waitFor();
+    assert.deepEqual(drafts.writes().at(-1).body, { checks: ["source", "figures", "synthetic", "unreviewed"] });
+    await page.setViewportSize({ width: 320, height: 900 });
+    await fits(page, "kept checks");
+    await tall(page, "kept checks");
+    await context.close();
+
+    const again = await visit();
+    await again.page.getByText(/^You kept your four checks with this version on/).waitFor();
+    const [download] = await Promise.all([again.page.waitForEvent("download"), again.file.click()]);
+    assert.equal(download.suggestedFilename(), "gefi-stored-report-RPT-0001-v1.json");
+    assert.equal(JSON.parse(readFileSync(await download.path(), "utf8")).report.displayId, "RPT-0001");
+    assert.match(await again.note.innerText(), /SHA-256 [0-9a-f]{64}$/);
+    // A file that was changed on its way is not handed on.
+    drafts.state.file = (text) => text.replace("private report", "changed report");
+    let given = false;
+    again.page.on("download", () => (given = true));
+    await again.file.click();
+    await again.note.filter({ hasText: "does not match the digest" }).waitFor();
+    assert.equal(given, false);
+    await again.context.close();
+    report.steps.push("12 a stored draft: checks kept by keyboard only when all are ticked, the service's file downloaded on a later visit, a changed file refused");
+  }
+
   assert.deepEqual(errors, []);
   // Every personal request carried a request key on a write, and no request named a figure in its address.
-  for (const request of owner.state.requests) {
+  for (const request of owner.state.requests.filter((sent) => sent.path.startsWith("/v1/personal"))) {
     assert.doesNotMatch(request.path, /[?&=]|\d{5,}/, request.path);
     // Erasing needs no key: a repeat changes nothing.
     if (request.method === "POST" && !request.path.endsWith("/erasure")) assert.match(request.idempotencyKey ?? "", /^[0-9a-f-]{36}$/, `${request.path} carried a request key`);

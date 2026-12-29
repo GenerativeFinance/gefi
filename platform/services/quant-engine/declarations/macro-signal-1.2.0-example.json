@@ -1,0 +1,295 @@
+{
+  "input": {
+    "series": [
+      {
+        "id": "prices",
+        "theme": "inflation",
+        "sign": 1,
+        "scale": "0.1"
+      },
+      {
+        "id": "unemployment",
+        "theme": "growth",
+        "sign": -1,
+        "scale": "0.2"
+      }
+    ],
+    "releases": [
+      {
+        "series": "prices",
+        "period": "2025-01",
+        "value": "3.2",
+        "publishedOn": "2025-02-12"
+      },
+      {
+        "series": "unemployment",
+        "period": "2025-01",
+        "value": "4.0",
+        "publishedOn": "2025-02-07"
+      },
+      {
+        "series": "prices",
+        "period": "2025-02",
+        "value": "2.9",
+        "publishedOn": "2025-03-12"
+      },
+      {
+        "series": "unemployment",
+        "period": "2025-02",
+        "value": "4.2",
+        "publishedOn": "2025-03-07"
+      }
+    ],
+    "consensus": [
+      {
+        "series": "prices",
+        "period": "2025-01",
+        "value": "3.0",
+        "snapshotOn": "2025-02-10"
+      },
+      {
+        "series": "unemployment",
+        "period": "2025-01",
+        "value": "4.2",
+        "snapshotOn": "2025-02-05"
+      },
+      {
+        "series": "prices",
+        "period": "2025-02",
+        "value": "3.1",
+        "snapshotOn": "2025-03-10"
+      },
+      {
+        "series": "unemployment",
+        "period": "2025-02",
+        "value": "4.2",
+        "snapshotOn": "2025-03-05"
+      }
+    ],
+    "assets": [
+      {
+        "id": "dollar",
+        "exposures": {
+          "inflation": "1"
+        }
+      },
+      {
+        "id": "bonds",
+        "exposures": {
+          "inflation": "-1",
+          "growth": "-1"
+        }
+      },
+      {
+        "id": "shares",
+        "exposures": {
+          "growth": "1"
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": "february",
+        "signalOn": "2025-02-14",
+        "tradeOn": "2025-02-15",
+        "forwardReturns": {
+          "dollar": "0.01",
+          "bonds": "-0.02",
+          "shares": "0.03"
+        }
+      },
+      {
+        "id": "march",
+        "signalOn": "2025-03-14",
+        "tradeOn": "2025-03-15",
+        "forwardReturns": {
+          "dollar": "-0.01",
+          "bonds": "0.01",
+          "shares": "0.02"
+        }
+      }
+    ],
+    "policy": {
+      "tradeLagDays": 1,
+      "maxStalenessDays": 40,
+      "positionScale": "0.1",
+      "maxGrossPosition": "1",
+      "costPerUnitTurnover": "0.001"
+    },
+    "baselines": {
+      "unchangedExposure": {
+        "dollar": "0.5",
+        "bonds": "0",
+        "shares": "0"
+      },
+      "simpleSurpriseSeries": "prices"
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M55",
+    "modelVersion": "macro-signal-1.2.0",
+    "configurationSha256": "c11da01cc36658f243c7c33c8fc08d69226f4818992cb532896d464f4f029b0d",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "surprise": "consensus_deviation_per_declared_scale",
+      "position": "fraction_of_capital",
+      "returns": "fraction_per_event_window",
+      "turnover": "sum_abs_position_change",
+      "tradeLag": "calendar_days"
+    },
+    "vintagePolicy": "first_release_vs_pre_release_consensus; vintages_after_signal_invisible",
+    "missingValuePolicy": "series_without_visible_release_or_consensus_excluded_and_coverage_reported",
+    "permittedUse": "research_replay_only_not_investment_advice",
+    "tradeLagDays": 1,
+    "events": [
+      {
+        "id": "february",
+        "signalOn": "2025-02-14",
+        "tradeOn": "2025-02-15",
+        "inputsUsed": [
+          {
+            "series": "prices",
+            "period": "2025-01",
+            "firstReleaseValue": 3.2,
+            "firstPublishedOn": "2025-02-12",
+            "latestVintageOn": "2025-02-12",
+            "consensus": 3.0,
+            "standardisedSurprise": 2.0
+          },
+          {
+            "series": "unemployment",
+            "period": "2025-01",
+            "firstReleaseValue": 4.0,
+            "firstPublishedOn": "2025-02-07",
+            "latestVintageOn": "2025-02-07",
+            "consensus": 4.2,
+            "standardisedSurprise": -1.0
+          }
+        ],
+        "coverage": 1.0,
+        "themeScores": {
+          "growth": 1.0,
+          "inflation": 2.0
+        },
+        "grossScaleFactor": 1.0,
+        "positions": {
+          "dollar": 0.2,
+          "bonds": -0.3,
+          "shares": 0.1
+        },
+        "grossExposure": 0.6,
+        "netExposure": 0.0,
+        "turnover": 0.6,
+        "informationCoefficient": 0.5,
+        "grossReturn": 0.011,
+        "cost": 0.0006,
+        "netReturn": 0.0104,
+        "themeAttribution": {
+          "growth": 0.005,
+          "inflation": 0.006
+        },
+        "baselines": {
+          "unchangedExposure": 0.0045,
+          "simpleSurprise": 0.028
+        }
+      },
+      {
+        "id": "march",
+        "signalOn": "2025-03-14",
+        "tradeOn": "2025-03-15",
+        "inputsUsed": [
+          {
+            "series": "prices",
+            "period": "2025-02",
+            "firstReleaseValue": 2.9,
+            "firstPublishedOn": "2025-03-12",
+            "latestVintageOn": "2025-03-12",
+            "consensus": 3.1,
+            "standardisedSurprise": -2.0
+          },
+          {
+            "series": "unemployment",
+            "period": "2025-02",
+            "firstReleaseValue": 4.2,
+            "firstPublishedOn": "2025-03-07",
+            "latestVintageOn": "2025-03-07",
+            "consensus": 4.2,
+            "standardisedSurprise": 0.0
+          }
+        ],
+        "coverage": 1.0,
+        "themeScores": {
+          "growth": 0.0,
+          "inflation": -2.0
+        },
+        "grossScaleFactor": 1.0,
+        "positions": {
+          "dollar": -0.2,
+          "bonds": 0.2,
+          "shares": 0.0
+        },
+        "grossExposure": 0.4,
+        "netExposure": 0.0,
+        "turnover": 1.0,
+        "informationCoefficient": 0.5,
+        "grossReturn": 0.004,
+        "cost": 0.001,
+        "netReturn": 0.003,
+        "themeAttribution": {
+          "growth": 0.0,
+          "inflation": 0.004
+        },
+        "baselines": {
+          "unchangedExposure": -0.005,
+          "simpleSurprise": 0.016
+        }
+      }
+    ],
+    "summary": {
+      "events": 2,
+      "meanInformationCoefficient": 0.5,
+      "informationCoefficientCount": 2,
+      "turnover": 1.6,
+      "signal": {
+        "total": 0.0134,
+        "perEvent": {
+          "count": 2,
+          "mean": 0.0067,
+          "standardError": 0.0037
+        },
+        "maxDrawdown": 0.0
+      },
+      "unchangedExposure": {
+        "total": -0.0005,
+        "perEvent": {
+          "count": 2,
+          "mean": -0.00025,
+          "standardError": 0.00475
+        },
+        "maxDrawdown": 0.005
+      },
+      "simpleSurprise": {
+        "total": 0.044,
+        "perEvent": {
+          "count": 2,
+          "mean": 0.022,
+          "standardError": 0.006
+        },
+        "maxDrawdown": 0.0
+      },
+      "themeAttribution": {
+        "growth": 0.005,
+        "inflation": 0.01
+      }
+    },
+    "limitations": [
+      "Caller-supplied releases, consensus and returns; no data vendor provenance is verified",
+      "Linear theme mapping; no generated narrative replaces the empirical link",
+      "Full GF-M55 experiment not_run; complete-workload proof unsupported"
+    ]
+  }
+}

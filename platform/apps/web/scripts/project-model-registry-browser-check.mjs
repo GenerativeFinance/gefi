@@ -175,8 +175,11 @@ try {
   await page.reload();
   await page.getByTestId("registry-evidence").filter({ hasText: "5b90ae9f00d1" }).waitFor();
   assert.equal(await select.inputValue(), "alpha");
-  assert.deepEqual(calls.sort(), ["GET /v1/auth/me", "GET /v1/projects", "GET /v1/projects/alpha/model-registry", "GET /v1/projects/alpha/model-registry/runway-v1"].sort());
-  report.push("reload: same project alpha and version runway-v1 reopened with 4 GETs");
+  // The names of the two listed projects arrive beside the registry reads; nothing else is asked.
+  for (let tries = 0; tries < 50 && calls.length < 6; tries += 1) await wait(100);
+  assert.deepEqual(calls.sort(), ["GET /v1/auth/me", "GET /v1/projects", "GET /v1/projects/alpha/model-registry", "GET /v1/projects/alpha/model-registry/runway-v1",
+    "GET /v1/projects/alpha/name", "GET /v1/projects/beta/name"].sort());
+  report.push("reload: same project alpha and version runway-v1 reopened with 4 GETs and 2 name reads");
 
   // A version without bound evidence reports its blocked state and revoked activation, not a success.
   await versions.getByRole("button", { name: /version 1\.1\.0/ }).click();
