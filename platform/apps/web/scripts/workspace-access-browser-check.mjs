@@ -50,6 +50,9 @@ function json(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
+/** What /workspace/access lists for a person who is signed in (#1529). Nothing waits for anybody here. */
+const openWork = { "/v1/open-work": { decisions: [], unfinished: [] }, "/v1/report-questions": { unread: 0, items: [] }, "/v1/report-copies": { copies: [] } };
+
 const upstream = createServer(async (request, response) => {
   const token = request.headers.authorization;
   calls.push({
@@ -74,6 +77,7 @@ const upstream = createServer(async (request, response) => {
     return json(response, 200, { ...identity, email: "private@example.test" });
   if (request.url === "/v1/projects/beta/model-registry" && projects.includes("beta"))
     return json(response, 200, registry([]));
+  if (openWork[request.url]) return json(response, 200, openWork[request.url]);
   // Only alpha has a stored name. A name is asked for only after the service listed the project.
   if (/^\/v1\/projects\/[^/]+\/name$/.test(request.url)) {
     const projectId = decodeURIComponent(request.url.split("/")[3]);
@@ -457,7 +461,7 @@ try {
     assert.equal(await select.inputValue(), "beta");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const only = (from, to, readable) => assert.deepEqual([...new Set(calls.slice(from, to).map((call) => call.path))]
-      .filter((path) => !["/v1/auth/me", "/v1/projects", ...readable.map((id) => `/v1/projects/${id}/name`)].includes(path)), []);
+      .filter((path) => !["/v1/auth/me", "/v1/projects", ...Object.keys(openWork), ...readable.map((id) => `/v1/projects/${id}/name`)].includes(path)), []);
     only(start, removed, firstProjects);
     only(removed, undefined, projects);
     await target.press("Enter");

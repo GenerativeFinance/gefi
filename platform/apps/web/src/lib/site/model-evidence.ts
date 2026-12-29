@@ -53,7 +53,9 @@ const RegisterRow = z.object({
     status: Outcome, attemptStatuses: z.array(Outcome),
   }).passthrough().nullable(),
   referenceStudies: z.array(z.object({ studyId: z.string(), status: Outcome })),
-  declaredVersions: z.array(z.object({ version: z.string(), relation: z.string() }).passthrough()),
+  /** The accountable owner of each exact version (#1278, #2324): null when no current record names one. Not a review or an approval. */
+  declaredVersions: z.array(z.object({ version: z.string(), relation: z.string(),
+    ownership: z.enum(["assigned", "unassigned", "conflicting", "stale"]), owner: z.string().nullable() }).passthrough()),
   registeredStudies: z.array(z.object({
     studyId: z.string(), experimentId: z.string(), protocolFile: z.string(), protocolSha256: z.string(),
     discovery: z.enum(["attempts_read", "results_unread", "no_results"]),

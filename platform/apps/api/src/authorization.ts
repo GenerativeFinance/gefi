@@ -165,10 +165,20 @@ export function isJobObservationRoute(method: string, path: string) {
 /** Who may stop a job, besides needing `jobs:write` on its project. */
 export const JOB_CANCELLER_ROLES: readonly Principal["role"][] = ["owner", "admin", "analyst", "developer"];
 
-/** The jobs of one project: members read them, and those who may submit work may stop it (#1522). */
+/** The jobs of one project: members read them and their results, and those who may submit work may stop it (#1522). */
 export function isJobRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+)?$/.test(path) ||
-    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/cancellation$/.test(path);
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+(?:\/result)?)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+\/cancellation)?$/.test(path);
+}
+
+/** Quote, cap, cost and settlement of one job, and the organisation's spending budgets (#1523). Null for any other route. */
+export function spendRouteRoles(method: string, path: string): readonly Principal["role"][] | null {
+  const change = method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending\/(quotes|approvals|costs|settlement|invoice-comparisons)$/.exec(path)?.[1];
+  if (change === "quotes") return JOB_CANCELLER_ROLES;
+  if (change && change !== "approvals") return ["owner", "admin", "developer"];
+  if (change || method === "GET" && path === "/v1/spending-budgets" || method === "PUT" && /^\/v1\/spending-budgets\/[^/]+$/.test(path)) return ["owner", "admin"];
+  if (method === "GET" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending$/.test(path)) return ["owner", "admin", "analyst", "developer", "viewer", "regulator"];
+  return null;
 }
 
 export function isProjectEvidenceRoute(method: string, path: string) {
@@ -221,6 +231,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isBrowserSessionCreateRoute(method, path) || method === "POST" && path === "/v1/browser-sessions/current/revocations") return;
   // #1293: every member reads their own session and accepts the synthetic-data notice on it.
   if (method === "GET" && path === "/v1/browser-sessions/current" || method === "POST" && path === "/v1/browser-sessions/current/acknowledgements") return;
+  // #1529: every member reads which decisions wait for them. Only what their role and grants let them decide now is listed.
+  if (method === "GET" && path === "/v1/open-work") return;
   if (method === "POST" && /^\/v1\/users\/[^/]+\/browser-sessions\/revocations$/.test(path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
@@ -268,6 +280,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || JOB_CANCELLER_ROLES.includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  const spenders = spendRouteRoles(method, path);
+  if (spenders) {
+    if (spenders.includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if (isJobObservationRoute(method, path)) {
     if (["reviewer", "support"].includes(principal.role)) throw new AccessError(403, "permission_denied");
     if (method === "GET" || ["owner", "admin", "developer"].includes(principal.role)) return;
@@ -293,6 +310,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if(method==='GET'&&path==='/v1/entitlements')return;
   if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
+  // Who used how many AI tokens names people, so it is for the administrators.
+  if (method === "GET" && path === "/v1/usage/tokens" && ["owner", "admin"].includes(principal.role)) return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;

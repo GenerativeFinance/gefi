@@ -58,7 +58,7 @@ test('G01-S10: name and address matches come before synonym matches, in page ord
 });
 test('G01-S10: search lists every sidebar destination plus the search-only pages', () => {
   assert.equal(NAV.length, 10);
-  assert.equal(DESTINATIONS.length, 37);
+  assert.equal(DESTINATIONS.length, 38);
   assert.equal(SEARCH_ONLY.length, 4);
   assert.equal(SEARCH_PAGES.length, DESTINATIONS.length + SEARCH_ONLY.length);
   assert.equal(SEARCH_PAGES.filter(page => page.shownIn === 'search').length, 4);
@@ -66,7 +66,7 @@ test('G01-S10: search lists every sidebar destination plus the search-only pages
   // Search-only pages are not sidebar destinations, and every page names one of the sidebar sections.
   for (const page of SEARCH_ONLY) assert.ok(!DESTINATIONS.some(item => item.href === page.href), page.href);
   for (const page of SEARCH_PAGES) assert.ok(NAV.some(group => group.group === page.section), page.label);
-  assert.deepEqual(SEARCH_PAGES.slice(19, 23).map(page => page.label), ['Connections', 'Provider proposals', 'Dataset rights', 'Connector recovery']);
+  assert.deepEqual(SEARCH_PAGES.slice(20, 24).map(page => page.label), ['Connections', 'Provider proposals', 'Dataset rights', 'Connector recovery']);
   assert.equal(pagesFound(1), '1 page found');
   assert.equal(pagesFound(3), '3 pages found');
 });
@@ -74,7 +74,7 @@ test('every page that keeps records through the owner API is in the sidebar, onc
   const pages = { '/workspace/models': 'authorized-models', '/workspace/model-uses': 'model-uses', '/data/uploads': 'dataset-uploads', '/workspace/datasets': 'dataset-runs',
     '/workspace/runs': 'run-record', '/venture-round-pack': 'round-pack', '/reviews/cash': 'authorized-cash', '/reviews/bundle': 'evidence-review', '/workspace/jobs': 'project-jobs',
     '/reports/institutional': 'institutional-reports', '/funding/applications': 'funding-applications', '/governance/controls': 'controls',
-    '/workspace/access/people': 'organisation-people', '/admin/access': 'access-changes', '/admin/activity': 'activity', '/admin/activity/exports': 'audit-exports' };
+    '/workspace/access/people': 'organisation-people', '/admin/access': 'access-changes', '/admin/activity': 'activity', '/admin/activity/exports': 'audit-exports', '/admin/ai-tokens': 'ai-tokens' };
   for (const [href, key] of Object.entries(pages)) {
     assert.deepEqual(DESTINATIONS.filter(item => item.href === href).map(item => item.key), [key], href);
     const own = new URL(`../../app/(workspace)${href}/page.tsx`, import.meta.url);

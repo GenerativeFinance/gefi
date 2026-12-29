@@ -176,6 +176,13 @@
    "error": "Not done"
   },
   {
+   "route": "/admin/ai-tokens",
+   "signIn": "organization session",
+   "loading": "Reading token usage…",
+   "empty": "No AI use was reported for this month.",
+   "error": "Token usage could not be loaded"
+  },
+  {
    "route": "/funding/applications",
    "signIn": "organization session",
    "loading": "Loading…",
@@ -261,6 +268,30 @@
    "permission": "any grant on the project",
    "source": "domain_project_names",
    "test": "workspace-access-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "List what waits for the person and what they started and did not finish, each with a link to its exact record",
+   "call": "GET /v1/open-work",
+   "permission": "own decisions and own records, by current role and grants",
+   "source": "cash and evidence reviews, report, funding and file records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "List the report questions that wait for the person",
+   "call": "GET /v1/report-questions",
+   "permission": "own questions",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "List the report copies and notices that wait for the person",
+   "call": "GET /v1/report-copies",
+   "permission": "own copies",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/workspace/access/project",
@@ -436,6 +467,14 @@
    "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
    "permission": "models:read + runs:read + evidence:read + replay:read + replay:run + runs:write",
    "source": "domain_valuation_replays",
+   "test": "run-record-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/runs",
+   "action": "Read the model's own warnings, kept with the run",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "runs:read + the right to use the stored output",
+   "source": "stored output",
    "test": "run-record-browser-check.mjs"
   },
   {
@@ -628,7 +667,7 @@
    "call": "POST /v1/financial/cash-runs",
    "permission": "runs:write + runs:read + evidence:write + evidence:read + models:read",
    "source": "domain_cash_runs, artifacts",
-   "test": null
+   "test": "authorized-cash-browser-check.mjs"
   },
   {
    "route": "/reviews/record",
@@ -807,6 +846,22 @@
    "test": "personal-workspace-browser-check.mjs"
   },
   {
+   "route": "/workspace/personal",
+   "action": "Keep your own checks with a stored report draft",
+   "call": "POST /v1/personal/reports/:reportId/versions/:version/self-check",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Download a stored report draft",
+   "call": "GET /v1/personal/reports/:reportId/versions/:version/export",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks, personal_runs",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
    "route": "/data/uploads",
    "action": "List the projects the person can open",
    "call": "GET /v1/projects",
@@ -892,7 +947,7 @@
    "call": "POST /v1/projects/:projectId/dataset-uploads/expirations",
    "permission": "datasets:write",
    "source": "domain_dataset_upload_records",
-   "test": null
+   "test": "dataset-uploads-browser-check.mjs"
   },
   {
    "route": "/data/uploads",
@@ -988,7 +1043,7 @@
    "call": "POST /v1/projects/:projectId/reports/:reportId/withdrawal",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1020,7 +1075,7 @@
    "call": "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/revocation",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1060,7 +1115,7 @@
    "call": "POST /v1/projects/:projectId/run-impacts/:runId/releases",
    "permission": "runs:read + evidence:read + models:read + results:review; not the person who recorded it",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1100,7 +1155,7 @@
    "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1108,7 +1163,23 @@
    "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Read and save the files of a version",
+   "call": "GET /v1/projects/:projectId/reports/:reportId/files",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "See which reports and funding applications use a run",
+   "call": "GET /v1/projects/:projectId/run-impacts/:runId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "report and funding records",
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/admin/access",
@@ -1247,6 +1318,22 @@
    "test": "audit-exports-browser-check.mjs"
   },
   {
+   "route": "/admin/ai-tokens",
+   "action": "Read a month's AI token usage",
+   "call": "GET /v1/usage/tokens",
+   "permission": "owner or admin",
+   "source": "token allowance records; no AI provider is connected and no allowance is set",
+   "test": "token-usage-browser-check.mjs"
+  },
+  {
+   "route": "/admin/ai-tokens",
+   "action": "Show members by name",
+   "call": "GET /v1/members",
+   "permission": "owner or admin",
+   "source": "memberships",
+   "test": "token-usage-browser-check.mjs"
+  },
+  {
    "route": "/funding/applications",
    "action": "List projects",
    "call": "GET /v1/projects",
@@ -1348,7 +1435,7 @@
    "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal",
    "permission": "runs:read + evidence:read + evidence:write",
    "source": "domain_funding_records",
-   "test": null
+   "test": "funding-records-browser-check.mjs"
   },
   {
    "route": "/funding/applications",
@@ -1420,7 +1507,7 @@
    "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence-withdrawals",
    "permission": "runs:read + evidence:read + evidence:write",
    "source": "domain_control_records",
-   "test": null
+   "test": "control-register-browser-check.mjs"
   },
   {
    "route": "/governance/controls",
@@ -1549,14 +1636,14 @@
    "state": "No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example."
   },
   {
-   "need": "Resume the exact pending task",
+   "need": "Resume work that the person left unfinished themselves",
    "api": null,
-   "state": "No service lists a person's open work. /home links to places, not to tasks (#1529)."
+   "state": "Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529)."
   },
   {
    "need": "Submit a durable job",
-   "api": null,
-   "state": "No page and no public route. /workspace/jobs reopens and stops jobs; dispatch waits for #1521."
+   "api": "POST /v1/projects/:projectId/jobs",
+   "state": "No page calls it. The service offers it, and GET /v1/projects/:projectId/jobs/:jobId/result for the outcome, only where an operator has configured calculations (#1521). /workspace/jobs lists, reopens and stops jobs."
   },
   {
    "need": "Federation rounds, privacy budget and proof checks",
@@ -1578,5 +1665,342 @@
   "/reports/cash-receipt": "Compares two files on the reader's device. It shares a file with the cash review and sends no request.",
   "/integration-review": "Prints the capability register, which names service routes. It sends no request to them.",
   "/programme/recovery-check": "A test page. It asks a fixture route of the web app, which answers only when GEFI_RECOVERY_CHECK=1."
- }
+ },
+ "designs": [
+  {
+   "issue": 82,
+   "pages": [
+    "/workspace/models",
+    "/workspace/runs"
+   ],
+   "missing": "Any model but the ones with a fixed form; saved scenarios. /models and /scenarios show examples.",
+   "waitsFor": "an open pull request",
+   "detail": "#2200"
+  },
+  {
+   "issue": 83,
+   "pages": [
+    "/reviews/record",
+    "/reviews/bundle"
+   ],
+   "missing": "Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure.",
+   "waitsFor": "can be built now",
+   "detail": "after #2200, which changes the same page"
+  },
+  {
+   "issue": 85,
+   "pages": [
+    "/data/uploads",
+    "/workspace/datasets"
+   ],
+   "missing": "Allow an accepted file for a cash model. /data/rights is a preview in the browser.",
+   "waitsFor": "an open pull request",
+   "detail": "#2240, #2243, #2220"
+  },
+  {
+   "issue": 90,
+   "pages": [
+    "/funding/payouts"
+   ],
+   "missing": "Reward receipts, contribution evaluation and payouts.",
+   "waitsFor": "an owner decision",
+   "detail": "payment operation, approver and rail"
+  },
+  {
+   "issue": 92,
+   "pages": [],
+   "missing": "Rights decisions for the source register; no reviewer is named.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 94,
+   "pages": [
+    "/venture-round-pack",
+    "/workspace/runs",
+    "/reviews/bundle"
+   ],
+   "missing": "The older journey from the model builder to the report keeps its runs in the browser tab.",
+   "waitsFor": "an open pull request",
+   "detail": "#2169"
+  },
+  {
+   "issue": 95,
+   "pages": [
+    "/workspace/access",
+    "/sign-in"
+   ],
+   "missing": "Accept an invitation; say why access was refused. /onboarding shows an example.",
+   "waitsFor": "an open pull request",
+   "detail": "#2143, #1879"
+  },
+  {
+   "issue": 96,
+   "pages": [
+    "/design-system"
+   ],
+   "missing": "No service is needed. Keyboard focus and lost addresses remain.",
+   "waitsFor": "an open pull request",
+   "detail": "#2208, #1937"
+  },
+  {
+   "issue": 98,
+   "pages": [
+    "/reviews/bundle",
+    "/reviews/cash",
+    "/reviews/record"
+   ],
+   "missing": "The packet and the AI findings on /reviews are examples. No review provider is configured.",
+   "waitsFor": "a service route",
+   "detail": "for AI findings"
+  },
+  {
+   "issue": 99,
+   "pages": [
+    "/reports/scenario-narratives"
+   ],
+   "missing": "Set up and sample generated scenarios; quantiles and paths.",
+   "waitsFor": "a service route",
+   "detail": "comparison of stored runs is in #2200"
+  },
+  {
+   "issue": 100,
+   "pages": [
+    "/data/uploads"
+   ],
+   "missing": "Register a provider, connect it, renew its credentials, share and measure use.",
+   "waitsFor": "a service route",
+   "detail": null
+  },
+  {
+   "issue": 101,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "/evidence calls no service. Proof receipts and the privacy budget are not shown.",
+   "waitsFor": "an owner decision",
+   "detail": "federation and privacy claims are deferred"
+  },
+  {
+   "issue": 102,
+   "pages": [
+    "/federations"
+   ],
+   "missing": "Setup, readiness, rounds and recovery.",
+   "waitsFor": "an owner decision",
+   "detail": "deferred until a consortium exists"
+  },
+  {
+   "issue": 103,
+   "pages": [
+    "/evaluation",
+    "/evaluation/evidence"
+   ],
+   "missing": "Backtests of a project; the recorded experiment results of a project.",
+   "waitsFor": "an open pull request",
+   "detail": "#2051, #2237; the experiment list can be built now"
+  },
+  {
+   "issue": 106,
+   "pages": [
+    "/marketplace"
+   ],
+   "missing": "Listings, licences, entitlements and publishing.",
+   "waitsFor": "an owner decision",
+   "detail": "the marketplace is closed for now"
+  },
+  {
+   "issue": 108,
+   "pages": [
+    "/reports/institutional",
+    "/reports/documents"
+   ],
+   "missing": "Save a corrected draft. The builder on /reports works in the browser tab only.",
+   "waitsFor": "can be built now",
+   "detail": null
+  },
+  {
+   "issue": 112,
+   "pages": [
+    "/admin",
+    "/admin/access",
+    "/admin/activity",
+    "/admin/activity/exports"
+   ],
+   "missing": "Moderation, appeals, support and security cases.",
+   "waitsFor": "a service route",
+   "detail": null
+  },
+  {
+   "issue": 1259,
+   "pages": [
+    "/resources/evidence-labels"
+   ],
+   "missing": "Correct the design board.",
+   "waitsFor": "an open pull request",
+   "detail": "#2199"
+  },
+  {
+   "issue": 1260,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "The page exists. Its design board is out of date and the hand check is not recorded.",
+   "waitsFor": "an open pull request",
+   "detail": "#2193"
+  },
+  {
+   "issue": 1261,
+   "pages": [
+    "/venture-round-pack"
+   ],
+   "missing": "The page exists. Its design board is out of date; the trace of each figure and the hand check are not recorded.",
+   "waitsFor": "an open pull request",
+   "detail": "#2193"
+  },
+  {
+   "issue": 1280,
+   "pages": [
+    "/resources/evidence-labels"
+   ],
+   "missing": "The claims lint on the model cards.",
+   "waitsFor": "an open pull request",
+   "detail": "#2117, #2156"
+  },
+  {
+   "issue": 1281,
+   "pages": [],
+   "missing": "Owners and evidence for the most urgent security rows.",
+   "waitsFor": "a person or reviewer",
+   "detail": "inventory in #2234"
+  },
+  {
+   "issue": 1282,
+   "pages": [],
+   "missing": "A published security contact and response time, and a practice run.",
+   "waitsFor": "an owner decision",
+   "detail": "mailbox and commitment"
+  },
+  {
+   "issue": 1283,
+   "pages": [],
+   "missing": "A plan made with real credentials, and its review.",
+   "waitsFor": "infrastructure",
+   "detail": "cloud project, credentials and spending"
+  },
+  {
+   "issue": 1284,
+   "pages": [],
+   "missing": "Deployment, sign-in and a run on staging.",
+   "waitsFor": "infrastructure",
+   "detail": "job record in #2154"
+  },
+  {
+   "issue": 1286,
+   "pages": [],
+   "missing": "Somebody to sign for findings without a fix.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 1287,
+   "pages": [],
+   "missing": "An external test and the decision to open.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 1291,
+   "pages": [],
+   "missing": "Archive old claims and the old task list.",
+   "waitsFor": "an open pull request",
+   "detail": "#2158"
+  },
+  {
+   "issue": 1292,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "A browser check that opens a second model.",
+   "waitsFor": "an open pull request",
+   "detail": "#2163"
+  },
+  {
+   "issue": 1294,
+   "pages": [
+    "/venture-round-pack"
+   ],
+   "missing": "Nothing was found missing. The whole journey now runs by keyboard only.",
+   "waitsFor": "an owner decision",
+   "detail": "whether the issue is accepted"
+  },
+  {
+   "issue": 1295,
+   "pages": [
+    "/reviews/bundle"
+   ],
+   "missing": "The page exists. Two of its design documents are missing.",
+   "waitsFor": "can be built now",
+   "detail": "documents only"
+  },
+  {
+   "issue": 1529,
+   "pages": [
+    "/home",
+    "/workspace/access"
+   ],
+   "missing": "What waits for the person, and the files, reports and applications they left unfinished, are listed. An open calculation is not, and the start page keeps its present form.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review"
+  },
+  {
+   "issue": 1530,
+   "pages": [
+    "/models/builder",
+    "/scenarios"
+   ],
+   "missing": "Metrics, drafts and comparisons that belong to stored runs.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review and a rounding rule"
+  },
+  {
+   "issue": 1531,
+   "pages": [
+    "/reviews/record"
+   ],
+   "missing": "Study sessions with people.",
+   "waitsFor": "a person or reviewer",
+   "detail": "research owner and participants"
+  },
+  {
+   "issue": 1532,
+   "pages": [
+    "/learn",
+    "/learn/paths",
+    "/learn/cash-timing"
+   ],
+   "missing": "Saved progress, attempts, scores and the check after seven days.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review, then a service route"
+  },
+  {
+   "issue": 1533,
+   "pages": [
+    "/resources/model-guides",
+    "/workspace/models"
+   ],
+   "missing": "The guide of the time beside each stored result.",
+   "waitsFor": "an owner decision",
+   "detail": "eligible workflow and reviewer; inventory in #2202"
+  },
+  {
+   "issue": 1534,
+   "pages": [
+    "/publications"
+   ],
+   "missing": "Corrections and withdrawals that reach every copy; search by kind.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review and a reviewer"
+  }
+ ]
 }

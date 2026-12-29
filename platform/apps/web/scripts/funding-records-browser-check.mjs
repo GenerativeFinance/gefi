@@ -86,9 +86,21 @@ try {
   await form.getByRole("button", { name: "Add statement" }).click();
   const claim = form.getByRole("group", { name: "Statement 1" });
   await claim.getByLabel("Statement", { exact: true }).fill("Cash falls below the reserve"); await claim.getByLabel("Who answers for it").fill("finance");
+  const sent = finance.waitForRequest(request => request.method() === "POST" && request.url().endsWith("/funding/applications"));
   await form.getByRole("button", { name: "Save the application" }).click();
   await said(finance, "Saved as a draft.");
+  const firstDraft = (await sent).postDataJSON();
   const selected = page => page.getByRole("article", { name: "Selected application" }), makes = page => part(page, "Prepare").getByRole("button", { name: "Make the file for the funder" });
+  // The address names the open application, so a new visit opens it again.
+  assert.equal(new URL(finance.url()).searchParams.get("application"), "pilot");
+  const again = await as("finance", 320); await again.goto(finance.url()); await selected(again).waitFor();
+  // So does the preparer's own list of unfinished work.
+  await again.goto(`${base}/workspace/access`);
+  await again.getByRole("list", { name: "Your unfinished work" }).getByRole("link", { name: /^Finish a funding application\W+pilot$/ }).waitFor();
+  assert.ok(await again.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lists fit at 320 px");
+  await again.screenshot({ path: `${output}/unfinished-320.png`, fullPage: true });
+  await again.getByRole("link", { name: /^Finish a funding application\W+pilot$/ }).click();
+  await selected(again).waitFor(); await again.context().close();
   const view = selected(finance).getByRole("group", { name: "What the funder would get" });
   assert.match(await view.innerText(), /Other project costs[\s\S]*400\.00/);
   assert.doesNotMatch(await view.innerText(), /Salary|Supplier/);
@@ -174,6 +186,20 @@ try {
   const end = await state();
   assert.deepEqual([end.stage, end.cashAvailableChangeMinor, end.obligations[0].state], ["awarded", "0", "met"]);
   await finance.screenshot({ path: `${output}/award.png`, fullPage: true });
+
+  // A second draft is dropped with a reason. It stays on record as withdrawn, can no longer be corrected or filed, and the first is untouched.
+  const spare = JSON.parse(JSON.stringify(firstDraft).replaceAll('"pilot"', '"spare"'));
+  assert.equal((await api("finance", `/v1/projects/${project}/funding/applications`, spare)).status, 201);
+  const link = await as("finance");
+  await link.goto(`${base}/funding/applications?project=${project}&application=spare`);
+  await selected(link).getByText("Drop this application", { exact: true }).click();
+  await selected(link).getByLabel("Reason", { exact: true }).fill("The call was cancelled");
+  await selected(link).getByRole("button", { name: "Withdraw for good" }).click();
+  await said(link, "Withdrawn.");
+  await part(link, "Prepare").waitFor({ state: "detached" });
+  await link.context().close();
+  assert.equal((await api("finance", `/v1/projects/${project}/funding/applications/spare`)).body.stage, "withdrawn");
+  assert.equal((await state()).stage, "awarded");
 
   // A person whose project access ends loses the content at the next action.
   await open(checker);

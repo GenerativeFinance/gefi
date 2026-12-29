@@ -9,7 +9,7 @@ import { FundingApplication } from "./funding-application";
 import { ApplicationForm } from "./funding-application-form";
 import { FundingGaps } from "./funding-gaps";
 import { ServiceProblem } from "./service-problem";
-import { UnlistedProject, useProjectAddress } from "./use-project-address";
+import { addressedRecord, nameRecord, UnlistedProject, useProjectAddress } from "./use-project-address";
 
 export function FundingRecords() { return <Suspense fallback={<p className="sm">Loading…</p>}><Funding /></Suspense>; }
 function Funding() {
@@ -31,7 +31,7 @@ function Funding() {
 
 function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
   const base = `/v1/projects/${encodeURIComponent(projectId)}/funding`;
-  const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(""), [opened, setOpened] = useState(0), [error, setError] = useState(""), [message, setMessage] = useState("");
+  const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(() => addressedRecord("application")), [opened, setOpened] = useState(0), [error, setError] = useState(""), [message, setMessage] = useState("");
   const shownGap = useRef<string | null>(null);
   useEffect(() => { shownGap.current = gap?.id ?? null; }, [gap]);
   const refresh = useCallback(async () => {
@@ -47,6 +47,7 @@ function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
     setLists(null); setGap(null); setOpenId(""); setError(!gaps.ok ? gaps.error : !applications.ok ? applications.error : "");
   }, [base]);
   useEffect(() => { void refresh(); }, [refresh]);
+  const show = (id: string) => { setOpenId(id); nameRecord("application", id); };
   const source = gap?.gap.sources.dated;
   return <>
     <div role="alert">{error && <ServiceProblem code={error} explain={explainFunding} onRetry={lists ? undefined : () => { setError(""); void refresh(); }} />}</div>
@@ -54,9 +55,9 @@ function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
     {lists && <>
       <FundingGaps base={base} gaps={lists.gaps} gap={gap} onGap={setGap} onChanged={refresh} onError={code => { setError(code); setMessage(""); }} />
       <section className="card col" aria-labelledby="applications" style={{ minWidth: 0 }}><h2 className="b" id="applications">Applications</h2>
-        {lists.applications.length ? <ul className="sm col" aria-label="Applications">{lists.applications.map(row => <li key={row.applicationId}><button type="button" className="btn s wrap" aria-pressed={openId === row.applicationId} onClick={() => { setOpenId(row.applicationId); setOpened(opened + 1); setError(""); setMessage(""); void refresh(); }}>{row.applicationId}</button> {STAGE[row.stage] ?? row.stage}</li>)}</ul> : <p className="sm mu">No application yet.</p>}
+        {lists.applications.length ? <ul className="sm col" aria-label="Applications">{lists.applications.map(row => <li key={row.applicationId}><button type="button" className="btn s wrap" aria-pressed={openId === row.applicationId} onClick={() => { show(row.applicationId); setOpened(opened + 1); setError(""); setMessage(""); void refresh(); }}>{row.applicationId}</button> {STAGE[row.stage] ?? row.stage}</li>)}</ul> : <p className="sm mu">No application yet.</p>}
         {gap && source ? !me ? <p className="sm">Your role cannot start an application here.</p> : <details><summary className="sm b">Start an application from the open calculation</summary><ApplicationForm key={gap.id} base={base} projectId={projectId} me={me} cited={{ raw: gap.raw, sha256: gap.gap.calculationSha256, currency: source.currency, digits: source.minorDigits }} onError={setError}
-          onSaved={async saved => { setMessage("Saved as a draft."); setOpenId(saved.applicationId); await refresh(); }} /></details> : <p className="sm">Open a calculation above to start an application from it.</p>}
+          onSaved={async saved => { setMessage("Saved as a draft."); show(saved.applicationId); await refresh(); }} /></details> : <p className="sm">Open a calculation above to start an application from it.</p>}
       </section>
       {openId && <FundingApplication key={`${openId} ${opened}`} base={base} projectId={projectId} applicationId={openId} onChanged={refresh} onError={setError} onMessage={setMessage} />}
     </>}

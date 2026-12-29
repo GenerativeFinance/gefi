@@ -14,6 +14,8 @@
 // keeps focus and says what it found; it is not offered where the answer is a standing one. 9 the sign-in page a
 // signed-out person is sent to, where no provider is configured: both ways in, one sentence, and the way back.
 // 10 erasing a run removes the figures of every version and nothing else, and no failure reads as erased.
+// 12 a stored draft (answered by scripts/fixtures/personal-drafts.mjs): its checks are kept only once every one is ticked,
+// its file is downloaded with the service's digest, a changed file is refused, and a new visit still offers the file.
 // 11 the home view as one overview: report drafts, projects and history beside the runs, each with its own recovery.
 // Private report (?view=report): with two versions saved, v1 is picked from the list (no text field for an id),
 // previewed, the owner's checks are ticked and the JSON is downloaded; its source ids and figures equal v1. Choosing
@@ -29,6 +31,10 @@ import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { INPUT_IDS, NOTICE_VERSION, startPersonalOwner } from "./fixtures/personal-owner.mjs";
+
+// The drafts fixture holds its answers to the shared contract, whose TypeScript sources plain Node reads through this hook.
+await import("./ts-extension-hook.mjs");
+const { draftService } = await import("./fixtures/personal-drafts.mjs");
 
 const evidence = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-personal-workspace";
 mkdirSync(evidence, { recursive: true });
@@ -1433,6 +1439,8 @@ try {
     await page.getByText("You have no project yet.").waitFor();
     owner.state.projects.set("simulated-subject-b", [{ id: "synthetic-project-of-b", name: "Synthetic fund of B" }]);
     await page.route(/\/v1\/projects$/, async (route) => {
+      // The application header asks for the projects too, before the workspace is open. The other account signs in after that.
+      if (!(await page.evaluate(() => document.querySelector('[data-testid="personal-workspace"]')?.getAttribute("data-access") === "ok"))) return route.fallback();
       await context.unroute(PROXIED);
       await context.route(PROXIED, (next) => next.continue({ headers: { ...next.request().headers(), authorization: "Bearer person-b" } }));
       await route.continue({ headers: { ...route.request().headers(), authorization: "Bearer person-b" } });
@@ -1442,6 +1450,58 @@ try {
     assert.doesNotMatch(await text(page), /fund of B|synthetic-project-of-b/);
     await context.close();
     report.steps.push("11 the home view lists runs, report drafts, projects with links to their files, jobs and reports, and the person's own history; each list fails and recovers alone by keyboard; another account's projects are never shown");
+  }
+
+  // 12. A stored draft keeps the person's checks, and the service's own file of it can be downloaded, also on a later visit.
+  {
+    const kept = rowsOf("simulated-subject-a").filter((row) => !row.erasedAt).map((row) => `RUN-${String(row.runNumber).padStart(4, "0")}`)[0];
+    const drafts = draftService({ versions: [`${kept}/1`] });
+    const visit = async () => {
+      const { context, page } = await session("person-a");
+      await page.route(/\/api\/control\/v1\/personal\/reports/, async (route) => {
+        const request = route.request(), body = request.postData();
+        const [status, answer, more] = drafts.handle(request.method(), new URL(request.url()).pathname.replace("/api/control", ""), { idempotencyKey: request.headers()["idempotency-key"] }, body ? JSON.parse(body) : undefined);
+        await route.fulfill({ status, headers: { "content-type": "application/json", ...more }, body: typeof answer === "string" ? answer : JSON.stringify(answer) });
+      });
+      await page.goto(`${base}/workspace/personal?view=report&run=${kept}&v=1`);
+      await page.getByTestId("personal-report-versions").getByRole("radio", { name: /^v1 ·/, checked: true }).waitFor();
+      return { context, page, note: page.getByTestId("personal-report-drafts-note"), keep: page.getByTestId("personal-report-keep-checks"), file: page.getByTestId("personal-report-stored-file") };
+    };
+    const { context, page, note, keep, file } = await visit();
+    await page.getByTestId("personal-report-drafts-save").click();
+    await note.filter({ hasText: "Saved to My workspace · RPT-0001 v1." }).waitFor();
+    // Before every check is ticked the button says why and sends nothing.
+    assert.equal(await keep.getAttribute("aria-disabled"), "true");
+    await keep.dispatchEvent("click");
+    assert.equal(drafts.writes().length, 1);
+    assert.equal(await file.count(), 0);
+    await page.getByTestId("personal-report-preview-button").click();
+    await page.getByTestId("personal-report-checks").waitFor();
+    for (const box of await page.getByTestId("personal-report-checks").getByRole("checkbox").all()) await box.check();
+    await keep.focus();
+    await page.keyboard.press("Enter");
+    await note.filter({ hasText: "Your checks are kept with RPT-0001 v1. They are not an independent review." }).waitFor();
+    assert.deepEqual(drafts.writes().at(-1).body, { checks: ["source", "figures", "synthetic", "unreviewed"] });
+    await page.setViewportSize({ width: 320, height: 900 });
+    await fits(page, "kept checks");
+    await tall(page, "kept checks");
+    await context.close();
+
+    const again = await visit();
+    await again.page.getByText(/^You kept your four checks with this version on/).waitFor();
+    const [download] = await Promise.all([again.page.waitForEvent("download"), again.file.click()]);
+    assert.equal(download.suggestedFilename(), "gefi-stored-report-RPT-0001-v1.json");
+    assert.equal(JSON.parse(readFileSync(await download.path(), "utf8")).report.displayId, "RPT-0001");
+    assert.match(await again.note.innerText(), /SHA-256 [0-9a-f]{64}$/);
+    // A file that was changed on its way is not handed on.
+    drafts.state.file = (text) => text.replace("private report", "changed report");
+    let given = false;
+    again.page.on("download", () => (given = true));
+    await again.file.click();
+    await again.note.filter({ hasText: "does not match the digest" }).waitFor();
+    assert.equal(given, false);
+    await again.context.close();
+    report.steps.push("12 a stored draft: checks kept by keyboard only when all are ticked, the service's file downloaded on a later visit, a changed file refused");
   }
 
   assert.deepEqual(errors, []);

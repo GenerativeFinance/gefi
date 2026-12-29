@@ -5,9 +5,10 @@ import type { z } from "zod";
 import { cashCall, formatMinor, projectsResponse } from "@/lib/m8/authorized-cash";
 import { endsReading, acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
 import { ReportSchedules } from "./report-schedules";
+import { ReportFiles, RunUses } from "./institutional-report-reads";
 import { ServiceProblem } from "./service-problem";
 import { StatePanel } from "./state-panel";
-import { UnlistedProject, useProjectAddress } from "./use-project-address";
+import { addressedRecord, nameRecord, UnlistedProject, useProjectAddress } from "./use-project-address";
 import { usePost } from "./use-report-post";
 
 const day = (iso: string) => iso.slice(0, 10);
@@ -32,18 +33,23 @@ function Reports() {
   /** A refused read clears what was shown: the reader may no longer be allowed to see it. A refused action does not. */
   const refuse = (code: string, status: number, reading = true) => { setError(code); setMessage(""); if (endsReading(status, code, reading)) { setReport(null); setPreview(null); } };
 
-  async function choose(id: string) {
+  /** Whether the project is open now: it was read, and no other choice was made meanwhile. */
+  async function choose(id: string): Promise<boolean> {
     const epoch = ++selection.current;
     remember(id); setProjectId(id); setListed(false); setReports([]); setReport(null); setPreview(null); setError(""); setMessage("");
-    if (!id) return;
+    if (!id) return false;
     const result = await cashCall(`/v1/projects/${encodeURIComponent(id)}/reports`, reportsResponse);
-    if (selection.current !== epoch) return;
+    if (selection.current !== epoch) return false;
     if (result.ok) { setReports(result.data.reports); setListed(true); } else refuse(result.error, result.status);
+    return result.ok;
   }
-  const [listed, setListed] = useState(false), { remember, unlisted } = useProjectAddress(projects, projectId, id => void choose(id));
+  const [listed, setListed] = useState(false), { remember, unlisted } = useProjectAddress(projects, projectId, id => {
+    const asked = addressedRecord("report");
+    void choose(id).then(chosen => { if (chosen && asked) void open(asked, id); });
+  });
   async function open(reportId: string, project = projectId) {
     const epoch = ++selection.current;
-    setError(""); setMessage(""); setPreview(null); setReport(null);
+    setError(""); setMessage(""); setPreview(null); setReport(null); nameRecord("report", reportId);
     const result = await cashCall(`/v1/projects/${encodeURIComponent(project)}/reports/${reportId}`, reportResponse);
     if (selection.current !== epoch) return;
     if (result.ok) setReport(result.data); else refuse(result.error, result.status);
@@ -55,7 +61,7 @@ function Reports() {
     setBusy(false);
     if (selection.current !== epoch) return;
     if (!result.ok) return refuse(result.error, result.status, false);
-    setReport(result.data); setPreview(null); setMessage(done);
+    setReport(result.data); setPreview(null); setMessage(done); nameRecord("report", result.data.reportId);
     const list = await cashCall(base, reportsResponse);
     if (selection.current === epoch && list.ok) setReports(list.data.reports);
   }
@@ -118,6 +124,7 @@ function Reports() {
         <Figures projection={report.projection} />
         <ul className="xs mu">{report.limitations.map(text => <li key={text}>{text}</li>)}</ul>
       </section>
+      <ReportFiles key={`${report.reportId} ${report.revision} ${report.status}`} base={base} reportId={report.reportId} revision={report.revision} released={report.status === "released"} />
       <section className="card col" aria-labelledby="report-review">
         <h2 className="b" id="report-review">Review</h2>
         <p className="sm">{report.review.approvals.length} of {report.review.approvalsRequired} required approvals. {report.review.dissentRule === "blocks" ? "One disagreement stops the report." : "A disagreement is recorded and shown with the report."}</p>
@@ -195,6 +202,7 @@ function Reports() {
             <SourceFields /><label className="col sm">What was wrong<input className="btn" name="reason" required maxLength={2000} /></label>
             <button className="btn wrap" disabled={busy}>Prepare corrected version</button>
           </form></details>
+        <RunUses key={`${report.source.runId} ${report.status}`} projectId={report.projectId} runId={report.source.runId} />
         {report.blocked.includes("source_held") ? <details><summary className="sm b">Clear the recorded error</summary>
           <form className="col" onSubmit={submit(form => mark("releases", { reason: field(form, "reason") }))}>
             <label className="col sm">Why the run is right<input className="btn" name="reason" required maxLength={2000} /></label>

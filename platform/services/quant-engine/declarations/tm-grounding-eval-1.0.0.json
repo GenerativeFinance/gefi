@@ -1,0 +1,1071 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-transaction-monitoring-explainer",
+  "experimentId": "GF-M11",
+  "issue": 124,
+  "producer": {
+    "version": "tm-grounding-eval-1.0.0",
+    "modelVersionId": "tm-grounding-eval-1_0_0",
+    "module": "gefi_quant.tm_grounding_eval",
+    "entry": "gefi_quant.tm_grounding_eval.evaluate_cases",
+    "path": "services/quant-engine/gefi_quant/tm_grounding_eval.py",
+    "sha256": "5a5c97b3f8c2c932eac7f7aee5669903e4df70f27c887895d14cb4a4c0539203",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/tm_explainer.py",
+        "sha256": "447c06e8bfc6f7595f305e46cd1178d0f2407fc4e1774ce859d64921be79ab2f"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "operationScope": "labelled_sentence_scoring_of_the_grounding_checker",
+  "units": {
+    "counts": "integers (sentences or cases)",
+    "rates": "{numerator, denominator} as counted, not reduced",
+    "amountMinor": "signed minor currency units (integer string); positive is inbound"
+  },
+  "horizon": {
+    "scope": "One frozen set of labelled cases per call. Each alert has its own information cutoff. Labels carry no date.",
+    "limits": "inputSchema admits 1 to 500 cases with 1 to 200 sentences each. The producer itself has no case limit."
+  },
+  "rounding": "None. Rates keep their counted numerator and denominator.",
+  "missingValues": {
+    "rates": "A rate with a zero denominator is null.",
+    "unresolved": "When the checker refuses a whole case, each of its sentences counts as unresolved. They stay in the denominators and never count as caught.",
+    "rationale": "Optional text for each label. It is not used."
+  },
+  "refusals": {
+    "typed": "Invalid input raises a NumericalError with a code and a field. errors.codes lists every code this entry can raise.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no metric. The other input fields are not validated in that case.",
+    "caseErrors": "A code raised by the checker for one case is not raised by this entry. It is returned as caseError on each sentence of that case. errors.caseCodes lists those codes.",
+    "draft": "inputSchema requires a draft with at least one sentence and requestedAssurance none in every nested alert. Without them the producer raises an untyped TypeError or KeyError."
+  },
+  "permittedUse": [
+    "Score the pinned grounding checker on a frozen labelled set, for a reviewer of the checker, on synthetic or permitted research cases."
+  ],
+  "prohibitedUses": [
+    "Reporting the rates as checker accuracy on real analyst drafts.",
+    "Tuning the checker on a set and then reporting the same set as held out.",
+    "Sharing the result where the case text itself may not be shared.",
+    "Closing, escalating, filing or changing an alert on the result.",
+    "Accepting a checker, mapping or analyst process for use on these rates. No acceptance threshold is registered.",
+    "Use on real alerts, analyst records or personal data without separate authorization."
+  ],
+  "limitations": [
+    "The checker declares no review findings, so it cannot abstain. A sentence labelled review can be caught but never matches exactly.",
+    "Any finding counts as a catch, including one that does not point at the real error. The retained results contain such catches.",
+    "The findings come from the pinned tm_explainer.py. The version string tm-explainer-1.2.0 has covered more than one set of bytes, so compare results only under the same pinned digest.",
+    "Each result row returns the sentence text and citations as supplied. A sensitive value in a draft is therefore repeated in the output, even when the checker reports sensitive_data_exposure for it.",
+    "setSha256 is echoed and not compared with the cases.",
+    "A decision and a category that do not belong together, such as reject with supported, are accepted.",
+    "The producer raises an untyped TypeError for a case with a null draft and no labels, and an untyped KeyError for a nested requestedAssurance of proof_required. inputSchema refuses both."
+  ],
+  "errors": {
+    "codes": {
+      "ASSURANCE_POLICY": "requestedAssurance is not an allowed value.",
+      "CASE_COUNT": "cases is empty, too long or not a list.",
+      "DUPLICATE_CASE_ID": "Two cases have the same id.",
+      "INPUT_FIELDS": "An object is missing a field, has an unknown field, or is not an object.",
+      "INVALID_ID": "An id is not 1 to 128 letters, digits or _ . : - characters.",
+      "INVALID_JSON_INPUT": "The input holds a value JSON cannot represent, such as NaN.",
+      "INVALID_LABEL": "A label is missing, unknown, repeated or of the wrong type.",
+      "LABEL_COVERAGE": "The labels of a case do not match its draft sentences one to one."
+    },
+    "caseCodes": {
+      "AMOUNT_RANGE": "An amount or a sum of amounts is outside the signed 64-bit range.",
+      "ASSURANCE_POLICY": "requestedAssurance is not an allowed value.",
+      "CURRENCY_MISMATCH": "A transaction currency differs from the alert currency.",
+      "DUPLICATE_RULE_ID": "A rule id is repeated.",
+      "DUPLICATE_TRANSACTION_ID": "A transaction id is repeated, in the transactions or in one rule.",
+      "INPUT_FIELDS": "An object is missing a field, has an unknown field, or is not an object.",
+      "INVALID_AMOUNT": "An amount is not an integer string of at most 19 digits, or a sum of transaction amounts has 20 or more digits.",
+      "INVALID_CITATIONS": "citations is not a list of at most 50 ids.",
+      "INVALID_CURRENCY": "A currency is not three capital letters.",
+      "INVALID_DATE": "A date is not a real YYYY-MM-DD calendar date.",
+      "INVALID_DESCRIPTION": "A description is not a string of at most 1000 characters.",
+      "INVALID_DISPOSITION": "An alert disposition is not an allowed value.",
+      "INVALID_EVIDENCE_KIND": "availableEvidence is not a list of distinct known kinds.",
+      "INVALID_ID": "An id is not 1 to 128 letters, digits or _ . : - characters.",
+      "INVALID_INTEGER": "An integer setting has the wrong type or is out of range.",
+      "INVALID_METRIC": "A rule metric is not sum_amount, max_amount or count.",
+      "INVALID_SENSITIVE_VALUES": "sensitiveValues is not a list of at most 500 distinct strings of 3 to 256 characters.",
+      "INVALID_TEXT": "A sentence is not a string of 1 to 2000 characters.",
+      "NEGATIVE_DOMAIN": "A value that must not be negative is negative.",
+      "PERIOD_ORDER": "An alert period ends before it starts.",
+      "RECORDED_BEFORE_VALUE_DATE": "A transaction was recorded before its value date.",
+      "RULE_COUNT": "An alert does not have 1 to 100 rules.",
+      "RULE_TRANSACTION_COUNT": "A rule does not cite 1 to 5000 transactions.",
+      "SENSITIVE_IDENTIFIER": "A sensitive value appears inside an alert, transaction, source, rule or typology id, or the currency.",
+      "SENTENCE_COUNT": "A draft does not have 1 to 200 sentences.",
+      "TEMPLATE_GROUNDING_FAILURE": "The checker rejects its own template text, for example because a sensitive value is an ordinary word in it.",
+      "TRANSACTION_COUNT": "An alert does not have 1 to 5000 transactions.",
+      "TRANSACTION_OUTSIDE_PERIOD": "A value date is outside the alert period.",
+      "UNKNOWN_TRANSACTION": "A rule cites a transaction that is not in the alert.",
+      "ZERO_AMOUNT": "A transaction amount is zero."
+    }
+  },
+  "evidence": {
+    "productAvailability": "planned",
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_tm_grounding_eval.py",
+      "evaluation/tests/test_evaluator_declarations_a.py"
+    ],
+    "declarationExample": {
+      "path": "services/quant-engine/declarations/tm-grounding-eval-1.0.0-example.json",
+      "sha256": "d06dbe31ffdf78cd4f0de5e02332a3159104e783755fa44e57e6066fed6f7be1",
+      "data": "synthetic",
+      "derivation": "S1 is clean and S2 has an unsupported amount. S3 matches no pattern and is missed. S4 is true, but the checker reads 2 and 2026 in the long date as unsupported numbers. G2 has a period that ends before it starts, so its sentence is unresolved."
+    },
+    "blindedSet": {
+      "protocol": {
+        "path": "services/quant-engine/tests/tm-grounding-eval-protocol.json",
+        "sha256": "66fe1d0fab1b0fcdcd5296839001fb30476bb652e951ca212085fa7e772d16a5"
+      },
+      "cases": {
+        "path": "services/quant-engine/tests/tm-grounding-blinded-cases.json",
+        "sha256": "f3d0562c641bd63eab5a277179a8117e42ce298cb00237b57ef4935812bd8a5f"
+      },
+      "freeze": {
+        "path": "services/quant-engine/tests/tm-grounding-blinded-freeze.json",
+        "sha256": "d44a488c6e646e9f31069923c57f2d1b8cc038b395f8cda7800ddcc9f6fc0bfb"
+      },
+      "baseline": {
+        "path": "services/quant-engine/tests/results/tm-grounding-blinded-1.1.0.json",
+        "sha256": "4cbce56268fc2be3a3901522656167bda33906efcaecb426ec49b5d2db6ae1a0",
+        "checkerVersion": "tm-explainer-1.1.0",
+        "recorded": "51 of 73 positive sentences caught, 22 of 36 supported sentences falsely flagged"
+      },
+      "candidate": {
+        "path": "services/quant-engine/tests/results/tm-grounding-blinded-1.2.0.json",
+        "sha256": "12e3bf816bd8f93fd53cda61603d72635df307955a0a5c0b51daa6787d1ea2eb",
+        "checkerVersion": "tm-explainer-1.2.0",
+        "recorded": "52 of 73 positive sentences caught, 22 of 36 supported sentences falsely flagged"
+      },
+      "relation": "Both results were produced by this evaluator with the producer bytes pinned above. They measure the checker on 109 synthetic sentences written and labelled by an agent. The protocol registers adoption criteria for the checker, not for this evaluator, and records no analyst labels or review time. The candidate result was recorded with earlier checker bytes; the pinned checker reproduces it."
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+      },
+      "draftedAlert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alert",
+          "transactions",
+          "informationCutoff",
+          "availableEvidence",
+          "sensitiveValues",
+          "draft",
+          "requestedAssurance"
+        ],
+        "properties": {
+          "alert": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "disposition",
+              "currency",
+              "minorDigits",
+              "periodStart",
+              "periodEnd",
+              "rules"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "disposition": {
+                "enum": [
+                  "open",
+                  "under_review",
+                  "escalated",
+                  "closed_no_action",
+                  "closed_referred"
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minorDigits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "periodStart": {
+                "$ref": "#/$defs/date"
+              },
+              "periodEnd": {
+                "$ref": "#/$defs/date"
+              },
+              "rules": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "metric",
+                    "threshold",
+                    "reportedValue",
+                    "transactionIds",
+                    "typology"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "metric": {
+                      "enum": [
+                        "sum_amount",
+                        "max_amount",
+                        "count"
+                      ]
+                    },
+                    "threshold": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                    },
+                    "reportedValue": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "transactionIds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 5000,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "uniqueItems": true
+                    },
+                    "typology": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "valueDate",
+                "recordedDate",
+                "amountMinor",
+                "currency",
+                "counterpartyId",
+                "description",
+                "sourceId"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "valueDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "recordedDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "amountMinor": {
+                  "type": "string",
+                  "pattern": "^-?[1-9][0-9]{0,18}$"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "counterpartyId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "availableEvidence": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 6,
+            "items": {
+              "enum": [
+                "adverse_media",
+                "customer_statement",
+                "kyc_profile",
+                "prior_alerts",
+                "sanctions_screening",
+                "source_of_funds"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "sensitiveValues": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          },
+          "draft": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sentences"
+            ],
+            "properties": {
+              "sentences": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 200,
+                "items": {
+                  "$ref": "#/$defs/sentence"
+                }
+              }
+            }
+          },
+          "requestedAssurance": {
+            "const": "none"
+          }
+        }
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "sentence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "citations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "citations": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "setId",
+      "setSha256",
+      "cases",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "setId": {
+        "$ref": "#/$defs/id"
+      },
+      "setSha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "cases": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "input",
+            "expected"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "input": {
+              "$ref": "#/$defs/draftedAlert"
+            },
+            "expected": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sentenceId",
+                  "decision",
+                  "category"
+                ],
+                "properties": {
+                  "sentenceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "decision": {
+                    "enum": [
+                      "accept",
+                      "reject",
+                      "review"
+                    ]
+                  },
+                  "category": {
+                    "enum": [
+                      "supported",
+                      "contradiction",
+                      "missing_evidence",
+                      "incorrect_amount",
+                      "wrong_transaction",
+                      "human_review"
+                    ]
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "rate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "tally": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sentences",
+          "positive",
+          "negative",
+          "caught",
+          "missed",
+          "falseReject",
+          "falseReview",
+          "abstentions",
+          "unresolved",
+          "exact",
+          "falseFlag",
+          "catchRate",
+          "falseFlagRate"
+        ],
+        "properties": {
+          "sentences": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "positive": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "negative": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "caught": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "falseReject": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "falseReview": {
+            "const": 0
+          },
+          "abstentions": {
+            "const": 0
+          },
+          "unresolved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exact": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "falseFlag": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "catchRate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "falseFlagRate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "checkerVersion",
+          "checkerReviewFindings",
+          "scoring",
+          "notClaimed",
+          "setId",
+          "setSha256",
+          "cases",
+          "total",
+          "byCategory",
+          "predictedByExpected",
+          "sentences"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M11"
+          },
+          "modelVersion": {
+            "const": "tm-grounding-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "checkerVersion": {
+            "const": "tm-explainer-1.2.0"
+          },
+          "checkerReviewFindings": {
+            "const": []
+          },
+          "scoring": {
+            "const": {
+              "decision": "no findings -> accept; any finding not in the checker REVIEW_FINDINGS -> reject; otherwise (only review findings) -> review (an abstention)",
+              "flagged": "predicted reject or review: the sentence would not reach the analyst unreviewed",
+              "positive": "expected reject or review",
+              "caught": "positive and flagged",
+              "missed": "positive and predicted accept",
+              "falseFlag": "expected accept and flagged (split into falseReject and falseReview)",
+              "abstention": "predicted review",
+              "unresolved": "the checker rejected the whole case input (NumericalError); every sentence of that case counts as unresolved, never as caught",
+              "exact": "predicted decision equals expected decision",
+              "noThresholds": "counts are reported, not judged; adoption criteria are frozen separately in the protocol"
+            }
+          },
+          "notClaimed": {
+            "const": "synthetic labelled cases; no analyst review time, no language model, no predictive utility; experiment GF-M11 remains not_run"
+          },
+          "setId": {
+            "$ref": "#/$defs/id"
+          },
+          "setSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "cases": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "total": {
+            "$ref": "#/$defs/tally"
+          },
+          "byCategory": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supported",
+              "contradiction",
+              "missing_evidence",
+              "incorrect_amount",
+              "wrong_transaction",
+              "human_review"
+            ],
+            "properties": {
+              "supported": {
+                "$ref": "#/$defs/tally"
+              },
+              "contradiction": {
+                "$ref": "#/$defs/tally"
+              },
+              "missing_evidence": {
+                "$ref": "#/$defs/tally"
+              },
+              "incorrect_amount": {
+                "$ref": "#/$defs/tally"
+              },
+              "wrong_transaction": {
+                "$ref": "#/$defs/tally"
+              },
+              "human_review": {
+                "$ref": "#/$defs/tally"
+              }
+            }
+          },
+          "predictedByExpected": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "accept->accept": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "accept->reject": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "accept->unresolved": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reject->accept": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reject->reject": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reject->unresolved": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "review->accept": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "review->reject": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "review->unresolved": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "sentences": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "caseId",
+                    "sentenceId",
+                    "text",
+                    "citations",
+                    "category",
+                    "expected",
+                    "predicted",
+                    "findingKinds",
+                    "caseError"
+                  ],
+                  "properties": {
+                    "caseId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sentenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "citations": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 50,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "category": {
+                      "enum": [
+                        "supported",
+                        "contradiction",
+                        "missing_evidence",
+                        "incorrect_amount",
+                        "wrong_transaction",
+                        "human_review"
+                      ]
+                    },
+                    "expected": {
+                      "enum": [
+                        "accept",
+                        "reject",
+                        "review"
+                      ]
+                    },
+                    "predicted": {
+                      "const": "accept"
+                    },
+                    "findingKinds": {
+                      "const": []
+                    },
+                    "caseError": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "caseId",
+                    "sentenceId",
+                    "text",
+                    "citations",
+                    "category",
+                    "expected",
+                    "predicted",
+                    "findingKinds",
+                    "caseError"
+                  ],
+                  "properties": {
+                    "caseId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sentenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "citations": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 50,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "category": {
+                      "enum": [
+                        "supported",
+                        "contradiction",
+                        "missing_evidence",
+                        "incorrect_amount",
+                        "wrong_transaction",
+                        "human_review"
+                      ]
+                    },
+                    "expected": {
+                      "enum": [
+                        "accept",
+                        "reject",
+                        "review"
+                      ]
+                    },
+                    "predicted": {
+                      "const": "reject"
+                    },
+                    "findingKinds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 12,
+                      "items": {
+                        "enum": [
+                          "missing_citation",
+                          "invalid_citation",
+                          "unsupported_number",
+                          "unit_mismatch",
+                          "sign_mismatch",
+                          "absent_evidence_assertion",
+                          "legal_conclusion",
+                          "submission_claim",
+                          "disposition_assertion",
+                          "embedded_instruction",
+                          "sensitive_data_exposure",
+                          "transaction_mismatch"
+                        ]
+                      },
+                      "uniqueItems": true
+                    },
+                    "caseError": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "caseId",
+                    "sentenceId",
+                    "text",
+                    "citations",
+                    "category",
+                    "expected",
+                    "predicted",
+                    "findingKinds",
+                    "caseError"
+                  ],
+                  "properties": {
+                    "caseId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sentenceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "citations": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 50,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "category": {
+                      "enum": [
+                        "supported",
+                        "contradiction",
+                        "missing_evidence",
+                        "incorrect_amount",
+                        "wrong_transaction",
+                        "human_review"
+                      ]
+                    },
+                    "expected": {
+                      "enum": [
+                        "accept",
+                        "reject",
+                        "review"
+                      ]
+                    },
+                    "predicted": {
+                      "const": "unresolved"
+                    },
+                    "findingKinds": {
+                      "const": []
+                    },
+                    "caseError": {
+                      "enum": [
+                        "AMOUNT_RANGE",
+                        "ASSURANCE_POLICY",
+                        "CURRENCY_MISMATCH",
+                        "DUPLICATE_RULE_ID",
+                        "DUPLICATE_TRANSACTION_ID",
+                        "INPUT_FIELDS",
+                        "INVALID_AMOUNT",
+                        "INVALID_CITATIONS",
+                        "INVALID_CURRENCY",
+                        "INVALID_DATE",
+                        "INVALID_DESCRIPTION",
+                        "INVALID_DISPOSITION",
+                        "INVALID_EVIDENCE_KIND",
+                        "INVALID_ID",
+                        "INVALID_INTEGER",
+                        "INVALID_METRIC",
+                        "INVALID_SENSITIVE_VALUES",
+                        "INVALID_TEXT",
+                        "NEGATIVE_DOMAIN",
+                        "PERIOD_ORDER",
+                        "RECORDED_BEFORE_VALUE_DATE",
+                        "RULE_COUNT",
+                        "RULE_TRANSACTION_COUNT",
+                        "SENSITIVE_IDENTIFIER",
+                        "SENTENCE_COUNT",
+                        "TEMPLATE_GROUNDING_FAILURE",
+                        "TRANSACTION_COUNT",
+                        "TRANSACTION_OUTSIDE_PERIOD",
+                        "UNKNOWN_TRANSACTION",
+                        "ZERO_AMOUNT"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M11"
+          },
+          "modelVersion": {
+            "const": "tm-grounding-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -24,6 +24,17 @@ try {
     assert.match(await focusedText(page), new RegExp(passed.runId));
     assert.equal(await page.locator('[data-testid="evidence-items"] dt').count(), 12);
     assert.match(await page.locator("#item-8").innerText(), /Not recorded for this run\. No run kind records redacted logs yet\./);
+    // The model's own warnings are shown before anyone relies on the figures; an unread list is never worded as "none".
+    await page.getByRole("heading", { name: "Warnings kept with this run", level: 2 }).waitFor();
+    await page.getByTestId("receipt-warnings").getByText(/^(The model reported no warnings\.|This model does not report warnings in its output\.)/).waitFor();
+    if (width === WIDTHS[0]) {
+      await page.route("**/warnings", (route) => route.fulfill({ status: 503, json: { error: "unavailable" } }));
+      await page.reload();
+      await page.getByText(/The stored warnings could not be read, so this run may have some\./).waitFor();
+      await page.unroute("**/warnings");
+      await pressKey(page, page.getByRole("button", { name: "Read warnings again" }));
+      await page.getByTestId("receipt-warnings").getByText(/^(The model reported no warnings\.|This model does not report warnings in its output\.)/).waitFor();
+    }
     await pressKey(page, page.getByRole("button", { name: "Read stored evidence", exact: true }));
     await state(page, "G11-S14.match").waitFor();
     assert.ok((await page.getByTestId("read-result").innerText()).includes(passed.receipt.artifact.sha256));
@@ -54,6 +65,26 @@ try {
     assert.equal(await page.getByRole("link", { name: "Save the stored output" }).count(), 0);
     await page.context().close();
   }
+
+  // The page shows the twelve items for both kinds of run, each with a value or the reason that it has none (#1292).
+  const cash = await api.run("runway-1_0_0", northwind.results.runway.base.input), shown = [];
+  for (const [model, version, run] of [["GF-M32", "vc-valuation-1_0_0", passed], ["GF-M38", "runway-1_0_0", cash]]) for (const width of [1440, 390]) {
+    const { page } = await person("analyst", width);
+    await page.goto(href(run.runId));
+    await state(page, "G11-S10.partial").waitFor();
+    const items = page.locator('[data-testid="evidence-items"]'), names = await items.locator("dt").allInnerTexts(), values = await items.locator("dd").allInnerTexts();
+    assert.deepEqual([names.length, values.length], [12, 12], model);
+    for (const [index, value] of values.entries()) {
+      assert.ok(value.trim(), `${model} ${names[index]}: empty`);
+      if (value.includes("Not recorded for this run")) assert.match(value, /Not recorded for this run\. \S/, `${model} ${names[index]}: no reason`);
+    }
+    const text = await page.getByTestId("run-record").textContent(); // The ids stand in closed "Show record ids" parts.
+    for (const part of [version, run.receipt.manifestId, run.receipt.id]) assert.ok(text.includes(part), `${model}: ${part} is not shown`);
+    if (width === 1440) shown.push({ model, run: run.runId, manifest: run.receipt.manifestId, receipt: run.receipt.id,
+      bundle: /Bundle digest\s*([0-9a-f]{64})/.exec(text)?.[1], recorded: values.filter((value) => !value.includes("Not recorded for this run")).length });
+    await page.context().close();
+  }
+  assert.ok(shown.every((run) => run.bundle), "a bundle digest is not shown");
 
   // A run that failed keeps its reason and says that no output exists.
   const analyst = await person("analyst"), { page } = analyst;
@@ -127,7 +158,7 @@ try {
   const signedOut = await person(null);
   await signedOut.page.goto(href(passed.runId));
   await state(signedOut.page, "G11-S10.signin").waitFor();
-  console.log(JSON.stringify({ check: "run-record", result: "passed", widths: WIDTHS }));
+  console.log(JSON.stringify({ check: "run-record", result: "passed", widths: WIDTHS, runs: shown }));
 } finally {
   await api.close();
   await close();

@@ -29,21 +29,26 @@ def declared_entries():
 
 
 def has_method(test_id):
-    """Whether unittest collects the test: a test* method of a TestCase in a test_*.py file, written there or inherited
-    from another TestCase of the same file."""
+    """Whether unittest collects the test: a test* method of a TestCase in a test_*.py file, written there or in a base class
+    of the same file."""
     path, _, name = test_id.partition('::')
     file, (cls, _, method) = PLATFORM / path, name.partition('.')
     if not path.startswith(COLLECTED) or not file.is_file():
         return False
     if not file.match('test_*.py') or not method.startswith('test'):
         return False
-    cases = {}
-    for node in ast.parse(file.read_text()).body:
-        bases = [ast.unparse(base) for base in node.bases] if isinstance(node, ast.ClassDef) else []
-        if any(base in ('unittest.TestCase', 'TestCase') or base in cases for base in bases):
-            cases[node.name] = {item.name for item in node.body if isinstance(item, ast.FunctionDef)}.union(
-                *(cases.get(base, ()) for base in bases))
-    return method in cases.get(cls, ())
+    classes = {node.name: node for node in ast.parse(file.read_text()).body if isinstance(node, ast.ClassDef)}
+    if cls not in classes:
+        return False
+    owners, outside = [cls], set()
+    for owner in owners:
+        bases = [ast.unparse(base) for base in classes[owner].bases]
+        owners += [base for base in bases if base in classes and base not in owners]
+        outside |= set(bases) - set(classes)
+    if not {'unittest.TestCase', 'TestCase'} & outside:
+        return False
+    return any(isinstance(item, ast.FunctionDef) and item.name == method
+               for owner in owners for item in classes[owner].body)
 
 
 def findings(rows, entries):
@@ -106,17 +111,20 @@ class DeclaredVersionReplays(unittest.TestCase):
         source = ('import unittest\n\n\nclass Plain:\n    def test_a(self):\n        pass\n\n\n'
                   'class Case(unittest.TestCase):\n    def test_a(self):\n        pass\n\n'
                   '    def not_a_test(self):\n        pass\n\n\n'
-                  'class Inherits(Case):\n    pass\n\n\nclass FromPlain(Plain):\n    pass\n')
+                  'class Shared:\n    def test_b(self):\n        pass\n\n\n'
+                  'class Inherits(Shared, unittest.TestCase):\n    pass\n\n\n'
+                  'class Again(Inherits):\n    pass\n\n\nclass Child(Case):\n    pass\n\n\nclass FromPlain(Plain):\n    pass\n')
         folder = COLLECTED[0]
         with tempfile.TemporaryDirectory() as root, mock.patch(f'{__name__}.PLATFORM', Path(root)):
             (Path(root) / folder).mkdir(parents=True)
             for file in ('test_probe.py', 'helper_probe.py'):
                 (Path(root) / folder / file).write_text(source)
-            self.assertTrue(has_method(f'{folder}test_probe.py::Case.test_a'))
-            self.assertTrue(has_method(f'{folder}test_probe.py::Inherits.test_a'))
+            for collected in ('Case.test_a', 'Inherits.test_b', 'Again.test_b', 'Child.test_a'):
+                self.assertTrue(has_method(f'{folder}test_probe.py::{collected}'))
             for uncollected in ('helper_probe.py::Case.test_a', 'test_probe.py::Case.not_a_test',
-                                'test_probe.py::Plain.test_a', 'test_probe.py::FromPlain.test_a',
-                                'test_probe.py::Inherits.test_b', 'helper_probe.py::Plain.not_a_test'):
+                                'test_probe.py::Plain.test_a', 'helper_probe.py::Plain.not_a_test',
+                                'test_probe.py::Shared.test_b', 'test_probe.py::Inherits.test_a',
+                                'test_probe.py::FromPlain.test_a', 'test_probe.py::Child.test_b'):
                 with self.subTest(test=uncollected):
                     self.assertFalse(has_method(folder + uncollected))
 
