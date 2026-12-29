@@ -26,10 +26,10 @@ describe.skipIf(!url)("one page of the valuation history, as the restricted appl
   let admin: postgres.Sql, repository: Repository, whole: Repository, proxy: Server;
   // What the application sends to and gets from PostgreSQL, counted on the wire.
   const wire = { queries: 0, rows: 0, bytes: 0 };
-  const count = (types: Map<string, () => void>, startup: boolean) => { let rest = Buffer.alloc(0), first = startup; return (chunk: Buffer) => {
+  const count = (types: string, counter: "queries" | "rows", startup: boolean) => { let rest = Buffer.alloc(0), first = startup; return (chunk: Buffer) => {
     rest = Buffer.concat([rest, chunk]);
     while (rest.length >= 5) { const head = first ? 0 : 1, length = rest.readInt32BE(head) + head; if (rest.length < length) return;
-      if (!first) types.get(String.fromCharCode(rest[0]!))?.(); first = false; rest = rest.subarray(length); }
+      if (!first && types.includes(String.fromCharCode(rest[0]!))) wire[counter]++; first = false; rest = rest.subarray(length); }
   }; };
   const spent = async <T,>(work: () => Promise<T>) => { const before = { ...wire }, value = await work(); return { value, queries: wire.queries - before.queries, rows: wire.rows - before.rows, bytes: wire.bytes - before.bytes }; };
 
@@ -99,7 +99,7 @@ describe.skipIf(!url)("one page of the valuation history, as the restricted appl
     await admin.unsafe(readFileSync(fileURLToPath(new URL("../scripts/setup-database-roles.sql", import.meta.url)), "utf8"));
     const target = new URL(url!);
     proxy = createServer({ noDelay: true }, client => { const server = connect({ port: Number(target.port), host: target.hostname, noDelay: true });
-      const sent = count(new Map([["B", () => { wire.queries++; }], ["Q", () => { wire.queries++; }]]), true), received = count(new Map([["D", () => { wire.rows++; }]]), false);
+      const sent = count("BQ", "queries", true), received = count("D", "rows", false);
       client.on("data", (chunk: Buffer) => { sent(chunk); server.write(chunk); }); server.on("data", (chunk: Buffer) => { wire.bytes += chunk.length; received(chunk); client.write(chunk); });
       for (const [from, to] of [[client, server], [server, client]] as const) { from.on("close", () => to.destroy()); from.on("error", () => to.destroy()); } });
     await new Promise<void>(resolve => proxy.listen(0, "127.0.0.1", resolve));
