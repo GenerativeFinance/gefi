@@ -262,6 +262,13 @@
    "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "cross-sectional-reversion-1.2.0",
+   "entry": "gefi_quant.cross_sectional_reversion_120.cross_sectional_reversion",
+   "evidence": "services/quant-engine/tests/reference_studies/cross-sectional-reversion-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_cross_sectional_reversion_120_declaration.py::CrossSectionalReversion120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "debt-1.0.0",
    "entry": "gefi_quant.debt.debt_schedule",
    "evidence": "services/quant-engine/tests/reference_studies/debt-2026-12-04-observed.json",
