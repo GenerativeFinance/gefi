@@ -318,6 +318,13 @@
    "test": "services/quant-engine/tests/test_ecl.py::EclTests.test_versioned_reference_study_replays"
   },
   {
+   "version": "esg-materiality-1.2.0",
+   "entry": "gefi_quant.esg_materiality_120.esg_materiality",
+   "evidence": "services/quant-engine/tests/reference_studies/esg-materiality-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_esg_materiality_120_declaration.py::EsgMateriality120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "execution-completion-policy-1.0.0",
    "entry": "gefi_quant.execution_completion_policy.train_completion_policy",
    "evidence": "services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
