@@ -11,11 +11,47 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M26 Carve-out | `carve-out-1_0_0` | `carve-out-1.0.0.json` |
 | GF-M29 Growth equity | `growth-equity-1_0_0` | `growth-equity-1.0.0.json` |
 | GF-M30 IPO | `ipo-1_0_0` | `ipo-1.0.0.json` |
+| GF-M35 Waterfall distribution | `waterfall-1_0_0` | `waterfall-1.0.0.json` |
+| GF-M33 Venture portfolio | `vc-portfolio-1_0_0` | `vc-portfolio-1.0.0.json` |
+| GF-M40 Fund performance | `fund-performance-1_0_1` | `fund-performance-1.0.1.json` |
+| GF-M02 Portfolio weights | `portfolio-optimiser-1_0_0` | `portfolio-optimiser-1.0.0.json` |
+| GF-M07 Liquidity stress | `liquidity-stress-1_0_0` | `liquidity-stress-1.0.0.json` |
+| GF-M70 Risk shares | `risk-parity-1_0_1` | `risk-parity-1.0.1.json` |
+| GF-M34 Cap table | `cap-table-1_0_0` | `cap-table-1.0.0.json` |
+| GF-M37 Follow-on comparison | `follow-on-1_0_0` | `follow-on-1.0.0.json` |
+| GF-M41 Capital budgeting | `capital-budgeting-1_0_1` | `capital-budgeting-1.0.1.json` |
+| GF-M36 SAFE and note conversion | `conversion-1_0_0` | `conversion-1.0.0.json` |
 | GF-M42 Project finance | `project-finance-1_0_0` | `project-finance-1.0.0.json` |
 | GF-M43 Infrastructure | `infrastructure-1_0_0` | `infrastructure-1.0.0.json` |
 | GF-M45 Property development | `re-development-1_0_0` | `re-development-1.0.0.json` |
 | GF-M46 Property acquisition | `re-underwriting-1_0_0` | `re-underwriting-1.0.0.json` |
 | GF-M47 Lease or buy | `lease-buy-1_0_0` | `lease-buy-1.0.0.json` |
+| GF-M21 Merger | `merger-1_0_0` | `merger-1.0.0.json` |
+| GF-M22 Accretion / dilution | `accretion-dilution-1_0_0` | `accretion-dilution-1.0.0.json` |
+| GF-M23 LBO | `lbo-1_0_0` | `lbo-1.0.0.json` |
+| GF-M28 Purchase price allocation | `purchase-allocation-1_0_0` | `purchase-allocation-1.0.0.json` |
+| GF-M49 Working capital | `working-capital-1_0_0` | `working-capital-accounting-1.0.0.json` |
+| GF-M04 Yield curve forecast | `yield-curve-forecast-1_0_0` | `yield-curve-forecast-1.0.0.json` |
+| GF-M08 Mortgage default and prepayment | `mortgage-hazard-1_1_0` | `mortgage-hazard-1.1.0.json` |
+| GF-M50 Securitization | `securitization-1_2_0` | `securitization-1.2.0.json` |
+| GF-M53 Breakout replay | `breakout-1_1_0` | `breakout-1.1.0.json` |
+| GF-M05 Commodity flows | `commodity-flow-interface-1_1_0` | `commodity-flow-interface-1.1.0.json` |
+| GF-M03 Words in filings | `filing-sentiment-1_1_0` | `filing-sentiment-1.1.0.json` |
+| GF-M13 Trade documents | `trade-doc-recon-1_2_0` | `trade-doc-recon-1.2.0.json` |
+| GF-M09 Vendor risk | `vendor-risk-1_2_0` | `vendor-risk-1.2.0.json` |
+| GF-M14 Payment routes | `payment-router-1_0_0` | `payment-router-1.0.0.json` |
+| GF-M55 Macro signal | `macro-signal-1_2_0` | `macro-signal-1.2.0.json` |
+| GF-M57 Statistical arbitrage | `stat-arb-causal-1_0_0` | `stat-arb-causal-1.0.0.json` |
+| GF-M58 Pairs trading | `pairs-financing-ledger-1_1_0` | `pairs-financing-ledger-1.1.0.json` |
+| GF-M60 Fixed-income pair | `fixed-income-arb-1_0_1` | `fixed-income-arb-1.0.1.json` |
+| GF-M73 Order execution | `paper-book-execution-1_0_0` | `paper-book-execution-1.0.0.json` |
+| GF-M75 Strategy construction | `strategy-joint-lots-1_0_0` | `strategy-joint-lots-1.0.0.json` |
+| GF-M61 Merger arbitrage | `merger-arbitrage-spread-1_0_0` | `merger-arbitrage-spread-1.0.0.json` |
+| GF-M65 Market making | `avellaneda-stoikov-replay-1_0_0` | `avellaneda-stoikov-replay-1.0.0.json` |
+| GF-M83 Deposit behaviour | `deposit-behavior-1_0_0` | `deposit-behavior-1.0.0.json` |
+| GF-M86 Stablecoin peg monitor | `depeg-monitor-1_0_0` | `depeg-monitor-1.0.0.json` |
+| GF-M89 Implied volatility | `quote-iv-black76-1_0_0` | `quote-iv-black76-1.0.0.json` |
+| GF-M90 LP treasury | `lp-treasury-1_0_0` | `lp-treasury-1.0.0.json` |
 | GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
 ## Operator setup
@@ -56,10 +92,45 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 
 | Model | `blocked` when | What `passed` does not say |
 | --- | --- | --- |
+| GF-M35 | Never. Rights that it does not support are refused, for example `UNRESOLVED_PREFERENCE_CLAUSE` or `COMMON_RESIDUAL_CLASS_REQUIRED` | Nobody has compared the rights with a signed charter. Debt, tax and costs must already be taken off, and nobody is paid |
+| GF-M33 | The records spend money that the fund does not have on some day (`unfunded`). The result then shows every balance | It is before fund fees, and nobody has checked the marks. Read `stale` for old marks. A return can have several values or none: read `irr.status` |
+| GF-M40 | Never. Records that do not fit are refused, for example `STALE_MARK` or `FX_REQUIRED` | A yearly return may be missing: read `irr.status`. Nobody has checked that the net payments are really after all fees, and nothing is compared with a benchmark |
+| GF-M02 | No weights meet all limits (`infeasible`) | The weights are only as good as the returns and the covariance that were supplied. Several mixes can be equally good: the result gives the first by a fixed rule |
+| GF-M07 | A payment cannot be met in full (`truncated_first_unmet_obligation`). The result holds the days up to it, the amount missing and the events that were not played | The payments, dates and stress factors are supplied, so it is no forecast. It gives no regulatory ratio (LCR, NSFR). The separate GF-M07 early warning study was inconclusive |
+| GF-M70 | The weights that match the risk shares break a limit or need too much borrowing, or the covariance allows no answer (`infeasible_…`, `unavailable_…`). A search that ends too early is `inconclusive` (`solver_failed`) | Final weights can add up to more than 1, which means borrowing. Its cost is not included |
+| GF-M34 | Never. An event that cannot happen is refused, for example `INSUFFICIENT_SHARES`, `POOL_EXHAUSTED` or `FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED`. With an open contract the result says that its fully diluted total is not complete | It is no share register. Nobody has checked the events against an approval, and holder ids are stored with the run, so use codes instead of names |
+| GF-M37 | Never. Terms that it does not support are refused, for example `UNSUPPORTED_PREFERENCE_OR_OBJECTIVE` or `OBJECTIVE_WEIGHTS_SUM` | The weights are the user's and are no probabilities. Nobody has checked the exit values, and the result is no investment decision |
+| GF-M41 | Never. Projects that it cannot appraise are refused, for example `REGULAR_DATE_GRID_REQUIRED` or `PROJECT_DEPENDENCY` | Nobody has checked the cash flows or the discount rate. The rate is per period, not per year |
+| GF-M36 | Never. Terms that it cannot convert are refused, for example `QUALIFIED_FINANCING_NOT_MET` or `CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION` | Nobody has compared the terms with a signed contract. Shares are fractions, and no share is issued |
 | GF-M43 | Debt is left at handback (`blocked_terminal_debt`), or a payment is missed without default terms (`blocked_default_terms_required`) | Its scenarios are not calibrated |
 | GF-M45 | The debt or the cash reserve is not covered (`blocked_funding`) | Homes may be unsold or money uncollected: read `realizationStatus`. Profit is then null |
 | GF-M46 | The sources do not cover the acquisition or exit (`unfunded_scenario`), or a payment is missed without default terms (`blocked_default_terms_required`) | No comparable sales were checked |
 | GF-M47 | Never | It compares present costs under the supplied terms only |
+| GF-M21, GF-M22 | Sources do not cover the price and fees (`blocked_insufficient_funding`), or the price allocation needs a person (`blocked_purchase_accounting_review`) | Synergies, financing rates and fair values are supplied. Higher earnings per share are not value creation |
+| GF-M23 | Sources and uses differ at entry (`blocked_entry_funding`), or the debt cannot be paid before the exit (`blocked_debt_funding`) | The exit value is supplied, and lenders may still lose money: read `solvencyStatus` before the return |
+| GF-M28 | A supplied value is unresolved (`blocked_unresolved_valuations`), or the price is below the net assets (`bargain_review_required`) | The allocation is provisional. Nobody has checked the fair values, useful lives or deferred tax |
+| GF-M49 | Never | Every flow is supplied, so it is not a forecast. The separate GF-M49 forecast study failed |
+| GF-M04 | A proof is requested (`UNSUPPORTED_CAPABILITY`) | Nothing shows that the forecast beats an unchanged curve. The band has no tested probability. 240 curves with 11 terms took about half of the time limit of a run, so a long history with many more terms can be stopped by it |
+| GF-M08 | A proof is requested (`UNSUPPORTED_CAPABILITY`) | The caller supplies the coefficients and the path of market rates and house prices. Nothing is estimated or forecast. The final study of version 1.0.0, which has the same form of chances, failed on future months and new servicers. A default and its recovery fall in the same month |
+| GF-M50 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A loss, a failed test or a note without a yield is a result, and its row gives the amount or the reason | Supplied cash of a pool, or constant rates. Nothing is fitted to real loans. The collateral test counts the principal cash of the date. A deal at every limit at once (480 periods, 12 notes, 24 tests) is larger than the 4 MiB that a run may store, and is refused |
+| GF-M53 | A proof is requested (`UNSUPPORTED_CAPABILITY`). An old last price is a result: it is marked `stale` and has a warning | Supplied prices and a supplied decision day. The caller chooses the age limit. The replay shows what happened after a breakout and gives no order and no forecast |
+| GF-M05 | A proof is requested (`UNSUPPORTED_CAPABILITY`). No week has a share of ships seen that is high enough (`inconclusive`, `no_week_with_enough_coverage`) | Supplied ship, customs and satellite records. Nothing is added for ships that were not seen, no price is given, and the limits only add up the supplied errors |
+| GF-M03 | A proof is requested (`UNSUPPORTED_CAPABILITY`). No section could be read (`inconclusive`, `no_section_could_be_read`) | Supplied texts and a supplied word list. The model counts words and does not understand the text. A long text with a listed word in almost every sentence can give a result above the size limit, and the run then ends without a result |
+| GF-M13 | A proof is requested (`UNSUPPORTED_CAPABILITY`). No difference was found, but a person must read some text first (`inconclusive`, `documents_need_review`). A difference that was found is a result | Supplied texts, their confidence, and the rules between documents. No page is read. The result is a draft for a person. It approves nothing and is no statement about compliance |
+| GF-M09 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A vendor without enough current reports has no score, only bounds and a task, and that is a result | Supplied reports, incidents, feeds and rules. A score orders vendors for a person. It is no probability and no approval, and no link with later incidents has been shown |
+| GF-M14 | A proof is requested (`UNSUPPORTED_CAPABILITY`). The search stopped at `maxPaths`, so a better route may exist (`inconclusive`, `route_search_stopped_early`). No possible route is a result, and every route gives its reasons | Supplied fees, quotes, limits and closing times. Whether a step is allowed is typed in and not checked. The result is a recommendation for a person and never starts a payment |
+| GF-M55 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A series without a recent number, or without an expected one, is left out and lowers `coverage` | Supplied releases, expectations and returns. The latest period counts, and a late release of an older period is ignored. The replay gives no order and no forecast |
+| GF-M57 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A bar without a basket is a result, and its row gives the reason | Supplied prices, loan flags and rates. One market factor. Every basket is filled in full at the closing price, and results are added up, not compounded. A market that grows at an almost constant rate gives very large betas, and the exposure limit then leaves every basket out |
+| GF-M58 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A trade without a loan or above the size limit is a result, and its row says so | Supplied prices, loan terms and rates, at most 2,000 replayed bars. Every trade is filled in full at the closing price. Versions `pairs-trading-1.0.0` and `pairs-financing-ledger-1.0.0` can trade on rounding errors and cannot be run here |
+| GF-M60 | The input asks for a proof. A path on which the spread does not close still passes, and `convergence` says so | Yields, loan rates and costs are supplied, so it is no forecast. The loans never end early. The interest cost of a higher margin is not in the result. `fixed-income-arb-1.0.0` can label a path wrongly and cannot be run here |
+| GF-M73 | A proof is requested (`UNSUPPORTED_CAPABILITY`). An order that stays unfinished is a result with its missing shares | Fixed plans on supplied quotes, at most 100 buckets and eight delays. Quotes do not react to the order. Nothing is learned and no order is sent. The version with a learned plan is not offered: its test failed |
+| GF-M75 | No set of positions meets every limit (`NO_FEASIBLE_DECLARED_GRID_POINT`), there are more sets than asked for (`JOINT_CANDIDATE_LIMIT`), or no signal can be used (`NO_ELIGIBLE_SIGNAL`) | One to three assets and at most 20,000 sets of whole-lot positions. An asset whose signal cannot be used keeps its position. Volatility only decides whether an asset may trade; the covariance table gives the risk. No order is sent |
+| GF-M61 | The quote or the terms are stale, no public terms exist by the cutoff, or the outcome is already known (`signal_suspended`; the result lists the reasons), or the input asks for a proof | The gap is not a probability that the deal closes. Prices and sources are supplied and not checked. Dividends, borrowing, tax and trading costs are not modelled |
+| GF-M65 | The input asks for a proof | A simulation on supplied events. No order is sent, and queue position, fees and funding are not modelled, so its profit is not a trading result |
+| GF-M83 | The input asks for a proof (`UNSUPPORTED_CAPABILITY`) | It measures past accounts. Read `forecastAccuracy`: no balance forecast is supported |
+| GF-M86 | The input asks for a proof. With too few usable quotes the run is `inconclusive` (`insufficient_coverage`), and never normal | Quotes and documents are supplied and not checked. How well it finds real depegs is not measured, and no alert is sent |
+| GF-M89 | The input asks for a proof. When no price has a volatility that fits, the run is `inconclusive` (`unavailable_no_identifiable_quotes`) | Some prices can be left out: read `excludedCount` and the status of each. It is no volatility surface and no forecast. The last digits can differ between computers |
+| GF-M90 | The cash plan breaks a floor or misses an obligation before any proposal is added (`infeasible_scenario_constraints`), or the input asks for a proof | The plan is not the best one, and no transfer is made. Rejected proposals are listed in the result |
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
 

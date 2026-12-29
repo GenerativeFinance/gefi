@@ -92,12 +92,14 @@ test('a workspace page that calls a service shows who is signed in, never the de
   // These two are demo pages with one small service panel, which says so itself.
   const mixed = ['/home', '/admin'];
   const { pages } = JSON.parse(readFileSync(new URL('./ui-connections.json', import.meta.url), 'utf8'));
+  // This one reads example files, and becomes a service page when a link names a stored result.
+  const byLink = { '/evidence/experiment': 'stored' };
   let checked = 0;
   for (const { route } of pages) {
     const file = new URL(`../../app/(workspace)${route}/page.tsx`, import.meta.url);
     if (mixed.includes(route) || !existsSync(file)) continue;
     const shell = readFileSync(file, 'utf8').match(/<Shell [\s\S]*?axes=/)?.[0] ?? '';
-    assert.match(shell, / serviceScope /, route);
+    assert.match(shell, byLink[route] ? new RegExp(` serviceScope=\\{${byLink[route]}\\} `) : / serviceScope /, route);
     assert.doesNotMatch(shell, /Northwind/, route);
     checked += 1;
   }

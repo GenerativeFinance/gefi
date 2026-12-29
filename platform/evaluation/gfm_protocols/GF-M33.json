@@ -1,0 +1,326 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M33",
+  "version": "v1",
+  "title": "Venture portfolio records against sums by date and an exact count of returns",
+  "registeredAt": "2026-12-27T14:53:52Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the units, cash, values, multiples and yearly returns of the portfolio engine equal a recomputation from the supplied records, with every return found and counted by another method?",
+    "rationale": "A wrong balance, a lost payment or a missed second return would show an investor a portfolio that the records do not support."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, position-mismatch-count, fund-mismatch-count, multiple-mismatch-count, return-state-mismatch-count, return-mismatch-count, identity-residual-max, position-order-dependence-count, unit-homogeneity-mismatch-count, money-homogeneity-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one balance, unit count, value, multiple, return, state or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic portfolios.",
+    "prohibited": [
+      "Valuing a company or a fund",
+      "Reporting performance after fees: no fee is part of the calculation"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "vc-portfolio-s04-2026-12-04",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed holdings, payments, exchange rates and marks; no fund, company, investor or personal data",
+        "snapshotSha256": "f08a45194cc3774200ca156820797c318c77e65cbde4d436ef79b00c00548659"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any measuring code existed and before any grid case was run. The 41 checks of the reference study were known to pass, and the source of the engine and of its return solver had been read. Later studies of other engines on the same subject (vc-portfolio-net and vc-portfolio-attribution) existed, and their results were not consulted."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen vc-portfolio-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "position-mismatch-count",
+      "unit": "fields",
+      "description": "Per position of each computed execution: units, ownership, markAgeDays, stale, navMinor, paidInMinor, distributedMinor or trace differing from the recomputation, or a case of the grid outside the refusal list that returns an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "fund-mismatch-count",
+      "unit": "fields",
+      "description": "Per computed execution: holdingNavMinor, fundCashMinor, fundNavMinor, cashPoints, fundingStatus, sectorNavMinor, vintageNavMinor, staleHoldingNavShare or fxQuoteIdsUsed differing from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "multiple-mismatch-count",
+      "unit": "fields",
+      "description": "Per position and fund: dpi, rvpi or tvpi differing from the exact fraction, or present when nothing is paid in",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "return-state-mismatch-count",
+      "unit": "records",
+      "description": "Per position and fund: a state of the yearly return, or a number of returns, other than the one that the dated amounts give",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "return-mismatch-count",
+      "unit": "returns",
+      "description": "Per reported return: for one change of sign, an interval wider than 1e-12 or whose ends do not lie on both sides of zero net present value (an end within 1e-30 minor units counts as zero); for more changes, an exact interval of the grid that does not hold exactly one return, or yearly ends that differ from the exact ends by more than 1e-30 of the growth; for both, a displayed rate outside the interval by more than 1e-12 of the growth",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "identity-residual-max",
+      "unit": "mixed: USD minor units and ratio",
+      "description": "max over computed executions of |cashResidualMinor|, |navResidualMinor| and every |tvpiResidual|",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "position-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions whose output, apart from the order of the positions, changes when positions, funding events, distributions and rates are listed in reverse order",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unit-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which multiplying every unit count by k changes anything but the unit counts",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions with one currency in which multiplying every money amount by k changes a multiple, an ownership or a state of a return, or does not multiply cash and values by k",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unfunded-count",
+      "unit": "executions",
+      "description": "computed executions with negative cash on some date",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "several-returns-count",
+      "unit": "records",
+      "description": "positions and funds with more than one yearly return",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unavailable-return-count",
+      "unit": "records",
+      "description": "positions and funds with several changes of sign on dates that do not fit the grid, for which no return is given",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "audited-report-agreement",
+      "unit": "ratio",
+      "description": "unavailable: no audited portfolio report is permitted here; every record is hand-built",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "mark-quality",
+      "unit": "ratio",
+      "description": "unavailable: the value of a holding is supplied; judging it needs approved data and a named reviewer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m33.py from the declared conventions of vc-portfolio-1.0.0: an amount in another currency is multiplied by the rate of its own date and rounds half to even; units, paid in and received are sums over the events of a position; cash on a date = opening cash + all money in - all money out up to that date; fund value = marks + cash; multiples divide by all paid in, which for the fund is opening cash and funding; a mark is stale when units are held and it is older than the limit; the yearly return r makes the sum of amount / (1 + r)^(days / 365) zero; with one change of sign there is one return, given unless it lies outside growth of e^-32 to e^32 a year; with more changes all returns are given when the dates fit a grid of at most twelve equal steps; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 41,
+      "description": "Every hand-derived check of the frozen vc-portfolio-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "position-mismatch-count",
+      "metricId": "position-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per position of each computed execution: units, ownership, markAgeDays, stale, navMinor, paidInMinor, distributedMinor or trace differing from the recomputation, or a case of the grid outside the refusal list that returns an error",
+      "basis": "exact_invariant",
+      "rationale": "Sums of whole numbers and one stated rounding are exact."
+    },
+    {
+      "id": "fund-mismatch-count",
+      "metricId": "fund-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: holdingNavMinor, fundCashMinor, fundNavMinor, cashPoints, fundingStatus, sectorNavMinor, vintageNavMinor, staleHoldingNavShare or fxQuoteIdsUsed differing from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "Sums of whole numbers are exact."
+    },
+    {
+      "id": "multiple-mismatch-count",
+      "metricId": "multiple-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per position and fund: dpi, rvpi or tvpi differing from the exact fraction, or present when nothing is paid in",
+      "basis": "exact_invariant",
+      "rationale": "Both methods use exact fractions."
+    },
+    {
+      "id": "return-state-mismatch-count",
+      "metricId": "return-state-mismatch-count",
+      "unit": "records",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per position and fund: a state of the yearly return, or a number of returns, other than the one that the dated amounts give",
+      "basis": "exact_invariant",
+      "rationale": "The rule for each state is stated exactly and the count is exact."
+    },
+    {
+      "id": "return-mismatch-count",
+      "metricId": "return-mismatch-count",
+      "unit": "returns",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per reported return: for one change of sign, an interval wider than 1e-12 or whose ends do not lie on both sides of zero net present value (an end within 1e-30 minor units counts as zero); for more changes, an exact interval of the grid that does not hold exactly one return, or yearly ends that differ from the exact ends by more than 1e-30 of the growth; for both, a displayed rate outside the interval by more than 1e-12 of the growth",
+      "basis": "exact_invariant",
+      "rationale": "These are the limits that the engine states for itself, with a stated allowance for a displayed number."
+    },
+    {
+      "id": "identity-residual-max",
+      "metricId": "identity-residual-max",
+      "unit": "mixed: USD minor units and ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |cashResidualMinor|, |navResidualMinor| and every |tvpiResidual|",
+      "basis": "exact_invariant",
+      "rationale": "Cash, value and the parts of a multiple must reconcile."
+    },
+    {
+      "id": "position-order-dependence-count",
+      "metricId": "position-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions whose output, apart from the order of the positions, changes when positions, funding events, distributions and rates are listed in reverse order",
+      "basis": "exact_invariant",
+      "rationale": "The order of these lists has no meaning."
+    },
+    {
+      "id": "unit-homogeneity-mismatch-count",
+      "metricId": "unit-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which multiplying every unit count by k changes anything but the unit counts",
+      "basis": "exact_invariant",
+      "rationale": "Splitting every unit cannot change money, ownership or return."
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "metricId": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions with one currency in which multiplying every money amount by k changes a multiple, an ownership or a state of a return, or does not multiply cash and values by k",
+      "basis": "exact_invariant",
+      "rationale": "Counting money in another unit cannot change performance."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Records that do not reconcile or are not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M33@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic records only: a passed criterion says nothing about whether a supplied mark is right",
+    "Fund fees, expenses and carry are not part of the calculation",
+    "Preferred rights must be turned into common units before the records are supplied",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M33.json",
+    "sha256": "bc9c53d708fdf991ce0b9d1f101e44e3d35288f83f548e7b65824a782d410ad7"
+  }
+}

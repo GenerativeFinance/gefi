@@ -27,8 +27,7 @@ export function RegisterRunReason({ record }: { record: RegisterRecord }) {
       <ol style={{ margin: 0, paddingLeft: 20 }}>{missing.map((reason) => <li key={reason}>{reason}</li>)}</ol>
     </>}
     {runPaths(record).map(({ versionId, page, guide }) => <p key={versionId} data-run-path={versionId}>
-      {page ? <>A project that is allowed to use <code>{versionId}</code> starts and saves its runs in the <Link href={page.href} style={TARGET}>{page.name}</Link>. That page checks your access first.</>
-        : <>No page starts a run of <code>{versionId}</code> yet.</>}
+      A project that is allowed to use <code>{versionId}</code> starts and saves its runs in the <Link href={page.href} style={TARGET}>{page.name}</Link>. That page checks your access first.
       {guide && <> <Link href={guide} style={TARGET}>Read the guide to {versionId}</Link></>}
     </p>)}
   </div>;

@@ -19,7 +19,7 @@ export async function render() {
   for (const { slug, experimentId, name } of definitions) {
     const page = await loadModelPage(slug, "workspace"), [path] = runPaths(page.register);
     rows.push({
-      cells: [experimentId, `${name} (\`/models/${slug}\`)`, path ? `\`${path.versionId}\`` : "none", path?.page ? `\`${path.page.href}\`` : path ? "no page" : "none",
+      cells: [experimentId, `${name} (\`/models/${slug}\`)`, path ? `\`${path.versionId}\`` : "none", path ? `\`${path.page.href}\`` : "none",
         path?.guide ? "yes" : "none", INPUTS[page.record.inputs.state], page.views.length || "none"],
       path, inputs: page.record.inputs.state, views: page.views.length,
     });
@@ -32,8 +32,8 @@ Written by \`apps/web/scripts/build-model-connections.mjs\`. Do not edit it by h
 Of ${rows.length} catalogue models:
 
 - ${count(({ path }) => path)} have a version that the API can run for an approved project. The other ${count(({ path }) => !path)} have none, so their pages say that nothing can be started.
-- ${count(({ path }) => path?.page)} of those versions have a page that starts and saves a run. For the other ${count(({ path }) => path && !path.page)} the route \`POST /v1/projects/:projectId/model-registry/:versionId/runs\` exists, and no page starts a first run.
-- ${count(({ path }) => path?.page?.href === "/workspace/datasets")} versions run on an exact stored dataset, chosen on \`/workspace/datasets\`. For every other version the person types the inputs, or no page exists.
+- Each of those versions has a page that starts and saves a run. ${count(({ path }) => path?.page.href === "/workspace/models")} run on \`/workspace/models\`, most of them with a form made from the contract that the service returns.
+- ${count(({ path }) => path?.page.href === "/workspace/datasets")} versions run on an exact stored dataset, chosen on \`/workspace/datasets\`. For every other version the person types the inputs.
 - ${count(({ path }) => path?.guide)} have a guide that matches the declared version.
 - ${count(({ inputs }) => inputs === "declared")} declare their inputs with types or units, and ${count(({ inputs }) => inputs === "names_only")} give names only.
 - ${count(({ views }) => views)} show recorded results as charts.

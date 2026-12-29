@@ -106,7 +106,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T15:57:43.313789Z","source":1,"place":"registeredAt"}]},
-   "notes": ["The figures cover only the orders for which enough could be traded.","Both simple rules trade in the same way in this test, because the expected trade is the same in every part of the trading time. So both differences are equal.","The test behind these figures ran a program that is not itself one of the declared versions of this model."],
+   "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing.","The figures cover only the orders for which enough could be traded.","Both simple rules trade in the same way in this test, because the expected trade is the same in every part of the trading time. So both differences are equal.","The test behind these figures ran a program that is not itself one of the declared versions of this model."],
    "limits": [
     {"text":"Untrained synthetic scenarios, not measured market or learned generative liquidity.","source":1,"place":"limitations[0]"},
     {"text":"Original Q-learning reward has no completion penalty; adverse held-out completion is retained, not tuned away.","source":1,"place":"limitations[3]"},
@@ -235,7 +235,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T15:57:43.313789Z","source":1,"place":"registeredAt"}]},
-   "notes": ["The test behind these figures ran a program that is not itself one of the declared versions of this model."],
+   "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing.","The test behind these figures ran a program that is not itself one of the declared versions of this model."],
    "limits": [{"text":"Original Q-learning reward has no completion penalty; adverse held-out completion is retained, not tuned away.","source":1,"place":"limitations[3]"}],
    "notMeasured": [],
    "costs": {
@@ -314,7 +314,7 @@
    "sample": {"state":"recorded","text":null,"facts":[{"label":"Orders in each market","text":"6","source":7,"place":"summary.bySimulator[\"linear-impact\"].learned.cases"}]},
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"absent","sentence":"The files of this test record no date."},
-   "notes": ["The figures are recorded as exact fractions and are shown that way.","Equal slices were cheapest in the first market. The learned rule was cheapest in the second."],
+   "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing.","The figures are recorded as exact fractions and are shown that way.","Equal slices were cheapest in the first market. The learned rule was cheapest in the second."],
    "limits": [{"text":"No superiority threshold; uncertainty and empirical performance are unmeasured.","source":8,"place":"metrics.ranking"}],
    "notMeasured": [],
    "costs": {

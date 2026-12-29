@@ -228,18 +228,26 @@ test("nothing on the model page says that a model can run", () => {
   assert.doesNotMatch(detailPage, /Initial experiment status/);
 });
 
-test("a routed version names the page that saves its runs and its guide, or says that no page does", () => {
+test("every routed version names the page that saves its runs, and its guide if there is one", () => {
   const paths = definitions.flatMap((model) => runPaths(registerRecordFor(model.slug)));
-  const at = (href) => paths.filter(({ page }) => page?.href === href).map(({ versionId }) => versionId).sort();
+  const at = (href) => paths.filter(({ page }) => page.href === href).map(({ versionId }) => versionId).sort();
   assert.deepEqual(at("/venture-round-pack"), [planVersionId, runwayVersionId, vcVersionId].sort());
   assert.deepEqual(at("/workspace/datasets"), [...datasetRunVersions].sort());
-  assert.deepEqual(at("/workspace/models"), ["fund-cash-model-1_0_0"]);
-  assert.match(readFileSync(new URL("../../components/m8/project-model-registry.tsx", import.meta.url), "utf8"), /detail\.version\.id === "fund-cash-model-1_0_0" && <FundCashRunner/);
-  assert.deepEqual(paths.filter(({ page }) => !page).map(({ versionId }) => versionId), ["spin-off-1_0_0", "carve-out-1_0_0", "recapitalization-1_0_0", "growth-equity-1_0_0", "ipo-1_0_0",
-    "project-finance-1_0_0", "infrastructure-1_0_0", "re-development-1_0_0", "re-underwriting-1_0_0", "lease-buy-1_0_0", "debt-1_0_0", "irrbb-1_0_0"]);
+  const registry = read("src/components/m8/project-model-registry.tsx"), api = read("../api/src/valuation-producer.ts");
+  assert.match(registry, /detail\.version\.id === "fund-cash-model-1_0_0" && <FundCashRunner/);
+  // Any other version gets a form from its contract, if the API runs it and it needs no stored dataset.
+  assert.match(registry, /runsFromContract = [^;]*valuationVersion && !runwaySelected && detail\.version\.id !== "fund-cash-model-1_0_0";/);
+  assert.match(registry, /\{runsFromContract && projectId && \(\s*<ModelRunPanel/);
+  const declaration = (path) => { const file = new URL(`../../services/quant-engine/declarations/${path}.json`, web); return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}; };
+  for (const versionId of at("/workspace/models")) {
+    const entry = new RegExp(`^  "${versionId}": \\{([\\s\\S]*?)^  \\}`, "m").exec(api)?.[1];
+    assert.ok(entry, `${versionId}: the API does not run it`);
+    const tag = /\btag: "([^"]+)"/.exec(entry)[1], own = /\bdeclaration: "([^"]+)"/.exec(entry)?.[1] ?? tag;
+    assert.notEqual(declaration(own).dataRequirement ?? declaration(`accountability/${tag}`).dataRequirement, "snapshot", `${versionId}: needs a stored dataset`);
+  }
   assert.deepEqual(paths.filter(({ guide }) => guide).map(({ guide }) => guide),
     ["startup", "vc-valuation", "runway"].map((name) => `/resources/model-guides/${name}-1-0-0`));
-  assert.equal(paths.length, 18);
+  assert.equal(paths.length, 54);
   // A guide written for another declaration is not offered.
   const record = registerRecordFor("startup-financial-model");
   assert.equal(runPaths({ ...record, versions: record.versions.map((version) => ({ ...version, sha256: "0".repeat(64) })) })[0].guide, null);

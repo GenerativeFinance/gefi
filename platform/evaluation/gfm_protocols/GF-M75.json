@@ -1,0 +1,358 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M75",
+  "version": "v1",
+  "title": "The best allowed set of whole-lot positions against a complete listing of every set",
+  "registeredAt": "2026-12-27T19:53:35Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the construction engine use only valid signals, search every allowed set of whole-lot positions, respect every limit, charge the cost once and return the set with the best declared result?",
+    "rationale": "A missed set, a limit that is not applied or a cost that is counted twice would propose positions that are worse than they look or that the rules do not allow."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, eligibility-mismatch-count, target-mismatch-count, objective-mismatch-count, cost-mismatch-count, residual-mismatch-count, search-count-mismatch-count, currency-scale-mismatch-count, share-split-mismatch-count, asset-order-dependence-count, wider-limit-loss-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one status, position, result, cost, remaining room, search count or refusal differs from the complete listing."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic portfolios.",
+    "prohibited": [
+      "Judging whether a signal predicts anything",
+      "Placing or sizing a real position"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "strategy-joint-lots-2026-12-27",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed portfolios, signals, risk numbers and costs; no market or customer data",
+        "snapshotSha256": "02c8a07a2bc3719fbb0072f04290ee58a61c7db5f04129ae13e638660b6e0bc9"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 63 checks of the reference study were known to pass and the source of the engine had been read. A throwaway probe had compared the engine with a plain listing on 400 random portfolios that are not part of this grid, without a difference. The refusal codes and the number of sets in each grid case had been looked up. The earlier studies #709 and #732 were known."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen strategy-joint-lots-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose status or reason differs from the listing, or cases of the grid outside the refusal list that return an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "eligibility-mismatch-count",
+      "unit": "fields",
+      "description": "Assets whose signal status differs, or that move although their signal cannot be used",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "target-mismatch-count",
+      "unit": "fields",
+      "description": "Target or traded shares, weights or amounts of an asset that differ from the best set of the listing",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "objective-mismatch-count",
+      "unit": "fields",
+      "description": "Score, variance, risk, cost or net parts of the result, turnover or cash that differ from the listing",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "cost-mismatch-count",
+      "unit": "fields",
+      "description": "Step costs, impact costs or totals that differ, or a cost that is not charged exactly once",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "residual-mismatch-count",
+      "unit": "fields",
+      "description": "Remaining room under any limit that differs from the listing or lies below zero, or a budget that does not add up",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "search-count-mismatch-count",
+      "unit": "fields",
+      "description": "Numbers of listed, allowed and rejected sets, or the first limit that rejects them, that differ from the listing",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "currency-scale-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which seven times every price and amount does not give the same shares, seven times every amount and the same fractions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "share-split-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which a split of every share into ten does not give ten times the shares and the same money and fractions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "asset-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which the order of assets, signals or the covariance table changes the result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "wider-limit-loss-count",
+      "unit": "executions",
+      "description": "Grid executions in which wider limits on size, turnover and cash give a lower result or none",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code or reason",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return positions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "infeasible-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid without an allowed set",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "listed-set-count",
+      "unit": "sets",
+      "description": "sets of positions listed in all compared executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "frozen-position-count",
+      "unit": "positions",
+      "description": "positions kept because their signal could not be used, in compared executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "realised-net-return",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of market prices is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "signal-forecast-error",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of outcomes is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "complete listing in gfm_measures/gf_m75.py from the declared rules of strategy-joint-lots-1.0.0, in whole numbers and exact fractions of money: every whole number of shares in the trade limit is tried, not only lots; costs come from the first rate plus the rise in rate above each step; risk from squares and pairs of amounts; the best set is found by sorting; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 63,
+      "description": "Every hand-derived check of the frozen strategy-joint-lots-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status or reason differs from the listing, or cases of the grid outside the refusal list that return an error",
+      "basis": "exact_invariant",
+      "rationale": "Whether an allowed set exists is a fact of the finite list."
+    },
+    {
+      "id": "eligibility-mismatch-count",
+      "metricId": "eligibility-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Assets whose signal status differs, or that move although their signal cannot be used",
+      "basis": "exact_invariant",
+      "rationale": "Age, period and presence of a signal are exact."
+    },
+    {
+      "id": "target-mismatch-count",
+      "metricId": "target-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Target or traded shares, weights or amounts of an asset that differ from the best set of the listing",
+      "basis": "exact_invariant",
+      "rationale": "The rule for equal results leaves one best set."
+    },
+    {
+      "id": "objective-mismatch-count",
+      "metricId": "objective-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Score, variance, risk, cost or net parts of the result, turnover or cash that differ from the listing",
+      "basis": "exact_invariant",
+      "rationale": "All are exact fractions."
+    },
+    {
+      "id": "cost-mismatch-count",
+      "metricId": "cost-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Step costs, impact costs or totals that differ, or a cost that is not charged exactly once",
+      "basis": "exact_invariant",
+      "rationale": "Money that leaves the portfolio must be counted once."
+    },
+    {
+      "id": "residual-mismatch-count",
+      "metricId": "residual-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Remaining room under any limit that differs from the listing or lies below zero, or a budget that does not add up",
+      "basis": "exact_invariant",
+      "rationale": "A proposal outside a limit is not allowed."
+    },
+    {
+      "id": "search-count-mismatch-count",
+      "metricId": "search-count-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Numbers of listed, allowed and rejected sets, or the first limit that rejects them, that differ from the listing",
+      "basis": "exact_invariant",
+      "rationale": "Finite counts."
+    },
+    {
+      "id": "currency-scale-mismatch-count",
+      "metricId": "currency-scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which seven times every price and amount does not give the same shares, seven times every amount and the same fractions",
+      "basis": "exact_invariant",
+      "rationale": "The unit of money is a choice."
+    },
+    {
+      "id": "share-split-mismatch-count",
+      "metricId": "share-split-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a split of every share into ten does not give ten times the shares and the same money and fractions",
+      "basis": "exact_invariant",
+      "rationale": "A split changes no value."
+    },
+    {
+      "id": "asset-order-dependence-count",
+      "metricId": "asset-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the order of assets, signals or the covariance table changes the result",
+      "basis": "exact_invariant",
+      "rationale": "Names identify the assets, not places."
+    },
+    {
+      "id": "wider-limit-loss-count",
+      "metricId": "wider-limit-loss-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which wider limits on size, turnover and cash give a lower result or none",
+      "basis": "exact_invariant",
+      "rationale": "Every set that was allowed stays allowed."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code or reason",
+      "basis": "exact_invariant",
+      "rationale": "Records that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M75@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic records only: a passed criterion says nothing about whether the signals or risk numbers are right",
+    "One to three assets and at most 20,000 sets of positions; larger portfolios are refused",
+    "Only the declared finite list is searched; fractions of a lot are not",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M75.json",
+    "sha256": "0a4e83f688dd015e644e1646c7ea49fe8bc85662b0ca870a138f74bac16fb065"
+  }
+}

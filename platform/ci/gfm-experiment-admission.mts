@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { evaluate, type EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
@@ -21,12 +21,16 @@ export const SESSION02_SYNTHETIC_EXPERIMENTS = ["GF-M85", "GF-M86", "GF-M87", "G
 export const SESSION03_EXPERIMENTS = ["GF-M17", "GF-M18", "GF-M25", "GF-M26", "GF-M27", "GF-M28", "GF-M29", "GF-M30", "GF-M31", "GF-M32",
   "GF-M38", "GF-M42", "GF-M43", "GF-M44", "GF-M45", "GF-M46", "GF-M47", "GF-M48", "GF-M49", "GF-M77", "GF-M78", "GF-M79", "GF-M80",
   "GF-M81", "GF-M82", "GF-M83", "GF-M84"];
+/** Venture and corporate finance experiments over the frozen studies of December 2026 (#146, #147, #148, #149, #150, #152, #153). */
+export const VENTURE_EXPERIMENTS = ["GF-M33", "GF-M34", "GF-M35", "GF-M36", "GF-M37", "GF-M40", "GF-M41"];
+/** Portfolio experiments over the frozen studies of 3 December 2026 (#115, #120, #182), one bond pair (#172), one position search (#187), one order replay (#185), one pair replay (#170), one basket replay (#169), one note waterfall (#162), one mortgage (#121), one curve forecast (#117), one breakout replay (#165), one macro signal (#167), one payment router (#127), one vendor score (#122), one comparison of trade documents (#126), one count of words in filings (#116) and one sum of ship records by week (#118). */
+export const PORTFOLIO_EXPERIMENTS = ["GF-M02", "GF-M03", "GF-M04", "GF-M05", "GF-M07", "GF-M08", "GF-M09", "GF-M13", "GF-M14", "GF-M50", "GF-M53", "GF-M55", "GF-M57", "GF-M58", "GF-M60", "GF-M70", "GF-M73", "GF-M75"];
 /** Session 04 experiments over frozen, admitted reference studies (#174). */
 export const SESSION04_EXPERIMENTS = ["GF-M61", "GF-M62", "GF-M63", "GF-M64", "GF-M65", "GF-M66"];
 /** The required set. The protocol folder must equal it exactly: an omitted protocol and an unregistered one
  * both fail admission, so discovery can neither drop an experiment nor admit one nobody registered. */
 export const REGISTERED_EXPERIMENTS = [...SESSION02_EXPERIMENTS, ...SESSION02_SYNTHETIC_EXPERIMENTS, ...SESSION03_EXPERIMENTS,
-  ...SESSION04_EXPERIMENTS].sort();
+  ...SESSION04_EXPERIMENTS, ...VENTURE_EXPERIMENTS, ...PORTFOLIO_EXPERIMENTS].sort();
 if (new Set(REGISTERED_EXPERIMENTS).size !== REGISTERED_EXPERIMENTS.length) throw new Error("gfm_registry_duplicate");
 /** Whether an inconsistent report detail (reportDetailInconsistencies) refuses admission. false: it is only reported, in
  * summary.json gfmReportDetail, until hosted runs show no inconsistency on real reports; true makes it fail the stage. */
@@ -90,6 +94,9 @@ export function loadProtocols(folder: string) {
   const versions = new Map(REGISTERED_EXPERIMENTS.map(id => [id, protocolVersions<Protocol>(folder, id)] as const));
   const known = new Set([...versions.values()].flat().map(({ file }) => file.slice(0, -5)));
   const unregistered = names.filter(name => !known.has(name));
+  // A plan is executed only through the closed protocol that pins it.
+  const plans = existsSync(join(folder, "plans")) ? readdirSync(join(folder, "plans")).sort() : [];
+  unregistered.push(...plans.filter(name => !("randomness" in (versions.get(name.slice(0, -5))?.[0]!.protocol ?? {}))).map(name => `plans/${name}`));
   if (unregistered.length) throw new Error(`gfm_protocol_unregistered:${unregistered.join(",")}`);
   return REGISTERED_EXPERIMENTS.map(id => {
     const { protocol, bytes, file } = versions.get(id)!.at(-1)!;
@@ -300,7 +307,7 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
       if (pinned !== undefined) {
         let bytes: Buffer;
         try { bytes = readFileSync(join(platformRoot, path)); } catch { return fail("protocol"); }
-        if (await bytesDigest(bytes) !== pinned || !sameExecutedProtocol(JSON.parse(bytes.toString("utf8")), protocol)) fail("protocol");
+        if (await bytesDigest(bytes) !== pinned || !sameExecutedProtocol(protocolVersions<Record<string, unknown>>(join(platformRoot, "evaluation/gfm_protocols"), protocol.experimentId)[0]!.protocol, protocol)) fail("protocol");
       }
       if (!versions.includes(version)) fail("version");
     }
@@ -326,7 +333,7 @@ export async function admitGfmExperiments(opts: {
   runs: ManifestRepository; evidence: EvidenceRepository; context: Admission;
   scope: { tenantId: string; projectId: string }; sourceRevision: string; sourceDigest: string; environmentDigest: string; policy: string;
   /** The experiment runner (evaluation/gfm_experiments.py); recorded in the manifest parameters. */
-  runner: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string; pythonVersion: string;
+  runner: RunManifest["body"]["engine"]; protocols: string; output: string; observe: () => string | Promise<string>; pythonVersion: string;
   referencePlans: ReferencePlan[]; producerRoot: string; evaluationRoot: string;
   /** Before execution: each experiment's measurement module, relative to evaluationRoot (the runner's --measures). */
   measures: () => Record<string, Identity>;
@@ -359,7 +366,7 @@ export async function admitGfmExperiments(opts: {
       manifestId: manifest.manifestId, parentAttemptId: null, createdAt: startedAt });
     frozen.push({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement });
   }
-  const reports = opts.observe();
+  const reports = await opts.observe();
   return Promise.all(frozen.map(async ({ protocol, protocolSha256, parameters, manifest, plan, criteriaDigest, startedAt, attempt, measurement }) => {
     const bytes = readFileSync(join(reports, `${protocol.experimentId}.json`));
     const report = JSON.parse(bytes.toString("utf8")) as Report;

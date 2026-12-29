@@ -40,6 +40,9 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/access/settings` | Rename a project | `PUT /v1/projects/:projectId/name` | owner or admin | domain_project_names | `project-settings-browser-check.mjs` | connected |
 | `/workspace/access/settings` | Archive a project | `POST /v1/projects/:projectId/archive` | owner or admin | domain_projects | `project-settings-browser-check.mjs` | connected |
 | `/workspace/models` | List model versions of a project | `GET /v1/projects/:projectId/model-registry/:view?` | models:read | domain_model_versions, domain_model_activations | `project-model-registry-browser-check.mjs` | connected |
+| `/workspace/models` | Read the inputs, limits and result of any version the service runs | `GET /v1/projects/:projectId/model-registry/:versionId/contract` | models:read | domain_model_versions, domain_model_activations, the pinned declaration | `model-run-browser-check.mjs` | connected |
+| `/workspace/models` | Run any version that the service runs, compare up to four named scenarios, and test the sensitivity to an input | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_attempts, domain_run_outputs | `model-run-browser-check.mjs` | connected |
+| `/workspace/models` | Replay a stored run of any version | `POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays` | models:read + runs:read + runs:write + evidence:read + replay:read + replay:run | domain_run_manifests, domain_run_attempts, domain_run_outputs | `model-run-browser-check.mjs` | connected |
 | `/workspace/models` | Run GF-M38 and reopen saved runs | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_attempts, domain_run_outputs | `runway-workspace-browser-check.mjs` | connected |
 | `/workspace/models` | Run GF-M39 on typed assumptions and download the result | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_attempts, domain_run_outputs | `fund-cash-reconciliation-browser-check.mjs` | connected |
 | `/workspace/datasets` | List datasets and snapshots | `GET /v1/projects/:projectId/datasets/:datasetId?` | datasets:read | domain_datasets, domain_dataset_snapshots, domain_dataset_policies | `dataset-run-selection-browser-check.mjs` | connected |
@@ -239,7 +242,7 @@ These are the words on the page, or the start of them.
 | Accept an invitation | `POST /v1/invitations/acceptances` | No page on this branch. Built in #2143 (sign-in with an invitation link). |
 | Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
-| Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example. |
+| Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. On /workspace/models the inputs of any version can be changed and up to four named scenarios compared, but only their runs are stored, not the scenarios. /scenarios is a recorded example. |
 | Resume work that the person left unfinished themselves | none | Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529). |
 | Submit a durable job | `POST /v1/projects/:projectId/jobs` | No page calls it. The service offers it, and GET /v1/projects/:projectId/jobs/:jobId/result for the outcome, only where an operator has configured calculations (#1521). /workspace/jobs lists, reopens and stops jobs. |
 | Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
@@ -253,7 +256,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 
 | Issue | Pages | Still missing | Waits for |
 | --- | --- | --- | --- |
-| #82 | `/workspace/models`, `/workspace/runs` | Any model but the ones with a fixed form; saved scenarios. /models and /scenarios show examples. | an open pull request: #2200 |
+| #82 | `/workspace/models`, `/workspace/runs` | Saved scenarios. /models and /scenarios show examples. | a service route: one that stores scenarios of a project version |
 | #83 | `/reviews/record`, `/reviews/bundle` | Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure. | can be built now: after #2200, which changes the same page |
 | #85 | `/data/uploads`, `/workspace/datasets` | Allow an accepted file for a cash model. /data/rights is a preview in the browser. | an open pull request: #2240, #2243, #2220 |
 | #90 | `/funding/payouts` | Reward receipts, contribution evaluation and payouts. | an owner decision: payment operation, approver and rail |
@@ -262,7 +265,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #95 | `/workspace/access`, `/sign-in` | Accept an invitation; say why access was refused. /onboarding shows an example. | an open pull request: #2143, #1879 |
 | #96 | `/design-system` | No service is needed. Keyboard focus and lost addresses remain. | an open pull request: #2208, #1937 |
 | #98 | `/reviews/bundle`, `/reviews/cash`, `/reviews/record` | The packet and the AI findings on /reviews are examples. No review provider is configured. | a service route: for AI findings |
-| #99 | `/reports/scenario-narratives` | Set up and sample generated scenarios; quantiles and paths. | a service route: comparison of stored runs is in #2200 |
+| #99 | `/reports/scenario-narratives` | Set up and sample generated scenarios; quantiles and paths. | a service route: runs are compared on /workspace/models and /workspace/runs |
 | #100 | `/data/uploads` | Register a provider, connect it, renew its credentials, share and measure use. | a service route |
 | #101 | `/workspace/runs` | /evidence calls no service. Proof receipts and the privacy budget are not shown. | an owner decision: federation and privacy claims are deferred |
 | #102 | `/federations` | Setup, readiness, rounds and recovery. | an owner decision: deferred until a consortium exists |

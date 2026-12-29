@@ -414,6 +414,30 @@
   },
   {
    "route": "/workspace/models",
+   "action": "Read the inputs, limits and result of any version the service runs",
+   "call": "GET /v1/projects/:projectId/model-registry/:versionId/contract",
+   "permission": "models:read",
+   "source": "domain_model_versions, domain_model_activations, the pinned declaration",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Run any version that the service runs, compare up to four named scenarios, and test the sensitivity to an input",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Replay a stored run of any version",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
+   "permission": "models:read + runs:read + runs:write + evidence:read + replay:read + replay:run",
+   "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
    "action": "Run GF-M38 and reopen saved runs",
    "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
    "permission": "models:read + runs:read + runs:write",
@@ -1664,7 +1688,7 @@
   {
    "need": "Save scenarios and assumptions for any model",
    "api": "POST /v1/models/:modelId/scenarios",
-   "state": "No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example."
+   "state": "No page calls it. On /workspace/models the inputs of any version can be changed and up to four named scenarios compared, but only their runs are stored, not the scenarios. /scenarios is a recorded example."
   },
   {
    "need": "Resume work that the person left unfinished themselves",
@@ -1704,9 +1728,9 @@
     "/workspace/models",
     "/workspace/runs"
    ],
-   "missing": "Any model but the ones with a fixed form; saved scenarios. /models and /scenarios show examples.",
-   "waitsFor": "an open pull request",
-   "detail": "#2200"
+   "missing": "Saved scenarios. /models and /scenarios show examples.",
+   "waitsFor": "a service route",
+   "detail": "one that stores scenarios of a project version"
   },
   {
    "issue": 83,
@@ -1792,7 +1816,7 @@
    ],
    "missing": "Set up and sample generated scenarios; quantiles and paths.",
    "waitsFor": "a service route",
-   "detail": "comparison of stored runs is in #2200"
+   "detail": "runs are compared on /workspace/models and /workspace/runs"
   },
   {
    "issue": 100,
