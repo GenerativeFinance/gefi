@@ -220,13 +220,16 @@ try {
   // The files of a version that is not released say so in their name.
   await chair.getByRole("button", { name: "Get the files" }).click();
   await chair.getByText("4 files, unchanged since the report was prepared.").waitFor();
-  const saved = chair.waitForEvent("download");
+  const download = chair.waitForEvent("download");
   await chair.getByRole("link", { name: /^Save / }).first().click();
-  assert.match((await saved).suggestedFilename(), /^not-released-/);
+  assert.match((await download).suggestedFilename(), /^not-released-/);
   await chair.route("**/files", route => route.fulfill({ status: 404, json: { error: "report_not_found" } }));
   await chair.getByRole("button", { name: "Get the files" }).click();
   await chair.getByRole("link", { name: /^Save / }).first().waitFor({ state: "detached" });
+  // The refusal may mean that the reader lost access, so the whole report leaves the page until it is opened again.
+  await chair.getByRole("article", { name: "Selected report" }).waitFor({ state: "detached" });
   await chair.unroute("**/files");
+  await openReport(chair);
   await chair.getByText("Record an error in the run", { exact: true }).click();
   await chair.getByLabel("What is wrong", { exact: true }).fill("Receipts were entered in thousands");
   await chair.getByRole("button", { name: "Record error" }).click();

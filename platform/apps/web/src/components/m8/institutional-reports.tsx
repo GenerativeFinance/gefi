@@ -125,7 +125,7 @@ function Reports() {
         <Figures projection={report.projection} />
         <ul className="xs mu">{report.limitations.map(text => <li key={text}>{text}</li>)}</ul>
       </section>
-      <ReportFiles key={report.subjectDigest} report={report} onRefused={(code, status) => refuse(code, status, false)} />
+      <ReportFiles key={report.subjectDigest} report={report} onRefused={refuse} />
       <section className="card col" aria-labelledby="report-review">
         <h2 className="b" id="report-review">Review</h2>
         <p className="sm">{report.review.approvals.length} of {report.review.approvalsRequired} required approvals. {report.review.dissentRule === "blocks" ? "One disagreement stops the report." : "A disagreement is recorded and shown with the report."}</p>
