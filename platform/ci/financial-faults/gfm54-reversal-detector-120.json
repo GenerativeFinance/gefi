@@ -1,0 +1,289 @@
+{
+  "model": "GF-M54",
+  "module": "gefi_quant/reversal_detector_120.py",
+  "producerVersion": "reversal-detector-1.2.0",
+  "note": "Rules of this version. Validation, purging and features are in the versions it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "reversal_detector_120.py",
+      "old": "PLACES = 10 ** 12",
+      "new": "PLACES = 10 ** 12",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "binary-prices",
+      "rule": "a move of exactly the required size counts",
+      "file": "reversal_detector_120.py",
+      "old": "[int(Fraction(p) * PLACES) for p in c['prices']]",
+      "new": "[float(p) for p in c['prices']]",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_a_probability_of_one_is_in_the_last_bin",
+        "test_reversal_detector_120.ReversalDetector120.test_an_outcome_after_the_training_period_is_not_counted",
+        "test_reversal_detector_120.ReversalDetector120.test_binary_rounding_hid_turns",
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_nothing_else_changes",
+        "test_reversal_detector_120.ReversalDetector120.test_the_median_of_two_values",
+        "test_reversal_detector_120.ReversalDetector120.test_the_nearest_turn_is_matched_and_the_earlier_of_two",
+        "test_reversal_detector_120.ReversalDetector120.test_the_rate_is_that_of_each_direction",
+        "test_reversal_detector_120.ReversalDetector120.test_the_request_is_not_changed"
+      ]
+    },
+    {
+      "id": "binary-move",
+      "rule": "a move of exactly the required size counts",
+      "file": "reversal_detector_120.py",
+      "old": "Fraction(event['minimumMove'])",
+      "new": "float(event['minimumMove'])",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_binary_rounding_hid_turns",
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "one-rate",
+      "rule": "each direction has its own rate",
+      "file": "reversal_detector_120.py",
+      "old": "sum((t, d) in turns for t in bars)",
+      "new": "sum((t, k) in turns for t in bars for k in DIRECTIONS)",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_an_outcome_after_the_training_period_is_not_counted",
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_the_rate_is_that_of_each_direction"
+      ]
+    },
+    {
+      "id": "rate-of-the-other",
+      "rule": "the baseline uses the direction of the signal",
+      "file": "reversal_detector_120.py",
+      "old": "(rate[d] - came[t])",
+      "new": "(rate['bottom' if d == 'top' else 'top'] - came[t])",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "open-outcomes",
+      "rule": "an outcome after the training period is not counted",
+      "file": "reversal_detector_120.py",
+      "old": " and t + c['event']['horizonBars'] < ends[p['id']]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_an_outcome_after_the_training_period_is_not_counted",
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "outcome-on-the-end",
+      "rule": "an outcome after the training period is not counted",
+      "file": "reversal_detector_120.py",
+      "old": "c['event']['horizonBars'] < ends",
+      "new": "c['event']['horizonBars'] <= ends",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_an_outcome_after_the_training_period_is_not_counted",
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "warm-up-in-rate",
+      "rule": "bars without features are not counted",
+      "file": "reversal_detector_120.py",
+      "old": "if t >= c['features']['lookbackBars'] and t + c['event']",
+      "new": "if t + c['event']",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_an_outcome_after_the_training_period_is_not_counted",
+        "test_reversal_detector_120.ReversalDetector120.test_the_rate_is_that_of_each_direction"
+      ]
+    },
+    {
+      "id": "test-in-rate",
+      "rule": "the rate is of the training bars",
+      "file": "reversal_detector_120.py",
+      "old": "for p in parts if p['role'] == 'train'",
+      "new": "for p in parts if p['role'] == 'test'",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_an_outcome_after_the_training_period_is_not_counted",
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_the_rate_is_that_of_each_direction"
+      ]
+    },
+    {
+      "id": "upper-median",
+      "rule": "the median is the middle",
+      "file": "reversal_detector_120.py",
+      "old": "median(lags) if",
+      "new": "lags[len(lags) // 2] if",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_the_median_of_two_values"
+      ]
+    },
+    {
+      "id": "open-test-window",
+      "rule": "bars without a full window are not used",
+      "file": "reversal_detector_120.py",
+      "old": "min(p['end'], last + 1)",
+      "new": "p['end']",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "last-bin",
+      "rule": "a probability of one is in the last bin",
+      "file": "reversal_detector_120.py",
+      "old": "min(int(p * bins), bins - 1)",
+      "new": "int(p * bins)",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_a_probability_of_one_is_in_the_last_bin"
+      ]
+    },
+    {
+      "id": "threshold",
+      "rule": "a probability equal to the threshold counts",
+      "file": "reversal_detector_120.py",
+      "old": "if p < threshold:",
+      "new": "if p <= threshold:",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_the_median_of_two_values"
+      ]
+    },
+    {
+      "id": "tolerance",
+      "rule": "a turn at the allowed distance matches",
+      "file": "reversal_detector_120.py",
+      "old": "<= tolerance]",
+      "new": "< tolerance]",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_the_median_of_two_values"
+      ]
+    },
+    {
+      "id": "match-tie",
+      "rule": "the earlier of two equally near turns is matched",
+      "file": "reversal_detector_120.py",
+      "old": "(abs(s - bar), bar)",
+      "new": "(abs(s - bar), -bar)",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_the_nearest_turn_is_matched_and_the_earlier_of_two"
+      ]
+    },
+    {
+      "id": "match-far",
+      "rule": "the nearest turn is matched",
+      "file": "reversal_detector_120.py",
+      "old": "key=lambda bar: (abs(s - bar), bar)",
+      "new": "key=lambda bar: (-abs(s - bar), bar)",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_the_nearest_turn_is_matched_and_the_earlier_of_two"
+      ]
+    },
+    {
+      "id": "match-direction",
+      "rule": "a signal matches a turn of its own direction",
+      "file": "reversal_detector_120.py",
+      "old": "if label['direction'] == d and abs",
+      "new": "if abs",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_the_nearest_turn_is_matched_and_the_earlier_of_two"
+      ]
+    },
+    {
+      "id": "no-delay",
+      "rule": "a trade starts after the declared delay",
+      "file": "reversal_detector_120.py",
+      "old": "entry = s + delay",
+      "new": "entry = s",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "trade-end",
+      "rule": "a trade that ends after the last price is incomplete",
+      "file": "reversal_detector_120.py",
+      "old": "if leave >= n:",
+      "new": "if leave > n + 1:",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "trade-sign",
+      "rule": "a top is traded downwards",
+      "file": "reversal_detector_120.py",
+      "old": "(-1 if d == 'top' else 1)",
+      "new": "(1 if d == 'top' else -1)",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "one-cost",
+      "rule": "the cost is paid twice",
+      "file": "reversal_detector_120.py",
+      "old": "gross - 2 * cost",
+      "new": "gross - cost",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "regime-of-turn",
+      "rule": "a turn belongs to the regime of its day",
+      "file": "reversal_detector_120.py",
+      "old": "regime in (None, regimes[label['bar']])",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds",
+        "test_reversal_detector_120.ReversalDetector120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "recall",
+      "rule": "a turn counts as found once",
+      "file": "reversal_detector_120.py",
+      "old": "sum((label['bar'], label['direction']) in found for label in points)",
+      "new": "len(points)",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "precision",
+      "rule": "a signal without a turn lowers precision",
+      "file": "reversal_detector_120.py",
+      "old": "sum(matches[s] is not None for s in events)",
+      "new": "len(events)",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "old-stamp",
+      "rule": "the result names this version",
+      "file": "reversal_detector_120.py",
+      "old": "return {**result, **meta, 'labels'",
+      "new": "return {**meta, **result, 'labels'",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "abstained-rate",
+      "rule": "the rates are also given without a score",
+      "file": "reversal_detector_120.py",
+      "old": "{**result, **meta, 'trainingBaseRate': _shown(rate)}",
+      "new": "{**result, **meta}",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}
