@@ -12,23 +12,23 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 75,
-    "experimentPassed": 74,
+    "withExperiment": 76,
+    "experimentPassed": 75,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 3,
-    "noAdmittedEvidence": 14,
-    "declaredVersions": 219,
+    "noAdmittedEvidence": 13,
+    "declaredVersions": 220,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 57,
+    "modelsWithRoutedApiVersion": 58,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 214,
+    "versionsOwnerUnassigned": 215,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -5745,15 +5745,46 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "3195d2cf38c503dc2c1421115d862c7c6148d7dd9fc7eded520ef3c9227095ed",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "value-low-vol-120-2026-12-29",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "value-low-vol-120-2026-12-29"
+      ],
+      "declaredVersions": [
+        {
+          "version": "value-low-vol-1.2.0",
+          "file": "value-low-vol-1.2.0.json",
+          "sha256": "2247ff1a3db6c18e7ed7ba122c805e2325ab26a5344e36e28866138cabb6bbe9",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "value-low-vol-1.2.0.json"
+          ]
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "value-low-vol-1_2_0"
+      ],
+      "issue": 181,
       "owner": "unassigned"
     },
     {
