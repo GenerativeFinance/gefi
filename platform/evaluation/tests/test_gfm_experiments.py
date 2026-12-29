@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,31 +8,23 @@ from unittest.mock import patch
 
 import gfm_experiments as gfm
 import gfm_protocol_versions as versions
+from wrong_engine import check_outcome
 
 EXPERIMENTS = gfm.experiments()
 # Registered outcomes that are not `passed`, kept as measured (#176): each names exactly the criteria that failed,
 # so any other criterion failing, or these starting to pass, still fails this suite.
 RECORDED_FAILURES = {'GF-M64': {'controlled-refusal-mismatch-count'}}
+OWN_OUTCOME = re.compile(r"\(WrongEngineCase\):\n    EXPERIMENT = '(GF-M\d\d)'\n(?:(?!class ).*\n)*?    def test_registered_outcome\(self\):\n        self\.passes\(")
 
 
 class GfmExperimentTests(unittest.TestCase):
     def test_every_registered_experiment_passes_its_preregistered_criteria(self):
+        # A model file whose test_registered_outcome calls `passes` runs the experiment and makes the same checks there.
+        own = {found[1] for path in Path(__file__).parent.glob('test_gf_m*.py') if (found := OWN_OUTCOME.search(path.read_text()))}
+        self.assertLessEqual(own, set(EXPERIMENTS) - set(RECORDED_FAILURES))
         for experiment in EXPERIMENTS:
-            report = versions.run_experiment(experiment, 'v1')
-            protocol, digest = versions.load_protocol(experiment, 'v1')
-            failed = {k for k, v in report['criterionOutcomes'].items() if v != 'passed'}
-            self.assertEqual(failed, RECORDED_FAILURES.get(experiment, set()), (experiment, report['criterionOutcomes']))
-            self.assertEqual(report['status'], 'failed' if failed else 'passed', experiment)
-            self.assertEqual(report['protocolSha256'], digest)
-            self.assertEqual(report['proof'], 'not_run')
-            self.assertEqual(protocol['dataSplit']['train'], [])
-            self.assertEqual(protocol['dataSplit']['validation'], [])
-            agreement = next(m for m in report['metrics'] if m['id'] == 'reference-check-agreement')
-            self.assertEqual(agreement['value'], agreement['denominator'])
-            # Invariant criteria must cover real executions, never an empty population.
-            for criterion in protocol['criteria']:
-                measured = next(m for m in report['metrics'] if m['id'] == criterion['metricId'])
-                self.assertTrue(measured['denominator'] is None or measured['denominator'] > 0, (experiment, criterion['id']))
+            if experiment not in own:
+                check_outcome(self, experiment, versions.run_experiment(experiment, 'v1'), RECORDED_FAILURES.get(experiment, set()))
 
     def test_broken_liquidation_allocation_fails_the_experiment(self):
         real = gfm.Runner.__init__
