@@ -11,6 +11,7 @@ type Schema = Record<string, unknown>;
 
 /** The unit that a field's name states (`...Minor`, `...Ppm`, `...Bps`), or null: then see the contract's `units`. */
 export type FieldUnit = "currency_minor" | "ppm" | "basis_points" | null;
+/** In a table, a dotted name is a value inside a group of the row, such as "free.closingMinor". */
 export type ResultField = { name: string; kind: "integer" | "decimal" | "fraction" | "text"; unit: FieldUnit };
 /** One list of rows in the result. `[]` in the path marks a list. A table without an axis cannot be drawn as a line. */
 export type ResultTable = { path: string; axis: { field: string; kind: "date" | "index" } | null; fields: ResultField[] };
@@ -64,7 +65,12 @@ function kindOf(schema: Schema): ResultField["kind"] | null {
   }
   if (has(schema, "integer")) return "integer";
   if (has(schema, "number")) return "decimal";
-  if (object(schema.properties)) return "numerator" in schema.properties && "denominator" in schema.properties ? "fraction" : null;
+  if (object(schema.properties)) {
+    const { exact, value, ...rest } = schema.properties;
+    // Some producers send an exact ratio together with its rounded number.
+    const ratio = object(exact) && value !== undefined && !Object.keys(rest).length ? exact.properties : schema.properties;
+    return object(ratio) && "numerator" in ratio && "denominator" in ratio ? "fraction" : null;
+  }
   if (has(schema, "string")) {
     // Exact amounts travel as digit strings. A free-text field also accepts a letter; a date does not accept "1".
     if (!matches(schema, "1") || matches(schema, "a")) return "text";
@@ -90,6 +96,18 @@ function scalarFields(shapes: Schema[], definitions: Schema): ResultField[] {
     const kind = found.size === 1 ? only! : "text";
     return { name, kind, unit: kind === "text" ? null : unitOf(name) };
   });
+}
+
+/** The single values of a row, then those of each group in it by dotted name: "free.closingMinor". A group's own lists stay lists. */
+function rowFields(shapes: Schema[], definitions: Schema): ResultField[] {
+  const own = scalarFields(shapes, definitions), groups = new Map<string, Schema[]>();
+  for (const shape of shapes) for (const [name, schema] of Object.entries(object(shape.properties) ? shape.properties : {})) {
+    const found = alternatives(schema, definitions).filter(item => object(item.properties) && kindOf(item) === null);
+    if (found.length && !own.some(field => field.name === name)) groups.set(name, [...(groups.get(name) ?? []), ...found]);
+  }
+  return [...own, ...[...groups].flatMap(([group, found]) => scalarFields(found, definitions).map(field => ({ ...field, name: `${group}.${field.name}`,
+    // "calledMinor.min" is an amount because its group is. "calledMinor.nonzeroCount" is a count.
+    unit: field.unit ?? (field.kind === "text" || field.name.endsWith("Count") ? null : unitOf(group)) })))];
 }
 
 // Only names that the declarations use for the position of a row. Any other list is a table without an axis.
@@ -124,7 +142,7 @@ function resultTables(schema: unknown, definitions: Schema): ResultTable[] {
     }
   };
   visit(schema, "", 0);
-  return [...rows].map(([path, shapes]) => ({ path, axis: axisOf(shapes, definitions), fields: scalarFields(shapes, definitions) }));
+  return [...rows].map(([path, shapes]) => ({ path, axis: axisOf(shapes, definitions), fields: rowFields(shapes, definitions) }));
 }
 
 /** Read the contract of one declared version. `companion` is the data need from an accountability record beside it. */
@@ -164,6 +182,7 @@ export type Series = { group: string; field: string; unit: FieldUnit; points: Se
 
 function exactValue(value: unknown): { exact: string | null; plot: number | null } {
   if (object(value)) {
+    if (object(value.exact)) return exactValue(value.exact);
     const [top, bottom] = [value.numerator, value.denominator].map(part => typeof part === "number" ? String(part) : part);
     if (typeof top !== "string" || typeof bottom !== "string" || Number(bottom) === 0) return { exact: null, plot: null };
     const plot = Number(top) / Number(bottom);
@@ -172,6 +191,9 @@ function exactValue(value: unknown): { exact: string | null; plot: number | null
   if (typeof value !== "string" && typeof value !== "number" || value === "" || !Number.isFinite(Number(value))) return { exact: null, plot: null };
   return { exact: String(value), plot: Number(value) };
 }
+
+/** One field of a row. A dotted name reads a value inside a group of the row, such as "pnl.total". */
+export const rowField = (row: Schema, name: string): unknown => name.split(".").reduce<unknown>((value, step) => object(value) ? value[step] : undefined, row);
 
 /** The drawable series of one table in one stored result. Rows of separate parents stay in separate groups. */
 export function resultSeries(table: ResultTable, output: unknown): Series[] {
@@ -190,7 +212,7 @@ export function resultSeries(table: ResultTable, output: unknown): Series[] {
   const { field: axis } = table.axis;
   return groups.flatMap(({ group, rows }) => table.fields.filter(field => field.kind !== "text" && field.name !== axis)
     .map(field => ({ group, field: field.name, unit: field.unit,
-      points: rows.map(row => ({ x: typeof row[axis] === "string" || typeof row[axis] === "number" ? row[axis] : null, ...exactValue(row[field.name]) })) }))
+      points: rows.map(row => ({ x: typeof row[axis] === "string" || typeof row[axis] === "number" ? row[axis] : null, ...exactValue(rowField(row, field.name)) })) }))
     .filter(series => series.points.length > 0));
 }
 
@@ -204,6 +226,8 @@ export const MODEL_RUN_ERRORS = {
   dataset_after_valuation_date: 409,
   dataset_binding_required: 409,
   valuation_activation_unavailable: 409,
+  model_version_suspended: 409,
+  model_use_not_current: 409,
   valuation_version_unsupported: 409,
   valuation_version_binding_mismatch: 409,
   valuation_model_revision_changed: 409,

@@ -1,0 +1,216 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "openingDate": "2026-01-01",
+    "asOfDate": "2026-12-31",
+    "securityPolicy": "single_common_class_whole_shares_no_treasury",
+    "positions": [
+      {
+        "holder": "founder-a",
+        "shares": "4000000"
+      },
+      {
+        "holder": "founder-b",
+        "shares": "4000000"
+      }
+    ],
+    "awards": [],
+    "unallocatedPoolShares": "1000000",
+    "unresolvedInstruments": [],
+    "events": [
+      {
+        "id": "grant-1",
+        "date": "2026-02-01",
+        "type": "grant",
+        "payload": {
+          "id": "options-1",
+          "holder": "employee-1",
+          "shares": "200000",
+          "vestedShares": "0",
+          "exercisePriceMinorPerShare": "20"
+        }
+      },
+      {
+        "id": "seed",
+        "date": "2026-04-01",
+        "type": "round",
+        "payload": {
+          "investor": "seed-fund",
+          "preMoneyMinor": "900000000",
+          "investmentMinor": "150000000",
+          "poolTopupShares": "0",
+          "poolTiming": "post_money",
+          "pricingBasis": "known_fully_diluted_including_unallocated"
+        }
+      },
+      {
+        "id": "vest-1",
+        "date": "2026-08-01",
+        "type": "vest",
+        "payload": {
+          "awardId": "options-1",
+          "shares": "50000"
+        }
+      },
+      {
+        "id": "exercise-1",
+        "date": "2026-09-01",
+        "type": "exercise",
+        "payload": {
+          "awardId": "options-1",
+          "shares": "20000"
+        }
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M34",
+    "modelVersion": "cap-table-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "positions": {
+      "employee-1": "20000",
+      "founder-a": "4000000",
+      "founder-b": "4000000",
+      "seed-fund": "1500000"
+    },
+    "awards": [
+      {
+        "id": "options-1",
+        "holder": "employee-1",
+        "shares": "180000",
+        "vestedShares": "30000",
+        "exercisePriceMinorPerShare": "20"
+      }
+    ],
+    "unallocatedPoolShares": "800000",
+    "outstandingShares": "9520000",
+    "issuedShares": "9520000",
+    "knownFullyDilutedShares": "10500000",
+    "fullyDilutedStatus": "complete_for_supported_policy",
+    "unresolvedInstrumentCount": 0,
+    "ownership": [
+      {
+        "holder": "employee-1",
+        "outstandingShares": "20000",
+        "optionShares": "180000",
+        "outstandingOwnership": {
+          "numerator": "1",
+          "denominator": "476"
+        },
+        "knownFullyDilutedOwnership": {
+          "numerator": "2",
+          "denominator": "105"
+        }
+      },
+      {
+        "holder": "founder-a",
+        "outstandingShares": "4000000",
+        "optionShares": "0",
+        "outstandingOwnership": {
+          "numerator": "50",
+          "denominator": "119"
+        },
+        "knownFullyDilutedOwnership": {
+          "numerator": "8",
+          "denominator": "21"
+        }
+      },
+      {
+        "holder": "founder-b",
+        "outstandingShares": "4000000",
+        "optionShares": "0",
+        "outstandingOwnership": {
+          "numerator": "50",
+          "denominator": "119"
+        },
+        "knownFullyDilutedOwnership": {
+          "numerator": "8",
+          "denominator": "21"
+        }
+      },
+      {
+        "holder": "seed-fund",
+        "outstandingShares": "1500000",
+        "optionShares": "0",
+        "outstandingOwnership": {
+          "numerator": "75",
+          "denominator": "476"
+        },
+        "knownFullyDilutedOwnership": {
+          "numerator": "1",
+          "denominator": "7"
+        }
+      }
+    ],
+    "unallocatedPoolOwnership": {
+      "numerator": "8",
+      "denominator": "105"
+    },
+    "ownershipResidualShares": "0",
+    "cashRaisedAndExerciseMinor": "150400000",
+    "trace": [
+      {
+        "id": "grant-1",
+        "date": "2026-02-01",
+        "type": "grant",
+        "status": "applied",
+        "outstandingBefore": "8000000",
+        "outstandingAfter": "8000000",
+        "knownFullyDilutedBefore": "9000000",
+        "knownFullyDilutedAfter": "9000000",
+        "outstandingResidualShares": "0",
+        "fullyDilutedResidualShares": "0"
+      },
+      {
+        "id": "seed",
+        "date": "2026-04-01",
+        "type": "round",
+        "status": "applied",
+        "outstandingBefore": "8000000",
+        "outstandingAfter": "9500000",
+        "knownFullyDilutedBefore": "9000000",
+        "knownFullyDilutedAfter": "10500000",
+        "outstandingResidualShares": "0",
+        "fullyDilutedResidualShares": "0",
+        "priceExactMinorPerShare": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "newShares": "1500000",
+        "postMoneyMinor": "1050000000",
+        "poolTiming": "post_money"
+      },
+      {
+        "id": "vest-1",
+        "date": "2026-08-01",
+        "type": "vest",
+        "status": "applied",
+        "outstandingBefore": "9500000",
+        "outstandingAfter": "9500000",
+        "knownFullyDilutedBefore": "10500000",
+        "knownFullyDilutedAfter": "10500000",
+        "outstandingResidualShares": "0",
+        "fullyDilutedResidualShares": "0"
+      },
+      {
+        "id": "exercise-1",
+        "date": "2026-09-01",
+        "type": "exercise",
+        "status": "applied",
+        "outstandingBefore": "9500000",
+        "outstandingAfter": "9520000",
+        "knownFullyDilutedBefore": "10500000",
+        "knownFullyDilutedAfter": "10500000",
+        "outstandingResidualShares": "0",
+        "fullyDilutedResidualShares": "0",
+        "exerciseCashMinor": "400000"
+      }
+    ],
+    "openingOutstandingShares": "8000000",
+    "openingKnownFullyDilutedShares": "9000000"
+  }
+}
