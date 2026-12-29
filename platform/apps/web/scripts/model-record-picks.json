@@ -836,6 +836,7 @@
    }
   },
   "GF-M17": {
+   "version": {"file":"regulatory-change-1.2.0.json","chosenBy":"only"},
    "outputs": [
     {"path":"events","label":"Changes found, with the text before and after","kind":"rows"},
     {"path":"reviewTasks","label":"Review tasks for the owner of each policy","kind":"rows"},
@@ -850,34 +851,25 @@
    ],
    "method": {
     "give": "You give two versions of one document, passage by passage, with their dates and state, and a list that links passages to internal policies.",
-    "does": "The calculation compares the two versions passage by passage. It records what was added, removed, changed or only renumbered. Every date stays apart, and a change that was already reported is not reported again.",
+    "does": "The calculation compares the two versions passage by passage. It records what was added, removed, changed or only renumbered. A draft that becomes final, a rule that ends and a new date also ask for a review. A change that was already reported is not reported again.",
     "get": "You get the changes with the text before and after, the days until they take effect, and review tasks for the owner of each policy. A person must confirm that a change applies.",
     "rules": [
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"The engine compares a source snapshot with its predecessor passage by passage. It reports passage_added, passage_removed and passage_modified with the exact before/after text"},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Identical text under a new identifier is passage_renumbered (non-substantive)."},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Keys that were already emitted are suppressed, so re-capturing the same content yields no new events or tasks."}
+     {"file":"platform/services/quant-engine/declarations/regulatory-change-1.2.0.json","quote":"Without a predecessor every passage counts as added, and no status or date counts as changed.","at":"missingValues.predecessor"},
+     {"file":"platform/services/quant-engine/declarations/regulatory-change-1.2.0.json","quote":"Calendar days from asOfDate to the effective date. A negative number means that the date has passed.","at":"units.daysUntilEffective"},
+     {"file":"platform/services/quant-engine/declarations/regulatory-change-1.2.0.json","quote":"It compares letters and not meaning. A new comma counts as a change, and it does not say whether a change matters.","at":"limitations[2]"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json",
-    "input": "cases[reference-consultation-to-final].input",
-    "output": "cases[reference-consultation-to-final].observed",
-    "working": ["cases[reference-consultation-to-final].reference"],
+    "file": "platform/services/quant-engine/declarations/regulatory-change-1.2.0-example.json",
     "inputs": [{"path":"current.effectiveDate","label":"Day the newer version takes effect","kind":"date"}],
     "outputs": [
      {"path":"events[0].beforeText","label":"First changed passage, before","kind":"text"},
      {"path":"events[0].afterText","label":"First changed passage, after","kind":"text"},
-     {"path":"reviewTasks[0].kind","label":"First review task","kind":"status"}
+     {"path":"reviewTasks[0].kind","label":"First review task","kind":"status"},
+     {"path":"reviewTasks[1].reason","label":"Reason for the second review task","kind":"status"}
     ],
     "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Neither generates text or extracts from documents, and neither makes a legal applicability or sustainability certification claim."},
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Reviewer acceptance by topic still needs reviewer records."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/gefi_quant/regulatory_change.py","quote":"Changed passages map through a versioned obligation catalogue to review tasks whose applicability stays unconfirmed until a human confirms it."}
-   ]
+   }
   },
   "GF-M18": {
    "version": {"file":"esg-materiality-1.2.0.json","chosenBy":"only"},
