@@ -34,6 +34,13 @@ class ModelInventory(unittest.TestCase):
         routed = {model['experimentId'] for model in self.register['models'] if model['routedApiVersions']}
         self.assertEqual({row['id'] for row in self.rows if row['page'] != 'recorded results only'}, routed)
 
+    def test_an_input_with_two_forms_has_the_fields_of_both(self):
+        text, untyped = {'type': 'string'}, {'description': 'anything'}
+        form = {'additionalProperties': False, 'required': ['a']}
+        schema = {'oneOf': [{**form, 'properties': {'a': text, 'b': text}}, {**form, 'properties': {'a': untyped, 'c': text}}]}
+        self.assertEqual(inventory.inputs_of(schema), {'fields': ['a', 'b', 'c'], 'typed': 2, 'closed': True, 'required': 1})
+        self.assertEqual([version['version'] for row in self.rows for version in row['versions'] if not version['input']['fields']], [])
+
     def test_gaps(self):
         version = {'version': 'a-1.0.0', 'relation': 'admitted_version', 'input': {'fields': ['x'], 'typed': 1}}
         row = {'evidence': 'experiment_passed', 'routed': ['a-1_0_0'], 'versions': [version]}

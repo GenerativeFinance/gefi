@@ -54,12 +54,14 @@ def module_of(declaration):
 
 
 def inputs_of(schema):
-    fields, defs = schema.get('properties', {}), schema.get('$defs', {})
-    typed = [name for name, child in fields.items() if isinstance(child, dict) and
-             {'type', 'const', 'enum', 'oneOf', 'anyOf', 'allOf', 'properties', 'items'} & set(child) or
-             isinstance(child, dict) and child.get('$ref', '').rpartition('/')[2] in defs]
-    return {'fields': sorted(fields), 'typed': len(typed), 'closed': schema.get('additionalProperties') is False,
-            'required': len(schema.get('required', []))}
+    """The input fields. An input with several forms has the fields of all of them, and a field counts as typed when every form types it."""
+    defs, forms = schema.get('$defs', {}), [schema] if 'properties' in schema else schema.get('oneOf', [schema])
+
+    def typed(child):
+        return isinstance(child, dict) and bool({'type', 'const', 'enum', 'oneOf', 'anyOf', 'allOf', 'properties', 'items'} & set(child) or child.get('$ref', '').rpartition('/')[2] in defs)
+    fields = sorted({name for form in forms for name in form.get('properties', {})})
+    return {'fields': fields, 'typed': sum(all(typed(form['properties'][name]) for form in forms if name in form.get('properties', {})) for name in fields),
+            'closed': all(form.get('additionalProperties') is False for form in forms), 'required': min(len(form.get('required', [])) for form in forms)}
 
 
 def tests_by_module():
