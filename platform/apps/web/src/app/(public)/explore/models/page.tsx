@@ -1,3 +1,4 @@
+import { addressProblems } from "@/lib/m8/address-values";
 import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
@@ -50,6 +51,11 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
   const availability = AVAIL_ORDER.includes(one(sp.availability) as Availability) ? one(sp.availability) : "";
   const evidence = isEvidenceFilter(one(sp.evidence)) ? one(sp.evidence) : "";
   const query = { q, job, availability, evidence };
+  const ignored = addressProblems([
+    { what: "financial job", asked: sp.job, known: JOBS.map((j) => j.id), shown: "all jobs" },
+    { what: "availability", asked: sp.availability, known: AVAIL_ORDER, shown: "every availability" },
+    { what: "evidence filter", asked: sp.evidence, known: isEvidenceFilter, shown: "all evidence" },
+  ]);
   const { results, facetCounts, facetTotal, evidenceCounts, evidenceTotal } = filterPublicCatalogue(query);
   const all = catalogueSummary();
   const view = describePublicCatalogue(query, results.length);
@@ -106,6 +112,9 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
               <FieldsFollowPage values={{ q }} />
               {filtered && <Link href="/explore/models" className="sm" style={{ alignSelf: "flex-end", padding: "10px 0" }}>Clear filters</Link>}
             </form>
+            {ignored.length > 0 && <div className="prov wa" role="note" aria-label="About this address" style={{ marginTop: 14, overflowWrap: "anywhere" }}>
+              <SiteIcon name="warn" /><span>{ignored.join(" ")}</span>
+            </div>}
             <nav aria-label="Financial job" style={{ marginTop: 18 }}>
               <p className="sm b" style={{ marginBottom: 8 }}>Financial job</p>
               <div className="chips">

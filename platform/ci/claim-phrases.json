@@ -149,7 +149,7 @@
       "scope": "both",
       "pattern": "\\blive\\b",
       "flags": "i",
-      "unless": "\\b(?:not|no|never|without) (?:a |an |any |the |demonstrated |claimed )?live\\b|\\blive\\b[^.]{0,40}\\b(?:unavailable|not available|does not exist|is not connected|not connected)\\b|\\blive region\\b|aria-live",
+      "unless": "\\b(?:not|no|never|without) (?:a |an |any |the |demonstrated |claimed )?live\\b|\\blive\\b[^.]{0,40}\\b(?:unavailable|not available|does not exist|is not connected|not connected)\\b|\\bno historical fit, live data\\b|\\blive region\\b|aria-live",
       "reason": "Live claim (#1288 sweep token; catalogue-claims.test.mjs live, market-leads.test.mjs live feeds)."
     },
     {

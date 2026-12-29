@@ -196,6 +196,26 @@ describe.skipIf(!url)("uploaded files in quarantine on PostgreSQL", () => {
     for (const who of ["analyst", "outsider"] as const) expect((await call(who, "POST", uploads, grantFor(bytes))).status).toBe(404);
   });
 
+  // Today's behaviour, recorded for #2331. The pilot rule for files is a proposal until the owner has reviewed it.
+  it("takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project", async () => {
+    const usual = app; app = createApp(repository, ORG, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "staging");
+    try {
+      expect(await call("uploader", "POST", `/v1/projects/${PROJECT}/model-registry/x/runs`, {})).toEqual({ status: 403, body: { error: "pilot_notice_not_acknowledged" } });
+      const bytes = ledger("no-notice"), id = await open(bytes);
+      expect((await part("uploader", id, 1, bytes.slice(0, 100))).status).toBe(201);
+      // Between two parts: the same upload under another project, and a member whose account was disabled. Neither stores anything.
+      const before = await objects(id);
+      expect((await call("uploader", "POST", `/v1/projects/elsewhere/dataset-uploads/${id}/parts/2`, bytes.slice(100), null)).status).toBe(404);
+      await admin`update users set disabled_at = now() where id = ${personId("uploader")}`;
+      try { expect(await part("uploader", id, 2, bytes.slice(100))).toEqual({ status: 403, body: { error: "membership_required" } }); }
+      finally { await admin`update users set disabled_at = null where id = ${personId("uploader")}`; }
+      expect(await objects(id)).toEqual(before);
+      expect((await part("uploader", id, 2, bytes.slice(100))).status).toBe(201);
+      expect((await step("uploader", id, "completion")).body.state).toBe("queued");
+      expect((await objects(id)).length).toBeGreaterThan(0);
+    } finally { app = usual; }
+  });
+
   it("keeps the other organisation out and refuses writes that skip the service", async () => {
     const bytes = ledger("tamper"), id = await admit(bytes);
     const stranger = createDatasetUploads(repository, { organizationId: OTHER, subject: subject("uploader", OTHER) });

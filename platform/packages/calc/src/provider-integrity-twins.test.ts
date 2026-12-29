@@ -1,6 +1,7 @@
 // #1238: what the TypeScript and Python twins each do with a provider fault, side by side.
 // evaluation/tests/test_provider_integrity_routes.py writes the inputs from its own table, so both engines judge the same
-// call. A difference between the engines is a row of DIFFERENCES linked to the model issue; it is not a failing test.
+// call. A different decision is a row of DIFFERENCES linked to the model issue; it is not a failing test. The outputs of
+// both calls (or the refusal codes) must be equal.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -75,6 +76,10 @@ describe("provider faults in the TypeScript and Python twins", () => {
       python: decision(row.entry, ...python[i]) };
     const [ts, py] = DIFFERENCES[key] ?? [row.python, row.python];
     expect(sides).toEqual({ typescript: ts, python: py });
+  });
+
+  it.each(run.map((row, i) => [`${row.entry}/${row.family}`, row, i] as const))("%s: equal outputs", (_, row, i) => {
+    expect([typescript(row.entry, row.reference), typescript(row.entry, row.mutated)]).toEqual(python[i]);
   });
 
   it("lists only real differences", () => {

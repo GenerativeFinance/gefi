@@ -1,0 +1,181 @@
+{
+  "model": "GF-M79",
+  "module": "gefi_quant/scenario_comparison_bound.py",
+  "producerVersion": "scenario-comparison-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "scenario_comparison_bound.py",
+      "old": "    result[\"modelVersion\"] = VERSION\n",
+      "new": "    result[\"modelVersion\"] = VERSION\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "version",
+      "rule": "the new version has its own name",
+      "file": "scenario_comparison_bound.py",
+      "old": "    result[\"modelVersion\"] = VERSION\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved"
+      ]
+    },
+    {
+      "id": "places-unbound",
+      "rule": "the digest covers the number of decimals",
+      "file": "scenario_comparison_bound.py",
+      "old": "        \"displayPlaces\": config[\"places\"],\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_threshold_contributor_and_precision_changes_cannot_reuse_comparison_digest"
+      ]
+    },
+    {
+      "id": "thresholds-unbound",
+      "rule": "the digest covers the limits",
+      "file": "scenario_comparison_bound.py",
+      "old": "        \"scenarioThresholds\": deepcopy(config[\"scenario\"][\"thresholds\"]),\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_threshold_contributor_and_precision_changes_cannot_reuse_comparison_digest"
+      ]
+    },
+    {
+      "id": "contributors-unbound",
+      "rule": "the digest covers the parts",
+      "file": "scenario_comparison_bound.py",
+      "old": "        \"scenarioContributors\": deepcopy(config[\"scenario\"][\"contributors\"]),\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_threshold_contributor_and_precision_changes_cannot_reuse_comparison_digest"
+      ]
+    },
+    {
+      "id": "digest-stale",
+      "rule": "the digest is made again",
+      "file": "scenario_comparison_bound.py",
+      "old": "    result[\"comparisonManifestDigest\"] = domain_digest(\"scenario-comparison\", result[\"comparisonManifest\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_threshold_contributor_and_precision_changes_cannot_reuse_comparison_digest"
+      ]
+    },
+    {
+      "id": "level-swapped",
+      "rule": "each level comes from its own run",
+      "file": "scenario_comparison_bound.py",
+      "old": "(baseline if role == \"baseline\" else scenario)",
+      "new": "(scenario if role == \"baseline\" else baseline)",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_small_positive_baseline_and_absolute_delta_are_not_rounded_to_zero"
+      ]
+    },
+    {
+      "id": "delta-sign",
+      "rule": "a change is scenario less baseline",
+      "file": "scenario_comparison_bound.py",
+      "old": "exact_value = scenario[fact[\"metric\"]] - baseline[fact[\"metric\"]]",
+      "new": "exact_value = baseline[fact[\"metric\"]] - scenario[fact[\"metric\"]]",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_sign_reversal_zero_baseline_and_causality_stay_separate",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_small_positive_baseline_and_absolute_delta_are_not_rounded_to_zero",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_bound_version_keeps_every_decimal"
+      ]
+    },
+    {
+      "id": "points-rounded",
+      "rule": "a change in points keeps its decimals",
+      "file": "scenario_comparison_bound.py",
+      "old": "(\"delta_absolute\", \"delta_percentage_point\")",
+      "new": "(\"delta_absolute\",)",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_bound_version_keeps_every_decimal"
+      ]
+    },
+    {
+      "id": "contributor-rounded",
+      "rule": "a part keeps its decimals",
+      "file": "scenario_comparison_bound.py",
+      "old": "            elif \"contributor\" in fact[\"qualifiers\"]:",
+      "new": "            elif False:",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_small_positive_baseline_and_absolute_delta_are_not_rounded_to_zero",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_bound_version_keeps_every_decimal"
+      ]
+    },
+    {
+      "id": "gap-rounded",
+      "rule": "the gap keeps its decimals",
+      "file": "scenario_comparison_bound.py",
+      "old": "            elif fact[\"id\"] == \"attribution-residual\":",
+      "new": "            elif False:",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_bound_version_keeps_every_decimal"
+      ]
+    },
+    {
+      "id": "rounded-label-kept",
+      "rule": "an exact value is not called rounded",
+      "file": "scenario_comparison_bound.py",
+      "old": "[q for q in fact[\"qualifiers\"] if not q.startswith(\"rounded_half_even_\")] + [\"source_precision_preserved\"]",
+      "new": "list(fact[\"qualifiers\"]) + [\"source_precision_preserved\"]",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_bound_version_keeps_every_decimal"
+      ]
+    },
+    {
+      "id": "small-change-zero",
+      "rule": "a small percentage is not shown as zero",
+      "file": "scenario_comparison_bound.py",
+      "old": "if relative != 0 and Fraction(fact[\"value\"]) == 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_tiny_nonzero_relative_change_retains_direction_with_bounded_extension"
+      ]
+    },
+    {
+      "id": "small-change-label",
+      "rule": "a longer percentage says so",
+      "file": "scenario_comparison_bound.py",
+      "old": "[\"precision_extended_to_preserve_direction\"] + ",
+      "new": "[] + ",
+      "expectedFailingTests": [
+        "test_scenario_comparison_bound.BoundComparisonTests.test_tiny_nonzero_relative_change_retains_direction_with_bounded_extension"
+      ]
+    },
+    {
+      "id": "limitation-lost",
+      "rule": "the new limitation is stated",
+      "file": "scenario_comparison_bound.py",
+      "old": "old[\"limitations\"] + [LIMITATION,",
+      "new": "old[\"limitations\"] + [",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_bound_version_keeps_every_decimal"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "points-rounded",
+      "gap-rounded",
+      "rounded-label-kept",
+      "limitation-lost"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "points-rounded",
+      "gap-rounded",
+      "limitation-lost"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_scenario_comparison_limits",
+      "test_scenario_comparison_bound"
+    ]
+  }
+}

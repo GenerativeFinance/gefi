@@ -90,7 +90,7 @@ def resolve(request, catalogue):
     return study_id(request)
 
 
-def dispatch(request, read_catalogue, attempts, attempt_id, compute):
+def dispatch(request, read_catalogue, attempts, attempt_id, compute, score=None):
     """Run one attempt. `attempts` is the study history the caller keeps; entries are added and never changed."""
     identity = resolve(request, read_catalogue())
     mine = [row for row in attempts if row["studyId"] == identity]
@@ -104,7 +104,7 @@ def dispatch(request, read_catalogue, attempts, attempt_id, compute):
         attempts.append({"studyId": identity, "attemptId": attempt_id, "number": len(mine) + 1, "outcome": outcome, "reason": reason, "result": result})
         return attempts[-1]
     try:
-        result = CLASS_FUNCTIONS[request["modelClass"]](request, compute())
+        result = (score or CLASS_FUNCTIONS[request["modelClass"]])(request, compute())
     except Refused as error:
         return keep("failed", error.code)
     except Exception as error:  # a crashed producer is an attempt too, not a result

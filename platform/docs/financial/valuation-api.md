@@ -9,6 +9,14 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M32 VC method valuation | `vc-valuation-1_0_0` | `vc-valuation-1.0.0.json` |
 | GF-M25 Spin-off | `spin-off-1_0_0` | `spin-off-1.0.0.json` |
 | GF-M26 Carve-out | `carve-out-1_0_0` | `carve-out-1.0.0.json` |
+| GF-M29 Growth equity | `growth-equity-1_0_0` | `growth-equity-1.0.0.json` |
+| GF-M30 IPO | `ipo-1_0_0` | `ipo-1.0.0.json` |
+| GF-M42 Project finance | `project-finance-1_0_0` | `project-finance-1.0.0.json` |
+| GF-M43 Infrastructure | `infrastructure-1_0_0` | `infrastructure-1.0.0.json` |
+| GF-M45 Property development | `re-development-1_0_0` | `re-development-1.0.0.json` |
+| GF-M46 Property acquisition | `re-underwriting-1_0_0` | `re-underwriting-1.0.0.json` |
+| GF-M47 Lease or buy | `lease-buy-1_0_0` | `lease-buy-1.0.0.json` |
+| GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
 ## Operator setup
 
@@ -31,6 +39,27 @@ Send the tested request body to `POST /v1/projects/:projectId/model-registry/:ve
 A new recorded attempt returns 201. An identical authorized idempotent request returns the original records with 200. Changed input under the same key returns 409. Read `result.wire.status` to distinguish a computed result, a producer failure and a blocked attempt. Proof-required attempts return `blocked` and `UNSUPPORTED_CAPABILITY`, with no artifact. An unresolved liquidation priority returns `blocked_unresolved_priorities` and a diagnostic receipt. A spin-off funding deficit returns `blocked_funding` with a diagnostic receipt that preserves the deficit. Missing activation or changed configuration/revision returns 409. An unavailable runtime returns 503.
 
 GF-M26 currency and exponent come from `input.separation`. Preserve its reported history, allocated history and standalone forecast as three views. Unresolved diligence returns `blocked` / `computed_with_diligence_gaps` and a diagnostic with the computed columns and unresolved dependency IDs. Unmapped ledger lines return `blocked` / `blocked_unmapped_ledger` with the offending IDs and null columns. A complete priced transaction or full accrual statement requires additional inputs and evaluation.
+
+For GF-M48, `passed` means that every period was calculated. It does not mean that the debt is funded: read `fundingStatus`,
+which is `shortfall` when a mandatory payment or the cash reserve is not covered. When a mandatory payment is missed before
+the last period, the run is `blocked` with `DEFAULT_OR_ARREARS_TERMS_REQUIRED`: the result holds the periods up to the miss
+and `blockedPeriodIndex`, and later periods are not calculated. Covenants are never evaluated. Terms that the model does not
+support fail with its own code, such as `MATURITY_PERIOD_BOUNDARY_REQUIRED`, and leave no result.
+
+For GF-M29, a round whose fees leave the company short of cash is `blocked` with `blocked_issuer_funding`.
+
+For GF-M42, `passed` means that every period was calculated. A covenant breach does not change that: read `breachDates` and
+each period's `covenantStatus`. A missed payment without default terms is `blocked` with `blocked_default_terms_required`.
+
+For GF-M30, each price in `priceSensitivity` has its own status. A run is `blocked` with `blocked_fee_funding` only when the
+fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `blocked_fee_funding` are not usable.
+
+| Model | `blocked` when | What `passed` does not say |
+| --- | --- | --- |
+| GF-M43 | Debt is left at handback (`blocked_terminal_debt`), or a payment is missed without default terms (`blocked_default_terms_required`) | Its scenarios are not calibrated |
+| GF-M45 | The debt or the cash reserve is not covered (`blocked_funding`) | Homes may be unsold or money uncollected: read `realizationStatus`. Profit is then null |
+| GF-M46 | The sources do not cover the acquisition or exit (`unfunded_scenario`), or a payment is missed without default terms (`blocked_default_terms_required`) | No comparable sales were checked |
+| GF-M47 | Never | It compares present costs under the supplied terms only |
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
 

@@ -9,13 +9,14 @@
 // 1.4.1 charts: two or more series in one chart must differ by more than colour (dash pattern or marker).
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-state-contrast";
 mkdirSync(output, { recursive: true });
 const routes = [
-  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${d.name}`),
+  ...workspaceRoutes(),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();

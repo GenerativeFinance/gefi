@@ -48,8 +48,18 @@ try {
   const admin = await person("admin", 390);
   await admin.page.goto(proposal);
   await state(admin.page, "G11-S10.noaccess").waitFor();
-  const grant = async (who, permissions) => assert.equal((await api.call("analyst", `/v1/projects/${project}/grants/${ids[who]}`, { method: "PUT", body: JSON.stringify({ permissions }) })).status, 201);
-  await grant("admin", ["models:read", "models:write"]);
+  // Access is given on the project's own page, as an administrator would.
+  const give = async (who, level) => {
+    const { page: access, context } = await person("analyst");
+    await access.goto(`${base}/workspace/access/project?${new URLSearchParams({ project })}`);
+    const card = access.locator(`[data-person="${ids[who]}"]`);
+    await pressKey(access, card.getByRole("button", { name: `Give access for Synthetic ${who}`, exact: true }));
+    await card.getByRole("radio", { name: new RegExp(`^${level}`) }).check();
+    await pressKey(access, card.getByRole("button", { name: "Save access", exact: true }));
+    await access.locator(`[data-person="${ids[who]}"][data-standing="current"]`).waitFor();
+    await context.close();
+  };
+  await give("admin", "Set up and calculate");
   await admin.page.reload();
   await admin.page.getByLabel("Reason for your decision").fill("Invented company, agreed name");
   await checkLayout(admin.page, "proposal 390");
@@ -127,7 +137,8 @@ try {
 
   // 5. Another person decides. They replay a result first, without becoming its maker. Two results are approved and one is
   // refused; the owner of the runs cannot decide.
-  await grant("partner", PILOT_REVIEWER);
+  await give("partner", "Review");
+  assert.deepEqual([...(await api.sql`select permissions from domain_project_grants where project_id=${project} and user_id=${ids.partner}`)[0].permissions].sort(), [...PILOT_REVIEWER].sort());
   await page.reload();
   await page.getByTestId("request-review").getByLabel("Synthetic partner").check();
   await page.getByLabel("What should they check?").fill("Check the units, the exit multiple and the cash floor");

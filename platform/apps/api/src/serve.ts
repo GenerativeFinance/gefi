@@ -1,9 +1,11 @@
 import { serve } from "@hono/node-server";
-import { assertPostgresMigrations } from "@gefi/db";
+import { assertPostgresMigrations, refusalLine } from "@gefi/db";
 import { createNodeIdentity, IdentityVerifierNotConfigured } from "./node-identity.js";
 import { cashOptionsFromEnvironment } from "./project-admission.js";
 import { admissionBundleOptionsFromEnvironment } from "./admission-bundle-runtime.js";
 import { valuationOptionsFromEnvironment } from "./valuation-producer.js";
+import { calculationOptionsFromEnvironment } from "./calculation-jobs.js";
+import { recoveryReportFromEnvironment } from "./recovery-checkpoint.js";
 import { createRuntime } from "./runtime.js";
 import { bindHostname } from "./runtime-config.js";
 
@@ -11,10 +13,13 @@ const identity = createNodeIdentity(process.env);
 const cash = await cashOptionsFromEnvironment(process.env);
 const bundles = await admissionBundleOptionsFromEnvironment(process.env);
 const valuations = await valuationOptionsFromEnvironment(process.env);
-const { app, config, readiness, repository, tenantId } = createRuntime(
-  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations,
+const recovery = recoveryReportFromEnvironment(process.env);
+const calculations = calculationOptionsFromEnvironment(process.env);
+if (calculations) calculations.recovery = recovery;
+const { app, config, readiness, repository, tenantId, calculationJobs } = createRuntime(
+  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, undefined, calculations,
 );
-const closeResources = () => Promise.allSettled([readiness.close(), repository.close()]);
+const closeResources = () => Promise.allSettled([readiness.close(), repository.close(), calculationJobs?.close()]);
 
 try {
   await identity?.checkAvailability?.();
@@ -39,6 +44,13 @@ const hostname = bindHostname(config, repository.kind);
 const server = serve({ fetch: app.fetch, hostname, port: config.port }, () => {
   console.log(`gefi-api listening on port ${config.port}; mode=${config.mode} storage=${repository.kind}`);
 });
+// Says once a minute how many units of work were refused, and why. It names no organisation.
+let seen = repository.queueCounts?.();
+if (seen) setInterval(() => {
+  const now = repository.queueCounts!(), line = refusalLine(seen!, now);
+  seen = now;
+  if (line) console.warn(line);
+}, 60_000).unref();
 let closing = false;
 function shutdown() {
   if (closing) return;
