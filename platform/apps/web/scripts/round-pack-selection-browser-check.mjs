@@ -181,6 +181,68 @@ try {
     check("B2 a range cell of another model is named", /another model/.test(await page.getByTestId("range-status").innerText()), true);
   }
 
+  // An approval that ends while the page stays open: the reviewer who approved loses access. The button is still there, the file is not.
+  await page.goto(original);
+  await page.getByTestId("export-panel").waitFor();
+  const reviewer = (disabled) => api.sql`update users set disabled_at=case when ${disabled} then now() end where id=${ids.partner}`;
+  await reviewer(true);
+  await button(page, "Download and check the pack").click();
+  await page.locator('[data-testid="export-result"][data-state="export-unavailable"], [data-testid="export-result"][data-state="export-ready"], [data-testid="export-result"][data-state="export-refused"]').waitFor();
+  check("B1 an ended approval gives no file", await page.getByTestId("export-result").evaluate((node) => [node.dataset.state, node.querySelectorAll("a").length]), ["export-unavailable", 0]);
+  check("B1 the refusal is explained", /nothing was downloaded/.test(await page.getByTestId("export-result").innerText()), true);
+  await page.reload();
+  await send(page).locator('[data-state="reviews-read"]').waitFor();
+  check("B1 an ended approval offers no export", (await offered(page)).exports, 0);
+  await reviewer(false);
+  await page.reload();
+  await button(page, "Download and check the pack").click();
+  await page.locator('[data-testid="export-result"][data-state="export-ready"]').waitFor(); // With the reviewer back, the same button gives the file.
+
+  // One result, another and the first again, with the browser's Back button. The other one's reviews answer too late.
+  const back = hold(analyst, (request) => reads(request) && request.url().includes(newest));
+  await page.getByText("Open an earlier valuation").click();
+  await page.getByTestId("saved-rounds").locator(`a[href*="${newest}"]`).click();
+  await back.here;
+  check("B1 the other result offers nothing of the first", await offered(page), none);
+  const returned = analyst.seen.length;
+  await page.goBack();
+  await page.getByTestId("export-panel").waitFor();
+  back.release(null);
+  await page.waitForTimeout(800);
+  check("B1 back on the first result, only its own reviews", (await offered(page)).links, [first.valuation, first.runway]);
+  check("B1 back on the first result, its own figures and address", [await runId(page, "valuation"), address(page).valuation], [first.valuation, first.valuation]);
+  check("B1 going back sends nothing", analyst.seen.slice(returned).filter((entry) => entry.method === "POST").length, 0);
+  analyst.intercept = null;
+
+  // Two tabs of one browser on two models. Work in one changes nothing in the other, also after a reload.
+  const tab = await analyst.context.newPage();
+  await tab.goto(`${home}&model=${second}`);
+  await enter(tab);
+  await button(tab, "Calculate the valuation").click();
+  await tab.getByTestId("valuation-results").locator("[data-figure]").first().waitFor();
+  const theirs = await runId(tab, "valuation");
+  const state = async (view) => [await view.locator("#model").inputValue(), await runId(view, "valuation"), address(view).model, address(view).valuation];
+  check("B2 the first tab keeps its model and run", await state(page), [ids.model, first.valuation, ids.model, first.valuation]);
+  check("B2 the second tab has its own", await state(tab), [second, theirs, second, theirs]);
+  check("B2 the first tab offers only its own results", (await offered(page)).links, [first.valuation, first.runway]);
+  await page.reload();
+  await page.getByTestId("export-panel").waitFor();
+  check("B2 a reload keeps the first tab", await state(page), [ids.model, first.valuation, ids.model, first.valuation]);
+
+  // Back and Forward between packs on two models.
+  await tab.goto(original);
+  await tab.getByTestId("export-panel").waitFor();
+  const walked = analyst.seen.length;
+  await tab.goBack();
+  await tab.locator(`[data-testid="valuation-results"] [data-run="${theirs}"]`).waitFor();
+  await send(tab).locator('[data-state="reviews-read"]').waitFor();
+  check("B2 Back shows the second model and its run", [await state(tab), await offered(tab)], [[second, theirs, second, theirs], { ...none, links: [theirs] }]);
+  await tab.goForward();
+  await tab.getByTestId("export-panel").waitFor();
+  check("B2 Forward shows the first model and its runs", [await state(tab), (await offered(tab)).links], [[ids.model, first.valuation, ids.model, first.valuation], [first.valuation, first.runway]]);
+  check("B2 Back and Forward calculate nothing", analyst.seen.slice(walked).filter((entry) => entry.method === "POST").length, 0);
+  await tab.close();
+
   // A new version of the first model. The old link still shows its own figures and version; new work does not join it.
   await saveModel(ids.model, 2, "Northwind Series A");
   const before = analyst.seen.length;

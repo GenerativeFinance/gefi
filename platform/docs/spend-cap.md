@@ -38,7 +38,7 @@ settlement is safe. Repeating a quote adds a new quote.
 **To enforce the budget on jobs,** give the coordinator the `approveRun` of `createSpendCap(repository, principal,
 storedSpendServices(organizationId, options))`. No deployment does this yet.
 
-One owner or admin can both request a quote and approve its cap. If that must be two people, the owner has to decide it.
+One owner or admin may both request a quote and approve its cap. The owner decided this on 27 December 2026.
 
 ## Sharing slots between institutions
 
