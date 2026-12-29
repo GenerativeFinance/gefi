@@ -36,6 +36,21 @@ def report_with(experiment, corrupt=None):
         return versions.run_experiment(experiment)
 
 
+def kept_answer(engine, data):
+    """The engine's own answer to `data`, calculated once. For a fault that answers another question than the one it was asked:
+    the study asks every question twice, and several faults ask the same other question. A refusal is raised each time."""
+    key = engine, json.dumps(data, sort_keys=True)
+    if key not in ANSWERS:
+        try:
+            ANSWERS[key] = engine(copy.deepcopy(data)), None
+        except gfm.NumericalError as error:
+            ANSWERS[key] = None, (error.code, error.field)
+    answer, refusal = ANSWERS[key]
+    if refusal:
+        raise gfm.NumericalError(*refusal)
+    return copy.deepcopy(answer)
+
+
 def changed(edit):
     """A fault that edits every computed answer in place."""
     def corrupt(data, out):

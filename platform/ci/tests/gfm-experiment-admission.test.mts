@@ -14,23 +14,23 @@ import { protocolVersions } from "../gfm-protocol-revision.mts";
 import { GFM_REPORT_DETAIL_ENFORCED, GFM_ROLE, REGISTERED_EXPERIMENTS, admitGfmExperiments, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, VENTURE_EXPERIMENTS, PORTFOLIO_EXPERIMENTS, loadProtocols,
   inventoryInconsistencies, measurementIdentity, producerIdentity, producerVersionId, reportDetailInconsistencies, reportDetailSummary, unavailableLimitations, validateReport,
   type ReferencePlan } from "../gfm-experiment-admission.mts";
+import { eachExperiment, SLOWEST_EXPERIMENTS } from "../gfm-experiment-order.mts";
+import { setTimeout as pause } from "node:timers/promises";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
 const protocols = loadProtocols(folder);
 
 /**
  * The real producer's reports for every registered experiment. Each experiment runs once, as its own command with its own
- * time limit, four at a time as in financial-conformance.mts. The tests that share the reports never write to this folder.
+ * time limit, in the same order as in financial-conformance.mts. The tests that share the reports never write to this folder.
  */
 let produced: Promise<string> | undefined;
 const producedReports = () => produced ??= (async () => {
   const reports = mkdtempSync(join(tmpdir(), "gfm-reports-"));
   const runner = new URL("../../evaluation/gfm_protocol_versions.py", import.meta.url).pathname;
-  const waiting = [...REGISTERED_EXPERIMENTS];
-  await Promise.all(Array.from({ length: 4 }, async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift())
-      await promisify(execFile)(process.env.GEFI_PYTHON ?? "python3", ["-B", runner, reports, next], { encoding: "utf8", timeout: 120_000 });
-  }));
+  await eachExperiment(REGISTERED_EXPERIMENTS, async id => {
+    await promisify(execFile)(process.env.GEFI_PYTHON ?? "python3", ["-B", runner, reports, id], { encoding: "utf8", timeout: 120_000 });
+  });
   return reports;
 })();
 
@@ -576,4 +576,40 @@ test("admitGfmExperiments carries a real report's detail inconsistency beside th
   assert.deepEqual(undercounted.inconsistent, Object.fromEntries(REGISTERED_EXPERIMENTS.map(id => [id, ["expected_execution_inventory"]])));
   assert.deepEqual(undercounted.statuses, base.statuses);
   t.diagnostic(`admitGfmExperiments: ${Object.keys(base.statuses).length} admitted; edits reported ${JSON.stringify({ ...edited.inconsistent, ...outcome.inconsistent })}`);
+});
+
+test("every experiment runs once, and a slow one has one neighbour", async () => {
+  const ids = Array.from({ length: 30 }, (_, i) => `e${i}`);
+  const started: string[] = [], running = new Set<string>();
+  let besideSlow = 0, most = 0;
+  await eachExperiment(ids, async id => {
+    started.push(id); running.add(id);
+    most = Math.max(most, running.size);
+    if (running.has("e20")) besideSlow = Math.max(besideSlow, running.size - 1);
+    await pause(id === "e20" ? 40 : 5);
+    running.delete(id);
+  }, ["e20"]);
+  assert.equal(started[0], "e20");
+  assert.deepEqual([...started].sort(), [...ids].sort());
+  assert.equal(besideSlow, 1);
+  assert.equal(most, 4);
+});
+
+test("a failure rejects and starts nothing more, whether the slow one fails or another", async () => {
+  for (const bad of ["slow", "b"]) {
+    const started: string[] = [];
+    await assert.rejects(eachExperiment(["a", "b", "c", "d", "e", "f", "slow"], async id => {
+      started.push(id);
+      await pause(id === "slow" ? 15 : 10);
+      if (id === bad) throw new Error(`${id} failed`);
+    }, ["slow"]), new RegExp(`${bad} failed`));
+    const before = started.length;
+    await pause(40);
+    assert.equal(started.length, before);
+    assert.ok(before < 7);
+  }
+});
+
+test("the slow experiments are registered ones", () => {
+  assert.deepEqual(SLOWEST_EXPERIMENTS.filter(id => !REGISTERED_EXPERIMENTS.includes(id)), []);
 });
