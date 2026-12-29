@@ -1,0 +1,478 @@
+{
+ "schema": "gefi.support-case-book/v1",
+ "synthetic": true,
+ "people": {
+  "first": {
+   "role": "primary",
+   "topics": [
+    "access",
+    "calculation",
+    "evidence",
+    "incident",
+    "commercial"
+   ],
+   "away": [
+    [
+     "2026-12-28T12:00:00Z",
+     "2026-12-28T13:30:00Z"
+    ],
+    [
+     "2026-12-28T22:00:00Z",
+     "2026-12-29T07:00:00Z"
+    ]
+   ]
+  },
+  "second": {
+   "role": "backup",
+   "topics": [
+    "access",
+    "calculation",
+    "evidence",
+    "incident",
+    "commercial"
+   ],
+   "away": [
+    [
+     "2026-12-28T22:00:00Z",
+     "2026-12-29T07:00:00Z"
+    ]
+   ]
+  },
+  "approver": {
+   "role": "approver",
+   "topics": [],
+   "away": []
+  },
+  "privacy-person": {
+   "role": "primary",
+   "topics": [
+    "privacy"
+   ],
+   "away": []
+  },
+  "security-person": {
+   "role": "primary",
+   "topics": [
+    "security"
+   ],
+   "away": []
+  }
+ },
+ "organizations": {
+  "fictional-a": {
+   "projects": {
+    "round-pack": [
+     "00000000-0000-4000-8000-000000000032",
+     "00000000-0000-4000-8000-000000000038",
+     "00000000-0000-4000-8000-000000000039"
+    ]
+   },
+   "members": {
+    "analyst": {
+     "projects": [
+      "round-pack"
+     ],
+     "endedAt": null
+    },
+    "reviewer": {
+     "projects": [
+      "round-pack"
+     ],
+     "endedAt": null
+    },
+    "leaver": {
+     "projects": [
+      "round-pack"
+     ],
+     "endedAt": "2026-12-28T14:30:00Z"
+    }
+   }
+  },
+  "fictional-b": {
+   "projects": {
+    "other-pack": []
+   },
+   "members": {
+    "outsider": {
+     "projects": [
+      "other-pack"
+     ],
+     "endedAt": null
+    }
+   }
+  }
+ },
+ "evidence": {
+  "00000000-0000-4000-8000-000000000032": "090430707a9ae7df1879ea6db8d4f2e0236aa72a5c16b3dcd7490dfbf1c4865b",
+  "00000000-0000-4000-8000-000000000038": "18bd43e513d876118c49e8ebcf952381b42689e8c60b94bef365d8b46cd53a45"
+ },
+ "events": [
+  {
+   "id": "e01",
+   "kind": "report",
+   "at": "2026-12-28T09:00:00Z",
+   "requestKey": "r1",
+   "reporter": "analyst",
+   "topic": "calculation",
+   "reference": "00000000-0000-4000-8000-000000000032",
+   "detectedAt": "2026-12-28T08:40:00Z",
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e02",
+   "kind": "report",
+   "at": "2026-12-28T09:01:00Z",
+   "requestKey": "r1",
+   "reporter": "analyst",
+   "topic": "calculation",
+   "reference": "00000000-0000-4000-8000-000000000032",
+   "detectedAt": "2026-12-28T08:40:00Z",
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e03",
+   "kind": "report",
+   "at": "2026-12-28T09:05:00Z",
+   "requestKey": "r2",
+   "reporter": "reviewer",
+   "topic": "calculation",
+   "reference": "00000000-0000-4000-8000-000000000032",
+   "detectedAt": null,
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e04",
+   "kind": "report",
+   "at": "2026-12-28T09:06:00Z",
+   "requestKey": "r3",
+   "reporter": "outsider",
+   "topic": "calculation",
+   "reference": "00000000-0000-4000-8000-000000000032",
+   "detectedAt": null,
+   "organization": "fictional-b",
+   "project": "other-pack"
+  },
+  {
+   "id": "e05",
+   "kind": "report",
+   "at": "2026-12-28T09:07:00Z",
+   "requestKey": "r4",
+   "reporter": "outsider",
+   "topic": "calculation",
+   "reference": "00000000-0000-4000-8000-000000000099",
+   "detectedAt": null,
+   "organization": "fictional-b",
+   "project": "other-pack"
+  },
+  {
+   "id": "e06",
+   "kind": "assess",
+   "at": "2026-12-28T09:10:00Z",
+   "case": "case-1",
+   "by": "first",
+   "severity": "blocking"
+  },
+  {
+   "id": "e07",
+   "kind": "deliver",
+   "at": "2026-12-28T09:12:00Z",
+   "case": "case-1",
+   "by": "first",
+   "purpose": "acknowledgement",
+   "to": "analyst",
+   "result": "confirmed"
+  },
+  {
+   "id": "e08",
+   "kind": "approve",
+   "at": "2026-12-28T09:14:00Z",
+   "case": "case-1",
+   "by": "approver",
+   "textSha256": "918a023bb5960002796cd053aa443e14b7c325da35557cdb74b02e72ce49cf5d"
+  },
+  {
+   "id": "e09",
+   "kind": "deliver",
+   "at": "2026-12-28T09:15:00Z",
+   "case": "case-1",
+   "by": "first",
+   "purpose": "acknowledgement",
+   "to": "analyst",
+   "result": "failed"
+  },
+  {
+   "id": "e10",
+   "kind": "deliver",
+   "at": "2026-12-28T09:20:00Z",
+   "case": "case-1",
+   "by": "first",
+   "purpose": "acknowledgement",
+   "to": "analyst",
+   "result": "unknown"
+  },
+  {
+   "id": "e11",
+   "kind": "deliver",
+   "at": "2026-12-28T09:30:00Z",
+   "case": "case-1",
+   "by": "first",
+   "purpose": "acknowledgement",
+   "to": "analyst",
+   "result": "confirmed"
+  },
+  {
+   "id": "e12",
+   "kind": "resolve",
+   "at": "2026-12-28T09:35:00Z",
+   "case": "case-1",
+   "by": "first"
+  },
+  {
+   "id": "e13",
+   "kind": "classify",
+   "at": "2026-12-28T09:50:00Z",
+   "case": "case-1",
+   "by": "first",
+   "finding": "usage_clarification",
+   "evidenceSha256": "090430707a9ae7df1879ea6db8d4f2e0236aa72a5c16b3dcd7490dfbf1c4865b"
+  },
+  {
+   "id": "e14",
+   "kind": "approve",
+   "at": "2026-12-28T09:55:00Z",
+   "case": "case-1",
+   "by": "approver",
+   "textSha256": "949f521ccf4066fde0eddacf1bed4c425074005c0ff7231a3c7993213a433efe"
+  },
+  {
+   "id": "e15",
+   "kind": "deliver",
+   "at": "2026-12-28T10:00:00Z",
+   "case": "case-1",
+   "by": "first",
+   "purpose": "update",
+   "to": "analyst",
+   "result": "confirmed"
+  },
+  {
+   "id": "e16",
+   "kind": "resolve",
+   "at": "2026-12-28T10:05:00Z",
+   "case": "case-1",
+   "by": "first"
+  },
+  {
+   "id": "e17",
+   "kind": "approve",
+   "at": "2026-12-28T10:06:00Z",
+   "case": "case-1",
+   "by": "approver",
+   "textSha256": "b96a1d9b5cac8682da56b2025af662a9ee0315cb43fcd512be1e044167a19b3e"
+  },
+  {
+   "id": "e18",
+   "kind": "deliver",
+   "at": "2026-12-28T10:07:00Z",
+   "case": "case-1",
+   "by": "first",
+   "purpose": "resolution",
+   "to": "analyst",
+   "result": "confirmed"
+  },
+  {
+   "id": "e19",
+   "kind": "confirm",
+   "at": "2026-12-28T10:30:00Z",
+   "case": "case-1",
+   "reporter": "analyst"
+  },
+  {
+   "id": "e20",
+   "kind": "report",
+   "at": "2026-12-28T12:05:00Z",
+   "requestKey": "r5",
+   "reporter": "analyst",
+   "topic": "calculation",
+   "reference": "00000000-0000-4000-8000-000000000038",
+   "detectedAt": "2026-12-28T12:00:00Z",
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e21",
+   "kind": "assess",
+   "at": "2026-12-28T12:10:00Z",
+   "case": "case-2",
+   "by": "first",
+   "severity": "normal"
+  },
+  {
+   "id": "e22",
+   "kind": "assess",
+   "at": "2026-12-28T12:11:00Z",
+   "case": "case-2",
+   "by": "second",
+   "severity": "normal"
+  },
+  {
+   "id": "e23",
+   "kind": "classify",
+   "at": "2026-12-28T12:20:00Z",
+   "case": "case-2",
+   "by": "second",
+   "finding": "input_withdrawn",
+   "evidenceSha256": "18bd43e513d876118c49e8ebcf952381b42689e8c60b94bef365d8b46cd53a45"
+  },
+  {
+   "id": "e24",
+   "kind": "deliver",
+   "at": "2026-12-28T12:25:00Z",
+   "case": "case-2",
+   "by": "second",
+   "purpose": "escalation",
+   "to": "approver",
+   "result": "unknown"
+  },
+  {
+   "id": "e25",
+   "kind": "deliver",
+   "at": "2026-12-28T12:40:00Z",
+   "case": "case-2",
+   "by": "second",
+   "purpose": "escalation",
+   "to": "approver",
+   "result": "confirmed"
+  },
+  {
+   "id": "e26",
+   "kind": "correct",
+   "at": "2026-12-28T12:50:00Z",
+   "case": "case-2",
+   "by": "second",
+   "approvedBy": "second",
+   "original": "00000000-0000-4000-8000-000000000038",
+   "corrected": "00000000-0000-4000-8000-000000000039"
+  },
+  {
+   "id": "e27",
+   "kind": "correct",
+   "at": "2026-12-28T12:55:00Z",
+   "case": "case-2",
+   "by": "second",
+   "approvedBy": "approver",
+   "original": "00000000-0000-4000-8000-000000000038",
+   "corrected": "00000000-0000-4000-8000-000000000039"
+  },
+  {
+   "id": "e28",
+   "kind": "recover",
+   "at": "2026-12-28T13:00:00Z",
+   "case": "case-2",
+   "by": "second"
+  },
+  {
+   "id": "e29",
+   "kind": "resolve",
+   "at": "2026-12-28T13:05:00Z",
+   "case": "case-2",
+   "by": "second"
+  },
+  {
+   "id": "e30",
+   "kind": "report",
+   "at": "2026-12-28T14:00:00Z",
+   "requestKey": "r6",
+   "reporter": "leaver",
+   "topic": "evidence",
+   "reference": "00000000-0000-4000-8000-000000000032",
+   "detectedAt": null,
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e31",
+   "kind": "assess",
+   "at": "2026-12-28T14:05:00Z",
+   "case": "case-3",
+   "by": "first",
+   "severity": "normal"
+  },
+  {
+   "id": "e32",
+   "kind": "approve",
+   "at": "2026-12-28T14:06:00Z",
+   "case": "case-3",
+   "by": "approver",
+   "textSha256": "918a023bb5960002796cd053aa443e14b7c325da35557cdb74b02e72ce49cf5d"
+  },
+  {
+   "id": "e33",
+   "kind": "deliver",
+   "at": "2026-12-28T14:40:00Z",
+   "case": "case-3",
+   "by": "first",
+   "purpose": "acknowledgement",
+   "to": "leaver",
+   "result": "confirmed"
+  },
+  {
+   "id": "e34",
+   "kind": "report",
+   "at": "2026-12-28T14:45:00Z",
+   "requestKey": "r7",
+   "reporter": "leaver",
+   "topic": "access",
+   "reference": null,
+   "detectedAt": null,
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e35",
+   "kind": "report",
+   "at": "2026-12-28T15:00:00Z",
+   "requestKey": "r8",
+   "reporter": "analyst",
+   "topic": "privacy",
+   "reference": null,
+   "detectedAt": null,
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e36",
+   "kind": "report",
+   "at": "2026-12-28T15:05:00Z",
+   "requestKey": "r9",
+   "reporter": "analyst",
+   "topic": "security",
+   "reference": "00000000-0000-4000-8000-000000000032",
+   "detectedAt": null,
+   "organization": "fictional-a",
+   "project": "round-pack"
+  },
+  {
+   "id": "e37",
+   "kind": "assess",
+   "at": "2026-12-28T15:10:00Z",
+   "case": "case-5",
+   "by": "first",
+   "severity": "normal"
+  },
+  {
+   "id": "e38",
+   "kind": "report",
+   "at": "2026-12-28T22:30:00Z",
+   "requestKey": "r10",
+   "reporter": "analyst",
+   "topic": "incident",
+   "reference": null,
+   "detectedAt": "2026-12-28T22:00:00Z",
+   "organization": "fictional-a",
+   "project": "round-pack"
+  }
+ ]
+}
