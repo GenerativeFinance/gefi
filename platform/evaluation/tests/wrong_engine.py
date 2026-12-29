@@ -73,13 +73,14 @@ def kept_answer(engine, data):
     key = engine, json.dumps(data, sort_keys=True)
     if key not in ANSWERS:
         try:
-            ANSWERS[key] = engine(copy.deepcopy(data)), None
+            kept = engine(fresh(data)), None
         except gfm.NumericalError as error:
-            ANSWERS[key] = None, (error.code, error.field)
-    answer, refusal = ANSWERS[key]
+            kept = None, (error.code, error.field)
+        ANSWERS[key] = pickle.dumps(kept, pickle.HIGHEST_PROTOCOL)
+    answer, refusal = pickle.loads(ANSWERS[key])
     if refusal:
         raise gfm.NumericalError(*refusal)
-    return copy.deepcopy(answer)
+    return answer
 
 
 def changed(edit):
