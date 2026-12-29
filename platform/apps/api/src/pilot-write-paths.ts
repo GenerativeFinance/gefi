@@ -41,8 +41,11 @@ export const WRITE_PATHS: readonly Group[] = [
     [`POST ${uses}`, "text", "off"], [`POST ${uses}/thresholds`, "amounts", "off"], [`POST ${uses}/:id/observations`, "amounts", "off"], [`POST ${uses}/:id/validations`, "text", "off"], [`POST ${uses}/:id/suspensions`, "text", "open"],
     [`POST ${uses}/:id/remediations`, "text", "off"], [`POST ${uses}/:id/reinstatements`, "text", "off"], [`POST ${uses}/:id/dissents`, "text", "off"], [`POST ${uses}/:id/releases`, "text", "off"], [`POST ${uses}/releases/:id/issue`, "choice", "off"],
     [`POST ${uses}/:id/presentations`, "text", "off"]] },
-  { title: "Tool requests", checks: "Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not.", rows: [
-    ["POST /v1/ai/tools/:tool", "amounts", "off"], ["POST /v1/ai/tools/project_cash", "amounts", "off"], ["POST /v1/ai/changes/:changeId/:action", "text", "off"]] },
+  { title: "Tool requests", checks: "Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not. An agent uses one address, which asks for no notice itself. Each of its tools calls one of the other routes, and that route's checks apply.", rows: [
+    ["POST /v1/ai/tools/:tool", "amounts", "off"], ["POST /v1/ai/tools/project_cash", "amounts", "off"], ["POST /v1/ai/changes/:changeId/:action", "text", "off"], ["POST /v1/mcp", "amounts", "off"]] },
+  { title: "Backtests", checks: "Project permission. Another person reviews a study version. A preview stores nothing.", rows: [
+    [`POST ${project}/backtests/previews`, "amounts", "off"], [`POST ${project}/backtests/comparisons`, "choice", "off"], [`POST ${project}/backtests/studies/:studyId/versions`, "amounts", "off"],
+    [`POST ${project}/backtests/studies/:studyId/versions/:version/reviews`, "text", "off"], [`POST ${project}/backtests/studies/:studyId/versions/:version/runs`, "choice", "off"]] },
   { title: "Generated drafts", checks: "Project permission for each step. Starting a draft needs the notice, and revising, reviewing or exporting it does not.", rows: [
     ["POST /v1/generative/attempts", "text", "off"], [`POST ${drafts}/revisions`, "text", "off"], [`POST ${drafts}/reviews`, "text", "off"], [`POST ${drafts}/exports`, "people", "off"]] },
   { title: "Institutional reports", checks: "Project permission. Another person decides, and a copy names its recipient.", rows: [

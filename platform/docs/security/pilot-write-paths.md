@@ -8,9 +8,9 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 ## What staging does today
 
-- **The notice covers 12 of 131 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
+- **The notice covers 15 of 137 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
 - **A file can be uploaded without the notice.** The API checks permission, source right, size and SHA-256. It does not check that the file is synthetic.
-- **Of the routes without the notice, 15 accept amounts, 2 accept a file and 52 accept free text.**
+- **Of the routes without the notice, 17 accept amounts, 2 accept a file and 53 accept free text.**
 - **Pages outside the pilot only leave the menu.** They still open by address, with the label "Prototype". The browser relay forwards any `/v1` route, so the API alone decides.
 - **A person can accept the notice and still type real figures.** No check here can tell whether a number is real. Someone has to supervise free entry.
 
@@ -21,7 +21,7 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 | always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 23 |
 | after the notice | The same check as for a run today | 23 |
 | listed synthetic files only | The declared SHA-256 must be on a reviewed list. The API checks it before it takes the first byte, for each part and at completion | 4 |
-| not in this pilot | Refused in staging, before anything is written | 81 |
+| not in this pilot | Refused in staging, before anything is written | 87 |
 
 The proposal follows the pilot's path: sign in, open a project, run GF-M32 and GF-M38, have another person review the result, export the evidence, and leave.
 
@@ -147,13 +147,26 @@ Project permission. The validator is another person than the developer, and an i
 
 ### Tool requests
 
-Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not.
+Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not. An agent uses one address, which asks for no notice itself. Each of its tools calls one of the other routes, and that route's checks apply.
 
 | Route | May carry | Who may send it | Notice today | Proposal |
 |---|---|---|---|---|
 | `POST /v1/ai/tools/:tool` | amounts | owner, admin, analyst, developer | yes | not in this pilot |
 | `POST /v1/ai/tools/project_cash` | amounts | owner, admin, analyst, developer | yes | not in this pilot |
 | `POST /v1/ai/changes/:changeId/:action` | free text | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/mcp` | amounts | every member | no | not in this pilot |
+
+### Backtests
+
+Project permission. Another person reviews a study version. A preview stores nothing.
+
+| Route | May carry | Who may send it | Notice today | Proposal |
+|---|---|---|---|---|
+| `POST /v1/projects/:projectId/backtests/previews` | amounts | owner, admin, analyst, developer | yes | not in this pilot |
+| `POST /v1/projects/:projectId/backtests/comparisons` | choices only | every member except support | yes | not in this pilot |
+| `POST /v1/projects/:projectId/backtests/studies/:studyId/versions` | amounts | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/reviews` | free text | every member except regulator, viewer, support | no | not in this pilot |
+| `POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/runs` | choices only | owner, admin, analyst, developer | yes | not in this pilot |
 
 ### Generated drafts
 
