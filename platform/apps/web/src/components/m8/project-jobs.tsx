@@ -3,7 +3,8 @@
 // #1522: reopen a job from the durable record, see what it did, and ask for a stop. Nothing here starts a job.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { bytesText, costText, MISSING, readJobMeasurements, secondsText, type AttemptMeasurements } from "@/lib/m8/job-observations";
 import { cancelJob, cancelOutcome, capacityText, eventText, isSettled, JOB_FAILURES, readJob, readJobs, STATUS_TEXT,
   type JobList, type JobRecord } from "@/lib/m8/project-jobs";
 import { isId, type Outcome } from "@/lib/m8/project-model-registry";
@@ -61,6 +62,44 @@ function JobTable({ projectId }: { projectId: string }) {
   </>;
 }
 
+/** Mounted only while it is open, so closing it ends the request and drops the figures. It reads again when the job changes. */
+function MeasurementList({ projectId, job }: { projectId: string; job: JobRecord }) {
+  const { answer, refresh } = useRead<AttemptMeasurements[]>(signal => readJobMeasurements(projectId, job.jobId, signal), `${projectId} ${job.jobId} ${job.revision}`, () => false);
+  if (!answer) return <p role="status">Reading measurements…</p>;
+  if (answer.kind !== "ok") return <Problem kind={answer.kind} retry={refresh} />;
+  return <div className="space-y-5">
+    <p>These records decide nothing. A shutdown seen here does not mean that the job stopped or that its result was accepted. The status above says that.</p>
+    {!answer.data.length && <p>No attempt has started.</p>}
+    {answer.data.map(row => <section key={row.attempt} aria-labelledby={`attempt-${row.attempt}`} className="space-y-2">
+      <h4 id={`attempt-${row.attempt}`} className="font-semibold">Attempt {row.attempt}</h4>
+      <p className="text-slate-400">Reserved <Time at={row.reservedAt} /></p>
+      {!row.events.length ? <p>Nothing was recorded for this attempt.</p> : <>
+        <ol className="divide-y divide-slate-700">
+          {row.events.map(event => <li key={event.sequence} className="flex flex-wrap gap-x-4 py-2"><span>{event.text}</span><span className="text-slate-400">recorded <Time at={event.recordedAt} /></span></li>)}
+        </ol>
+        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+          <dt className="text-slate-400">Highest memory seen</dt><dd>{bytesText(row.peakBytes)}</dd>
+          {row.processes.map((one, index) => <Fragment key={index}><dt className="text-slate-400">CPU of worker process {index + 1}</dt>
+            <dd>{one.user === null && one.system === null ? MISSING : `User ${secondsText(one.user)}, system ${secondsText(one.system)}. This covers the whole life of the process, not only this attempt.`}</dd></Fragment>)}
+          <dt className="text-slate-400">CPU of this attempt</dt><dd>{secondsText(row.cpuSeconds)}</dd>
+          <dt className="text-slate-400">GPU</dt><dd>{MISSING}</dd>
+          <dt className="text-slate-400">Cost</dt><dd>{costText(row.costMicros)}</dd>
+        </dl>
+      </>}
+    </section>)}
+    <button type="button" className={button} onClick={refresh}>Read measurements again</button>
+  </div>;
+}
+
+function Measurements({ projectId, job }: { projectId: string; job: JobRecord }) {
+  const [open, setOpen] = useState(false);
+  return <section aria-labelledby="measurements-heading" className="space-y-3">
+    <h3 id="measurements-heading" className="text-lg font-semibold">Measurements</h3>
+    <button type="button" className={button} aria-expanded={open} aria-controls="measurements" onClick={() => setOpen(!open)}>{open ? "Hide measurements" : "Show measurements by attempt"}</button>
+    <div id="measurements">{open && <MeasurementList projectId={projectId} job={job} />}</div>
+  </section>;
+}
+
 function JobDetail({ projectId, jobId }: { projectId: string; jobId: string }) {
   const { answer, setAnswer, refresh } = useRead<JobRecord>(signal => readJob(projectId, jobId, signal), `${projectId} ${jobId}`, job => !isSettled(job));
   const [step, setStep] = useState<"idle" | "asking" | "sending">("idle");
@@ -112,6 +151,7 @@ function JobDetail({ projectId, jobId }: { projectId: string; jobId: string }) {
         </li>)}
       </ol>
     </section>
+    <Measurements projectId={projectId} job={job} />
   </article>;
 }
 
