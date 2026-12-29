@@ -1053,6 +1053,13 @@
    "test": "evaluation/tests/test_recapitalization_rate_sweep_declaration.py::RecapitalizationRateSweepDeclaration.test_the_example_replays_and_conforms"
   },
   {
+   "version": "regulatory-change-1.2.0",
+   "entry": "gefi_quant.regulatory_change_120.regulatory_change",
+   "evidence": "services/quant-engine/tests/reference_studies/regulatory-change-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_regulatory_change_120_declaration.py::RegulatoryChange120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "renewable-1.1.0",
    "entry": "gefi_quant.renewable.renewable_v1_1",
    "evidence": "services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json",
