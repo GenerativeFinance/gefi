@@ -101,6 +101,38 @@ async function runExperiments(reports: string) {
   }));
 }
 
+/** The part `sys.argv[2]` of `sys.argv[3]`: whole test files, dealt out in turn by name. `total` counts the tests of all parts. */
+const pythonTestRunner = `import json,sys,unittest
+def cases(suite):
+    for item in suite:
+        yield from cases(item) if isinstance(item,unittest.TestSuite) else (item,)
+part,parts=int(sys.argv[2]),int(sys.argv[3])
+found=list(cases(unittest.defaultTestLoader.discover(sys.argv[1])))
+def home(case): return case._testMethodName if type(case).__module__=='unittest.loader' else type(case).__module__
+place={name:i%parts for i,name in enumerate(sorted({home(case) for case in found}))}
+r=unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(case for case in found if place[home(case)]==part))
+failed=len(r.errors)+len(r.failures)+len(r.unexpectedSuccesses)
+skipped=len(r.skipped)+len(r.expectedFailures)
+print(json.dumps(dict(total=len(found),collected=r.testsRun,passed=r.testsRun-failed-skipped,failed=failed,skipped=skipped)))`;
+/**
+ * The Python tests in four processes at once. One process needs two minutes or more of the 600 s that this whole
+ * run has on a hosted runner, and each new model adds some. Every part must count the same total, and the parts together must run all of it.
+ */
+async function pythonSuite(parts = 4): Promise<Suite> {
+  const counts = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise<Suite & { total: number }>((resolve, reject) => {
+    execFile(python, ["-c", pythonTestRunner, join(quantRoot, "tests"), String(part), String(parts)], { cwd: root, env: pythonEnv, timeout: 300_000, maxBuffer: 4 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        process.stderr.write(stderr);
+        if (error) return reject(new Error(`Python tests, part ${part + 1} of ${parts}: ${error.killed ? "ran longer than 300 s" : `failed with exit code ${error.code}`}: ${stdout}`));
+        resolve(JSON.parse(stdout.trim().split("\n").at(-1)!));
+      });
+  })));
+  const sum = (key: keyof Suite) => counts.reduce((all, part) => all + part[key], 0);
+  const suite = { collected: sum("collected"), passed: sum("passed"), failed: sum("failed"), skipped: sum("skipped") };
+  if (!suite.failed && counts.some(({ total }) => total !== suite.collected)) throw new Error("the parts of the Python suite did not run every test once");
+  return suite;
+}
+
 function requirePassingSuite(value: Suite | null) {
   if (!value || !Object.values(value).every(Number.isSafeInteger) || value.collected < 1 || value.passed !== value.collected
       || value.failed !== 0 || value.skipped !== 0) throw new Error("required numerical test suite did not pass in full");
@@ -192,12 +224,7 @@ async function run() {
   }
   requirePassingSuite(suites.typescript);
   stage = "python-suite";
-  const pythonTestRunner = `import json,sys,unittest
-r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(sys.argv[1]))
-failed=len(r.errors)+len(r.failures)+len(r.unexpectedSuccesses)
-skipped=len(r.skipped)+len(r.expectedFailures)
-print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,failed=failed,skipped=skipped)))`;
-  suites.python = JSON.parse(command(python, ["-c", pythonTestRunner, join(quantRoot, "tests")], pythonEnv, 300_000));
+  suites.python = await pythonSuite();
   requirePassingSuite(suites.python);
 
   const components = [];
