@@ -12688,5 +12688,176 @@
         }
       }
     }
+  },
+  {
+    "id": "cross-sectional-reversion-120-2026-12-29",
+    "modelDefinitionId": "model-cross-sectional-mean-reversion",
+    "producer": "gefi_quant.cross_sectional_reversion_120.cross_sectional_reversion",
+    "fixtureSha256": "d9a6479f0633d36b4f155db42f412b7466d3b21972ae0c12a7c3186f950ffc68",
+    "protocolDigest": "2d72dce9736cb4b790fb65bcdaa6cdb4cde3fba3315a5b40185cab90a22057f1",
+    "population": [
+      "a_held_name_without_a_return",
+      "a_long_is_sold_and_not_turned_into_a_short",
+      "a_name_after_its_delisting",
+      "a_name_without_trading_is_named_once",
+      "a_short_that_is_no_longer_wanted_is_bought_back",
+      "always_borrowable",
+      "an_existing_short_is_not_enlarged_or_reduced",
+      "cost_of_the_long_alone",
+      "not_borrowable_on_the_trade_date",
+      "proof_required_blocked",
+      "training_without_impossible_shorts"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "dated.2.borrowFee": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.2.grossReturn": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.2.netExposure": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.2.researchEquity": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 4
+      },
+      "dated.2.tradeCost": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "dated.2.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 4
+      },
+      "dated.3.netExposure": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.3.researchEquity": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 3
+      },
+      "dated.3.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 4
+      },
+      "dated.4.netExposure": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.4.researchEquity": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "dated.4.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 3
+      },
+      "dated.5.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.0.weights.A": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.0.weights.C": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.1.weights.A": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.1.weights.B": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "strategy.targetChangeTurnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "walkForward.folds.0.testNetReturn": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "walkForward.folds.0.trainNetReturn": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "walkForward.selectionTolerance": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "dated.2.date": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "rebalances.0.tradeDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "dated.2.notBorrowable": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.2.notBorrowable.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.2.notTraded.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.3.notBorrowable.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.4.notBorrowable": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.4.notBorrowable.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "walkForward.folds.0.selected.lookbackDates": {
+        "unit": "days",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3e3c98258042ee9705de65128bcdf1290cbaef2b15e02f7ee5c4fd5c7e46fd4e",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M52",
+      "algorithmVersion": "cross-sectional-reversion-1.2.0",
+      "unitlessOutcomes": {
+        "a_held_name_without_a_return": {
+          "errorCode": "HELD_RETURN_MISSING",
+          "field": "A@2026-01-05"
+        },
+        "a_name_after_its_delisting": {
+          "errorCode": "ASSET_AFTER_DELISTING",
+          "field": "A"
+        }
+      }
+    }
   }
 ]

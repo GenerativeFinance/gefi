@@ -738,3 +738,58 @@ describe("output rule of reversal-detector-1.2.0 (#166)", () => {
     expect(() => check(usual, { separation: { featureLeakageBars: [], overlappingTargetWindows: 1, labelFeatureSeparation: "failed" } })).toThrow();
   });
 });
+
+describe("output rule of cross-sectional-reversion-1.2.0 (#164)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/cross-sectional-reversion-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("cross-sectional-reversion-1_2_0", "cross-sectional-reversion-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "not_borrowable_on_the_trade_date", { dated, rebalances, strategy } = recorded(usual).observed, chosen = "training_without_impossible_shorts", { walkForward } = recorded(chosen).observed;
+  const day = (index: number, change: Record<string, unknown>) => ({ dated: dated.map((row: Record<string, unknown>, at: number) => at === index ? { ...row, ...change } : row) });
+  const weights = (change: Record<string, string>) => ({ rebalances: [{ ...rebalances[0], weights: change }] });
+  const fold = (change: Record<string, unknown>) => ({ walkForward: { ...walkForward, folds: [{ ...walkForward.folds[0], ...change }] } });
+
+  it.each([
+    ["always_borrowable", "passed", "valuation_output_recorded"],
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_long_is_sold_and_not_turned_into_a_short", "passed", "valuation_output_recorded"],
+    ["a_name_without_trading_is_named_once", "passed", "valuation_output_recorded"],
+    [chosen, "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it("does not pass a result without a portfolio", () => {
+    expect(check(usual, weights({}))).toEqual({ status: "inconclusive", reason: "no_portfolio_was_formed" });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "cross-sectional-reversion-1.1.0" }],
+    ["a day that is left out", { dated: dated.slice(1) }],
+    ["a portfolio that is left out", { rebalances: [] }],
+    ["a trade on the day of the ranking", { rebalances: [{ ...rebalances[0], tradeDate: rebalances[0].formationDate }] }],
+    ["sides that are not equal", weights({ A: "-0.400000000000", C: "0.600000000000" })],
+    ["a portfolio that is too large", weights({ A: "-1.000000000000", C: "1.000000000000" })],
+    ["a borrowed name that could be borrowed", day(0, { notBorrowable: ["A"] })],
+    ["a name that traded and is called closed", day(2, { notTraded: ["A"] })],
+    ["a value that does not follow from the result of the day", day(3, { netReturn: "0.500000000000" })],
+    ["another total result", { strategy: { ...strategy, netReturn: "0.500000000000" } }],
+    ["a half-life that nobody asked for", { halfLife: { status: "estimated_conditional_on_declared_threshold" } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a short in a name that could not be borrowed when the portfolio was formed", () => {
+    const { panel } = recorded(usual).input;
+    const nothing = panel.map((snap: { assets: object[] }) => ({ ...snap, assets: snap.assets.map(asset => ({ ...asset, borrowable: false })) }));
+    expect(() => check(usual, {}, { panel: nothing })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it.each([
+    ["a rule that was not offered", fold({ selected: { lookbackDates: 3, holdingDates: 10 } })],
+    ["training that ends on another day", fold({ trainEnd: "2026-01-05" })],
+    ["a fold that is left out", { walkForward: { status: "not_requested" } }],
+  ])("refuses %s in the selection", (_label, change) => {
+    expect(() => check(chosen, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});

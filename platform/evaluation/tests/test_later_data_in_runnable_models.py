@@ -93,6 +93,7 @@ PATHS = {
                               lambda o: [[{k: v for k, v in fold.items() if k in ('innerFits', 'fits', 'selectedThreshold', 'candidateScores', 'innerFormationNames', 'outerFormationNames')}, fold['rows'][:-1]] for fold in o['folds']]),
     'pairs-financing-ledger-1.1.0': (lambda c: c['signal']['y'].__setitem__(-1, '99'), lambda o: [o['formation'], o['decisions'], o['rows'][:-1]]),
     'reversal-detector-1.2.0': (lambda c: c['prices'].__setitem__(slice(13, None), ['90'] * 5), lambda o: [turn for turn in o['labels'] if turn['confirmationBar'] < 13]),
+    'cross-sectional-reversion-1.2.0': (lambda c: [asset.update(returnSincePrior='0.5') for asset in c['panel'][-1]['assets']], lambda o: [[{k: v for k, v in f.items() if k != 'rankIc'} for f in o['rebalances']], o['dated'][:-1]]),
     'paper-book-execution-1.0.0': (lambda c: c['book'][-1].update(marketVolume=2), lambda o: [[run['schedules'][name]['buckets'][:-1] for name in sorted(run['schedules'])] for run in o['runs']]),
     'avellaneda-stoikov-replay-1.0.0': (lambda c: c['events'][-1].update(price='101'), lambda o: [[one['fills'], one['quotes'][:4]] for one in o['variants']])}
 
