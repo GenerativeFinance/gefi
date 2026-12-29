@@ -3111,13 +3111,14 @@
    }
   },
   "GF-M69": {
+   "version": {"file":"value-low-vol-1.2.0.json","chosenBy":"admitted"},
    "question": [
     {"kind":"research","file":"research/value-low-vol-screener/README.md","quote":"The central research question is whether a security is both inexpensive on a defensible accounting basis and comparatively stable on a clearly specified risk measure."}
    ],
    "outputs": [
-    {"path":"securities[0].bookToPrice","label":"Book value of the company divided by its market value","kind":"number","exampleLabel":"Book value of X divided by its market value"},
-    {"path":"securities[0].screenVolatility.percent","label":"Yearly price movement, in percent","kind":"number","exampleLabel":"Yearly price movement of X, in percent"},
-    {"path":"securities[0].agreement","label":"Which screens select the security?","kind":"status","exampleLabel":"Which screens select X?"}
+    {"path":"securities[0].bookToPrice","label":"Book value of the company divided by its market value","kind":"number","exampleLabel":"Book value of A divided by its market value"},
+    {"path":"securities[0].screenVolatility.percent","label":"Yearly price movement, in percent","kind":"number","exampleLabel":"Yearly price movement of A, in percent"},
+    {"path":"securities[0].agreement","label":"Which screens select the security?","kind":"status","exampleLabel":"Which screens select A?"}
    ],
    "inputs": [
     {"path":"securities","label":"Securities with their accounts, prices and share splits","kind":"rows"},
@@ -3126,46 +3127,8 @@
     {"path":"selectionFraction","label":"Part of the list that is kept","kind":"number"},
     {"path":"maxFilingAgeDays","label":"Oldest accounts that are accepted, in days","kind":"number"}
    ],
-   "method": {
-    "give": "You give a list of securities with their published accounts, closing prices and share splits, the date of the screen, and the part of the list that you want to keep.",
-    "does": "The calculation uses only accounts that were published by that date. It divides the book value of each company by its market value, and it measures how much the price moved. It makes one ranking for each.",
-    "get": "You get both rankings, the securities that each one selects, the securities that pass both, and the reason for each security that was left out. A place says nothing about future gains.",
-    "rules": [
-     {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Book-to-price: bookEquityMinor / (adjustedShares * latestAdjustedCloseMinor), as an exact Fraction."},
-     {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Realised volatility: close-to-close log returns over the last lookbackReturns (2–2000) intervals ending at or before asOf. Sample standard deviation (n-1), multiplied by sqrt(annualisationPeriods), reported as a decimal and a percent."},
-     {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"The top ceil(selectionFraction * eligible) are selected per screen."}
-    ]
-   },
-   "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/value-low-vol-2026-12-04-observed.json",
-    "input": "cases[base_three_names].input",
-    "output": "cases[base_three_names].observed",
-    "working": ["cases[base_three_names].reference"],
-    "inputs": [
-     {"path":"securities[0].filings[0].bookEquityMinor","label":"Book value of X, in cents","kind":"number"},
-     {"path":"securities[0].filings[0].sharesOutstanding","label":"Shares of X","kind":"number"},
-     {"path":"securities[0].closes[4].priceMinor","label":"Last price of X, in cents","kind":"number"}
-    ],
-    "outputs": [
-     {"path":"securities[0].valueRank","label":"Place of X in the value ranking","kind":"number"},
-     {"path":"securities[0].lowVolRank","label":"Place of X in the ranking for small price movement","kind":"number"},
-     {"path":"screens.value.selected","label":"Securities kept by the value screen","kind":"number"},
-     {"path":"screens.lowVolatility.selected","label":"Securities kept by the screen for small price movement","kind":"number"}
-    ],
-    "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"No predictive, risk-adjusted or investment utility. The intersection is not claimed superior to either screen."},
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Dividends and other non-split actions are not modelled."},
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Price staleness is reported (priceDate) but not gated."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Book equity <= 0 gives nonpositive_book_equity: B/P is null and the security has no rank."},
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Too few closes gives insufficient_price_history."}
-   ],
-   "units": [
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Money, B/P, returns, turnover and rank stability are exact {numerator, denominator} values. Volatility is a float in decimal and percent."}
-   ]
+   "method": {"give":"You give a list of securities with their published accounts, closing prices and share splits, the date of the screen, and the part of the list that you want to keep.","does":"The calculation uses the newest accounts that were published by that date. It divides the book value of each company by its market value, and it measures how much the price moved. It makes one ranking for each. Equal companies share a place.","get":"You get both rankings, the securities that each one selects, the securities that pass both, and the reason for each security that was left out. A place says nothing about future gains.","rules":[{"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0.json","quote":"The last period that ended is used, in its last publication.","at":"horizon.accounts"},{"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0.json","quote":"Book value divided by market value, as an exact fraction and with 12 decimal places.","at":"units.bookToPrice"},{"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0.json","quote":"Every place up to that number is selected, so equal companies are selected together and selected can be larger than wanted.","at":"rounding.selection"}]},
+   "example": {"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0-example.json","inputs":[{"path":"securities[0].filings[0].bookEquityMinor","label":"Book value of A, in cents","kind":"number"},{"path":"securities[0].filings[0].sharesOutstanding","label":"Shares of A","kind":"number"},{"path":"securities[0].closes[2].priceMinor","label":"Last price of A, in cents","kind":"number"}],"outputs":[{"path":"securities[0].valueRank","label":"Place of A in the value ranking","kind":"number"},{"path":"securities[0].lowVolRank","label":"Place of A in the ranking for small price movement","kind":"number"},{"path":"screens.value.selected","label":"Securities kept by the value screen","kind":"number"},{"path":"screens.lowVolatility.selected","label":"Securities kept by the screen for small price movement","kind":"number"}],"origin":{"at":"scope"}}
   },
   "GF-M70": {
    "version": {"file":"risk-parity-1.0.1.json","chosenBy":"admitted"},

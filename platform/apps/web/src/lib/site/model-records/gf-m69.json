@@ -3,27 +3,34 @@
  "id": "GF-M69",
  "slug": "value-low-vol-screener",
  "name": "Value & Low-Volatility Screener",
- "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "version": {
+  "state": "described",
+  "version": "value-low-vol-1.2.0",
+  "file": "value-low-vol-1.2.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/value_low_vol_120.py","entry":"gefi_quant.value_low_vol_120.value_low_vol_screen"}
+ },
  "question": {
   "state": "recorded",
   "main": {"kind":"research","text":"The central research question is whether a security is both inexpensive on a defensible accounting basis and comparatively stable on a clearly specified risk measure.","source":0,"place":"Executive summary"},
   "others": []
  },
  "outputs": {
-  "state": "names_only",
-  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "state": "declared",
   "main": [
    {"path":"securities[].bookToPrice","label":"Book value of the company divided by its market value","kind":"number","unit":null},
    {"path":"securities[].screenVolatility.percent","label":"Yearly price movement, in percent","kind":"number","unit":null},
    {"path":"securities[].agreement","label":"Which screens select the security?","kind":"status","unit":null}
   ],
-  "all": {"asOf":"string","currency":"string","policy":"object","screens":"object","comparable":"integer","securities":"array"},
-  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units"],
+  "all": {"asOf":"string","currency":"string","policy":"object","screens":"object","comparable":"integer","securities":"array","staleSecurities":"array","warnings":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","units"],
   "source": 1
  },
  "inputs": {
-  "state": "names_only",
-  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "state": "declared",
   "main": [
    {"path":"securities","label":"Securities with their accounts, prices and share splits","kind":"rows","unit":null},
    {"path":"asOf","label":"Date of the screen","kind":"date","unit":null},
@@ -31,90 +38,112 @@
    {"path":"selectionFraction","label":"Part of the list that is kept","kind":"number","unit":null},
    {"path":"maxFilingAgeDays","label":"Oldest accounts that are accepted, in days","kind":"number","unit":null}
   ],
-  "all": {"asOf":"string","currency":"string","priceBasis":"string","maxFilingAgeDays":"integer","returnFrequency":"string","annualisationPeriods":"integer","lookbackReturns":"integer","volatilitySource":"string","impliedVolatility":"object","selectionFraction":"string","securities":"array"},
-  "housekeeping": ["requestedAssurance"],
+  "all": {"asOf":"string","currency":"string","maxFilingAgeDays":"integer","maxPriceAgeDays":"integer","returnFrequency":"string","annualisationPeriods":"integer","lookbackReturns":"integer","volatilitySource":"string","impliedVolatility":"object","selectionFraction":"string","securities":"array"},
+  "housekeeping": ["priceBasis","requestedAssurance"],
   "source": 1
  },
  "units": {
   "state": "recorded",
   "items": [
-   {"text":"dimensionless exact ratio","source":1,"place":"cases[base_three_names].observed.units.bookToPrice"},
-   {"text":"shares on asOf basis","source":1,"place":"cases[base_three_names].observed.units.adjustedShares"},
-   {"text":"currency minor units per asOf-basis share","source":1,"place":"cases[base_three_names].observed.units.adjustedPriceMinor"},
-   {"text":"currency minor units","source":1,"place":"cases[base_three_names].observed.units.marketCapMinor"},
-   {"text":"annualised decimal and percent","source":1,"place":"cases[base_three_names].observed.units.volatility"},
-   {"text":"simple period return, exact ratio","source":1,"place":"cases[base_three_names].observed.units.returns"},
-   {"text":"one-way fraction of portfolio, equal weights","source":1,"place":"cases[base_three_names].observed.units.turnover"},
-   {"text":"Spearman rho, exact ratio","source":1,"place":"cases[base_three_names].observed.units.rankStability"},
-   {"text":"Money, B/P, returns, turnover and rank stability are exact {numerator, denominator} values. Volatility is a float in decimal and percent.","source":2,"place":"Units and failure states"}
+   {"text":"Book value and market value are whole or exact numbers of currency minor units. A price is a decimal number of minor units for one share.","source":1,"place":"units.money"},
+   {"text":"Book value divided by market value, as an exact fraction and with 12 decimal places. 0.5 means that the books show half of what the market pays.","source":1,"place":"units.bookToPrice"},
+   {"text":"Yearly price movement, as a decimal (0.2) and in percent (20), both with 12 decimal places.","source":1,"place":"units.volatility"},
+   {"text":"New shares for one old share: 2 is a split of one share into two, 0.1 a consolidation of ten shares into one.","source":1,"place":"units.splitRatio"},
+   {"text":"A place is 1 plus the number of better companies, so equal values share a place.","source":1,"place":"units.places"}
   ]
  },
  "method": {
   "state": "recorded",
   "give": "You give a list of securities with their published accounts, closing prices and share splits, the date of the screen, and the part of the list that you want to keep.",
-  "does": "The calculation uses only accounts that were published by that date. It divides the book value of each company by its market value, and it measures how much the price moved. It makes one ranking for each.",
+  "does": "The calculation uses the newest accounts that were published by that date. It divides the book value of each company by its market value, and it measures how much the price moved. It makes one ranking for each. Equal companies share a place.",
   "get": "You get both rankings, the securities that each one selects, the securities that pass both, and the reason for each security that was left out. A place says nothing about future gains.",
   "rules": [
-   {"text":"Book-to-price: bookEquityMinor / (adjustedShares * latestAdjustedCloseMinor), as an exact Fraction.","source":2,"place":"Scope and decision rules (screen at a declared asOf)"},
-   {"text":"Realised volatility: close-to-close log returns over the last lookbackReturns (2–2000) intervals ending at or before asOf. Sample standard deviation (n-1), multiplied by sqrt(annualisationPeriods), reported as a decimal and a percent.","source":2,"place":"Scope and decision rules (screen at a declared asOf)"},
-   {"text":"The top ceil(selectionFraction * eligible) are selected per screen.","source":2,"place":"Scope and decision rules (screen at a declared asOf)"}
+   {"text":"The last period that ended is used, in its last publication.","source":1,"place":"horizon.accounts"},
+   {"text":"Book value divided by market value, as an exact fraction and with 12 decimal places.","source":1,"place":"units.bookToPrice"},
+   {"text":"Every place up to that number is selected, so equal companies are selected together and selected can be larger than wanted.","source":1,"place":"rounding.selection"}
   ]
  },
  "example": {
   "state": "recorded",
-  "source": 1,
-  "inputPlace": "cases[base_three_names].input",
+  "source": 2,
+  "inputPlace": "input",
   "inputs": [
-   {"field":0,"place":"securities","rows":3},
-   {"field":1,"place":"asOf","value":"2026-06-30"},
-   {"field":2,"place":"lookbackReturns","value":"4"},
+   {"field":0,"place":"securities","rows":4},
+   {"field":1,"place":"asOf","value":"2027-03-01"},
+   {"field":2,"place":"lookbackReturns","value":"2"},
    {"field":3,"place":"selectionFraction","value":"0.5"},
    {"field":4,"place":"maxFilingAgeDays","value":"200"},
-   {"label":"Book value of X, in cents","kind":"number","place":"securities[0].filings[0].bookEquityMinor","value":"30000000"},
-   {"label":"Shares of X","kind":"number","place":"securities[0].filings[0].sharesOutstanding","value":"1000000"},
-   {"label":"Last price of X, in cents","kind":"number","place":"securities[0].closes[4].priceMinor","value":"1000"}
+   {"label":"Book value of A, in cents","kind":"number","place":"securities[0].filings[0].bookEquityMinor","value":"100"},
+   {"label":"Shares of A","kind":"number","place":"securities[0].filings[0].sharesOutstanding","value":"10"},
+   {"label":"Last price of A, in cents","kind":"number","place":"securities[0].closes[2].priceMinor","value":"100"}
   ],
-  "outputPlace": "cases[base_three_names].observed",
+  "outputPlace": "output",
   "outputs": [
-   {"field":0,"label":"Book value of X divided by its market value","place":"securities[0].bookToPrice","value":"3/100"},
-   {"field":1,"label":"Yearly price movement of X, in percent","place":"securities[0].screenVolatility.percent","value":"174.7064453812681"},
-   {"field":2,"label":"Which screens select X?","place":"securities[0].agreement","value":"value_only"},
-   {"label":"Place of X in the value ranking","kind":"number","place":"securities[0].valueRank","value":"1"},
-   {"label":"Place of X in the ranking for small price movement","kind":"number","place":"securities[0].lowVolRank","value":"3"},
-   {"label":"Securities kept by the value screen","kind":"number","place":"screens.value.selected","value":"1"},
-   {"label":"Securities kept by the screen for small price movement","kind":"number","place":"screens.lowVolatility.selected","value":"2"}
+   {"field":0,"label":"Book value of A divided by its market value","place":"securities[0].bookToPrice","value":"1/10"},
+   {"field":1,"label":"Yearly price movement of A, in percent","place":"securities[0].screenVolatility.percent","value":"213.970822979763"},
+   {"field":2,"label":"Which screens select A?","place":"securities[0].agreement","value":"value_only"},
+   {"label":"Place of A in the value ranking","kind":"number","place":"securities[0].valueRank","value":"2"},
+   {"label":"Place of A in the ranking for small price movement","kind":"number","place":"securities[0].lowVolRank","value":"4"},
+   {"label":"Securities kept by the value screen","kind":"number","place":"screens.value.selected","value":"3"},
+   {"label":"Securities kept by the screen for small price movement","kind":"number","place":"screens.lowVolatility.selected","value":"3"}
   ],
-  "version": {"state":"recorded","text":"value-low-vol-1.0.0","source":1,"place":"cases[base_three_names].observed.modelVersion"},
-  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
-  "working": [
-   {"text":"B/P X=30e6/(1e6*1000)=3/100, Y=10e6/(2e6*500)=1/100, Z book<0 excluded; vols ~ln(1.01)<ln(1.02)<ln(1.1); X vol=2ln1.1/sqrt3*sqrt252; ceil(.5*2)=1 value, ceil(.5*3)=2 low-vol","source":1,"place":"cases[base_three_names].reference"}
+  "version": {"state":"recorded","text":"value-low-vol-1.2.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed value-low-vol-1.2.0 output on a synthetic case of its reference study. Not an independent oracle.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Accounts count if they were published by asOf. The last period that ended is used, in its last publication. If it ended more than maxFilingAgeDays before, there is no value, and no older period stands in for it.","source":1,"place":"horizon.accounts"},
+   {"text":"Closes up to asOf count. Each is divided by the splits that took effect after it and by asOf. The last one is used however old it is. If it is older than maxPriceAgeDays, the company is marked stale.","source":1,"place":"horizon.prices"},
+   {"text":"The last lookbackReturns price changes by asOf. Days between closes must fit the frequency: 1 to 5 daily, 5 to 10 weekly, 26 to 35 monthly.","source":1,"place":"horizon.movement"},
+   {"text":"One quote for each company, observed by asOf and at most maxQuoteAgeDays before, with a tenor within tenorToleranceDays of targetTenorDays.","source":1,"place":"horizon.impliedMovement"}
   ]
  },
- "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
- "rounding": {"state":"absent","sentence":"No rounding rule is recorded for this model."},
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Shares, prices, market values and book-to-price are exact fractions, and companies are compared by value without rounding.","source":1,"place":"rounding.exact"},
+   {"text":"Logarithms and the square root have 40 digits. The movement is reported with 12 decimal places, rounded half to even, and compared as reported.","source":1,"place":"rounding.movement"},
+   {"text":"The wanted number is selectionFraction times the eligible companies, rounded up. Every place up to that number is selected, so equal companies are selected together and selected can be larger than wanted.","source":1,"place":"rounding.selection"}
+  ]
+ },
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"Book equity <= 0 gives nonpositive_book_equity: B/P is null and the security has no rank.","source":2,"place":"Scope and decision rules (screen at a declared asOf)"},
-   {"text":"Too few closes gives insufficient_price_history.","source":2,"place":"Scope and decision rules (screen at a declared asOf)"}
+   {"text":"A company without published accounts, with old accounts, accounts in another currency, no price, or a book value of zero or less has no value, no place and a reason in valueStatus. It is never shown as cheap.","source":1,"place":"missingValues.value"},
+   {"text":"A company with too few prices, with gaps, or without a fitting quote has no place in the second screen and a reason in lowVolStatus. Realised movement never stands in for a missing quote.","source":1,"place":"missingValues.movement"},
+   {"text":"A company that misses either screen is not_comparable.","source":1,"place":"missingValues.agreement"},
+   {"text":"Two filings with the same period and publication date, two splits on one day, closes out of order and missing fields are errors, never filled. What is dated after asOf cannot cause the first two.","source":1,"place":"missingValues.inputs"}
   ]
  },
- "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
- "prohibitedUse": {"state":"absent","sentence":"This model has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Compare two simple screens of supplied companies on one date, for research and review.","source":1,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"recorded","items":[{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":1,"place":"prohibitedUses[0]"}]},
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"No predictive, risk-adjusted or investment utility. The intersection is not claimed superior to either screen.","source":2,"place":"Not claimed"},
-   {"text":"Dividends and other non-split actions are not modelled.","source":2,"place":"Not claimed"},
-   {"text":"Price staleness is reported (priceDate) but not gated.","source":2,"place":"Not claimed"},
-   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
-   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+   {"text":"Two rankings of supplied companies on one date: by book value against market value, and by how much the price moved. The accounts are the newest that were published by then, equal values share a place, and no result depends on a name.","source":1,"place":"limitations[0]"},
+   {"text":"Selecting equal companies together is a rule of this version, not a decision of the owner. Earlier versions let the name decide.","source":1,"place":"limitations[1]"},
+   {"text":"A low movement can come from a price that hardly ever trades. A price that never changes has the movement 0 and the best place.","source":1,"place":"limitations[2]"},
+   {"text":"A split is the only corporate action. Dividends, spin-offs and share issues after the shares were counted are not adjusted for.","source":1,"place":"limitations[3]"},
+   {"text":"Accounts, prices, splits and quotes are supplied, and nobody checked their source. The model reads no market.","source":1,"place":"limitations[4]"},
+   {"text":"The comparison of screens over time and the exposure analysis belong to earlier versions and are not covered.","source":1,"place":"limitations[5]"},
+   {"text":"Neither screen says that a company will earn more than another one.","source":1,"place":"limitations[6]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared.","source":1,"place":"limitations[7]"}
   ]
  },
- "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The producer enforces real dates, that nothing is published before its period ends or its shares are counted, matching frequency and periods, one currency for prices, unique names and closes in date order.","source":1,"place":"runtimeValidation[0]"}
+  ]
+ },
  "sources": [
   {"path":"research/value-low-vol-screener/README.md","sha256":"44a723cb08f8f1db49c6a5500460b8269d46e43effc3c1885edd1977ea72b5a5"},
-  {"path":"platform/services/quant-engine/tests/reference_studies/value-low-vol-2026-12-04-observed.json","sha256":"56091f883fdae20902186049fc05ad0d61d6f529e36f9afe85722d8083ef4605"},
-  {"path":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","sha256":"0d652050a14b3590c293b120b65d865952bdbe26f4a1ae1f3f2a2b807231611e"}
+  {"path":"platform/services/quant-engine/declarations/value-low-vol-1.2.0.json","sha256":"2247ff1a3db6c18e7ed7ba122c805e2325ab26a5344e36e28866138cabb6bbe9"},
+  {"path":"platform/services/quant-engine/declarations/value-low-vol-1.2.0-example.json","sha256":"1fd83274888b2e358ea7259b044676a17f14291d1580043a5d45dd742c93ea50"}
  ]
 }

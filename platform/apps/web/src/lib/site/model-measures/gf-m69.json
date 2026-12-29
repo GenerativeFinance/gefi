@@ -3,6 +3,7 @@
  "model": "GF-M69",
  "slug": "value-low-vol-screener",
  "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/value-low-vol-120-2026-12-29-observed.json","sha256":"4f2eb59ba001e8d8c097a25a406ec32d1d9d22a06854044c46ba8dbe12fe1195"},
   {"path":"platform/services/quant-engine/tests/reference_studies/value-low-vol-2026-12-04-observed.json","sha256":"56091f883fdae20902186049fc05ad0d61d6f529e36f9afe85722d8083ef4605"},
   {"path":"platform/services/quant-engine/tests/reference_studies/value-low-vol-analysis-2026-12-04-observed.json","sha256":"20d71516e2cb9af47fc943f90817b3c504b8b82d0396f63f7cd282fd1e65bae7"}
  ],
@@ -10,8 +11,9 @@
  "unread": [],
  "attempts": [],
  "testFiles": [
-  {"id":"value-low-vol-2026-12-04","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
-  {"id":"value-low-vol-analysis-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+  {"id":"value-low-vol-120-2026-12-29","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"value-low-vol-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"value-low-vol-analysis-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null}
  ],
  "explained": [],
  "leftOut": []

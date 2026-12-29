@@ -101,6 +101,14 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M69 screens supplied companies by value and by movement. Neither screen says what a company will earn.
+const companyScreenRequest = z.looseObject({ asOf: z.string(), currency: z.string(), securities: z.array(z.looseObject({ id: z.string(), filings: z.array(z.looseObject({ publishedOn: z.string(), periodEnd: z.string() })) })) });
+const screenSummary = z.looseObject({ eligible: z.number(), wanted: z.number(), selected: z.number(), excluded: z.number() });
+const companyScreen = z.looseObject({ model: z.literal("GF-M69"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), asOf: z.string(), currency: z.string(),
+  screens: z.strictObject({ value: screenSummary, lowVolatility: screenSummary }), staleSecurities: z.array(z.string()),
+  securities: z.array(z.looseObject({ id: z.string(), filing: z.looseObject({ publishedOn: z.string(), periodEnd: z.string() }).nullable(), bookToPrice: z.looseObject({ numerator: z.string(), denominator: z.string() }).nullable(),
+    screenVolatility: z.looseObject({ decimal: z.string() }).nullable(), priceFreshness: z.looseObject({ status: z.string() }), valueStatus: z.string(), lowVolStatus: z.string(),
+    valueRank: z.number().nullable(), valueSelected: z.boolean(), lowVolRank: z.number().nullable(), lowVolSelected: z.boolean(), agreement: z.string() })).min(1) });
 // GF-M67 ranks supplied companies by supplied figures. A place is no probability, and the comparison with later returns covers one date.
 const companyRankingRequest = z.looseObject({ asOfDate: z.string(), universe: z.array(z.looseObject({ id: z.string() })), observations: z.array(z.looseObject({ securityId: z.string(), factor: z.string(), publishedDate: z.string(), sourceId: z.string() })),
   evaluation: z.looseObject({ forwardReturns: z.record(z.string(), z.string()), buckets: z.number() }).nullable() });
@@ -330,6 +338,38 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "value-low-vol-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = companyScreen.parse(output), request = companyScreenRequest.parse(input), rows = result.securities;
+    const fraction = ({ numerator, denominator }: { numerator: string; denominator: string }) => [BigInt(numerator), BigInt(denominator)] as const;
+    // Each screen compares its companies by one number. Above zero means that the first company is better.
+    const screens = [
+      { ...result.screens.value, rows: rows.map(({ valueRank, valueSelected, valueStatus }) => ({ place: valueRank, selected: valueSelected, status: valueStatus })),
+        better: (left: number, right: number) => { const [a, b] = fraction(rows[left]!.bookToPrice!), [c, d] = fraction(rows[right]!.bookToPrice!); return a * d > c * b; } },
+      { ...result.screens.lowVolatility, rows: rows.map(({ lowVolRank, lowVolSelected, lowVolStatus }) => ({ place: lowVolRank, selected: lowVolSelected, status: lowVolStatus })),
+        better: (left: number, right: number) => Number(rows[left]!.screenVolatility!.decimal) < Number(rows[right]!.screenVolatility!.decimal) },
+    ];
+    const agreement = { truetrue: "both", truefalse: "value_only", falsetrue: "low_vol_only", falsefalse: "neither" } as Record<string, string>;
+    if (result.modelVersion !== tag || result.asOf !== request.asOf || result.currency !== request.currency || !isDeepStrictEqual(rows.map(({ id }) => id), request.securities.map(({ id }) => id))
+        || !isDeepStrictEqual(result.staleSecurities, rows.filter(({ priceFreshness }) => priceFreshness.status === "stale").map(({ id }) => id).sort())
+        // A company has a place if and only if it has the number that the screen compares.
+        || rows.some(row => (row.valueRank === null) !== (row.bookToPrice === null) || (row.lowVolRank === null) !== (row.screenVolatility === null)
+          || row.agreement !== (row.valueRank === null || row.lowVolRank === null ? "not_comparable" : agreement[`${row.valueSelected}${row.lowVolSelected}`]))
+        // The accounts were published by the date of the screen and belong to the company.
+        || rows.some(({ filing }, index) => filing !== null && !request.securities[index]!.filings.some(own => own.publishedOn === filing.publishedOn && own.periodEnd === filing.periodEnd && own.publishedOn <= request.asOf))
+        || screens.some(({ eligible, wanted, selected, excluded, better, ...screen }) => {
+          const placed = screen.rows.flatMap(({ place }, index) => place === null ? [] : [index]);
+          // Equal companies share a place, a place counts the better companies, and every place up to the wanted number is selected.
+          return eligible !== placed.length || excluded !== rows.length - placed.length || selected !== screen.rows.filter(row => row.selected).length || wanted > eligible || (wanted === 0) !== (eligible === 0)
+            || screen.rows.some(({ place, selected: chosen, status }) => chosen !== (place !== null && place <= wanted) || (status === "eligible") !== (place !== null))
+            || placed.some(index => screen.rows[index]!.place !== 1 + placed.filter(other => better(other, index)).length);
+        })) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (screens.every(({ eligible }) => eligible === 0)) return { status: "inconclusive", reason: "no_company_could_be_ranked" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "multifactor-ranking-1_2_0") {
     const refusal = proofRefusal.safeParse(output);
