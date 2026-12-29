@@ -257,6 +257,7 @@ POSTGRES_LIVE_CASES = {
         "deletes a file while it is queued, and an admitted file's snapshot can no longer be used",
         "asks for the right again at every step, so a revoked or expired right stops later access",
         "refuses an unregistered source, a wrong schema, other content, bad input and a reused key",
+        "takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project",
         "keeps the other organisation out and refuses writes that skip the service",
     )),
     "postgres-dataset-uploads-restart": (
