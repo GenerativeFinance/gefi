@@ -23,7 +23,7 @@ export default function OnboardingPage() {
 <h1>Workspace setup</h1>
 <p>Every way access can be missing, what it means and what to do next.</p>
 <OfflineReferenceNotice />
-<StatePanel title="Each access problem has its own message and next step" action={{href:"/workspace/access",label:"Organization entry"}}>Sixteen situations, each with its own message and next step. &ldquo;No organization&rdquo; appears once organization sign-in is available. &ldquo;Invitation expired&rdquo; and &ldquo;Missing profile&rdquo; are shown as &ldquo;No membership&rdquo; until the access service reports them.</StatePanel>
+<StatePanel title="Each access problem has its own message and next step" action={{href:"/workspace/access",label:"Organization entry"}}>Sixteen situations, each with its own message and next step. &ldquo;No organization&rdquo; appears once organization sign-in is available. &ldquo;Missing profile&rdquo; is shown as &ldquo;No membership&rdquo; until the access service reports it.</StatePanel>
 <div className="col" style={{gap: "12px"}}>
 <h2 id="h-acs">Access states and their recoveries</h2>
 <div className="tw acs-table" role="region" tabIndex={0} aria-label="Access states and their recoveries"><table className="tbl">
@@ -39,9 +39,9 @@ export default function OnboardingPage() {
 <RowAction row={row} />
 </li>)}</ul>
 </div>
-<StatePanel tone="warning" title="Persisted project creation unavailable" action={{href:"/home",label:"Open the demo workspace"}}>Creating an organization or project is not available yet. Opening the Atlas demo does not create a real project or grant access.</StatePanel>
-<StatePanel tone="warning" title="The service does not say why" action={{href:"/workspace/access",label:"See the no-membership message"}}>For now the access answer cannot tell &ldquo;missing profile&rdquo; or &ldquo;invitation expired&rdquo; from &ldquo;no membership&rdquo;. Until it can, the page shows the no-membership message and does not guess a cause.</StatePanel>
-<StatePanel title="After sign-in: back to Atlas Runway Plan — Authorized models" action={{href:workspaceProjectHref("/workspace/models","PRJ-014"),label:"Open authorized models"}}>Once organization sign-in is connected, you are returned after sign-in to the address you asked for, for example project PRJ-014, model version MDL-0007 v1.3, and access is checked again before anything is shown. Organization sign-in is not connected yet, so no sign-in or return has happened here.</StatePanel><details className="card col"><summary>Original static onboarding reference</summary><div className="ph">
+<StatePanel tone="warning" title="An organization cannot be created here" action={{href:"/venture-round-pack",label:"Create a project"}}>GeFi sets up organizations itself. In an existing organization, an owner or administrator can create a project on the venture round page. Opening the Atlas demo does not create a real project or grant access.</StatePanel>
+<StatePanel tone="warning" title="The service does not say why" action={{href:"/workspace/access",label:"See the no-membership message"}}>For now the access answer cannot tell &ldquo;missing profile&rdquo; from &ldquo;no membership&rdquo;. Until it can, the page shows the no-membership message and does not guess a cause.</StatePanel>
+<StatePanel title="After sign-in: back to Atlas Runway Plan — Authorized models" action={{href:workspaceProjectHref("/workspace/models","PRJ-014"),label:"Open authorized models"}}>After you sign in with Google, you return to the workspace page that asked for it, for example project PRJ-014, and access is checked again before anything is shown. This is an example: no sign-in or return has happened here.</StatePanel><details className="card col"><summary>Original static onboarding reference</summary><div className="ph">
 <div><h2>Set up your first project</h2><p>About 3 minutes. You can skip personalisation and browse templates or guides at any time.</p></div>
 <div className="acts"><Link className="btn" href="/marketplace">Skip — browse marketplace</Link></div>
 </div>

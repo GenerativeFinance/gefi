@@ -839,7 +839,15 @@ def postgres_counts(phases):
     return counts(len(phases[0]), passed, failed, skipped)
 
 
+# Runs beside the other database scripts: it takes about as long as all of them together. On a slow hosted runner it needed
+# 9 min 53 s of the usual 10 minutes, so it has 15. The lane's own limit in the workflow is unchanged.
+POSTGRES_LONGEST = "test-persistence.sh"
+
+
 def postgres_checks():
+    """Run every database script, the longest beside the rest, and report the checks in the registry's order.
+
+    Each script starts its own server and database, and only the longest uses fixed API ports, so two never share state."""
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
@@ -850,9 +858,10 @@ def postgres_checks():
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
         env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
-        checks = []
-        for script, suites in POSTGRES_FIXTURES.items():
-            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+
+        def fixture(script):
+            checks, suites = [], POSTGRES_FIXTURES[script]
+            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=900 if script == POSTGRES_LONGEST else 600)
             # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
             # first error once, and tell a suite that passed its own tests from one that never ran.
             shared = failures.from_output(output) if code != 0 else None
@@ -888,7 +897,13 @@ def postgres_checks():
                     else:
                         explain(check)
                 checks.append(check)
-        return checks
+            return checks
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            longest = pool.submit(fixture, POSTGRES_LONGEST)
+            found = {script: fixture(script) for script in POSTGRES_FIXTURES if script != POSTGRES_LONGEST}
+            found[POSTGRES_LONGEST] = longest.result()
+        return [check for script in POSTGRES_FIXTURES for check in found[script]]
 
 
 def typescript():
@@ -961,16 +976,22 @@ def typescript():
     return write_report("typescript", checks)
 
 
+# Processes of the Python lane that run at once, over all its suites: one for each core of a hosted runner.
+PYTHON_PROCESS_LIMIT = 4
+PYTHON_PROCESSES = threading.BoundedSemaphore(PYTHON_PROCESS_LIMIT)
+
+
 def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
     if each:
-        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files
-        # are dealt out over eight more. The counts are the sums, and a part that collected nothing empties the whole suite.
+        # Every file that a pattern in `each` names is its own process with its own time limit. The other files are dealt
+        # out over eight more. The named files are the slowest, so they start first: one that starts last runs alone at the end.
+        # The counts are the sums, and a part that collected nothing empties the whole suite.
         names = sorted(path.name for path in folder.glob(pattern))
         own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
         rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
-        files = [part for part in (*(rest[start::8] for start in range(8)), *([name] for name in own)) if part]
+        files = [part for part in (*([name] for name in own), *(rest[start::8] for start in range(8))) if part]
         logs = [[] for _ in files]
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=PYTHON_PROCESS_LIMIT) as pool:
             parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
                                   files, logs))
         if log is not None:
@@ -1003,8 +1024,9 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
-                                *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        with PYTHON_PROCESSES:  # The time limit starts when the process does, not while it waits for its turn.
+            code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
+                                    *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         if log is not None:
             log.append(output)
         try:
@@ -1016,7 +1038,9 @@ sys.exit(0 if result.wasSuccessful() else 1)
 
 def python_tests():
     groups = (
-        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        # In one process these took 578 s of the 600 s a process may take, on a slow hosted runner. The three named are the slowest.
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py", (), (),
+         ("test_import_closure_ratchet.py", "test_pages_smoke.py", "test_merge_applicability.py")),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
@@ -1109,9 +1133,9 @@ def python_tests():
             return {"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"}
         return suite(name, folder, "test_*.py", paths, python=python)
 
-    # Each suite is its own process, so two run at a time. One after the other they took 8 to 14 minutes, and on a slow
-    # runner the job was cancelled at its limit after every suite had passed. The evaluation suite alone is about half
-    # of the total, so more than two at a time saves nothing. The report keeps the order of the tables above.
+    # Two suites run at a time, and a suite in parts runs several processes. One after the other the suites took 8 to 14 minutes,
+    # and on a slow runner the job was cancelled at its limit after every suite had passed. PYTHON_PROCESSES keeps the total to
+    # the runner's cores. The report keeps the order of the tables above.
     with ThreadPoolExecutor(max_workers=2) as pool:
         ordinary, separate = pool.map(group, groups), pool.map(pinned_group, pinned)
         checks = [*ordinary, *separate]

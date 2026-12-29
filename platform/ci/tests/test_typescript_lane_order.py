@@ -1,8 +1,12 @@
 """The TypeScript lane runs its cheapest frequent failure first and still reports every check it reported before."""
 import contextlib
 import io
+import os
+import subprocess
+import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import run
@@ -84,6 +88,64 @@ class TypeScriptLaneOrderTests(unittest.TestCase):
                 commands, _, checks = self.beside_the_database(failing=name)
                 self.assertEqual(checks[name], "failed")
                 self.assertEqual(len(commands), 3)
+
+    def database_scripts(self, during=lambda script: None):
+        """Run the collector over scripts that write no report; return each script's order, limit and thread."""
+        ran = []
+
+        def execute(command, *, env, timeout):
+            script = command[-1].removeprefix("scripts/")
+            ran.append((script, timeout, threading.get_ident()))
+            during(script)
+            return 0, ""
+
+        with patch.object(run, "execute", side_effect=execute):
+            checks = run.postgres_checks()
+        return ran, checks
+
+    def test_the_longest_database_script_runs_beside_the_others(self):
+        # Each side waits for the other: run one after the other, neither wait would end in time.
+        longest, another, met = threading.Event(), threading.Event(), []
+
+        def during(script):
+            mine, theirs = (longest, another) if script == run.POSTGRES_LONGEST else (another, longest)
+            mine.set()
+            met.append(theirs.wait(10))
+
+        ran, _ = self.database_scripts(during)
+        self.assertEqual(set(met), {True})
+        others = [entry for entry in ran if entry[0] != run.POSTGRES_LONGEST]
+        self.assertEqual(len({thread for _, _, thread in others}), 1, "the other scripts run one at a time")
+
+    def test_every_database_script_runs_once_and_reports_in_registry_order(self):
+        ran, checks = self.database_scripts()
+        self.assertEqual(sorted(script for script, _, _ in ran), sorted(run.POSTGRES_FIXTURES))
+        self.assertEqual([check["name"] for check in checks], list(run.POSTGRES_SUITES))
+        self.assertEqual({check["status"] for check in checks}, {"failed"}, "a script that reports nothing never passes")
+        self.assertEqual({script: limit for script, limit, _ in ran if limit != 600}, {run.POSTGRES_LONGEST: 900})
+
+    def test_an_error_in_the_longest_script_is_not_lost(self):
+        def during(script):
+            if script == run.POSTGRES_LONGEST:
+                raise OSError("disk full")
+
+        with self.assertRaisesRegex(OSError, "disk full"):
+            self.database_scripts(during)
+
+    def test_a_database_test_gets_thirty_seconds_unless_its_script_says_otherwise(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pnpm = Path(directory) / "pnpm"
+            pnpm.write_text('#!/bin/sh\necho "$@"\n')
+            pnpm.chmod(0o755)
+
+            def command(extra):
+                result = subprocess.run(["bash", "-euc", f"source scripts/postgres-test-report.sh; run_suite name tests/a.test.ts {extra}"], cwd=run.ROOT,
+                                        env={"PATH": f"{directory}:{os.environ['PATH']}"}, capture_output=True, text=True, check=True)
+                return [part for part in result.stdout.split() if part.startswith("--testTimeout")]
+
+            self.assertEqual(command(""), ["--testTimeout=30000"])
+            self.assertEqual(command("-t 'one case'"), ["--testTimeout=30000"])
+            self.assertEqual(command("--reporter=verbose --testTimeout=120000"), ["--testTimeout=120000"])
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ test("the committed data and tables match the code they are read from", () => {
 test("a code the API answers with is in the API file it names; every other state names its issue", () => {
   for (const s of data.states) {
     if (s.source) assert.ok(read(s.source.file).includes(`"${s.source.code}"`), `${s.id}: ${s.source.code}`);
-    if (s.status !== "In code") assert.match(s.status, /^(Code|Page) pending: #\d+/, s.id);
+    if (s.status !== "In code") assert.match(s.status, /^Code pending: #\d+/, s.id);
   }
   for (const id of ["G11-S34.mfa", "G11-S34.revoked", "G11-S34.provider", "G11-S35.expired", "G11-S32.notice"]) assert.ok(data.states.find((s) => s.id === id).source, id);
 });

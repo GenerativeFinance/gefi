@@ -12,23 +12,23 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 72,
-    "experimentPassed": 71,
+    "withExperiment": 76,
+    "experimentPassed": 75,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 5,
-    "noAdmittedEvidence": 15,
-    "declaredVersions": 216,
+    "referenceStudiesOnly": 3,
+    "noAdmittedEvidence": 13,
+    "declaredVersions": 220,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 54,
+    "modelsWithRoutedApiVersion": 58,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 211,
+    "versionsOwnerUnassigned": 215,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -4422,16 +4422,32 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "ff959599827ed787a16c303cde05e0cd7c96fbda89642c517db55cc61e019855",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "cross-sectional-reversion-120-2026-12-29",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "cross-sectional-reversion-120-2026-12-29"
+      ],
       "declaredVersions": [
         {
           "version": "cross-sectional-reversion-1.0.0",
           "file": "cross-sectional-reversion-1.0.0.json",
           "sha256": "c51d3874cfa4f10f62024d6b8c17b7b7e118a8c2f9207b75e8069dd2bb2113f9",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -4441,12 +4457,24 @@
           "version": "cross-sectional-reversion-1.1.0",
           "file": "cross-sectional-reversion-1.1.0.json",
           "sha256": "3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
           "ownerRecords": [
             "cross-sectional-reversion-1.1.0.json"
+          ]
+        },
+        {
+          "version": "cross-sectional-reversion-1.2.0",
+          "file": "cross-sectional-reversion-1.2.0.json",
+          "sha256": "0176b1a993724774550a03c0892881a8414be3b86020336ec1d35e524e15097b",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "cross-sectional-reversion-1.2.0.json"
           ]
         }
       ],
@@ -4465,7 +4493,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "cross-sectional-reversion-1_2_0"
+      ],
       "issue": 164,
       "owner": "unassigned"
     },
@@ -4556,15 +4586,29 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "b151bb44194d07d7cdabfbbc1a539764f7aa1270929bf8c370792b85305e36e5",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
+        {
+          "studyId": "reversal-detector-120-2026-12-29",
+          "status": "passed"
+        },
         {
           "studyId": "reversal-detector-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "reversal-detector-120-2026-12-29",
         "reversal-detector-2026-12-04"
       ],
       "declaredVersions": [
@@ -4572,11 +4616,23 @@
           "version": "reversal-detector-1.0.0",
           "file": "reversal-detector-1.0.0.json",
           "sha256": "5bdbf4fd7825bfb49226b70889e9a23ca0cb08a668a266d04f9850ab8695e80c",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
           "ownerRecords": []
+        },
+        {
+          "version": "reversal-detector-1.2.0",
+          "file": "reversal-detector-1.2.0.json",
+          "sha256": "94175e4021308c58d0a360c6c68a7d3225b903671b88a4de22b1a24c3122b46f",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "reversal-detector-1.2.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -4602,7 +4658,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "reversal-detector-1_2_0"
+      ],
       "issue": 166,
       "owner": "unassigned"
     },
@@ -5531,15 +5589,29 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "012a52b13bfb4bff4cafcbc31ee9a590d3b2321ee8fa67f2a024a79b3030c6a2",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
+        {
+          "studyId": "multifactor-ranking-120-2026-12-29",
+          "status": "passed"
+        },
         {
           "studyId": "multifactor-ranking-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "multifactor-ranking-120-2026-12-29",
         "multifactor-ranking-2026-12-04"
       ],
       "declaredVersions": [
@@ -5547,7 +5619,7 @@
           "version": "multifactor-ranking-1.0.0",
           "file": "multifactor-ranking-1.0.0.json",
           "sha256": "c1f188f1843426ffe2b8123403085e3f9e9fe73e1fa8cb200d1547ff479fa0b6",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -5557,12 +5629,24 @@
           "version": "multifactor-ranking-1.1.0",
           "file": "multifactor-ranking-1.1.0.json",
           "sha256": "ca24f670f501ac39b04bfb4414eff7ccef3449066c9e79e7dae9747f5ee22c5f",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
           "ownerRecords": [
             "multifactor-ranking-1.1.0.json"
+          ]
+        },
+        {
+          "version": "multifactor-ranking-1.2.0",
+          "file": "multifactor-ranking-1.2.0.json",
+          "sha256": "131c354c478951fc17ceb2b4e9a94c740c5ae995d29b08315723e159649865ca",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "multifactor-ranking-1.2.0.json"
           ]
         }
       ],
@@ -5581,7 +5665,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "multifactor-ranking-1_2_0"
+      ],
       "issue": 179,
       "owner": "unassigned"
     },
@@ -5659,15 +5745,46 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "3195d2cf38c503dc2c1421115d862c7c6148d7dd9fc7eded520ef3c9227095ed",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "value-low-vol-120-2026-12-29",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "value-low-vol-120-2026-12-29"
+      ],
+      "declaredVersions": [
+        {
+          "version": "value-low-vol-1.2.0",
+          "file": "value-low-vol-1.2.0.json",
+          "sha256": "2247ff1a3db6c18e7ed7ba122c805e2325ab26a5344e36e28866138cabb6bbe9",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "value-low-vol-1.2.0.json"
+          ]
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "value-low-vol-1_2_0"
+      ],
+      "issue": 181,
       "owner": "unassigned"
     },
     {

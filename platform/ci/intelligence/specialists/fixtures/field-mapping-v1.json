@@ -1,0 +1,1130 @@
+{
+ "about": "Shared vectors for ci/intelligence/specialists/field_mapping.py and packages/schemas/src/domain/specialist-field-mapping.ts (#2261). Everything is synthetic; the GF-M38 engine calculated `record.output`. A case changes the request, the session or the record by path. `then` is what has changed when the mapping is checked again just before the tool. `varies` names fields that the case does not compare with `mapping`. `reason` null means that the tool runs once.",
+ "session": {
+  "organization": "synthetic-lender",
+  "project": "northwind",
+  "models": [
+   {
+    "model_id": "model-startup-runway-tracker",
+    "version": "runway-1.0.0"
+   }
+  ],
+  "states": [
+   "simulated",
+   "human_reviewed"
+  ],
+  "max_age_days": 45,
+  "revoked": [],
+  "today": "2027-01-20"
+ },
+ "record": {
+  "schema": "gefi.intel.admitted-run.v1",
+  "organization": "synthetic-lender",
+  "project": "northwind",
+  "run": "run-1",
+  "model": {
+   "model_id": "model-startup-runway-tracker",
+   "version": "runway-1.0.0"
+  },
+  "engine_sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+  "dataset": {
+   "dataset_id": "synthetic-northwind-ledger",
+   "revision": "2026-12-31",
+   "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "purposes": [
+   "analysis"
+  ],
+  "state": "simulated",
+  "input": {
+   "cash": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2027-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "1200000",
+    "thresholdMinor": "500000",
+    "monthlyReceiptsMinor": "40000",
+    "monthlyPaymentsMinor": "140000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": [
+     {
+      "id": "grant",
+      "currency": "USD",
+      "date": "2027-01-15",
+      "amountMinor": "100000"
+     }
+    ]
+   },
+   "hires": [],
+   "funding": [],
+   "fundingScenarioId": "base",
+   "sourceObservedOn": "2026-12-31",
+   "maxAgeDays": 30,
+   "stalePolicy": "block"
+  },
+  "output": {
+   "model": "GF-M38",
+   "modelVersion": "runway-1.0.0",
+   "experimentStatus": "not_run",
+   "assurance": "unsupported_complete_workload",
+   "fundingScenarioId": "base",
+   "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+   "dataFreshness": {
+    "ageDays": 1,
+    "maxAgeDays": 30,
+    "sourceObservedOn": "2026-12-31",
+    "status": "fresh"
+   },
+   "hiringCostByPeriodMinor": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ],
+   "projection": {
+    "numericsVersion": "cashflow-1.0.0",
+    "method": "deterministic_calendar_cash",
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2027-01-01",
+    "endExclusive": "2027-05-01",
+    "currentNetBurnMinor": "100000",
+    "staticRunway": {
+     "status": "finite",
+     "numerator": "1200000",
+     "denominator": "100000",
+     "unit": "months"
+    },
+    "thresholdCrossing": {
+     "status": "not_reached",
+     "date": null,
+     "pointIndex": null
+    },
+    "zeroCashCrossing": {
+     "status": "not_reached",
+     "date": null,
+     "pointIndex": null
+    },
+    "points": [
+     {
+      "date": "2027-01-01",
+      "kind": "opening",
+      "openingMinor": "1200000",
+      "inflowsMinor": "0",
+      "outflowsMinor": "0",
+      "closingMinor": "1200000"
+     },
+     {
+      "date": "2027-01-15",
+      "kind": "posting",
+      "openingMinor": "1200000",
+      "inflowsMinor": "100000",
+      "outflowsMinor": "0",
+      "closingMinor": "1300000"
+     },
+     {
+      "date": "2027-01-31",
+      "kind": "posting",
+      "openingMinor": "1300000",
+      "inflowsMinor": "40000",
+      "outflowsMinor": "140000",
+      "closingMinor": "1200000"
+     },
+     {
+      "date": "2027-02-28",
+      "kind": "posting",
+      "openingMinor": "1200000",
+      "inflowsMinor": "40000",
+      "outflowsMinor": "140000",
+      "closingMinor": "1100000"
+     },
+     {
+      "date": "2027-03-31",
+      "kind": "posting",
+      "openingMinor": "1100000",
+      "inflowsMinor": "40000",
+      "outflowsMinor": "140000",
+      "closingMinor": "1000000"
+     },
+     {
+      "date": "2027-04-30",
+      "kind": "posting",
+      "openingMinor": "1000000",
+      "inflowsMinor": "40000",
+      "outflowsMinor": "140000",
+      "closingMinor": "900000"
+     }
+    ],
+    "periods": [
+     {
+      "startDate": "2027-01-01",
+      "endExclusive": "2027-02-01",
+      "openingMinor": "1200000",
+      "inflowsMinor": "140000",
+      "outflowsMinor": "140000",
+      "closingMinor": "1200000"
+     },
+     {
+      "startDate": "2027-02-01",
+      "endExclusive": "2027-03-01",
+      "openingMinor": "1200000",
+      "inflowsMinor": "40000",
+      "outflowsMinor": "140000",
+      "closingMinor": "1100000"
+     },
+     {
+      "startDate": "2027-03-01",
+      "endExclusive": "2027-04-01",
+      "openingMinor": "1100000",
+      "inflowsMinor": "40000",
+      "outflowsMinor": "140000",
+      "closingMinor": "1000000"
+     },
+     {
+      "startDate": "2027-04-01",
+      "endExclusive": "2027-05-01",
+      "openingMinor": "1000000",
+      "inflowsMinor": "40000",
+      "outflowsMinor": "140000",
+      "closingMinor": "900000"
+     }
+    ],
+    "pendingReceiptsMinor": "0",
+    "reconciliationResidualMinor": "0"
+   },
+   "warnings": [],
+   "alertDeliveryStatus": "not_measured"
+  },
+  "record_digest": "9bc23e75a62c95d7b7812309a020bb81f93529e7c2c2193cf8c39eb28bfaadc4"
+ },
+ "request": {
+  "schema": "gefi.intel.application-request.v1",
+  "request_id": "request-1",
+  "project": "northwind",
+  "model": {
+   "model_id": "model-startup-runway-tracker",
+   "version": "runway-1.0.0"
+  },
+  "specialist": {
+   "role": "corporate-finance",
+   "subrole": null,
+   "tool": "explain-runway"
+  },
+  "datasets": [
+   {
+    "dataset_id": "synthetic-northwind-ledger",
+    "revision": "2026-12-31",
+    "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "use": "analysis"
+   }
+  ],
+  "evidence": {
+   "requires": [],
+   "max_age_days": 30
+  },
+  "arguments": {
+   "run": "run-1",
+   "fields": [
+    {
+     "name": "opening_cash",
+     "path": "input.cash.openingCashMinor",
+     "value": "1200000",
+     "scale": 2,
+     "unit": "minor",
+     "currency": "USD",
+     "basis": "supplied",
+     "period": "2027-01-01"
+    },
+    {
+     "name": "monthly_receipts",
+     "path": "input.cash.monthlyReceiptsMinor",
+     "value": "40000",
+     "scale": 2,
+     "unit": "minor_per_month",
+     "currency": "USD",
+     "basis": "supplied",
+     "period": "2027-01-01/2027-02-01"
+    },
+    {
+     "name": "monthly_payments",
+     "path": "input.cash.monthlyPaymentsMinor",
+     "value": "140000",
+     "scale": 2,
+     "unit": "minor_per_month",
+     "currency": "USD",
+     "basis": "supplied",
+     "period": "2027-01-01/2027-05-01"
+    },
+    {
+     "name": "net_burn",
+     "path": "output.projection.currentNetBurnMinor",
+     "value": "100000",
+     "scale": 2,
+     "unit": "minor_per_month",
+     "currency": "USD",
+     "basis": "calculated",
+     "period": "2027-01-01/2027-02-01"
+    },
+    {
+     "name": "static_runway",
+     "path": "output.projection.staticRunway",
+     "value": "1200000/100000",
+     "scale": 0,
+     "unit": "months",
+     "currency": null,
+     "basis": "calculated",
+     "period": "2027-01-01"
+    },
+    {
+     "name": "closing_cash",
+     "path": "output.projection.periods.closingMinor",
+     "value": "1200000",
+     "scale": 2,
+     "unit": "minor",
+     "currency": "USD",
+     "basis": "projected",
+     "period": "2027-01-01/2027-02-01"
+    }
+   ]
+  }
+ },
+ "mapping": {
+  "schema": "gefi.intel.field-mapping.v1",
+  "request_id": "request-1",
+  "organization": "synthetic-lender",
+  "project": "northwind",
+  "run": "run-1",
+  "model": {
+   "model_id": "model-startup-runway-tracker",
+   "version": "runway-1.0.0"
+  },
+  "engine_sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+  "dataset": {
+   "dataset_id": "synthetic-northwind-ledger",
+   "revision": "2026-12-31",
+   "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "purpose": "analysis",
+  "evidence_state": "simulated",
+  "record_digest": "9bc23e75a62c95d7b7812309a020bb81f93529e7c2c2193cf8c39eb28bfaadc4",
+  "arguments": [
+   {
+    "name": "opening_cash",
+    "path": "input.cash.openingCashMinor",
+    "value": "1200000",
+    "scale": 2,
+    "unit": "minor",
+    "currency": "USD",
+    "basis": "supplied",
+    "period": "2027-01-01",
+    "lineage": "7dd06e225d6c4ca2f14f089b4e49d78e292b1f6efed37a726f4e8af0a9426d53"
+   },
+   {
+    "name": "monthly_receipts",
+    "path": "input.cash.monthlyReceiptsMinor",
+    "value": "40000",
+    "scale": 2,
+    "unit": "minor_per_month",
+    "currency": "USD",
+    "basis": "supplied",
+    "period": "2027-01-01/2027-02-01",
+    "lineage": "afbdb77ef3a4ae62bb57fa5c929c158dc873cf405ef795a44086146f9048fc48"
+   },
+   {
+    "name": "monthly_payments",
+    "path": "input.cash.monthlyPaymentsMinor",
+    "value": "140000",
+    "scale": 2,
+    "unit": "minor_per_month",
+    "currency": "USD",
+    "basis": "supplied",
+    "period": "2027-01-01/2027-05-01",
+    "lineage": "4417ae5a00ba0aa36b7efedf59921ff26c23124e4c48442cef1fed9e1edc4219"
+   },
+   {
+    "name": "net_burn",
+    "path": "output.projection.currentNetBurnMinor",
+    "value": "100000",
+    "scale": 2,
+    "unit": "minor_per_month",
+    "currency": "USD",
+    "basis": "calculated",
+    "period": "2027-01-01/2027-02-01",
+    "lineage": "1f17730feef2385caceb79e0be682f9e4626be8527d0d9f27020b28bbddef006"
+   },
+   {
+    "name": "static_runway",
+    "path": "output.projection.staticRunway",
+    "value": "1200000/100000",
+    "scale": 0,
+    "unit": "months",
+    "currency": null,
+    "basis": "calculated",
+    "period": "2027-01-01",
+    "lineage": "22a10ed15215a9eb2895e9dd8316d0bc8131921f7513e737f6e0c17532060cd4"
+   },
+   {
+    "name": "closing_cash",
+    "path": "output.projection.periods.closingMinor",
+    "value": "1200000",
+    "scale": 2,
+    "unit": "minor",
+    "currency": "USD",
+    "basis": "projected",
+    "period": "2027-01-01/2027-02-01",
+    "lineage": "8d4de550c57082ead3c886ad7160ddc48366539250373685eabb6be3973d125f"
+   }
+  ],
+  "mapping_digest": "8d55613f2ca06880ceb4e81fd7e447b5623d944fe3f0a812c3cd64d31032db93"
+ },
+ "cases": [
+  {
+   "name": "matched",
+   "reason": null
+  },
+  {
+   "name": "fields in another order",
+   "reversed": true,
+   "reason": null
+  },
+  {
+   "name": "keys in another order",
+   "replace": [
+    "{\"schema\":\"gefi.intel.application-request.v1\",\"request_id\":\"request-1\",",
+    "{\"request_id\":\"request-1\",\"schema\":\"gefi.intel.application-request.v1\","
+   ],
+   "reason": null
+  },
+  {
+   "name": "a person has reviewed the run",
+   "record": {
+    "state": "human_reviewed"
+   },
+   "mapping": {
+    "evidence_state": "human_reviewed"
+   },
+   "varies": [
+    "record_digest",
+    "arguments",
+    "mapping_digest"
+   ],
+   "reason": null
+  },
+  {
+   "name": "without the optional field",
+   "remove": [
+    "arguments.fields.5"
+   ],
+   "varies": [
+    "arguments",
+    "mapping_digest"
+   ],
+   "reason": null
+  },
+  {
+   "name": "a repeated key",
+   "replace": [
+    "\"run\":\"run-1\"",
+    "\"run\":\"run-2\",\"run\":\"run-1\""
+   ],
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "a repeated key written with an escape",
+   "replace": [
+    "\"run\":\"run-1\"",
+    "\"r\\u0075n\":\"run-2\",\"run\":\"run-1\""
+   ],
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "a fraction that is whole",
+   "replace": [
+    "\"scale\":2",
+    "\"scale\":2.0"
+   ],
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "an exponent",
+   "replace": [
+    "\"scale\":2",
+    "\"scale\":2e0"
+   ],
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "minus zero",
+   "replace": [
+    "\"scale\":0",
+    "\"scale\":-0"
+   ],
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "an integer above 2^53 - 1",
+   "replace": [
+    "\"scale\":2",
+    "\"scale\":9007199254740993"
+   ],
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "not a number",
+   "replace": [
+    "\"scale\":2",
+    "\"scale\":NaN"
+   ],
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "text after the request",
+   "text": "{} {}",
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "half of a character pair",
+   "replace": [
+    "\"value\":\"1200000\"",
+    "\"value\":\"\\ud800\""
+   ],
+   "reason": "request_invalid"
+  },
+  {
+   "name": "too long",
+   "text": "{\"a\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}",
+   "reason": "json_not_exact"
+  },
+  {
+   "name": "a digit pattern inside a string stays text",
+   "replace": [
+    "\"value\":\"1200000\"",
+    "\"value\":\"1200000.0, \\\"scale\\\": 2.0\""
+   ],
+   "reason": "argument_mismatch:opening_cash:value"
+  },
+  {
+   "name": "no arguments at all",
+   "remove": [
+    "arguments"
+   ],
+   "reason": "request_invalid"
+  },
+  {
+   "name": "a floating model version",
+   "request": {
+    "model.version": "latest"
+   },
+   "reason": "request_invalid"
+  },
+  {
+   "name": "another tool",
+   "request": {
+    "specialist.tool": "discount-cash-flows"
+   },
+   "reason": "operation_unsupported"
+  },
+  {
+   "name": "another model version",
+   "request": {
+    "model.version": "runway-1.1.0"
+   },
+   "reason": "model_version_unsupported"
+  },
+  {
+   "name": "an origin claimed by the caller",
+   "request": {
+    "arguments.fields.0.origin": "verified"
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "a qualification claimed by the caller",
+   "request": {
+    "arguments.qualification": "human_reviewed"
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "an organization named by the caller",
+   "request": {
+    "arguments.organization": "other-lender"
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "an amount sent as a number",
+   "request": {
+    "arguments.fields.0.value": 1200000
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "a scale sent as text",
+   "request": {
+    "arguments.fields.0.scale": "2"
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "a scale sent as true",
+   "request": {
+    "arguments.fields.0.scale": true
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "another spelling of a name",
+   "request": {
+    "arguments.fields.0.name": "openingCash"
+   },
+   "reason": "argument_unknown"
+  },
+  {
+   "name": "a name of the object prototype",
+   "request": {
+    "arguments.fields.0.name": "constructor"
+   },
+   "reason": "argument_unknown"
+  },
+  {
+   "name": "one name twice",
+   "request": {
+    "arguments.fields.5": {
+     "name": "opening_cash",
+     "path": "input.cash.openingCashMinor",
+     "value": "1200000",
+     "scale": 2,
+     "unit": "minor",
+     "currency": "USD",
+     "basis": "supplied",
+     "period": "2027-01-01"
+    }
+   },
+   "reason": "argument_repeated:opening_cash"
+  },
+  {
+   "name": "a required field left out",
+   "remove": [
+    "arguments.fields.3"
+   ],
+   "reason": "argument_missing:net_burn"
+  },
+  {
+   "name": "a run of another project",
+   "record": {
+    "project": "southwind"
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "a project the person does not work in",
+   "request": {
+    "project": "southwind"
+   },
+   "record": {
+    "project": "southwind"
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "the same run identifier in another organization",
+   "record": {
+    "organization": "other-lender"
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "a session of another project",
+   "session": {
+    "project": "southwind"
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "a session of another organization",
+   "session": {
+    "organization": "other-lender"
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "no such run",
+   "request": {
+    "arguments.run": "run-2"
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "two records for one run",
+   "copies": 2,
+   "reason": "record_ambiguous"
+  },
+  {
+   "name": "a model version not granted",
+   "session": {
+    "models": []
+   },
+   "reason": "model_version_not_entitled"
+  },
+  {
+   "name": "a purpose the data does not allow",
+   "request": {
+    "datasets.0.use": "reporting"
+   },
+   "reason": "purpose_not_permitted"
+  },
+  {
+   "name": "an amount changed after admission",
+   "record": {
+    "input.cash.openingCashMinor": "1300000"
+   },
+   "unsealed": true,
+   "reason": "record_damaged"
+  },
+  {
+   "name": "an unknown evidence state",
+   "record": {
+    "state": "approved"
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a period without dates",
+   "record": {
+    "output.projection.periods.1.startDate": null
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a run of another version",
+   "record": {
+    "model.version": "runway-1.1.0"
+   },
+   "reason": "record_version_mismatch"
+  },
+  {
+   "name": "another revision of the data",
+   "request": {
+    "datasets.0.revision": "2026-11-30"
+   },
+   "reason": "dataset_mismatch"
+  },
+  {
+   "name": "other data bytes",
+   "request": {
+    "datasets.0.sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+   },
+   "reason": "dataset_mismatch"
+  },
+  {
+   "name": "a second dataset",
+   "request": {
+    "datasets": [
+     {
+      "dataset_id": "synthetic-northwind-ledger",
+      "revision": "2026-12-31",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "use": "analysis"
+     },
+     {
+      "dataset_id": "other",
+      "revision": "2026-12-31",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "use": "analysis"
+     }
+    ]
+   },
+   "reason": "dataset_mismatch"
+  },
+  {
+   "name": "withdrawn data",
+   "session": {
+    "revoked": [
+     "5555555555555555555555555555555555555555555555555555555555555555"
+    ]
+   },
+   "reason": "evidence_revoked"
+  },
+  {
+   "name": "the withdrawal list cannot be read",
+   "session": {
+    "revoked": null
+   },
+   "reason": "revocation_state_unavailable"
+  },
+  {
+   "name": "an unverified run",
+   "record": {
+    "state": "unverified"
+   },
+   "reason": "evidence_state_not_accepted"
+  },
+  {
+   "name": "a simulated run where only reviewed ones count",
+   "session": {
+    "states": [
+     "human_reviewed"
+    ]
+   },
+   "reason": "evidence_state_not_accepted"
+  },
+  {
+   "name": "evidence on its last day",
+   "session": {
+    "today": "2027-02-14"
+   },
+   "reason": null
+  },
+  {
+   "name": "evidence one day too old",
+   "session": {
+    "today": "2027-02-15"
+   },
+   "reason": "evidence_stale"
+  },
+  {
+   "name": "evidence from the future",
+   "session": {
+    "today": "2026-12-30"
+   },
+   "reason": "evidence_stale"
+  },
+  {
+   "name": "an observation date that does not exist",
+   "record": {
+    "input.sourceObservedOn": "2026-11-31"
+   },
+   "reason": "evidence_stale"
+  },
+  {
+   "name": "no observation date",
+   "record_remove": [
+    "input.sourceObservedOn"
+   ],
+   "reason": "evidence_stale"
+  },
+  {
+   "name": "a record with a field added",
+   "record": {
+    "qualified": true
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a record of another kind",
+   "record": {
+    "schema": "gefi.intel.admitted-run.v2"
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "only the record itself is withdrawn",
+   "revoke_record": true,
+   "reason": "evidence_revoked"
+  },
+  {
+   "name": "another role",
+   "request": {
+    "specialist.role": "portfolio-risk"
+   },
+   "reason": "operation_unsupported"
+  },
+  {
+   "name": "a runway over nothing",
+   "record": {
+    "output.projection.staticRunway.denominator": "0"
+   },
+   "reason": "value_absent:static_runway"
+  },
+  {
+   "name": "a run without months",
+   "record": {
+    "output.projection.periods": []
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "fields that are not a list",
+   "request": {
+    "arguments.fields": {}
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "a run identifier that is not text",
+   "request": {
+    "arguments.run": 1
+   },
+   "reason": "arguments_invalid"
+  },
+  {
+   "name": "a subrole",
+   "request": {
+    "specialist.subrole": "treasury"
+   },
+   "reason": "operation_unsupported"
+  },
+  {
+   "name": "another model with the same version",
+   "request": {
+    "model.model_id": "model-working-capital-forecaster"
+   },
+   "reason": "model_version_unsupported"
+  },
+  {
+   "name": "months that are not a list",
+   "record": {
+    "output.projection.periods": "2027-01-01"
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a record without its data",
+   "record": {
+    "dataset": "synthetic-northwind-ledger"
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a record whose model is only a name",
+   "record": {
+    "model": "runway-1.0.0"
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a record whose purposes are one word",
+   "record": {
+    "purposes": "analysis"
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a record without inputs",
+   "record": {
+    "input": null
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a record without results",
+   "record": {
+    "output": []
+   },
+   "reason": "record_damaged"
+  },
+  {
+   "name": "a shorter limit",
+   "session": {
+    "max_age_days": 19
+   },
+   "reason": "evidence_stale"
+  },
+  {
+   "name": "a forecast in the place of the actual, with the same amount",
+   "request": {
+    "arguments.fields.0.path": "output.projection.periods.closingMinor"
+   },
+   "reason": "argument_mismatch:opening_cash:path"
+  },
+  {
+   "name": "the actual called a forecast",
+   "request": {
+    "arguments.fields.0.basis": "projected"
+   },
+   "reason": "argument_mismatch:opening_cash:basis"
+  },
+  {
+   "name": "the forecast called an actual",
+   "request": {
+    "arguments.fields.5.basis": "supplied"
+   },
+   "reason": "argument_mismatch:closing_cash:basis"
+  },
+  {
+   "name": "the same amount in another currency",
+   "request": {
+    "arguments.fields.0.currency": "EUR"
+   },
+   "reason": "argument_mismatch:opening_cash:currency"
+  },
+  {
+   "name": "the same amount without a currency",
+   "request": {
+    "arguments.fields.0.currency": null
+   },
+   "reason": "argument_mismatch:opening_cash:currency"
+  },
+  {
+   "name": "the same amount for another month",
+   "request": {
+    "arguments.fields.1.period": "2027-02-01/2027-03-01"
+   },
+   "reason": "argument_mismatch:monthly_receipts:period"
+  },
+  {
+   "name": "the closing balance of another month",
+   "request": {
+    "arguments.fields.5.period": "2027-02-01/2027-03-01"
+   },
+   "reason": "argument_mismatch:closing_cash:value"
+  },
+  {
+   "name": "a month outside the forecast",
+   "request": {
+    "arguments.fields.5.period": "2027-05-01/2027-06-01"
+   },
+   "reason": "period_not_available:closing_cash"
+  },
+  {
+   "name": "one month recorded twice",
+   "record": {
+    "output.projection.periods.1.startDate": "2027-01-01",
+    "output.projection.periods.1.endExclusive": "2027-02-01"
+   },
+   "reason": "period_not_available:closing_cash"
+  },
+  {
+   "name": "whole units for minor units",
+   "request": {
+    "arguments.fields.0.scale": 0
+   },
+   "reason": "argument_mismatch:opening_cash:scale"
+  },
+  {
+   "name": "a monthly amount called a balance",
+   "request": {
+    "arguments.fields.3.unit": "minor"
+   },
+   "reason": "argument_mismatch:net_burn:unit"
+  },
+  {
+   "name": "one minor unit off",
+   "request": {
+    "arguments.fields.3.value": "100001"
+   },
+   "reason": "argument_mismatch:net_burn:value"
+  },
+  {
+   "name": "the same ratio in lower terms",
+   "request": {
+    "arguments.fields.4.value": "12/1"
+   },
+   "reason": "argument_mismatch:static_runway:value"
+  },
+  {
+   "name": "an amount written another way",
+   "request": {
+    "arguments.fields.0.value": "01200000"
+   },
+   "reason": "argument_mismatch:opening_cash:value"
+  },
+  {
+   "name": "a runway without an end",
+   "record": {
+    "output.projection.staticRunway": {
+     "status": "unbounded",
+     "numerator": null,
+     "denominator": null,
+     "unit": "months"
+    }
+   },
+   "reason": "value_absent:static_runway"
+  },
+  {
+   "name": "a zero-cash date that is not reached",
+   "request": {
+    "arguments.fields.5": {
+     "name": "zero_cash_date",
+     "path": "output.projection.zeroCashCrossing.date",
+     "value": "2027-04-30",
+     "scale": 0,
+     "unit": "date",
+     "currency": null,
+     "basis": "projected",
+     "period": "2027-01-01/2027-05-01"
+    }
+   },
+   "reason": "value_absent:zero_cash_date"
+  },
+  {
+   "name": "a zero-cash date that is reached",
+   "request": {
+    "arguments.fields.5": {
+     "name": "zero_cash_date",
+     "path": "output.projection.zeroCashCrossing.date",
+     "value": "2027-04-30",
+     "scale": 0,
+     "unit": "date",
+     "currency": null,
+     "basis": "projected",
+     "period": "2027-01-01/2027-05-01"
+    }
+   },
+   "record": {
+    "output.projection.zeroCashCrossing.date": "2027-04-30"
+   },
+   "varies": [
+    "arguments",
+    "record_digest",
+    "mapping_digest"
+   ],
+   "reason": null
+  },
+  {
+   "name": "an amount recorded as a number",
+   "record": {
+    "input.cash.openingCashMinor": 1200000
+   },
+   "reason": "value_absent:opening_cash"
+  },
+  {
+   "name": "the data is withdrawn after selection",
+   "then": {
+    "session": {
+     "revoked": [
+      "5555555555555555555555555555555555555555555555555555555555555555"
+     ]
+    }
+   },
+   "reason": "evidence_revoked"
+  },
+  {
+   "name": "the person loses the project after selection",
+   "then": {
+    "session": {
+     "project": "southwind"
+    }
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "the withdrawal list stops answering after selection",
+   "then": {
+    "session": {
+     "revoked": null
+    }
+   },
+   "reason": "revocation_state_unavailable"
+  },
+  {
+   "name": "the run is removed after selection",
+   "then": {
+    "copies": 0
+   },
+   "reason": "record_not_available"
+  },
+  {
+   "name": "the run is reviewed after selection",
+   "then": {
+    "record": {
+     "state": "human_reviewed"
+    }
+   },
+   "reason": "evidence_changed"
+  }
+ ]
+}

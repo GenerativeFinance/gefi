@@ -232,12 +232,11 @@
    "state": "Invitation accepted",
    "answer": "201 with the organization and role, and no project",
    "source": null,
-   "issue": "#1276",
    "cause": "Signed in as the invited person",
    "fixer": "Nobody",
-   "action": "Open Projects",
-   "message": "You have joined [organization] as [role].",
-   "status": "Page pending: #1276"
+   "action": "Open a project once one is granted",
+   "message": "No message of its own: the person is signed in and lands on workspace access.",
+   "status": "In code"
   },
   {
    "id": "G11-S35.expired",
@@ -247,12 +246,11 @@
     "file": "apps/api/src/member-routes.ts",
     "code": "invitation_expired"
    },
-   "issue": "#1276",
    "cause": "More than 7 days since it was sent",
    "fixer": "The person who invited you",
    "action": "Ask for a new invitation",
-   "message": "This invitation has expired. No access was granted.",
-   "status": "Page pending: #1276"
+   "message": "This invitation has ended.",
+   "status": "In code"
   },
   {
    "id": "G11-S35.used",
@@ -262,12 +260,11 @@
     "file": "apps/api/src/member-routes.ts",
     "code": "invitation_used"
    },
-   "issue": "#1276",
    "cause": "An invitation works once",
    "fixer": "You, or the person who invited you",
    "action": "Check workspace access",
-   "message": "This invitation has already been used. If you used it, check your workspace access.",
-   "status": "Page pending: #1276"
+   "message": "No message of its own: a member is signed in, and anyone else is told that they have no access.",
+   "status": "In code"
   },
   {
    "id": "G11-S35.revoked",
@@ -277,12 +274,11 @@
     "file": "apps/api/src/member-routes.ts",
     "code": "invitation_revoked"
    },
-   "issue": "#1276",
    "cause": "Withdrawn, or the person who sent it can no longer give this role; the code does not say which",
    "fixer": "The person who invited you",
    "action": "Ask for a new invitation",
-   "message": "This invitation is no longer valid. No access was granted.",
-   "status": "Page pending: #1276"
+   "message": "This invitation was withdrawn.",
+   "status": "In code"
   },
   {
    "id": "G11-S35.mismatch",
@@ -292,12 +288,11 @@
     "file": "apps/api/src/member-routes.ts",
     "code": "invitation_identity_mismatch"
    },
-   "issue": "#1276",
-   "cause": "The signed-in account is not the invited one",
+   "cause": "The Google account is not the invited one",
    "fixer": "You",
-   "action": "Sign in with the invited account",
-   "message": "This invitation is for a different account. No access was granted, and the invitation can still be used.",
-   "status": "Page pending: #1276"
+   "action": "Open the link again and choose the invited account",
+   "message": "This invitation is for another email address.",
+   "status": "In code"
   },
   {
    "id": "G11-S32.notice",
