@@ -17,14 +17,19 @@ export const ADMIN_SERVICE_ABILITIES: readonly ServiceAbility[] = [
     limit: "Members of your own organisation only." },
   { action: "List, give, change and revoke project grants", routes: ["GET /v1/projects/{projectId}/grants", "PUT /v1/projects/{projectId}/grants/{userId}", "POST /v1/projects/{projectId}/grants/{userId}/revocations"],
     limit: "Only on a project you administer, never more than your own grant, and refused when it would leave the project without an administrator." },
+  { action: "Show what a change of someone's access ends, then make it and keep a receipt", routes: ["POST /v1/access-changes/trials", "POST /v1/access-changes", "GET /v1/access-changes"],
+    limit: "Covers a role change, a removal and ending one project's access. If the access changed after the look, the change is refused." },
+  { action: "Ask for temporary access to a project, and decide as the second person", routes: ["GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/{elevationId}/decisions", "POST /v1/access-elevations/{elevationId}/end"],
+    limit: "At most 24 hours. Nobody can approve their own request." },
+  { action: "Review who has access, and record it", routes: ["POST /v1/access-reviews"], limit: "Reads and records only. It changes no access." },
 ];
 
 export const ADMIN_SERVICE_ABILITIES_NOTE =
-  "The service accepts these requests from an owner or an admin of the organisation, and only where it runs with signed-in identities. A demo service without sign-in refuses them. This page calls none of them yet: it has no form for them, so nothing here changes a member, a role, an invitation, a session or a grant.";
+  "The service accepts these requests from an owner or an admin of the organisation, and only where it runs with signed-in identities. A demo service without sign-in refuses them. This page calls none of them: nothing here changes a member, a role, an invitation, a session or a grant. The page “Change or review access” has the last three.";
 
 export type NoService = { action: string; reason: string };
 export const ADMIN_NO_SERVICE: readonly NoService[] = [
-  { action: "Approval of an access change by a second person", reason: "No service route asks a second person. A change by one owner or admin takes effect at once." },
+  { action: "Approval of a role change, removal or ordinary grant by a second person", reason: "Only temporary project access asks a second person. Any other change by one owner or admin takes effect at once." },
   { action: "Connecting an organisation directory, or mapping its groups to roles", reason: "Nothing for it exists in the service." },
   { action: "Deleting an account or an organisation's records", reason: "No service route deletes them. Removing a member ends access and keeps the records." },
   { action: "Placing or releasing a legal hold", reason: "No service route places or releases a hold." },

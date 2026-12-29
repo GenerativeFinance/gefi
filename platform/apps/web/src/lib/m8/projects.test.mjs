@@ -12,6 +12,16 @@ test("a project whose name cannot be read is listed by its id", async () => {
   assert.deepEqual(await listProjects(), { ok: true, projects: [{ id: "a", name: "Seed round" }, { id: "b", name: null }] });
 });
 
+test("someone who may not list projects gets those whose cash results they can read, and any other refusal stays one", async () => {
+  const reply = (status, cash) => async (url) => String(url).endsWith("/v1/projects") ? answer(status, { error: "permission_denied" }) : String(url).endsWith("/cash-projects") ? cash : answer(403, { error: "permission_denied" });
+  globalThis.fetch = reply(403, answer(200, { projectIds: ["a"] }));
+  assert.deepEqual(await listProjects(), { ok: true, projects: [{ id: "a", name: null }] });
+  globalThis.fetch = reply(403, answer(403, { error: "permission_denied" }));
+  assert.deepEqual(await listProjects(), { ok: false, status: 403, error: "permission_denied" });
+  globalThis.fetch = reply(401, answer(200, { projectIds: ["a"] }));
+  assert.equal((await listProjects()).status, 401);
+});
+
 test("creating sends the trimmed name under the given key and sorts every answer", async () => {
   let sent;
   const reply = (status, body) => { globalThis.fetch = async (url, init) => { sent = { url: String(url), init }; return answer(status, body); }; };

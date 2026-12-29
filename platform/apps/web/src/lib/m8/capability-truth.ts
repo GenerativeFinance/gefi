@@ -40,6 +40,9 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/data/uploads", page: "apps/web/src/app/(workspace)/data/uploads/page.tsx", reader: "DatasetUploads", call: "/v1/projects/{id}/dataset-uploads/**, /v1/projects/{id}/dated-views/**" },
   { route: "/reports/institutional", page: "apps/web/src/app/(workspace)/reports/institutional/page.tsx", reader: "InstitutionalReports", call: "/v1/projects/{id}/reports/**, /v1/report-copies/**" },
   { route: "/reports/scenario-narratives", page: "apps/web/src/app/(workspace)/reports/scenario-narratives/page.tsx", reader: "ScenarioNarrativeReader", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (scenario narrative routes)" },
+  { route: "/admin/access", page: "apps/web/src/app/(workspace)/admin/access/page.tsx", reader: "AccessControl", call: "/v1/access-changes/**, /v1/access-elevations/**, /v1/access-reviews" },
+  { route: "/funding/applications", page: "apps/web/src/app/(workspace)/funding/applications/page.tsx", reader: "FundingRecords", call: "/v1/projects/:projectId/funding/**" },
+  { route: "/governance/controls", page: "apps/web/src/app/(workspace)/governance/controls/page.tsx", reader: "ControlRegister", call: "/v1/projects/:projectId/control-register/**" },
   { route: "/admin/activity", page: "apps/web/src/app/(workspace)/admin/activity/page.tsx", reader: "AuditActivityReader", call: "GET /v1/audit" },
   { route: "/admin/ai-tokens", page: "apps/web/src/app/(workspace)/admin/ai-tokens/page.tsx", reader: "TokenUsageReader", call: "GET /v1/usage/tokens, /v1/members" },
   { route: "/workspace/datasets", page: "apps/web/src/app/(services)/workspace/datasets/page.tsx", reader: "DatasetRunSelector", call: "/v1/projects/{id}/** (dataset snapshot and valuation routes)" },
@@ -56,7 +59,7 @@ export const OWNER_API_READER_EXCEPTIONS: Readonly<Record<string, string>> = {
   "/admin": "Mounts the /workspace/access panel (WorkspaceAccessPanel); the register records that reader once, under /workspace/access.",
 };
 
-const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four"];
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five", "Twenty-six", "Twenty-seven", "Twenty-eight", "Twenty-nine", "Thirty", "Thirty-one", "Thirty-two", "Thirty-three", "Thirty-four", "Thirty-five", "Thirty-six", "Thirty-seven", "Thirty-eight", "Thirty-nine", "Forty"];
 const routeCount = (n: number) => `${COUNT_WORDS[n] ?? String(n)} routes`;
 const viaProxy = OWNER_API_READERS.filter((r) => r.route !== "/workspace").length;
 

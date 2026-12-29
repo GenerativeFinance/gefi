@@ -1,14 +1,16 @@
 /** Projects the signed-in person can open, and creating one (#1276 part 1, `POST /v1/projects`), for the round pack's start page. */
 import { Id } from "@gefi/schemas/domain/common";
 import { z } from "zod";
-import { cashCall } from "./authorized-cash.ts";
+import { cashCall, projectsResponse, type CashCallResult } from "./authorized-cash.ts";
 
 const Listed = z.object({ organizationId: Id, projectIds: z.array(Id) });
 const Named = z.object({ projectId: Id, name: z.string().nullable() });
 export type ProjectRow = { id: string; name: string | null };
 
 export async function listProjects(signal?: AbortSignal): Promise<{ ok: true; projects: ProjectRow[] } | { ok: false; status: number; error: string }> {
-  const listed = await cashCall("/v1/projects", Listed, { signal });
+  let listed: CashCallResult<{ projectIds: string[] }> = await cashCall("/v1/projects", Listed, { signal });
+  // The reviewer role may not list projects, but may list those whose cash results it can read. It is never told their names.
+  if (!listed.ok && listed.status === 403) listed = await cashCall("/v1/financial/cash-projects", projectsResponse, { signal });
   if (!listed.ok) return { ok: false, status: listed.status, error: listed.error };
   // A name that cannot be read is shown as missing. The id is what every record is stored under.
   const projects = await Promise.all(listed.data.projectIds.map(async (id) => {

@@ -66,7 +66,7 @@ export default async function FundingPage({ searchParams }: { searchParams: Prom
   { what: "bounty", asked: params.bounty, known: BOUNTIES.map((b) => b.id), shown: "bounty BNT-0009" },
   { what: "kind of funding", asked: params.instrument, known: INSTRUMENT_KEYS, shown: "task bounties" },
 ]} />
-<div className="ph"><div><h1>Prepare a funding brief</h1><p>Write, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.</p></div></div>
+<div className="ph"><div><h1>Prepare a funding brief</h1><p>Write, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.</p></div><div className="acts"><Link className="btn" href="/funding/applications" prefetch={false}>Funding needs and applications of a real project</Link></div></div>
 <OnThisPage sections={[
   ["brief-title", "The funding brief"],
   ["funding-overview-title", "Funding & bounties: overview"],
