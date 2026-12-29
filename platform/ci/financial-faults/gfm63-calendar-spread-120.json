@@ -1,0 +1,76 @@
+{
+  "model": "GF-M63",
+  "module": "gefi_quant/calendar_spread_120.py",
+  "producerVersion": "calendar-spread-1.2.0",
+  "note": "Rules that this version adds. The calculation is in the version it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "calendar_spread_120.py",
+      "old": "age > limit",
+      "new": "age > limit",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "limit-included",
+      "rule": "an age equal to the limit is fresh",
+      "file": "calendar_spread_120.py",
+      "old": "age > limit",
+      "new": "age >= limit",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.CalendarSpreadAge.test_each_leg_has_its_own_age"
+      ]
+    },
+    {
+      "id": "all-legs",
+      "rule": "one old price makes the result stale",
+      "file": "calendar_spread_120.py",
+      "old": "stale = any(",
+      "new": "stale = all(",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.CalendarSpreadAge.test_each_leg_has_its_own_age"
+      ]
+    },
+    {
+      "id": "future-price",
+      "rule": "a price after the valuation date is refused",
+      "file": "calendar_spread_120.py",
+      "old": "if age < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.CalendarSpreadAge.test_refusals"
+      ]
+    },
+    {
+      "id": "same-day",
+      "rule": "a price on the valuation date is allowed",
+      "file": "calendar_spread_120.py",
+      "old": "if age < 0:",
+      "new": "if age <= 0:",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.CalendarSpreadAge.test_each_leg_has_its_own_age"
+      ]
+    },
+    {
+      "id": "warning-lost",
+      "rule": "a stale result has a warning",
+      "file": "calendar_spread_120.py",
+      "old": "['stale_source_observation'] if stale else []",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.CalendarSpreadAge.test_each_leg_has_its_own_age"
+      ]
+    },
+    {
+      "id": "old-stamp",
+      "rule": "the result names this version",
+      "file": "calendar_spread_120.py",
+      "old": "{**result, **meta,",
+      "new": "{**meta, **result,",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.CalendarSpreadAge.test_each_leg_has_its_own_age"
+      ]
+    }
+  ]
+}
