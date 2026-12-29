@@ -4,6 +4,7 @@
  * the page where the state appears; it shows whatever the current answer is and never forces a state.
  */
 import { missingState } from "./missing-object.ts";
+import { joinProblem } from "./join.ts";
 import { signInHref } from "./organization-sign-in.ts";
 import { accessMessage } from "./workspace-access-state.ts";
 import { workspaceProjectHref } from "./workspace-project-link.ts";
@@ -62,9 +63,9 @@ export const ACCESS_STATES: readonly AccessStateRow[] = [
   row("Grant removed", firstSentence(accessMessage({ kind: "revoked", hint: EXAMPLE_PROJECT, projectCount: 0, cause: "grant" })),
     "Project in the address is absent from the answer", "Project access, selected run", "Choose another project; ask the owner",
     "current", projectAccess),
-  row("Invitation expired", "Invitation expired. No access was granted.",
-    "Not reported by the access service yet", "Organization entry, once reported", "Ask the project owner for a new invitation",
-    "needs-owner-api", null),
+  row("Invitation expired", firstSentence(joinProblem("invitation_expired") ?? ""),
+    "The invitation is more than 7 days old", "Invitation page, after signing in with Google", "Ask the person who invited you for a new one",
+    "current", "/join"),
   row("Missing profile", "Finish your profile to continue.",
     "Not reported by the access service yet", "Organization entry, once reported", "Complete the profile your organization requires",
     "needs-owner-api", null),
