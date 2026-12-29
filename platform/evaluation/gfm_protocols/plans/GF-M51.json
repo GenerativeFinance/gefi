@@ -1,0 +1,1379 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-29",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse. The training periods inside the grid are part of the calculation that is checked."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-typed prices; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. The recomputation keeps exact fractions and rounds each value once, half to even, to the 12 decimal places that the engine reports, and then compares for equality. The numbers of executions, equal folds and contract changes are descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M51",
+  "issue": 163,
+  "modelDefinitionId": "model-trend-following-engine",
+  "engine": "gefi_quant.trend_following_130",
+  "population": {
+    "study": "trend-following-130-2026-12-29",
+    "inputSha256": "b67849043fb5d9827c3a8f3ed351324de1c2febaf85528e609e9e1a28b8a0278",
+    "caseIds": [
+      "long_after_a_rise",
+      "a_short_position_is_cut_back",
+      "long_only_stays_out_of_a_fall",
+      "a_change_of_contract_trades_twice",
+      "average_prices_and_a_delay_of_two_days",
+      "a_breakout_for_one_day",
+      "a_breakout_that_is_kept",
+      "rules_are_chosen_on_earlier_days",
+      "equal_rules_take_the_first_in_the_list",
+      "an_old_price_is_marked",
+      "everything_is_lost",
+      "a_price_from_after_the_decision",
+      "a_change_of_contract_without_its_price",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "long_after_a_rise",
+      "dates": [
+        "2026-01-05",
+        "2026-01-06",
+        "2026-01-07",
+        "2026-01-08",
+        "2026-01-09",
+        "2026-01-12",
+        "2026-01-13",
+        "2026-01-14",
+        "2026-01-16",
+        "2026-01-20",
+        "2026-01-21",
+        "2026-01-22",
+        "2026-01-23",
+        "2026-01-26"
+      ],
+      "maxAgeDays": 3,
+      "series": [
+        {
+          "id": "rise",
+          "note": "Rises with small steps back.",
+          "closes": [
+            "100",
+            "102",
+            "101.5",
+            "104",
+            "107",
+            "106",
+            "109",
+            "113",
+            "112",
+            "115",
+            "119",
+            "118",
+            "122",
+            "125"
+          ],
+          "contracts": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "rollFromClose": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "fall",
+          "note": "Falls with small steps up.",
+          "closes": [
+            "80",
+            "78.5",
+            "79",
+            "75",
+            "71",
+            "72",
+            "69",
+            "64",
+            "66",
+            "61",
+            "58",
+            "59",
+            "55",
+            "52"
+          ],
+          "contracts": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "rollFromClose": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "repeats",
+          "note": "Moves around one price, and equal prices follow each other.",
+          "closes": [
+            "50",
+            "50",
+            "51",
+            "50",
+            "50",
+            "49",
+            "50",
+            "51",
+            "51",
+            "50",
+            "49",
+            "49",
+            "50",
+            "50"
+          ],
+          "contracts": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "rollFromClose": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "two-contract-changes",
+          "note": "Three contracts at different price levels.",
+          "closes": [
+            "200",
+            "204",
+            "199",
+            "207",
+            "211",
+            "188",
+            "190",
+            "186",
+            "193",
+            "197",
+            "231",
+            "236",
+            "229",
+            "240"
+          ],
+          "contracts": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "C",
+            "C",
+            "C",
+            "C"
+          ],
+          "rollFromClose": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "214",
+            null,
+            null,
+            null,
+            null,
+            "195",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "jumps",
+          "note": "Small prices that can more than double in a day, so that a short position can lose everything.",
+          "closes": [
+            "3",
+            "7",
+            "3",
+            "11",
+            "4",
+            "9",
+            "2",
+            "5",
+            "13",
+            "6",
+            "1.5",
+            "3.5",
+            "8",
+            "2.25"
+          ],
+          "contracts": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "rollFromClose": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "rule": "moving_average_crossover",
+          "fastBars": 1,
+          "slowBars": 2
+        },
+        {
+          "rule": "moving_average_crossover",
+          "fastBars": 2,
+          "slowBars": 4
+        },
+        {
+          "rule": "time_series_momentum",
+          "fastBars": 1,
+          "slowBars": 1
+        },
+        {
+          "rule": "time_series_momentum",
+          "fastBars": 1,
+          "slowBars": 3
+        },
+        {
+          "rule": "channel_breakout",
+          "fastBars": 1,
+          "slowBars": 2
+        },
+        {
+          "rule": "channel_breakout",
+          "fastBars": 1,
+          "slowBars": 4
+        }
+      ],
+      "delays": [
+        1,
+        3
+      ],
+      "modes": [
+        {
+          "exposurePolicy": "long_short_unit",
+          "breakoutHoldPolicy": "signal_bar_only"
+        },
+        {
+          "exposurePolicy": "long_only_unit",
+          "breakoutHoldPolicy": "signal_bar_only"
+        },
+        {
+          "exposurePolicy": "long_short_unit",
+          "breakoutHoldPolicy": "hold_until_opposite"
+        }
+      ],
+      "costs": [
+        0,
+        25,
+        300
+      ],
+      "regimes": [
+        {
+          "id": "first-week",
+          "startDate": "2026-01-05",
+          "endDate": "2026-01-09"
+        },
+        {
+          "id": "later",
+          "startDate": "2026-01-10",
+          "endDate": "2026-01-31"
+        },
+        {
+          "id": "no-days",
+          "startDate": "2025-01-01",
+          "endDate": "2025-12-31"
+        }
+      ],
+      "sensitivityGrid": [
+        {
+          "rule": "time_series_momentum",
+          "fastBars": 1,
+          "slowBars": 2
+        },
+        {
+          "rule": "channel_breakout",
+          "fastBars": 1,
+          "slowBars": 3
+        }
+      ],
+      "walkForward": {
+        "selectionCriterion": "train_net_return_then_grid_order",
+        "candidates": [
+          {
+            "rule": "moving_average_crossover",
+            "fastBars": 2,
+            "slowBars": 3
+          },
+          {
+            "rule": "time_series_momentum",
+            "fastBars": 1,
+            "slowBars": 1
+          },
+          {
+            "rule": "time_series_momentum",
+            "fastBars": 1,
+            "slowBars": 2
+          },
+          {
+            "rule": "channel_breakout",
+            "fastBars": 1,
+            "slowBars": 2
+          }
+        ],
+        "folds": [
+          {
+            "id": "one-day",
+            "trainStart": "2026-01-09",
+            "trainEnd": "2026-01-09",
+            "testStart": "2026-01-12",
+            "testEnd": "2026-01-14"
+          },
+          {
+            "id": "week",
+            "trainStart": "2026-01-08",
+            "trainEnd": "2026-01-14",
+            "testStart": "2026-01-16",
+            "testEnd": "2026-01-22"
+          },
+          {
+            "id": "last-day",
+            "trainStart": "2026-01-23",
+            "trainEnd": "2026-01-23",
+            "testStart": "2026-01-26",
+            "testEnd": "2026-01-26"
+          },
+          {
+            "id": "nothing-to-test",
+            "trainStart": "2026-01-06",
+            "trainEnd": "2026-01-26",
+            "testStart": "2026-02-02",
+            "testEnd": "2026-02-06"
+          }
+        ]
+      },
+      "priceFactor": 7,
+      "barsLeftOut": 3,
+      "extraContractChangeAt": 7,
+      "laterDecisionDays": 4,
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "regimes"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "leverage"
+              ],
+              2
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "unknown-rule",
+          "set": [
+            [
+              [
+                "parameters",
+                "rule"
+              ],
+              "exponential_average"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNSUPPORTED_TREND_RULE"
+        },
+        {
+          "id": "fast-not-below-slow",
+          "set": [
+            [
+              [
+                "parameters"
+              ],
+              {
+                "rule": "moving_average_crossover",
+                "fastBars": 2,
+                "slowBars": 2
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FAST_NOT_BELOW_SLOW"
+        },
+        {
+          "id": "window-zero",
+          "set": [
+            [
+              [
+                "parameters",
+                "slowBars"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "window-too-long",
+          "set": [
+            [
+              [
+                "parameters",
+                "slowBars"
+              ],
+              251
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-delay",
+          "set": [
+            [
+              [
+                "executionLagBars"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "delay-too-long",
+          "set": [
+            [
+              [
+                "executionLagBars"
+              ],
+              21
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "unknown-exposure",
+          "set": [
+            [
+              [
+                "exposurePolicy"
+              ],
+              "double_unit"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "EXPOSURE_POLICY"
+        },
+        {
+          "id": "unknown-hold",
+          "set": [
+            [
+              [
+                "breakoutHoldPolicy"
+              ],
+              "hold_for_five_days"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BREAKOUT_HOLD_POLICY"
+        },
+        {
+          "id": "negative-cost",
+          "set": [
+            [
+              [
+                "costBpsPerUnitTurnover"
+              ],
+              -1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "other-price-adjustment",
+          "set": [
+            [
+              [
+                "priceAdjustmentPolicy"
+              ],
+              "back_adjusted"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PRICE_ADJUSTMENT_POLICY"
+        },
+        {
+          "id": "zero-price",
+          "set": [
+            [
+              [
+                "bars",
+                1,
+                "close"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        },
+        {
+          "id": "number-instead-of-text",
+          "set": [
+            [
+              [
+                "bars",
+                1,
+                "close"
+              ],
+              110
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "same-date-twice",
+          "set": [
+            [
+              [
+                "bars",
+                1,
+                "date"
+              ],
+              "2026-03-02"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BAR_ORDER"
+        },
+        {
+          "id": "impossible-date",
+          "set": [
+            [
+              [
+                "bars",
+                1,
+                "date"
+              ],
+              "2026-02-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "contract-change-without-price",
+          "set": [
+            [
+              [
+                "bars",
+                2,
+                "contractId"
+              ],
+              "M2"
+            ],
+            [
+              [
+                "bars",
+                3,
+                "contractId"
+              ],
+              "M2"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ROLL_CLOSE_REQUIRED"
+        },
+        {
+          "id": "price-without-contract-change",
+          "set": [
+            [
+              [
+                "bars",
+                2,
+                "rollFromClose"
+              ],
+              "121"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNEXPECTED_ROLL_CLOSE"
+        },
+        {
+          "id": "contract-change-on-the-first-day",
+          "set": [
+            [
+              [
+                "bars",
+                0,
+                "rollFromClose"
+              ],
+              "100"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ROLL_ON_FIRST_BAR"
+        },
+        {
+          "id": "decision-before-the-last-price",
+          "set": [
+            [
+              [
+                "decisionDate"
+              ],
+              "2026-03-04"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BAR_AFTER_DECISION"
+        },
+        {
+          "id": "negative-age",
+          "set": [
+            [
+              [
+                "maxAgeDays"
+              ],
+              -1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "period-ends-before-it-starts",
+          "set": [
+            [
+              [
+                "regimes"
+              ],
+              [
+                {
+                  "id": "r",
+                  "startDate": "2026-03-05",
+                  "endDate": "2026-03-04"
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "REGIME_TERMS"
+        },
+        {
+          "id": "period-named-twice",
+          "set": [
+            [
+              [
+                "regimes"
+              ],
+              [
+                {
+                  "id": "r",
+                  "startDate": "2026-03-04",
+                  "endDate": "2026-03-05"
+                },
+                {
+                  "id": "r",
+                  "startDate": "2026-03-04",
+                  "endDate": "2026-03-05"
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "REGIME_TERMS"
+        },
+        {
+          "id": "too-many-variants",
+          "set": [
+            [
+              [
+                "sensitivityGrid"
+              ],
+              [
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                },
+                {
+                  "rule": "time_series_momentum",
+                  "fastBars": 1,
+                  "slowBars": 1
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "GRID_LIMIT"
+        },
+        {
+          "id": "select-on-the-test",
+          "set": [
+            [
+              [
+                "walkForward"
+              ],
+              {
+                "selectionCriterion": "best_test_return",
+                "candidates": [
+                  {
+                    "rule": "time_series_momentum",
+                    "fastBars": 1,
+                    "slowBars": 1
+                  }
+                ],
+                "folds": [
+                  {
+                    "id": "f",
+                    "trainStart": "2026-03-03",
+                    "trainEnd": "2026-03-04",
+                    "testStart": "2026-03-05",
+                    "testEnd": "2026-03-05"
+                  }
+                ]
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SELECTION_CRITERION"
+        },
+        {
+          "id": "no-candidates",
+          "set": [
+            [
+              [
+                "walkForward"
+              ],
+              {
+                "selectionCriterion": "train_net_return_then_grid_order",
+                "candidates": [],
+                "folds": [
+                  {
+                    "id": "f",
+                    "trainStart": "2026-03-03",
+                    "trainEnd": "2026-03-04",
+                    "testStart": "2026-03-05",
+                    "testEnd": "2026-03-05"
+                  }
+                ]
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CANDIDATE_LIMIT"
+        },
+        {
+          "id": "no-folds",
+          "set": [
+            [
+              [
+                "walkForward"
+              ],
+              {
+                "selectionCriterion": "train_net_return_then_grid_order",
+                "candidates": [
+                  {
+                    "rule": "time_series_momentum",
+                    "fastBars": 1,
+                    "slowBars": 1
+                  }
+                ],
+                "folds": []
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FOLD_LIMIT"
+        },
+        {
+          "id": "test-inside-training",
+          "set": [
+            [
+              [
+                "walkForward"
+              ],
+              {
+                "selectionCriterion": "train_net_return_then_grid_order",
+                "candidates": [
+                  {
+                    "rule": "time_series_momentum",
+                    "fastBars": 1,
+                    "slowBars": 1
+                  }
+                ],
+                "folds": [
+                  {
+                    "id": "f",
+                    "trainStart": "2026-03-03",
+                    "trainEnd": "2026-03-04",
+                    "testStart": "2026-03-04",
+                    "testEnd": "2026-03-05"
+                  }
+                ]
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FOLD_OVERLAP_OR_ORDER"
+        },
+        {
+          "id": "training-without-days",
+          "set": [
+            [
+              [
+                "walkForward"
+              ],
+              {
+                "selectionCriterion": "train_net_return_then_grid_order",
+                "candidates": [
+                  {
+                    "rule": "time_series_momentum",
+                    "fastBars": 1,
+                    "slowBars": 1
+                  }
+                ],
+                "folds": [
+                  {
+                    "id": "f",
+                    "trainStart": "2026-01-01",
+                    "trainEnd": "2026-01-02",
+                    "testStart": "2026-03-05",
+                    "testEnd": "2026-03-05"
+                  }
+                ]
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "EMPTY_TRAIN_WINDOW"
+        },
+        {
+          "id": "short-position-loses-everything",
+          "set": [
+            [
+              [
+                "bars",
+                1,
+                "close"
+              ],
+              "90"
+            ],
+            [
+              [
+                "bars",
+                2,
+                "close"
+              ],
+              "180"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "RESEARCH_EQUITY_EXHAUSTED"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "cash account in gfm_measures/gf_m51.py from the declared rules of trend-following-1.3.0, in exact fractions without rounding of amounts: a number of contracts and an amount of cash are kept, a contract change sells every old contract and buys new ones, prices of different contracts are joined backwards from the last contract, a breakout is found by comparing with each earlier price, and rules are sorted by exact training return; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 136,
+      "description": "Every hand-derived check of the frozen trend-following-130-2026-12-29 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions that end with a result where the recomputation finds that a position lost everything, or the reverse"
+    },
+    {
+      "id": "signal-mismatch-count",
+      "metricId": "signal-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Dates or signals that differ from a comparison of prices joined at each contract change"
+    },
+    {
+      "id": "exposure-mismatch-count",
+      "metricId": "exposure-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Positions that differ from the signal of the declared number of days earlier"
+    },
+    {
+      "id": "equity-mismatch-count",
+      "metricId": "equity-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Values of the account on a day that differ from cash plus contracts"
+    },
+    {
+      "id": "summary-mismatch-count",
+      "metricId": "summary-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Returns, largest fall, size of trades, cost or average position that differ from the account"
+    },
+    {
+      "id": "always-long-mismatch-count",
+      "metricId": "always-long-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "The same values for the comparison that is always long that differ"
+    },
+    {
+      "id": "period-mismatch-count",
+      "metricId": "period-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Returns or numbers of days of a named period that differ"
+    },
+    {
+      "id": "variant-mismatch-count",
+      "metricId": "variant-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Values of the other rules in the comparison table that differ"
+    },
+    {
+      "id": "selection-mismatch-count",
+      "metricId": "selection-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selected rule, training return, test return, number of days or outcome that differ. Equal training returns take the first rule in the list"
+    },
+    {
+      "id": "age-mark-mismatch-count",
+      "metricId": "age-mark-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Age, limit, mark or warning that differs, or a later decision date that changes anything else"
+    },
+    {
+      "id": "price-scale-mismatch-count",
+      "metricId": "price-scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which seven times every price changes the result"
+    },
+    {
+      "id": "look-ahead-count",
+      "metricId": "look-ahead-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which leaving out the last three days changes a signal, position or account value of an earlier day. The shorter run asks for no rule selection, because its last periods would have no days"
+    },
+    {
+      "id": "free-contract-change-mismatch-count",
+      "metricId": "free-contract-change-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions without cost in which one more contract change at an equal price changes the result"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "lost-everything-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid in which a position lost everything"
+    },
+    {
+      "metricId": "equal-training-fold-count",
+      "unit": "folds",
+      "method": "folds in which two or more rules have exactly the best training return, in compared executions"
+    },
+    {
+      "metricId": "contract-change-trade-count",
+      "unit": "trades",
+      "method": "contract changes with an open position, in compared executions"
+    },
+    {
+      "metricId": "realised-net-return",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of market prices is part of this study"
+    },
+    {
+      "metricId": "return-significance",
+      "unit": "ratio",
+      "availability": "unavailable: made-up prices say nothing about the chance of a real return"
+    }
+  ]
+}
