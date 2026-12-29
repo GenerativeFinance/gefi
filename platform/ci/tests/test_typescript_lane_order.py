@@ -1,8 +1,12 @@
 """The TypeScript lane runs its cheapest frequent failure first and still reports every check it reported before."""
 import contextlib
 import io
+import os
+import subprocess
+import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import run
@@ -127,6 +131,21 @@ class TypeScriptLaneOrderTests(unittest.TestCase):
 
         with self.assertRaisesRegex(OSError, "disk full"):
             self.database_scripts(during)
+
+    def test_a_database_test_gets_thirty_seconds_unless_its_script_says_otherwise(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pnpm = Path(directory) / "pnpm"
+            pnpm.write_text('#!/bin/sh\necho "$@"\n')
+            pnpm.chmod(0o755)
+
+            def command(extra):
+                result = subprocess.run(["bash", "-euc", f"source scripts/postgres-test-report.sh; run_suite name tests/a.test.ts {extra}"], cwd=run.ROOT,
+                                        env={"PATH": f"{directory}:{os.environ['PATH']}"}, capture_output=True, text=True, check=True)
+                return [part for part in result.stdout.split() if part.startswith("--testTimeout")]
+
+            self.assertEqual(command(""), ["--testTimeout=30000"])
+            self.assertEqual(command("-t 'one case'"), ["--testTimeout=30000"])
+            self.assertEqual(command("--reporter=verbose --testTimeout=120000"), ["--testTimeout=120000"])
 
 
 if __name__ == "__main__":

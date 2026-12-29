@@ -2168,9 +2168,9 @@
     "/sign-in",
     "/join"
    ],
-   "missing": "Say why access was refused, in the words that #1879 proposes. /onboarding shows an example.",
-   "waitsFor": "can be built now",
-   "detail": "the wording is on the pilot shell board"
+   "missing": "Show a missing profile as its own state. The service gives it the same answer as no membership.",
+   "waitsFor": "a service route",
+   "detail": "a separate answer from the access service"
   },
   {
    "issue": 96,

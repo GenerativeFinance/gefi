@@ -310,7 +310,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #90 | `/funding/payouts` | Reward receipts, contribution evaluation and payouts. | an owner decision: payment operation, approver and rail |
 | #92 | none | Rights decisions for the source register; no reviewer is named. | a person or reviewer |
 | #94 | `/venture-round-pack`, `/workspace/runs`, `/reviews/bundle` | The older journey from the model builder to the report keeps its runs in the browser tab. | an open pull request: #2169 |
-| #95 | `/workspace/access`, `/sign-in`, `/join` | Say why access was refused, in the words that #1879 proposes. /onboarding shows an example. | can be built now: the wording is on the pilot shell board |
+| #95 | `/workspace/access`, `/sign-in`, `/join` | Show a missing profile as its own state. The service gives it the same answer as no membership. | a service route: a separate answer from the access service |
 | #96 | `/design-system` | No service is needed. Keyboard focus and lost addresses remain. | an open pull request: #2208, #1937 |
 | #98 | `/reviews/bundle`, `/reviews/cash`, `/reviews/record` | The packet and the AI findings on /reviews are examples. No review provider is configured. | a service route: for AI findings |
 | #99 | `/reports/scenario-narratives` | Set up and sample generated scenarios; quantiles and paths. | a service route: runs are compared on /workspace/models and /workspace/runs |
