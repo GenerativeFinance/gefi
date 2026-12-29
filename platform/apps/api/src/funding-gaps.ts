@@ -56,6 +56,14 @@ export function createFundingGaps(repository: Repository, principal: VerifiedDom
       /** With one result as both schedules, the monthly comparison only shows that the result agrees with itself. */
       planIsIndependent: row.datedRunId !== row.planRunId };
   }
+  /** The stored answer, if it is what storage gives now. */
+  function matching(row: FundingGapRow, result: ProjectFundingGap) {
+    const stored = view(row);
+    if (canonical(result) !== canonical(stored.gap)) throw new Error("funding_gap_source_changed");
+    return stored;
+  }
+  /** Calculate again from storage: both results must still be approved and permitted. */
+  const current = async (tx: Tx, projectId: string, row: FundingGapRow) => matching(row, await calculate(tx, projectId, view(row).request));
 
   return {
     calculate(projectId: string, key: string, raw: unknown) {
@@ -65,22 +73,19 @@ export function createFundingGaps(repository: Repository, principal: VerifiedDom
         const inputHash = await digest("funding-gap-request-v1", { projectId, request }), rows = own(tx.state, projectId);
         const prior = tx.state.fundingGaps.find(row => row.organizationId === organizationId && row.actorId === tx.actor.userId && row.idempotencyKey === key);
         if (prior && prior.inputHash !== inputHash) throw new Error("idempotency_conflict");
-        if (prior) return view(prior);
+        if (prior) return current(tx, projectId, prior);
         const result = await calculate(tx, projectId, request), same = rows.find(row => row.calculationSha256 === result.calculationSha256);
-        if (same) return view(same);
+        if (same) return matching(same, result);
         const row: FundingGapRow = { id: randomUUID(), organizationId, projectId, calculationSha256: result.calculationSha256, datedRunId: request.datedRunId, planRunId: request.planRunId, request, result, actorId: tx.actor.userId, idempotencyKey: key, inputHash, createdAt: tx.now };
         tx.state.fundingGaps.push(row);
         appendAuditEvent(tx.state, { organizationId, actorId: tx.actor.userId, kind: "funding.gap.calculated", subjectType: "funding_gap", subjectId: row.id, payload: { projectId, calculationSha256: row.calculationSha256, datedRunId: row.datedRunId, planRunId: row.planRunId }, createdAt: tx.now });
         return view(row);
       });
     },
-    /** Calculate again from storage. Both results must still be approved and permitted, and the answer must be the stored one. */
     inspect: (projectId: string, gapId: string) => run(projectId, READ, async tx => {
       const row = own(tx.state, projectId).find(r => r.id === z.uuid().parse(gapId));
       if (!row) throw new AccessError(404, "not_found");
-      const stored = view(row);
-      if (canonical(await calculate(tx, projectId, stored.request)) !== canonical(stored.gap)) throw new Error("funding_gap_source_changed");
-      return stored;
+      return current(tx, projectId, row);
     }),
     /** Digests and people only, so a list never shows amounts whose data may no longer be used. */
     list: (projectId: string) => run(projectId, READ, async tx => ({ gaps: own(tx.state, projectId).map(({ id, calculationSha256, datedRunId, planRunId, actorId, createdAt }) => ({ id, calculationSha256, datedRunId, planRunId, calculatedBy: actorId, calculatedAt: createdAt.toISOString() })) })),
