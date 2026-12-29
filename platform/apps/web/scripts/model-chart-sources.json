@@ -2107,14 +2107,20 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/esg-materiality-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/esg-materiality-1.2.0.json", "names": "experimentId"}
       },
       "units": {
         "points out of five": ["reference:cases[0].observed.framework.scaleMax"],
         "agreement, where 1 is full agreement": [],
         "share of the topics, from 0 to 1": []
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {
+        "name": "Small cases with known answers",
+        "outcome": "reference:status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": ["reference:cases[id=reference-double-materiality].observed.modelVersion", "declared:producer.version"]
+      },
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {

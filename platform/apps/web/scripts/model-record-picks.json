@@ -880,9 +880,10 @@
    ]
   },
   "GF-M18": {
+   "version": {"file":"esg-materiality-1.2.0.json","chosenBy":"only"},
    "outputs": [
     {"path":"topics","label":"Topics, each with its result","kind":"rows"},
-    {"path":"topics[0].determination","label":"Does the topic matter?","kind":"status","exampleLabel":"Does climate matter?"},
+    {"path":"topics[0].determination","label":"Does the topic matter?","kind":"status","exampleLabel":"Does clean air matter?"},
     {"path":"sourceCoverage.financial","label":"Share of topics with evidence on the financial side","kind":"number"}
    ],
    "inputs": [
@@ -894,36 +895,24 @@
    ],
    "method": {
     "give": "You give a list of topics and measures, the rules of a framework, the company and period, pieces of evidence, and scores from reviewers.",
-    "does": "The calculation keeps the topics that apply to the industry and the evidence that lies inside the period. It takes the middle score of the reviewers on the financial side and on the impact side, and combines the two sides by the rule of the framework.",
+    "does": "The calculation keeps the topics that apply to the industry and the evidence that lies inside the period. It takes the middle score of the reviewers on the financial side and on the impact side, and combines the two sides by the rule of the framework. Topics with equal scores share a place.",
     "get": "You get a result for each topic, how much of the scope has evidence, how far the reviewers agree, and flags where sources conflict.",
     "rules": [
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Financial and impact materiality stay separate. They are combined by the framework rule (either_axis, both_axes, financial_only, impact_only) with three-valued logic."},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"A score must cite in-scope evidence of the same topic and axis. The consensus is the median."},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Inter-reviewer agreement is reported as the exact share and Cohen's kappa per reviewer pair, alongside source coverage per axis."}
+     {"file":"platform/services/quant-engine/declarations/esg-materiality-1.2.0.json","quote":"The score of a side is the median of its reviewers, as an exact fraction.","at":"units.score"},
+     {"file":"platform/services/quant-engine/declarations/esg-materiality-1.2.0.json","quote":"1 plus the number of topics with a higher weighted score, so equal topics share a rank.","at":"units.rank"},
+     {"file":"platform/services/quant-engine/declarations/esg-materiality-1.2.0.json","quote":"A claim is compared with the first and the last measured day of the period, also when the claim was made in between.","at":"horizon.trend"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/esg-materiality-2026-12-04-observed.json",
-    "input": "cases[reference-double-materiality].input",
-    "output": "cases[reference-double-materiality].observed",
-    "working": ["cases[reference-double-materiality].reference"],
+    "file": "platform/services/quant-engine/declarations/esg-materiality-1.2.0-example.json",
     "outputs": [
-     {"path":"topics[0].financial.score","label":"Climate, middle score on the financial side","kind":"number"},
-     {"path":"topics[0].impact.score","label":"Climate, middle score on the impact side","kind":"number"},
-     {"path":"flags","label":"Flags raised","kind":"rows"}
+     {"path":"topics[0].financial.score","label":"Clean air, middle score on the financial side","kind":"number"},
+     {"path":"topics[0].impact.score","label":"Clean air, middle score on the impact side","kind":"number"},
+     {"path":"compositeScore.ranks.air","label":"Place of clean air among the topics","kind":"number"},
+     {"path":"compositeScore.ranks.pay","label":"Place of pay among the topics","kind":"number"}
     ],
     "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/gefi_quant/esg_materiality.py","quote":"No score is objective truth independent of the selected framework, and no certification follows."},
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Every flag is labelled not conclusive."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"A topic with no evidence is insufficient_evidence and undetermined, never immaterial."}
-   ],
-   "units": [
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Measurements are checked against the taxonomy's canonical unit, using supplied conversion factors only. A unit mismatch is a recorded error, and the measurement is excluded."}
-   ]
+   }
   },
   "GF-M19": {
    "version": {"file":"liquidation-1.0.0.json","chosenBy":"admitted"},
