@@ -78,6 +78,30 @@ identifies the request digest, policy, source revision, operation, and
 exact evidence selected. SHA-256 identities provide reproducibility, while
 independent review and trusted admission supply authority.
 
+## Requests from the GeFi application
+
+`application.py` is the contract through which the application asks for a specialist for one exact model version. The
+request names the project, the model version, the tool, the datasets with their digests and use, and the evidence the
+caller needs. The answer repeats them, with the qualification it relied on and the tool's receipt.
+
+| Part | Comes from |
+| --- | --- |
+| Request | The application. It has no authority and can only ask for more evidence |
+| `Entitlement`: project, model versions, roles, datasets and uses | The application's own session, never the request |
+| Qualification records and revocations | The operator. A revocation list that cannot be read refuses |
+
+A qualification covers one model version, tool, tool table and source commit. It always needs `independent_reference` and
+`independent_review`, and no setting removes them. **No independent review is recorded today, so every real request is
+refused.** A refusal lists each failed check.
+
+The answer marks the arguments as `not_verified`: this module cannot see where the numbers came from, so the caller that
+loads the data must bind it to the dataset digests. Training is not a permitted use. The records are digested, not signed,
+so the caller must read them from a store that the request cannot reach.
+
+`packages/schemas/src/domain/specialist-request.ts` is the same request shape for the application. Both sides run the cases
+in `fixtures/application-v1.json`. The application must send the parsed request, not the text it received, because
+`JSON.parse` reads `1.0` as 1 and Python does not. No API route uses the contract yet.
+
 Run from the repository root.
 
 ```sh
@@ -86,3 +110,52 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m unittest discover -s
 
 This standalone package has no service registration. Reverting its change
 removes the offline reference and tests.
+
+## Where the arguments come from
+
+`application.py` does not check where the numbers in `arguments` came from. `field_mapping.py` does, for one pilot: the
+explanation of a stored GF-M38 run (`runway-1.0.0`). A caller names a field and states its value, scale, unit, currency,
+basis and period. The value is read from the admitted run, and any difference refuses, so an equal amount from another
+month, currency or forecast does not pass.
+
+| Input | Comes from |
+| --- | --- |
+| Request: run identifier, field names, stated values | The caller. An extra key, such as an origin or a qualification, refuses |
+| Session: organization, project, model versions, accepted evidence states, age limit, withdrawals | The application's own session |
+| Admitted run: engine digest, data revision, purposes, state, inputs, results | The store that admitted it, sealed with a digest |
+
+- **Basis.** `supplied` was typed in or imported, `calculated` follows from supplied values only, `projected` is a forecast.
+- **Amounts** are text in minor units. Runway is the exact ratio that the engine reports, such as `1200000/100000`.
+- **Evidence state** is `unverified`, `simulated` or `human_reviewed`. The mapping repeats it and never raises it.
+- **Two checks.** `run` checks when the fields are selected and again just before the tool. A refusal never calls the tool.
+- **One reason.** A refusal gives the first failed check. A run of another project reads the same as a run that does not exist.
+
+`packages/schemas/src/domain/specialist-field-mapping.ts` is a separate implementation for the application. Both are held to
+`fixtures/field-mapping-v1.json`, where the GF-M38 engine calculated the run. After changing the run, rebuild the expected
+mapping with `python3 ci/tests/test_intelligence_specialists_field_mapping.py --write`.
+
+Limits: the caller must build the session and read the records from a store that a request cannot reach. A profitable company
+has no finite runway, so its explanation is refused (`value_absent:static_runway`; see the next section). No route, tool or language model uses
+this, and a mapping says nothing about whether the supplied amounts are true.
+
+## A run without current net burn
+
+The engine stores no months when monthly payments are not above monthly receipts. That is a known answer, not a missing one.
+`runway_outcome.py` reads a stored GF-M38 run and returns one of three states:
+
+| State | Meaning |
+| --- | --- |
+| `finite` | Months as an exact fraction: opening cash / net burn. No opening cash gives `0/…`, which is still finite |
+| `no_current_net_burn` | Payments are not above receipts today, so no number of months exists |
+| `unavailable` | One stable reason, such as `missing:currentNetBurnMinor` or `status_contradicts_net_burn` |
+
+- A missing, malformed or contradicting field is always `unavailable`, never "no burn".
+- `zero_cash` is reported beside the state and only within `horizon`. A run without current net burn can still reach zero
+  cash through a dated payment or falling receipts, so the state promises nothing about later dates.
+- The specialist mapping is unchanged and still refuses such a run before any tool is called. Accepting it needs a reviewed
+  version on both sides.
+- The caller checks access first. The reader checks the seal, the version and the inputs, not the caller's rights.
+
+`packages/schemas/src/domain/runway-outcome.ts` is a separate implementation; the website uses it for the sentences beside the
+result. Both are held to `fixtures/runway-outcome-v1.json`, where the engine calculated the runs and the expected answers are
+typed in. After changing an input there, run `python3 ci/tests/test_intelligence_specialists_runway_outcome.py --write`.

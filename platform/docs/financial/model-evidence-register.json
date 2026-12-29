@@ -12,23 +12,23 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 72,
-    "experimentPassed": 71,
+    "withExperiment": 73,
+    "experimentPassed": 72,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 5,
+    "referenceStudiesOnly": 4,
     "noAdmittedEvidence": 15,
-    "declaredVersions": 216,
+    "declaredVersions": 217,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 54,
+    "modelsWithRoutedApiVersion": 55,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 211,
+    "versionsOwnerUnassigned": 212,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -4556,15 +4556,29 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "b151bb44194d07d7cdabfbbc1a539764f7aa1270929bf8c370792b85305e36e5",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
+        {
+          "studyId": "reversal-detector-120-2026-12-29",
+          "status": "passed"
+        },
         {
           "studyId": "reversal-detector-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "reversal-detector-120-2026-12-29",
         "reversal-detector-2026-12-04"
       ],
       "declaredVersions": [
@@ -4572,11 +4586,23 @@
           "version": "reversal-detector-1.0.0",
           "file": "reversal-detector-1.0.0.json",
           "sha256": "5bdbf4fd7825bfb49226b70889e9a23ca0cb08a668a266d04f9850ab8695e80c",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
           "ownerRecords": []
+        },
+        {
+          "version": "reversal-detector-1.2.0",
+          "file": "reversal-detector-1.2.0.json",
+          "sha256": "94175e4021308c58d0a360c6c68a7d3225b903671b88a4de22b1a24c3122b46f",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "reversal-detector-1.2.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -4602,7 +4628,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "reversal-detector-1_2_0"
+      ],
       "issue": 166,
       "owner": "unassigned"
     },
