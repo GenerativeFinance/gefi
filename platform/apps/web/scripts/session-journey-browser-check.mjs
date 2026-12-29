@@ -212,6 +212,9 @@ try {
   await owner.page.goto(project);
   await owner.page.locator('[data-state="project-people.ready"]').waitFor();
   await give();
+  // The right to send files ended with the access, and new access does not bring it back.
+  assert.equal(await count(sql`select count(*) from domain_dataset_provider_grants where user_id = ${analystId} and revoked_at is null`), 0);
+  await stack.allowProvider(analystId);
   await openProject(analyst);
   const part = stack.hold("POST", "/parts/1");
   await sendFile(analyst, csv("february.csv", "Fictional Birch"));
@@ -219,7 +222,8 @@ try {
   const ended = await owner.page.evaluate(async (id) => { const answer = await fetch(`/api/control/v1/users/${id}/browser-sessions/revocations`, { method: "POST" }); return [answer.status, await answer.json()]; }, analystId);
   assert.deepEqual(ended, [200, { revoked: 2 }]);
   part.release();
-  await analyst.page.getByRole("alert").getByText("Not done").waitFor();
+  await analyst.page.getByRole("alert").getByText("You are signed out").waitFor();
+  await showsNothing(analyst, "after the session ended");
   // The second upload has its first record, the permission to send, and nothing after it: no part and no bytes.
   assert.equal(refusedPart.status, 401, "the API itself refused the part");
   const pending = await sql`select upload_id, array_agg(kind) as kinds from domain_dataset_upload_records group by upload_id having count(*) = 1`;

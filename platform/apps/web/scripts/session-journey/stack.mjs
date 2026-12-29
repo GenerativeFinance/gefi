@@ -131,8 +131,9 @@ export async function startStack(databaseUrl) {
     /** Stops the next request that matches, before the API sees it. `here` gives its note, which later holds the API's answer. */
     const hold = (method, end) => {
       let arrived, release;
-      const here = new Promise((done) => { arrived = done; }), released = new Promise((done) => { release = done; });
+      const here = new Promise((done, fail) => { const late = setTimeout(() => fail(new Error(`no ${method} …${end} came within 30 seconds`)), 30_000); arrived = (entry) => { clearTimeout(late); done(entry); }; }), released = new Promise((done) => { release = done; });
       holds.push({ used: false, matches: (entry) => entry.method === method && entry.path.endsWith(end), arrived, released });
+      here.catch(() => {}); // Whoever waits for it gets the error.
       return { here, release };
     };
     const web = await child(preload, [String(webPort), tls.key, tls.cert], { cwd: file("../.."), env: { ...base,
@@ -143,6 +144,7 @@ export async function startStack(databaseUrl) {
     assert.deepEqual({ ...role }, { rolsuper: false, rolbypassrls: false });
     return { sql, seen, hold, webClock, outbound, google, close, logs: () => ({ api: apiProcess.output().slice(-3000), web: web.output().slice(-3000) }),
       browserArgs: ["--no-proxy-server", `--ignore-certificate-errors-spki-list=${tls.pin}`, `--host-resolver-rules=MAP gefi.io:443 127.0.0.1:${webPort}, MAP accounts.google.com:443 127.0.0.1:${googlePort}, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1`],
-      allowProvider: (userId) => sql`insert into domain_dataset_provider_grants(organization_id, project_id, provider_id, user_id) values (${ORG}, ${PROJECT}, ${PROVIDER}, ${userId})` };
+      allowProvider: (userId) => sql`insert into domain_dataset_provider_grants(organization_id, project_id, provider_id, user_id) values (${ORG}, ${PROJECT}, ${PROVIDER}, ${userId})
+        on conflict (organization_id, project_id, user_id, provider_id) do update set revoked_at = null, created_at = excluded.created_at` };
   } catch (error) { await close(); throw error; }
 }
