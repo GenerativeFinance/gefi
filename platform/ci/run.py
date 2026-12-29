@@ -44,6 +44,7 @@ POSTGRES_FIXTURES = {
         "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
+        "postgres-calculation-jobs": "tests/calculation-jobs.test.ts",
         "postgres-recovery-checkpoint": "tests/recovery-checkpoint.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
@@ -170,6 +171,7 @@ POSTGRES_FIXTURES = {
         "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
         "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
         "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-registered-model-runs": "tests/registered-model-runs.test.ts",
         "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
         "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
         "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
@@ -402,6 +404,7 @@ POSTGRES_LIVE_CASES = {
         "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
+        "carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
     "postgres-model-use-restart": (
@@ -419,6 +422,9 @@ POSTGRES_LIVE_CASES = {
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
         "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
+    "postgres-registered-model-runs": tuple(
+        f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
+            "GF-M29", "GF-M30", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
     ),

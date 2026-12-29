@@ -1,3 +1,4 @@
+import { AddressNotice } from "@/components/m8/address-notice";
 import { MarketplaceVersionComparison } from "@/components/m8/marketplace-version-comparison";
 import { Shell } from "@/components/m8/shell";
 import { marketplaceComparison } from "@/lib/m8/marketplace-comparison";
@@ -24,6 +25,7 @@ export default async function MarketplaceComparisonPage({
   const single = requested && requested.id !== LISTING.model ? { id: requested.id, name: requested.name, version: requested.version } : undefined;
   return (
     <Shell active="market" crumbs={["Northwind Analytics", "Marketplace", "Compare versions"]} role="Analyst">
+      <AddressNotice values={[{ what: "model", asked: query.getAll("model"), known: MODELS.map((m) => m.id), shown: LISTING.model }]} />
       <MarketplaceVersionComparison
         listing={listing}
         first={pair?.first}

@@ -165,10 +165,10 @@ export function isJobObservationRoute(method: string, path: string) {
 /** Who may stop a job, besides needing `jobs:write` on its project. */
 export const JOB_CANCELLER_ROLES: readonly Principal["role"][] = ["owner", "admin", "analyst", "developer"];
 
-/** The jobs of one project: members read them, and those who may submit work may stop it (#1522). */
+/** The jobs of one project: members read them and their results, and those who may submit work may stop it (#1522). */
 export function isJobRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+)?$/.test(path) ||
-    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/cancellation$/.test(path);
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+(?:\/result)?)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+\/cancellation)?$/.test(path);
 }
 
 /** Quote, cap, cost and settlement of one job, and the organisation's spending budgets (#1523). Null for any other route. */
@@ -192,6 +192,15 @@ export function isProjectEvidenceRoute(method: string, path: string) {
 /** Opening a browser session (#1273): the one route an identity token may call without a session id. */
 export function isBrowserSessionCreateRoute(method: string, path: string) {
   return method === "POST" && path === "/v1/browser-sessions";
+}
+
+/** #1543: the model-use register. Project permissions decide the rest inside each transaction. */
+export function isModelUseRoute(method: string, path: string) {
+  const under = /^\/v1\/projects\/[^/]+\/model-uses(\/.*)?$/.exec(path);
+  if (!under) return false;
+  const rest = under[1] ?? "";
+  return method === "GET" ? /^(?:|\/[^/]+)$/.test(rest)
+    : method === "POST" && /^(?:|\/thresholds|\/releases\/[^/]+\/issue|\/[^/]+\/(?:observations|releases|validations|reinstatements|suspensions|remediations|dissents|presentations))$/.test(rest);
 }
 
 /** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
@@ -242,6 +251,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     const decision = method === "POST" && path.endsWith("/decisions");
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isModelUseRoute(method, path)) {
+    const anyReader = method === "GET" || /\/(?:presentations|dissents)$/.test(path), decides = /\/(?:validations|reinstatements)$/.test(path);
+    if (principal.role !== "support" && (anyReader || ["owner", "admin", "analyst", "developer"].includes(principal.role) || decides && principal.role === "reviewer")) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {
