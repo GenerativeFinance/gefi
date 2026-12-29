@@ -181,6 +181,7 @@ def differences(found, own):
 
 
 def grid_inputs(base, grid):
+    # No two companies share a record, so that a change of one leaves the others alone.
     result = []
     for prices, filed, splits, source, part, ages in product(grid['prices'], grid['accounts'], grid['splits'], grid['volatilitySource'], grid['selectionFraction'], grid['ages']):
         companies = []
@@ -188,7 +189,7 @@ def grid_inputs(base, grid):
             usual = {'publishedOn': '2027-02-10', 'periodEnd': '2026-12-31', 'currency': 'USD', 'bookEquityMinor': book, 'sharesOutstanding': shares, 'sharesAsOf': '2026-12-31'}
             closes = [{'date': day, 'priceMinor': price} for day, price in zip(prices['days'], prices['closes'][name].split(), strict=True) if price != '-']
             companies.append({'id': name, 'currency': 'USD', 'filings': [usual] * (name not in filed['leaveOut']) + filed['extra'].get(name, []),
-                              'corporateActions': splits['of'].get(name, []), 'closes': [*closes, grid['laterClose']], 'impliedVolatility': grid['quotes'][name]})
+                              'corporateActions': splits['of'].get(name, []), 'closes': [*closes, dict(grid['laterClose'])], 'impliedVolatility': grid['quotes'][name]})
         result.append(copy.deepcopy({**base, **{key: prices[key] for key in ('returnFrequency', 'annualisationPeriods', 'lookbackReturns')}, **ages, 'volatilitySource': source,
                                      'selectionFraction': part, 'impliedVolatility': grid['impliedVolatility'], 'securities': companies}))
     return result
