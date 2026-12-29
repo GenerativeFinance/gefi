@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { scopedDomainId } from "../../../apps/api/src/domain-access.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
@@ -21,7 +21,8 @@ import { DATABASE_ROLES } from "../src/row-level-security.js";
 const database = process.env.TEST_EXPERIMENT_HISTORY_URL;
 const EXPERIMENT = "shared-experiment", HEX = "a".repeat(64);
 
-it.skipIf(!database)("pages one experiment's results in a stable order, keeps projects apart and stops when access ends", async () => {
+describe.skipIf(!database)("experiment history against PostgreSQL", () => {
+it("pages one experiment's results in a stable order, keeps projects apart and stops when access ends", async () => {
   const url = new URL(database!);
   if (url.hostname !== "127.0.0.1" || url.pathname !== "/gefi_experiment_history_test") throw new Error("Use the dedicated loopback experiment history database");
   const org = randomUUID(), user = randomUUID(), subject = `github|${Number.parseInt(user.slice(0, 8), 16) + 1}`;
@@ -145,3 +146,4 @@ it.skipIf(!database)("pages one experiment's results in a stable order, keeps pr
     expect((await get("second")).status).toBe(200);
   } finally { await Promise.all([repository.close(), sql.end()]); }
 }, 60_000);
+});

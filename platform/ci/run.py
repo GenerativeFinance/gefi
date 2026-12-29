@@ -431,7 +431,8 @@ POSTGRES_LIVE_CASES = {
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
     ),
     "postgres-experiment-history": (
-        "pages one experiment's results in a stable order, keeps projects apart and stops when access ends",
+        "experiment history against PostgreSQL pages one experiment's results in a stable order, keeps projects apart and "
+        "stops when access ends",
     ),
     "postgres-fund-cash": (
         "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
