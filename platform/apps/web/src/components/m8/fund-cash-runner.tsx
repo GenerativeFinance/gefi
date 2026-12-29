@@ -60,6 +60,8 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [projectId, loadAttempt]);
+  // A new result takes the focus once its heading is on the page. The next frame can come before that.
+  useEffect(() => { if (result) heading.current?.focus(); }, [result]);
   useEffect(() => () => { sequence.current++; downloadSequence.current++; currentRequest.current?.abort(); currentDownload.current?.abort(); }, []);
   const invalidate = () => { sequence.current++; downloadSequence.current++; currentRequest.current?.abort(); currentDownload.current?.abort(); setBusy(false); setDownloading(false); setResult(null); pending.current = null; };
   async function run() {
@@ -89,7 +91,6 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       if (current !== sequence.current) return;
       pending.current = null; // A later deliberate run is new; only unconfirmed requests reuse a key.
       setResult({ run: record, output, submitted: text }); setMessage("Forecast recorded; artifact identity verified. This is a calculation, not approval of the fund plan.");
-      requestAnimationFrame(() => heading.current?.focus());
     } catch (error) {
       if (current === sequence.current) { setMessage(error instanceof Error ? error.message : "The request could not be confirmed."); requestAnimationFrame(() => statusRef.current?.focus()); }
     } finally { if (current === sequence.current) setBusy(false); }
