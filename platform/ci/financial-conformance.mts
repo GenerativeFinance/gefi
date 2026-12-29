@@ -210,8 +210,8 @@ async function run() {
   const vitestReport = join(output, "vitest.json");
   stage = "typescript-suite";
   try {
-    // The calc suite includes the independent Python reference run, whose own limit is 180 s.
-    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv }, 300_000);
+    // Without the calc test that runs the Python tests: the next stage runs those same tests. The TypeScript CI job keeps it.
+    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--exclude", "src/python-reference.test.ts", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv }, 300_000);
   } finally {
     if (existsSync(vitestReport)) {
       const ts = JSON.parse(readFileSync(vitestReport, "utf8"));
