@@ -1,0 +1,187 @@
+{
+  "schema": "gefi.institutional-rehearsal/v1",
+  "startedAt": "2026-12-27T20:45:28.647Z",
+  "data": "synthetic",
+  "steps": [
+    {
+      "name": "Name a sender and create the dataset",
+      "by": "finance",
+      "seconds": 5.8
+    },
+    {
+      "name": "Send the institution's file",
+      "by": "finance",
+      "seconds": 5.8
+    },
+    {
+      "name": "Compare it with the books",
+      "by": "finance",
+      "seconds": 1
+    },
+    {
+      "name": "Accept it as a second person",
+      "by": "risk",
+      "seconds": 5.8
+    },
+    {
+      "name": "Ask to use the file in the cash model",
+      "by": "finance",
+      "seconds": 4.8
+    },
+    {
+      "name": "Allow it as a second person",
+      "by": "risk",
+      "seconds": 4.4
+    },
+    {
+      "name": "Calculate the plan and a challenger",
+      "by": "finance",
+      "seconds": 5.5
+    },
+    {
+      "name": "Two reviewers approve the plan",
+      "by": "finance, chair, risk",
+      "seconds": 21.2
+    },
+    {
+      "name": "Two reviewers approve the challenger",
+      "by": "finance, chair, risk",
+      "seconds": 21.8
+    },
+    {
+      "name": "Prepare and release the report",
+      "by": "finance, chair, risk",
+      "seconds": 14.9
+    },
+    {
+      "name": "Try to send a copy out",
+      "by": "finance",
+      "seconds": 5.4
+    },
+    {
+      "name": "Challenge the plan and release the corrected version",
+      "by": "finance, chair, risk",
+      "seconds": 12.2
+    },
+    {
+      "name": "Calculate how much is needed",
+      "by": "finance",
+      "seconds": 18.6
+    },
+    {
+      "name": "Prepare and approve a funding application",
+      "by": "finance, chair",
+      "seconds": 15.4
+    },
+    {
+      "name": "Try to make the funder's file",
+      "by": "finance",
+      "seconds": 7.4
+    },
+    {
+      "name": "Record an obligation and ask for its evidence",
+      "by": "chair, finance",
+      "seconds": 18.6
+    },
+    {
+      "name": "Bring the evidence and test the control",
+      "by": "finance, risk",
+      "seconds": 20.1
+    },
+    {
+      "name": "Export and check the audit history",
+      "by": "finance, audit",
+      "seconds": 11.6
+    },
+    {
+      "name": "Remove a reviewer",
+      "by": "finance",
+      "seconds": 18.3
+    },
+    {
+      "name": "Withdraw the file",
+      "by": "finance",
+      "seconds": 34.3
+    },
+    {
+      "name": "Export the exit package",
+      "by": "operator",
+      "seconds": 0.5
+    },
+    {
+      "name": "Restore the database",
+      "by": "operator",
+      "seconds": 2.2
+    },
+    {
+      "name": "Read the case again from the restored database",
+      "by": "reader, audit, operator",
+      "seconds": 23.6
+    }
+  ],
+  "refusals": [
+    {
+      "what": "Decide on one's own request",
+      "sentence": "Someone with permission to review results has to decide."
+    },
+    {
+      "what": "Send figures from the institution's own file to someone else",
+      "sentence": "The data behind this report may be used inside the project but not passed on."
+    },
+    {
+      "what": "Make a funder's file from the institution's own data",
+      "sentence": "The data behind a cash result may be used here but not passed to a funder: 2bdd4720-04b6-40ad-9dab-fc5392f02b48."
+    },
+    {
+      "what": "A removed reviewer reads the report",
+      "sentence": "You are no longer a member of this organization."
+    },
+    {
+      "what": "Read a result or a row after the withdrawal",
+      "sentence": "{\"artifact\":403,\"rows\":410}"
+    }
+  ],
+  "withoutPage": [],
+  "notMeasured": [
+    "cost per reviewed workflow: no run carries a cost yet (#1523)",
+    "decision errors by people: every person here is a script",
+    "time a person needs: seconds below are a script's"
+  ],
+  "thresholds": null,
+  "releaseDecision": "none: no thresholds are registered, and #1287 and production authorization are separate",
+  "figures": {
+    "plan": "8,200.00 USD",
+    "challenger": "5,071.95 USD",
+    "fundingNeed": "500.00 USD"
+  },
+  "evidence": {
+    "kinds": [
+      "control.control.recorded",
+      "control.evidence.recorded",
+      "control.obligation.recorded",
+      "control.request.recorded",
+      "control.test.recorded",
+      "dataset_upload.checked",
+      "dataset_upload.completed",
+      "dataset_upload.grant",
+      "dataset_upload.part",
+      "dataset_upload.reviewed",
+      "financial.cash.passed",
+      "financial.cash.review.decided",
+      "financial.cash.review.requested",
+      "funding.gap.calculated",
+      "funding.notice.recorded",
+      "funding.package.recorded",
+      "funding.review.recorded",
+      "report.issue.recorded",
+      "report.review.recorded"
+    ],
+    "missing": []
+  },
+  "secondInstitution": {
+    "tables": 22,
+    "changed": 0,
+    "report": "released"
+  },
+  "seconds": 279
+}

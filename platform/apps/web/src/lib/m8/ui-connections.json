@@ -216,6 +216,34 @@
    "loading": "Reading the register…",
    "empty": "No model use is registered in this project yet.",
    "error": "unavailable"
+  },
+  {
+   "route": "/data/setup",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No datasets yet.",
+   "error": "Not done"
+  },
+  {
+   "route": "/data/cash-plan",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No results yet.",
+   "error": "Not done"
+  },
+  {
+   "route": "/funding/awards",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No award yet",
+   "error": "Not done"
+  },
+  {
+   "route": "/funding/sponsored",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": null,
+   "error": "Not done"
   }
  ],
  "actions": [
@@ -748,6 +776,30 @@
    "test": "authorized-cash-browser-check.mjs"
   },
   {
+   "route": "/reviews/cash",
+   "action": "List the questions waiting for the person",
+   "call": "GET /v1/questions",
+   "permission": "own questions",
+   "source": "domain_project_questions",
+   "test": "project-questions-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Read the questions about a result",
+   "call": "GET /v1/projects/:projectId/questions/:kind/:subjectId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_project_questions",
+   "test": "project-questions-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Ask, answer or close a question about a result",
+   "call": "POST /v1/projects/:projectId/questions/:kind/:subjectId",
+   "permission": "runs:read + evidence:read + models:read; the service limits who may answer",
+   "source": "domain_project_questions",
+   "test": "project-questions-browser-check.mjs"
+  },
+  {
    "route": "/reviews/record",
    "action": "Open a review record",
    "call": "GET /v1/governance/reviews/:id",
@@ -1058,6 +1110,102 @@
    "permission": "datasets:write",
    "source": "domain_dated_views, domain_dataset_upload_records",
    "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/setup",
+   "action": "List projects",
+   "call": "GET /v1/projects",
+   "permission": "a current grant",
+   "source": "projects",
+   "test": "dataset-setup-browser-check.mjs"
+  },
+  {
+   "route": "/data/setup",
+   "action": "Read the project's datasets, their terms and who may send files",
+   "call": "GET /v1/projects/:projectId/dataset-setup",
+   "permission": "datasets:read",
+   "source": "domain_datasets, domain_dataset_policies, domain_dataset_provider_grants",
+   "test": "dataset-setup-browser-check.mjs"
+  },
+  {
+   "route": "/data/setup",
+   "action": "See what uses a dataset",
+   "call": "GET /v1/projects/:projectId/dataset-setup/datasets/:datasetId/uses",
+   "permission": "datasets:read",
+   "source": "domain_dataset_snapshots and the records that use them",
+   "test": "dataset-setup-browser-check.mjs"
+  },
+  {
+   "route": "/data/setup",
+   "action": "Say who may send files, and until when",
+   "call": "POST /v1/projects/:projectId/dataset-setup/senders",
+   "permission": "datasets:read; owner or administrator",
+   "source": "domain_dataset_provider_grants",
+   "test": "dataset-setup-browser-check.mjs"
+  },
+  {
+   "route": "/data/setup",
+   "action": "Create a dataset",
+   "call": "POST /v1/projects/:projectId/dataset-setup/datasets",
+   "permission": "datasets:read + datasets:write; a named sender",
+   "source": "domain_datasets, domain_dataset_policies",
+   "test": "dataset-setup-browser-check.mjs"
+  },
+  {
+   "route": "/data/setup",
+   "action": "Change or end the terms of a dataset",
+   "call": "POST /v1/projects/:projectId/dataset-setup/datasets/:datasetId/terms",
+   "permission": "datasets:read + datasets:write; a named sender. An owner or administrator may end them too",
+   "source": "domain_dataset_policies",
+   "test": "dataset-setup-browser-check.mjs"
+  },
+  {
+   "route": "/data/cash-plan",
+   "action": "List projects",
+   "call": "GET /v1/projects",
+   "permission": "a current grant",
+   "source": "projects",
+   "test": "cash-data-browser-check.mjs"
+  },
+  {
+   "route": "/data/cash-plan",
+   "action": "Read the models, accepted files and requests",
+   "call": "GET /v1/projects/:projectId/cash-data",
+   "permission": "datasets:read + models:read",
+   "source": "domain_cash_data_changes, domain_dataset_snapshots",
+   "test": "cash-data-browser-check.mjs"
+  },
+  {
+   "route": "/data/cash-plan",
+   "action": "Ask to use accepted files in a model",
+   "call": "POST /v1/projects/:projectId/cash-data/requests",
+   "permission": "datasets:read + models:read + models:write",
+   "source": "domain_cash_data_changes",
+   "test": "cash-data-browser-check.mjs"
+  },
+  {
+   "route": "/data/cash-plan",
+   "action": "Decide on a request",
+   "call": "POST /v1/projects/:projectId/cash-data/requests/:changeId/decisions",
+   "permission": "datasets:read + models:read + results:review; not the person who asked or sent the file",
+   "source": "domain_cash_data_changes",
+   "test": "cash-data-browser-check.mjs"
+  },
+  {
+   "route": "/data/cash-plan",
+   "action": "End the use of a file",
+   "call": "POST /v1/projects/:projectId/cash-data/policies/:policyId/end",
+   "permission": "datasets:read + models:read + models:write or results:review",
+   "source": "domain_cash_data_changes",
+   "test": "cash-data-browser-check.mjs"
+  },
+  {
+   "route": "/data/cash-plan",
+   "action": "Calculate a cash result",
+   "call": "POST /v1/financial/cash-runs",
+   "permission": "runs:write + runs:read + evidence:write + evidence:read",
+   "source": "domain_cash_runs",
+   "test": "cash-data-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1548,6 +1696,206 @@
    "test": "funding-records-browser-check.mjs"
   },
   {
+   "route": "/funding/applications",
+   "action": "Read the calls for grants, the project's facts and its decisions",
+   "call": "GET /v1/projects/:projectId/funding/grants",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_grant_records",
+   "test": "grant-shortlist-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Compare the calls with a funding gap",
+   "call": "GET /v1/projects/:projectId/funding/grants/comparisons/:gapId",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_grant_records, domain_funding_gaps",
+   "test": "grant-shortlist-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Save the project's facts",
+   "call": "POST /v1/projects/:projectId/funding/grants/facts",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_grant_records",
+   "test": "grant-shortlist-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Save a call or a new reading of its notice",
+   "call": "POST /v1/projects/:projectId/funding/grants/calls",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_grant_records",
+   "test": "grant-shortlist-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Record what to do about a call",
+   "call": "POST /v1/projects/:projectId/funding/grants/decisions",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_grant_records",
+   "test": "grant-shortlist-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Save or remove a search",
+   "call": "POST /v1/projects/:projectId/funding/grants/searches",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_grant_records",
+   "test": "grant-shortlist-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Read the compared ways to close a gap",
+   "call": "GET /v1/projects/:projectId/funding/gaps/:gapId/comparisons",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_financing_comparisons",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Compare ways to close a gap",
+   "call": "POST /v1/projects/:projectId/funding/gaps/:gapId/comparisons",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_financing_comparisons",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "List the questions waiting for the person",
+   "call": "GET /v1/questions",
+   "permission": "own questions",
+   "source": "domain_project_questions",
+   "test": "project-questions-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Read the questions about an application",
+   "call": "GET /v1/projects/:projectId/questions/:kind/:subjectId",
+   "permission": "runs:read + evidence:read; a person who takes part in the application",
+   "source": "domain_project_questions",
+   "test": "project-questions-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Ask, answer or close a question",
+   "call": "POST /v1/projects/:projectId/questions/:kind/:subjectId",
+   "permission": "runs:read + evidence:read; the service limits who may answer",
+   "source": "domain_project_questions",
+   "test": "project-questions-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "List projects",
+   "call": "GET /v1/projects",
+   "permission": "a current grant",
+   "source": "projects",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Read the awards, costs and reports",
+   "call": "GET /v1/projects/:projectId/funding/awards",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Record the terms of an award",
+   "call": "POST /v1/projects/:projectId/funding/awards/terms",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Record or void money received",
+   "call": "POST /v1/projects/:projectId/funding/awards/receipts",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Record, change or withdraw a cost",
+   "call": "POST /v1/projects/:projectId/funding/awards/expenses",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Charge a cost to an award",
+   "call": "POST /v1/projects/:projectId/funding/awards/charges",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Prepare a report to the funder",
+   "call": "POST /v1/projects/:projectId/funding/awards/reports",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Decide on a report",
+   "call": "POST /v1/projects/:projectId/funding/awards/reviews",
+   "permission": "runs:read + evidence:read + results:review; not one of its authors",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/awards",
+   "action": "Save the files of an approved report",
+   "call": "POST /v1/projects/:projectId/funding/awards/copies",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_award_records",
+   "test": "award-accounts-browser-check.mjs"
+  },
+  {
+   "route": "/funding/sponsored",
+   "action": "List projects",
+   "call": "GET /v1/projects",
+   "permission": "a current grant",
+   "source": "projects",
+   "test": "sponsored-work-browser-check.mjs"
+  },
+  {
+   "route": "/funding/sponsored",
+   "action": "Read the offers, the work and the amounts",
+   "call": "GET /v1/projects/:projectId/funding/sponsored",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_sponsored_records",
+   "test": "sponsored-work-browser-check.mjs"
+  },
+  {
+   "route": "/funding/sponsored",
+   "action": "Save the terms of an offer",
+   "call": "POST /v1/projects/:projectId/funding/sponsored/offers",
+   "permission": "runs:read + evidence:read + evidence:write; only the sponsor",
+   "source": "domain_sponsored_records",
+   "test": "sponsored-work-browser-check.mjs"
+  },
+  {
+   "route": "/funding/sponsored",
+   "action": "Record a step of the work",
+   "call": "POST /v1/projects/:projectId/funding/sponsored/work",
+   "permission": "runs:read + evidence:read + evidence:write; a decision needs results:review",
+   "source": "domain_sponsored_records",
+   "test": "sponsored-work-browser-check.mjs"
+  },
+  {
+   "route": "/funding/sponsored",
+   "action": "Record or void an amount",
+   "call": "POST /v1/projects/:projectId/funding/sponsored/amounts",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_sponsored_records",
+   "test": "sponsored-work-browser-check.mjs"
+  },
+  {
    "route": "/governance/controls",
    "action": "Read the register",
    "call": "GET /v1/projects/:projectId/control-register",
@@ -1624,6 +1972,30 @@
    "action": "Limit what a reader sees",
    "call": "POST /v1/projects/:projectId/control-register/readers/:userId",
    "permission": "runs:read + evidence:read + results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Ask somebody for evidence",
+   "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/requests",
+   "permission": "runs:read + evidence:read + evidence:write or results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Take a request back",
+   "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/request-withdrawals",
+   "permission": "runs:read + evidence:read + evidence:write or results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Save the register as a file",
+   "call": "POST /v1/projects/:projectId/control-register/files",
+   "permission": "runs:read + evidence:read",
    "source": "domain_control_records",
    "test": "control-register-browser-check.mjs"
   },

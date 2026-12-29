@@ -9,6 +9,7 @@ import { bytesDigest, Id } from "@gefi/schemas/domain/common";
 import type { AppEnv } from "./index.js";
 import { projectManagers } from "./project-grant-routes.js";
 import { PROJECT_PERMISSIONS } from "./project-routes.js";
+import { endingLostSending, endSendingFromLapsedGrant } from "./sender-rights.js";
 
 const HOUR = 3_600_000;
 export const MAX_ELEVATION_HOURS = 24;
@@ -118,7 +119,10 @@ export function registerAccessElevationRoutes(app: Hono<AppEnv>) {
       const own = managers.find(row => row.userId === userId);
       if (managers.length && !own) return c.json({ error: "project_administrator_required" }, 403);
       if (own && (asked.permissions.some(permission => !own.permissions.includes(permission)) || own.expiresAt && expiresAt > own.expiresAt)) return c.json({ error: "grant_exceeds_actor" }, 403);
-      if (grant) Object.assign(grant, { permissions: [...asked.permissions], expiresAt, revokedAt: null });
+      if (grant) {
+        endSendingFromLapsedGrant(state, principal, grant, now);
+        Object.assign(grant, { permissions: [...asked.permissions], expiresAt, revokedAt: null });
+      }
       else state.projectGrants.push(grant = { id: randomUUID(), organizationId, projectId, userId: request.actorId, permissions: [...asked.permissions], expiresAt, createdAt: now, revokedAt: null });
       await add(state, { organizationId, elevationId, kind: "approved", projectId, actorId: userId, createdAt: now,
         record: { note, userId: request.actorId, permissions: asked.permissions, expiresAt: expiresAt.toISOString(), projectHadAdministrator: managers.length > 0 } });
@@ -134,7 +138,7 @@ export function registerAccessElevationRoutes(app: Hono<AppEnv>) {
     if (!request) return c.json({ error: "not_found" }, 404);
     const grant = givenGrant(state, history, now);
     if (!grant) return c.json({ error: "elevation_not_active" }, 409);
-    grant.revokedAt = now;
+    endingLostSending(state, principal, request.actorId, now, () => { grant.revokedAt = now; });
     await add(state, { organizationId, elevationId: request.elevationId, kind: "ended", projectId: request.projectId, actorId: userId, record: { userId: request.actorId }, createdAt: now });
     return c.json(view(state, historyOf(state, organizationId, request.elevationId), now));
   });

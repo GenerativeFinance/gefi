@@ -140,6 +140,20 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         const activation = activations().get(id);
         return !!activation && projectGrants(activation.projectId, "models:read", "evidence:read");
       }
+      case "dataset_setup":
+        // Same boundary as GET /v1/projects/:projectId/dataset-setup. The subject is the project.
+        return projectGrants(id, "datasets:read");
+      case "cash_data":
+        // Same boundary as GET /v1/projects/:projectId/cash-data. The subject is the project.
+        return projectGrants(id, "datasets:read", "models:read");
+      case "award_accounts":
+      case "sponsored_work":
+      case "grant_shortlist":
+        // Same boundary as GET /v1/projects/:projectId/funding/awards, …/grants and …/sponsored. The subject is the project.
+        return projectGrants(id, "runs:read", "evidence:read");
+      case "project_questions":
+        // Which object was asked about needs the wider of the two reads. The subject is the project.
+        return projectGrants(id, "models:read", "runs:read", "evidence:read");
       case "institutional_report": {
         // Same boundary as reading the report: a recipient without project access sees no history.
         const report = reports().get(id);

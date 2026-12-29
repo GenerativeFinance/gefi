@@ -8,9 +8,9 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 ## What staging does today
 
-- **The notice covers 12 of 132 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
+- **The notice covers 12 of 157 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
 - **A file can be uploaded without the notice.** The API checks permission, source right, size and SHA-256. It does not check that the file is synthetic.
-- **Of the routes without the notice, 16 accept amounts, 2 accept a file and 52 accept free text.**
+- **Of the routes without the notice, 23 accept amounts, 2 accept a file and 66 accept free text.**
 - **Pages outside the pilot only leave the menu.** They still open by address, with the label "Prototype". The browser relay forwards any `/v1` route, so the API alone decides.
 - **A person can accept the notice and still type real figures.** No check here can tell whether a number is real. Someone has to supervise free entry.
 
@@ -18,10 +18,10 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 | Rule | Meaning | Routes |
 |---|---|---|
-| always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 23 |
-| after the notice | The same check as for a run today | 23 |
+| always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 25 |
+| after the notice | The same check as for a run today | 29 |
 | listed synthetic files only | The declared SHA-256 must be on a reviewed list. The API checks it before it takes the first byte, for each part and at completion | 4 |
-| not in this pilot | Refused in staging, before anything is written | 82 |
+| not in this pilot | Refused in staging, before anything is written | 99 |
 
 The proposal follows the pilot's path: sign in, open a project, run GF-M32 and GF-M38, have another person review the result, export the evidence, and leave.
 
@@ -105,6 +105,19 @@ Permission to write datasets, authority for the provider, a source right for the
 | `POST /v1/projects/:projectId/dataset-uploads/expirations` | choices only | every member except support | no | always |
 | `POST /v1/projects/:projectId/dated-views` | free text | every member except support | no | not in this pilot |
 
+### Data sets and their use in a cash model
+
+Permission to write datasets or model versions. A second person allows a file for a cash model, and the decision names the digest that they read.
+
+| Route | May carry | Who may send it | Notice today | Proposal |
+|---|---|---|---|---|
+| `POST /v1/projects/:projectId/dataset-setup/datasets` | free text | every member except support | no | after the notice |
+| `POST /v1/projects/:projectId/dataset-setup/datasets/:datasetId/terms` | choices only | every member except support | no | after the notice |
+| `POST /v1/projects/:projectId/dataset-setup/senders` | choices only | every member except support | no | after the notice |
+| `POST /v1/projects/:projectId/cash-data/requests` | free text | every member except support | no | after the notice |
+| `POST /v1/projects/:projectId/cash-data/requests/:changeId/decisions` | free text | every member except support | no | after the notice |
+| `POST /v1/projects/:projectId/cash-data/policies/:policyId/end` | free text | every member except support | no | always |
+
 ### Reviews of a result
 
 The reviewer is another person, and the decision names the digest that they read.
@@ -115,6 +128,7 @@ The reviewer is another person, and the decision names the digest that they read
 | `POST /v1/projects/:projectId/evidence-reviews/:reviewId/decisions` | free text | every member except support | no | after the notice |
 | `POST /v1/financial/cash-runs/:id/reviews` | free text | owner, admin, analyst, developer | no | after the notice |
 | `POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions` | free text | every member except support | no | after the notice |
+| `POST /v1/projects/:projectId/questions/:kind/:subjectId` | free text | every member except support | no | after the notice |
 
 ### Model versions and their evidence
 
@@ -206,6 +220,21 @@ Project permission. Amounts, notices, awards and obligations are typed in, and n
 | `POST /v1/projects/:projectId/funding/applications/:applicationId/submissions` | amounts | every member except support | no | not in this pilot |
 | `POST /v1/projects/:projectId/funding/applications/:applicationId/obligations` | amounts | every member except support | no | not in this pilot |
 | `POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events` | amounts | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/gaps/:gapId/comparisons` | amounts | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/grants/facts` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/grants/calls` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/grants/decisions` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/grants/searches` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/awards/terms` | amounts | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/awards/receipts` | amounts | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/awards/expenses` | amounts | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/awards/charges` | amounts | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/awards/reports` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/awards/reviews` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/awards/copies` | a named person | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/sponsored/offers` | amounts | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/sponsored/work` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/funding/sponsored/amounts` | amounts | every member except support | no | not in this pilot |
 
 ### Control register
 
@@ -221,6 +250,9 @@ Project permission and a named scope of entities. Another person tests a control
 | `POST /v1/projects/:projectId/control-register/controls/:controlId/exceptions` | free text | every member except support | no | not in this pilot |
 | `POST /v1/projects/:projectId/control-register/controls/:controlId/case-steps` | free text | every member except support | no | not in this pilot |
 | `POST /v1/projects/:projectId/control-register/readers/:userId` | choices only | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/control-register/controls/:controlId/requests` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/control-register/controls/:controlId/request-withdrawals` | free text | every member except support | no | always |
+| `POST /v1/projects/:projectId/control-register/files` | choices only | every member except support | no | not in this pilot |
 
 ### Audit exports
 
