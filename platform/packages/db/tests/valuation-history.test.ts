@@ -182,6 +182,22 @@ describe.skipIf(!url)("one page of the valuation history, as the restricted appl
     await expect(repository.readAs!(randomUUID(), SUBJECTS.analyst, async () => 1)).rejects.toThrow("tenant_not_provisioned");
   });
 
+  it("waits its turn like every other request, and a caller who leaves loses the place without a query", async () => {
+    let started!: () => void, finish!: () => void;
+    const busy = new Promise<void>(done => { started = done; }), held = new Promise<void>(done => { finish = done; });
+    const work = repository.transaction(ORG, async () => { started(); await held; });
+    await busy;
+    const before = repository.queueCounts!(), sent = wire.queries, left = new AbortController();
+    const asked = narrow.request(path(MODEL), { headers: { Authorization: "Bearer gho_analyst" }, signal: left.signal });
+    await expect.poll(() => repository.queueCounts!().waiting).toBe(before.waiting + 1);
+    left.abort();
+    expect((await asked).status).not.toBe(200);
+    expect(repository.queueCounts!()).toMatchObject({ waiting: before.waiting, left: before.left + 1, admitted: before.admitted });
+    expect(wire.queries).toBe(sent);
+    finish(); await work;
+    expect((await get(narrow, path(MODEL))).status).toBe(200);
+  });
+
   it("reads a fixed number of rows and queries, whatever the size of the history", async () => {
     const runs = 26 + 1, small = await spent(() => get(narrow, path(MODEL)));
     expect(small.rows).toBeLessThanOrEqual(2 * 6 + 1 + runs + 10);

@@ -74,6 +74,23 @@ The same 15 seconds apply to a request that waits for its organisation's turn in
 commit is answered with a plain `500`, because nobody knows whether it was stored: retry with the same `Idempotency-Key`. A caller who
 leaves while waiting gets nothing done.
 
+The queue inside one API process has two limits (`packages/db/src/admission.ts`). A request over a limit gets `503 database_busy` at once
+and never takes a connection. PostgreSQL's lock still decides between processes, because each process counts only its own requests.
+
+| Limit | Value | Counts |
+| --- | --- | --- |
+| One organisation | 100 | Requests that wait. The one at work is not counted |
+| Whole process | 500 | Requests that wait and those at work, of every organisation |
+
+- **Why 100:** the wait ends after 15 seconds, so 100 requests are all served if each holds the lock for up to 150 ms. An empty one
+  took 12 ms on a small local database. A waiting request took about 10 kB in the load test, plus its body. These are proposals from one
+  machine, not from staging.
+- **Work that already began** may wait up to twice each limit, so that a finished calculation can still be stored. A caller who
+  leaves does not stop it.
+- **A caller who leaves while waiting** loses the place at once. One at work keeps the turn until the transaction has ended.
+- **Log:** once a minute, only if something was refused, the API writes `database_queue_refused` with how many found the queue full,
+  waited too long or left. It names no organisation.
+
 `tests/database-load.test.ts` proves this through the restricted role, with two repositories standing for two API processes.
 
 ### Reading one page instead of everything

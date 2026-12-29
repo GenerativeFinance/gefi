@@ -45,7 +45,7 @@ import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION }
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { appendAuditEvent } from "@gefi/audit-events";
-import { databaseBusy, memoryRepository, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
+import { databaseBusy, memoryRepository, type Admission, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
   createBudget,
@@ -165,8 +165,8 @@ export function createApp(
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
       if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
       const { readAs } = repository, reader = subject;
-      const unitOfWork: (tenantId: string | null, work: (store: MemoryStore, provision?: ProvisionInvitedUser) => Promise<void>) => Promise<void> =
-        reader !== null && readAs && isValuationHistoryRoute(c.req.method, c.req.path) ? (id, work) => readAs(id, reader, state => work(state))
+      const unitOfWork: (tenantId: string | null, work: (store: MemoryStore, provision?: ProvisionInvitedUser) => Promise<void>, admission?: Admission) => Promise<void> =
+        reader !== null && readAs && isValuationHistoryRoute(c.req.method, c.req.path) ? (id, work, admission) => readAs(id, reader, state => work(state), admission)
           : repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!;
       await unitOfWork(tenantId, async (store, provision) => {
         // The caller left while waiting for the lock and will never read an answer, so a retry must find nothing done.
@@ -198,7 +198,7 @@ export function createApp(
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
         if (c.res.status >= 400) throw new RequestRollback();
-      });
+      }, { signal: c.req.raw.signal });
       // This route owns its phase transactions, including durable failure history.
       if(delegated)await next();
     } catch (error) {

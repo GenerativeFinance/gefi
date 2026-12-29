@@ -5,6 +5,7 @@ export * from "./output-objects";
 export * from "./operator-report";
 export * from "./tenant-client";
 export { databaseBusy } from "./connection-limits";
+export { refusalLine, type Admission, type AdmissionCounts } from "./admission";
 export * from "./migration-state";
 export { verifyAuditChains } from "./audit-chain";
 export * from "./personal-store";

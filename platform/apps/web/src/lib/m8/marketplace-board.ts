@@ -369,6 +369,9 @@ export function validatePeriod(p: Period): string | null {
   return null;
 }
 
+/** A statement may start before the first recorded day. */
+export const statementPeriodOk = (p: Period) => isIsoDate(p.from) && isIsoDate(p.to) && p.from <= p.to && p.to <= LEDGER_AS_OF_DAY;
+
 export type DayUsage = Readonly<{ day: string; missing: boolean } & Record<GrantId, number | null> & { total: number | null }>;
 
 export type PeriodUsage = Readonly<{

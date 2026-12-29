@@ -1,15 +1,11 @@
 import { z } from "zod";
 
 /**
- * GF-M47 lease-versus-buy dispatch candidate (#159). Not wired into the valuation dispatcher yet.
+ * GF-M47 lease-versus-buy pins and output rule (#159). `valuation-producer.ts` offers this version with the same pins,
+ * and `valuation-runs.ts` checks each output with `checkLeaseBuyOutput`.
  *
- * `valuation-producer.ts` and `valuation-runs.ts` are changed by four open PRs (#704, #736, #775, #777) with no
- * agreed base. This module holds the catalogue entry and output-identity rule as tested data, so wiring is one
- * catalogue line, three module hashes and one `checkedOutput` branch once those files converge.
- *
- * Difference from the stacked adapter #713 (merged into `codex/s02/139-authorized-carve-out`, which is not in an
- * open PR): `lease_buy.py` imports `.debt` as well as `.discounting`. The producer copies only `__init__`, `cash`,
- * the module and its declared dependencies, so #713's `["discounting"]` fails with ModuleNotFoundError.
+ * `lease_buy.py` imports `.debt` as well as `.discounting`. The producer copies only `__init__`, `cash`, the module and
+ * its declared dependencies, so a list without `debt` fails with ModuleNotFoundError.
  */
 export const leaseBuyCandidate = {
   versionId: "lease-buy-1_0_0",

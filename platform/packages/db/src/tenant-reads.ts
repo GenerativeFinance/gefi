@@ -1,6 +1,6 @@
 import type postgres from "postgres";
 import { createMemoryStore, type MemoryStore } from "./index";
-import type { TenantTurns } from "./repository";
+import type { Admission, TenantTurns } from "./admission";
 
 /** Reads of one request that load only the rows they need (#2307). There is no way to pass SQL or a table name in. */
 export interface TenantReads {
@@ -14,12 +14,12 @@ export type ValuationAttemptQuery = { projectId: string; modelId: string; versio
 export type ValuationAttemptRow = { id: string; runId: string; manifestId: string; manifest: unknown; attempt: unknown; result: unknown };
 
 /** The access rows of one caller: enough to resolve who they are, their session and their project grants. */
-export type ReadAs = <T>(tenantId: string | null, subject: string, work: (state: MemoryStore, reads: TenantReads) => Promise<T>) => Promise<T>;
+export type ReadAs = <T>(tenantId: string | null, subject: string, work: (state: MemoryStore, reads: TenantReads) => Promise<T>, admission?: Admission) => Promise<T>;
 
 /** One consistent, read-only snapshot. It takes the tenant's turn like every unit of work, so that readers cannot use up the pool.
  * It does not take the tenant's lock: it writes nothing, and a snapshot never shows half of another transaction. */
 export function tenantReads(client: postgres.Sql, turn: TenantTurns): ReadAs {
-  return async <T>(tenantId: string | null, subject: string, work: (state: MemoryStore, reads: TenantReads) => Promise<T>): Promise<T> => {
+  return async <T>(tenantId: string | null, subject: string, work: (state: MemoryStore, reads: TenantReads) => Promise<T>, admission?: Admission): Promise<T> => {
     if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
     return await turn(tenantId, () => client.begin("isolation level repeatable read read only", async sql => {
       await sql`select set_config('gefi.organization_id', ${tenantId}, true)`;
@@ -69,6 +69,6 @@ export function tenantReads(client: postgres.Sql, turn: TenantTurns): ReadAs {
             order by page.at desc, page.run_id collate "C"`];
         },
       });
-    })) as T;
+    }), admission) as T;
   };
 }

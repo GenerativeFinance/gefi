@@ -1,22 +1,26 @@
 import postgres from "postgres";
 import { CONNECTION_LIMITS, connectionLimits, type ConnectionLimits } from "./connection-limits";
+import { QUEUE_LIMITS, tenantTurns, type Admission, type AdmissionCounts, type QueueLimits } from "./admission";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 import { tenantReads, type ReadAs } from "./tenant-reads";
 
-/** A request-scoped unit of work. No live state is cached between requests. */
+/** A request-scoped unit of work. No live state is cached between requests. `admission` belongs to the first one of a request only:
+ * later ones store what was already done, so a caller who leaves must not stop them. */
 export interface Repository {
   readonly kind: "postgres" | "memory";
-  transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, also allowed to write projects and grants (#1276). Only administration routes use it. */
-  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, also allowed to write memberships, invitations and grants (#1276). Only the member routes use it. */
-  administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
+  administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, with the bytes of uploaded files (#1536). They commit or roll back with the upload's history. */
   withUploadObjects?<T>(tenantId: string | null, work: (state: MemoryStore, objects: UploadObjects) => Promise<T>): Promise<T>;
   /** A read-only unit of work with one caller's access rows and named, bounded reads (#2307). PostgreSQL only. */
   readAs?: ReadAs;
   personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
+  /** How many units of work wait and were refused in this process. PostgreSQL only. */
+  queueCounts?(): AdmissionCounts;
   close(): Promise<void>;
 }
 
@@ -102,38 +106,11 @@ const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpda
 export const repositoryRules = { tables, appendOnly,
   operatorOnly: new Set<Key>([...projectAuthority, "users", ...memberAuthority, "billingProducts", "modelPrivacyPolicies"]) } as const;
 
-/** One turn at a time for each tenant, in the order asked. PostgreSQL lets one transaction of a tenant run at a time anyway, so a
- * second one would only hold a connection while it waits for the lock, and enough of them would leave none for other tenants.
- * Waiting here ends after the same time as waiting for the lock, and with the same error, so the caller hears "try again". */
-export function tenantTurns(waitMs = CONNECTION_LIMITS.waitForLock) {
-  const last = new Map<string, Promise<void>>();
-  return async <T>(tenantId: string, work: () => Promise<T>): Promise<T> => {
-    const tenant = tenantId.toLowerCase(), before = last.get(tenant);
-    let done!: () => void;
-    const mine = new Promise<void>(resolve => { done = resolve; });
-    last.set(tenant, mine);
-    try {
-      if (before) await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(Object.assign(new Error("tenant_turn_timeout"), { code: "55P03" })), waitMs);
-        void before.then(() => { clearTimeout(timer); resolve(); });
-      });
-      return await work();
-    } finally {
-      // One that stopped waiting passes the turn on only when it would have had it, so nobody overtakes the one at work.
-      void Promise.resolve(before).then(() => {
-        done();
-        if (last.get(tenant) === mine) last.delete(tenant);
-      });
-    }
-  };
-}
-export type TenantTurns = ReturnType<typeof tenantTurns>;
-
-export function postgresRepository(connectionString: string, limits: ConnectionLimits = CONNECTION_LIMITS): Repository {
+export function postgresRepository(connectionString: string, limits: ConnectionLimits = CONNECTION_LIMITS, queue: QueueLimits = QUEUE_LIMITS): Repository {
   const client = postgres(connectionString, { max: 10, connection: connectionLimits(limits), transform: { column: postgres.camel.column } });
-  const turn = tenantTurns(limits.waitForLock);
+  const turn = tenantTurns(limits.waitForLock, queue);
   const unitOfWork = (writable: ReadonlySet<Key>) =>
-    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
+    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>, admission?: Admission): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
       const result = await turn(tenantId, () => client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
@@ -217,7 +194,7 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
           }
         }
         return value;
-      }));
+      }), admission);
       return result as T;
     };
   return {
@@ -228,6 +205,7 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
     withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
     readAs: tenantReads(client, turn),
     personal: personalUnitOfWork(client, turn),
+    queueCounts: turn.counts,
     async close() { await client.end(); },
   };
 }
