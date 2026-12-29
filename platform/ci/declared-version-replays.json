@@ -66,6 +66,13 @@
    "test": "evaluation/tests/test_breakout_freshness.py::BreakoutFreshness.test_declaration_example_pins_and_hidden_mark"
   },
   {
+   "version": "calendar-spread-1.2.0",
+   "entry": "gefi_quant.calendar_spread_120.calendar_spread",
+   "evidence": "services/quant-engine/declarations/calendar-spread-1.2.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
    "version": "cap-table-1.0.0",
    "entry": "gefi_quant.cap_table.cap_table",
    "evidence": "services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json",
@@ -232,6 +239,13 @@
    "evidence": "evaluation/results/credit-missingness-2026-12-07/references.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_credit_missing_declaration.py::CreditMissingDeclarationTests.test_independent_complete_grid_conforms_and_retains_observations"
+  },
+  {
+   "version": "credit-oracle-missing-1.1.0",
+   "entry": "gefi_quant.credit_oracle_missing_110.score_borrower_consistent_missing",
+   "evidence": "services/quant-engine/declarations/credit-oracle-missing-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
    "version": "cross-sectional-reversion-1.0.0",
@@ -1360,6 +1374,13 @@
    "evidence": "services/quant-engine/declarations/trend-following-1.1.0-example.json",
    "kind": "worked-example",
    "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
+   "version": "trend-following-1.2.0",
+   "entry": "gefi_quant.trend_following_120.trend_following",
+   "evidence": "services/quant-engine/declarations/trend-following-1.2.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
    "version": "underwriting-pricing-1.0.0",
