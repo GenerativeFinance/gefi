@@ -8,7 +8,7 @@ Of 92 catalogue models:
 - Each of those versions has a page that starts and saves a run. 49 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs.
 - 3 have a guide that matches the declared version.
-- 86 declare their inputs with types or units, and 5 give names only.
+- 87 declare their inputs with types or units, and 4 give names only.
 - 91 show recorded results as charts.
 
 No API is hosted, so nothing here can be used by a visitor today. The public calculator at `/explore/models/cash-flow-runway` is another calculation, and it runs in the browser.
@@ -33,7 +33,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M14 | Cross-Border Payment Router (`/models/cross-border-payment-router`) | `payment-router-1_0_0` | `/workspace/models` | none | declared | 5 |
 | GF-M15 | KYB Graph (`/models/kyb-graph`) | none | none | none | declared | 3 |
 | GF-M16 | Tax Residency Classifier (`/models/tax-residency-classifier`) | none | none | none | declared | 2 |
-| GF-M17 | Regulatory Change Summariser (`/models/regulatory-change-summariser`) | none | none | none | names only | 2 |
+| GF-M17 | Regulatory Change Summariser (`/models/regulatory-change-summariser`) | none | none | none | declared | 2 |
 | GF-M18 | ESG Materiality Scorer (`/models/esg-materiality-scorer`) | none | none | none | declared | 2 |
 | GF-M19 | Liquidation Valuation (`/models/liquidation-valuation`) | `liquidation-1_0_0` | `/workspace/datasets` | none | declared | 3 |
 | GF-M20 | Real Options Valuation (`/models/real-options-valuation`) | `real-options-1_0_0` | `/workspace/datasets` | none | declared | 2 |
