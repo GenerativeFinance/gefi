@@ -1,0 +1,489 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M47",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-lease-vs-buy-analyzer",
+    "modelVersionId": "lease-buy-1_0_0",
+    "module": "gefi_quant.lease_buy",
+    "path": "services/quant-engine/gefi_quant/lease_buy.py",
+    "version": "lease-buy-1.0.0",
+    "entry": "gefi_quant.lease_buy.lease_vs_buy",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-lease_buy",
+      "sha256": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+      "mediaType": "text/x-python",
+      "bytes": 6490
+    }
+  },
+  "source": {
+    "revision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "digest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "1336c31be38969251fef3e9ad57511958736a3ee411c3ca2b1e1cbe22ea07adb",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-lease-vs-buy-analyzer",
+      "modelVersionId": "lease-buy-1_0_0",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+      "sourceDigest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-lease_buy",
+        "sha256": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+        "mediaType": "text/x-python",
+        "bytes": 6490
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M47",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M47",
+        "experimentVersion": "v1",
+        "protocolSha256": "290465be2bf3006c880bb0e0efb3746170aa7e60f5af54fccbea0f002549197a",
+        "populationInputSha256": "a7e96916739e54250b6646bb81ea5756cec8bd6ce42960ecb8423acf2dbb4ad0",
+        "population": [
+          "reference-three-period-residual",
+          "zero-discount-rate",
+          "no-purchase-residual",
+          "early-termination-with-replacement",
+          "refund-exceeds-deposit",
+          "leap-year-grid-date"
+        ],
+        "referencePlanId": "lease-buy-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.lease_buy",
+          "path": "services/quant-engine/gefi_quant/lease_buy.py",
+          "version": "lease-buy-1.0.0",
+          "entry": "gefi_quant.lease_buy.lease_vs_buy",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_venture.py",
+          "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M47",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "1336c31be38969251fef3e9ad57511958736a3ee411c3ca2b1e1cbe22ea07adb",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 21,
+        "description": "Every hand-derived check of the frozen lease-buy reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cash-flow-construction-mismatch-count",
+        "metricId": "cash-flow-construction-mismatch-count",
+        "unit": "cash flows",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "cashFlows entries of computed executions (output without errorCode; reference cases and grid points) whose date, leaseCostMinor or buyCostMinor differ from the streams rebuilt from inputs: date(i) = valuationDate + i x periodDays; buy(0) = purchaseCostMinor, buy(i) = buyMaintenanceMinor, buy(n) reduced by purchaseResidualMinor; lease(0) = leaseUpfrontMinor + leaseDepositMinor, lease(i) = leasePaymentMinor + leaseMaintenanceMinor + replacementServiceMinor (+ terminationFeeMinor at terminationPeriodIndex), lease(terminationPeriodIndex or n) reduced by leaseDepositRefundMinor; plus one per execution whose cashFlows length is not n + 1 (common horizon); costs positive, refunds and residuals negative"
+      },
+      {
+        "id": "present-cost-residual-max",
+        "metricId": "present-cost-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |leasePresentCostExactMinor - sum lease(i) / f^i|, |buyPresentCostExactMinor - sum buy(i) / f^i|, |leaseMinusBuyExactMinor - (lease PV - buy PV)| and |leasePresentCostMinor - half-even(lease PV)|, |buyPresentCostMinor - half-even(buy PV)|, with f = (1e6 + discountRatePpmPerPeriod) / 1e6 and the streams rebuilt from inputs; exact rationals"
+      },
+      {
+        "id": "break-even-residual-max",
+        "metricId": "break-even-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |buy PV + purchaseResidualMinor / f^n - B / f^n - lease PV| with B = breakEvenTerminalResidualExactMinor and PVs recomputed from inputs; for each residualSensitivities entry with residual X, |buyPresentCostExactMinor - (buy PV + (purchaseResidualMinor - X) / f^n)| and |leaseMinusBuyExactMinor - (lease PV - that buy PV)|; and for the purchaseResidualMinor grid, |buyPresentCostExactMinor of the re-executed point - the reference-three-period-residual residualSensitivities entry with the same residual|; exact rationals"
+      },
+      {
+        "id": "decision-and-tax-boundary-violation-count",
+        "metricId": "decision-and-tax-boundary-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed executions whose lowerPresentCost is not buy when the recomputed lease PV - buy PV > 0, lease when < 0 and equal when = 0, or whose tax.status is not excluded_by_explicit_pre_tax_policy, or whose accounting.status is not unavailable (no tax or accounting assumption silently enters the comparison)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "f6a7ae8c697116d40347610544546fb04693fd633df8ae362eeed9b750873339",
+  "attempt": {
+    "id": "GF-M47-attempt-1",
+    "runId": "GF-M47",
+    "manifestId": "1336c31be38969251fef3e9ad57511958736a3ee411c3ca2b1e1cbe22ea07adb",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-26T23:41:12.189Z"
+  },
+  "receipt": {
+    "id": "GF-M47-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M47",
+    "attemptId": "GF-M47-attempt-1",
+    "manifestId": "1336c31be38969251fef3e9ad57511958736a3ee411c3ca2b1e1cbe22ea07adb",
+    "modelVersionId": "lease-buy-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M47",
+      "sha256": "2ab475ba89c2a4bd76619dc0c3b91e8edbc86bd33bc3ffe9f0c755d43a98d8b3",
+      "mediaType": "application/json",
+      "bytes": 6981
+    },
+    "createdAt": "2026-12-26T23:41:22.453Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M47-result-1",
+    "experimentId": "GF-M47",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M47",
+      "status": "passed",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1"
+    },
+    "attemptId": "GF-M47-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "1336c31be38969251fef3e9ad57511958736a3ee411c3ca2b1e1cbe22ea07adb",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "77682025f095d95e60c67a9502eaadc29f20dc95a8df383a3eea49a22f793a02",
+    "criteriaDigest": "f6a7ae8c697116d40347610544546fb04693fd633df8ae362eeed9b750873339",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 21,
+        "unit": "checks",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "cash-flow-construction-mismatch-count",
+        "value": 0,
+        "unit": "cash flows",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "present-cost-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "break-even-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "decision-and-tax-boundary-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "present-cost-difference-reference",
+        "value": 631,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "break-even-residual-reference",
+        "value": 1822.139,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "discount-rate-sensitivity",
+        "value": -1617.4817208171062,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "residual-sensitivity-range",
+        "value": 3000,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 11,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M47-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-26T23:41:12.189Z",
+    "completedAt": "2026-12-26T23:41:22.453Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M47",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M47-attempt-1",
+    "status": "passed",
+    "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "manifestId": "1336c31be38969251fef3e9ad57511958736a3ee411c3ca2b1e1cbe22ea07adb",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "77682025f095d95e60c67a9502eaadc29f20dc95a8df383a3eea49a22f793a02",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 21,
+        "description": "Every hand-derived check of the frozen lease-buy reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cash-flow-construction-mismatch-count",
+        "metricId": "cash-flow-construction-mismatch-count",
+        "unit": "cash flows",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "cashFlows entries of computed executions (output without errorCode; reference cases and grid points) whose date, leaseCostMinor or buyCostMinor differ from the streams rebuilt from inputs: date(i) = valuationDate + i x periodDays; buy(0) = purchaseCostMinor, buy(i) = buyMaintenanceMinor, buy(n) reduced by purchaseResidualMinor; lease(0) = leaseUpfrontMinor + leaseDepositMinor, lease(i) = leasePaymentMinor + leaseMaintenanceMinor + replacementServiceMinor (+ terminationFeeMinor at terminationPeriodIndex), lease(terminationPeriodIndex or n) reduced by leaseDepositRefundMinor; plus one per execution whose cashFlows length is not n + 1 (common horizon); costs positive, refunds and residuals negative"
+      },
+      {
+        "id": "present-cost-residual-max",
+        "metricId": "present-cost-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |leasePresentCostExactMinor - sum lease(i) / f^i|, |buyPresentCostExactMinor - sum buy(i) / f^i|, |leaseMinusBuyExactMinor - (lease PV - buy PV)| and |leasePresentCostMinor - half-even(lease PV)|, |buyPresentCostMinor - half-even(buy PV)|, with f = (1e6 + discountRatePpmPerPeriod) / 1e6 and the streams rebuilt from inputs; exact rationals"
+      },
+      {
+        "id": "break-even-residual-max",
+        "metricId": "break-even-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |buy PV + purchaseResidualMinor / f^n - B / f^n - lease PV| with B = breakEvenTerminalResidualExactMinor and PVs recomputed from inputs; for each residualSensitivities entry with residual X, |buyPresentCostExactMinor - (buy PV + (purchaseResidualMinor - X) / f^n)| and |leaseMinusBuyExactMinor - (lease PV - that buy PV)|; and for the purchaseResidualMinor grid, |buyPresentCostExactMinor of the re-executed point - the reference-three-period-residual residualSensitivities entry with the same residual|; exact rationals"
+      },
+      {
+        "id": "decision-and-tax-boundary-violation-count",
+        "metricId": "decision-and-tax-boundary-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed executions whose lowerPresentCost is not buy when the recomputed lease PV - buy PV > 0, lease when < 0 and equal when = 0, or whose tax.status is not excluded_by_explicit_pre_tax_policy, or whose accounting.status is not unavailable (no tax or accounting assumption silently enters the comparison)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 21,
+        "unit": "checks",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "cash-flow-construction-mismatch-count",
+        "value": 0,
+        "unit": "cash flows",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "present-cost-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "break-even-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "decision-and-tax-boundary-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "present-cost-difference-reference",
+        "value": 631,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "break-even-residual-reference",
+        "value": 1822.139,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "discount-rate-sensitivity",
+        "value": -1617.4817208171062,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "residual-sensitivity-range",
+        "value": 3000,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 11,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "2ab475ba89c2a4bd76619dc0c3b91e8edbc86bd33bc3ffe9f0c755d43a98d8b3"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M47.json",
+    "sha256": "2ab475ba89c2a4bd76619dc0c3b91e8edbc86bd33bc3ffe9f0c755d43a98d8b3",
+    "bytes": 6981,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M47\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 159,\n  \"modelDefinitionId\": \"model-lease-vs-buy-analyzer\",\n  \"protocolSha256\": \"290465be2bf3006c880bb0e0efb3746170aa7e60f5af54fccbea0f002549197a\",\n  \"population\": {\n    \"study\": \"lease-buy-2026-12-04\",\n    \"inputSha256\": \"a7e96916739e54250b6646bb81ea5756cec8bd6ce42960ecb8423acf2dbb4ad0\",\n    \"referenceCases\": 6,\n    \"modelExecutions\": 11\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of lease-buy-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 21,\n      \"description\": \"Every hand-derived check of the frozen lease-buy reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"cash-flow-construction-mismatch-count\",\n      \"metricId\": \"cash-flow-construction-mismatch-count\",\n      \"unit\": \"cash flows\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"cashFlows entries of computed executions (output without errorCode; reference cases and grid points) whose date, leaseCostMinor or buyCostMinor differ from the streams rebuilt from inputs: date(i) = valuationDate + i x periodDays; buy(0) = purchaseCostMinor, buy(i) = buyMaintenanceMinor, buy(n) reduced by purchaseResidualMinor; lease(0) = leaseUpfrontMinor + leaseDepositMinor, lease(i) = leasePaymentMinor + leaseMaintenanceMinor + replacementServiceMinor (+ terminationFeeMinor at terminationPeriodIndex), lease(terminationPeriodIndex or n) reduced by leaseDepositRefundMinor; plus one per execution whose cashFlows length is not n + 1 (common horizon); costs positive, refunds and residuals negative\"\n    },\n    {\n      \"id\": \"present-cost-residual-max\",\n      \"metricId\": \"present-cost-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions of |leasePresentCostExactMinor - sum lease(i) / f^i|, |buyPresentCostExactMinor - sum buy(i) / f^i|, |leaseMinusBuyExactMinor - (lease PV - buy PV)| and |leasePresentCostMinor - half-even(lease PV)|, |buyPresentCostMinor - half-even(buy PV)|, with f = (1e6 + discountRatePpmPerPeriod) / 1e6 and the streams rebuilt from inputs; exact rationals\"\n    },\n    {\n      \"id\": \"break-even-residual-max\",\n      \"metricId\": \"break-even-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions of |buy PV + purchaseResidualMinor / f^n - B / f^n - lease PV| with B = breakEvenTerminalResidualExactMinor and PVs recomputed from inputs; for each residualSensitivities entry with residual X, |buyPresentCostExactMinor - (buy PV + (purchaseResidualMinor - X) / f^n)| and |leaseMinusBuyExactMinor - (lease PV - that buy PV)|; and for the purchaseResidualMinor grid, |buyPresentCostExactMinor of the re-executed point - the reference-three-period-residual residualSensitivities entry with the same residual|; exact rationals\"\n    },\n    {\n      \"id\": \"decision-and-tax-boundary-violation-count\",\n      \"metricId\": \"decision-and-tax-boundary-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"computed executions whose lowerPresentCost is not buy when the recomputed lease PV - buy PV > 0, lease when < 0 and equal when = 0, or whose tax.status is not excluded_by_explicit_pre_tax_policy, or whose accounting.status is not unavailable (no tax or accounting assumption silently enters the comparison)\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"cash-flow-construction-mismatch-count\": \"passed\",\n    \"present-cost-residual-max\": \"passed\",\n    \"break-even-residual-max\": \"passed\",\n    \"decision-and-tax-boundary-violation-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_venture.py\",\n    \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 21.0,\n      \"unit\": \"checks\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cash-flow-construction-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"cash flows\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"present-cost-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"break-even-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"decision-and-tax-boundary-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"present-cost-difference-reference\",\n      \"value\": 631.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"break-even-residual-reference\",\n      \"value\": 1822.139,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"discount-rate-sensitivity\",\n      \"value\": -1617.4817208171062,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"residual-sensitivity-range\",\n      \"value\": 3000.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 11,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
