@@ -12859,5 +12859,200 @@
         }
       }
     }
+  },
+  {
+    "id": "multifactor-ranking-120-2026-12-29",
+    "modelDefinitionId": "model-multifactor-ranking-engine",
+    "producer": "gefi_quant.multifactor_ranking_120.multifactor_ranking",
+    "fixtureSha256": "27ed31d6c585d9e39b21706bfd7b57cdd7c7973b08386229758c065ada40ce0a",
+    "protocolDigest": "4d7fa85019fee92bbe8728ddfeb5868a33101885dc13891868a2f4c6834123b9",
+    "population": [
+      "a_company_without_an_outcome",
+      "a_last_period_that_is_too_old",
+      "a_late_correction_of_an_old_period",
+      "a_negative_cost",
+      "an_outlier_is_cut",
+      "companies_that_cannot_be_ranked",
+      "equal_scores_across_the_buckets",
+      "equal_scores_from_different_values",
+      "equal_scores_inside_a_bucket",
+      "inside_sectors_with_a_missing_factor",
+      "later_reports_with_equal_dates_are_not_seen",
+      "proof_required_blocked",
+      "the_last_publication_of_the_last_period",
+      "two_reports_with_equal_dates_after_a_newer_one",
+      "values_that_are_equal_after_the_cut"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "coverage.lookAheadObservationsExcluded": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "coverage.ranked": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "coverage.staleObservationsExcluded": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "coverage.universe": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.outcomeCoverage": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.quantiles.bucketSizes": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "normalisation.0.clippedCount": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.quantiles": {
+        "unit": "fraction of the price",
+        "denominator": 2
+      },
+      "evaluation.quantiles.bucketMeans": {
+        "unit": "fraction of the price",
+        "denominator": 1
+      },
+      "evaluation.quantiles.topMinusBottom": {
+        "unit": "fraction of the price",
+        "denominator": 1
+      },
+      "evaluation.quantiles.topMinusBottomAfterCost": {
+        "unit": "fraction of the price",
+        "denominator": 1
+      },
+      "evaluation.quantiles.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "normalisation.0.degenerate": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "evaluation.rankInformationCoefficient": {
+        "unit": "correlation from -1 to 1",
+        "denominator": 1
+      },
+      "evaluation.withoutOutcome": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "excluded": {
+        "unit": "names",
+        "denominator": 2
+      },
+      "rankedOrder": {
+        "unit": "names",
+        "denominator": 2
+      },
+      "ranking.0.id": {
+        "unit": "names",
+        "denominator": 3
+      },
+      "ranking.0.sources.value": {
+        "unit": "names",
+        "denominator": 2
+      },
+      "tieGroups": {
+        "unit": "names",
+        "denominator": 3
+      },
+      "meanFactorContribution": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 1
+      },
+      "ranking.0.contributions": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 1
+      },
+      "ranking.0.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 10
+      },
+      "ranking.1.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 4
+      },
+      "ranking.2.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 2
+      },
+      "ranking.3.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 2
+      },
+      "ranking.4.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 2
+      },
+      "sectorMeanScore": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 1
+      },
+      "normalisation.0.mean": {
+        "unit": "the unit of the factor",
+        "denominator": 3
+      },
+      "normalisation.0.standardDeviation": {
+        "unit": "the unit of the factor",
+        "denominator": 2
+      },
+      "normalisation.0.upperClip": {
+        "unit": "the unit of the factor",
+        "denominator": 1
+      },
+      "ranking.1.rank": {
+        "unit": "place from 1, equal scores share a place",
+        "denominator": 1
+      },
+      "ranking.2.rank": {
+        "unit": "place from 1, equal scores share a place",
+        "denominator": 1
+      },
+      "ranking.3.rank": {
+        "unit": "place from 1, equal scores share a place",
+        "denominator": 1
+      },
+      "ranking.3.effectiveWeights": {
+        "unit": "exact share of the weights",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "4d9f3da73cc25812e6c185fc5cc169d188d5c9b5d000ec3310acfea49ce72d6f",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M67",
+      "algorithmVersion": "multifactor-ranking-1.2.0",
+      "unitlessOutcomes": {
+        "two_reports_with_equal_dates_after_a_newer_one": {
+          "errorCode": "AMBIGUOUS_OBSERVATION",
+          "field": "observations"
+        },
+        "a_negative_cost": {
+          "errorCode": "COST_DOMAIN",
+          "field": "roundTripCost"
+        }
+      }
+    }
   }
 ]

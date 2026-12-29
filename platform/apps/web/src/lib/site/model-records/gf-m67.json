@@ -5,13 +5,16 @@
  "name": "Multifactor Ranking Engine",
  "version": {
   "state": "described",
-  "version": "multifactor-ranking-1.0.0",
-  "file": "multifactor-ranking-1.0.0.json",
+  "version": "multifactor-ranking-1.2.0",
+  "file": "multifactor-ranking-1.2.0.json",
   "source": 1,
-  "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded test over time measured this one. The newer version changes only how equal values are treated. Its file says that it was not studied.",
-  "others": [{"file":"multifactor-ranking-1.1.0.json","example":"multifactor-ranking-1.1.0-example.json"}],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/multifactor_ranking.py","entry":"gefi_quant.multifactor_ranking.multifactor_ranking"}
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [
+   {"file":"multifactor-ranking-1.0.0.json","example":"multifactor-ranking-1.0.0-example.json"},
+   {"file":"multifactor-ranking-1.1.0.json","example":"multifactor-ranking-1.1.0-example.json"}
+  ],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/multifactor_ranking_120.py","entry":"gefi_quant.multifactor_ranking_120.multifactor_ranking"}
  },
  "question": {
   "state": "recorded",
@@ -54,12 +57,12 @@
  "method": {
   "state": "recorded",
   "give": "You give a list of securities, published values for each factor with their dates, the weight of each factor, and the date of the ranking.",
-  "does": "The calculation uses only values that were published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
+  "does": "The calculation uses the last period that was published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
   "get": "You get the place and the score of each security, the part of the score from each factor, and the securities that were left out with the reason. A place is not a probability.",
   "rules": [
    {"text":"score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.","source":1,"place":"units.scores"},
    {"text":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values","source":1,"place":"rounding.normalisation"},
-   {"text":"An observation is visible only if publishedDate <= asOfDate and asOfDate - publishedDate <= maxObservationAgeDays","source":1,"place":"horizon.visibility"}
+   {"text":"The last period that ended is used for each security and factor, in its last publication.","source":1,"place":"horizon.visibility"}
   ]
  },
  "example": {
@@ -68,20 +71,20 @@
   "inputPlace": "input",
   "inputs": [
    {"field":0,"place":"universe","rows":5},
-   {"field":1,"place":"observations","rows":9},
-   {"field":2,"label":"Weight of the value factor","place":"factors[0].weight","value":"0.5"},
+   {"field":1,"place":"observations","rows":5},
+   {"field":2,"label":"Weight of the value factor","place":"factors[0].weight","value":"1"},
    {"field":3,"place":"asOfDate","value":"2027-03-01"},
    {"label":"What happens when a value is missing","kind":"status","place":"policy.missingPolicy","value":"renormalize_available_weights"}
   ],
   "outputPlace": "output",
   "outputs": [
    {"field":0,"label":"Place of the first security","place":"ranking[0].rank","value":"1"},
-   {"field":1,"label":"Score of the first security","place":"ranking[0].score","value":"1.2987147594965092"},
-   {"field":2,"label":"Part of the first score that comes from the value factor","place":"ranking[0].contributions{value}","value":"0.7071067811865475"},
-   {"label":"First security","kind":"text","place":"ranking[0].id","value":"E"}
+   {"field":1,"label":"Score of the first security","place":"ranking[0].score","value":"0.000000000000"},
+   {"field":2,"label":"Part of the first score that comes from the value factor","place":"ranking[0].contributions{value}","value":"0.000000000000"},
+   {"label":"First security","kind":"text","place":"ranking[0].id","value":"A0"}
   ],
-  "version": {"state":"recorded","text":"multifactor-ranking-1.0.0","source":2,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or investment signal.","source":2,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"multifactor-ranking-1.2.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed multifactor-ranking-1.2.0 output on the authored synthetic multifactor-ranking-1.1.0 example input. Not an independent oracle.","source":2,"place":"scope","madeUp":true},
   "working": []
  },
  "period": {
@@ -89,26 +92,28 @@
   "items": [
    {"text":"One cross-section at asOfDate. A security is in the point-in-time universe when eligibleFrom <= asOfDate < eligibleTo (eligibleTo null = open).","source":1,"place":"horizon.asOf"},
    {"text":"2..5000 securities, 1..16 factors, up to 100000 observations, 2..10 buckets. No network calls.","source":1,"place":"horizon.bounds"},
-   {"text":"Optional outcomes must start strictly after asOfDate (outcomeStartDate > asOfDate). They are a single-cross-section diagnostic, not a walk-forward study; GF-M67-WF is the retained walk-forward study.","source":1,"place":"horizon.evaluation"},
-   {"text":"An observation is visible only if publishedDate <= asOfDate and asOfDate - publishedDate <= maxObservationAgeDays; later ones count as lookAheadObservationsExcluded, older ones as staleObservationsExcluded. The latest (publishedDate, periodEnd) per security and factor is used.","source":1,"place":"horizon.visibility"}
+   {"text":"Optional outcomes must start strictly after asOfDate (outcomeStartDate > asOfDate). They are a single-cross-section diagnostic, not a walk-forward study.","source":1,"place":"horizon.evaluation"},
+   {"text":"An observation is visible only if publishedDate <= asOfDate; later ones count as lookAheadObservationsExcluded. The last period that ended is used for each security and factor, in its last publication. If that one is more than maxObservationAgeDays old, there is no value, and no older period stands in for it. staleObservationsExcluded counts every visible observation that is too old.","source":1,"place":"horizon.visibility"}
   ]
  },
  "rounding": {
   "state": "recorded",
   "items": [
-   {"text":"score, contributions, normalisation statistics and evaluation outputs are binary64. Ties are exact binary64 equality; display order within ties is by id.","source":1,"place":"rounding.binary64"},
-   {"text":"Weights and their renormalisation are exact rationals (effectiveWeights). Factor values are converted to binary64 before winsorisation and z-scoring.","source":1,"place":"rounding.internal"},
-   {"text":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values; the population z-score uses math.fsum means; a zero standard deviation gives z = 0 and degenerate true.","source":1,"place":"rounding.normalisation"}
+   {"text":"Every step is exact except the square root of the spread, which has 60 digits. Amounts are reported with 12 decimal places, rounded half to even.","source":1,"place":"rounding.exact"},
+   {"text":"Weights and their renormalisation are exact rationals (effectiveWeights). Factor values stay exact decimals.","source":1,"place":"rounding.internal"},
+   {"text":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values. When all clipped values are equal, the standard deviation is 0, z = 0 and degenerate is true.","source":1,"place":"rounding.normalisation"},
+   {"text":"Companies whose scores are equal with 12 decimal places share a rank. Display order within ties is by id. rankInformationCoefficient is a binary64 number with 12 decimal places.","source":1,"place":"rounding.ties"}
   ]
  },
  "missingValues": {
   "state": "recorded",
   "items": [
    {"text":"A security with fewer than minimumFactorCoverage visible factors, or (exclude_security) any missing factor, is excluded with reason insufficient_factor_coverage and its availableFactors.","source":1,"place":"missingValues.coverage"},
-   {"text":"Missing or extra fields, unknown factors, duplicate ids, weights not summing to 1, observations published before their period end, ambiguous same-date observations and fewer than two ranked securities are errors (NumericalError), never filled.","source":1,"place":"missingValues.inputs"},
+   {"text":"Missing or extra fields, unknown factors, duplicate ids, weights not summing to 1, observations published before their period end, two visible observations of a security and factor with equal dates (wherever they stand in the list), a negative cost and fewer than two ranked securities are errors (NumericalError), never filled.","source":1,"place":"missingValues.inputs"},
    {"text":"Normalisation runs over every visible value per group and factor before coverage exclusion, so an excluded security still shapes the others' z-scores.","source":1,"place":"missingValues.order"},
    {"text":"Under renormalize_available_weights the weights of available factors are rescaled to sum to 1; a zero available weight excludes the security (zero_weight_on_available_factors).","source":1,"place":"missingValues.renormalise"},
-   {"text":"Securities outside the point-in-time universe are excluded with reason not_in_point_in_time_universe; their observations are ignored.","source":1,"place":"missingValues.universe"}
+   {"text":"Securities outside the point-in-time universe are excluded with reason not_in_point_in_time_universe; their observations are ignored.","source":1,"place":"missingValues.universe"},
+   {"text":"withoutOutcome lists the ranked securities without a supplied return. They are left out of the comparison. If equal scores stand on both sides of the edge of a bucket, quantiles is withheld_equal_scores_across_buckets, because the order of equal scores has no meaning.","source":1,"place":"missingValues.evaluation"}
   ]
  },
  "allowedUse": {
@@ -118,7 +123,7 @@
    {"text":"research_screen_only","source":2,"place":"output.permittedUse"}
   ]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "prohibitedUse": {"state":"recorded","items":[{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":1,"place":"prohibitedUses[0]"}]},
  "otherProhibitedUse": [
   {
    "versions": ["multifactor-ranking-1.1.0"],
@@ -131,12 +136,16 @@
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities or expected returns.","source":1,"place":"limitations[0]"},
-   {"text":"Publication dates and sources are caller-declared; their authenticity and point-in-time provenance are not verified.","source":1,"place":"limitations[1]"},
-   {"text":"Only population z-scores with type-7 winsorisation are supported; percentile scores, zero-fill and automatic execution are not.","source":1,"place":"limitations[2]"},
-   {"text":"The optional evaluation is one cross-section of supplied outcomes, a research diagnostic and not investment-utility evidence.","source":1,"place":"limitations[3]"},
-   {"text":"GF-M67-WF is retained on public synthetic panels only: development attempt inconclusive, final attempt passed its registered synthetic criteria. It is not admitted and the full GF-M67 experiment stays not_run. This declaration claims no performance.","source":1,"place":"limitations[4]"},
-   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[5]"}
+   {"text":"Universe, weights, outlier cut and scores follow multifactor-ranking-1.1.0. Scores are exact up to 12 decimal places, the last period that ended is used instead of the last publication, and no result depends on the order of a list.","source":1,"place":"limitations[0]"},
+   {"text":"Scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities or expected returns.","source":1,"place":"limitations[1]"},
+   {"text":"Publication dates and sources are caller-declared; their authenticity and point-in-time provenance are not verified.","source":1,"place":"limitations[2]"},
+   {"text":"Only population z-scores with type-7 winsorisation are supported; percentile scores, zero-fill and automatic execution are not.","source":1,"place":"limitations[3]"},
+   {"text":"The optional evaluation is one cross-section of supplied outcomes, a research diagnostic and not investment-utility evidence.","source":1,"place":"limitations[4]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[5]"},
+   {"text":"A small real difference between values still gives full-size scores, and a security that is alone in its sector has the score 0.","source":1,"place":"limitations[6]"},
+   {"text":"Earlier studies of GF-M67 used multifactor-ranking-1.0.0, and multifactor-walk-forward-1.0.0 still calls that version. They are not evidence for this version.","source":1,"place":"limitations[7]"},
+   {"text":"Withholding the bucket comparison and refusing a negative cost are the cautious answers to open decisions of the owner (#1397).","source":1,"place":"limitations[8]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared.","source":1,"place":"limitations[9]"}
   ]
  },
  "resultLimits": [
@@ -147,14 +156,14 @@
  "checks": {
   "state": "recorded",
   "items": [
-   {"text":"Closed schemas define shapes. The unchanged producer enforces identifiers, dates, 0 <= lower < upper <= 1 quantiles, population_zscore standardisation, non-negative weights summing exactly to 1, coverage within the factor count and outcomes after asOfDate.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Closed schemas define shapes. The producer enforces identifiers, dates, 0 <= lower < upper <= 1 quantiles, population_zscore standardisation, non-negative weights summing exactly to 1, coverage within the factor count and outcomes after asOfDate.","source":1,"place":"runtimeValidation[0]"},
    {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer.","source":1,"place":"runtimeValidation[1]"}
   ]
  },
  "sources": [
   {"path":"platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json","sha256":"fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a"},
-  {"path":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","sha256":"c1f188f1843426ffe2b8123403085e3f9e9fe73e1fa8cb200d1547ff479fa0b6"},
-  {"path":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0-example.json","sha256":"e8ffd8a480fb7e223e9de3aa0113288897a45016f3ba7c6cd43e0e679748c846"},
+  {"path":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","sha256":"131c354c478951fc17ceb2b4e9a94c740c5ae995d29b08315723e159649865ca"},
+  {"path":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0-example.json","sha256":"95306d4e856752e9d8d8655b81d5b9b6b36f2b090da3eea0dd8a14f04724139d"},
   {"path":"platform/services/quant-engine/declarations/multifactor-ranking-1.1.0.json","sha256":"ca24f670f501ac39b04bfb4414eff7ccef3449066c9e79e7dae9747f5ee22c5f"}
  ]
 }

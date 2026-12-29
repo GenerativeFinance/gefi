@@ -3037,13 +3037,7 @@
    }
   },
   "GF-M67": {
-   "version": {
-    "file": "multifactor-ranking-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded test over time measured this one. The newer version changes only how equal values are treated. Its file says that it was not studied.",
-    "measuredIn": ["platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"],
-    "others": ["multifactor-ranking-1.1.0.json"]
-   },
+   "version": {"file":"multifactor-ranking-1.2.0.json","chosenBy":"admitted","others":["multifactor-ranking-1.0.0.json","multifactor-ranking-1.1.0.json"]},
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"}],
    "outputs": [
     {"path":"ranking[0].rank","label":"Place in the ranking","kind":"number","unit":"units.ranks","words":"rank is an ordinal competition rank, 1 for the highest score","exampleLabel":"Place of the first security"},
@@ -3058,16 +3052,16 @@
    ],
    "method": {
     "give": "You give a list of securities, published values for each factor with their dates, the weight of each factor, and the date of the ranking.",
-    "does": "The calculation uses only values that were published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
+    "does": "The calculation uses the last period that was published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
     "get": "You get the place and the score of each security, the part of the score from each factor, and the securities that were left out with the reason. A place is not a probability.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.","at":"units.scores"},
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values","at":"rounding.normalisation"},
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"An observation is visible only if publishedDate <= asOfDate and asOfDate - publishedDate <= maxObservationAgeDays","at":"horizon.visibility"}
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.","at":"units.scores"},
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values","at":"rounding.normalisation"},
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"The last period that ended is used for each security and factor, in its last publication.","at":"horizon.visibility"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/multifactor-ranking-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/multifactor-ranking-1.2.0-example.json",
     "inputs": [{"path":"policy.missingPolicy","label":"What happens when a value is missing","kind":"status"}],
     "outputs": [{"path":"ranking[0].id","label":"First security","kind":"text"}],
     "origin": {"at":"scope"}
