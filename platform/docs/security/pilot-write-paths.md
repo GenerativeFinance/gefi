@@ -8,9 +8,9 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 ## What staging does today
 
-- **The notice covers 11 of 120 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
+- **The notice covers 12 of 131 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
 - **A file can be uploaded without the notice.** The API checks permission, source right, size and SHA-256. It does not check that the file is synthetic.
-- **Of the routes without the notice, 13 accept amounts, 2 accept a file and 45 accept free text.**
+- **Of the routes without the notice, 15 accept amounts, 2 accept a file and 52 accept free text.**
 - **Pages outside the pilot only leave the menu.** They still open by address, with the label "Prototype". The browser relay forwards any `/v1` route, so the API alone decides.
 - **A person can accept the notice and still type real figures.** No check here can tell whether a number is real. Someone has to supervise free entry.
 
@@ -18,10 +18,10 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 | Rule | Meaning | Routes |
 |---|---|---|
-| always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 22 |
+| always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 23 |
 | after the notice | The same check as for a run today | 23 |
 | listed synthetic files only | The declared SHA-256 must be on a reviewed list. The API checks it before it takes the first byte, for each part and at completion | 4 |
-| not in this pilot | Refused in staging, before anything is written | 71 |
+| not in this pilot | Refused in staging, before anything is written | 81 |
 
 The proposal follows the pilot's path: sign in, open a project, run GF-M32 and GF-M38, have another person review the result, export the evidence, and leave.
 
@@ -126,6 +126,24 @@ Owner or administrator with the needed project permission. A bundle is accepted 
 | `POST /v1/projects/:projectId/model-registry/:versionId/activations` | free text | owner, admin | no | after the notice |
 | `POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations` | free text | owner, admin | no | always |
 | `POST /v1/projects/:projectId/model-evidence/admission-bundles` | file | owner, admin | no | after the notice |
+
+### Approved uses of a model
+
+Project permission. The validator is another person than the developer, and an issued result names the use it was approved for. Only a validation asks for the notice, because of its name.
+
+| Route | May carry | Who may send it | Notice today | Proposal |
+|---|---|---|---|---|
+| `POST /v1/projects/:projectId/model-uses` | free text | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/thresholds` | amounts | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/:id/observations` | amounts | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/:id/validations` | free text | every member except regulator, viewer, support | yes | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/:id/suspensions` | free text | owner, admin, analyst, developer | no | always |
+| `POST /v1/projects/:projectId/model-uses/:id/remediations` | free text | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/:id/reinstatements` | free text | every member except regulator, viewer, support | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/:id/dissents` | free text | every member except support | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/:id/releases` | free text | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/releases/:id/issue` | choices only | owner, admin, analyst, developer | no | not in this pilot |
+| `POST /v1/projects/:projectId/model-uses/:id/presentations` | free text | every member except support | no | not in this pilot |
 
 ### Tool requests
 

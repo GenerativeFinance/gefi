@@ -12,7 +12,7 @@ export type Proposal = "open" | "notice" | "fixture" | "off";
 type Group = { title: string; checks: string; rows: readonly (readonly [route: string, carries: Carries, proposal: Proposal])[] };
 
 const project = "/v1/projects/:projectId", upload = `${project}/dataset-uploads`, controls = `${project}/control-register`, funding = `${project}/funding`, application = `${funding}/applications/:applicationId`,
-  reports = `${project}/reports`, schedules = `${project}/report-schedules`, registry = `${project}/model-registry/:versionId`, cash = "/v1/financial/cash-runs", drafts = "/v1/generative/drafts/:id", personal = "/v1/personal",
+  reports = `${project}/reports`, schedules = `${project}/report-schedules`, registry = `${project}/model-registry/:versionId`, uses = `${project}/model-uses`, cash = "/v1/financial/cash-runs", drafts = "/v1/generative/drafts/:id", personal = "/v1/personal",
   audit = "/v1/audit-exports", rounds = "/v1/federation/rounds", reviews = "/v1/governance/reviews";
 
 export const WRITE_PATHS: readonly Group[] = [
@@ -37,6 +37,10 @@ export const WRITE_PATHS: readonly Group[] = [
     [`POST ${project}/evidence-reviews`, "text", "notice"], [`POST ${project}/evidence-reviews/:reviewId/decisions`, "text", "notice"], [`POST ${cash}/:id/reviews`, "text", "notice"], [`POST ${cash}/:id/reviews/:reviewId/decisions`, "text", "notice"]] },
   { title: "Model versions and their evidence", checks: "Owner or administrator with the needed project permission. A bundle is accepted only if every identity in it can be derived again from its bytes and from the code of this deployment.", rows: [
     [`POST ${registry}`, "choice", "notice"], [`POST ${registry}/activations`, "text", "notice"], [`POST ${registry}/activations/:activationId/revocations`, "text", "open"], [`POST ${project}/model-evidence/admission-bundles`, "file", "notice"]] },
+  { title: "Approved uses of a model", checks: "Project permission. The validator is another person than the developer, and an issued result names the use it was approved for. Only a validation asks for the notice, because of its name.", rows: [
+    [`POST ${uses}`, "text", "off"], [`POST ${uses}/thresholds`, "amounts", "off"], [`POST ${uses}/:id/observations`, "amounts", "off"], [`POST ${uses}/:id/validations`, "text", "off"], [`POST ${uses}/:id/suspensions`, "text", "open"],
+    [`POST ${uses}/:id/remediations`, "text", "off"], [`POST ${uses}/:id/reinstatements`, "text", "off"], [`POST ${uses}/:id/dissents`, "text", "off"], [`POST ${uses}/:id/releases`, "text", "off"], [`POST ${uses}/releases/:id/issue`, "choice", "off"],
+    [`POST ${uses}/:id/presentations`, "text", "off"]] },
   { title: "Tool requests", checks: "Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not.", rows: [
     ["POST /v1/ai/tools/:tool", "amounts", "off"], ["POST /v1/ai/tools/project_cash", "amounts", "off"], ["POST /v1/ai/changes/:changeId/:action", "text", "off"]] },
   { title: "Generated drafts", checks: "Project permission for each step. Starting a draft needs the notice, and revising, reviewing or exporting it does not.", rows: [

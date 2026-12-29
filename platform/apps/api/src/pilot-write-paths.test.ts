@@ -114,7 +114,9 @@ describe("write paths of the venture pilot (#2331)", () => {
     const asked = await asksToday();
     expect([...asked].sort()).toEqual(["POST /v1/ai/tools/:tool", "POST /v1/ai/tools/project_cash", "POST /v1/federation/rounds", "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/financial/cash-runs",
       "POST /v1/financial/cash-runs/:id/replays", "POST /v1/generative/attempts", "POST /v1/models/:modelId/calculations", "POST /v1/models/:modelId/validations",
-      "POST /v1/projects/:projectId/model-registry/:versionId/runs", "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays"]);
+      "POST /v1/projects/:projectId/model-registry/:versionId/runs", "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
+      // Starts no run. The notice check goes by the last word of the path.
+      "POST /v1/projects/:projectId/model-uses/:id/validations"]);
     for (const route of asked) expect((await staging(PILOT_NOTICE_VERSION).ask(route)).error, route).not.toBe("pilot_notice_not_acknowledged");
   });
 
