@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
-import type { MemoryStore, Repository } from "@gefi/db";
+import type { MemoryStore, Repository, TenantReads } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
@@ -157,9 +157,61 @@ export async function valuationAvailability(state: MemoryStore, scope: Scope, ve
     configuration: producer.configuration, runtimeEnvironmentDigest: producer.environmentDigest } as const;
 }
 
-/** Reopen a page of retained runs for one workspace model and catalogue version. */
-export function valuationRunHistory(repository: Repository, principal: Principal, scope: Scope, versionId: string,
-  query: { modelId: string; scenarioId?: string; limit: number; after?: string }) {
+type HistoryQuery = { modelId: string; scenarioId?: string; limit: number; after?: string };
+type HistoryModel = { version: number; contentHash: string | null };
+type HistoryRow = { id: string; runId: string; manifestId: string; attempt: unknown; manifest: RunManifest; result: unknown };
+
+/** One line of the history, after its manifest, attempt and stored result are checked against each other. */
+async function historyEntry(row: HistoryRow, scope: Scope, model: HistoryModel) {
+  const manifest = await verifyManifest(row.manifest);
+  const attempt = Attempt.parse(row.attempt);
+  if (manifest.manifestId !== row.manifestId || canonical(manifest.body.scope) !== canonical(scope) ||
+      attempt.manifestId !== manifest.manifestId || attempt.runId !== row.runId ||
+      scopedDomainId(scope.projectId, attempt.id) !== row.id) throw new Error("valuation_history_binding_mismatch");
+  const status = row.result ? ExperimentResult.parse(row.result).wire.status : null;
+  const binding = historyBinding.parse(manifest.body.parameters);
+  const revision = {
+    status: model.contentHash === null ? "unavailable" : model.version === binding.modelVersion &&
+      model.contentHash === binding.modelSnapshotDigest ? "current" : "stale",
+    used: { modelVersion: binding.modelVersion, snapshotDigest: binding.modelSnapshotDigest },
+    current: { modelVersion: model.version, snapshotDigest: model.contentHash },
+  };
+  return { runId: attempt.runId, manifestId: manifest.manifestId, attemptId: attempt.id, createdAt: attempt.createdAt, status,
+    scenarioId: binding.scenario?.scenarioId ?? null, revision };
+}
+
+/** Reopen a page of retained runs for one workspace model and catalogue version. PostgreSQL reads only that page (#2307). */
+export function valuationRunHistory(repository: Repository, principal: Principal, scope: Scope, versionId: string, query: HistoryQuery) {
+  const { readAs } = repository;
+  if (!readAs) return valuationRunHistoryFromState(repository, principal, scope, versionId, query);
+  let reads!: TenantReads;
+  const narrow: Repository = { ...repository, transaction: (tenantId, work) => readAs(tenantId, principal.subject, (state, named) => { reads = named; return work(state); }) };
+  return createDomainAccess(narrow, principal, resolveProjectGrants)(async (_state, access) => {
+    for (const permission of ["models:read", "runs:read"]) authorize(access, scope, permission);
+    const { modelId, scenarioId, limit } = query;
+    const model = await reads.valuationModel({ projectId: scope.projectId, modelId, versionId, scenarioId });
+    if (!model) throw new Error("not_found");
+    const found: HistoryRow[] = [];
+    // One read, unless a stored manifest cannot be read as one. Those are left out, so another page of rows is needed.
+    for (let after = query.after, more = true; more && found.length <= limit;) {
+      const rows = await reads.valuationAttempts({ projectId: scope.projectId, modelId, versionId, execution: valuationExecution, scenarioId, after,
+        limit: limit + 1, withResult: access.permissions.includes("evidence:read") });
+      if (!rows) throw new Error("not_found");
+      for (const row of rows) {
+        const manifest = RunManifest.safeParse(row.manifest);
+        if (manifest.success) found.push({ ...row, manifest: manifest.data });
+      }
+      more = rows.length > limit;
+      after = rows.at(-1)?.runId;
+    }
+    const page = found.slice(0, limit);
+    const runs = await Promise.all(page.map(row => historyEntry(row, scope, model)));
+    return { modelId, modelVersionId: versionId, runs, next: found.length > limit ? page.at(-1)!.runId : null };
+  }, scope.projectId);
+}
+
+/** The same page from the whole state of the organisation: for a store without narrow reads, and to compare against. */
+export function valuationRunHistoryFromState(repository: Repository, principal: Principal, scope: Scope, versionId: string, query: HistoryQuery) {
   const transaction = createDomainAccess(repository, principal, resolveProjectGrants);
   return transaction(async (state, access) => {
     for (const permission of ["models:read", "runs:read"]) authorize(access, scope, permission);
@@ -194,26 +246,10 @@ export function valuationRunHistory(repository: Repository, principal: Principal
     const cursor = query.after === undefined ? -1 : ordered.findIndex(row => row.runId === query.after);
     if (query.after !== undefined && cursor === -1) throw new Error("not_found");
     const page = ordered.slice(cursor + 1, cursor + 1 + query.limit);
-    const results = await Promise.all(page.map(async row => {
-      const manifest = await verifyManifest(manifests.get(row.manifestId));
-      const attempt = Attempt.parse(row.attempt);
-      if (manifest.manifestId !== row.manifestId || canonical(manifest.body.scope) !== canonical(scope) ||
-          attempt.manifestId !== manifest.manifestId || attempt.runId !== row.runId ||
-          scopedDomainId(scope.projectId, attempt.id) !== row.id) throw new Error("valuation_history_binding_mismatch");
-      const storedResult = access.permissions.includes("evidence:read") && state.experimentResults.find(result =>
+    const results = await Promise.all(page.map(row => historyEntry({ ...row, manifest: manifests.get(row.manifestId)!,
+      result: access.permissions.includes("evidence:read") && state.experimentResults.find(result =>
         result.organizationId === scope.tenantId && result.projectId === scope.projectId &&
-        result.attemptId === row.id && result.runId === row.runId && result.manifestId === row.manifestId);
-      const status = storedResult ? ExperimentResult.parse(storedResult.result).wire.status : null;
-      const binding = historyBinding.parse(manifest.body.parameters);
-      const revision = {
-        status: model.contentHash === null ? "unavailable" : model.version === binding.modelVersion &&
-          model.contentHash === binding.modelSnapshotDigest ? "current" : "stale",
-        used: { modelVersion: binding.modelVersion, snapshotDigest: binding.modelSnapshotDigest },
-        current: { modelVersion: model.version, snapshotDigest: model.contentHash },
-      };
-      return { runId: attempt.runId, manifestId: manifest.manifestId, attemptId: attempt.id, createdAt: attempt.createdAt, status,
-        scenarioId: binding.scenario?.scenarioId ?? null, revision };
-    }));
+        result.attemptId === row.id && result.runId === row.runId && result.manifestId === row.manifestId)?.result }, scope, model)));
     const next = cursor + 1 + page.length < ordered.length ? page.at(-1)!.runId : null;
     return { modelId: query.modelId, modelVersionId: versionId, runs: results, next };
   }, scope.projectId);

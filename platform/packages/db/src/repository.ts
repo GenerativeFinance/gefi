@@ -2,6 +2,7 @@ import postgres from "postgres";
 import { CONNECTION_LIMITS, connectionLimits, type ConnectionLimits } from "./connection-limits";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
+import { tenantReads, type ReadAs } from "./tenant-reads";
 
 /** A request-scoped unit of work. No live state is cached between requests. */
 export interface Repository {
@@ -13,6 +14,8 @@ export interface Repository {
   administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
   /** The same unit of work, with the bytes of uploaded files (#1536). They commit or roll back with the upload's history. */
   withUploadObjects?<T>(tenantId: string | null, work: (state: MemoryStore, objects: UploadObjects) => Promise<T>): Promise<T>;
+  /** A read-only unit of work with one caller's access rows and named, bounded reads (#2307). PostgreSQL only. */
+  readAs?: ReadAs;
   personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
   close(): Promise<void>;
 }
@@ -223,6 +226,7 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
     withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
+    readAs: tenantReads(client, turn),
     personal: personalUnitOfWork(client, turn),
     async close() { await client.end(); },
   };

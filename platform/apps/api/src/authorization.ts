@@ -150,6 +150,11 @@ export function isValuationRunRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
 }
 
+/** The history of one model's stored valuation runs. It needs only the caller's own access rows (#2307). */
+export function isValuationHistoryRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
+}
+
 /** #1265: replay of one stored valuation run, and the read of that replay. Project replay grants decide the rest. */
 export function isValuationReplayRoute(method: string, path: string) {
   const replays = /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs\/[^/]+\/replays/;

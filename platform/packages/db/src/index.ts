@@ -1,5 +1,6 @@
 export * from "./schema";
 export * from "./repository";
+export type { ReadAs, TenantReads } from "./tenant-reads";
 export * from "./output-objects";
 export * from "./operator-report";
 export * from "./tenant-client";
