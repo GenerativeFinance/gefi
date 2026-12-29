@@ -1,7 +1,7 @@
 <!-- Written by apps/web/scripts/build-ui-connections.mjs. Change src/lib/m8/ui-connections.json and run it again. -->
 # Which page calls which service
 
-31 of 213 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
+35 of 217 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
 calculates in the browser tab. A button on such a page saves nothing in a service. The public pages also ask whether someone is
 signed in, so that the header can say so.
 
@@ -80,6 +80,9 @@ wherever a permission such as `runs:read` is named.
 | `/reviews/cash` | Export the reviewed run | `GET /v1/financial/cash-runs/:id/reviews/:reviewId/export` | models:read + runs:read + evidence:read | domain_cash_reviews, artifacts | `authorized-cash-browser-check.mjs` | connected |
 | `/reviews/cash` | Replay the run and compare | `POST /v1/financial/cash-runs/:id/replays` | replay:read + replay:run + runs:write | domain_cash_replays | `cash-replay-browser-check.mjs` | connected |
 | `/reviews/cash` | Calculate the current input version | `POST /v1/financial/cash-runs` | runs:write + runs:read + evidence:write + evidence:read + models:read | domain_cash_runs, artifacts | `authorized-cash-browser-check.mjs` | connected |
+| `/reviews/cash` | List the questions waiting for the person | `GET /v1/questions` | own questions | domain_project_questions | `project-questions-browser-check.mjs` | connected |
+| `/reviews/cash` | Read the questions about a result | `GET /v1/projects/:projectId/questions/:kind/:subjectId` | runs:read + evidence:read + models:read | domain_project_questions | `project-questions-browser-check.mjs` | connected |
+| `/reviews/cash` | Ask, answer or close a question about a result | `POST /v1/projects/:projectId/questions/:kind/:subjectId` | runs:read + evidence:read + models:read; the service limits who may answer | domain_project_questions | `project-questions-browser-check.mjs` | connected |
 | `/reviews/record` | Open a review record | `GET /v1/governance/reviews/:id` | requester, named reviewer or oversight role | governance_reviews, governance_events | `governance-review-browser-check.mjs` | connected |
 | `/reviews/record` | Ask for a new review | `POST /v1/governance/reviews` | owner, admin, analyst, developer | governance_reviews | `governance-actions-browser-check.mjs` | connected |
 | `/reviews/record` | Record a decision | `POST /v1/governance/reviews/:id/decisions` | named reviewer, never the requester | governance_events | `governance-actions-browser-check.mjs` | connected |
@@ -118,6 +121,18 @@ wherever a permission such as `runs:read` is named.
 | `/data/uploads` | List stored views of a past moment | `GET /v1/projects/:projectId/dated-views` | datasets:read | domain_dated_views | `dataset-uploads-browser-check.mjs` | connected |
 | `/data/uploads` | Open a stored view | `GET /v1/projects/:projectId/dated-views/:viewId` | datasets:read | domain_dated_views, domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
 | `/data/uploads` | Store what was known at a past moment | `POST /v1/projects/:projectId/dated-views` | datasets:write | domain_dated_views, domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/setup` | List projects | `GET /v1/projects` | a current grant | projects | `dataset-setup-browser-check.mjs` | connected |
+| `/data/setup` | Read the project's datasets, their terms and who may send files | `GET /v1/projects/:projectId/dataset-setup` | datasets:read | domain_datasets, domain_dataset_policies, domain_dataset_provider_grants | `dataset-setup-browser-check.mjs` | connected |
+| `/data/setup` | See what uses a dataset | `GET /v1/projects/:projectId/dataset-setup/datasets/:datasetId/uses` | datasets:read | domain_dataset_snapshots and the records that use them | `dataset-setup-browser-check.mjs` | connected |
+| `/data/setup` | Say who may send files, and until when | `POST /v1/projects/:projectId/dataset-setup/senders` | datasets:read; owner or administrator | domain_dataset_provider_grants | `dataset-setup-browser-check.mjs` | connected |
+| `/data/setup` | Create a dataset | `POST /v1/projects/:projectId/dataset-setup/datasets` | datasets:read + datasets:write; a named sender | domain_datasets, domain_dataset_policies | `dataset-setup-browser-check.mjs` | connected |
+| `/data/setup` | Change or end the terms of a dataset | `POST /v1/projects/:projectId/dataset-setup/datasets/:datasetId/terms` | datasets:read + datasets:write; a named sender. An owner or administrator may end them too | domain_dataset_policies | `dataset-setup-browser-check.mjs` | connected |
+| `/data/cash-plan` | List projects | `GET /v1/projects` | a current grant | projects | `cash-data-browser-check.mjs` | connected |
+| `/data/cash-plan` | Read the models, accepted files and requests | `GET /v1/projects/:projectId/cash-data` | datasets:read + models:read | domain_cash_data_changes, domain_dataset_snapshots | `cash-data-browser-check.mjs` | connected |
+| `/data/cash-plan` | Ask to use accepted files in a model | `POST /v1/projects/:projectId/cash-data/requests` | datasets:read + models:read + models:write | domain_cash_data_changes | `cash-data-browser-check.mjs` | connected |
+| `/data/cash-plan` | Decide on a request | `POST /v1/projects/:projectId/cash-data/requests/:changeId/decisions` | datasets:read + models:read + results:review; not the person who asked or sent the file | domain_cash_data_changes | `cash-data-browser-check.mjs` | connected |
+| `/data/cash-plan` | End the use of a file | `POST /v1/projects/:projectId/cash-data/policies/:policyId/end` | datasets:read + models:read + models:write or results:review | domain_cash_data_changes | `cash-data-browser-check.mjs` | connected |
+| `/data/cash-plan` | Calculate a cash result | `POST /v1/financial/cash-runs` | runs:write + runs:read + evidence:write + evidence:read | domain_cash_runs | `cash-data-browser-check.mjs` | connected |
 | `/reports/institutional` | List cash projects | `GET /v1/financial/cash-projects` | models:read + runs:read | domain_cash_runs, domain_project_grants | `institutional-reports-browser-check.mjs` | connected |
 | `/reports/institutional` | List reports | `GET /v1/projects/:projectId/reports` | runs:read + evidence:read + models:read | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
 | `/reports/institutional` | Prepare a report from an approved run | `POST /v1/projects/:projectId/reports` | runs:read + evidence:read + models:read + evidence:write | domain_report_records, domain_cash_runs | `institutional-reports-browser-check.mjs` | connected |
@@ -179,6 +194,31 @@ wherever a permission such as `runs:read` is named.
 | `/funding/applications` | Record what was sent to the funder | `POST /v1/projects/:projectId/funding/applications/:applicationId/submissions` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
 | `/funding/applications` | Set the duties of an award | `POST /v1/projects/:projectId/funding/applications/:applicationId/obligations` | runs:read + evidence:read + evidence:write | domain_funding_records | `funding-records-browser-check.mjs` | connected |
 | `/funding/applications` | Update or review a duty | `POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events` | runs:read + evidence:read + evidence:write; a review needs results:review | domain_funding_records | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Read the calls for grants, the project's facts and its decisions | `GET /v1/projects/:projectId/funding/grants` | runs:read + evidence:read | domain_grant_records | `grant-shortlist-browser-check.mjs` | connected |
+| `/funding/applications` | Compare the calls with a funding gap | `GET /v1/projects/:projectId/funding/grants/comparisons/:gapId` | runs:read + evidence:read | domain_grant_records, domain_funding_gaps | `grant-shortlist-browser-check.mjs` | connected |
+| `/funding/applications` | Save the project's facts | `POST /v1/projects/:projectId/funding/grants/facts` | runs:read + evidence:read + evidence:write | domain_grant_records | `grant-shortlist-browser-check.mjs` | connected |
+| `/funding/applications` | Save a call or a new reading of its notice | `POST /v1/projects/:projectId/funding/grants/calls` | runs:read + evidence:read + evidence:write | domain_grant_records | `grant-shortlist-browser-check.mjs` | connected |
+| `/funding/applications` | Record what to do about a call | `POST /v1/projects/:projectId/funding/grants/decisions` | runs:read + evidence:read + evidence:write | domain_grant_records | `grant-shortlist-browser-check.mjs` | connected |
+| `/funding/applications` | Save or remove a search | `POST /v1/projects/:projectId/funding/grants/searches` | runs:read + evidence:read + evidence:write | domain_grant_records | `grant-shortlist-browser-check.mjs` | connected |
+| `/funding/applications` | Read the compared ways to close a gap | `GET /v1/projects/:projectId/funding/gaps/:gapId/comparisons` | runs:read + evidence:read | domain_financing_comparisons | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | Compare ways to close a gap | `POST /v1/projects/:projectId/funding/gaps/:gapId/comparisons` | runs:read + evidence:read + evidence:write | domain_financing_comparisons | `funding-records-browser-check.mjs` | connected |
+| `/funding/applications` | List the questions waiting for the person | `GET /v1/questions` | own questions | domain_project_questions | `project-questions-browser-check.mjs` | connected |
+| `/funding/applications` | Read the questions about an application | `GET /v1/projects/:projectId/questions/:kind/:subjectId` | runs:read + evidence:read; a person who takes part in the application | domain_project_questions | `project-questions-browser-check.mjs` | connected |
+| `/funding/applications` | Ask, answer or close a question | `POST /v1/projects/:projectId/questions/:kind/:subjectId` | runs:read + evidence:read; the service limits who may answer | domain_project_questions | `project-questions-browser-check.mjs` | connected |
+| `/funding/awards` | List projects | `GET /v1/projects` | a current grant | projects | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Read the awards, costs and reports | `GET /v1/projects/:projectId/funding/awards` | runs:read + evidence:read | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Record the terms of an award | `POST /v1/projects/:projectId/funding/awards/terms` | runs:read + evidence:read + evidence:write | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Record or void money received | `POST /v1/projects/:projectId/funding/awards/receipts` | runs:read + evidence:read + evidence:write | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Record, change or withdraw a cost | `POST /v1/projects/:projectId/funding/awards/expenses` | runs:read + evidence:read + evidence:write | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Charge a cost to an award | `POST /v1/projects/:projectId/funding/awards/charges` | runs:read + evidence:read + evidence:write | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Prepare a report to the funder | `POST /v1/projects/:projectId/funding/awards/reports` | runs:read + evidence:read + evidence:write | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Decide on a report | `POST /v1/projects/:projectId/funding/awards/reviews` | runs:read + evidence:read + results:review; not one of its authors | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/awards` | Save the files of an approved report | `POST /v1/projects/:projectId/funding/awards/copies` | runs:read + evidence:read + evidence:write | domain_award_records | `award-accounts-browser-check.mjs` | connected |
+| `/funding/sponsored` | List projects | `GET /v1/projects` | a current grant | projects | `sponsored-work-browser-check.mjs` | connected |
+| `/funding/sponsored` | Read the offers, the work and the amounts | `GET /v1/projects/:projectId/funding/sponsored` | runs:read + evidence:read | domain_sponsored_records | `sponsored-work-browser-check.mjs` | connected |
+| `/funding/sponsored` | Save the terms of an offer | `POST /v1/projects/:projectId/funding/sponsored/offers` | runs:read + evidence:read + evidence:write; only the sponsor | domain_sponsored_records | `sponsored-work-browser-check.mjs` | connected |
+| `/funding/sponsored` | Record a step of the work | `POST /v1/projects/:projectId/funding/sponsored/work` | runs:read + evidence:read + evidence:write; a decision needs results:review | domain_sponsored_records | `sponsored-work-browser-check.mjs` | connected |
+| `/funding/sponsored` | Record or void an amount | `POST /v1/projects/:projectId/funding/sponsored/amounts` | runs:read + evidence:read + evidence:write | domain_sponsored_records | `sponsored-work-browser-check.mjs` | connected |
 | `/governance/controls` | Read the register | `GET /v1/projects/:projectId/control-register` | runs:read + evidence:read | domain_control_records | `control-register-browser-check.mjs` | connected |
 | `/governance/controls` | Read the register's history | `GET /v1/projects/:projectId/control-register/audit` | runs:read + evidence:read + evidence:write, or results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
 | `/governance/controls` | Record an obligation | `POST /v1/projects/:projectId/control-register/obligations` | runs:read + evidence:read + evidence:write; a decision needs results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
@@ -189,6 +229,9 @@ wherever a permission such as `runs:read` is named.
 | `/governance/controls` | Approve a time-limited exception | `POST /v1/projects/:projectId/control-register/controls/:controlId/exceptions` | runs:read + evidence:read + results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
 | `/governance/controls` | Record a step of a failed test | `POST /v1/projects/:projectId/control-register/controls/:controlId/case-steps` | runs:read + evidence:read + evidence:write; a retest or closing needs results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
 | `/governance/controls` | Limit what a reader sees | `POST /v1/projects/:projectId/control-register/readers/:userId` | runs:read + evidence:read + results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Ask somebody for evidence | `POST /v1/projects/:projectId/control-register/controls/:controlId/requests` | runs:read + evidence:read + evidence:write or results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Take a request back | `POST /v1/projects/:projectId/control-register/controls/:controlId/request-withdrawals` | runs:read + evidence:read + evidence:write or results:review | domain_control_records | `control-register-browser-check.mjs` | connected |
+| `/governance/controls` | Save the register as a file | `POST /v1/projects/:projectId/control-register/files` | runs:read + evidence:read | domain_control_records | `control-register-browser-check.mjs` | connected |
 | `/workspace/model-uses` | Read who is signed in | `WEB GET /api/workspace/access` | organization session | memberships, domain_project_grants | `project-model-uses-browser-check.mjs` | connected |
 | `/workspace/model-uses` | List the models in use | `GET /v1/projects/:projectId/model-uses` | models:read | domain_model_uses | `project-model-uses-browser-check.mjs` | connected |
 | `/workspace/model-uses` | Read one model use | `GET /v1/projects/:projectId/model-uses/:id` | models:read | domain_model_uses, domain_model_use_events | `project-model-uses-browser-check.mjs` | connected |
@@ -236,6 +279,10 @@ These are the words on the page, or the start of them.
 | `/funding/applications` | organization session | Loading… | No application yet. | Not done |
 | `/governance/controls` | organization session | Loading… | Nothing is recorded yet. | Not done |
 | `/workspace/model-uses` | organization session | Reading the register… | No model use is registered in this project yet. | unavailable |
+| `/data/setup` | organization session | Loading… | No datasets yet. | Not done |
+| `/data/cash-plan` | organization session | Loading… | No results yet. | Not done |
+| `/funding/awards` | organization session | Loading… | No award yet | Not done |
+| `/funding/sponsored` | organization session | Loading… | not shown | Not done |
 
 ## Not connected yet
 
