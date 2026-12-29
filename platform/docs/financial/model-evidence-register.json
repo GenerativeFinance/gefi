@@ -12,23 +12,23 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 74,
-    "experimentPassed": 73,
+    "withExperiment": 75,
+    "experimentPassed": 74,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 4,
+    "referenceStudiesOnly": 3,
     "noAdmittedEvidence": 14,
-    "declaredVersions": 218,
+    "declaredVersions": 219,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 56,
+    "modelsWithRoutedApiVersion": 57,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 213,
+    "versionsOwnerUnassigned": 214,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -5589,15 +5589,29 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "012a52b13bfb4bff4cafcbc31ee9a590d3b2321ee8fa67f2a024a79b3030c6a2",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
+        {
+          "studyId": "multifactor-ranking-120-2026-12-29",
+          "status": "passed"
+        },
         {
           "studyId": "multifactor-ranking-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "multifactor-ranking-120-2026-12-29",
         "multifactor-ranking-2026-12-04"
       ],
       "declaredVersions": [
@@ -5605,7 +5619,7 @@
           "version": "multifactor-ranking-1.0.0",
           "file": "multifactor-ranking-1.0.0.json",
           "sha256": "c1f188f1843426ffe2b8123403085e3f9e9fe73e1fa8cb200d1547ff479fa0b6",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -5615,12 +5629,24 @@
           "version": "multifactor-ranking-1.1.0",
           "file": "multifactor-ranking-1.1.0.json",
           "sha256": "ca24f670f501ac39b04bfb4414eff7ccef3449066c9e79e7dae9747f5ee22c5f",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
           "ownerRecords": [
             "multifactor-ranking-1.1.0.json"
+          ]
+        },
+        {
+          "version": "multifactor-ranking-1.2.0",
+          "file": "multifactor-ranking-1.2.0.json",
+          "sha256": "131c354c478951fc17ceb2b4e9a94c740c5ae995d29b08315723e159649865ca",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "multifactor-ranking-1.2.0.json"
           ]
         }
       ],
@@ -5639,7 +5665,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "multifactor-ranking-1_2_0"
+      ],
       "issue": 179,
       "owner": "unassigned"
     },
