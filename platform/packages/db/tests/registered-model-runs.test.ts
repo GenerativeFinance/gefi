@@ -133,11 +133,10 @@ if (!database) {
     const user = randomUUID(), subject = "github|14201";
     const headers = { Authorization: "Bearer gho_registeredModels", "Content-Type": "application/json" };
     const sql = postgres(database), repo = postgresRepository(database);
-    // Each request reads the whole stored history of its organization. Five models share one project, so that the history stays short.
-    const MODELS_PER_PROJECT = 5;
-    let studies = 0, model: string, app: ReturnType<typeof createApp>, projectId: string;
+    // Each request reads the whole stored history of its organization, so every study has an organization and a project of its own.
+    // Nothing is shared between two studies, so Vitest may run five at a time.
     let producers: NonNullable<Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>>, appFor: (organization: string) => Promise<ReturnType<typeof createApp>>;
-    const post = (path: string, key: string, body: unknown) =>
+    const poster = (app: ReturnType<typeof createApp>) => (path: string, key: string, body: unknown) =>
       app.request(path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
 
     beforeAll(async () => {
@@ -153,14 +152,12 @@ if (!database) {
       await sql`insert into users(id,email,display_name,identity_subject) values (${user},'registered-models@example.test','Owner',${subject})`;
     }, 60_000);
     async function openProject() {
-      const org = randomUUID();
-      model = randomUUID();
-      app = await appFor(org);
-      await sql`insert into organizations(id,name,slug) values (${org},'Registered models',${`registered-models-${studies}`})`;
+      const org = randomUUID(), model = randomUUID(), app = await appFor(org), post = poster(app);
+      await sql`insert into organizations(id,name,slug) values (${org},'Registered models',${`registered-models-${org}`})`;
       await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
       const project = await post("/v1/projects", "registered-models", { name: "Registered models" });
       expect(project.status).toBe(201);
-      ({ projectId } = await project.json());
+      const { projectId } = await project.json() as { projectId: string };
       await repo.transaction(org, async state => {
         const content = '{"fixture":"registered-models"}', sha = hash(content), artifact = randomUUID(), stamp = new Date();
         state.models.push({ id: model, organizationId: org, projectId, name: "Registered models", version: 1, status: "draft",
@@ -169,13 +166,14 @@ if (!database) {
           sha256: sha, mediaType: "application/json", createdBy: user, createdAt: stamp });
         state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: sha, artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
       });
+      return { app, post, model, projectId };
     }
     afterAll(async () => { await Promise.all([repo.close(), sql.end()]); });
 
     it("pins each model's evidence to its declared producer", verifyPins);
 
     async function runStudy(member: Model) {
-      if (studies++ % MODELS_PER_PROJECT === 0) await openProject();
+      const { app, post, model, projectId } = await openProject();
       const { experiment, versionId } = member, cases = casesOf(member), base = `/v1/projects/${projectId}/model-registry/${versionId}`;
       let sent = 0;
       const run = (input: Input, proofRequired = false) =>
@@ -227,133 +225,133 @@ if (!database) {
       return seen;
     }
     // Literal titles: ci/run.py's POSTGRES_LIVE_CASES names them.
-    it("GF-M29 returns its recorded study's results", async () => {
+    it.concurrent("GF-M29 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[0]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M30 returns its recorded study's results", async () => {
+    it.concurrent("GF-M30 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[1]!)).toEqual({ passed: 4, blocked: 0, refused: 3 });
     }, 120_000);
-    it("GF-M42 returns its recorded study's results", async () => {
+    it.concurrent("GF-M42 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[2]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M43 returns its recorded study's results", async () => {
+    it.concurrent("GF-M43 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[3]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M45 returns its recorded study's results", async () => {
+    it.concurrent("GF-M45 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[4]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M46 returns its recorded study's results", async () => {
+    it.concurrent("GF-M46 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[5]!)).toEqual({ passed: 3, blocked: 2, refused: 2 });
     }, 120_000);
-    it("GF-M47 returns its recorded study's results", async () => {
+    it.concurrent("GF-M47 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[6]!)).toEqual({ passed: 4, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M28 returns its recorded study's results", async () => {
+    it.concurrent("GF-M28 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[7]!)).toEqual({ passed: 3, blocked: 2, refused: 2 });
     }, 120_000);
-    it("GF-M49 returns its recorded study's results", async () => {
+    it.concurrent("GF-M49 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[8]!)).toEqual({ passed: 4, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M83 returns its recorded study's results", async () => {
+    it.concurrent("GF-M83 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[9]!)).toEqual({ passed: 5, blocked: 1, refused: 1 });
     }, 120_000);
-    it("GF-M90 returns its recorded study's results", async () => {
+    it.concurrent("GF-M90 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[10]!)).toEqual({ passed: 10, blocked: 6, refused: 3 });
     }, 120_000);
-    it("GF-M21 returns its recorded study's results", async () => {
+    it.concurrent("GF-M21 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[11]!)).toEqual({ passed: 4, blocked: 2, refused: 3 });
     }, 120_000);
-    it("GF-M22 returns its recorded study's results", async () => {
+    it.concurrent("GF-M22 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[12]!)).toEqual({ passed: 6, blocked: 1, refused: 1 });
     }, 120_000);
-    it("GF-M23 returns its recorded study's results", async () => {
+    it.concurrent("GF-M23 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[13]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M61 returns its recorded study's results", async () => {
+    it.concurrent("GF-M61 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[14]!)).toEqual({ passed: 8, blocked: 3, refused: 1 });
     }, 120_000);
-    it("GF-M65 returns its recorded study's results", async () => {
+    it.concurrent("GF-M65 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[15]!)).toEqual({ passed: 2, blocked: 0, refused: 0 });
     }, 120_000);
-    it("GF-M86 returns its recorded study's results", async () => {
+    it.concurrent("GF-M86 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[16]!)).toEqual({ passed: 8, blocked: 5, refused: 1 });
     }, 120_000);
-    it("GF-M89 returns its recorded study's results", async () => {
+    it.concurrent("GF-M89 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[17]!)).toEqual({ passed: 15, blocked: 17, refused: 0 });
     }, 120_000);
-    it("GF-M36 returns its recorded study's results", async () => {
+    it.concurrent("GF-M36 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[18]!)).toEqual({ passed: 4, blocked: 0, refused: 3 });
     }, 120_000);
-    it("GF-M35 returns its recorded study's results", async () => {
+    it.concurrent("GF-M35 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[19]!)).toEqual({ passed: 6, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M34 returns its recorded study's results", async () => {
+    it.concurrent("GF-M34 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[20]!)).toEqual({ passed: 5, blocked: 0, refused: 3 });
     }, 120_000);
-    it("GF-M37 returns its recorded study's results", async () => {
+    it.concurrent("GF-M37 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[21]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M41 returns its recorded study's results", async () => {
+    it.concurrent("GF-M41 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[22]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M33 returns its recorded study's results", async () => {
+    it.concurrent("GF-M33 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[23]!)).toEqual({ passed: 4, blocked: 0, refused: 3 });
     }, 120_000);
-    it("GF-M40 returns its recorded study's results", async () => {
+    it.concurrent("GF-M40 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[24]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
     }, 120_000);
-    it("GF-M02 returns its recorded study's results", async () => {
+    it.concurrent("GF-M02 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[25]!)).toEqual({ passed: 8, blocked: 2, refused: 0 });
     }, 120_000);
-    it("GF-M70 returns its recorded study's results", async () => {
+    it.concurrent("GF-M70 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[26]!)).toEqual({ passed: 5, blocked: 5, refused: 0 });
     }, 120_000);
-    it("GF-M07 returns its recorded study's results", async () => {
+    it.concurrent("GF-M07 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[27]!)).toEqual({ passed: 4, blocked: 5, refused: 1 });
     }, 120_000);
-    it("GF-M60 returns its recorded study's results", async () => {
+    it.concurrent("GF-M60 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[28]!)).toEqual({ passed: 5, blocked: 1, refused: 1 });
     }, 120_000);
-    it("GF-M75 returns its recorded study's results", async () => {
+    it.concurrent("GF-M75 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[29]!)).toEqual({ passed: 8, blocked: 5, refused: 2 });
     }, 120_000);
-    it("GF-M73 returns its recorded study's results", async () => {
+    it.concurrent("GF-M73 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[30]!)).toEqual({ passed: 12, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M58 returns its recorded study's results", async () => {
+    it.concurrent("GF-M58 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[31]!)).toEqual({ passed: 14, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M57 returns its recorded study's results", async () => {
+    it.concurrent("GF-M57 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[32]!)).toEqual({ passed: 9, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M50 returns its recorded study's results", async () => {
+    it.concurrent("GF-M50 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[33]!)).toEqual({ passed: 11, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M08 returns its recorded study's results", async () => {
+    it.concurrent("GF-M08 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[34]!)).toEqual({ passed: 6, blocked: 1, refused: 3 });
     }, 120_000);
-    it("GF-M04 returns its recorded study's results", async () => {
+    it.concurrent("GF-M04 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[35]!)).toEqual({ passed: 9, blocked: 1, refused: 4 });
     }, 120_000);
-    it("GF-M53 returns its recorded study's results", async () => {
+    it.concurrent("GF-M53 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[36]!)).toEqual({ passed: 12, blocked: 1, refused: 3 });
     }, 120_000);
-    it("GF-M55 returns its recorded study's results", async () => {
+    it.concurrent("GF-M55 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[37]!)).toEqual({ passed: 13, blocked: 1, refused: 3 });
     }, 120_000);
-    it("GF-M14 returns its recorded study's results", async () => {
+    it.concurrent("GF-M14 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[38]!)).toEqual({ passed: 12, blocked: 2, refused: 2 });
     }, 120_000);
-    it("GF-M09 returns its recorded study's results", async () => {
+    it.concurrent("GF-M09 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[39]!)).toEqual({ passed: 17, blocked: 1, refused: 2 });
     }, 120_000);
-    it("GF-M13 returns its recorded study's results", async () => {
+    it.concurrent("GF-M13 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[40]!)).toEqual({ passed: 14, blocked: 9, refused: 2 });
     }, 120_000);
-    it("GF-M03 returns its recorded study's results", async () => {
+    it.concurrent("GF-M03 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[41]!)).toEqual({ passed: 22, blocked: 3, refused: 2 });
     }, 120_000);
-    it("GF-M05 returns its recorded study's results", async () => {
+    it.concurrent("GF-M05 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[42]!)).toEqual({ passed: 19, blocked: 2, refused: 4 });
     }, 120_000);
   });
