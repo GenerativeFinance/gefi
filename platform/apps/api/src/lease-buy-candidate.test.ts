@@ -30,7 +30,7 @@ function runIsolated(input: Record<string, unknown>, dependencies: readonly stri
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-describe("GF-M47 dispatch candidate (#159)", () => {
+describe("GF-M47 pins and output rule (#159)", () => {
   it("pins the current declaration and module bytes", () => {
     expect(sha256(readFileSync(join(quant, "declarations", `${candidate.tag}.json`)))).toBe(candidate.declarationDigest);
     for (const [name, hash] of Object.entries(candidate.moduleHashes)) expect(sha256(source(name)), name).toBe(hash);
@@ -90,9 +90,13 @@ describe("GF-M47 dispatch candidate (#159)", () => {
     expect(() => runIsolated(reference.cases[0]!.input, ["discounting"])).toThrow(/No module named 'gefi_quant\.debt'/);
   });
 
-  it("is a validated candidate, not an active version: the dispatcher does not offer it (queue 02-044)", () => {
-    expect(supportsValuationVersion(candidate.versionId)).toBe(false);
-    expect(producerFile).not.toContain(candidate.versionId);
+  it("is offered by the dispatcher with exactly these pins", () => {
+    expect(supportsValuationVersion(candidate.versionId)).toBe(true);
+    const start = producerFile.indexOf(`"${candidate.versionId}": {`), entry = producerFile.slice(start, producerFile.indexOf("\n  },", start));
+    for (const pin of [`sourceRevision: "${candidate.sourceRevision}"`, `definitionId: "${candidate.definitionId}"`, `module: "${candidate.module}"`,
+      `entry: "${candidate.entry}"`, `tag: "${candidate.tag}"`, `declarationDigest: "${candidate.declarationDigest}"`,
+      `dependencies: ${JSON.stringify(candidate.dependencies).replaceAll(",", ", ")}`]) expect(entry).toContain(pin);
+    expect(producerFile).toContain(`lease_buy: "${candidate.moduleHashes.lease_buy}"`);
   });
 
   it.each([

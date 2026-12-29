@@ -12,6 +12,7 @@ import {
 import { datasetRunMessage as message, snapshotTimingWords, answerWords, askFailureWords } from "@/lib/m8/dataset-run-selection-messages";
 import type { Outcome } from "@/lib/m8/project-model-registry";
 import { readProjectModelVersion, readProjectRegistry } from "@/lib/m8/project-model-registry";
+import { useProjectLabels } from "./use-project-names";
 import { NO_ANSWER, SIGNED_OUT, SIGN_IN_OPTIONS, serviceAnswer } from "@/lib/m8/service-state-copy";
 
 const field = "min-h-11 rounded border border-slate-500 bg-slate-900 px-3 py-2 text-slate-100";
@@ -84,19 +85,28 @@ function ReadMessage({ state, refresh }: { state: Outcome<unknown> | null; refre
   </div>;
 }
 
-export function DatasetRunSelector() {
+/** `linked` is the project that the address names. The address keeps each later choice, so a reload or a link opens it again. */
+export function DatasetRunSelector({ linked = null }: { linked?: string | null }) {
   const access = useRead(readDatasetRunAccess);
-  const [project, selectProject] = useState("");
+  const [project, setProject] = useState(linked ?? "");
+  const selectProject = useCallback((id: string) => {
+    setProject(id);
+    const address = new URL(window.location.href);
+    if (id) address.searchParams.set("project", id); else address.searchParams.delete("project");
+    window.history.replaceState(null, "", address);
+  }, []);
   const data = access.state?.kind === "ok" ? access.state.data : undefined;
   const scope = useMemo(() => data?.projectIds.includes(project)
     ? { tenantId: data.organizationId, projectId: project }
     : null, [data, project]);
+  const labels = useProjectLabels(data?.projectIds);
   return <div className="space-y-4">
     <ReadState {...access} />
     {data && <section className={section} aria-label="Project access">
       {data.projectIds.length ? <Select label="Project" value={scope ? project : ""} choose={selectProject}>
-        {data.projectIds.map(id => <option key={id}>{id}</option>)}
+        {data.projectIds.map(id => <option key={id} value={id}>{labels.label(id)}</option>)}
       </Select> : <p>No projects are currently available to this session.</p>}
+      {project && !scope && <p role="status" className="break-words">You cannot open project {project} now. Choose another one.</p>}
       <button className={button} type="button" onClick={() => { selectProject(""); access.refresh(); }}>Recheck workspace access</button>
     </section>}
     {scope && data && <ProjectSelection key={JSON.stringify([scope, data.userId])} scope={scope}

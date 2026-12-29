@@ -15,6 +15,19 @@
       "last_true_pass": null
     },
     {
+      "script": "access-control-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "access-states-browser-check.mjs",
       "package_script": [
         "test:access-states-browser"
@@ -36,6 +49,17 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "address-values-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-14",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -108,6 +132,19 @@
     },
     {
       "script": "audit-activity-scope-change-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "audit-exports-browser-check.mjs",
       "package_script": [],
       "needs": [
         "FIXTURE_URL"
@@ -254,6 +291,17 @@
       "last_true_pass": null
     },
     {
+      "script": "closed-state-focus-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-14",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "collaboration-browser-check.mjs",
       "package_script": [
         "test:collaboration-browser"
@@ -346,6 +394,17 @@
       "last_true_pass": null
     },
     {
+      "script": "contact-form-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "content-policy-browser-check.mjs",
       "package_script": [
         "test:content-policy-browser"
@@ -371,6 +430,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-02",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "control-register-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -791,6 +863,19 @@
       "last_true_pass": null
     },
     {
+      "script": "funding-records-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "g06-regulator-browser-check.mjs",
       "package_script": [
         "test:g06-regulator-browser"
@@ -917,6 +1002,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-04",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "institutional-rehearsal-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -1301,6 +1399,23 @@
       "last_true_pass": null
     },
     {
+      "script": "model-run-browser-check.mjs",
+      "package_script": [
+        "test:model-run-browser"
+      ],
+      "needs": [
+        "GEFI_MODEL_RUN_DATABASE_URL",
+        "GEFI_MODEL_RUN_PYTHON",
+        "WEB_TEST_PORT"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs GEFI_MODEL_RUN_DATABASE_URL, GEFI_MODEL_RUN_PYTHON, WEB_TEST_PORT: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "modules-browser-check.mjs",
       "package_script": [
         "test:modules-browser"
@@ -1325,6 +1440,28 @@
       "last_true_pass": null
     },
     {
+      "script": "navigation-wake-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "not-found-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "numeric-alignment-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -1343,6 +1480,17 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-06",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "organisation-people-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -1554,6 +1702,32 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-self-hosted",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "project-model-uses-browser-check.mjs",
+      "package_script": [
+        "test:project-model-uses-browser"
+      ],
+      "needs": [
+        "WEB_TEST_PORT"
+      ],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "project-people-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -1907,6 +2081,17 @@
       "last_true_pass": null
     },
     {
+      "script": "round-pack-selection-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "route-recovery-browser-check.mjs",
       "package_script": [
         "test:route-recovery-browser"
@@ -2129,6 +2314,17 @@
       "last_true_pass": null
     },
     {
+      "script": "service-shell-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-14",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "services-skip-link-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -2184,6 +2380,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-14",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "token-usage-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -2299,6 +2508,7 @@
       "script": "workspace-access-browser-check.mjs",
       "package_script": [],
       "needs": [
+        "WEB_SHOTS",
         "WEB_TEST_PORT"
       ],
       "runner": "self_hosted",

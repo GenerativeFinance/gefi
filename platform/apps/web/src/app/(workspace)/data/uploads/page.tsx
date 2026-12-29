@@ -4,7 +4,7 @@ import { Shell } from "@/components/m8/shell";
 export const metadata = { title: "Files for a dataset — GeFi" };
 
 export default function DatasetUploadsPage() {
-  return <Shell active="data" crumbs={["Data", "Files for a dataset"]} role="Project member" serviceScope axes={[
+  return <Shell active="dataset-uploads" crumbs={["Data", "Files for a dataset"]} role="Project member" serviceScope axes={[
     { icon: "db", label: "Data", value: "Synthetic files only" },
     { icon: "shield", label: "Review", value: "A second person accepts each file" },
     { icon: "flag", label: "Environment", value: "Owner API · deployment not asserted" },

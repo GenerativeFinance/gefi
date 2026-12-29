@@ -1,18 +1,26 @@
 import postgres from "postgres";
+import { CONNECTION_LIMITS, connectionLimits, type ConnectionLimits } from "./connection-limits";
+import { QUEUE_LIMITS, tenantTurns, type Admission, type AdmissionCounts, type QueueLimits } from "./admission";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
+import { tenantReads, type ReadAs } from "./tenant-reads";
 
-/** A request-scoped unit of work. No live state is cached between requests. */
+/** A request-scoped unit of work. No live state is cached between requests. `admission` belongs to the first one of a request only:
+ * later ones store what was already done, so a caller who leaves must not stop them. */
 export interface Repository {
   readonly kind: "postgres" | "memory";
-  transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, also allowed to write projects and grants (#1276). Only administration routes use it. */
-  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, also allowed to write memberships, invitations and grants (#1276). Only the member routes use it. */
-  administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
+  administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, with the bytes of uploaded files (#1536). They commit or roll back with the upload's history. */
   withUploadObjects?<T>(tenantId: string | null, work: (state: MemoryStore, objects: UploadObjects) => Promise<T>): Promise<T>;
+  /** A read-only unit of work with one caller's access rows and named, bounded reads (#2307). PostgreSQL only. */
+  readAs?: ReadAs;
   personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
+  /** How many units of work wait and were refused in this process. PostgreSQL only. */
+  queueCounts?(): AdmissionCounts;
   close(): Promise<void>;
 }
 
@@ -98,12 +106,13 @@ const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpda
 export const repositoryRules = { tables, appendOnly,
   operatorOnly: new Set<Key>([...projectAuthority, "users", ...memberAuthority, "billingProducts", "modelPrivacyPolicies"]) } as const;
 
-export function postgresRepository(connectionString: string): Repository {
-  const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
+export function postgresRepository(connectionString: string, limits: ConnectionLimits = CONNECTION_LIMITS, queue: QueueLimits = QUEUE_LIMITS): Repository {
+  const client = postgres(connectionString, { max: 10, connection: connectionLimits(limits), transform: { column: postgres.camel.column } });
+  const turn = tenantTurns(limits.waitForLock, queue);
   const unitOfWork = (writable: ReadonlySet<Key>) =>
-    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
+    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>, admission?: Admission): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
-      const result = await client.begin("isolation level read committed", async (sql) => {
+      const result = await turn(tenantId, () => client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
         // READ COMMITTED snapshots are acquired AFTER the lock is held.
         await sql`select pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text, 59))`;
@@ -185,7 +194,7 @@ export function postgresRepository(connectionString: string): Repository {
           }
         }
         return value;
-      });
+      }), admission);
       return result as T;
     };
   return {
@@ -194,7 +203,9 @@ export function postgresRepository(connectionString: string): Repository {
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
     withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
-    personal: personalUnitOfWork(client),
+    readAs: tenantReads(client, turn),
+    personal: personalUnitOfWork(client, turn),
+    queueCounts: turn.counts,
     async close() { await client.end(); },
   };
 }

@@ -6,6 +6,8 @@ from unittest.mock import patch
 
 import execution_holdout_readback as readback
 import execution_holdout_study as study
+# Loaded before the patches below: a first import inside them would keep the patched trainer in this module for every later test.
+import gefi_quant.execution_stress  # noqa: F401
 
 
 class ExecutionHoldoutRetainedTests(unittest.TestCase):

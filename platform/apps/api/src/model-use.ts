@@ -53,6 +53,8 @@ const openCase = (events: ModelUseEventRow[]) => {
   return suspended && !events.some(event => event.kind === "reinstated" && event.caseId === suspended.id) ? suspended : undefined;
 };
 const lastDecision = (events: ModelUseEventRow[]) => last(events, "validated", "reinstated");
+/** The exceptions a decision depends on. One that had already lapsed was in front of the validator who made it. */
+const lapsing = (use: ModelUseRow, decision: ModelUseEventRow) => recordOf(use).exceptions.filter(row => new Date(row.expiresAt) > decision.createdAt);
 /** An open case about the version itself, rather than about one use's own approval or upstream. */
 const versionSuspended = (events: ModelUseEventRow[]) => {
   const current = openCase(events);
@@ -68,6 +70,25 @@ function statusOf(state: MemoryStore, use: ModelUseRow): Status {
   // A use can only name uses registered before it, so this ends.
   const upstream = recordOf(use).dependencies.upstreamUseIds.map(id => state.modelUses.find(row => row.id === id)!);
   return upstream.every(row => statusOf(state, row) === "active") ? "active" : "upstream_unavailable";
+}
+
+/**
+ * Why a project may not start a new run of this version, or null. A fault of the version itself stops every run of it. Without
+ * one, runs stop when no validated use is current any more: each has an open case, or its evidence or review date has passed.
+ * A version that nobody registered a use for, or validated yet, depends on its activation alone. Reads only: opening the case
+ * for a passed date stays with the register.
+ */
+export function versionUseStop(state: MemoryStore, scope: Scope, versionId: string, capability: string, now: Date) {
+  const uses = state.modelUses.filter(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
+    row.versionId === scopedDomainId(scope.projectId, versionId)).map(use => ({ use, events: history(state, use) }));
+  if (uses.some(({ events }) => versionSuspended(events))) return "model_version_suspended" as const;
+  const validated = uses.filter(({ use, events }) => use.capability === capability && lastDecision(events));
+  const current = validated.some(({ use, events }) => {
+    const decision = lastDecision(events)!, { evidenceExpiresAt, nextReviewAt } = decision.body as Decision;
+    const ends = [evidenceExpiresAt, nextReviewAt, ...lapsing(use, decision).map(row => row.expiresAt)];
+    return !openCase(events) && ends.every(end => Date.parse(end) > now.getTime());
+  });
+  return validated.length && !current ? "model_use_not_current" as const : null;
 }
 
 /** The source hashes a new observation must match: those registered, then those a remediation accepted. */
@@ -192,10 +213,8 @@ export function createModelUses(repository: Repository, principal: VerifiedDomai
       const body = decision.body as Decision, triggers: Trigger[] = [];
       if (Date.parse(body.evidenceExpiresAt) <= now.getTime()) triggers.push({ kind: "evidence_expired", detail: { expiredAt: body.evidenceExpiresAt } });
       if (Date.parse(body.nextReviewAt) <= now.getTime()) triggers.push({ kind: "review_missed", detail: { dueAt: body.nextReviewAt } });
-      for (const exception of recordOf(use).exceptions) {
-        // One that had already lapsed was in front of the validator who made the decision.
-        const expiry = new Date(exception.expiresAt);
-        if (expiry <= now && expiry > decision.createdAt) triggers.push({ kind: "exception_expired", detail: { exceptionId: exception.id, expiredAt: exception.expiresAt } });
+      for (const exception of lapsing(use, decision)) {
+        if (new Date(exception.expiresAt) <= now) triggers.push({ kind: "exception_expired", detail: { exceptionId: exception.id, expiredAt: exception.expiresAt } });
       }
       const activation = (await activationsOf(context, use.versionId)).find(view => view.activationId === body.activationId);
       if (activation?.status !== "active") triggers.push({ kind: "activation_inactive", detail: { activationId: body.activationId, reason: activation?.reason ?? null } });

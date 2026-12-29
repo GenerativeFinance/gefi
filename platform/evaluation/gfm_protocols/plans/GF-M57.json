@@ -1,0 +1,977 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: the strategy limits that the replay may choose from are fixed in the plan and nothing is chosen from the results, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed price series, loan flags and costs; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Names, reasons, chosen limits and counts are compared exactly. The engine works with binary numbers, so an amount may differ by 1e-9 of its size or by 1e-12. The numbers of baskets and refusals are descriptive. Whether the trades gain is not a criterion. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M57",
+  "issue": 169,
+  "modelDefinitionId": "model-statistical-arbitrage-engine",
+  "engine": "gefi_quant.stat_arb_causal",
+  "population": {
+    "study": "stat-arb-hand-2026-12-27",
+    "inputSha256": "18f6502e03090cd996437deb46e14754fbd1e520426da1a11c1f67ac88218bb2",
+    "caseIds": [
+      "two_names_that_swing_back",
+      "one_bar_later_the_swing_is_over",
+      "no_signal_above_the_limit",
+      "no_loan_for_the_sold_name",
+      "no_loan_for_the_bought_name_is_no_problem",
+      "weight_above_its_limit",
+      "a_name_ends_while_it_is_held",
+      "a_name_that_ends_in_training",
+      "a_name_that_does_not_swing_back",
+      "test_inside_the_training_range_rejected",
+      "missing_settlement_return_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "two_names_that_swing_back",
+      "bars": 90,
+      "folds": [
+        {
+          "train": {
+            "start": 5,
+            "end": 45
+          },
+          "test": {
+            "start": 45,
+            "end": 65
+          }
+        },
+        {
+          "train": {
+            "start": 20,
+            "end": 65
+          },
+          "test": {
+            "start": 65,
+            "end": 90
+          }
+        }
+      ],
+      "innerValidationBars": 12,
+      "thresholdCandidates": [
+        "5",
+        "0.4",
+        "1.2",
+        "4"
+      ],
+      "annualizationPeriods": 252,
+      "otherFuture": {
+        "fromBar": 76,
+        "factors": [
+          2,
+          3
+        ]
+      },
+      "priceUnits": {
+        "market": 5,
+        "assets": [
+          7,
+          2,
+          3,
+          11,
+          13,
+          6
+        ]
+      },
+      "series": {
+        "rule": "For bar k, wave(k; a, b, c) = ((a*k*k*k + b*k + c) mod 101) - 50. In cents, the market is m(0) = 10000 and m(k) = m(k-1) + marketFactor*wave(k; market). Asset i has the price level + slope*m(k) + swing*wave(k; own) + walk*(own waves 1 to k added up). An asset with an end has no price from that bar on. Prices are written in units with two decimals.",
+        "assets": [
+          {
+            "id": "near",
+            "level": 4000,
+            "slope": 1,
+            "swing": 3,
+            "walk": 0,
+            "own": [
+              5,
+              17,
+              29
+            ]
+          },
+          {
+            "id": "twice",
+            "level": 1500,
+            "slope": 2,
+            "swing": 5,
+            "walk": 0,
+            "own": [
+              3,
+              23,
+              7
+            ]
+          },
+          {
+            "id": "against",
+            "level": 32000,
+            "slope": -1,
+            "swing": 4,
+            "walk": 0,
+            "own": [
+              7,
+              2,
+              41
+            ]
+          },
+          {
+            "id": "walker",
+            "level": 30000,
+            "slope": 0,
+            "swing": 0,
+            "walk": 2,
+            "own": [
+              9,
+              4,
+              13
+            ]
+          },
+          {
+            "id": "tracker",
+            "level": 0,
+            "slope": 2,
+            "swing": 0,
+            "walk": 0,
+            "own": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "calm",
+            "level": 20000,
+            "slope": 1,
+            "swing": 1,
+            "walk": 0,
+            "own": [
+              11,
+              6,
+              23
+            ]
+          }
+        ]
+      },
+      "worlds": [
+        {
+          "id": "quiet-market",
+          "note": "Every name lives to the end.",
+          "market": [
+            13,
+            3,
+            11
+          ],
+          "marketFactor": 1,
+          "ends": {}
+        },
+        {
+          "id": "moving-market",
+          "note": "The market moves three times as much.",
+          "market": [
+            11,
+            5,
+            2
+          ],
+          "marketFactor": 3,
+          "ends": {}
+        },
+        {
+          "id": "ends-in-the-test",
+          "note": "One name ends in the first test range and one in the second.",
+          "market": [
+            13,
+            9,
+            31
+          ],
+          "marketFactor": 2,
+          "ends": {
+            "near": [
+              52,
+              "-0.6"
+            ],
+            "against": [
+              73,
+              "0.15"
+            ]
+          }
+        },
+        {
+          "id": "ends-in-training",
+          "note": "One name ends in the validation bars of the first range and one at its first test bar.",
+          "market": [
+            3,
+            21,
+            8
+          ],
+          "marketFactor": 2,
+          "ends": {
+            "twice": [
+              38,
+              "-1"
+            ],
+            "calm": [
+              45,
+              "-0.2"
+            ]
+          }
+        }
+      ],
+      "terms": [
+        {
+          "id": "free",
+          "note": "No costs, and loans are always there.",
+          "costPerTurnover": "0",
+          "borrowPerBar": "0",
+          "fundingPerBar": "0",
+          "maxAbsWeight": "1",
+          "maxAbsBetaExposure": "10",
+          "noLoan": {}
+        },
+        {
+          "id": "costs-and-limits",
+          "note": "Fees, rates, missing loans and narrow limits.",
+          "costPerTurnover": "0.0004",
+          "borrowPerBar": "0.00015",
+          "fundingPerBar": "0.0001",
+          "maxAbsWeight": "0.45",
+          "maxAbsBetaExposure": "0.9",
+          "noLoan": {
+            "near": [
+              36,
+              48,
+              49,
+              58,
+              70,
+              82
+            ],
+            "walker": [
+              39,
+              55,
+              71,
+              72,
+              85
+            ],
+            "calm": [
+              50,
+              60,
+              78
+            ]
+          }
+        }
+      ],
+      "signalBars": [
+        1,
+        4
+      ],
+      "fillDelayBars": [
+        1,
+        3
+      ],
+      "multipleTesting": [
+        {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        {
+          "alpha": "0.02",
+          "control": "bonferroni"
+        },
+        {
+          "alpha": "0.1",
+          "control": "benjamini_hochberg"
+        }
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "fundingPerBar"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "sector"
+              ],
+              "x"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "currency-in-small-letters",
+          "set": [
+            [
+              [
+                "currency"
+              ],
+              "usd"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_CURRENCY"
+        },
+        {
+          "id": "prices-not-adjusted",
+          "set": [
+            [
+              [
+                "priceConvention"
+              ],
+              "raw_closes"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PRICE_CONVENTION"
+        },
+        {
+          "id": "market-too-short",
+          "set": [
+            [
+              [
+                "market"
+              ],
+              [
+                "100",
+                "101"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SERIES_LENGTH"
+        },
+        {
+          "id": "market-with-a-gap",
+          "set": [
+            [
+              [
+                "market",
+                29
+              ],
+              null
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MARKET_GAP"
+        },
+        {
+          "id": "market-of-zero",
+          "set": [
+            [
+              [
+                "market",
+                3
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        },
+        {
+          "id": "two-assets",
+          "set": [
+            [
+              [
+                "assets"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSET_COUNT"
+        },
+        {
+          "id": "two-assets-with-one-name",
+          "set": [
+            [
+              [
+                "assets",
+                1,
+                "id"
+              ],
+              "a"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_ID"
+        },
+        {
+          "id": "asset-with-too-few-prices",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "prices"
+              ],
+              [
+                "100",
+                "101"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SERIES_DIMENSION"
+        },
+        {
+          "id": "price-below-zero",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "prices",
+                4
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        },
+        {
+          "id": "price-as-a-word",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "prices",
+                4
+              ],
+              "high"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "price-again-after-the-end",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "prices",
+                4
+              ],
+              null
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "RELISTING_NOT_SUPPORTED"
+        },
+        {
+          "id": "no-first-price",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "prices"
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "LISTING_AFTER_START_NOT_SUPPORTED"
+        },
+        {
+          "id": "end-without-a-last-return",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "prices",
+                29
+              ],
+              null
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DELISTING_RETURN_REQUIRED"
+        },
+        {
+          "id": "last-return-below-a-total-loss",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "prices",
+                29
+              ],
+              null
+            ],
+            [
+              [
+                "assets",
+                0,
+                "delistingReturn"
+              ],
+              "-1.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "loan-flag-as-a-number",
+          "set": [
+            [
+              [
+                "assets",
+                0,
+                "borrowAvailable",
+                3
+              ],
+              1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BORROW_AVAILABILITY"
+        },
+        {
+          "id": "signal-of-no-bars",
+          "set": [
+            [
+              [
+                "signalBars"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "fill-at-the-decision",
+          "set": [
+            [
+              [
+                "fillDelayBars"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-limits-to-choose-from",
+          "set": [
+            [
+              [
+                "thresholdCandidates"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CANDIDATE_COUNT"
+        },
+        {
+          "id": "the-same-limit-twice",
+          "set": [
+            [
+              [
+                "thresholdCandidates"
+              ],
+              [
+                "0.5",
+                "0.50"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_THRESHOLD"
+        },
+        {
+          "id": "limit-below-zero",
+          "set": [
+            [
+              [
+                "thresholdCandidates"
+              ],
+              [
+                "-1"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "validation-of-four-bars",
+          "set": [
+            [
+              [
+                "innerValidationBars"
+              ],
+              4
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "fee-above-a-tenth",
+          "set": [
+            [
+              [
+                "costPerTurnover"
+              ],
+              "0.2"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "weight-limit-of-zero",
+          "set": [
+            [
+              [
+                "maxAbsWeight"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "level-of-zero",
+          "set": [
+            [
+              [
+                "multipleTesting",
+                "alpha"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "unknown-control",
+          "set": [
+            [
+              [
+                "multipleTesting",
+                "control"
+              ],
+              "holm"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MULTIPLE_TESTING_CONTROL"
+        },
+        {
+          "id": "no-ranges",
+          "set": [
+            [
+              [
+                "folds"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FOLD_COUNT"
+        },
+        {
+          "id": "test-inside-the-training",
+          "set": [
+            [
+              [
+                "folds",
+                0,
+                "test",
+                "start"
+              ],
+              20
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TRAIN_TEST_OVERLAP"
+        },
+        {
+          "id": "training-too-short",
+          "set": [
+            [
+              [
+                "folds",
+                0,
+                "train",
+                "start"
+              ],
+              3
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FOLD_TOO_SHORT"
+        },
+        {
+          "id": "test-beyond-the-data",
+          "set": [
+            [
+              [
+                "folds",
+                0,
+                "test",
+                "end"
+              ],
+              31
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "test-of-no-bars",
+          "set": [
+            [
+              [
+                "folds",
+                0,
+                "test",
+                "end"
+              ],
+              21
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "EMPTY_RANGE"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m57.py from the declared rules with decimals of 50 digits: the line of each name comes from the normal equations, each limit is chosen again on the validation bars, and every basket is kept as units of the assets and cash, whose value at each closing price gives the result, the turnover and the costs; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 73,
+      "description": "Every hand-derived check of the frozen stat-arb-hand-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose currency, folds or bars do not belong to the input"
+    },
+    {
+      "id": "formation-mismatch-count",
+      "metricId": "formation-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Lists of names in the inner or whole training range that differ from the names with a price in every bar of that range"
+    },
+    {
+      "id": "fit-mismatch-count",
+      "metricId": "fit-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Loadings, deviations, correlations or p values that differ from the recomputation, or names fitted without a residual"
+    },
+    {
+      "id": "selection-mismatch-count",
+      "metricId": "selection-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Validation results, chosen limits or sizes of the three name lists that differ from the recomputation"
+    },
+    {
+      "id": "weight-mismatch-count",
+      "metricId": "weight-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Weights, bars of decision and fill, or reasons for an empty basket that differ from the recomputation"
+    },
+    {
+      "id": "amount-mismatch-count",
+      "metricId": "amount-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Price moves, turnovers, fees, loan costs, interest, exposures or results of a bar that differ from the account of units and cash"
+    },
+    {
+      "id": "summary-mismatch-count",
+      "metricId": "summary-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Totals, means, deviations, ratios or drawdowns that differ from the recomputation"
+    },
+    {
+      "id": "later-price-mismatch-count",
+      "metricId": "later-price-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other prices and loan flags from the declared bar on change a fit, a chosen limit or a row that ends before that bar"
+    },
+    {
+      "id": "single-fold-mismatch-count",
+      "metricId": "single-fold-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the second test range alone does not give the same result as after the first"
+    },
+    {
+      "id": "asset-order-mismatch-count",
+      "metricId": "asset-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the assets in reverse order do not give the same result"
+    },
+    {
+      "id": "price-unit-mismatch-count",
+      "metricId": "price-unit-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which each price in another unit does not give the same weights and results"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "filled-basket-count",
+      "unit": "baskets",
+      "method": "baskets that were filled in all compared executions"
+    },
+    {
+      "metricId": "refused-basket-count",
+      "unit": "baskets",
+      "method": "baskets left out for a missing price or loan or for an exposure limit"
+    },
+    {
+      "metricId": "settled-name-count",
+      "unit": "names",
+      "method": "held names that ended and were settled at their last return"
+    },
+    {
+      "metricId": "never-trading-limit-count",
+      "unit": "ranges",
+      "method": "test ranges for which a limit that never traded in the validation bars was chosen"
+    },
+    {
+      "metricId": "out-of-sample-return",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of real prices is part of this study"
+    },
+    {
+      "metricId": "false-discovery-rate",
+      "unit": "ratio",
+      "availability": "unavailable: the p values are approximations that are not calibrated in this study"
+    }
+  ]
+}

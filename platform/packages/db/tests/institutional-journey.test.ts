@@ -318,7 +318,25 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
   it("stops new deliveries when the data provider withdraws, keeps the history, and hands it to the restore test", async () => {
     const other = await prepare(corrected, "grant-2");
     await checkNotice("second-notice", {}, "grant-2"); await approvePackage(other.packageDigest, "grant-2-approval", "grant-2");
+    const application = `/v1/projects/${PROJECT}/funding/applications/grant-2`, before = (await call("finance", "GET", `${application}/working-copy`)).body;
+    expect(before).toMatchObject({ withheld: false, currency: "USD", minorDigits: 2 });
     await withdrawLedger(repository);
+    // The amounts go from every page that restates them. What was agreed with the funder, and who decided what, stays.
+    for (const [person, copy] of [["finance", "working-copy"], ["chair", "review-copy"]] as const) {
+      const { body } = await call(person, "GET", `${application}/${copy}`);
+      expect(body).toMatchObject({ withheld: true, packageDigest: before.packageDigest, notice: before.notice });
+      expect(JSON.stringify(body)).not.toMatch(/fundingGap|"application"|"preview"|Minor":"(?!5000000)/);
+    }
+    const shown = (await call("chair", "GET", `${reports}/${reportId}`)).body;
+    expect(shown.projection.sections.flatMap((section: { rows: object[] }) => section.rows)).toEqual(expect.arrayContaining([expect.objectContaining({ minor: null, omission: "The permission to use this data has ended" })]));
+    expect(JSON.stringify([shown.projection, shown.revisions])).not.toMatch(/Minor":"|"minor":"/);
+    expect(shown.revisions.at(-1)).toMatchObject({ changes: [], changesWithheld: true });
+    expect((await call("chair", "GET", `${reports}/${reportId}/copies/${copyId}`)).body).toEqual({ error: "report_source_rights_lapsed" });
+    // An approval that lapsed as well does not hide that the permission ended.
+    const reviewer = (on: boolean) => admin`update domain_project_grants set revoked_at = case when ${on}::boolean then null else now() end where organization_id = ${ORG} and project_id = ${PROJECT} and user_id = ${id("chair")}`;
+    await reviewer(false);
+    expect((await call("finance", "GET", `${reports}/${reportId}`)).body.blocked).toEqual(expect.arrayContaining(["source_approval_lapsed", "source_rights_lapsed"]));
+    await reviewer(true);
     expect(await exporting("after-withdrawal", "grant-2")).toEqual([`gap_source_not_current:${corrected.runId}`, `gap_source_not_shareable:${corrected.runId}`]);
     const report = (await call("chair", "GET", `${reports}/${reportId}`)).body;
     expect(report).toMatchObject({ status: "not_released", blocked: ["source_rights_lapsed"] });

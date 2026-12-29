@@ -17,7 +17,7 @@ export default function WorkspaceAccessPage() {
         Once you are signed in, choose a project: the address keeps your choice, and every page checks your access again
         before showing anything.
       </p>
-      <WorkspaceAccessPanel confirmAssumptionDiscard entryActions />
+      <WorkspaceAccessPanel confirmAssumptionDiscard entryActions openWork />
       <Link className="flex min-h-11 items-center text-cyan-300 underline" href="/explore/models">
         Browse the public model catalogue
       </Link>
@@ -35,6 +35,11 @@ export default function WorkspaceAccessPage() {
         <li>
           <Link className="text-cyan-300 underline" href="/workspace/access/settings">
             Rename or archive a project
+          </Link>
+        </li>
+        <li>
+          <Link className="text-cyan-300 underline" href="/workspace/access/people">
+            Manage the people in your organisation
           </Link>
         </li>
         <li>

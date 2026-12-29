@@ -2,6 +2,7 @@
 // venture round pack and evidence review browser checks (#1292, #1294, #1295).
 // The three model versions are admitted from actual evidence: the admission bundles `python3 ci/run.py financial` writes.
 // Fixture identities only: the bearer tokens below resolve through a fixture verifier, never a real identity provider.
+// The URL names an administrator, for the set-up. The API signs in as gefi_app, so the server must accept that role too.
 //   GEFI_PACK_DATABASE_URL=postgres://…/empty GEFI_PACK_PYTHON=/usr/bin/python3 GEFI_PACK_ADMISSIONS=<gfm-admissions dir> \
 //   GEFI_PACK_API_PORT=8787 pnpm --dir platform/apps/api exec tsx ../web/scripts/round-pack-fixture.mjs
 import assert from "node:assert/strict";
@@ -26,6 +27,7 @@ const { valuationOptionsFromEnvironment } = await load("apps/api/src/valuation-p
 const { createRegistryModelVersions } = await load("apps/api/src/registry-model-versions.ts");
 const { resolveProjectGrants } = await load("apps/api/src/project-admission.ts");
 const { postgresRepository } = await load("packages/db/src/repository.ts");
+const { DATABASE_ROLES } = await load("packages/db/src/row-level-security.ts");
 const { validateRegistry } = await load("packages/schemas/src/domain/models.ts");
 const catalogue = JSON.parse(readFileSync(resolve(platform, "packages/schemas/src/domain/catalogue.v1.json"), "utf8"));
 
@@ -44,7 +46,18 @@ export const PILOT_REVIEWER = [...READ, "results:review", "replay:read", "replay
 const GRANTS = { analyst: [...READ, "models:write", "models:activate", "runs:write", "evidence:write", "replay:read", "replay:run"],
   partner: PILOT_REVIEWER, second: PILOT_REVIEWER, reader: READ };
 const ROLES = { analyst: "owner", partner: "reviewer", second: "reviewer", reader: "viewer", outsider: "analyst", admin: "admin" };
+/** A person Google knows and GeFi does not: no user, no membership, and an address Google has verified. */
+export const NEWCOMER = { name: "newcomer", email: "newcomer@example.test", subject: "google|7099" };
 const VERSIONS = [["GF-M31", "startup-1_0_0"], ["GF-M32", "vc-valuation-1_0_0"], ["GF-M38", "runway-1_0_0"]];
+
+/** Fails unless row-level security binds this connection's role. */
+async function assertRestricted(url) {
+  const app = postgres(url, { max: 1, onnotice: () => {} });
+  try {
+    const [role] = await app`select current_user as name, rolsuper or rolbypassrls as free from pg_roles where rolname = current_user`;
+    assert.deepEqual({ ...role }, { name: DATABASE_ROLES.application, free: false }, "the API must run as the restricted role");
+  } finally { await app.end(); }
+}
 
 /** `mode: "staging"` serves the same project with the synthetic-data notice required (#1293); people then sign in with `signIn`. */
 export async function startRoundPackApi({ databaseUrl, python, admissions, port = 0, mode = "demo" }) {
@@ -54,15 +67,21 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
     verifyIdentity: async (request) => {
       const header = request.headers.get("authorization") ?? "";
       // A browser token, as `signIn` makes it: unsigned claims, then the person. Its session decides whether it works.
-      const browser = people[/^Bearer e30\.[\w-]+\.([a-z]+)$/.exec(header)?.[1]]?.subject.replace("github", "google");
+      const who = /^Bearer e30\.[\w-]+\.([a-z]+)$/.exec(header)?.[1], invited = who === NEWCOMER.name;
+      const browser = invited ? NEWCOMER.subject : people[who]?.subject.replace("github", "google");
       const subject = browser ?? subjects.get(header);
       const iat = Math.floor(Date.now() / 1000);
-      return subject ? { active: true, credential_type: "user", claims: { iss: browser ? "https://accounts.google.com" : "https://github.com", sub: subject, aud: "round-pack-fixture", iat, exp: iat + 60 } }
+      return subject ? { active: true, credential_type: "user", claims: { iss: browser ? "https://accounts.google.com" : "https://github.com", sub: subject, aud: "round-pack-fixture", iat, exp: iat + 60, ...(invited ? { email: NEWCOMER.email, email_verified: true } : {}) } }
         : { active: false };
     } };
   const sql = postgres(databaseUrl, { onnotice: () => {} });
   await migrate(drizzle(sql), { migrationsFolder: resolve(platform, "packages/db/drizzle") });
-  const repository = postgresRepository(databaseUrl);
+  // The API gets the role it has in production, so row-level security applies. The operator's own steps keep the given one.
+  await sql.unsafe(readFileSync(resolve(platform, "packages/db/scripts/setup-database-roles.sql"), "utf8"));
+  const restricted = new URL(databaseUrl);
+  restricted.username = DATABASE_ROLES.application;
+  await assertRestricted(restricted.href);
+  const repository = postgresRepository(restricted.href);
   const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: python });
   const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: platform });
   const app = createApp(repository, ids.org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
@@ -107,10 +126,10 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
     }
   };
   await equip(project, model);
+  const browserToken = (name) => `Bearer e30.${Buffer.from(JSON.stringify({ sub: name, nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.${name}`;
   /** Opens a browser session (#1273) and returns the headers the web proxy adds for it. */
   const signIn = async (name) => {
-    const claims = { sub: name, nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 };
-    const authorization = `Bearer e30.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.${name}`;
+    const authorization = browserToken(name);
     const opened = await api.request("/v1/browser-sessions", { method: "POST", headers: { authorization } });
     assert.equal(opened.status, 201, await opened.clone().text());
     return { authorization, "x-gefi-session": (await opened.json()).id };
@@ -142,7 +161,7 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
   const setRevoked = (name, revoked) => sql`update domain_project_grants set revoked_at=case when ${revoked} then now() end
     where organization_id=${org} and project_id=${project} and user_id=${ids[name]}`;
   const close = async () => { server.close(); await Promise.allSettled([sql.end(), repository.close()]); };
-  return { url: `http://127.0.0.1:${server.address().port}`, app: api, sql, call, run, equip, signIn, setGrant, setRevoked, grants: GRANTS, close };
+  return { url: `http://127.0.0.1:${server.address().port}`, app: api, sql, call, run, equip, signIn, browserToken, setGrant, setRevoked, grants: GRANTS, close };
 }
 
 export const startFromEnvironment = () => startRoundPackApi({ databaseUrl: process.env.GEFI_PACK_DATABASE_URL, python: process.env.GEFI_PACK_PYTHON,

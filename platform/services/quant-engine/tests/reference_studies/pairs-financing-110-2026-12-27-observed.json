@@ -1,0 +1,4709 @@
+{
+  "profile": "pairs-financing-110-2026-12-27",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "77883494dd444eb1abde0b9bd76e912b266647e9",
+  "sourceTreeSha256": "d76c11f881746f111a507f0f821a9dad34cbd6817c828e7cec7a02d0eb7057e0",
+  "experimentStatus": "not_run",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "os": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "inputSha256": "86c211c42e7199940ba1fd60f748077ca7c531728faf1e828baaeb69eab76245",
+  "moduleSha256": "31b526d263163a59d327c49a9e87aedfb9be030803d4ce3921d647fc5379b88d",
+  "command": [
+    "/tmp/claude-0/s/554534159807/scratchpad/venv/ci/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/wt-pt/platform/services/quant-engine/tests",
+    "-p",
+    "test_pairs_financing_110_study.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 4,
+  "logSha256": "51d4193eb96c4693904ceb3f23fb6b4dea9efeb0e3065497414f7a7ec1ffb0d8",
+  "cases": [
+    {
+      "id": "sell_the_spread_when_it_is_too_wide",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "The first six bars give y = 20 + 2x with a deviation of 1. At bar 6 y is 43 against 40, so z is 3. Two bars later 1 y is sold at 42 and 2 x are bought at 10: 62 in total. At the last bar y is 40 and x is 11, again 62. The result is 2 + 2 = 4. Fees are 1% of 62 twice, slippage 0.1% of 62 twice, the loan of y costs 0.001 * 42 and the money for x 0.002 * 20.",
+      "checks": [
+        {
+          "path": "decisions.0.zScore",
+          "expected": 3.0
+        },
+        {
+          "path": "decisions.0.hedgeRatio",
+          "expected": "2"
+        },
+        {
+          "path": "decisions.0.action",
+          "expected": "enter_short_spread"
+        },
+        {
+          "path": "trades.0.entryBar",
+          "expected": 8
+        },
+        {
+          "path": "trades.0.exitBar",
+          "expected": 9
+        },
+        {
+          "path": "trades.0.quantities.y",
+          "expected": "-1"
+        },
+        {
+          "path": "trades.0.quantities.x",
+          "expected": "2"
+        },
+        {
+          "path": "trades.0.entryGrossNotional",
+          "expected": "62"
+        },
+        {
+          "path": "trades.0.grossPnl",
+          "expected": "4"
+        },
+        {
+          "path": "trades.0.entryCost",
+          "expected": "0.62"
+        },
+        {
+          "path": "trades.0.exitSlippage",
+          "expected": "0.062"
+        },
+        {
+          "path": "trades.0.borrowCost",
+          "expected": "0.042"
+        },
+        {
+          "path": "trades.0.fundingCost",
+          "expected": "0.04"
+        },
+        {
+          "path": "summary.netPnl",
+          "expected": "2.554"
+        },
+        {
+          "path": "summary.transactionCost",
+          "expected": "1.24"
+        },
+        {
+          "path": "summary.turnover",
+          "expected": "124"
+        },
+        {
+          "path": "summary.maxDrawdown",
+          "expected": "0.682"
+        },
+        {
+          "path": "formation.intercept",
+          "expected": 20.0
+        },
+        {
+          "path": "formation.hedgeRatio",
+          "expected": 2.0
+        },
+        {
+          "path": "rows.2.netPnl",
+          "expected": "-0.682"
+        },
+        {
+          "path": "rows.3.netPnl",
+          "expected": "3.236"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "342444e762e2f25488d04eec2dbbcaa06d846827ae1c1cb9a33ab9276d2684d5",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 1,
+            "exitGrossNotional": "62",
+            "entryCost": "0.62",
+            "exitCost": "0.62",
+            "entrySlippage": "0.062",
+            "exitSlippage": "0.062",
+            "grossPnl": "4",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "netPnl": "2.554",
+            "netReturnOnEntryGross": 0.041193548387096775
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.682"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "4",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "turnover": "62",
+            "netPnl": "3.236"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "4",
+          "transactionCost": "1.24",
+          "slippageCost": "0.124",
+          "borrowCost": "0.042",
+          "fundingCost": "0.04",
+          "netPnl": "2.554",
+          "turnover": "124",
+          "barsInPosition": 1,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.6385,
+            "standardError": 0.8806290838561565
+          },
+          "maxDrawdown": "0.682"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "buy_the_spread_when_it_is_too_narrow",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "37",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "The gap is -3, so 1 y is bought at 42 and 2 x are sold at 10. The same prices now lose 4. The loan of x costs 0.001 * 20 and the money for y 0.002 * 42.",
+      "checks": [
+        {
+          "path": "decisions.0.zScore",
+          "expected": -3.0
+        },
+        {
+          "path": "decisions.0.action",
+          "expected": "enter_long_spread"
+        },
+        {
+          "path": "trades.0.direction",
+          "expected": "long_spread"
+        },
+        {
+          "path": "trades.0.quantities.x",
+          "expected": "-2"
+        },
+        {
+          "path": "trades.0.grossPnl",
+          "expected": "-4"
+        },
+        {
+          "path": "trades.0.borrowCost",
+          "expected": "0.02"
+        },
+        {
+          "path": "trades.0.fundingCost",
+          "expected": "0.084"
+        },
+        {
+          "path": "summary.netPnl",
+          "expected": "-5.468"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "833de10c177eac59cd3e0ca0ec12e4ee1d691f02331e3944eb6b00dcca2e4d50",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": -3.0,
+            "hedgeRatio": "2",
+            "action": "enter_long_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "long_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "1",
+              "x": "-2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 1,
+            "exitGrossNotional": "62",
+            "entryCost": "0.62",
+            "exitCost": "0.62",
+            "entrySlippage": "0.062",
+            "exitSlippage": "0.062",
+            "grossPnl": "-4",
+            "borrowCost": "0.02",
+            "fundingCost": "0.084",
+            "netPnl": "-5.468",
+            "netReturnOnEntryGross": -0.08819354838709677
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.682"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "-4",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0.02",
+            "fundingCost": "0.084",
+            "turnover": "62",
+            "netPnl": "-4.786"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "-4",
+          "transactionCost": "1.24",
+          "slippageCost": "0.124",
+          "borrowCost": "0.02",
+          "fundingCost": "0.084",
+          "netPnl": "-5.468",
+          "turnover": "124",
+          "barsInPosition": 1,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": -1.367,
+            "standardError": 1.1509475806192622
+          },
+          "maxDrawdown": "5.468"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "exactly_at_the_entry_limit",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "42",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "z is exactly 2, the entry limit, and the limit itself counts.",
+      "checks": [
+        {
+          "path": "decisions.0.zScore",
+          "expected": 2.0
+        },
+        {
+          "path": "decisions.0.action",
+          "expected": "enter_short_spread"
+        },
+        {
+          "path": "summary.scheduledTrades",
+          "expected": 1
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "9c03bb16f35f2000a7c90c45255ff503c3bb9e33fa1b43baaafced4bc76cf717",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 2.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 1,
+            "exitGrossNotional": "62",
+            "entryCost": "0.62",
+            "exitCost": "0.62",
+            "entrySlippage": "0.062",
+            "exitSlippage": "0.062",
+            "grossPnl": "4",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "netPnl": "2.554",
+            "netReturnOnEntryGross": 0.041193548387096775
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.682"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "4",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "turnover": "62",
+            "netPnl": "3.236"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "4",
+          "transactionCost": "1.24",
+          "slippageCost": "0.124",
+          "borrowCost": "0.042",
+          "fundingCost": "0.04",
+          "netPnl": "2.554",
+          "turnover": "124",
+          "barsInPosition": 1,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.6385,
+            "standardError": 0.8806290838561565
+          },
+          "maxDrawdown": "0.682"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "just_below_the_entry_limit",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "41",
+            "41",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "z is 1 at bar 6. At bar 7 y is 41 again, which is inside the limit too. No decision is taken after that.",
+      "checks": [
+        {
+          "path": "decisions.0.zScore",
+          "expected": 1.0
+        },
+        {
+          "path": "decisions.0.action",
+          "expected": "none"
+        },
+        {
+          "path": "summary.scheduledTrades",
+          "expected": 0
+        },
+        {
+          "path": "summary.netPnl",
+          "expected": "0"
+        },
+        {
+          "path": "summary.turnover",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "146b8c667ed127208f7fe148315e7ef18f5aac097b6f2daae0d48034dc796edf",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 2,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.15,
+          "hedgeRatioStd": 0.21213203435596426,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2.3"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 1.0,
+            "hedgeRatio": "2",
+            "action": "none"
+          },
+          {
+            "bar": 7,
+            "zScore": 1.1359236684941296,
+            "hedgeRatio": "2.3",
+            "action": "none"
+          }
+        ],
+        "trades": [],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 0,
+          "acceptedTrades": 0,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "0",
+          "transactionCost": "0",
+          "slippageCost": "0",
+          "borrowCost": "0",
+          "fundingCost": "0",
+          "netPnl": "0",
+          "turnover": "0",
+          "barsInPosition": 0,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.0,
+            "standardError": 0.0
+          },
+          "maxDrawdown": "0"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "at_the_stop_limit_no_entry",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "3"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "z is exactly 3, the stop limit, so the position is not opened.",
+      "checks": [
+        {
+          "path": "decisions.0.zScore",
+          "expected": 3.0
+        },
+        {
+          "path": "decisions.0.action",
+          "expected": "none"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "bce1db8299c7ea16463c013105aa49f2e997bd6c6360afe5779b19d3d97fe28e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 2,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.15,
+          "hedgeRatioStd": 0.21213203435596426,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2.3"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "none"
+          },
+          {
+            "bar": 7,
+            "zScore": 2.8895168755741683,
+            "hedgeRatio": "2.3",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 7,
+            "entryBar": 9,
+            "hedgeRatio": "2.3",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2.3"
+            },
+            "entryGrossNotional": "65.3",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 0,
+            "exitGrossNotional": "65.3",
+            "entryCost": "0.653",
+            "exitCost": "0.653",
+            "entrySlippage": "0.0653",
+            "exitSlippage": "0.0653",
+            "grossPnl": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "netPnl": "-1.4366",
+            "netReturnOnEntryGross": -0.022
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "0",
+            "transactionCost": "1.306",
+            "slippageCost": "0.1306",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "130.6",
+            "netPnl": "-1.4366"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "0",
+          "transactionCost": "1.306",
+          "slippageCost": "0.1306",
+          "borrowCost": "0",
+          "fundingCost": "0",
+          "netPnl": "-1.4366",
+          "turnover": "130.6",
+          "barsInPosition": 0,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": -0.35915,
+            "standardError": 0.35915
+          },
+          "maxDrawdown": "1.4366"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "hedge_with_the_same_sign",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "47",
+            "43",
+            "42",
+            "40",
+            "37",
+            "37",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "y = 60 - 2x. To sell the spread, 1 y is sold and 2 x are sold too. The result is 2 - 2 = 0, both are borrowed for 0.001 * 62, and nothing needs money.",
+      "checks": [
+        {
+          "path": "decisions.0.hedgeRatio",
+          "expected": "-2"
+        },
+        {
+          "path": "trades.0.quantities.x",
+          "expected": "-2"
+        },
+        {
+          "path": "trades.0.grossPnl",
+          "expected": "0"
+        },
+        {
+          "path": "trades.0.borrowCost",
+          "expected": "0.062"
+        },
+        {
+          "path": "trades.0.fundingCost",
+          "expected": "0"
+        },
+        {
+          "path": "summary.netPnl",
+          "expected": "-1.426"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "02a34072825a096948ba8867fdebf662f665dda3d77a6a1a7bccb3f8375087ed",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 60.0,
+          "hedgeRatio": -2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": -2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "-2",
+          "maxHedgeRatio": "-2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "-2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "-2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "-2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 1,
+            "exitGrossNotional": "62",
+            "entryCost": "0.62",
+            "exitCost": "0.62",
+            "entrySlippage": "0.062",
+            "exitSlippage": "0.062",
+            "grossPnl": "0",
+            "borrowCost": "0.062",
+            "fundingCost": "0",
+            "netPnl": "-1.426",
+            "netReturnOnEntryGross": -0.023
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.682"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0.062",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.744"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "0",
+          "transactionCost": "1.24",
+          "slippageCost": "0.124",
+          "borrowCost": "0.062",
+          "fundingCost": "0",
+          "netPnl": "-1.426",
+          "turnover": "124",
+          "barsInPosition": 1,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": -0.3565,
+            "standardError": 0.2062140877825761
+          },
+          "maxDrawdown": "1.426"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_loan_at_the_entry",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "y cannot be borrowed at bar 8, so the trade is refused as a whole.",
+      "checks": [
+        {
+          "path": "trades.0.status",
+          "expected": "refused_borrow"
+        },
+        {
+          "path": "trades.0.unavailableBorrowLegs",
+          "expected": [
+            "y"
+          ]
+        },
+        {
+          "path": "summary.refusedTrades",
+          "expected": 1
+        },
+        {
+          "path": "summary.netPnl",
+          "expected": "0"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "d42813adfbaccbe5dcdb7c2b0644d9318fbbe3aa9e9a0366dcd5fad4a758803d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [
+              "y"
+            ],
+            "status": "refused_borrow"
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 0,
+          "refusedTrades": 1,
+          "recalledTrades": 0,
+          "grossPnl": "0",
+          "transactionCost": "0",
+          "slippageCost": "0",
+          "borrowCost": "0",
+          "fundingCost": "0",
+          "netPnl": "0",
+          "turnover": "0",
+          "barsInPosition": 0,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.0,
+            "standardError": 0.0
+          },
+          "maxDrawdown": "0"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_loan_for_the_bought_leg_is_no_problem",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "x is bought, so its loan does not matter.",
+      "checks": [
+        {
+          "path": "trades.0.status",
+          "expected": "simulated_closed"
+        },
+        {
+          "path": "summary.netPnl",
+          "expected": "2.554"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "fca24cd5d5744b9184692b14c9b0a7cd319ae5ed8b5e5f23b3b2da3f79f41e3e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 1,
+            "exitGrossNotional": "62",
+            "entryCost": "0.62",
+            "exitCost": "0.62",
+            "entrySlippage": "0.062",
+            "exitSlippage": "0.062",
+            "grossPnl": "4",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "netPnl": "2.554",
+            "netReturnOnEntryGross": 0.041193548387096775
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.682"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "4",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "turnover": "62",
+            "netPnl": "3.236"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "4",
+          "transactionCost": "1.24",
+          "slippageCost": "0.124",
+          "borrowCost": "0.042",
+          "fundingCost": "0.04",
+          "netPnl": "2.554",
+          "turnover": "124",
+          "barsInPosition": 1,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.6385,
+            "standardError": 0.8806290838561565
+          },
+          "maxDrawdown": "0.682"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "exactly_at_the_size_limit",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "62",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "The trade is worth 62, exactly the limit.",
+      "checks": [
+        {
+          "path": "trades.0.status",
+          "expected": "simulated_closed"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "f7efafb4d851acacbe50183a5327ee45e44fa44fafbd33a1dc12ff0e7d3062b9",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 1,
+            "exitGrossNotional": "62",
+            "entryCost": "0.62",
+            "exitCost": "0.62",
+            "entrySlippage": "0.062",
+            "exitSlippage": "0.062",
+            "grossPnl": "4",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "netPnl": "2.554",
+            "netReturnOnEntryGross": 0.041193548387096775
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.682"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "4",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "turnover": "62",
+            "netPnl": "3.236"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "4",
+          "transactionCost": "1.24",
+          "slippageCost": "0.124",
+          "borrowCost": "0.042",
+          "fundingCost": "0.04",
+          "netPnl": "2.554",
+          "turnover": "124",
+          "barsInPosition": 1,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.6385,
+            "standardError": 0.8806290838561565
+          },
+          "maxDrawdown": "0.682"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "above_the_size_limit",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "61.999999",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "The trade is worth 62, above the limit.",
+      "checks": [
+        {
+          "path": "trades.0.status",
+          "expected": "refused_exposure"
+        },
+        {
+          "path": "summary.refusedTrades",
+          "expected": 1
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "7cb97885cade89d7d8aefa8478f9ab00829c3d23f8207adcd48a6f9fa0fee4c6",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "refused_exposure"
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 0,
+          "refusedTrades": 1,
+          "recalledTrades": 0,
+          "grossPnl": "0",
+          "transactionCost": "0",
+          "slippageCost": "0",
+          "borrowCost": "0",
+          "fundingCost": "0",
+          "netPnl": "0",
+          "turnover": "0",
+          "barsInPosition": 0,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.0,
+            "standardError": 0.0
+          },
+          "maxDrawdown": "0"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "the_loan_is_called_back",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "0",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40",
+            "41",
+            "44"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11",
+            "11",
+            "12"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 12
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "Sold at 42 and bought at 10 in bar 8. In bar 10 y has to be given back at 41, with x at 11: 1 + 2 = 3. Both sides are worth 62 and 63. Loan 0.001 * (42 + 40), money 0.002 * (20 + 22).",
+      "checks": [
+        {
+          "path": "trades.0.exitReason",
+          "expected": "borrow_recalled"
+        },
+        {
+          "path": "trades.0.exitBar",
+          "expected": 10
+        },
+        {
+          "path": "trades.0.scheduledExitBar",
+          "expected": 11
+        },
+        {
+          "path": "trades.0.recalledLegs",
+          "expected": [
+            "y"
+          ]
+        },
+        {
+          "path": "trades.0.barsHeld",
+          "expected": 2
+        },
+        {
+          "path": "trades.0.grossPnl",
+          "expected": "3"
+        },
+        {
+          "path": "trades.0.exitGrossNotional",
+          "expected": "63"
+        },
+        {
+          "path": "trades.0.borrowCost",
+          "expected": "0.082"
+        },
+        {
+          "path": "trades.0.fundingCost",
+          "expected": "0.084"
+        },
+        {
+          "path": "summary.netPnl",
+          "expected": "1.584"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "e13f709a2cde15c49e12a91c2f24ebd1aad7e5728a65b55b4ae61755aa2ba5ca",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 3,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 1.514880952381,
+          "hedgeRatioStd": 0.5906594737625769,
+          "minHedgeRatio": "0.857142857143",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          },
+          {
+            "bar": 8,
+            "zScore": 0.225848525952823,
+            "hedgeRatio": "1.6875",
+            "action": "none"
+          },
+          {
+            "bar": 9,
+            "zScore": -1.42917560344664,
+            "hedgeRatio": "0.857142857143",
+            "action": "none"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 11,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 10,
+            "exitReason": "borrow_recalled",
+            "recalledLegs": [
+              "y"
+            ],
+            "barsHeld": 2,
+            "exitGrossNotional": "63",
+            "entryCost": "0.62",
+            "exitCost": "0.63",
+            "entrySlippage": "0",
+            "exitSlippage": "0",
+            "grossPnl": "3",
+            "borrowCost": "0.082",
+            "fundingCost": "0.084",
+            "netPnl": "1.584",
+            "netReturnOnEntryGross": 0.025548387096774195
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.62"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "4",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "turnover": "0",
+            "netPnl": "3.918"
+          },
+          {
+            "bar": 10,
+            "grossPnl": "-1",
+            "transactionCost": "0.63",
+            "slippageCost": "0",
+            "borrowCost": "0.04",
+            "fundingCost": "0.044",
+            "turnover": "63",
+            "netPnl": "-1.714"
+          },
+          {
+            "bar": 11,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 1,
+          "grossPnl": "3",
+          "transactionCost": "1.25",
+          "slippageCost": "0",
+          "borrowCost": "0.082",
+          "fundingCost": "0.084",
+          "netPnl": "1.584",
+          "turnover": "125",
+          "barsInPosition": 2,
+          "perBarNetPnl": {
+            "count": 6,
+            "mean": 0.264,
+            "standardError": 0.7800586302751009
+          },
+          "maxDrawdown": "1.714"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_price_that_never_moves",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "34",
+            "39",
+            "36",
+            "33",
+            "38",
+            "37",
+            "100",
+            "103",
+            "98",
+            "101",
+            "104",
+            "97",
+            "102",
+            "99",
+            "105",
+            "96",
+            "100",
+            "103",
+            "98",
+            "101"
+          ],
+          "x": [
+            "7",
+            "9",
+            "8",
+            "7",
+            "9",
+            "8",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88",
+            "1.88"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 12,
+            "end": 20
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "0.5",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "fundingPerBar": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "fundingPerBar": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          }
+        }
+      },
+      "reference": "x is 1.88 in every window, so no hedge can be fitted. There is no decision to trade and no trade.",
+      "checks": [
+        {
+          "path": "decisions.0.action",
+          "expected": "no_fit_x_constant"
+        },
+        {
+          "path": "decisions.0.zScore",
+          "expected": null
+        },
+        {
+          "path": "relationshipStability.decisionsWithoutFit",
+          "expected": 6
+        },
+        {
+          "path": "relationshipStability.decisions",
+          "expected": 6
+        },
+        {
+          "path": "relationshipStability.meanHedgeRatio",
+          "expected": null
+        },
+        {
+          "path": "summary.scheduledTrades",
+          "expected": 0
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "bdca920fa0d928e8867eb3d162665fcbfe74ed597d9b069f95e49dbb12bef6a4",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 16.166666666666668,
+          "hedgeRatio": 2.5,
+          "adfStatistic": -1.5482774688560756,
+          "rejectsUnitRoot": false,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 6,
+          "decisionsWithoutFit": 6,
+          "meanHedgeRatio": null,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": null,
+          "maxHedgeRatio": null
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 12,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_x_constant"
+          },
+          {
+            "bar": 13,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_x_constant"
+          },
+          {
+            "bar": 14,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_x_constant"
+          },
+          {
+            "bar": 15,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_x_constant"
+          },
+          {
+            "bar": 16,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_x_constant"
+          },
+          {
+            "bar": 17,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_x_constant"
+          }
+        ],
+        "trades": [],
+        "rows": [
+          {
+            "bar": 12,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 13,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 14,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 15,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 16,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 17,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 18,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 19,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 0,
+          "acceptedTrades": 0,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "0",
+          "transactionCost": "0",
+          "slippageCost": "0",
+          "borrowCost": "0",
+          "fundingCost": "0",
+          "netPnl": "0",
+          "turnover": "0",
+          "barsInPosition": 0,
+          "perBarNetPnl": {
+            "count": 8,
+            "mean": 0.0,
+            "standardError": 0.0
+          },
+          "maxDrawdown": "0"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_perfect_line",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "9320.34",
+            "9320.62",
+            "9322.04",
+            "9319.66",
+            "9324.8",
+            "9321.92",
+            "9322.22",
+            "9320.4",
+            "9323.4",
+            "9324.2"
+          ],
+          "x": [
+            "4650.17",
+            "4650.31",
+            "4651.02",
+            "4649.83",
+            "4652.4",
+            "4650.96",
+            "4651.11",
+            "4650.2",
+            "4651.7",
+            "4652.1"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "0.5",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "Every y is exactly 20 + 2x. Nothing is left over to measure a gap against, so there is no decision to trade.",
+      "checks": [
+        {
+          "path": "decisions.0.action",
+          "expected": "no_fit_no_residual"
+        },
+        {
+          "path": "summary.scheduledTrades",
+          "expected": 0
+        },
+        {
+          "path": "formation.adfStatistic",
+          "expected": null
+        },
+        {
+          "path": "formation.rejectsUnitRoot",
+          "expected": false
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "0e05f4d27a2a04cb33f2b02ba69cc8011a4786d01234b244d8ad442f063368b2",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": null,
+          "rejectsUnitRoot": false,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 2,
+          "decisionsWithoutFit": 2,
+          "meanHedgeRatio": null,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": null,
+          "maxHedgeRatio": null
+        },
+        "falseDiscovery": {
+          "controls": [],
+          "controlRejectionRate": null
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_no_residual"
+          },
+          {
+            "bar": 7,
+            "zScore": null,
+            "hedgeRatio": null,
+            "action": "no_fit_no_residual"
+          }
+        ],
+        "trades": [],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 0,
+          "acceptedTrades": 0,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "0",
+          "transactionCost": "0",
+          "slippageCost": "0",
+          "borrowCost": "0",
+          "fundingCost": "0",
+          "netPnl": "0",
+          "turnover": "0",
+          "barsInPosition": 0,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.0,
+            "standardError": 0.0
+          },
+          "maxDrawdown": "0"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "unit_root_diagnostic",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [
+            {
+              "id": "c1",
+              "x": [
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16"
+              ],
+              "y": [
+                "35",
+                "35",
+                "37",
+                "41",
+                "42",
+                "44",
+                "47",
+                "47",
+                "49",
+                "53"
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "For the first six bars the residuals are 1, -1, 0, 0, -1, 1. Their changes regressed on the level give -5/3 with t = -sqrt(20), which is below -4. In the control pair the nine levels before a change have squares that add up to 7, the changes 18 and the products -9, so t = -sqrt(81 * 8 / (7 * 18 - 81)) = -sqrt(14.4), which is above -4.",
+      "checks": [
+        {
+          "path": "formation.adfStatistic",
+          "expected": -4.47213595499958
+        },
+        {
+          "path": "formation.rejectsUnitRoot",
+          "expected": true
+        },
+        {
+          "path": "falseDiscovery.controls.0.adfStatistic",
+          "expected": -3.794733192202055
+        },
+        {
+          "path": "falseDiscovery.controlRejectionRate",
+          "expected": 0.0
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "826500d3f8405e96f422fa19b169d01304bc4baf4052e894030a4099bafe9100",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "currency": "USD",
+        "schedulePolicy": "frozen_schedule_no_replacement_after_refusal_or_recall",
+        "formation": {
+          "intercept": 20.0,
+          "hedgeRatio": 2.0,
+          "adfStatistic": -4.47213595499958,
+          "rejectsUnitRoot": true,
+          "declaredCriticalValue": "-4",
+          "statistic": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+        },
+        "relationshipStability": {
+          "decisions": 1,
+          "decisionsWithoutFit": 0,
+          "meanHedgeRatio": 2.0,
+          "hedgeRatioStd": null,
+          "minHedgeRatio": "2",
+          "maxHedgeRatio": "2"
+        },
+        "falseDiscovery": {
+          "controls": [
+            {
+              "id": "c1",
+              "adfStatistic": -3.794733192202055,
+              "rejectsUnitRoot": false
+            }
+          ],
+          "controlRejectionRate": 0.0
+        },
+        "decisions": [
+          {
+            "bar": 6,
+            "zScore": 3.0,
+            "hedgeRatio": "2",
+            "action": "enter_short_spread"
+          }
+        ],
+        "trades": [
+          {
+            "decisionBar": 6,
+            "entryBar": 8,
+            "hedgeRatio": "2",
+            "direction": "short_spread",
+            "scheduledExitBar": 9,
+            "scheduledExitReason": "forced_end_of_evaluation",
+            "quantities": {
+              "y": "-1",
+              "x": "2"
+            },
+            "entryGrossNotional": "62",
+            "unavailableBorrowLegs": [],
+            "status": "simulated_closed",
+            "exitBar": 9,
+            "exitReason": "forced_end_of_evaluation",
+            "recalledLegs": [],
+            "barsHeld": 1,
+            "exitGrossNotional": "62",
+            "entryCost": "0.62",
+            "exitCost": "0.62",
+            "entrySlippage": "0.062",
+            "exitSlippage": "0.062",
+            "grossPnl": "4",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "netPnl": "2.554",
+            "netReturnOnEntryGross": 0.041193548387096775
+          }
+        ],
+        "rows": [
+          {
+            "bar": 6,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 7,
+            "grossPnl": "0",
+            "transactionCost": "0",
+            "slippageCost": "0",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "0",
+            "netPnl": "0"
+          },
+          {
+            "bar": 8,
+            "grossPnl": "0",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0",
+            "fundingCost": "0",
+            "turnover": "62",
+            "netPnl": "-0.682"
+          },
+          {
+            "bar": 9,
+            "grossPnl": "4",
+            "transactionCost": "0.62",
+            "slippageCost": "0.062",
+            "borrowCost": "0.042",
+            "fundingCost": "0.04",
+            "turnover": "62",
+            "netPnl": "3.236"
+          }
+        ],
+        "summary": {
+          "scheduledTrades": 1,
+          "acceptedTrades": 1,
+          "refusedTrades": 0,
+          "recalledTrades": 0,
+          "grossPnl": "4",
+          "transactionCost": "1.24",
+          "slippageCost": "0.124",
+          "borrowCost": "0.042",
+          "fundingCost": "0.04",
+          "netPnl": "2.554",
+          "turnover": "124",
+          "barsInPosition": 1,
+          "perBarNetPnl": {
+            "count": 4,
+            "mean": 0.6385,
+            "standardError": 0.8806290838561565
+          },
+          "maxDrawdown": "0.682"
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "zero_price_rejected",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "0",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "A price of zero is no price.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "NONPOSITIVE_PRICE"
+        }
+      ],
+      "observed": {
+        "errorCode": "NONPOSITIVE_PRICE",
+        "field": "signal.x"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "too_little_history_rejected",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "none",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 7,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "Seven bars are asked for and six exist.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "INSUFFICIENT_HISTORY"
+        }
+      ],
+      "observed": {
+        "errorCode": "INSUFFICIENT_HISTORY",
+        "field": "signal.evaluation.start"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "maxEntryGrossNotional": "1000",
+        "slippageBps": "10",
+        "requestedAssurance": "proof_required",
+        "signal": {
+          "y": [
+            "35",
+            "35",
+            "38",
+            "40",
+            "41",
+            "45",
+            "43",
+            "45",
+            "42",
+            "40"
+          ],
+          "x": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "10",
+            "10",
+            "10",
+            "11"
+          ],
+          "formation": {
+            "start": 0,
+            "end": 6
+          },
+          "evaluation": {
+            "start": 6,
+            "end": 10
+          },
+          "lookbackBars": 6,
+          "thresholds": {
+            "entryZ": "2",
+            "exitZ": "0",
+            "stopZ": "50"
+          },
+          "fillDelayBars": 2,
+          "costPerUnitGross": "0.01",
+          "adfCriticalValue": "-4",
+          "controlPairs": [],
+          "requestedAssurance": "none"
+        },
+        "terms": {
+          "y": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          },
+          "x": {
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002",
+              "0.002"
+            ]
+          }
+        }
+      },
+      "reference": "No proof exists for this calculation.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M58",
+        "modelVersion": "pairs-financing-ledger-1.1.0",
+        "configurationSha256": "3b3ef3e1c16c66acd532e187171d622b9c1218a481d65f7cc848f5c9c0ab6bbb",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

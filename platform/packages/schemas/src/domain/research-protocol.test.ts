@@ -87,6 +87,24 @@ describe("research protocol schema (#1268)", () => {
     expect(revised(p => { p.environment.randomness = { kind: "deterministic" }; })).toBeNull();
   });
 
+  it("lets a first catalogue version pin its own plan, and nothing else", () => {
+    const planned = (edit: (p: Json) => void) => edited(p => {
+      Object.assign(p, { experimentId: "GF-M36", cataloguePlan: { path: "evaluation/gfm_protocols/plans/GF-M36.json", sha256: "a".repeat(64) } });
+      p.environment.randomness = { kind: "deterministic" };
+      edit(p);
+    });
+    expect(planned(() => {})).toBeNull();
+    expect(planned(p => { p.cataloguePlan.path = "evaluation/gfm_protocols/GF-M36.json"; })).toBe("cataloguePlan.path");
+    expect(planned(p => { p.cataloguePlan.path = "evaluation/gfm_protocols/plans/GF-M35.json"; })).toBe("cataloguePlan.path");
+    expect(planned(p => { p.cataloguePlan.population = {}; })).toBe("cataloguePlan.population");
+    for (const key of ["path", "sha256"]) expect(planned(p => { delete p.cataloguePlan[key]; })).toBe(`cataloguePlan.${key}`);
+    expect(planned(p => { p.environment.randomness = { kind: "seeded", seeds: [1] }; })).toBe("environment.randomness.generator");
+    expect(planned(p => {
+      Object.assign(p, { version: "v2", catalogueRevision: { supersedes: { path: "evaluation/gfm_protocols/GF-M36.json", version: "v1", sha256: "a".repeat(64) }, change: "x" } });
+      p.data.priorAccess = { kind: "previously_viewed", designation: "exploratory", statement: "x" };
+    })).toBe("cataloguePlan");
+  });
+
   it("matches the committed JSON Schema", () => {
     expect(JSON.parse(readFileSync(new URL("./research-protocol.schema.json", import.meta.url), "utf8"))).toEqual(researchProtocolJsonSchema());
   });

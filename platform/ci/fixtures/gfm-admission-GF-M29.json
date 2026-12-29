@@ -1,0 +1,548 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M29",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-growth-equity-model",
+    "modelVersionId": "growth-equity-1_0_0",
+    "module": "gefi_quant.growth_equity",
+    "path": "services/quant-engine/gefi_quant/growth_equity.py",
+    "version": "growth-equity-1.0.0",
+    "entry": "gefi_quant.growth_equity.growth_equity",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-growth_equity",
+      "sha256": "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+      "mediaType": "text/x-python",
+      "bytes": 5379
+    }
+  },
+  "source": {
+    "revision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "digest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "a09109fb113f9b1f0457b841e5208841272a731419d2af11861e7294c19cad7e",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-growth-equity-model",
+      "modelVersionId": "growth-equity-1_0_0",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+      "sourceDigest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-growth_equity",
+        "sha256": "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+        "mediaType": "text/x-python",
+        "bytes": 5379
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M29",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M29",
+        "experimentVersion": "v1",
+        "protocolSha256": "bd5d92b67fa60bd81b0e249813555f9911d99c373d7c0166312d1fabef2ff9de",
+        "populationInputSha256": "7433a86833a0f8bd4efe10bb3b8507395646b576179b46bbd33104f4e7b9c6fa",
+        "population": [
+          "reference-primary-and-secondary",
+          "exit-above-conversion-point",
+          "preference-protects-low-exit",
+          "investor-fees-dilute-return",
+          "issuer-fees-exceed-cash",
+          "secondary-exceeds-common",
+          "exit-not-after-entry"
+        ],
+        "referencePlanId": "growth-equity-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.growth_equity",
+          "path": "services/quant-engine/gefi_quant/growth_equity.py",
+          "version": "growth-equity-1.0.0",
+          "entry": "gefi_quant.growth_equity.growth_equity",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_transactions.py",
+          "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M29",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "a09109fb113f9b1f0457b841e5208841272a731419d2af11861e7294c19cad7e",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 25,
+        "description": "Every hand-derived check of the frozen growth-equity reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "funding-reconciliation-residual-max",
+        "metricId": "funding-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |issuerGrossPrimaryMinor - primaryUnits x price|, |secondarySellerProceedsMinor - secondaryUnits x price|, |issuerClosingCashMinor - (issuerOpeningCashMinor + primaryUnits x price - issuerFeesMinor)| (secondary cash excluded) and |issuerFundingGapMinor - max(0, issuerFeesMinor - issuerOpeningCashMinor - primaryUnits x price)|, integers from the input (fundingResidualMinor is never read); covers the 5 non-error reference cases and every grid point"
+      },
+      {
+        "id": "share-reconciliation-residual-max",
+        "metricId": "share-reconciliation-residual-max",
+        "unit": "units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |postRoundUnits - preRoundCommonUnits - primaryUnits|, |investorAsConvertedOwnership x (pre + primary) - (primaryUnits + secondaryUnits)| and |remainingCommonDilutionFraction x (pre + primary) - primaryUnits|, exact rationals; same executions"
+      },
+      {
+        "id": "exit-allocation-residual-max",
+        "metricId": "exit-allocation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions whose exitWaterfall is not null of |sum of exitWaterfall class payoutMinor - input exitEquityProceedsMinor| and |investorExitProceedsMinor - payoutMinor of investorPrimary and investorSecondary classes| (conservationResidualMinor is never read); covers the 4 computed reference cases and every grid point"
+      },
+      {
+        "id": "moic-consistency-residual-max",
+        "metricId": "moic-consistency-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions with non-null investorMoic of |investorMoic - investorExitProceedsMinor / (primaryUnits x price + secondaryUnits x price + investorFeesMinor)|, exact rationals, denominator from the input; same executions as exit-allocation-residual-max"
+      },
+      {
+        "id": "ambiguous-terms-acceptance-count",
+        "metricId": "ambiguous-terms-acceptance-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "executions returning output without errorCode whose input has secondaryUnits >= preRoundCommonUnits, exitDate <= entryDate, primaryUnits + secondaryUnits = 0, primaryUnits = 0 with a primaryPreference other than the none preference, or an unsupported capitalizationBasis; violating inputs are secondary-exceeds-common and exit-not-after-entry, every execution is checked"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "aafb0f65d10fb6f793d649b43e939034c7cbd6c2a4566b6d0114950ab6308ceb",
+  "attempt": {
+    "id": "GF-M29-attempt-1",
+    "runId": "GF-M29",
+    "manifestId": "a09109fb113f9b1f0457b841e5208841272a731419d2af11861e7294c19cad7e",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-26T23:41:11.820Z"
+  },
+  "receipt": {
+    "id": "GF-M29-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M29",
+    "attemptId": "GF-M29-attempt-1",
+    "manifestId": "a09109fb113f9b1f0457b841e5208841272a731419d2af11861e7294c19cad7e",
+    "modelVersionId": "growth-equity-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M29",
+      "sha256": "d83ca28b3dfdface4df69e21e36fa83f05ec65a306ec4973ed26ad2d43486301",
+      "mediaType": "application/json",
+      "bytes": 7445
+    },
+    "createdAt": "2026-12-26T23:41:22.451Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M29-result-1",
+    "experimentId": "GF-M29",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M29",
+      "status": "passed",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1"
+    },
+    "attemptId": "GF-M29-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "a09109fb113f9b1f0457b841e5208841272a731419d2af11861e7294c19cad7e",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "1db5515ce8f969bc39b52c4f8b545059d7e58f3e79600435bebc45635535362a",
+    "criteriaDigest": "aafb0f65d10fb6f793d649b43e939034c7cbd6c2a4566b6d0114950ab6308ceb",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 25,
+        "unit": "checks",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "funding-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "share-reconciliation-residual-max",
+        "value": 0,
+        "unit": "units",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "exit-allocation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "moic-consistency-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "ambiguous-terms-acceptance-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 19,
+        "interval": null
+      },
+      {
+        "id": "dilution-all-primary",
+        "value": 0.16666666666666666,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "liquidity-contribution-mixed",
+        "value": 100,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "downside-recovery-mixed",
+        "value": 0.75,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "investor-moic-range",
+        "value": 1.8,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "exit-value-moic-sensitivity",
+        "value": 1.43,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "exit-timing-irr-sensitivity",
+        "value": 0.7403445275612126,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 19,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M29-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-26T23:41:11.820Z",
+    "completedAt": "2026-12-26T23:41:22.451Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M29",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M29-attempt-1",
+    "status": "passed",
+    "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "manifestId": "a09109fb113f9b1f0457b841e5208841272a731419d2af11861e7294c19cad7e",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "1db5515ce8f969bc39b52c4f8b545059d7e58f3e79600435bebc45635535362a",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 25,
+        "description": "Every hand-derived check of the frozen growth-equity reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "funding-reconciliation-residual-max",
+        "metricId": "funding-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |issuerGrossPrimaryMinor - primaryUnits x price|, |secondarySellerProceedsMinor - secondaryUnits x price|, |issuerClosingCashMinor - (issuerOpeningCashMinor + primaryUnits x price - issuerFeesMinor)| (secondary cash excluded) and |issuerFundingGapMinor - max(0, issuerFeesMinor - issuerOpeningCashMinor - primaryUnits x price)|, integers from the input (fundingResidualMinor is never read); covers the 5 non-error reference cases and every grid point"
+      },
+      {
+        "id": "share-reconciliation-residual-max",
+        "metricId": "share-reconciliation-residual-max",
+        "unit": "units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |postRoundUnits - preRoundCommonUnits - primaryUnits|, |investorAsConvertedOwnership x (pre + primary) - (primaryUnits + secondaryUnits)| and |remainingCommonDilutionFraction x (pre + primary) - primaryUnits|, exact rationals; same executions"
+      },
+      {
+        "id": "exit-allocation-residual-max",
+        "metricId": "exit-allocation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions whose exitWaterfall is not null of |sum of exitWaterfall class payoutMinor - input exitEquityProceedsMinor| and |investorExitProceedsMinor - payoutMinor of investorPrimary and investorSecondary classes| (conservationResidualMinor is never read); covers the 4 computed reference cases and every grid point"
+      },
+      {
+        "id": "moic-consistency-residual-max",
+        "metricId": "moic-consistency-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions with non-null investorMoic of |investorMoic - investorExitProceedsMinor / (primaryUnits x price + secondaryUnits x price + investorFeesMinor)|, exact rationals, denominator from the input; same executions as exit-allocation-residual-max"
+      },
+      {
+        "id": "ambiguous-terms-acceptance-count",
+        "metricId": "ambiguous-terms-acceptance-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "executions returning output without errorCode whose input has secondaryUnits >= preRoundCommonUnits, exitDate <= entryDate, primaryUnits + secondaryUnits = 0, primaryUnits = 0 with a primaryPreference other than the none preference, or an unsupported capitalizationBasis; violating inputs are secondary-exceeds-common and exit-not-after-entry, every execution is checked"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 25,
+        "unit": "checks",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "funding-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "share-reconciliation-residual-max",
+        "value": 0,
+        "unit": "units",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "exit-allocation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "moic-consistency-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "ambiguous-terms-acceptance-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 19,
+        "interval": null
+      },
+      {
+        "id": "dilution-all-primary",
+        "value": 0.16666666666666666,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "liquidity-contribution-mixed",
+        "value": 100,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "downside-recovery-mixed",
+        "value": 0.75,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "investor-moic-range",
+        "value": 1.8,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "exit-value-moic-sensitivity",
+        "value": 1.43,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "exit-timing-irr-sensitivity",
+        "value": 0.7403445275612126,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 19,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "d83ca28b3dfdface4df69e21e36fa83f05ec65a306ec4973ed26ad2d43486301"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M29.json",
+    "sha256": "d83ca28b3dfdface4df69e21e36fa83f05ec65a306ec4973ed26ad2d43486301",
+    "bytes": 7445,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M29\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 142,\n  \"modelDefinitionId\": \"model-growth-equity-model\",\n  \"protocolSha256\": \"bd5d92b67fa60bd81b0e249813555f9911d99c373d7c0166312d1fabef2ff9de\",\n  \"population\": {\n    \"study\": \"growth-equity-2026-12-04\",\n    \"inputSha256\": \"7433a86833a0f8bd4efe10bb3b8507395646b576179b46bbd33104f4e7b9c6fa\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 19\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of growth-equity-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 25,\n      \"description\": \"Every hand-derived check of the frozen growth-equity reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"funding-reconciliation-residual-max\",\n      \"metricId\": \"funding-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions without errorCode of |issuerGrossPrimaryMinor - primaryUnits x price|, |secondarySellerProceedsMinor - secondaryUnits x price|, |issuerClosingCashMinor - (issuerOpeningCashMinor + primaryUnits x price - issuerFeesMinor)| (secondary cash excluded) and |issuerFundingGapMinor - max(0, issuerFeesMinor - issuerOpeningCashMinor - primaryUnits x price)|, integers from the input (fundingResidualMinor is never read); covers the 5 non-error reference cases and every grid point\"\n    },\n    {\n      \"id\": \"share-reconciliation-residual-max\",\n      \"metricId\": \"share-reconciliation-residual-max\",\n      \"unit\": \"units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions without errorCode of |postRoundUnits - preRoundCommonUnits - primaryUnits|, |investorAsConvertedOwnership x (pre + primary) - (primaryUnits + secondaryUnits)| and |remainingCommonDilutionFraction x (pre + primary) - primaryUnits|, exact rationals; same executions\"\n    },\n    {\n      \"id\": \"exit-allocation-residual-max\",\n      \"metricId\": \"exit-allocation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions whose exitWaterfall is not null of |sum of exitWaterfall class payoutMinor - input exitEquityProceedsMinor| and |investorExitProceedsMinor - payoutMinor of investorPrimary and investorSecondary classes| (conservationResidualMinor is never read); covers the 4 computed reference cases and every grid point\"\n    },\n    {\n      \"id\": \"moic-consistency-residual-max\",\n      \"metricId\": \"moic-consistency-residual-max\",\n      \"unit\": \"ratio\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions with non-null investorMoic of |investorMoic - investorExitProceedsMinor / (primaryUnits x price + secondaryUnits x price + investorFeesMinor)|, exact rationals, denominator from the input; same executions as exit-allocation-residual-max\"\n    },\n    {\n      \"id\": \"ambiguous-terms-acceptance-count\",\n      \"metricId\": \"ambiguous-terms-acceptance-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"executions returning output without errorCode whose input has secondaryUnits >= preRoundCommonUnits, exitDate <= entryDate, primaryUnits + secondaryUnits = 0, primaryUnits = 0 with a primaryPreference other than the none preference, or an unsupported capitalizationBasis; violating inputs are secondary-exceeds-common and exit-not-after-entry, every execution is checked\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"funding-reconciliation-residual-max\": \"passed\",\n    \"share-reconciliation-residual-max\": \"passed\",\n    \"exit-allocation-residual-max\": \"passed\",\n    \"moic-consistency-residual-max\": \"passed\",\n    \"ambiguous-terms-acceptance-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_transactions.py\",\n    \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 25.0,\n      \"unit\": \"checks\",\n      \"denominator\": 25,\n      \"interval\": null\n    },\n    {\n      \"id\": \"funding-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 17,\n      \"interval\": null\n    },\n    {\n      \"id\": \"share-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"units\",\n      \"denominator\": 17,\n      \"interval\": null\n    },\n    {\n      \"id\": \"exit-allocation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 16,\n      \"interval\": null\n    },\n    {\n      \"id\": \"moic-consistency-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": 16,\n      \"interval\": null\n    },\n    {\n      \"id\": \"ambiguous-terms-acceptance-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 19,\n      \"interval\": null\n    },\n    {\n      \"id\": \"dilution-all-primary\",\n      \"value\": 0.16666666666666666,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"liquidity-contribution-mixed\",\n      \"value\": 100.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"downside-recovery-mixed\",\n      \"value\": 0.75,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"investor-moic-range\",\n      \"value\": 1.8,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"exit-value-moic-sensitivity\",\n      \"value\": 1.43,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"exit-timing-irr-sensitivity\",\n      \"value\": 0.7403445275612126,\n      \"unit\": \"annual rate\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 19,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

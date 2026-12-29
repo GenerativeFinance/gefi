@@ -8,10 +8,13 @@ import { noticeRefusal } from "@/lib/pilot-notice";
 import { guideEntry, guideHref } from "@/lib/site/model-guide-index";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/lib/m8/bundle-review";
-import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, replayRun, runAgain, runModel, runResponseLabel,
+import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, recordHref, replayRun, reviewHref, runAgain, runModel, runResponseLabel,
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
+import { ReceiptWarnings } from "../receipt-warnings";
+import { useFocusAfterAction } from "../focus-on-mount";
+import { historyHref } from "@/lib/m8/experiment-history";
 import { EvidenceItems } from "./evidence-items";
 
 type RecordState = Extract<RunRecordState, { kind: "record" }>;
@@ -31,17 +34,13 @@ async function readEvidence(record: RecordState): Promise<Evidence> {
   return { ok: false, code };
 }
 
-export const recordHref = (projectId: string, runId: string, compare?: string) =>
-  `/workspace/runs?${new URLSearchParams({ project: projectId, run: runId, ...(compare ? { compare } : {}) })}`;
-export const reviewHref = (projectId: string, kind: string, id: string) => `/reviews/bundle?${new URLSearchParams({ project: projectId, kind, id })}`;
-
 const tall = { minHeight: 44 };
 const pathNow = () => window.location.pathname + window.location.search;
 
-/** A state without record content. It takes focus, so a keyboard or screen-reader user lands on the message. */
+/** A state without record content. After "Try again" or a link it takes the focus, so a keyboard user lands on the message. */
 export function Message({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), [id]);
+  useFocusAfterAction(heading, id);
   return (
     <section className="st" data-state={id} role="alert">
       <h2 ref={heading} tabIndex={-1} className="h3s">{title}</h2>
@@ -92,7 +91,7 @@ export function RunRecordView({ projectId, runId, compareId }: { projectId: stri
 function RecordBody({ record, evidence, readAt, compareId, reload }: { record: RecordState; evidence: Evidence; readAt: string; compareId: string | null; reload: () => void }) {
   const { run, link, attempts } = record;
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useFocusAfterAction(heading);
   const first = attempts.find((read) => read.attempt.parentAttemptId === null) ?? attempts[0]!;
   const outcome = statusText(first.evidence?.status);
   const view = evidence.ok ? evidence.view : null;
@@ -128,6 +127,8 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
         </ol>
       </section>
 
+      {first.receipts[0] && <ReceiptWarnings receipt={first.receipts[0]} level="h2" className="btn" />}
+
       <section className="col" aria-labelledby="items-h">
         <h2 id="items-h" className="h3s">Evidence items</h2>
         {view ? <>
@@ -151,6 +152,8 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
             <li key={read.attempt.id} className="any" style={{ marginLeft: depth * 16, padding: "4px 0" }}>
               {depth ? "Replay" : "Original"} · <span className="mono xs">{read.attempt.id}</span> · {read.attempt.createdAt}
               {depth === 0 ? ` · ${statusText(read.evidence?.status).label}` : read.receipts.length ? " · output bytes equal the original" : " · no matching output stored"}
+              {read.evidence ? <> · <Link href={historyHref(link.projectId, read.evidence.id)}>Experiment history<span className="sr-only"> of attempt {read.attempt.id}</span></Link></>
+                : depth === 0 && " · no stored result, so no experiment history"}
             </li>))}
         </ul>
       </section>
