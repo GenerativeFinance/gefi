@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { formatMinor } from "@/lib/m8/authorized-cash";
 import { isId } from "@/lib/m8/project-model-registry";
 import { compareRunways, crossingText, runwayHref, runwayWarningText, staticRunwayText } from "@/lib/m8/runway-compare";
+import { runwayOutcomeNote } from "@/lib/m8/runway-outcome-text";
 import { canonicalRequest, datedItems, draftChanges, requestModel, setItemDate, setWorkspaceModel } from "@/lib/m8/runway-draft";
 import {
   prepareRunwayRequest, reopenRunway, requestRunway, RunwayRequestError, type RunwayResult,
@@ -436,7 +437,8 @@ function RunwayResultView({ result, title }: { result: RunwayResult; title: stri
         <dt>First threshold crossing</dt><dd>{crossingText(p.thresholdCrossing)}</dd>
         <dt>First zero cash or below</dt><dd>{crossingText(p.zeroCashCrossing)}</dd>
         <dt>Current net burn</dt><dd>{money(p.currentNetBurnMinor)}</dd>
-        <dt>Static runway</dt><dd>{staticRunwayText(p.staticRunway)}. Uses base recurring inputs.</dd>
+        <dt>Static runway</dt><dd>{staticRunwayText(p.staticRunway)}. Uses base recurring inputs.
+          {runwayOutcomeNote(output)?.map((sentence) => <p key={sentence} data-testid="runway-outcome-note">{sentence}</p>)}</dd>
         <dt>Receipts beyond the horizon</dt><dd>{money(p.pendingReceiptsMinor)}</dd>
         <dt>Source observation</dt><dd>{output.dataFreshness.status === "stale" ? "Stale" : "Fresh"} at projection start · {output.dataFreshness.sourceObservedOn} · {output.dataFreshness.ageDays} days old (limit {output.dataFreshness.maxAgeDays})</dd>
         <dt>Verified reconciliation residual</dt><dd>{money(p.reconciliationResidualMinor)}</dd>
