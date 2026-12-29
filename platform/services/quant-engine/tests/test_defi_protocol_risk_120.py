@@ -145,6 +145,12 @@ class DefiProtocolRisk120(unittest.TestCase):
         request['stress']['positions'][0].update(debtMinor='8001', collateralUnits='10')
         self.assertEqual(defi_protocol_risk(request)['dimensions']['economic']['scenarios'][0]['liquidatablePositions'], ['P1'])
 
+    def test_the_worst_scenario_counts_wherever_it_stands(self):
+        request = of('bad_debt_and_concentration')
+        for scenario in request['stress']['scenarios']:
+            scenario['scenarioId'] = {500000: 'a', 200000: 'b'}[scenario['priceShockPpm']]
+        self.assertEqual(defi_protocol_risk(request)['dimensions']['economic']['worstBadDebtShareOfTvl'], {'numerator': '9', 'denominator': '100'})
+
     def test_what_one_tier_changes(self):
         rows = {row['dimension']: row for row in defi_protocol_risk(of('bad_debt_and_concentration'))['scoreSensitivity']}
         self.assertEqual(rows['dependencies']['oneTierWorse'], {'score': {'numerator': '30', 'denominator': '1'}, 'delta': {'numerator': '10', 'denominator': '3'}})
