@@ -5,6 +5,7 @@ import { workspaceAccess } from "@/lib/m8/workspace-access";
 import { workspaceProjectHref } from "@/lib/m8/workspace-project-link";
 import { accessMessage } from "@/lib/m8/workspace-access-state";
 import { ROLE_UNAVAILABLE, homeAccess, workspaceRoleText, type HomeAccess } from "@/lib/m8/home-start";
+import { useProjectLabels } from "./use-project-names";
 
 /**
  * "Open a permitted project" on Home (G01-S09 member / expired, G01-S15 role states). One read of the existing access
@@ -13,6 +14,7 @@ import { ROLE_UNAVAILABLE, homeAccess, workspaceRoleText, type HomeAccess } from
  */
 export function HomeAccessCard({ offline }: { offline: boolean }) {
   const [access, setAccess] = useState<HomeAccess>({ kind: "checking" });
+  const projects = useProjectLabels(access.kind === "member" ? access.projectIds : null);
   const sequence = useRef(0);
   const check = useCallback(async (signal?: AbortSignal) => {
     const current = ++sequence.current;
@@ -78,7 +80,7 @@ export function HomeAccessCard({ offline }: { offline: boolean }) {
               <ul className="home-projects">
                 {access.projectIds.map((projectId) => (
                   <li key={projectId}>
-                    <Link href={workspaceProjectHref("/workspace/access", projectId)}>Open project {projectId}</Link>
+                    <Link href={workspaceProjectHref("/workspace/access", projectId)}>Open project {projects.label(projectId)}</Link>
                   </li>
                 ))}
               </ul>

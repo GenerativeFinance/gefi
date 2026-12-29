@@ -17,6 +17,7 @@ import type { Repository } from "../src/index.js";
 const definitions = validateRegistry(catalogue);
 const definition = definitions[0]!;
 const resolveDefinition = (id: string) => definitions.find(row => row.id === id);
+export const definitionOf = resolveDefinition;
 export const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 export const HOUR = 3_600_000;
 

@@ -25,8 +25,15 @@ const one = (value: string | string[] | undefined) => (typeof value === "string"
 
 export default async function ExperimentEvidencePage({ searchParams }: { searchParams: Promise<Query> }) {
   const { project, result } = await searchParams;
+  // With a link to a stored result this is a service page. Without one it reads example files on the reader's device.
+  const stored = project !== undefined || result !== undefined;
   return (
-    <Shell active="evidence" crumbs={["Evidence", "Experiment receipts"]}>
+    <Shell active="evidence" crumbs={["Evidence", "Experiment receipts"]} role={stored ? "Project member" : undefined} serviceScope={stored} axes={stored ? [
+      { icon: "db", label: "Data", value: "Stored results of a project, and example files below" },
+      { icon: "cpu", label: "Compute", value: "Read only · nothing is run" },
+      { icon: "shield", label: "Verification", value: "Recorded outcomes, not an approval" },
+      { icon: "flag", label: "Environment", value: "Owner API · deployment not asserted" },
+    ] : undefined}>
       <div className="ph">
         <div>
           <h1>Experiment evidence inspection</h1>
@@ -36,7 +43,7 @@ export default async function ExperimentEvidencePage({ searchParams }: { searchP
           </p>
         </div>
       </div>
-      {(project !== undefined || result !== undefined) && <ExperimentHistoryView projectId={one(project)} resultId={one(result)} />}
+      {stored && <ExperimentHistoryView projectId={one(project)} resultId={one(result)} />}
       <a className="btn" href="#macro-theme-lineage">Inspect synthetic macro theme sources</a>
       <ExperimentReceiptReader example={example} fixtures={fixtures} termExamples={termExamples.outputs.map(item => ({ id: item.id, bundle: item.bundle }))} />
       <MacroThemeLineage />

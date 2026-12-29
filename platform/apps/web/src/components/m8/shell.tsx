@@ -7,6 +7,7 @@ import { breadcrumbHref, navigationFor, pagesFound, pilotKeyFor, searchDestinati
 import { PrototypeLabel, useWebMode } from "@/components/web-mode";
 import { useBrowserOffline } from "@/components/site/use-browser-offline";
 import { Icon } from "./icon";
+import { useServiceSession } from "./service-session";
 import { FinancialNavLink } from "./financial-nav-link";
 
 /**
@@ -45,7 +46,30 @@ export type ShellSession = {
   announce: string;
 };
 
-export function Shell({
+type ShellProps = {
+  active: string;
+  crumbs: string[];
+  role?: string;
+  project?: "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study" | "All demo projects";
+  axes?: Axis[];
+  /** Service pages resolve identity, persistence and assurance from their owner API. */
+  serviceScope?: boolean;
+  mobileActions?: MobileAction[];
+  /** The service header. A service page that does not pass one gets it from the access check. */
+  session?: ShellSession;
+  children: ReactNode;
+};
+
+/** A service page never shows the demo organisation, project or persona: without a session of its own, the header asks who is here. */
+export function Shell(props: ShellProps) {
+  return props.serviceScope && !props.session ? <AskingShell {...props} /> : <ShellView {...props} />;
+}
+function AskingShell(props: ShellProps) {
+  const { header, reader } = useServiceSession(true);
+  return <>{reader}<ShellView {...props} session={header} /></>;
+}
+
+function ShellView({
   active: activeKey,
   crumbs,
   role = "Model builder",
@@ -55,19 +79,7 @@ export function Shell({
   mobileActions,
   session,
   children,
-}: {
-  active: string;
-  crumbs: string[];
-  role?: string;
-  project?: "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study" | "All demo projects";
-  axes?: Axis[];
-  /** Service pages resolve identity, persistence and assurance from their owner API. */
-  serviceScope?: boolean;
-  mobileActions?: MobileAction[];
-  /** Opt-in service header; without it the demo header is unchanged. */
-  session?: ShellSession;
-  children: ReactNode;
-}) {
+}: ShellProps) {
   const contextProject=project??(crumbs.includes("Atlas Runway Plan")?"Atlas Runway Plan":crumbs.includes("SME Credit Pilot")?"SME Credit Pilot":"All demo projects");
   const projectId=contextProject==="Atlas Runway Plan"?"PRJ-014":contextProject==="SME Credit Pilot"?"PRJ-011":contextProject==="Synthetic Ledger Study"?"PRJ-016":"";
   // #1293: staging shows the pilot pages only, and none of the demo's organisation, person or perspective.
@@ -234,14 +246,15 @@ export function Shell({
           </section> : <span id={`${id}-search-help`} className="sr-only">Search navigation pages, not private model or run records.</span>}
         </div>
         <span className="sp" />
-        {!staging && <span
+        {/* The perspective and the attention items belong to the demo. A service page shows who is signed in instead. */}
+        {!staging && !serviceScope && <span
           className="rolesel hide-sm"
           title="Demo page perspective; it does not sign you in or grant access"
         >
           <Icon name="eye" size={12} />
           Demo perspective: <b style={{ color: "#F1F3FC", fontWeight: 500 }}>{role}</b>
         </span>}
-        {!staging && <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>}
+        {!staging && !serviceScope && <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>}
         {session ? (
           <>
             <span className="ctxid">{session.identity}</span>
@@ -265,7 +278,7 @@ export function Shell({
             {serviceScope ? "Service actions · current API authorization required" : staging ? "Example data · changes are not saved" : "Session-only demo · changes are not saved"}
         </span>
       </div>
-      <p className="prototype-boundary xs mu">{staging ? (serviceScope ? "Project, model, run and review records on this page come from the owner API." : "This page shows example data and saves nothing.") : serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. <span id="prototype-unavailable-note">Dimmed module controls are prototype-only and not connected.</span></>} {!staging && <><Link href="/integration-review">Integration status</Link> · </>}<Link href="/">{staging ? "Open the public site" : "Leave the demo for the public site"}</Link></p>
+      <p className="prototype-boundary xs mu">{staging ? (serviceScope ? "Project, model, run and review records on this page come from the owner API." : "This page shows example data and saves nothing.") : serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. Each action checks your access again." : <>Demo workspace · page navigation and search work locally. <span id="prototype-unavailable-note">Dimmed module controls are prototype-only and not connected.</span></>} {!staging && <><Link href="/integration-review">Integration status</Link> · </>}<Link href="/">{staging ? "Open the public site" : "Leave the demo for the public site"}</Link></p>
       </div>
       <div className="scope-mobile" inert={drawer}>
         <details>
@@ -282,8 +295,8 @@ export function Shell({
               {serviceScope ? "Service actions · current API authorization required" : staging ? "Example data · changes are not saved" : "Session-only demo · changes are not saved"}
             </span>
           </div>
-          {!staging && <p className="xs demo-perspective"><Icon name="eye" size={12} /> Demo perspective: <b>{role}</b> — a fixed label for this page. It changes which parts of the page are emphasised. It is not a role, it cannot be changed here, and it grants nothing.</p>}
-          <p className="prototype-boundary xs mu">{staging ? (serviceScope ? "Project, model, run and review records on this page come from the owner API." : "This page shows example data and saves nothing.") : serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. Dimmed module controls are prototype-only and not connected.</>} {!staging && <Link href="/integration-review">Integration status</Link>}</p>
+          {!staging && !serviceScope && <p className="xs demo-perspective"><Icon name="eye" size={12} /> Demo perspective: <b>{role}</b> — a fixed label for this page. It changes which parts of the page are emphasised. It is not a role, it cannot be changed here, and it grants nothing.</p>}
+          <p className="prototype-boundary xs mu">{staging ? (serviceScope ? "Project, model, run and review records on this page come from the owner API." : "This page shows example data and saves nothing.") : serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. Each action checks your access again." : <>Demo workspace · page navigation and search work locally. Dimmed module controls are prototype-only and not connected.</>} {!staging && <Link href="/integration-review">Integration status</Link>}</p>
         </details>
         <p className="prototype-boundary xs mu"><Link href="/">{staging ? "Open the public site" : "Leave the demo for the public site"}</Link></p>
       </div>

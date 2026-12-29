@@ -1,0 +1,1353 @@
+{
+ "profile": "breakout-freshness-2026-12-28",
+ "module": "breakout_freshness",
+ "entry": "breakout_signals_with_freshness",
+ "cases": [
+  {
+   "id": "up_and_confirmed",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 50,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-06",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The three highs before 4 March are 101. A close of 110 is above, (110 - 101) / 101 = 9/101. The closes 112 and 121 stay above 101, so 6 March confirms. Two days after the event the close is 121: 121 / 110 - 1 = 10%, less 0.5% cost. On 5 and 6 March the closes 112 and 121 are above the highs 111 and 113, but the first breakout is still open, so both are only counted.",
+   "checks": [
+    {
+     "path": "metrics.all.events",
+     "expected": 1
+    },
+    {
+     "path": "events.0.eventDate",
+     "expected": "2025-03-04"
+    },
+    {
+     "path": "events.0.direction",
+     "expected": "up"
+    },
+    {
+     "path": "events.0.levelPrice",
+     "expected": "101.000000000000"
+    },
+    {
+     "path": "events.0.distance",
+     "expected": "0.089108910891"
+    },
+    {
+     "path": "events.0.signalState",
+     "expected": "confirmed"
+    },
+    {
+     "path": "events.0.stateObservedAt",
+     "expected": "2025-03-06"
+    },
+    {
+     "path": "events.0.outcome.availableAt",
+     "expected": "2025-03-06"
+    },
+    {
+     "path": "events.0.outcome.directionalReturn",
+     "expected": "0.100000000000"
+    },
+    {
+     "path": "events.0.outcome.costAdjustedReturn",
+     "expected": "0.095000000000"
+    },
+    {
+     "path": "suppressedDuplicateCrossings",
+     "expected": 2
+    },
+    {
+     "path": "metrics.all.precision",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "metrics.all.meanConfirmationDelayBars",
+     "expected": "2.000000000000"
+    },
+    {
+     "path": "dataFreshness.status",
+     "expected": "fresh"
+    },
+    {
+     "path": "dataFreshness.ageDays",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "down_and_failed",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "91",
+      "low": "89",
+      "close": "90",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "100",
+      "low": "98",
+      "close": "99",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "100",
+      "low": "98",
+      "close": "99",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-06",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The three lows before are 99. A close of 90 is below: (90 - 99) / 99 = -1/11. The next close is 99, which is not below 99, so the breakout has failed on 5 March. Two days after the event the close is 99: the price rose by 10%, which is -10% for a breakout down.",
+   "checks": [
+    {
+     "path": "events.0.direction",
+     "expected": "down"
+    },
+    {
+     "path": "events.0.levelPrice",
+     "expected": "99.000000000000"
+    },
+    {
+     "path": "events.0.distance",
+     "expected": "-0.090909090909"
+    },
+    {
+     "path": "events.0.signalState",
+     "expected": "failed"
+    },
+    {
+     "path": "events.0.stateObservedAt",
+     "expected": "2025-03-05"
+    },
+    {
+     "path": "events.0.outcome.directionalReturn",
+     "expected": "-0.100000000000"
+    },
+    {
+     "path": "metrics.all.falseBreakoutRate",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "metrics.all.meanConfirmationDelayBars",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "a_close_at_the_level_is_no_breakout",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "102",
+      "low": "100",
+      "close": "101",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "100",
+      "low": "98",
+      "close": "99",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-06",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "101 equals the highest high and 99 equals the lowest low of the days before. A breakout needs a close beyond the level.",
+   "checks": [
+    {
+     "path": "metrics.all.events",
+     "expected": 0
+    },
+    {
+     "path": "metrics.all.precision",
+     "expected": null
+    },
+    {
+     "path": "suppressedDuplicateCrossings",
+     "expected": 0
+    },
+    {
+     "path": "metrics.all.meanCostAdjustedReturn",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "still_open_at_the_end",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-05",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "One of two closes is known and stays above the level. The third day after the event is not known.",
+   "checks": [
+    {
+     "path": "events.0.signalState",
+     "expected": "pending"
+    },
+    {
+     "path": "events.0.stateObservedAt",
+     "expected": null
+    },
+    {
+     "path": "events.0.outcome",
+     "expected": null
+    },
+    {
+     "path": "metrics.all.pending",
+     "expected": 1
+    },
+    {
+     "path": "metrics.all.resolved",
+     "expected": 0
+    },
+    {
+     "path": "metrics.all.outcomesObserved",
+     "expected": 0
+    },
+    {
+     "path": "metrics.all.precision",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "the_same_prices_known_only_until_the_event",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-07",
+      "high": "81",
+      "low": "79",
+      "close": "80",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": 3,
+    "decisionDate": "2025-03-04",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The replay ends on 4 March, the day of the event. Nothing after it may be used.",
+   "checks": [
+    {
+     "path": "asOf",
+     "expected": "2025-03-04"
+    },
+    {
+     "path": "metrics.all.events",
+     "expected": 1
+    },
+    {
+     "path": "events.0.signalState",
+     "expected": "pending"
+    },
+    {
+     "path": "events.0.outcome",
+     "expected": null
+    },
+    {
+     "path": "suppressedDuplicateCrossings",
+     "expected": 0
+    },
+    {
+     "path": "dataFreshness.newestBar",
+     "expected": "2025-03-04"
+    }
+   ]
+  },
+  {
+   "id": "two_directions_in_one_history",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-07",
+      "high": "81",
+      "low": "79",
+      "close": "80",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-07",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The first breakout is confirmed on 6 March. On 7 March the close of 80 is below the lows 109, 111 and 120 of the three days before. The lowest is 109. A breakout down does not wait for one up. Its result is open, so only one of two is resolved.",
+   "checks": [
+    {
+     "path": "metrics.all.events",
+     "expected": 2
+    },
+    {
+     "path": "metrics.all.resolved",
+     "expected": 1
+    },
+    {
+     "path": "events.1.direction",
+     "expected": "down"
+    },
+    {
+     "path": "events.1.levelPrice",
+     "expected": "109.000000000000"
+    },
+    {
+     "path": "events.1.signalState",
+     "expected": "pending"
+    },
+    {
+     "path": "metrics.all.precision",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "metrics.all.meanCostAdjustedReturn",
+     "expected": "0.100000000000"
+    }
+   ]
+  },
+  {
+   "id": "volume_against_the_days_before",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "200"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "300"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "400"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-07",
+      "high": "81",
+      "low": "79",
+      "close": "80",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": "2",
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-07",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The mean volume before 4 March is 200, and 400 is twice that, which is enough. Before 7 March it is 200 again, and 100 is half of it.",
+   "checks": [
+    {
+     "path": "events.0.volumeRatio",
+     "expected": "2.000000000000"
+    },
+    {
+     "path": "events.0.volumeQualified",
+     "expected": true
+    },
+    {
+     "path": "events.1.volumeRatio",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "events.1.volumeQualified",
+     "expected": false
+    },
+    {
+     "path": "metrics.volumeQualified.events",
+     "expected": 1
+    },
+    {
+     "path": "metrics.all.events",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "no_volume_at_all",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "0"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "0"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "0"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "5"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "5"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "5"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": "2",
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-06",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The days before have no volume, so there is nothing to compare with.",
+   "checks": [
+    {
+     "path": "events.0.volumeRatio",
+     "expected": null
+    },
+    {
+     "path": "events.0.volumeQualified",
+     "expected": null
+    },
+    {
+     "path": "metrics.volumeQualified.events",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "swings_before_the_event",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "121",
+      "low": "119",
+      "close": "120",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "131",
+      "low": "129",
+      "close": "130",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 2,
+    "confirmationBars": 1,
+    "outcomeHorizonBars": 1,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.1",
+     "0.142"
+    ],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-04",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The returns up to the event are 0 and 20%. Their variance is 0.2^2 / 2 = 0.02. The limits squared are 0.01 and 0.020164, so the event falls under the second limit.",
+   "checks": [
+    {
+     "path": "events.0.volatilityRegimeIndex",
+     "expected": 1
+    },
+    {
+     "path": "metrics.byVolatilityRegime.0.regimeIndex",
+     "expected": 1
+    },
+    {
+     "path": "metrics.byVolatilityRegime.0.events",
+     "expected": 1
+    },
+    {
+     "path": "events.0.signalState",
+     "expected": "confirmed"
+    }
+   ]
+  },
+  {
+   "id": "swings_above_every_limit",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "121",
+      "low": "119",
+      "close": "120",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "131",
+      "low": "129",
+      "close": "130",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 2,
+    "confirmationBars": 1,
+    "outcomeHorizonBars": 1,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.1",
+     "0.141"
+    ],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-04",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "0.141^2 = 0.019881 is below 0.02, so the event lies above both limits.",
+   "checks": [
+    {
+     "path": "events.0.volatilityRegimeIndex",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_new_breakout_after_a_failed_one",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "116",
+      "low": "114",
+      "close": "115",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-07",
+      "high": "131",
+      "low": "129",
+      "close": "130",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-08",
+      "high": "132",
+      "low": "130",
+      "close": "131",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-08",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The breakout on 4 March fails on 5 March at 100. On 6 March the close of 115 is above 111, the highest high before it, so a second breakout begins. 130 and 131 confirm it. On 7 March the close of 130 is above the highs before too, and is only counted. On 8 March the close equals the high of the day before, 131, which is no breakout.",
+   "checks": [
+    {
+     "path": "metrics.all.events",
+     "expected": 2
+    },
+    {
+     "path": "events.0.signalState",
+     "expected": "failed"
+    },
+    {
+     "path": "events.1.eventDate",
+     "expected": "2025-03-06"
+    },
+    {
+     "path": "events.1.levelPrice",
+     "expected": "111.000000000000"
+    },
+    {
+     "path": "events.1.signalState",
+     "expected": "confirmed"
+    },
+    {
+     "path": "events.1.stateObservedAt",
+     "expected": "2025-03-08"
+    },
+    {
+     "path": "metrics.all.precision",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "metrics.all.falseBreakoutRate",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "suppressedDuplicateCrossings",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "an_old_last_price",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 50,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-10",
+    "maxAgeDays": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "From 6 to 10 March are four days, and three are allowed. The result is calculated and marked.",
+   "checks": [
+    {
+     "path": "dataFreshness.status",
+     "expected": "stale"
+    },
+    {
+     "path": "dataFreshness.ageDays",
+     "expected": 4
+    },
+    {
+     "path": "warnings.0",
+     "expected": "stale_source_observation"
+    },
+    {
+     "path": "metrics.all.events",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "a_price_from_after_the_decision_rejected",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 50,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-05",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The last price is from 6 March.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "BAR_AFTER_DECISION"
+    }
+   ]
+  },
+  {
+   "id": "a_result_before_the_confirmation_rejected",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 1,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 50,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-06",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The confirmation takes two days, so a result after one day would come first.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "OUTCOME_BEFORE_CONFIRMATION"
+    }
+   ]
+  },
+  {
+   "id": "a_close_above_the_high_rejected",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "111.5",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 50,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-06",
+    "maxAgeDays": 0,
+    "requestedAssurance": "none"
+   },
+   "reference": "The high of that day is 111.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "BAR_RANGE"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "bars": [
+     {
+      "date": "2025-03-01",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-02",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-03",
+      "high": "101",
+      "low": "99",
+      "close": "100",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-04",
+      "high": "111",
+      "low": "109",
+      "close": "110",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-05",
+      "high": "113",
+      "low": "111",
+      "close": "112",
+      "volume": "100"
+     },
+     {
+      "date": "2025-03-06",
+      "high": "122",
+      "low": "120",
+      "close": "121",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 2,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 50,
+    "volatilityRegimeUpperBounds": [],
+    "asOfIndex": null,
+    "decisionDate": "2025-03-06",
+    "maxAgeDays": 0,
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this calculation.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,753 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M86",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-stablecoin-depeg-monitor",
+    "modelVersionId": "depeg-monitor-1_0_0",
+    "module": "gefi_quant.depeg_monitor",
+    "path": "services/quant-engine/gefi_quant/depeg_monitor.py",
+    "version": "depeg-monitor-1.0.0",
+    "entry": "gefi_quant.depeg_monitor.depeg_monitor",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-depeg_monitor",
+      "sha256": "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
+      "mediaType": "text/x-python",
+      "bytes": 14718
+    }
+  },
+  "source": {
+    "revision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "digest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "620f805d7a678bb03cd7a3069a80b21d13842b35094435345326bde6dbc1d652",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-stablecoin-depeg-monitor",
+      "modelVersionId": "depeg-monitor-1_0_0",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+      "sourceDigest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-depeg_monitor",
+        "sha256": "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
+        "mediaType": "text/x-python",
+        "bytes": 14718
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M86",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M86",
+        "experimentVersion": "v1",
+        "protocolSha256": "83abe2b3d5efb10bae886555ad84b3291598ae41565aea157e0b4c2ab4c16569",
+        "populationInputSha256": "8e7f355a39141a0cf478127a2fce059f20f632ebf71287d2e387d5eb96191f40",
+        "population": [
+          "reference-venues",
+          "open-warning",
+          "deduplicated-warning",
+          "renotify-warning",
+          "escalate-alert",
+          "hysteresis-hold",
+          "resolve",
+          "venue-outage",
+          "venue-outage-active-alert",
+          "peg-currency-change",
+          "stale-fx",
+          "stale-reserve-document",
+          "duplicate-venue",
+          "proof-required-blocked"
+        ],
+        "referencePlanId": "depeg-monitor-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.depeg_monitor",
+          "path": "services/quant-engine/gefi_quant/depeg_monitor.py",
+          "version": "depeg-monitor-1.0.0",
+          "entry": "gefi_quant.depeg_monitor.depeg_monitor",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m86.py",
+          "sha256": "810083c570af1abffa178d46a2115c885a34867e89b8e2ecb2452e31d58cd9c8",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M86",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "620f805d7a678bb03cd7a3069a80b21d13842b35094435345326bde6dbc1d652",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 37,
+        "description": "Every hand-derived check of the frozen depeg-monitor reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "venue-eligibility-mismatch-count",
+        "metricId": "venue-eligibility-mismatch-count",
+        "unit": "venues",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "over every non-error, non-blocked execution: |E symmetric-difference {venues with decision eligible}| plus 1 per execution whose computed_observed status differs from the eligibilityRule coverage (covers quote staleness, FX staleness, thin depth, spread, crossed and outlier rules)"
+      },
+      {
+        "id": "reference-conversion-residual-max",
+        "metricId": "reference-conversion-residual-max",
+        "unit": "basis points",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed_observed executions of |(median(E mids in peg currency) - referenceValue)/referenceValue*10000 - deviationBps| and |(max - min of E mids)/referenceValue*10000 - crossVenueDispersionBps|, exact rationals"
+      },
+      {
+        "id": "depth-residual-max",
+        "metricId": "depth-residual-max",
+        "unit": "peg currency units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed_observed executions of |sum over E of min(bidDepth, askDepth)*rate - retainedDepthPeg|"
+      },
+      {
+        "id": "alert-level-mismatch-count",
+        "metricId": "alert-level-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed_observed executions whose alert.level differs from the level of the recomputed |deviation| against warnBps/alertBps (>= alert, else >= warn, else normal)"
+      },
+      {
+        "id": "manipulation-bound-violation-count",
+        "metricId": "manipulation-bound-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "manipulatedThinQuoteVariants executions that are not computed_observed or whose aggregateMidPeg lies outside [min, max] of the independently converted honest V1-V3 mids; a median of a multiset with an honest strict majority (3 honest vs at most 2 adversarial passing quotes) always lies within the honest range"
+      },
+      {
+        "id": "reserve-document-mismatch-count",
+        "metricId": "reserve-document-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "non-error executions whose reserve.latestDocumentId, notYetPublishedAtCutoff, ageDays or status differ from the recomputation: visible iff publishedAt <= asOf, latest by (periodEnd, publishedAt, documentId), age = asOf date - periodEnd, stale iff age > maxReserveAgeDays, missing if none visible"
+      },
+      {
+        "id": "duplicate-notification-count",
+        "metricId": "duplicate-notification-count",
+        "unit": "notifications",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "replay snapshots with alert.notify true for the same alertId and the same alert.state as that alertId's previous notification less than renotifyAfterSeconds (3600) earlier"
+      },
+      {
+        "id": "outage-silent-resolution-count",
+        "metricId": "outage-silent-resolution-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "insufficient_coverage executions (frozen, grid and replay) that report a non-null deviationBps, or that were given a previousAlert and do not return action data_unavailable_alert_held with the same alertId"
+      },
+      {
+        "id": "false-alert-count",
+        "metricId": "false-alert-count",
+        "unit": "notifications",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "replay notifications with action open, escalate or renotify whose alert.state exceeds the constructed truth level of that snapshot; exact invariant because honest venues quote symmetrically around the truth mid and form a strict majority, so the median equals the truth mid"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "bf813071faff53f5c8b3de1b8fa8887f0a2d4e7a8e9582869246fc7825a4c1ea",
+  "attempt": {
+    "id": "GF-M86-attempt-1",
+    "runId": "GF-M86",
+    "manifestId": "620f805d7a678bb03cd7a3069a80b21d13842b35094435345326bde6dbc1d652",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T12:34:01.608Z"
+  },
+  "receipt": {
+    "id": "GF-M86-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M86",
+    "attemptId": "GF-M86-attempt-1",
+    "manifestId": "620f805d7a678bb03cd7a3069a80b21d13842b35094435345326bde6dbc1d652",
+    "modelVersionId": "depeg-monitor-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M86",
+      "sha256": "c4cffef1ce8ba9c59f92e3d00bfae63b2958a371949dc8c1e9674c94383f05a9",
+      "mediaType": "application/json",
+      "bytes": 11554
+    },
+    "createdAt": "2026-12-27T12:34:10.448Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M86-result-1",
+    "experimentId": "GF-M86",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M86",
+      "status": "passed",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab"
+    },
+    "attemptId": "GF-M86-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "620f805d7a678bb03cd7a3069a80b21d13842b35094435345326bde6dbc1d652",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "65ff6cb873121e939ac809cab11af22dc6f4fed2d8bcd6792465952393b38d2f",
+    "criteriaDigest": "bf813071faff53f5c8b3de1b8fa8887f0a2d4e7a8e9582869246fc7825a4c1ea",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 37,
+        "unit": "checks",
+        "denominator": 37,
+        "interval": null
+      },
+      {
+        "id": "venue-eligibility-mismatch-count",
+        "value": 0,
+        "unit": "venues",
+        "denominator": 332,
+        "interval": null
+      },
+      {
+        "id": "reference-conversion-residual-max",
+        "value": 0,
+        "unit": "basis points",
+        "denominator": 53,
+        "interval": null
+      },
+      {
+        "id": "depth-residual-max",
+        "value": 0,
+        "unit": "peg currency units",
+        "denominator": 53,
+        "interval": null
+      },
+      {
+        "id": "alert-level-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 53,
+        "interval": null
+      },
+      {
+        "id": "manipulation-bound-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "reserve-document-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 62,
+        "interval": null
+      },
+      {
+        "id": "duplicate-notification-count",
+        "value": 0,
+        "unit": "notifications",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "outage-silent-resolution-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "false-alert-count",
+        "value": 0,
+        "unit": "notifications",
+        "denominator": 2,
+        "interval": null
+      },
+      {
+        "id": "detection-delay-warning",
+        "value": 0,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "detection-delay-alert",
+        "value": 120,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "replay-coverage-ratio",
+        "value": 0.9,
+        "unit": "ratio",
+        "denominator": 30,
+        "interval": null
+      },
+      {
+        "id": "venue-retention-ratio",
+        "value": 0.536144578313253,
+        "unit": "ratio",
+        "denominator": 332,
+        "interval": null
+      },
+      {
+        "id": "cross-venue-dispersion",
+        "value": 9,
+        "unit": "basis points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "cross-venue-dispersion-max-manipulation",
+        "value": 86,
+        "unit": "basis points",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "staleness-deviation-sensitivity",
+        "value": 0.585,
+        "unit": "basis points",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "stress-model-calibration",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "historical-incident-detection",
+        "value": null,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 64,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M86-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T12:34:01.608Z",
+    "completedAt": "2026-12-27T12:34:10.448Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric historical-incident-detection has no value (protocol): unavailable: no permitted historical venue quotes or labelled depeg incidents in this public synthetic population",
+      "metric stress-model-calibration has no value (protocol): unavailable: the engine produces no stress forecast (stressForecast null) and no outcome labels exist for this synthetic population"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M86",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M86-attempt-1",
+    "status": "passed",
+    "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "manifestId": "620f805d7a678bb03cd7a3069a80b21d13842b35094435345326bde6dbc1d652",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "65ff6cb873121e939ac809cab11af22dc6f4fed2d8bcd6792465952393b38d2f",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 37,
+        "description": "Every hand-derived check of the frozen depeg-monitor reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "venue-eligibility-mismatch-count",
+        "metricId": "venue-eligibility-mismatch-count",
+        "unit": "venues",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "over every non-error, non-blocked execution: |E symmetric-difference {venues with decision eligible}| plus 1 per execution whose computed_observed status differs from the eligibilityRule coverage (covers quote staleness, FX staleness, thin depth, spread, crossed and outlier rules)"
+      },
+      {
+        "id": "reference-conversion-residual-max",
+        "metricId": "reference-conversion-residual-max",
+        "unit": "basis points",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed_observed executions of |(median(E mids in peg currency) - referenceValue)/referenceValue*10000 - deviationBps| and |(max - min of E mids)/referenceValue*10000 - crossVenueDispersionBps|, exact rationals"
+      },
+      {
+        "id": "depth-residual-max",
+        "metricId": "depth-residual-max",
+        "unit": "peg currency units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed_observed executions of |sum over E of min(bidDepth, askDepth)*rate - retainedDepthPeg|"
+      },
+      {
+        "id": "alert-level-mismatch-count",
+        "metricId": "alert-level-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed_observed executions whose alert.level differs from the level of the recomputed |deviation| against warnBps/alertBps (>= alert, else >= warn, else normal)"
+      },
+      {
+        "id": "manipulation-bound-violation-count",
+        "metricId": "manipulation-bound-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "manipulatedThinQuoteVariants executions that are not computed_observed or whose aggregateMidPeg lies outside [min, max] of the independently converted honest V1-V3 mids; a median of a multiset with an honest strict majority (3 honest vs at most 2 adversarial passing quotes) always lies within the honest range"
+      },
+      {
+        "id": "reserve-document-mismatch-count",
+        "metricId": "reserve-document-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "non-error executions whose reserve.latestDocumentId, notYetPublishedAtCutoff, ageDays or status differ from the recomputation: visible iff publishedAt <= asOf, latest by (periodEnd, publishedAt, documentId), age = asOf date - periodEnd, stale iff age > maxReserveAgeDays, missing if none visible"
+      },
+      {
+        "id": "duplicate-notification-count",
+        "metricId": "duplicate-notification-count",
+        "unit": "notifications",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "replay snapshots with alert.notify true for the same alertId and the same alert.state as that alertId's previous notification less than renotifyAfterSeconds (3600) earlier"
+      },
+      {
+        "id": "outage-silent-resolution-count",
+        "metricId": "outage-silent-resolution-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "insufficient_coverage executions (frozen, grid and replay) that report a non-null deviationBps, or that were given a previousAlert and do not return action data_unavailable_alert_held with the same alertId"
+      },
+      {
+        "id": "false-alert-count",
+        "metricId": "false-alert-count",
+        "unit": "notifications",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "replay notifications with action open, escalate or renotify whose alert.state exceeds the constructed truth level of that snapshot; exact invariant because honest venues quote symmetrically around the truth mid and form a strict majority, so the median equals the truth mid"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 37,
+        "unit": "checks",
+        "denominator": 37,
+        "interval": null
+      },
+      {
+        "id": "venue-eligibility-mismatch-count",
+        "value": 0,
+        "unit": "venues",
+        "denominator": 332,
+        "interval": null
+      },
+      {
+        "id": "reference-conversion-residual-max",
+        "value": 0,
+        "unit": "basis points",
+        "denominator": 53,
+        "interval": null
+      },
+      {
+        "id": "depth-residual-max",
+        "value": 0,
+        "unit": "peg currency units",
+        "denominator": 53,
+        "interval": null
+      },
+      {
+        "id": "alert-level-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 53,
+        "interval": null
+      },
+      {
+        "id": "manipulation-bound-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "reserve-document-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 62,
+        "interval": null
+      },
+      {
+        "id": "duplicate-notification-count",
+        "value": 0,
+        "unit": "notifications",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "outage-silent-resolution-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "false-alert-count",
+        "value": 0,
+        "unit": "notifications",
+        "denominator": 2,
+        "interval": null
+      },
+      {
+        "id": "detection-delay-warning",
+        "value": 0,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "detection-delay-alert",
+        "value": 120,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "replay-coverage-ratio",
+        "value": 0.9,
+        "unit": "ratio",
+        "denominator": 30,
+        "interval": null
+      },
+      {
+        "id": "venue-retention-ratio",
+        "value": 0.536144578313253,
+        "unit": "ratio",
+        "denominator": 332,
+        "interval": null
+      },
+      {
+        "id": "cross-venue-dispersion",
+        "value": 9,
+        "unit": "basis points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "cross-venue-dispersion-max-manipulation",
+        "value": 86,
+        "unit": "basis points",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "staleness-deviation-sensitivity",
+        "value": 0.585,
+        "unit": "basis points",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "stress-model-calibration",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "historical-incident-detection",
+        "value": null,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 64,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric historical-incident-detection has no value (protocol): unavailable: no permitted historical venue quotes or labelled depeg incidents in this public synthetic population",
+      "metric stress-model-calibration has no value (protocol): unavailable: the engine produces no stress forecast (stressForecast null) and no outcome labels exist for this synthetic population"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "c4cffef1ce8ba9c59f92e3d00bfae63b2958a371949dc8c1e9674c94383f05a9"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M86.json",
+    "sha256": "c4cffef1ce8ba9c59f92e3d00bfae63b2958a371949dc8c1e9674c94383f05a9",
+    "bytes": 11554,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M86\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 198,\n  \"modelDefinitionId\": \"model-stablecoin-depeg-monitor\",\n  \"protocolSha256\": \"83abe2b3d5efb10bae886555ad84b3291598ae41565aea157e0b4c2ab4c16569\",\n  \"population\": {\n    \"study\": \"depeg-monitor-2026-12-04\",\n    \"inputSha256\": \"8e7f355a39141a0cf478127a2fce059f20f632ebf71287d2e387d5eb96191f40\",\n    \"referenceCases\": 14,\n    \"modelExecutions\": 64\n  },\n  \"baseline\": {\n    \"kind\": \"independent recomputation from the documented policy, theory and constructed ground truth\",\n    \"source\": \"reference text and checks of depeg-monitor-2026-12-04-inputs.json; eligibility, conversion, median, dispersion, depth and reserve visibility recomputed outside the engine with exact rationals; median robustness under an honest majority; the constructed truth path of the synthetic replay\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 37,\n      \"description\": \"Every hand-derived check of the frozen depeg-monitor reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"venue-eligibility-mismatch-count\",\n      \"metricId\": \"venue-eligibility-mismatch-count\",\n      \"unit\": \"venues\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"over every non-error, non-blocked execution: |E symmetric-difference {venues with decision eligible}| plus 1 per execution whose computed_observed status differs from the eligibilityRule coverage (covers quote staleness, FX staleness, thin depth, spread, crossed and outlier rules)\"\n    },\n    {\n      \"id\": \"reference-conversion-residual-max\",\n      \"metricId\": \"reference-conversion-residual-max\",\n      \"unit\": \"basis points\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed_observed executions of |(median(E mids in peg currency) - referenceValue)/referenceValue*10000 - deviationBps| and |(max - min of E mids)/referenceValue*10000 - crossVenueDispersionBps|, exact rationals\"\n    },\n    {\n      \"id\": \"depth-residual-max\",\n      \"metricId\": \"depth-residual-max\",\n      \"unit\": \"peg currency units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed_observed executions of |sum over E of min(bidDepth, askDepth)*rate - retainedDepthPeg|\"\n    },\n    {\n      \"id\": \"alert-level-mismatch-count\",\n      \"metricId\": \"alert-level-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"computed_observed executions whose alert.level differs from the level of the recomputed |deviation| against warnBps/alertBps (>= alert, else >= warn, else normal)\"\n    },\n    {\n      \"id\": \"manipulation-bound-violation-count\",\n      \"metricId\": \"manipulation-bound-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"manipulatedThinQuoteVariants executions that are not computed_observed or whose aggregateMidPeg lies outside [min, max] of the independently converted honest V1-V3 mids; a median of a multiset with an honest strict majority (3 honest vs at most 2 adversarial passing quotes) always lies within the honest range\"\n    },\n    {\n      \"id\": \"reserve-document-mismatch-count\",\n      \"metricId\": \"reserve-document-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"non-error executions whose reserve.latestDocumentId, notYetPublishedAtCutoff, ageDays or status differ from the recomputation: visible iff publishedAt <= asOf, latest by (periodEnd, publishedAt, documentId), age = asOf date - periodEnd, stale iff age > maxReserveAgeDays, missing if none visible\"\n    },\n    {\n      \"id\": \"duplicate-notification-count\",\n      \"metricId\": \"duplicate-notification-count\",\n      \"unit\": \"notifications\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"replay snapshots with alert.notify true for the same alertId and the same alert.state as that alertId's previous notification less than renotifyAfterSeconds (3600) earlier\"\n    },\n    {\n      \"id\": \"outage-silent-resolution-count\",\n      \"metricId\": \"outage-silent-resolution-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"insufficient_coverage executions (frozen, grid and replay) that report a non-null deviationBps, or that were given a previousAlert and do not return action data_unavailable_alert_held with the same alertId\"\n    },\n    {\n      \"id\": \"false-alert-count\",\n      \"metricId\": \"false-alert-count\",\n      \"unit\": \"notifications\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"replay notifications with action open, escalate or renotify whose alert.state exceeds the constructed truth level of that snapshot; exact invariant because honest venues quote symmetrically around the truth mid and form a strict majority, so the median equals the truth mid\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"venue-eligibility-mismatch-count\": \"passed\",\n    \"reference-conversion-residual-max\": \"passed\",\n    \"depth-residual-max\": \"passed\",\n    \"alert-level-mismatch-count\": \"passed\",\n    \"manipulation-bound-violation-count\": \"passed\",\n    \"reserve-document-mismatch-count\": \"passed\",\n    \"duplicate-notification-count\": \"passed\",\n    \"outage-silent-resolution-count\": \"passed\",\n    \"false-alert-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m86.py\",\n    \"sha256\": \"810083c570af1abffa178d46a2115c885a34867e89b8e2ecb2452e31d58cd9c8\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 37.0,\n      \"unit\": \"checks\",\n      \"denominator\": 37,\n      \"interval\": null\n    },\n    {\n      \"id\": \"venue-eligibility-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"venues\",\n      \"denominator\": 332,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-conversion-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"basis points\",\n      \"denominator\": 53,\n      \"interval\": null\n    },\n    {\n      \"id\": \"depth-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"peg currency units\",\n      \"denominator\": 53,\n      \"interval\": null\n    },\n    {\n      \"id\": \"alert-level-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 53,\n      \"interval\": null\n    },\n    {\n      \"id\": \"manipulation-bound-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reserve-document-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 62,\n      \"interval\": null\n    },\n    {\n      \"id\": \"duplicate-notification-count\",\n      \"value\": 0.0,\n      \"unit\": \"notifications\",\n      \"denominator\": 4,\n      \"interval\": null\n    },\n    {\n      \"id\": \"outage-silent-resolution-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"false-alert-count\",\n      \"value\": 0.0,\n      \"unit\": \"notifications\",\n      \"denominator\": 2,\n      \"interval\": null\n    },\n    {\n      \"id\": \"detection-delay-warning\",\n      \"value\": 0.0,\n      \"unit\": \"seconds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"detection-delay-alert\",\n      \"value\": 120.0,\n      \"unit\": \"seconds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"replay-coverage-ratio\",\n      \"value\": 0.9,\n      \"unit\": \"ratio\",\n      \"denominator\": 30,\n      \"interval\": null\n    },\n    {\n      \"id\": \"venue-retention-ratio\",\n      \"value\": 0.536144578313253,\n      \"unit\": \"ratio\",\n      \"denominator\": 332,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cross-venue-dispersion\",\n      \"value\": 9.0,\n      \"unit\": \"basis points\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cross-venue-dispersion-max-manipulation\",\n      \"value\": 86.0,\n      \"unit\": \"basis points\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"staleness-deviation-sensitivity\",\n      \"value\": 0.585,\n      \"unit\": \"basis points\",\n      \"denominator\": 3,\n      \"interval\": null\n    },\n    {\n      \"id\": \"stress-model-calibration\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"historical-incident-detection\",\n      \"value\": null,\n      \"unit\": \"seconds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 64,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"historical-incident-detection\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted historical venue quotes or labelled depeg incidents in this public synthetic population\"\n    },\n    \"stress-model-calibration\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the engine produces no stress forecast (stressForecast null) and no outcome labels exist for this synthetic population\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

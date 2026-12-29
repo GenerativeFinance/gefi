@@ -1,21 +1,38 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execFile, execFileSync } from "node:child_process";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { promisify } from "node:util";
 import { bytesDigest, digest, DOMAIN_VERSION, type Admission } from "../../packages/schemas/src/domain/common.ts";
 import { EvidenceRepository } from "../../packages/schemas/src/domain/evidence.ts";
 import { ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
 import { protocolVersions } from "../gfm-protocol-revision.mts";
-import { GFM_REPORT_DETAIL_ENFORCED, GFM_ROLE, REGISTERED_EXPERIMENTS, admitGfmExperiments, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, loadProtocols,
+import { GFM_REPORT_DETAIL_ENFORCED, GFM_ROLE, REGISTERED_EXPERIMENTS, admitGfmExperiments, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, VENTURE_EXPERIMENTS, PORTFOLIO_EXPERIMENTS, loadProtocols,
   inventoryInconsistencies, measurementIdentity, producerIdentity, producerVersionId, reportDetailInconsistencies, reportDetailSummary, unavailableLimitations, validateReport,
   type ReferencePlan } from "../gfm-experiment-admission.mts";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
 const protocols = loadProtocols(folder);
+
+/**
+ * The real producer's reports for every registered experiment. Each experiment runs once, as its own command with its own
+ * time limit, four at a time as in financial-conformance.mts. The tests that share the reports never write to this folder.
+ */
+let produced: Promise<string> | undefined;
+const producedReports = () => produced ??= (async () => {
+  const reports = mkdtempSync(join(tmpdir(), "gfm-reports-"));
+  const runner = new URL("../../evaluation/gfm_protocol_versions.py", import.meta.url).pathname;
+  const waiting = [...REGISTERED_EXPERIMENTS];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift())
+      await promisify(execFile)(process.env.GEFI_PYTHON ?? "python3", ["-B", runner, reports, next], { encoding: "utf8", timeout: 120_000 });
+  }));
+  return reports;
+})();
 
 function fixture(experimentId = "GF-M19") {
   const { protocol, bytes } = protocols.find(p => p.protocol.experimentId === experimentId)!;
@@ -42,10 +59,10 @@ function fixture(experimentId = "GF-M19") {
 }
 
 test("loads exactly the registered Session 02, 03 and 04 protocols, each from its own file, with test-only splits", () => {
-  const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS];
-  // Every branch's additions are kept: 6 + 8 + 27 + 1, no id in two groups, and the folder holds exactly these.
-  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 6]);
-  assert.equal(new Set(groups.flat()).size, 47);
+  const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, VENTURE_EXPERIMENTS, PORTFOLIO_EXPERIMENTS];
+  // Every branch's additions are kept: 6 + 8 + 27 + 6 + 7 + 18, no id in two groups, and the folder holds exactly these.
+  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 6, 7, 18]);
+  assert.equal(new Set(groups.flat()).size, 72);
   assert.deepEqual(REGISTERED_EXPERIMENTS, groups.flat().sort());
   assert.deepEqual(protocols.map(p => p.protocol.experimentId), REGISTERED_EXPERIMENTS);
   const raw = (id: string) => JSON.parse(readFileSync(`${folder}${id}.json`, "utf8"));
@@ -69,7 +86,7 @@ test("loads exactly the registered Session 02, 03 and 04 protocols, each from it
   // must name that file), and no two protocols share a criteria list for the same model and study.
   const criteriaKeys = protocols.map(({ protocol }) =>
     JSON.stringify([protocol.modelDefinitionId, protocol.population.inputSha256, protocol.criteria]));
-  assert.equal(new Set(criteriaKeys).size, 47);
+  assert.equal(new Set(criteriaKeys).size, 72);
 });
 
 test("recomputes the outcome from the plan instead of trusting the producer", () => {
@@ -100,16 +117,15 @@ test("rejects a changed protocol, criteria, population, unit, metric set or assu
 
 function protocolCopy(edit: (dir: string) => void) {
   const dir = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
-  for (const name of readdirSync(folder)) copyFileSync(join(folder, name), join(dir, name));
+  cpSync(folder, dir, { recursive: true });
   edit(dir);
   return dir;
 }
 
 test("fails when a required protocol is omitted or an unregistered one appears", () => {
-  assert.equal(loadProtocols(protocolCopy(() => {})).length, 47);
+  assert.equal(loadProtocols(protocolCopy(() => {})).length, 72);
   for (const id of ["GF-M19", "GF-M85", "GF-M38"]) {
-    const removed = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
-    for (const name of readdirSync(folder)) if (name !== `${id}.json`) copyFileSync(join(folder, name), join(removed, name));
+    const removed = protocolCopy(d => rmSync(join(d, `${id}.json`)));
     assert.throws(() => loadProtocols(removed), new RegExp(`gfm_protocol_missing:${id}$`));
   }
   const extra = protocolCopy(d => copyFileSync(join(folder, "GF-M21.json"), join(d, "GF-M93.json")));
@@ -381,14 +397,12 @@ test("finds no inconsistency in a correctly recorded failure or an explained inc
   assert.equal(validateReport(report as never, protocol, sha, plan), "failed");
 });
 
-// The real producer's reports (evaluation/gfm_experiments.py, about 12 s for all 47). A real report's own inconsistency
+// The real producer's reports (evaluation/gfm_experiments.py) for all 72. A real report's own inconsistency
 // is shown, like summary.json gfmReportDetail, never failed here: until an owner enforces the check, the lane must fail
 // only where it did before (conformance refuses an inadmissible report itself). Consistent reports are the base for
 // every single-field edit, which must be reported while validateReport still admits it with the same status.
-test("every single-field edit of a real experiment report is reported but still admitted", t => {
-  const reports = mkdtempSync(join(tmpdir(), "gfm-reports-"));
-  const runner = new URL("../../evaluation/gfm_experiments.py", import.meta.url).pathname;
-  execFileSync(process.env.GEFI_PYTHON ?? "python3", ["-B", runner.replace("gfm_experiments", "gfm_protocol_versions"), reports], { encoding: "utf8", timeout: 300_000 });
+test("every single-field edit of a real experiment report is reported but still admitted", async t => {
+  const reports = await producedReports();
   const reverse = (s: string) => s === "passed" ? "failed" : "passed";
   const tried = { outcome: 0, inventory: 0, identity: 0, counts: 0 };
   const expected = { ...tried };
@@ -490,8 +504,7 @@ test("admitGfmExperiments carries a real report's detail inconsistency beside th
   const platform = new URL("../../", import.meta.url).pathname;
   const runner = join(platform, "evaluation/gfm_experiments.py");
   const runnerBytes = readFileSync(runner);
-  const produced = mkdtempSync(join(tmpdir(), "gfm-admit-reports-"));
-  execFileSync(python, ["-B", join(platform, "evaluation/gfm_protocol_versions.py"), produced], { encoding: "utf8", timeout: 300_000 });
+  const real = await producedReports();
   const measures = JSON.parse(execFileSync(python, ["-B", runner, "--measures"], { encoding: "utf8" }));
   const pythonVersion = execFileSync(python, ["--version"], { encoding: "utf8" }).trim();
   const plans = JSON.parse(readFileSync(join(platform, "ci/financial-owner-reference-plans.json"), "utf8")) as ReferencePlan[];
@@ -509,7 +522,7 @@ test("admitGfmExperiments carries a real report's detail inconsistency beside th
       measures: () => measures,
       observe() {
         const reports = mkdtempSync(join(tmpdir(), "gfm-admit-observed-"));
-        cpSync(produced, reports, { recursive: true });
+        cpSync(real, reports, { recursive: true });
         edit(reports);
         return reports;
       } });

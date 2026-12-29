@@ -97,7 +97,7 @@ export function isReportRoute(method: string, path: string) {
 /** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
 export function isFundingRoute(method: string, path: string) {
   const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
-  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy)?)$`).test(path) ||
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
     method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/gaps|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
 }
 
@@ -148,6 +148,11 @@ export function isEvidenceAdoptionRoute(method: string, path: string) {
 
 export function isValuationRunRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
+}
+
+/** The history of one model's stored valuation runs. It needs only the caller's own access rows (#2307). */
+export function isValuationHistoryRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
 }
 
 /** #1265: replay of one stored valuation run, and the read of that replay. Project replay grants decide the rest. */
@@ -231,6 +236,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isBrowserSessionCreateRoute(method, path) || method === "POST" && path === "/v1/browser-sessions/current/revocations") return;
   // #1293: every member reads their own session and accepts the synthetic-data notice on it.
   if (method === "GET" && path === "/v1/browser-sessions/current" || method === "POST" && path === "/v1/browser-sessions/current/acknowledgements") return;
+  // #1529: every member reads which decisions wait for them. Only what their role and grants let them decide now is listed.
+  if (method === "GET" && path === "/v1/open-work") return;
   if (method === "POST" && /^\/v1\/users\/[^/]+\/browser-sessions\/revocations$/.test(path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");

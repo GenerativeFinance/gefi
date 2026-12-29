@@ -8,14 +8,14 @@
   "version": "portfolio-optimiser-1.0.0",
   "file": "portfolio-optimiser-1.0.0.json",
   "source": 1,
-  "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded portfolio studies measured this one, which chooses the weights. The other version, black-litterman-returns-1.0.0, turns supplied views into expected returns and chooses no weights. Its file says that no study was run on it.",
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
   "others": [{"file":"black-litterman-returns-1.0.0.json","example":"black-litterman-returns-1.0.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/portfolio_optimiser.py","entry":"gefi_quant.portfolio_optimiser.portfolio_optimiser"}
  },
  "question": {
   "state": "recorded",
-  "main": {"kind":"study","text":"On declared synthetic four-asset universes with regime-switching correlation, drifting volatility and fat tails, do portfolio_optimiser's long-only minimum-variance weights, estimated from a trailing sample covariance with window and ridge chosen on training months only, realise lower out-of-sample variance than the equal-weight portfolio on held-out months? Alongside it: are the returned weights exactly feasible and optimal for the supplied covariance, and are malformed, non-PSD, look-ahead and infeasible inputs refused as declared?","source":0,"place":"question"},
+  "main": {"kind":"study","text":"Are the weights of the portfolio optimiser allowed by the limits, and does no other allowed set of weights give a better value of the stated objective?","source":0,"place":"researchQuestion.question"},
   "others": []
  },
  "outputs": {
@@ -128,7 +128,7 @@
   ]
  },
  "sources": [
-  {"path":"platform/evaluation/protocols/gfm02-min-variance-v1.json","sha256":"87da55dc5e33f811ccc4c29d3f7459e3d7c81ad276127b54879a061aefd61e7a"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M02.json","sha256":"fcc34c0fa27953e2ffbdd3f678ccae7c94a5cb1ede8197a53d7032bc019dcd10"},
   {"path":"platform/services/quant-engine/declarations/portfolio-optimiser-1.0.0.json","sha256":"a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466"},
   {"path":"platform/services/quant-engine/tests/reference_studies/portfolio-2026-12-03-observed.json","sha256":"d8e790cf061c73cd5742235358548a5a1706eb8179adc922cc696f3722dd0574"},
   {"path":"platform/services/quant-engine/declarations/black-litterman-returns-1.0.0.json","sha256":"47ab79a36e59dce126108b603205669bf66dbd91bd63ea208daab6d964e08489"},

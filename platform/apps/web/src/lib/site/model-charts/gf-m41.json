@@ -41,6 +41,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json",
           "sha256": "245cb7ec6af912cc8b35a2170d730e2a992c1df61f2ec7efd8247c4d0eeb1738"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/capital-budgeting-1.0.1.json",
+          "sha256": "44e8421c619e589d7d0f5234240063a6df36a74f95d94bce8164da626a31b91b"
         }
       ],
       "lists": [
@@ -84,8 +89,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "capital-budgeting-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.slice1ModelVersion"
+          },
+          {
+            "text": "capital-budgeting-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -144,6 +160,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json",
           "sha256": "245cb7ec6af912cc8b35a2170d730e2a992c1df61f2ec7efd8247c4d0eeb1738"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/capital-budgeting-1.0.1.json",
+          "sha256": "44e8421c619e589d7d0f5234240063a6df36a74f95d94bce8164da626a31b91b"
         }
       ],
       "lists": [
@@ -187,8 +208,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "capital-budgeting-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.slice1ModelVersion"
+          },
+          {
+            "text": "capital-budgeting-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -241,6 +273,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json",
           "sha256": "245cb7ec6af912cc8b35a2170d730e2a992c1df61f2ec7efd8247c4d0eeb1738"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/capital-budgeting-1.0.1.json",
+          "sha256": "44e8421c619e589d7d0f5234240063a6df36a74f95d94bce8164da626a31b91b"
         }
       ],
       "lists": [
@@ -274,8 +311,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "capital-budgeting-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.slice1ModelVersion"
+          },
+          {
+            "text": "capital-budgeting-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

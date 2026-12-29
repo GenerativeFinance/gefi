@@ -6,22 +6,15 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Failure, Outcome } from "@/lib/m8/project-model-registry";
-import { runwayHref, runwayWarningText } from "@/lib/m8/runway-compare";
+import { runwayHref } from "@/lib/m8/runway-compare";
 import { runwayVersionId } from "@/lib/m8/runway-run";
-import { parseValuationSelection, readReceiptWarnings, readRetainedValuation, readValuationArtifact, readValuationHistory, readWorkspaceModels,
-  type RetainedValuation, type StoredWarnings, type ValuationHistoryRow, type ValuationSelection } from "@/lib/m8/valuation-history";
+import { failureText, ReceiptWarnings } from "./receipt-warnings";
+import { parseValuationSelection, readRetainedValuation, readValuationArtifact, readValuationHistory, readWorkspaceModels,
+  type RetainedValuation, type ValuationHistoryRow, type ValuationSelection } from "@/lib/m8/valuation-history";
 
 const linkStyle = "break-all text-cyan-300 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
 const actionStyle = `${linkStyle} inline-flex min-h-11 items-center text-left`;
 const focusStyle = "focus:outline focus:outline-2 focus:outline-cyan-300";
-const failureText: Record<Failure, string> = {
-  signed_out: "Sign in again to read saved valuations.",
-  denied: "This session does not have permission to read this valuation resource.",
-  not_found: "This model, scenario or run is unavailable in the selected history. Check the link and your project access.",
-  invalid_identity: "The valuation link has an invalid model, scenario or run identifier.",
-  unavailable: "The valuation service could not complete this read. Try again.",
-  malformed: "The returned valuation records could not be matched. Check this history again.",
-};
 
 type Href = (values: ValuationSelection) => string;
 
@@ -179,31 +172,6 @@ function OpenedRun({ row, detail, href, model, onOpenRunway }: {
   </section>;
 }
 
-/** What the stored output itself says about warnings. A failed read is never worded as "no warnings". */
-function ReceiptWarnings({ receipt }: { receipt: OutputReceipt }) {
-  const [answer, setAnswer] = useState<Outcome<StoredWarnings>>();
-  const [refresh, setRefresh] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    readReceiptWarnings(receipt, controller.signal).then(result => { if (!controller.signal.aborted) setAnswer(result); }).catch(() => {});
-    return () => controller.abort();
-  }, [receipt, refresh]);
-  return <div className="space-y-1" data-testid="receipt-warnings">
-    <h5 className="font-semibold">Warnings kept with this run</h5>
-    {!answer ? <p role="status">Reading the stored warnings…</p>
-      : answer.kind !== "ok" ? <>
-        <p role="status">The stored warnings could not be read, so this run may have some. {answer.kind === "malformed"
-          ? "The answer did not match this receipt." : failureText[answer.kind]}</p>
-        <button type="button" className={actionStyle} onClick={() => { setAnswer(undefined); setRefresh(value => value + 1); }}>Read warnings again</button>
-      </>
-        : answer.data.warningsStatus === "reported" ? <ul className="list-disc space-y-1 break-words pl-5">
-          {answer.data.warnings?.map((code, index) => <li key={index}>{runwayWarningText(code)}</li>)}</ul>
-          : <p>{answer.data.warningsStatus === "none_reported" ? "The model reported no warnings."
-            : answer.data.warningsStatus === "unreadable" ? "The stored warnings are not readable. Download the artifact to inspect it."
-              : "This model does not report warnings in its output. That does not mean there is nothing to check."}</p>}
-  </div>;
-}
-
 function RunwayLinks({ receipt, onOpenRunway }: { receipt: OutputReceipt; onOpenRunway?: () => void }) {
   const params = useSearchParams();
   const pathname = usePathname();
@@ -250,7 +218,7 @@ function ValuationReceipt({ receipt, onOpenRunway }: { receipt: OutputReceipt; o
   return <div className="space-y-2 text-sm">
     <dl className="break-all"><dt>Output receipt</dt><dd><code>{receipt.id}</code></dd>
       <dt>Artifact</dt><dd>{receipt.artifact.bytes} bytes · SHA-256 <code>{receipt.artifact.sha256}</code></dd></dl>
-    <ReceiptWarnings receipt={receipt} />
+    <ReceiptWarnings receipt={receipt} level="h5" className={actionStyle} />
     {receipt.modelVersionId === runwayVersionId && <RunwayLinks receipt={receipt} onOpenRunway={onOpenRunway} />}
     <button className={actionStyle} type="button" onClick={() => void download()}>Download verified artifact</button>
     <p role="status">{state}</p>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accessMessage, accessOutcome, accessReason, formatCheckedAt, refusalCode, serviceHeader } from "./workspace-access-state.ts";
+import { accessMessage, accessOutcome, accessReason, endedSession, formatCheckedAt, refusalCode, serviceHeader } from "./workspace-access-state.ts";
 
 test("access outcome: offline makes no request, 401 after an earlier answer is an expired session", () => {
   const online = { online: true, hadSession: false };
@@ -57,6 +57,7 @@ test("service header: signed out offers organization sign-in back to the same pa
   assert.equal(serviceHeader({ outcome: "signed_out" }, "/workspace/access?project=PRJ-014").action, null);
   assert.equal(serviceHeader({ outcome: "expired" }, "/workspace/access/sign-in").action, null);
   assert.equal(serviceHeader({ outcome: "expired" }, "/workspace").identity, "Signed out");
+  assert.equal(serviceHeader({ outcome: "expired" }, "/workspace/access/people").action.href, "/workspace/access/sign-in?return=%2Fworkspace%2Faccess%2Fpeople");
 });
 
 test("service header: current session shows the user ID as returned and the confirmed project", () => {
@@ -77,6 +78,11 @@ test("header announcements never repeat the panel's status phrases", () => {
     const { announce } = serviceHeader({ outcome, userId: "u", projectId: "alpha" }, "/workspace/access");
     assert.doesNotMatch(announce, /Checking workspace access|Sign in through your organization|Your session has ended|current browser session|Active project|service is unavailable|does not have workspace access/);
   }
+});
+
+test("only a missing or ended session asks for a new sign-in", () => {
+  for (const code of ["session_required", "session_revoked", "unauthorized", "verified_identity_required"]) assert.equal(endedSession(code), true, code);
+  for (const code of ["permission_denied", "membership_required", "not_found", "control_api_unavailable", ""]) assert.equal(endedSession(code), false, code);
 });
 
 const NAMED = [

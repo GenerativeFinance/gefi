@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { compareHistory, historyHref, parseHistoryLink, readExperimentHistory, readOlder, STATUS_TEXT, type ExperimentHistory, type HistoryState } from "@/lib/m8/experiment-history";
-import { statusText } from "@/lib/m8/run-record";
+import { recordHref, statusText } from "@/lib/m8/run-record";
 import { RecordedMetric } from "./recorded-metric";
-import { ClosedState, recordHref } from "./run-record/run-record-view";
+import { ClosedState } from "./run-record/run-record-view";
 
 const tall = { minHeight: 44 };
 const recorded = (value: string | null) => value ?? "Not recorded";
