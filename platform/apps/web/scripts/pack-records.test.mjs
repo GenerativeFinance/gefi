@@ -11,9 +11,9 @@ for (const [quote, literal] of Object.entries(literals)) test(`a large record in
   const code = `export const value=JSON.parse(${literal});export const after="kept";`, packed = packRecords(code);
   assert.equal(packed.records, 1);
   assert.ok(packed.code.length < code.length / 2);
-  const module = await load(packed.code);
-  assert.deepEqual(module.value, record);
-  assert.equal(module.after, "kept");
+  const loaded = await load(packed.code);
+  assert.deepEqual(loaded.value, record);
+  assert.equal(loaded.after, "kept");
 });
 
 test("small records, other calls and templates with values stay as they are", () => {
