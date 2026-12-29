@@ -1,0 +1,334 @@
+{
+  "model": "GF-M78",
+  "module": "gefi_quant/lp_report_facts.py",
+  "producerVersion": "lp-report-facts-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "lp_report_facts.py",
+      "old": "(superseded is None) != (c[\"markSnapshot\"][\"supersededNetResidualValueMinor\"] is None)",
+      "new": "(superseded is None) != (c[\"markSnapshot\"][\"supersededNetResidualValueMinor\"] is None)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "correction-half",
+      "rule": "a replaced valuation needs its old value",
+      "file": "lp_report_facts.py",
+      "old": "(superseded is None) != (c[\"markSnapshot\"][\"supersededNetResidualValueMinor\"] is None)",
+      "new": "superseded is None and c[\"markSnapshot\"][\"supersededNetResidualValueMinor\"] is not None",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_replaced_valuation_needs_both_terms_and_another_name"
+      ]
+    },
+    {
+      "id": "correction-half-value",
+      "rule": "an old value needs the name of its valuation",
+      "file": "lp_report_facts.py",
+      "old": "(superseded is None) != (c[\"markSnapshot\"][\"supersededNetResidualValueMinor\"] is None)",
+      "new": "superseded is not None and c[\"markSnapshot\"][\"supersededNetResidualValueMinor\"] is None",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_replaced_valuation_needs_both_terms_and_another_name"
+      ]
+    },
+    {
+      "id": "correction-self",
+      "rule": "a valuation does not replace itself",
+      "file": "lp_report_facts.py",
+      "old": "if superseded is not None and gid(superseded, \"markSnapshot.supersededId\") == snap:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_replaced_valuation_needs_both_terms_and_another_name"
+      ]
+    },
+    {
+      "id": "period-end",
+      "rule": "the figures are for the end of the period",
+      "file": "lp_report_facts.py",
+      "old": "        raise NumericalError(\"REPORT_PERIOD_MISMATCH\", \"performance.asOfDate\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_mixed_periods_unknown_recipient_scope_and_proof_required"
+      ]
+    },
+    {
+      "id": "investor-limit",
+      "rule": "there are at most 1,000 investors",
+      "file": "lp_report_facts.py",
+      "old": "len(c[\"investors\"]) <= 1000",
+      "new": "len(c[\"investors\"]) <= 1001",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_investor_list"
+      ]
+    },
+    {
+      "id": "investor-twice",
+      "rule": "an investor is counted once",
+      "file": "lp_report_facts.py",
+      "old": "ident in seen or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_mixed_periods_unknown_recipient_scope_and_proof_required"
+      ]
+    },
+    {
+      "id": "investor-fund-name",
+      "rule": "no investor is called fund",
+      "file": "lp_report_facts.py",
+      "old": " or ident == \"fund\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_investor_list"
+      ]
+    },
+    {
+      "id": "gross-compared",
+      "rule": "investor amounts are compared with the net series",
+      "file": "lp_report_facts.py",
+      "old": "net = perf[\"net\"]",
+      "new": "net = perf[\"gross\"]",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_corrected_marks_invalidate_old_citations",
+        "test_lp_report_facts.LpReportFactsTests.test_fixture_cases",
+        "test_lp_report_facts.LpReportFactsTests.test_totals_match_performance_engine_with_gross_net_and_realisation_labels",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "distributed-gap-lost",
+      "rule": "a gap in distributions counts",
+      "file": "lp_report_facts.py",
+      "old": "totals[\"distributed\"] - int(net[\"distributedMinor\"])",
+      "new": "0",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays",
+        "test_lp_report_limits.LpReportLimitTests.test_investor_list",
+        "test_lp_report_limits.LpReportLimitTests.test_opposite_gaps_do_not_cancel"
+      ]
+    },
+    {
+      "id": "residual-gap-lost",
+      "rule": "a gap in remaining value counts",
+      "file": "lp_report_facts.py",
+      "old": "totals[\"residualValue\"] - int(net[\"residualValueMinor\"])",
+      "new": "0",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_corrected_marks_invalidate_old_citations",
+        "test_lp_report_facts.LpReportFactsTests.test_fixture_cases",
+        "test_lp_report_limits.LpReportLimitTests.test_investor_list"
+      ]
+    },
+    {
+      "id": "gaps-cancel",
+      "rule": "two gaps do not cancel out",
+      "file": "lp_report_facts.py",
+      "old": "sum(abs(v) for v in residuals.values())",
+      "new": "abs(sum(residuals.values()))",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_opposite_gaps_do_not_cancel"
+      ]
+    },
+    {
+      "id": "scope-unknown",
+      "rule": "the report is for a known investor",
+      "file": "lp_report_facts.py",
+      "old": "        raise NumericalError(\"INVESTOR_SCOPE_UNKNOWN\", scope)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_mixed_periods_unknown_recipient_scope_and_proof_required",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "dpi-residual",
+      "rule": "the paid-out multiple uses distributions",
+      "file": "lp_report_facts.py",
+      "old": "(\"dpi\", values[\"distributed\"])",
+      "new": "(\"dpi\", values[\"residualValue\"])",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_totals_match_performance_engine_with_gross_net_and_realisation_labels",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "rvpi-distributed",
+      "rule": "the remaining multiple uses remaining value",
+      "file": "lp_report_facts.py",
+      "old": "(\"rvpi\", values[\"residualValue\"])",
+      "new": "(\"rvpi\", values[\"distributed\"])",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_totals_match_performance_engine_with_gross_net_and_realisation_labels",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "tvpi-no-residual",
+      "rule": "the total multiple uses both",
+      "file": "lp_report_facts.py",
+      "old": "values[\"distributed\"] + values[\"residualValue\"])):",
+      "new": "values[\"distributed\"])):",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_totals_match_performance_engine_with_gross_net_and_realisation_labels",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "zero-paid-in",
+      "rule": "without payments there is no multiple",
+      "file": "lp_report_facts.py",
+      "old": "None if paid else \"zero_paid_in\"",
+      "new": "None if paid else \"unavailable\"",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_investor_who_has_paid_nothing"
+      ]
+    },
+    {
+      "id": "fund-shown-to-investor",
+      "rule": "an investor report hides fund totals",
+      "file": "lp_report_facts.py",
+      "old": "        if scope == \"fund\":\n            series",
+      "new": "        if True:\n            series",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_investor_scope_only_exposes_that_investor",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "series-swapped",
+      "rule": "gross and net keep their labels",
+      "file": "lp_report_facts.py",
+      "old": "series(f\"fund-{basis_name}\", values, basis_name)",
+      "new": "series(f\"fund-{basis_name}\", values, \"net\")",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "return-lower-end",
+      "rule": "the annual return is the middle of the range",
+      "file": "lp_report_facts.py",
+      "old": "(Fraction(irr[\"lowerAnnualRate\"]) + Fraction(irr[\"upperAnnualRate\"])) / 2",
+      "new": "Fraction(irr[\"lowerAnnualRate\"]) / 2",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_totals_match_performance_engine_with_gross_net_and_realisation_labels",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "return-missing-reason",
+      "rule": "a missing return says why",
+      "file": "lp_report_facts.py",
+      "old": "missing=f\"irr_{irr.get('status', 'unavailable')}\"",
+      "new": "missing=\"irr_unavailable\"",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_missing_return_says_why"
+      ]
+    },
+    {
+      "id": "stale-hidden",
+      "rule": "an old valuation is shown",
+      "file": "lp_report_facts.py",
+      "old": "if s[\"markFreshness\"][\"status\"] == \"stale\":",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_old_valuation_is_shown_as_critical"
+      ]
+    },
+    {
+      "id": "stale-not-critical",
+      "rule": "an old valuation is critical",
+      "file": "lp_report_facts.py",
+      "old": "severity=\"critical\", qualifiers=[basis_name, \"stale_mark\"]",
+      "new": "severity=\"normal\", qualifiers=[basis_name, \"stale_mark\"]",
+      "expectedFailingTests": [
+        "test_lp_report_limits.LpReportLimitTests.test_old_valuation_is_shown_as_critical"
+      ]
+    },
+    {
+      "id": "investor-label",
+      "rule": "an investor sees net figures",
+      "file": "lp_report_facts.py",
+      "old": "series(f\"{scope}-net\", rows[scope], \"net\")",
+      "new": "series(f\"{scope}-net\", rows[scope], \"gross\")",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "gap-not-critical",
+      "rule": "a gap is critical",
+      "file": "lp_report_facts.py",
+      "old": "severity=\"normal\" if absolute == 0 else \"critical\"",
+      "new": "severity=\"normal\"",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "correction-sign",
+      "rule": "a correction is new less old",
+      "file": "lp_report_facts.py",
+      "old": "int(net[\"residualValueMinor\"]) - old",
+      "new": "old - int(net[\"residualValueMinor\"])",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_corrected_marks_invalidate_old_citations",
+        "test_lp_report_facts.LpReportFactsTests.test_fixture_cases",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays",
+        "test_lp_report_limits.LpReportLimitTests.test_replaced_valuation_needs_both_terms_and_another_name"
+      ]
+    },
+    {
+      "id": "correction-not-critical",
+      "rule": "a correction is critical",
+      "file": "lp_report_facts.py",
+      "old": "\"historical\", severity=\"critical\",\n                          qualifiers=[\"corrected_mark\"",
+      "new": "\"historical\", severity=\"normal\",\n                          qualifiers=[\"corrected_mark\"",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_corrected_marks_invalidate_old_citations",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "gap-status",
+      "rule": "a gap means the check failed",
+      "file": "lp_report_facts.py",
+      "old": "\"engine_reconciled\" if absolute == 0 else \"failed\"",
+      "new": "\"engine_reconciled\"",
+      "expectedFailingTests": [
+        "test_lp_report_facts.LpReportFactsTests.test_fixture_cases",
+        "test_lp_report_facts.LpReportFactsTests.test_versioned_reference_study_replays",
+        "test_lp_report_limits.LpReportLimitTests.test_opposite_gaps_do_not_cancel"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "correction-half",
+      "correction-half-value",
+      "correction-self",
+      "investor-limit",
+      "investor-fund-name",
+      "gaps-cancel",
+      "zero-paid-in",
+      "return-missing-reason",
+      "stale-hidden",
+      "stale-not-critical"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "correction-half-value",
+      "zero-paid-in",
+      "stale-hidden",
+      "stale-not-critical"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_lp_report_limits",
+      "test_lp_report_facts"
+    ]
+  }
+}

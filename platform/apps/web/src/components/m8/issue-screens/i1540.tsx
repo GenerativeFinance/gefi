@@ -220,8 +220,7 @@ function View({ v }: { v: Values }) {
             ) : null}
             <p style={st.small}>{v.same}</p>
             <p style={st.tinyMutedText}>
-              Interval method: Student t over the counted blocks. The owner has not chosen a method, a minimum number of blocks or a success
-              measure, so these are demo values.
+              Interval method: Student t over the counted blocks. The method, the minimum number of blocks and the success measure are demo values. The owner decided on 23 Dec 2026 that each study protocol fixes its limits, with a reason, before it runs (#1258).
             </p>
           </section>
           <section style={st.panel}>

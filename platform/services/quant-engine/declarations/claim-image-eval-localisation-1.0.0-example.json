@@ -1,0 +1,268 @@
+{
+  "input": {
+    "regions": [
+      {
+        "id": "G1",
+        "imageId": "IMG-G1",
+        "predicted": [
+          "0",
+          "0",
+          "0.5",
+          "1"
+        ],
+        "reference": [
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        "referenceAnnotatedAt": "2026-06-01T00:00:00Z"
+      },
+      {
+        "id": "G2",
+        "imageId": "IMG-G2",
+        "predicted": [
+          "0",
+          "0",
+          "0.4",
+          "0.5"
+        ],
+        "reference": [
+          "0.2",
+          "0",
+          "0.6",
+          "0.5"
+        ],
+        "referenceAnnotatedAt": "2026-06-01T00:00:00Z"
+      },
+      {
+        "id": "G3",
+        "imageId": "IMG-G3",
+        "predicted": [
+          "0.5",
+          "0.5",
+          "1",
+          "1"
+        ],
+        "reference": [
+          "0.5",
+          "0.5",
+          "1",
+          "1"
+        ],
+        "referenceAnnotatedAt": "2026-06-01T00:00:00Z"
+      },
+      {
+        "id": "G4",
+        "imageId": "IMG-G4",
+        "predicted": null,
+        "reference": [
+          "0",
+          "0",
+          "0.5",
+          "0.5"
+        ],
+        "referenceAnnotatedAt": "2026-06-01T00:00:00Z"
+      },
+      {
+        "id": "G5",
+        "imageId": "IMG-G5",
+        "predicted": [
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        "reference": null,
+        "referenceAnnotatedAt": null
+      },
+      {
+        "id": "G6",
+        "imageId": "IMG-G6",
+        "predicted": [
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        "reference": [
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        "referenceAnnotatedAt": "2026-08-01T00:00:00Z"
+      }
+    ],
+    "iouThreshold": "0.5",
+    "asOf": "2026-07-01T00:00:00Z",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M12",
+    "modelVersion": "claim-image-eval-1.0.0",
+    "configurationSha256": "57022a74a672e7ed51b343518e40b25506c1752365d3f72f19bfa3af230af2e4",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "region": "normalised image coordinates [x0, y0, x1, y1] (decimal strings) in [0, 1], x0 < x1, y0 < y1",
+      "iou": "intersection area / union area of two regions, exact {numerator, denominator}",
+      "hammingDistance": "differing bits between equal-length hex perceptual hashes (integer)",
+      "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ",
+      "rates": "exact {numerator, denominator}; null when the denominator is zero"
+    },
+    "rules": {
+      "pairing": "each record is one caller-declared predicted/reference pair; no matching or assignment is done here",
+      "referenceAdmission": "a reference region is admitted iff referenceAnnotatedAt <= asOf; a later reference is withheld, counted and excluded (not an abstention)",
+      "abstention": "admitted record with predicted null, reference null or both -> abstention (predicted_missing, reference_missing, both_missing); counted and excluded from IoU statistics",
+      "iou": "inter = max(0, min(x1) - max(x0)) * max(0, min(y1) - max(y0)); union = area_p + area_r - inter; IoU = inter / union (exact)",
+      "hit": "IoU >= iouThreshold (declared by caller in (0, 1]); hitRate = hits / evaluated",
+      "meanIou": "arithmetic mean of IoU over evaluated records",
+      "abstentionRate": "abstentions / admitted records",
+      "baseline": "whole_image_baseline: predicted region = [0, 0, 1, 1] on the same evaluated records, so its IoU equals the reference area",
+      "ordering": "records by id"
+    },
+    "localisationModel": "external_regions_taken_as_supplied_not_run_here",
+    "decisionAuthority": "human_investigator",
+    "asOf": "2026-07-01T00:00:00Z",
+    "iouThreshold": {
+      "numerator": "1",
+      "denominator": "2"
+    },
+    "counts": {
+      "records": 6,
+      "referencesWithheldAfterAsOf": 1,
+      "withheldIds": [
+        "G6"
+      ],
+      "admitted": 5,
+      "abstentions": {
+        "predicted_missing": 1,
+        "reference_missing": 1,
+        "both_missing": 0
+      },
+      "abstained": 2,
+      "evaluated": 3
+    },
+    "abstentionRate": {
+      "numerator": "2",
+      "denominator": "5"
+    },
+    "metrics": {
+      "evaluated": 3,
+      "hits": 2,
+      "hitRate": {
+        "numerator": "2",
+        "denominator": "3"
+      },
+      "meanIou": {
+        "numerator": "11",
+        "denominator": "18"
+      },
+      "minIou": {
+        "numerator": "1",
+        "denominator": "3"
+      },
+      "maxIou": {
+        "numerator": "1",
+        "denominator": "1"
+      }
+    },
+    "baseline": {
+      "rule": "whole_image_baseline",
+      "evaluated": 3,
+      "hits": 1,
+      "hitRate": {
+        "numerator": "1",
+        "denominator": "3"
+      },
+      "meanIou": {
+        "numerator": "29",
+        "denominator": "60"
+      },
+      "minIou": {
+        "numerator": "1",
+        "denominator": "5"
+      },
+      "maxIou": {
+        "numerator": "1",
+        "denominator": "1"
+      }
+    },
+    "records": [
+      {
+        "id": "G1",
+        "imageId": "IMG-G1",
+        "status": "evaluated",
+        "iou": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "hit": true,
+        "baselineIou": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "baselineHit": true
+      },
+      {
+        "id": "G2",
+        "imageId": "IMG-G2",
+        "status": "evaluated",
+        "iou": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "hit": false,
+        "baselineIou": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "baselineHit": false
+      },
+      {
+        "id": "G3",
+        "imageId": "IMG-G3",
+        "status": "evaluated",
+        "iou": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "hit": true,
+        "baselineIou": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "baselineHit": false
+      },
+      {
+        "id": "G4",
+        "imageId": "IMG-G4",
+        "status": "abstained",
+        "abstention": "predicted_missing"
+      },
+      {
+        "id": "G5",
+        "imageId": "IMG-G5",
+        "status": "abstained",
+        "abstention": "reference_missing"
+      },
+      {
+        "id": "G6",
+        "imageId": "IMG-G6",
+        "status": "reference_withheld_after_asOf"
+      }
+    ],
+    "thresholds": "iouThreshold is caller-declared; no acceptance threshold is declared or selected here",
+    "limitations": [
+      "Regions, region pairing and perceptual hashes are caller-supplied; no image is decoded, no hash or region is computed and no localisation or vision model is run here.",
+      "A predicted region is a place to look, not a proven explanation of any model decision.",
+      "Hash retention measures robustness to the declared perturbations only; the false-match rate between distinct images needs labelled negative pairs and is not computed here.",
+      "Perturbation types, categories and image-quality buckets are caller-declared; no perturbation is generated and no image is graded.",
+      "Abstentions are excluded, which can bias every metric."
+    ],
+    "notClaimed": "no fraud determination, no manipulation detection, no trained vision or localisation model, no threshold selection, no calibrated probability, no predictive utility; experiment GF-M12 is not_run"
+  }
+}

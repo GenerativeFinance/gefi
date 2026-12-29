@@ -6,6 +6,7 @@ import type postgres from "postgres";
 import type { MemoryAudit } from "./index";
 import type { PersonalBrowserSession, PersonalReportCheckRow, PersonalReportRow, PersonalRunRow, PersonalSessionRow, PersonalState, PersonalStoreError, PersonalUnitOfWork,
   PersonalWorkspaceRow } from "./personal-store";
+import type { Admission, TenantTurns } from "./admission";
 
 export type { PersonalUnitOfWork } from "./personal-store";
 
@@ -29,8 +30,8 @@ const UNIQUE: Record<string, PersonalStoreError> = {
   personal_report_checks_once: "personal_report_check_exists",
 };
 
-export function personalUnitOfWork(client: postgres.Sql): PersonalUnitOfWork {
-  return async (tenantId, caller, work) => {
+export function personalUnitOfWork(client: postgres.Sql, turn: TenantTurns): PersonalUnitOfWork {
+  return async (tenantId, caller, work, admission) => {
     if (!tenantId || !UUID.test(tenantId)) return fail("tenant_required");
     const subject = caller?.subject;
     if (typeof subject !== "string" || subject.length > 255 || !SUBJECT.test(subject)) return fail("personal_subject_required");
@@ -39,7 +40,7 @@ export function personalUnitOfWork(client: postgres.Sql): PersonalUnitOfWork {
     const owned = (row: { organizationId: string; identitySubject: string }) =>
       (row.organizationId === tenant && row.identitySubject === subject) || fail("personal_owner_mismatch");
     try {
-      return await client.begin("isolation level read committed", async (sql) => {
+      return await turn(tenant, () => client.begin("isolation level read committed", async (sql) => {
         // The same per-tenant lock as the ordinary unit of work: run numbers and the audit chain need one writer at a time.
         await sql`select pg_advisory_xact_lock(hashtextextended(${tenant}::uuid::text, 59))`;
         await sql`select set_config('gefi.organization_id', ${tenant}, true)`;
@@ -178,7 +179,7 @@ export function personalUnitOfWork(client: postgres.Sql): PersonalUnitOfWork {
           await insert("audit_events", row);
         }
         return value;
-      }) as Awaited<ReturnType<typeof work>>;
+      }), admission) as Awaited<ReturnType<typeof work>>;
     } catch (error) {
       const { code, constraint_name: constraint } = error as { code?: string; constraint_name?: string };
       if (code === "23505" && constraint && UNIQUE[constraint]) throw new Error(UNIQUE[constraint], { cause: error });

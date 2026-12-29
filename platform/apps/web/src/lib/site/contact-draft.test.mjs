@@ -1,25 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONTACT_DRAFT_COPY, CONTACT_EMAIL, contactDraftState } from "./contact-draft.ts";
+import { CONTACT_DRAFT_COPY, contactDraftState } from "./contact-draft.ts";
 
 // G01-S03: before sending, the form says whether it is ready, and never more.
 
 test("required fields decide between empty and draft", () => {
-  const ok = { name: "Priya Nair", email: "priya.nair@northwind.example", online: true };
-  assert.equal(contactDraftState(ok), "draft");
-  assert.equal(contactDraftState({ ...ok, name: "   " }), "empty");
-  assert.equal(contactDraftState({ ...ok, email: "priya" }), "empty");
-  assert.equal(contactDraftState({ ...ok, email: " priya.nair@northwind.example " }), "draft");
-  assert.equal(contactDraftState({ name: "", email: "", online: true }), "empty");
+  const ok = { topic: "access", name: "Priya Nair", email: "priya.nair@northwind.example", organisation: "", message: "" };
+  assert.equal(contactDraftState(ok, true), "draft");
+  assert.equal(contactDraftState({ ...ok, name: "   " }, true), "empty");
+  assert.equal(contactDraftState({ ...ok, email: "priya" }, true), "empty");
+  assert.equal(contactDraftState({ ...ok, email: " priya.nair@northwind.example " }, true), "draft");
+  assert.equal(contactDraftState({ ...ok, name: "", email: "" }, true), "empty");
+  // A message that is too long is not "ready to send".
+  assert.equal(contactDraftState({ ...ok, message: "x".repeat(5001) }, true), "invalid");
 });
 
 test("offline overrides both", () => {
-  assert.equal(contactDraftState({ name: "Priya Nair", email: "priya.nair@northwind.example", online: false }), "offline");
-  assert.equal(contactDraftState({ name: "", email: "", online: false }), "offline");
-});
-
-test("the email rule matches the server action", () => {
-  assert.equal(CONTACT_EMAIL.source, "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+  assert.equal(contactDraftState({ topic: "access", name: "Priya Nair", email: "priya.nair@northwind.example", organisation: "", message: "" }, false), "offline");
+  assert.equal(contactDraftState({ topic: "access", name: "", email: "", organisation: "", message: "" }, false), "offline");
 });
 
 test("copy never claims a booking, a reply time or granted access", () => {

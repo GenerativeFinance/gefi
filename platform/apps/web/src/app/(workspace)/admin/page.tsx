@@ -51,13 +51,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 <section className="col" aria-labelledby="admin-budget-heading" id="admin-budget" data-testid="admin-budget" style={{gap: 8}}>
 <h3 className="b sm" id="admin-budget-heading">Budget and usage: unavailable</h3>
 <p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_NOTE.join(" ")} <Link href={ADMIN_BUDGET_LINK.href} style={{minHeight: 44, display: "inline-flex", alignItems: "center"}}>{ADMIN_BUDGET_LINK.label}</Link></p>
+<p className="sm" style={{maxWidth: "72ch"}}>This is about compute. Monthly AI tokens have a page of their own, linked below.</p>
 <p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_RULES_INTRO}</p>
 <ol className="sm" style={{maxWidth: "72ch", paddingLeft: 18}}>
 {ADMIN_BUDGET_RULES.map((rule) => <li key={rule}>{rule}</li>)}
 </ol>
 <p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_RULES_LIMIT}</p>
 </section>
-<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/workspace/access/settings">Rename or archive a project</Link><Link className="btn" href="/governance/roles">Review roles and what each can do</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
+<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/admin/ai-tokens">Read AI token usage</Link><Link className="btn" href="/workspace/access/settings">Rename or archive a project</Link><Link className="btn" href="/governance/roles">Review roles and what each can do</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
 </section>
 <ServiceReadinessReader kept={kept} again={typeof query.reading === "string"} />
 <AssistantPermissionView />

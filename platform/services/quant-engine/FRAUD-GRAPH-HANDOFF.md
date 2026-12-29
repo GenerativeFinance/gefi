@@ -65,3 +65,22 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Review escalation (`fraud-graph-escalation-1.0.0`)
+
+`gefi_quant.fraud_graph_escalation.review_escalation` takes the `score_transaction` input plus two fields, and says whether a declared policy sends that payment to a person. It calls the unchanged `fraud-graph-transaction-1.0.0` entry for the score.
+
+- `reviewPolicy`: `policyId`, `reviewAtOrAbovePoints` (at most the sum of the weights, else `UNREACHABLE_THRESHOLD`), `newPayer` (`review` or `score_only`) and `maxGraphAgeSeconds`. Nothing has a default.
+- `graphUpdatedThrough`: the time up to which the caller says the graph is complete.
+
+| Outcome | When |
+|---|---|
+| `escalate_to_review` | The score reaches the threshold; or the graph is current, the payer is new and the policy reviews new payers |
+| `undetermined_stale_graph` | The graph is older than the policy allows and the score is below the threshold |
+| `do_not_escalate` | The graph is current and no policy reason applies. This does not clear the payment |
+
+A missing edge can only raise a feature, and weights are never negative. A score on a stale graph is therefore a lower bound: it can support an escalation, but never a "no".
+
+`evidence` lists the admitted edges behind each rule that fired. Rescoring the payment on those edges alone gives the same score.
+
+**Limits.** The points are uncalibrated and the registered GF-M10 study failed, so no threshold is recommended. The model never blocks a payment. `graphUpdatedThrough` is the caller's statement and is not checked. Edge confidence is not an input. `experimentStatus` is `not_run`.
