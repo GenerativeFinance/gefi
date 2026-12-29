@@ -45,18 +45,15 @@ try {
 
       const faq = pricing.getByText("Is there a free trial of Pro?", { exact: true });
       await faq.press("Enter");
-      await pricing.getByText("A public Pro trial is unavailable.", { exact: true }).waitFor();
-      await pricing.locator('[data-pending="pro-trial"]').getByRole("link", { name: "Not confirmed yet" }).press("Enter");
-      await page.waitForURL("**/legal#open-pro-trial");
-      await page.locator("#open-pro-trial").getByText("Commercial owner", { exact: false }).waitFor();
-      await page.goBack();
-      await page.waitForURL("**/pricing");
+      await pricing.getByText("No. GeFi offers no trial of Pro.", { exact: true }).waitFor();
+      assert.equal(await page.locator('[data-pending="pro-trial"]').count(), 0);
 
       for (const id of ["pro-price", "usage-terms", "enterprise-terms"]) {
         await pricing.locator(`[data-pending="${id}"]`).getByRole("link", { name: "Not confirmed yet" }).press("Enter");
         await page.waitForURL(`**/legal#open-${id}`);
         const item = page.locator(`#open-${id}`);
         await item.getByText("Commercial owner", { exact: false }).waitFor();
+        if (id === "pro-price") assert.match(await item.innerText(), /24 Dec 2026[\s\S]*does not publish its prices and offers no trial of Pro/);
         assert.equal(await item.isVisible(), true);
         await page.goBack();
         await page.waitForURL("**/pricing");
@@ -67,7 +64,7 @@ try {
       await page.getByRole("heading", { name: "Request access or a call", exact: true }).waitFor();
       const contactOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(contactOverflow, false);
-      results.push({ width, path: "/pricing", commercialTerms: "unconfirmed", publicTrial: "unavailable", requestPath: "/contact?topic=access" });
+      results.push({ width, path: "/pricing", commercialTerms: "unconfirmed", publicTrial: "not offered", requestPath: "/contact?topic=access" });
       // Legal: one row per open item; the caption states the count and date.
       await page.goto(base + "/legal");
       const count = await page.locator("#oi-count").innerText();
@@ -95,10 +92,10 @@ try {
   const message = page.locator("#c-msg");
   await message.fill("Fictional test message; please ignore.");
   await page.getByRole("button", { name: /send request|try again/i }).click();
-  const status = page.locator('[role="status"]').filter({ hasText: /accepted|connected/ });
+  const status = page.locator('[role="status"]').filter({ hasText: /arrived|connected/ });
   if (mode === "failing") {
-    await status.getByText("Your request wasn’t accepted.").waitFor();
-    assert.equal(await page.getByRole("button", { name: "Try again" }).count(), 1);
+    await status.getByText("We don’t know whether your request arrived.").waitFor();
+    assert.equal(await page.getByRole("button", { name: "Send again" }).count(), 1);
     assert.ok(webhookHits >= 1, "the failing endpoint was called");
   } else {
     await status.getByText("The contact form isn’t connected yet, so your request wasn’t forwarded.").waitFor();
