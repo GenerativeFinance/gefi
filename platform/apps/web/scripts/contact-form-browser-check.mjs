@@ -154,6 +154,19 @@ try {
     await status.getByText("The contact form isn’t connected yet, so your request wasn’t forwarded.").waitFor();
     assert.deepEqual([await page.locator('input[name="topic"]:checked').inputValue(), await page.locator("#c-msg").inputValue()], ["privacy", SECRET]);
     assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+    // #2328: with no contact service, the privacy page still says what a person can do and promises nothing.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${unconnected.base}/privacy#your-request`, { waitUntil: "networkidle" });
+    const section = page.locator("#your-request");
+    await section.getByRole("heading", { name: "What you can do yourself" }).waitFor();
+    await section.getByText("your request was not forwarded, so keep a copy of your text").waitFor();
+    await section.getByText("An email address alone does not prove who you are.").waitFor();
+    assert.deepEqual(await section.locator("[data-pending]").evaluateAll((all) => all.map((one) => one.dataset.pending)), ["direct-contact", "privacy-policy"]);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nothing is cut off on a phone");
+    await section.screenshot({ path: `${output}/privacy-request-390.png` });
+    await section.getByRole("link", { name: "contact form" }).click();
+    await page.waitForURL("**/contact?topic=privacy");
+    await page.locator('input[name="topic"][value="privacy"]:checked').waitFor();
     await context.close();
   });
 
