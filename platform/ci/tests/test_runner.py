@@ -157,7 +157,8 @@ class RunnerTests(unittest.TestCase):
     def test_postgres_phase_cannot_disappear_from_reports(self):
         def one_phase(command, *, env, timeout):
             directory = Path(env["GEFI_POSTGRES_REPORT_DIR"])
-            for name, suite in run.POSTGRES_SUITES.items():
+            # Two scripts run at a time, so each writes its own reports only, as the real ones do.
+            for name, suite in run.POSTGRES_FIXTURES[command[-1].removeprefix("scripts/")].items():
                 if name == "postgres-restore":
                     continue
                 (directory / f"{name}.json").write_text(json.dumps({
