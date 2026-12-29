@@ -1,11 +1,20 @@
 """GF-M33: the registered outcome, and a wrong engine that each criterion must catch."""
 from datetime import date
 from fractions import Fraction as F
+from functools import lru_cache
 import unittest
+from unittest.mock import patch
 
 from gfm_measures import dated_rates, gf_m33
 import gfm_protocol_versions as versions
 from wrong_engine import WrongEngineCase, changed, fraction, refused_as_other
+
+
+def setUpModule():
+    # Every fault asks for the roots of the same amounts again, and they depend on nothing else.
+    kept = patch.object(dated_rates, 'tarski', lru_cache(maxsize=None)(dated_rates.tarski))
+    kept.start()
+    unittest.addModuleCleanup(kept.stop)
 
 
 def fund(name):
