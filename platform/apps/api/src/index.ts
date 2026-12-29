@@ -194,7 +194,7 @@ export function createApp(
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
         if (c.res.status >= 400) throw new RequestRollback();
-      });
+      }, { signal: c.req.raw.signal });
       // This route owns its phase transactions, including durable failure history.
       if(delegated)await next();
     } catch (error) {
