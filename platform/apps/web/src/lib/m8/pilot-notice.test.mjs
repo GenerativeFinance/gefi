@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { entryVisible, noticeState, PILOT_ENTRY_KEYS, PILOT_NOTICE, PROTOTYPE_LABEL, prototypeLabel, showsNotice } from "../pilot-notice.ts";
+import { NOTICE_TEXT, acceptsPerSave, entryVisible, noticeState, PILOT_ENTRY_KEYS, PILOT_NOTICE, PROTOTYPE_LABEL, prototypeLabel, showsNotice } from "../pilot-notice.ts";
 import { DESTINATIONS, NAV, SEARCH_PAGES, navigationFor, pilotKeyFor, searchDestinations } from "./navigation.ts";
 
 test("the notice text is the one #1293 specifies, with a version", () => {
@@ -41,7 +41,7 @@ test("the visibility of every navigation entry in each mode", () => {
     ["Projects", "/workspace/access"], ["Venture round pack", "/venture-round-pack"], ["Run record", "/workspace/runs"], ["Evidence review", "/reviews/bundle"]]]]);
   const hidden = SEARCH_PAGES.filter((item) => !pages.some((page) => page.key === item.key)).map((item) => item.key);
   assert.deepEqual(hidden, ["home", "data", "conn", "provider-proposals", "rights", "connector-recovery", "registry", "authorized-models", "builder", "scenario",
-    "eval", "market", "review", "authorized-cash", "cases", "evidence", "portfolio", "reports", "collab", "funding", "learn", "admin", "activity", "fed", "deploy", "jobs", "monitor"]);
+    "eval", "market", "review", "authorized-cash", "model-uses", "cases", "evidence", "portfolio", "reports", "collab", "funding", "learn", "admin", "activity", "ai-tokens", "fed", "deploy", "jobs", "monitor"]);
   // Search cannot find what the sidebar hides.
   for (const word of ["marketplace", "federations", "admin", "models"]) assert.deepEqual(searchDestinations(word, pages), [], word);
   assert.deepEqual(searchDestinations("review", pages).map((item) => item.href), ["/reviews/bundle"]);
@@ -52,6 +52,12 @@ test("an address is a pilot page or a prototype, and never a pilot page by its b
   assert.equal(pilotKeyFor("/venture-round-pack"), "round-pack");
   assert.equal(pilotKeyFor("/workspace/access/sign-in"), "projects");
   for (const path of ["/", "/reviews", "/workspace", "/workspace/runs/x", "/venture-round-pack-2", "/admin"]) assert.equal(pilotKeyFor(path), null, path);
+});
+
+test("My workspace is told that each save asks again, and no other page is", () => {
+  assert.equal(acceptsPerSave("/workspace/personal"), true);
+  for (const path of ["/workspace/personal-2", "/workspace/access", "/venture-round-pack", "/"]) assert.equal(acceptsPerSave(path), false, path);
+  assert.doesNotMatch(NOTICE_TEXT["per-save"], /sign in/i);
 });
 
 test("only the API's own record of this exact text counts as accepted", () => {

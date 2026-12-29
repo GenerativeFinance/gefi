@@ -180,6 +180,10 @@ const R52 = (() => {
     run: { run: "RUN-2302", rev: "REV-0118" },
     down: { run: "RUN-2292", rev: "REV-0131" },
   };
+  // each use needs its own review: REV-0131 covers the board cash section, so a report for another audience is not covered by it
+  const COVERED = { down: ["board"] },
+    USE = { investment_committee: "committee memo", board: "board report", risk: "risk report" };
+  const needsOwn = (sec, audience) => !!COVERED[sec] && !COVERED[sec].includes(audience);
   const okLabel = (t) => typeof t === "string" && t.trim().length > 0 && t.length <= 500 && !/[\u0000-\u001f\u007f]/.test(t);
   const figures = (cond, invLabel) => {
     const F = {},
@@ -398,6 +402,14 @@ const R52 = (() => {
               : wi.status === "conditions_open"
                 ? "The bridge must close first."
                 : "The reviewers of REV-0131 decide again.",
+          );
+        if (needsOwn(s, o.audience))
+          put(
+            "run_scope",
+            s,
+            rows.map((f) => f.id),
+            "REV-0131 covers the board cash section only, not this " + USE[o.audience] + ".",
+            "This use needs its own review of RUN-2292. None exists in this example.",
           );
       } else if (o.cond === "inputs")
         put(
@@ -1014,6 +1026,8 @@ const R52 = (() => {
     TITLE,
     SRC,
     WHATIF,
+    USE,
+    needsOwn,
     TAMPER,
     PEOPLE,
     CORR,
@@ -1269,12 +1283,12 @@ export class Screen extends ScreenLogic {
     const one = iss[0],
       lead = !one
         ? ""
-        : iss.length > 1
-          ? iss.length + " problems stand in the way. They are listed below."
-          : one.code === "run_pending"
-            ? "The downside section rests on RUN-2292, which has " +
-              n0 +
-              " approvals. Wait for K. Osei and the bridge, or leave the section out with a reason."
+        : iss.every((i) => i.code === "run_pending" || i.code === "run_scope")
+          ? "The downside section rests on RUN-2292. It has " +
+            n0 +
+            " approvals on REV-0131, and that review does not cover this memo. Get a review for this memo, or leave the section out with a reason."
+          : iss.length > 1
+            ? iss.length + " problems stand in the way. They are listed below."
             : one.text + " " + one.who;
     const lv = last.pkg.version,
       later = curr.pkg.version > 1 && !same;
@@ -1479,7 +1493,8 @@ export class Screen extends ScreenLogic {
         "Review scope: " +
         (rev === "REV-0118"
           ? R52.REV118.scope
-          : "board cash section only. Whether that is enough for this committee memo is an owner decision.");
+          : "board cash section only." +
+            (R52.needsOwn("down", P.audience) ? " This " + R52.USE[P.audience] + " needs its own review." : ""));
     const T = ((id) => {
       const at = view.findIndex((v) => v.ids.includes(id));
       if (at < 0) return null;
@@ -1797,7 +1812,7 @@ export class Screen extends ScreenLogic {
                 wn.conds[0].state +
                 ": " +
                 wn.conds[0].text.replace(/^A/, "a") +
-                ". T. Weber asked for changes: the 2% growth has no documented basis. REV-0131 covers the board cash section only. Whether that is enough for this committee memo is an owner decision."
+                ". T. Weber asked for changes: the 2% growth has no documented basis."
               : ""),
         })),
         mis: s.cond === "missing",
@@ -1878,7 +1893,7 @@ export class Screen extends ScreenLogic {
             down: "in",
             mm: {
               at: "A",
-              t: "The downside is back in the draft. It blocks the memo while REV-0131 is not approved, and the named approver is K. Osei.",
+              t: "The downside is back in the draft. It blocks the memo, because REV-0131 is not approved and does not cover this memo.",
             },
           });
           foc("mA");
@@ -2007,7 +2022,7 @@ export class Screen extends ScreenLogic {
         wiT:
           (w.hypothetical ? "In this what-if: " : "Today: ") +
           (w.allowed
-            ? "REV-0131 is approved, so it no longer blocks the downside."
+            ? "REV-0131 is approved for the board cash section. The downside is still blocked, because this memo needs its own review."
             : {
                 pending: "the downside is blocked. RUN-2292 has " + w.approvals.length + " of " + w.need + " approvals.",
                 conditions_open:

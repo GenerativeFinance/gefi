@@ -3647,7 +3647,7 @@
     },
     {
      "title": "Month-end closes used (USD)",
-     "tag": "Demo data except 30 Nov",
+     "tag": "Demo data; 30 Nov is the frozen PF-01 price",
      "tone": "info",
      "rows": [
       [
@@ -4217,7 +4217,7 @@
       },
       {
        "title": "Month-end closes used (USD)",
-       "tag": "Demo data except 30 Nov",
+       "tag": "Demo data; 30 Nov is the frozen PF-01 price",
        "tone": "info",
        "rows": [
         [
@@ -4461,7 +4461,7 @@
       },
       {
        "title": "Month-end closes used (USD)",
-       "tag": "Demo data except 30 Nov",
+       "tag": "Demo data; 30 Nov is the frozen PF-01 price",
        "tone": "info",
        "rows": [
         [
@@ -5000,7 +5000,7 @@
      "tone": "ok",
      "title": "November 2026 adds up exactly",
      "text": "The six holding gains sum to USD 2,301.50, which is the month’s gain on the performance screen. Contributions sum to +2.17 pp and active contributions to +0.15 pp. Displayed values are rounded one by one; the totals are computed before rounding, so a column of rounded cells can differ from its total by 0.01.",
-     "task": "sort by contribution, switch to the sleeve view, or open risk.",
+     "task": "read each holding’s contribution in the chart and table, compare the sleeves, see the split by group, or open risk.",
      "cta": "Open risk",
      "to": "risk"
     },
@@ -5962,6 +5962,14 @@
        "Not available · needs method, horizon and confidence level (decision)"
       ],
       [
+       "Expected shortfall",
+       "Withheld · no daily prices; confidence level and horizon not decided (decision)"
+      ],
+      [
+       "Mandate limits",
+       "Not checked · no portfolio mandate has been accepted; this is not a pass (decision)"
+      ],
+      [
        "Sector and geographic exposure",
        "Not available · needs a classification source (decision)"
       ]
@@ -6009,7 +6017,7 @@
      "label": "Five months",
      "tone": "ok",
      "title": "Concentration is exact; history-based figures are indicative",
-     "text": "Weights and concentration come from the one real valuation and are exact. Drawdown, volatility, beta and the variance shares rest on five or three monthly observations of demo price history and say so beside each number.",
+     "text": "Weights and concentration come from the one frozen demo valuation and are exact. Drawdown, volatility, beta and the variance shares rest on five or three monthly observations of demo price history and say so beside each number.",
      "task": "read each figure with its observation count, open the exact-values table, or go to model allocations.",
      "cta": "Open model allocations",
      "to": "allocations"
@@ -6049,6 +6057,14 @@
         [
          "Value-at-risk",
          "Not available · needs method, horizon and confidence level (decision)"
+        ],
+        [
+         "Expected shortfall",
+         "Withheld · no daily prices; confidence level and horizon not decided (decision)"
+        ],
+        [
+         "Mandate limits",
+         "Not checked · no portfolio mandate has been accepted; this is not a pass (decision)"
         ],
         [
          "Sector and geographic exposure",
@@ -6232,6 +6248,14 @@
          "Not available · needs method, horizon and confidence level (decision)"
         ],
         [
+         "Expected shortfall",
+         "Withheld · no daily prices; confidence level and horizon not decided (decision)"
+        ],
+        [
+         "Mandate limits",
+         "Not checked · no portfolio mandate has been accepted; this is not a pass (decision)"
+        ],
+        [
          "Sector and geographic exposure",
          "Not available · needs a classification source (decision)"
         ]
@@ -6410,6 +6434,14 @@
         [
          "Value-at-risk",
          "Not available · needs method, horizon and confidence level (decision)"
+        ],
+        [
+         "Expected shortfall",
+         "Withheld · no daily prices; confidence level and horizon not decided (decision)"
+        ],
+        [
+         "Mandate limits",
+         "Not checked · no portfolio mandate has been accepted; this is not a pass (decision)"
         ],
         [
          "Sector and geographic exposure",
@@ -6593,6 +6625,14 @@
          "Not available · needs method, horizon and confidence level (decision)"
         ],
         [
+         "Expected shortfall",
+         "Withheld · no daily prices; confidence level and horizon not decided (decision)"
+        ],
+        [
+         "Mandate limits",
+         "Not checked · no portfolio mandate has been accepted; this is not a pass (decision)"
+        ],
+        [
          "Sector and geographic exposure",
          "Not available · needs a classification source (decision)"
         ]
@@ -6722,6 +6762,14 @@
         [
          "Value-at-risk",
          "Not available · needs method, horizon and confidence level (decision)"
+        ],
+        [
+         "Expected shortfall",
+         "Withheld · no daily prices; confidence level and horizon not decided (decision)"
+        ],
+        [
+         "Mandate limits",
+         "Not checked · no portfolio mandate has been accepted; this is not a pass (decision)"
         ],
         [
          "Sector and geographic exposure",

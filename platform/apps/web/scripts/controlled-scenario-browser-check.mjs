@@ -113,6 +113,8 @@ try {
     async function withheld(message) {
       const notice = panel.getByRole("alert").filter({ hasText: message });
       await notice.waitFor();
+      // The notice takes focus once the page is live; a key pressed before that would be lost.
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "alert");
       assert.equal(await chart.count(), 0);
       assert.equal(await monthly.count(), 0);
       assert.equal(await exactPaths.count(), 0);
@@ -148,8 +150,8 @@ try {
       await press(review);
       await page.getByRole("heading", { name: "Review request · no execution" }).waitFor();
       assert.ok(await page.getByRole("button", { name: "Run new generation · unavailable" }).isDisabled());
-      await press(page.getByRole("button", { name: "Keep configuration request · session only" }));
-      await page.getByText(/No model ran\. Reload clears these drafts/).waitFor();
+      await press(page.getByRole("button", { name: "Keep configuration request · this tab" }));
+      await page.getByText(/^Kept .+ in this tab\. The request was not submitted\.$/).waitFor();
       await verifyPair("normal", 40, "unsubmitted request leaves recorded selection");
 
       await page.goto(origin + "/scenarios?workedBase=normal");

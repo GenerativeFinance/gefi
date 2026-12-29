@@ -13,14 +13,17 @@
 // Defects in components another open PR is changing are reported as deferred to that PR, not failed.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-a11y-structure";
 mkdirSync(output, { recursive: true });
+// An address that matches no route, so the not-found page is read too.
+const MISSING = "/no-such-page";
 const routes = [
-  // A route group directory such as "(evidence-missing)" is not an address.
-  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).map((d) => `/${d.name}`),
+  ...workspaceRoutes(),
+  MISSING,
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
@@ -38,7 +41,8 @@ try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height });
     for (const route of routes) {
-      await page.goto(base + route, { waitUntil: "networkidle" });
+      const response = await page.goto(base + route, { waitUntil: "networkidle" });
+      assert.equal(response.status(), route === MISSING ? 404 : 200, `${route} answered with the wrong status`);
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       const r = await page.evaluate((deferred) => {
         const found = [];

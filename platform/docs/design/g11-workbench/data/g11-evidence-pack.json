@@ -1,0 +1,399 @@
+{
+ "meta": {
+  "g": "G11",
+  "generatedBy": "apps/web/scripts/review-export-boards.mjs",
+  "route": "/reviews/bundle?project=<project id>&kind=<kind>&id=<result id>",
+  "title": "Evidence-pack export",
+  "issues": [
+   "#108",
+   "#1295",
+   "#1267"
+  ]
+ },
+ "states": [
+  {
+   "id": "G11-S40.blocked",
+   "name": "Export blocked",
+   "when": "the chosen use is not `approved`",
+   "title": "Not sent for review",
+   "message": "The button is disabled and points to the review state of that use.",
+   "action": "Ask for a review",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "export follows the current approval for the same use and evidence"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "getByRole(\"button\", { name: \"Download and check the pack\" }).isDisabled()"
+    }
+   ]
+  },
+  {
+   "id": "G11-S40.ready",
+   "name": "Export allowed",
+   "when": "the chosen use is `approved`",
+   "title": "Approved for this use",
+   "message": "Every assigned reviewer approved exactly this evidence. Export is allowed.",
+   "action": "Download and check the pack",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "export follows the current approval for the same use and evidence"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "exported(page, \"export-ready\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S40.inconsistent",
+   "name": "Approval not shown",
+   "when": "`approved`, but no review gives it for this evidence",
+   "title": "Approval not shown",
+   "message": "The API reports an approval but returned no review that gives it. Export is blocked.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "export follows the current approval for the same use and evidence"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.preparing",
+   "name": "Downloading",
+   "when": "request in flight",
+   "title": "Downloading and checking…",
+   "message": "",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/export/export-panel.tsx",
+     "find": "Downloading and checking…"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.reviewnone",
+   "name": "Refused: not sent for review",
+   "when": "403 `evidence_export_review_missing`",
+   "title": "Not sent for review · nothing was downloaded",
+   "message": "No review has been requested for this use of the result.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a missing header, an unapproved archive, an oversize body and an error answer offer nothing"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.reviewpending",
+   "name": "Refused: review pending",
+   "when": "403 `evidence_export_review_pending`",
+   "title": "Review pending · nothing was downloaded",
+   "message": "An assigned reviewer has not decided, or a reviewer who approved may no longer review. Nothing can be exported yet.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a missing header, an unapproved archive, an oversize body and an error answer offer nothing"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.reviewrejected",
+   "name": "Refused: rejected",
+   "when": "403 `evidence_export_review_rejected`",
+   "title": "Rejected · nothing was downloaded",
+   "message": "A reviewer rejected exactly this evidence, with the reason shown. Nothing can be exported.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a missing header, an unapproved archive, an oversize body and an error answer offer nothing"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.reviewstale",
+   "name": "Refused: stale · a new review is required",
+   "when": "403 `evidence_export_review_stale`",
+   "title": "Stale · a new review is required · nothing was downloaded",
+   "message": "A record the review covered has changed since. Export is blocked.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a missing header, an unapproved archive, an oversize body and an error answer offer nothing"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.unavailable",
+   "name": "Not returned",
+   "when": "any other refusal, or no answer",
+   "title": "The archive was not returned · nothing was downloaded",
+   "message": "The API answered <status> (<code>).",
+   "action": "Download and check the pack",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a missing header, an unapproved archive, an oversize body and an error answer offer nothing"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.nodigest",
+   "name": "No digest",
+   "when": "no `x-content-sha256` header",
+   "title": "No digest came with the archive · the file is not offered",
+   "message": "The response carried no x-content-sha256 header, so the bytes cannot be checked.",
+   "action": "Download and check the pack",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a missing header, an unapproved archive, an oversize body and an error answer offer nothing"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.mismatch",
+   "name": "Digest mismatch",
+   "when": "the bytes do not hash to the header",
+   "title": "Digest mismatch · the file is not offered",
+   "message": "The bytes received do not hash to the digest the API sent. Nothing was saved.",
+   "action": "Download and check the pack",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a digest mismatch is shown and the file is not offered"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "exported(page, \"export-digest_mismatch\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.toolarge",
+   "name": "Too large",
+   "when": "over the page's limit of 64 MiB",
+   "title": "The archive is larger than this page accepts · the file is not offered",
+   "message": "Prints the limit.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a missing header, an unapproved archive, an oversize body and an error answer offer nothing"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.altered",
+   "name": "Contents altered",
+   "when": "a member differs from the contents list",
+   "title": "Pack verification failed at <item> · the pack is not offered",
+   "message": "Names the item and prints the code.",
+   "action": "Download and check the pack",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "an altered member, an unlisted member or an unanchored contents digest is refused and names the item"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.badanchor",
+   "name": "Contents digest malformed",
+   "when": "`x-contents-sha256` is not a SHA-256",
+   "title": "The recorded contents digest is not a SHA-256",
+   "message": "Prints the code.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "an altered member, an unlisted member or an unanchored contents digest is refused and names the item"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.changed",
+   "name": "Evidence record changed",
+   "when": "the pack holds another bundle",
+   "title": "The evidence record changed · the file is not offered",
+   "message": "The archive holds a different bundle from the one shown here. A review or replay may have been added. Reload, then download again.",
+   "action": "Reload",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a pack is offered only when its bytes, contents and bundle are the ones shown"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.saved",
+   "name": "Checked, with a contents digest",
+   "when": "every check passed and `x-contents-sha256` came",
+   "title": "Every file in the pack matches its digest, and the contents list matches the digest the service sent.",
+   "message": "Shows both digests, the contents list and the offline commands.",
+   "action": "Save the file",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a pack is offered only when its bytes, contents and bundle are the ones shown"
+    },
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/export/export-panel.tsx",
+     "find": "Every file in the pack matches its digest, and the contents list matches the digest the service sent."
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "exported(page, \"export-ready\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.unanchored",
+   "name": "Checked, without a contents digest",
+   "when": "every check passed and `x-contents-sha256` did not come",
+   "title": "Every file in the pack matches its own contents list. The service sent no separate digest, so an edit to both could not be detected.",
+   "message": "",
+   "action": "Save the file",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "a pack is offered only when its bytes, contents and bundle are the ones shown"
+    },
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/export/export-panel.tsx",
+     "find": "The service sent no separate digest, so an edit to both could not be detected."
+    }
+   ]
+  },
+  {
+   "id": "G11-S42.withheld",
+   "name": "Item withheld for rights",
+   "when": "`members[].inclusion` is `digest_only`",
+   "title": "Digest only",
+   "message": "Listed with its digest, the reason and the dataset snapshot.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/evidence-pack-download.test.mjs",
+     "find": "the contents manifest uses the #1358 schema: included and digest-only members with rights reasons"
+    }
+   ]
+  }
+ ],
+ "missing": [
+  {
+   "id": "G11-S40.preview",
+   "name": "Contents before download, with excluded items",
+   "brief": "Screen 1",
+   "gap": "The export route returns the archive only. The contents list is known after the download, and it does not list what was never a member, such as drafts and logs."
+  },
+  {
+   "id": "G11-S41.summary",
+   "name": "Investment-committee summary on the page",
+   "brief": "Screen 2",
+   "gap": "The page does not render it. `summary.md` is in the archive, built from recorded fields by the exporter."
+  },
+  {
+   "id": "G11-S43.reopen",
+   "name": "Reopen check: matches, differs, unknown format",
+   "brief": "Screen 4",
+   "gap": "Out of scope of #1295. `pnpm evidence:verify` gives the same answer offline and names the altered item."
+  },
+  {
+   "id": "G11-S44.share",
+   "name": "Share and publication",
+   "brief": "Screen 5",
+   "gap": "No delivery service exists. The page offers a local file only and does not print the unavailable actions."
+  },
+  {
+   "id": "G11-S40.noproject",
+   "name": "Empty project",
+   "brief": "Empty state",
+   "gap": "The page opens one result by link, so it has no project list to be empty."
+  }
+ ],
+ "fields": [
+  {
+   "screen": "G11-S40",
+   "label": "Approved use",
+   "source": "`states[scope]`, and the review that gives it for `subjectDigest`"
+  },
+  {
+   "screen": "G11-S42",
+   "label": "File name",
+   "source": "first 16 characters of `bundle.bundleDigest`"
+  },
+  {
+   "screen": "G11-S42",
+   "label": "Pack SHA-256",
+   "source": "computed from the bytes; must equal `x-content-sha256`"
+  },
+  {
+   "screen": "G11-S42",
+   "label": "Contents SHA-256",
+   "source": "computed from `contents.json`; must equal `x-contents-sha256` when sent"
+  },
+  {
+   "screen": "G11-S42",
+   "label": "Path and digest of each member",
+   "source": "`contents.json` `members[].path`, `.sha256`"
+  },
+  {
+   "screen": "G11-S42",
+   "label": "Evidence item of a member",
+   "source": "`members[].bundleItem`"
+  },
+  {
+   "screen": "G11-S42",
+   "label": "Included or digest only, and why",
+   "source": "`members[].inclusion`, `.reason`, `.snapshotId`"
+  },
+  {
+   "screen": "G11-S42",
+   "label": "Offline commands",
+   "source": "the file name and contents digest above"
+  },
+  {
+   "screen": "G11-S41",
+   "label": "Summary figures, footnotes, origin",
+   "source": "Not shown on the page; `summary.md` and `records/summary.json` in the pack"
+  },
+  {
+   "screen": "G11-S44",
+   "label": "Recipients and delivery",
+   "source": "Not recorded: no delivery service"
+  }
+ ]
+}

@@ -78,7 +78,7 @@ if (!database) {
       if (!producer) throw new Error("irrbb producer missing");
       const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
       const security: ApiSecurity = {
-        mode: "authenticated", audience: "irrbb-test",
+        mode: "authenticated", identityEnvironment: "dev", audience: "irrbb-test",
         verifyIdentity: async req => {
           const subject = subjects[req.headers.get("authorization") ?? ""];
           return subject ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "irrbb-test",

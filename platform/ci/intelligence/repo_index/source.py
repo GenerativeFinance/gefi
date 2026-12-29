@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import fnmatch
 import hashlib
+import os
 import re
 import subprocess
 
@@ -37,8 +38,10 @@ def git_blob_id(data: bytes) -> str:
 
 
 def _git(repo: str, *args: str, data: bytes | None = None) -> bytes:
+    # A Git hook sets GIT_DIR, which would win over `-C repo`.
+    env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     try:
-        done = subprocess.run(["git", "--no-replace-objects", "-C", repo, *args], input=data,
+        done = subprocess.run(["git", "--no-replace-objects", "-C", repo, *args], input=data, env=env,
                               capture_output=True, check=False)
     except OSError as error:  # git missing
         raise SourceError("git_unavailable", str(error)) from error
@@ -48,7 +51,7 @@ def _git(repo: str, *args: str, data: bytes | None = None) -> bytes:
 
 
 class GitTree:
-    """The files of `commit` in `repo`, restricted to `include` prefixes and minus `exclude` globs."""
+    """The files of `commit` in `repo`, restricted to the `include` files and folders and minus `exclude` globs."""
 
     def __init__(self, repo: str, commit: str, include: tuple[str, ...] = ("",), exclude: tuple[str, ...] = ()):
         if not isinstance(commit, str) or not FULL_COMMIT.fullmatch(commit):
@@ -82,7 +85,7 @@ class GitTree:
         self._cache: dict[str, bytes] = {}
 
     def _selected(self, path: str) -> bool:
-        if not any(path == p.rstrip("/") or path.startswith(p) for p in self.include):
+        if not any(not p or path == p.rstrip("/") or path.startswith(p.rstrip("/") + "/") for p in self.include):
             return False
         return not any(fnmatch.fnmatchcase(path, pattern) for pattern in self.exclude)
 

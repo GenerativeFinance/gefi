@@ -9,11 +9,11 @@ import { serviceRecovery } from "./service-recovery.ts";
 
 const byState = Object.fromEntries(ACCESS_STATES.map((row) => [row.state, row]));
 
-test("thirteen states: 10 current + 1 waiting on organization sign-in + 2 waiting on the owner API", () => {
-  assert.equal(ACCESS_STATES.length, 13);
-  assert.equal(new Set(ACCESS_STATES.map((row) => row.state)).size, 13, "state names are unique");
+test("sixteen states: 13 current + 1 waiting on organization sign-in + 2 waiting on the owner API", () => {
+  assert.equal(ACCESS_STATES.length, 16);
+  assert.equal(new Set(ACCESS_STATES.map((row) => row.state)).size, 16, "state names are unique");
   const count = (availability) => ACCESS_STATES.filter((row) => row.availability === availability).length;
-  assert.equal(count("current"), 10);
+  assert.equal(count("current"), 13);
   assert.equal(count("needs-organization-sign-in"), 1);
   assert.equal(count("needs-owner-api"), 2);
   assert.equal(byState["No organization"].availability, "needs-organization-sign-in");
@@ -30,7 +30,7 @@ test("rows waiting on the owner API have no link; every other row links inside G
     assert.equal(url.origin, "https://gefi.invalid");
     for (const project of url.searchParams.getAll("project")) assert.ok(Id.safeParse(project).success, project);
   }
-  assert.equal(ACCESS_STATES.filter((row) => row.link).length, 11);
+  assert.equal(ACCESS_STATES.filter((row) => row.link).length, 14);
   assert.equal(byState["No organization"].link.href, "/workspace/access/sign-in?return=%2Fworkspace%2Faccess%3Fproject%3DPRJ-014");
   assert.equal(byState["Wrong or unknown project"].link.href, "/workspace/models?project=PRJ-014");
   assert.equal(byState["Page missing"].link.href, "/evidence/unknown");

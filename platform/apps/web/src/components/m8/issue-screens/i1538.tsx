@@ -1323,8 +1323,9 @@ function View({ v }: { v: Values }) {
                           “unchanged” is shown with the rows used, not with that list.
                         </li>
                         <li>
-                          The rule does not check permission for the source (#1537), rows with different units, or an event dated after the
-                          cutoff.
+                          The dated rule does not check permission for the source (#1537). This page checks it before a study starts:
+                          without recorded permitted uses, the start is blocked. The rule also does not check rows with different units, or
+                          an event dated after the cutoff.
                         </li>
                         <li>
                           The calendar is trusted as given. The rule marks a closed day as closed even when it lies after the cutoff. This
@@ -1400,6 +1401,15 @@ function View({ v }: { v: Values }) {
                   <option value="P">J. Park, read-only</option>
                 </select>
               </label>
+              {v.ok ? (
+                <label style={st.fieldLabel}>
+                  Permitted uses of DS-085
+                  <select value={v.uo} onChange={v.setUo} id="uo1538" style={st.input}>
+                    <option value="yes">Recorded: testing methods (demo assumption)</option>
+                    <option value="no">Not recorded: no study may start</option>
+                  </select>
+                </label>
+              ) : null}
               {v.ltB ? (
                 <>
                   <div style={st.row}>
@@ -1483,8 +1493,9 @@ function View({ v }: { v: Values }) {
                           purpose: target
                           <br />
                           <span style={st.muted}>
-                            The same rule, run on its own for the outcomes. An evaluation request that must name its outcome release is
-                            proposed in open pull request #1956, revision bce9d2ce1, checked on 24 Dec 2026.
+                            The same rule, run on its own for the outcomes. An evaluation request that must name its outcome
+                            release is on main as an offline reference (#1956, evaluation_study.py), revision bce9d2ce1, checked
+                            on 24 Dec 2026. No project route runs it.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1509,8 +1520,9 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            The terms of DS-085 are not written on any board. One permission decision for all sources is proposed in open
-                            pull request #1850, revision e09a95e84, checked on 24 Dec 2026.
+                            The terms of DS-085 are not written on any board. This demo assumes that a permitted use is recorded, because a
+                            study may not start without one. One permission decision for all sources is proposed in open pull request #1850,
+                            revision e09a95e84, checked on 24 Dec 2026.
                           </span>
                         </li>
                       </ul>

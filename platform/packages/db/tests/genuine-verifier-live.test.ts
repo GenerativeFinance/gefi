@@ -171,7 +171,7 @@ describe.skipIf(process.env.TEST_NATIVE_VERIFIER_REQUIRED !== '1')('native verif
             values (${organizationId},${principal.userId},'admin')`;
 
         const security = {
-            mode: 'authenticated',
+            mode: 'authenticated', identityEnvironment: 'dev',
             audience: 'native-fixture',
             verifyIdentity: async () => ({
                 active: true,

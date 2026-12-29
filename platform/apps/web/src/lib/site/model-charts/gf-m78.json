@@ -1,0 +1,300 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M78",
+  "slug": "board-lp-report-generator",
+  "views": [
+    {
+      "id": "before-and-after-fees",
+      "title": "Figures for a report to investors, before and after fees",
+      "shows": "For a very small made-up fund after one year, the money paid in, paid out and still in the fund, and what this makes for each dollar, before and after all fees.",
+      "doesNotShow": "It does not show the text of the report, because the model only prepares the figures.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.groundingPayload.facts[0].currency"
+            }
+          ]
+        },
+        {
+          "label": "times the money paid in",
+          "stated": []
+        },
+        {
+          "label": "gain per year, where 1 is one hundred percent",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Before or after fees",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "qualifiers[0]",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-observed.json",
+          "sha256": "0ebdd37d0a29ea2a0c23e76a5b5c41d68af5f203c407ec60a2083d40f645b8be"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.groundingPayload.facts",
+          "recorded": 15,
+          "kept": 2,
+          "subset": "only the money paid in."
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.groundingPayload.facts",
+          "recorded": 15,
+          "kept": 2,
+          "subset": "only the money paid out."
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.groundingPayload.facts",
+          "recorded": 15,
+          "kept": 2,
+          "subset": "only the value still in the fund."
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.groundingPayload.facts",
+          "recorded": 15,
+          "kept": 2,
+          "subset": "only the money paid out for each dollar."
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.groundingPayload.facts",
+          "recorded": 15,
+          "kept": 2,
+          "subset": "only the value still in the fund for each dollar."
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.groundingPayload.facts",
+          "recorded": 15,
+          "kept": 2,
+          "subset": "only both together for each dollar."
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.groundingPayload.facts",
+          "recorded": 15,
+          "kept": 2,
+          "subset": "only the yearly return."
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "paid-in",
+          "label": "Paid in",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "paid-out",
+          "label": "Paid out",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 1,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "left",
+          "label": "Still in the fund",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 2,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "paid-out-share",
+          "label": "Paid out for each dollar",
+          "role": "result",
+          "unit": "times the money paid in",
+          "list": 3,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "left-share",
+          "label": "Still in the fund for each dollar",
+          "role": "result",
+          "unit": "times the money paid in",
+          "list": 4,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "together",
+          "label": "Both together for each dollar",
+          "role": "result",
+          "unit": "times the money paid in",
+          "list": 5,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "return",
+          "label": "Yearly return",
+          "role": "result",
+          "unit": "gain per year, where 1 is one hundred percent",
+          "list": 6,
+          "field": "value",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"gross","name":"Before fees","at":[0,1,2,3,4,5,6],"values":[],"cells":["1","0.3","0.9","0.3","0.9","1.2","0.200601"]},
+        {"order":"net","name":"After fees","at":[7,8,9,10,11,12,13],"values":[],"cells":["1.1","0.2","0.8","0.181818","0.727273","0.909091","-0.091147"]}
+      ]
+    },
+    {
+      "id": "checks-by-case",
+      "title": "Checks before a report may use the figures, by tested case",
+      "shows": "For each made-up case, whether the shares of all investors add up to the whole fund, and by how much a corrected value differs from the one reported before.",
+      "doesNotShow": "It does not show that the reported values are true, because the model takes them as they are given.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-observed.json",
+          "sha256": "0ebdd37d0a29ea2a0c23e76a5b5c41d68af5f203c407ec60a2083d40f645b8be"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "outcome",
+          "label": "Outcome of the check",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.reconciliationStatus",
+          "value": "text"
+        },
+        {
+          "id": "difference",
+          "label": "Difference in the money paid out",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.allocationResidualsMinor.distributed",
+          "value": "decimal"
+        },
+        {
+          "id": "correction",
+          "label": "Change by the correction",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.markCorrectionMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Most cases have no corrected value, and a refused input or request has no result.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-fund-scope","name":"Report for the whole fund","at":[0],"values":[],"cells":["engine_reconciled","0",null]},
+        {"order":"investor-scope","name":"Report for one investor","at":[1],"values":[],"cells":["engine_reconciled","0",null]},
+        {"order":"mark-correction","name":"Value of the investments corrected later","at":[2],"values":[],"cells":["engine_reconciled","0","-5"]},
+        {"order":"allocation-mismatch","name":"Shares of the investors do not add up","at":[3],"values":[],"cells":["failed","1",null]},
+        {"order":"unknown-investor-scope","name":"Input refused: unknown investor","at":[4],"values":[],"cells":[null,null,null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[5],"values":[],"cells":[null,null,null]}
+      ]
+    }
+  ]
+}

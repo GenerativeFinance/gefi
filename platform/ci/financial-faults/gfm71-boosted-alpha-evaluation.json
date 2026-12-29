@@ -1,0 +1,326 @@
+{
+  "model": "GF-M71",
+  "module": "gefi_quant/boosted_alpha_evaluation.py",
+  "producerVersion": "boosted-alpha-evaluation-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "if not 0 < value <= Fraction(1, 2):",
+      "new": "if not 0 < value <= Fraction(1, 2):",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "fraction-zero",
+      "rule": "a side is above zero",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "if not 0 < value <= Fraction(1, 2):",
+      "new": "if not 0 <= value <= Fraction(1, 2):",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "fraction-half",
+      "rule": "a side is at most half",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "if not 0 < value <= Fraction(1, 2):",
+      "new": "if not 0 < value:",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_invalid_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "cost-range",
+      "rule": "a cost is at most everything",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "if not 0 <= cost <= 1:",
+      "new": "if not 0 <= cost:",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.EvaluationRules.test_refusals"
+      ]
+    },
+    {
+      "id": "ablation-size",
+      "rule": "at most 50 features",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "or len(spec) > 50:",
+      "new": "or False:",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.EvaluationRules.test_refusals"
+      ]
+    },
+    {
+      "id": "ablation-twice",
+      "rule": "a feature is removed once",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "    if len(set(names)) != len(names):\n        raise",
+      "new": "    if False:\n        raise",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "rows-return",
+      "rule": "rows left out stay out",
+      "file": "boosted_alpha_evaluation.py",
+      "old": " if i not in excluded]",
+      "new": "]",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_keeps_base_eligible_rows"
+      ]
+    },
+    {
+      "id": "split-same",
+      "rule": "both runs use the same rows",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "                raise NumericalError('ABLATION_SPLIT_MISMATCH', f\"folds.{f['foldId']}\")",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.EvaluationRules.test_both_runs_use_the_same_rows"
+      ]
+    },
+    {
+      "id": "delta-sign",
+      "rule": "a change is without less with",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "ic_delta = _diff(ic_ablated, ic_full)",
+      "new": "ic_delta = _diff(ic_full, ic_ablated)",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.EvaluationRules.test_change_of_the_rank_correlation"
+      ]
+    },
+    {
+      "id": "error-sign",
+      "rule": "an error change is without less with",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "'mseDelta': ah['mse'] - fh['mse']",
+      "new": "'mseDelta': fh['mse'] - ah['mse']",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "train-sign",
+      "rule": "a training change is without less with",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "'mseDelta': at['mse'] - ft['mse']",
+      "new": "'mseDelta': ft['mse'] - at['mse']",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "unknown-feature",
+      "rule": "a removed feature exists",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "    if any(name not in names for name in features):\n        raise",
+      "new": "    if False:\n        raise",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_invalid_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "spread-freedom",
+      "rule": "a sample uses one less",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "/ (len(ics) - 1))",
+      "new": "/ len(ics))",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_hand_computed"
+      ]
+    },
+    {
+      "id": "share-all",
+      "rule": "shares use the computed folds",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "ratio(Fraction(counts[(lr, n)], len(done)))",
+      "new": "ratio(Fraction(counts[(lr, n)], len(folds)))",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_end_to_end",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "pair-status",
+      "rule": "a missing fold gives no comparison",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "if a['status'] != COMPUTED or b['status'] != COMPUTED:",
+      "new": "if a['status'] != COMPUTED:",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_end_to_end",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_single_feature_and_unavailable_fold_statuses"
+      ]
+    },
+    {
+      "id": "long-low",
+      "rule": "the best scores are bought",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "short, long = group[:n_short], group[n - n_long:]",
+      "new": "long, short = group[:n_short], group[n - n_long:]",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_end_to_end_positions_on_holdout_labels",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_overlap_tie_and_no_positions",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_limits.EvaluationRules.test_each_side_has_its_own_share"
+      ]
+    },
+    {
+      "id": "side-down",
+      "rule": "the number is rounded up",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "n_long, n_short = math.ceil(top * n), math.ceil(bottom * n)",
+      "new": "n_long, n_short = max(1, int(top * n)), max(1, int(bottom * n))",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_overlap_tie_and_no_positions",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed"
+      ]
+    },
+    {
+      "id": "sides-swapped",
+      "rule": "each side has its own share",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "n_long, n_short = math.ceil(top * n), math.ceil(bottom * n)",
+      "new": "n_short, n_long = math.ceil(top * n), math.ceil(bottom * n)",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.EvaluationRules.test_each_side_has_its_own_share"
+      ]
+    },
+    {
+      "id": "sides-overlap",
+      "rule": "a name is on one side",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "        if n_long + n_short > n:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_overlap_tie_and_no_positions"
+      ]
+    },
+    {
+      "id": "two-assets",
+      "rule": "two assets are enough",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "        if n < 2:",
+      "new": "        if n < 3:",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_overlap_tie_and_no_positions"
+      ]
+    },
+    {
+      "id": "trade-old",
+      "rule": "closed positions count as trades",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "for a in set(w) | set(prev))",
+      "new": "for a in set(w))",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed"
+      ]
+    },
+    {
+      "id": "cost-free",
+      "rule": "the result pays the cost",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "('net', gross - cost)):",
+      "new": "('net', gross)):",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_end_to_end_positions_on_holdout_labels",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "row-net",
+      "rule": "each date pays its cost",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "'netReturn': ratio(gross - cost)})",
+      "new": "'netReturn': ratio(gross)})",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_end_to_end_positions_on_holdout_labels",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed"
+      ]
+    },
+    {
+      "id": "tie-short",
+      "rule": "a tie at the short side is reported",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "group[n_short - 1]['score'] == group[n_short]['score'] or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.EvaluationRules.test_ties_at_either_side_are_shown"
+      ]
+    },
+    {
+      "id": "tie-long",
+      "rule": "a tie at the long side is reported",
+      "file": "boosted_alpha_evaluation.py",
+      "old": " or group[n - n_long - 1]['score'] == group[n - n_long]['score']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.EvaluationRules.test_ties_at_either_side_are_shown"
+      ]
+    },
+    {
+      "id": "carry",
+      "rule": "positions are carried between dates",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "prev, prev_date = w, t",
+      "new": "prev, prev_date = {}, t",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_end_to_end_positions_on_holdout_labels",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "mean-all",
+      "rule": "the mean uses dates with positions",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "ratio(totals['net'] / k) if k",
+      "new": "ratio(totals['net'] / len(dates)) if k",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed"
+      ]
+    },
+    {
+      "id": "turnover-two-way",
+      "rule": "turnover counts one side",
+      "file": "boosted_alpha_evaluation.py",
+      "old": "ratio(totals['traded'] / 2 / k)",
+      "new": "ratio(totals['traded'] / k)",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_position_path_hand_computed"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "cost-range",
+      "ablation-size",
+      "split-same",
+      "delta-sign",
+      "sides-swapped",
+      "tie-short",
+      "tie-long"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_boosted_alpha_limits",
+      "test_boosted_alpha_evaluation"
+    ]
+  }
+}

@@ -30,7 +30,8 @@ KEY = b"k" * 32  # test value, not a secret
 EXPECTED_ROWS = {"projects": 2, "batches": 6, "artifacts": 3, "claims": 2, "evidence": 3, "rights_history": 3,
                  "rights": 2, "aliases": 2, "receipts": 6, "artifact_sources": 2, "dedup_candidates": 1,
                  "register_resources": 2, "register_evidence": 1, "register_versions": 2, "register_crosswalk": 1,
-                 "register_staging": 1, "register_merge_proposals": 1}
+                 "register_staging": 1, "register_merge_proposals": 1,
+                 "ingest_deliveries": 1, "ingest_nonces": 1, "ingest_dead_letters": 1}
 
 
 class TestOnlyCipher:
@@ -115,6 +116,10 @@ def build_store():
     with beta.batch("b2", source="register", source_revision="r2", input_sha256="4" * 64, now=NOW):
         pass
     _register_rows(alpha)
+    message = "intake:" + "6" * 64
+    conn.execute("INSERT INTO ingest_deliveries VALUES ('alpha', ?, 'a/b', ?, 7, ?, 9, 'k', 1798329600)", (message, "a" * 40, "7" * 64))
+    conn.execute("INSERT INTO ingest_nonces VALUES ('alpha', ?, ?, 'k', 1798329900)", ("n" * 22, message))
+    conn.execute("INSERT INTO ingest_dead_letters VALUES ('m1', 'replay', 1, ?, 1798329600)", ("8" * 64,))
     return conn, bucket
 
 

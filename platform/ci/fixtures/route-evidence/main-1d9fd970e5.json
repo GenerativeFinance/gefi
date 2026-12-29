@@ -1,0 +1,571 @@
+{
+ "accountability": {
+  "fund-cash-model-1.0.0": {
+   "declarationSha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+   "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision"
+  },
+  "runway-1.0.0": {
+   "declarationSha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+   "owner": "Founder"
+  }
+ },
+ "atSource": {
+  "05364875563f2dff947689bfa979229f56c0136e": {
+   "services/quant-engine/declarations/runway-1.0.0.json": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+   "services/quant-engine/gefi_quant/runway.py": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075"
+  },
+  "4f27edb9e62217e1da863e4cee863781291083be": {
+   "services/quant-engine/declarations/fund-cash-model-1.0.0.json": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+   "services/quant-engine/gefi_quant/fund_cash_model.py": "ee7fa5e81e60a1036d5579c17183966b5672e34d9180ab2093c202424979b940"
+  },
+  "fed44fd537d693ddaac007bafb2c602cd1d75c1c": {
+   "services/quant-engine/declarations/liquidation-1.0.0.json": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
+   "services/quant-engine/gefi_quant/liquidation.py": "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1"
+  }
+ },
+ "bindingFiles": [
+  "fund-cash-runtime.json"
+ ],
+ "declarations": {
+  "black76-forward-greeks-1.0.0.json": {
+   "definitionId": "model-options-vol-arb-engine",
+   "modelVersionId": "black76-forward-greeks-1_0_0",
+   "module": "gefi_quant.black76_greeks",
+   "owner": null,
+   "pins": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "black76_greeks": "303ba5a355e06927a757bfbe5681217507bc5bde7ca799cfed067399cb65e415",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "quote_iv": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+    "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "strategy_common": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+   },
+   "sha256": "1dc785a0c8caeb4f348a206ecab8f8c02bf0b18830a13a6da8eb753ad02fb58f",
+   "version": "black76-forward-greeks-1.0.0"
+  },
+  "fund-cash-1.0.0.json": {
+   "definitionId": "model-fund-cash-flow-modeler",
+   "modelVersionId": "fund-cash-1_0_0",
+   "module": "gefi_quant.fund_cash",
+   "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+   "pins": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cap_table": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "debt": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "discounting": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+    "fund_cash": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+    "waterfall": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   },
+   "sha256": "f4f652f9cb18d3ab6e87737e15bdf4714eeff57f732e9b06541971c6d7c4ae28",
+   "version": "fund-cash-1.0.0"
+  },
+  "fund-cash-dispersion-1.0.0.json": {
+   "definitionId": "model-fund-cash-flow-modeler",
+   "modelVersionId": "fund-cash-dispersion-1_0_0",
+   "module": null,
+   "owner": null,
+   "pins": {},
+   "sha256": "5a095176a76a3ff6a03c82b71c032d1a9181422150b716c43773347357878ddd",
+   "version": "fund-cash-dispersion-1.0.0"
+  },
+  "fund-cash-dispersion-1.1.0.json": {
+   "definitionId": "model-fund-cash-flow-modeler",
+   "modelVersionId": "fund-cash-dispersion-1_1_0",
+   "module": null,
+   "owner": null,
+   "pins": {},
+   "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
+   "version": "fund-cash-dispersion-1.1.0"
+  },
+  "fund-cash-model-1.0.0.json": {
+   "definitionId": "model-fund-cash-flow-modeler",
+   "modelVersionId": "fund-cash-model-1_0_0",
+   "module": "gefi_quant.fund_cash_model",
+   "owner": null,
+   "pins": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cap_table": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "dated_returns": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
+    "debt": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "discounting": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+    "fund_cash": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+    "fund_cash_dispersion": "0b1c5b1ae44044f6a0417515e1c6baafa34ca555bb48ab34f841a2cf991b5c45",
+    "fund_cash_dispersion_text_seed": "398ec178f2d0f527f4099fc58acf372735081ded92fb28eca283d00145409e1a",
+    "fund_cash_model": "ee7fa5e81e60a1036d5579c17183966b5672e34d9180ab2093c202424979b940",
+    "fund_cash_scenarios": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e",
+    "grounding": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8",
+    "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "waterfall": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   },
+   "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+   "version": "fund-cash-model-1.0.0"
+  },
+  "fund-cash-scenarios-1.0.0.json": {
+   "definitionId": "model-fund-cash-flow-modeler",
+   "modelVersionId": "fund-cash-scenarios-1_0_0",
+   "module": "gefi_quant.fund_cash_scenarios",
+   "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+   "pins": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cap_table": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "debt": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "discounting": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+    "fund_cash": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+    "fund_cash_scenarios": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e",
+    "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "waterfall": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   },
+   "sha256": "5ab9103f98813380c05981367fad99c75ee2fcf9ec6a6e96d93c0efacfc876ed",
+   "version": "fund-cash-scenarios-1.0.0"
+  },
+  "fund-cash-stress-1.0.0.json": {
+   "definitionId": "model-fund-cash-flow-modeler",
+   "modelVersionId": "fund-cash-stress-1_0_0",
+   "module": "gefi_quant.fund_cash_stress",
+   "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+   "pins": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cap_table": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "debt": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "discounting": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+    "fund_cash": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+    "fund_cash_scenarios": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e",
+    "fund_cash_stress": "db693d57128f963d5b492326332ceac217856c881b8ee2945de7981faf0f6a7b",
+    "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "waterfall": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   },
+   "sha256": "2a2af28c91276997f196739446e70f4a959f99cf7c0e244a954acadafeb25d03",
+   "version": "fund-cash-stress-1.0.0"
+  },
+  "liquidation-1.0.0.json": {
+   "definitionId": "model-liquidation-valuation",
+   "modelVersionId": "liquidation-1_0_0",
+   "module": "gefi_quant.liquidation",
+   "owner": null,
+   "pins": {
+    "liquidation": null
+   },
+   "sha256": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
+   "version": "liquidation-1.0.0"
+  },
+  "runway-1.0.0.json": {
+   "definitionId": "model-startup-runway-tracker",
+   "modelVersionId": "runway-1_0_0",
+   "module": "gefi_quant.runway",
+   "owner": null,
+   "pins": {
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "runway": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075"
+   },
+   "sha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+   "version": "runway-1.0.0"
+  },
+  "vol-arb-black76-residual-1.0.0.json": {
+   "definitionId": "model-options-vol-arb-engine",
+   "modelVersionId": "vol-arb-black76-residual-1_0_0",
+   "module": "gefi_quant.vol_arb",
+   "owner": null,
+   "pins": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "quote_iv": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+    "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "vol_arb": "8f2ddebd2f4b3de1e34f036be146e8e70850c5503e2b8f839b3239cd085c430b"
+   },
+   "sha256": "f2ad3e6f00bc1e1e1205f187f45e7a5f2b8716361290c0bcd0e094cb8265f147",
+   "version": "vol-arb-black76-residual-1.0.0"
+  },
+  "vol-arb-black76-residual-1.1.0.json": {
+   "definitionId": "model-options-vol-arb-engine",
+   "modelVersionId": "vol-arb-black76-residual-1_1_0",
+   "module": "gefi_quant.vol_arb_width",
+   "owner": null,
+   "pins": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "quote_iv": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+    "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "vol_arb": "8f2ddebd2f4b3de1e34f036be146e8e70850c5503e2b8f839b3239cd085c430b",
+    "vol_arb_width": "1f5ac86e2e7198c2eb69fbde4390a4ff6a3669552a9bfdbbcf0bb4805db88867"
+   },
+   "sha256": "f9e2f08b2466df9754a1ab02c6dcef7e7c0367fbd5cda6798733ad7e1b713fb3",
+   "version": "vol-arb-black76-residual-1.1.0"
+  }
+ },
+ "label": "before",
+ "modules": {
+  "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+  "cap_table": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+  "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+  "dated_returns": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
+  "debt": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+  "discounting": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+  "fund_cash": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+  "fund_cash_dispersion": "0b1c5b1ae44044f6a0417515e1c6baafa34ca555bb48ab34f841a2cf991b5c45",
+  "fund_cash_dispersion_text_seed": "398ec178f2d0f527f4099fc58acf372735081ded92fb28eca283d00145409e1a",
+  "fund_cash_model": "ee7fa5e81e60a1036d5579c17183966b5672e34d9180ab2093c202424979b940",
+  "fund_cash_scenarios": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e",
+  "grounding": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8",
+  "liquidation": "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
+  "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+  "runway": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+  "runway_worker": "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
+  "waterfall": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+ },
+ "note": "Trimmed from a snapshot that this tool wrote of the named revision: only the models that the tests name. Digests are the real ones.",
+ "producerProblem": null,
+ "protocols": {
+  "208c185b4974936447cd856a9cd004fae8957fe307ea4d2b69c20bf2241a0947": {
+   "engine": "gefi_quant.liquidation",
+   "experimentId": "GF-M19"
+  },
+  "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea": {
+   "engine": "gefi_quant.vol_arb",
+   "experimentId": "GF-M64"
+  },
+  "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1": {
+   "engine": "gefi_quant.runway",
+   "experimentId": "GF-M38"
+  }
+ },
+ "register": [
+  {
+   "declaredVersions": [
+    {
+     "file": "liquidation-1.0.0.json",
+     "importClosure": "not_pinned",
+     "relation": "admitted_version",
+     "sha256": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
+     "version": "liquidation-1.0.0"
+    }
+   ],
+   "definitionId": "model-liquidation-valuation",
+   "disagreements": [],
+   "experiment": {
+    "attemptStatuses": [
+     "passed"
+    ],
+    "protocolSha256": "208c185b4974936447cd856a9cd004fae8957fe307ea4d2b69c20bf2241a0947",
+    "protocolVersion": "v1",
+    "registeredAt": "2026-12-04",
+    "replay": "exact_reproduction",
+    "status": "passed"
+   },
+   "experimentId": "GF-M19",
+   "issue": 132,
+   "owner": "unassigned",
+   "referenceStudies": [
+    {
+     "status": "passed",
+     "studyId": "liquidation-2026-12-04"
+    }
+   ],
+   "registeredStudies": [],
+   "routedApiVersions": [
+    "liquidation-1_0_0"
+   ]
+  },
+  {
+   "declaredVersions": [
+    {
+     "file": "runway-1.0.0.json",
+     "importClosure": "incomplete",
+     "relation": "admitted_version",
+     "sha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+     "version": "runway-1.0.0"
+    }
+   ],
+   "definitionId": "model-startup-runway-tracker",
+   "disagreements": [],
+   "experiment": {
+    "attemptStatuses": [
+     "passed"
+    ],
+    "protocolSha256": "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1",
+    "protocolVersion": "v1",
+    "registeredAt": "2026-12-04",
+    "replay": "exact_reproduction",
+    "status": "passed"
+   },
+   "experimentId": "GF-M38",
+   "issue": 113,
+   "owner": "unassigned",
+   "referenceStudies": [
+    {
+     "status": "passed",
+     "studyId": "runway-2026-12-04"
+    }
+   ],
+   "registeredStudies": [
+    {
+     "discovery": "attempts_read",
+     "experimentId": "GF-M38-RT",
+     "outcome": {
+      "attempt": "final-attempt-1.json",
+      "kind": "final",
+      "recordedStatus": "passed"
+     },
+     "protocolFile": "gfm38-receipt-timing-v1.json",
+     "protocolSha256": "5170a24d27792f2840540e9ca814cde98dbe363f79160688c5d0709c3963c6e3",
+     "studyId": "gfm38-receipt-timing"
+    }
+   ],
+   "routedApiVersions": [
+    "runway-1_0_0"
+   ]
+  },
+  {
+   "declaredVersions": [
+    {
+     "file": "fund-cash-1.0.0.json",
+     "importClosure": "complete",
+     "relation": "no_registered_experiment",
+     "sha256": "f4f652f9cb18d3ab6e87737e15bdf4714eeff57f732e9b06541971c6d7c4ae28",
+     "version": "fund-cash-1.0.0"
+    },
+    {
+     "file": "fund-cash-dispersion-1.0.0.json",
+     "importClosure": "not_pinned",
+     "relation": "no_registered_experiment",
+     "sha256": "5a095176a76a3ff6a03c82b71c032d1a9181422150b716c43773347357878ddd",
+     "version": "fund-cash-dispersion-1.0.0"
+    },
+    {
+     "file": "fund-cash-dispersion-1.1.0.json",
+     "importClosure": "not_pinned",
+     "relation": "no_registered_experiment",
+     "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
+     "version": "fund-cash-dispersion-1.1.0"
+    },
+    {
+     "file": "fund-cash-model-1.0.0.json",
+     "importClosure": "complete",
+     "relation": "no_registered_experiment",
+     "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+     "version": "fund-cash-model-1.0.0"
+    },
+    {
+     "file": "fund-cash-scenarios-1.0.0.json",
+     "importClosure": "complete",
+     "relation": "no_registered_experiment",
+     "sha256": "5ab9103f98813380c05981367fad99c75ee2fcf9ec6a6e96d93c0efacfc876ed",
+     "version": "fund-cash-scenarios-1.0.0"
+    },
+    {
+     "file": "fund-cash-stress-1.0.0.json",
+     "importClosure": "complete",
+     "relation": "no_registered_experiment",
+     "sha256": "2a2af28c91276997f196739446e70f4a959f99cf7c0e244a954acadafeb25d03",
+     "version": "fund-cash-stress-1.0.0"
+    }
+   ],
+   "definitionId": "model-fund-cash-flow-modeler",
+   "disagreements": [],
+   "experiment": null,
+   "experimentId": "GF-M39",
+   "issue": 151,
+   "owner": "unassigned",
+   "referenceStudies": [],
+   "registeredStudies": [
+    {
+     "discovery": "attempts_read",
+     "experimentId": "GF-M39",
+     "outcome": {
+      "attempt": "final-attempt-1.json",
+      "kind": "final",
+      "recordedStatus": "passed"
+     },
+     "protocolFile": "gfm39-fund-cash-conformance-v1.json",
+     "protocolSha256": "4e9ac8317fef55e36b2db8db3203b17805448dc6b4bc78946ba9567db6ee7989",
+     "studyId": "gfm39-fund-cash-conformance"
+    },
+    {
+     "discovery": "attempts_read",
+     "experimentId": "GF-M39",
+     "outcome": {
+      "attempt": "final-attempt-1.json",
+      "kind": "final",
+      "recordedStatus": "passed"
+     },
+     "protocolFile": "gfm39-fund-lifecycle-conformance.json",
+     "protocolSha256": "3fb548fb4873c1a80c06f02eedeec7f6d2ca689abb759db2e60b1afc76e95b52",
+     "studyId": "gfm39-fund-lifecycle-conformance"
+    }
+   ],
+   "routedApiVersions": [
+    "fund-cash-model-1_0_0"
+   ]
+  },
+  {
+   "declaredVersions": [
+    {
+     "file": "black76-forward-greeks-1.0.0.json",
+     "importClosure": "complete",
+     "relation": "separate_producer",
+     "sha256": "1dc785a0c8caeb4f348a206ecab8f8c02bf0b18830a13a6da8eb753ad02fb58f",
+     "version": "black76-forward-greeks-1.0.0"
+    },
+    {
+     "file": "vol-arb-black76-residual-1.0.0.json",
+     "importClosure": "complete",
+     "relation": "admitted_version",
+     "sha256": "f2ad3e6f00bc1e1e1205f187f45e7a5f2b8716361290c0bcd0e094cb8265f147",
+     "version": "vol-arb-black76-residual-1.0.0"
+    },
+    {
+     "file": "vol-arb-black76-residual-1.1.0.json",
+     "importClosure": "complete",
+     "relation": "separate_producer",
+     "sha256": "f9e2f08b2466df9754a1ab02c6dcef7e7c0367fbd5cda6798733ad7e1b713fb3",
+     "version": "vol-arb-black76-residual-1.1.0"
+    }
+   ],
+   "definitionId": "model-options-vol-arb-engine",
+   "disagreements": [
+    {
+     "direction": "experiment_failed_study_passed",
+     "experimentProtocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
+     "experimentStatus": "failed",
+     "studyExperimentId": "GF-M64-HEDGE",
+     "studyId": "gfm64-dated-paper-hedge",
+     "studyProtocolSha256": "8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3",
+     "studyStatus": "passed"
+    },
+    {
+     "direction": "experiment_failed_study_passed",
+     "experimentProtocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
+     "experimentStatus": "failed",
+     "studyExperimentId": "GF-M64",
+     "studyId": "gfm64-svi-synthetic-holdout",
+     "studyProtocolSha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0",
+     "studyStatus": "passed"
+    }
+   ],
+   "experiment": {
+    "attemptStatuses": [
+     "failed"
+    ],
+    "protocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
+    "protocolVersion": "v1",
+    "registeredAt": "2026-12-09",
+    "replay": "exact_reproduction",
+    "status": "failed"
+   },
+   "experimentId": "GF-M64",
+   "issue": 176,
+   "owner": "unassigned",
+   "referenceStudies": [
+    {
+     "status": "passed",
+     "studyId": "vol-arb-2026-12-04"
+    }
+   ],
+   "registeredStudies": [
+    {
+     "discovery": "attempts_read",
+     "experimentId": "GF-M64-HEDGE",
+     "outcome": {
+      "attempt": "final-attempt-1.json",
+      "kind": "final",
+      "recordedStatus": "passed"
+     },
+     "protocolFile": "gfm64-dated-paper-hedge-v1.json",
+     "protocolSha256": "8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3",
+     "studyId": "gfm64-dated-paper-hedge"
+    },
+    {
+     "discovery": "attempts_read",
+     "experimentId": "GF-M64",
+     "outcome": {
+      "attempt": "final-attempt-1.json",
+      "kind": "final",
+      "recordedStatus": "passed"
+     },
+     "protocolFile": "gfm64-svi-synthetic-holdout-v1.json",
+     "protocolSha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0",
+     "studyId": "gfm64-svi-synthetic-holdout"
+    }
+   ],
+   "routedApiVersions": []
+  }
+ ],
+ "registerEvidence": "stored",
+ "registerSha256": "4e7f8938402d8f7ceb209c978da0cac6d10a10ef13e4599e0d71958b702a664d",
+ "revision": "1d9fd970e57a291af0a9ec3661604a47cbe2c99d",
+ "routes": [
+  {
+   "bindingFiles": [],
+   "declarationDigest": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
+   "declarationFile": "liquidation-1.0.0.json",
+   "definitionId": "model-liquidation-valuation",
+   "entry": "liquidation",
+   "module": "liquidation",
+   "modules": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cap_table": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "debt": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "discounting": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+    "liquidation": "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
+    "waterfall": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   },
+   "routeId": "liquidation-1_0_0",
+   "sourceRevision": "fed44fd537d693ddaac007bafb2c602cd1d75c1c",
+   "tag": "liquidation-1.0.0",
+   "unreadable": []
+  },
+  {
+   "bindingFiles": [],
+   "declarationDigest": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+   "declarationFile": "runway-1.0.0.json",
+   "definitionId": "model-startup-runway-tracker",
+   "entry": "runway",
+   "module": "runway",
+   "modules": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "runway": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+    "runway_worker": "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8"
+   },
+   "routeId": "runway-1_0_0",
+   "sourceRevision": "05364875563f2dff947689bfa979229f56c0136e",
+   "tag": "runway-1.0.0",
+   "unreadable": []
+  },
+  {
+   "bindingFiles": [
+    "fund-cash-runtime.json"
+   ],
+   "declarationDigest": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+   "declarationFile": "fund-cash-model-1.0.0.json",
+   "definitionId": "model-fund-cash-flow-modeler",
+   "entry": "fund_cash_model",
+   "module": "fund_cash_model",
+   "modules": {
+    "__init__": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cap_table": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "cash": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "dated_returns": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
+    "debt": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "discounting": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+    "fund_cash": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+    "fund_cash_dispersion": "0b1c5b1ae44044f6a0417515e1c6baafa34ca555bb48ab34f841a2cf991b5c45",
+    "fund_cash_dispersion_text_seed": "398ec178f2d0f527f4099fc58acf372735081ded92fb28eca283d00145409e1a",
+    "fund_cash_model": "ee7fa5e81e60a1036d5579c17183966b5672e34d9180ab2093c202424979b940",
+    "fund_cash_scenarios": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e",
+    "grounding": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8",
+    "reference_common": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "waterfall": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   },
+   "routeId": "fund-cash-model-1_0_0",
+   "sourceRevision": "4f27edb9e62217e1da863e4cee863781291083be",
+   "tag": "fund-cash-model-1.0.0",
+   "unreadable": []
+  }
+ ],
+ "schema": "gefi.route-evidence-snapshot.v1"
+}

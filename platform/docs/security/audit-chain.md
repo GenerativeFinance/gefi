@@ -6,6 +6,7 @@ Work item [#1275](https://github.com/GenerativeFinance/gefi/issues/1275). Each o
 
 - `appendAuditEvent` in [`@gefi/audit-events`](../../packages/audit-events/src/index.ts) is the only writer. It refuses an event without an organisation. `single-writer.test.ts` fails if other product code writes audit events directly.
 - Each event has a `sequence` that starts at 1 for its organisation and has no gaps, the `previous_hash`, and its own `hash`. The repository already serialises one organisation's writes under a lock.
+- A personal request (My workspace) loads only the last link of the chain. Its unit of work stores an event only if it is the next link and its hash fits, and refuses any other with `personal_audit_unchained`.
 - `hash` is the SHA-256 of the previous hash followed by the event as JSON with sorted keys: `actorId`, `createdAt` (UTC, milliseconds), `id`, `kind`, `organizationId`, `payload`, `previousHash`, `schema` (`gefi.audit-event/v1`), `sequence`, `subjectId`, `subjectType`. The first event uses 64 zeros as its previous hash.
 - The events for governance and cash review decisions also hold `payload.record`: the table, id and SHA-256 of the decision row. An edited or missing decision row is reported at that event.
 - `GET /v1/audit` leaves out the three chain fields. Gaps in the sequence would show a caller how many events were withheld.
@@ -16,7 +17,7 @@ Migration `0038_audit_chain` does not update them. Their chain columns stay empt
 
 Stop every API process before this migration and start the new version after it.
 
-**Rolling back the API.** The version before this migration can still read, but PostgreSQL refuses its audit events (constraint `audit_events_chained`), and with them every change that records one. So a rolled-back API is read-only in practice and the chain stays intact. Return to the new version with a forward fix, or restore the database copy taken before the migration. Do not drop the constraint to make the old version write: its events could never be added to the chain, and the verifier would report that organisation as broken from then on.
+**Rolling back the API.** The version before this migration can still show results, but PostgreSQL refuses its audit events (constraint `audit_events_chained`), and with them every action that records one: runs, reviews, activations and exports. The chain stays intact. Return to the new version with a forward fix, or restore the database copy taken before the migration. Do not drop the constraint to make the old version write: its events could never be added to the chain, and the verifier would report that organisation as broken from then on.
 
 ## Verify
 

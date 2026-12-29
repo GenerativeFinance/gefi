@@ -552,6 +552,64 @@
     "UPDATE register_merge_proposals SET status = 'same_work'"
    ],
    "expect": "merge_decision_final"
+  },
+  {
+   "name": "a nonce without its delivery",
+   "sql": [
+    "INSERT INTO ingest_nonces VALUES ('p1', 'nnnnnnnnnnnnnnnnnnnnnn', 'intake:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'k', 4102444800)"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "a delivery for an unknown project",
+   "sql": [
+    "INSERT INTO ingest_deliveries VALUES ('p9', 'intake:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'a/b', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 7, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 9, 'k', 4102444800)"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "a delivery with its nonce, and a dead letter",
+   "sql": [
+    "INSERT INTO ingest_deliveries VALUES ('p1', 'intake:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'a/b', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 7, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 9, 'k', 4102444800)",
+    "INSERT INTO ingest_nonces VALUES ('p1', 'nnnnnnnnnnnnnnnnnnnnnn', 'intake:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'k', 4102444800)",
+    "INSERT INTO ingest_dead_letters VALUES ('m1', 'replay', 1, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 4102444800)"
+   ],
+   "expect": "ok"
+  },
+  {
+   "name": "replace a delivery",
+   "sql": [
+    "INSERT OR REPLACE INTO ingest_deliveries VALUES ('p1', 'intake:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'a/b', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 7, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 9, 'k', 4102444800)"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a spent nonce",
+   "sql": [
+    "INSERT OR REPLACE INTO ingest_nonces VALUES ('p1', 'nnnnnnnnnnnnnnnnnnnnnn', 'intake:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'k', 4102444800)"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a dead letter",
+   "sql": [
+    "INSERT OR REPLACE INTO ingest_dead_letters VALUES ('m1', 'replay', 1, 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 4102444800)"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "delete a nonce that may still be replayed",
+   "sql": [
+    "DELETE FROM ingest_nonces"
+   ],
+   "expect": "nonce_in_use"
+  },
+  {
+   "name": "delete a recent delivery",
+   "sql": [
+    "DELETE FROM ingest_deliveries"
+   ],
+   "expect": "delivery_kept"
   }
  ]
 }

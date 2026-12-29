@@ -1,0 +1,196 @@
+{
+ "model": "GF-M62",
+ "module": "gefi_quant/fx_triangular_110.py",
+ "producerVersion": "fx-triangular-cycle-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes. acceptedEscape gives the proposed reason why a fault cannot change a result. The owner has not accepted it.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "finer-bid",
+   "finer-ask",
+   "sell-floor",
+   "fee",
+   "threshold"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_fx_triangular_110",
+   "test_fx_triangular_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "fx_triangular_110.py",
+   "old": "return unit / 2",
+   "new": "return unit / 2",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "half",
+   "rule": "rounding moves a price by half a unit",
+   "file": "fx_triangular_110.py",
+   "old": "return unit / 2",
+   "new": "return unit",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices",
+    "test_fx_triangular_rules_and_limits.Rounding.test_an_edge_equal_to_the_minimum_is_refused",
+    "test_fx_triangular_rules_and_limits.Rounding.test_fees_still_apply"
+   ]
+  },
+  {
+   "id": "exact",
+   "rule": "an exact price has no rounding",
+   "file": "fx_triangular_110.py",
+   "old": "        return Fraction(0)\n",
+   "new": "        return Fraction(1, 20_000)\n",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices"
+   ]
+  },
+  {
+   "id": "places",
+   "rule": "at most twelve decimals",
+   "file": "fx_triangular_110.py",
+   "old": "integer(places, 0, 12,",
+   "new": "integer(places, 0, 120,",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_stale_stays_stale_and_bad_precision_is_refused"
+   ]
+  },
+  {
+   "id": "finer-bid",
+   "rule": "both prices have the declared precision",
+   "file": "fx_triangular_110.py",
+   "old": "for side in ('bid', 'ask'))",
+   "new": "for side in ('ask',))",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Rounding.test_either_price_may_be_too_fine"
+   ]
+  },
+  {
+   "id": "finer-ask",
+   "rule": "both prices have the declared precision",
+   "file": "fx_triangular_110.py",
+   "old": "for side in ('bid', 'ask'))",
+   "new": "for side in ('bid',))",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Rounding.test_either_price_may_be_too_fine"
+   ]
+  },
+  {
+   "id": "sell-direction",
+   "rule": "a sale may get half a unit less",
+   "file": "fx_triangular_110.py",
+   "old": "Fraction(quote['bid']) - half",
+   "new": "Fraction(quote['bid']) + half",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_rounded_markets_without_arbitrage_never_show_one",
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices",
+    "test_fx_triangular_110.RoundingTests.test_the_minimum_edge_must_survive_rounding",
+    "test_fx_triangular_rules_and_limits.Rounding.test_an_edge_equal_to_the_minimum_is_refused",
+    "test_fx_triangular_rules_and_limits.Rounding.test_fees_still_apply"
+   ]
+  },
+  {
+   "id": "buy-direction",
+   "rule": "a purchase may cost half a unit more",
+   "file": "fx_triangular_110.py",
+   "old": "Fraction(quote['ask']) + half",
+   "new": "Fraction(quote['ask']) - half",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_rounded_markets_without_arbitrage_never_show_one",
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices",
+    "test_fx_triangular_rules_and_limits.Rounding.test_an_edge_equal_to_the_minimum_is_refused",
+    "test_fx_triangular_rules_and_limits.Rounding.test_fees_still_apply"
+   ]
+  },
+  {
+   "id": "sell-floor",
+   "rule": "a price does not fall below zero",
+   "file": "fx_triangular_110.py",
+   "old": "max(Fraction(0), Fraction(quote['bid']) - half)",
+   "new": "(Fraction(quote['bid']) - half)",
+   "expectedFailingTests": [],
+   "acceptedEscape": "A bid is above zero and a whole number of units, so half a unit less is still above zero."
+  },
+  {
+   "id": "fee",
+   "rule": "each leg pays its fee",
+   "file": "fx_triangular_110.py",
+   "old": "kept = 1 - Fraction(quote['feeBps']) / BPS",
+   "new": "kept = Fraction(1)",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Rounding.test_fees_still_apply"
+   ]
+  },
+  {
+   "id": "threshold",
+   "rule": "an edge equal to the minimum is refused",
+   "file": "fx_triangular_110.py",
+   "old": "worst <= Fraction(c['minNetBps'])",
+   "new": "worst < Fraction(c['minNetBps'])",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Rounding.test_an_edge_equal_to_the_minimum_is_refused"
+   ]
+  },
+  {
+   "id": "threshold-zero",
+   "rule": "the edge must beat the declared minimum",
+   "file": "fx_triangular_110.py",
+   "old": "worst <= Fraction(c['minNetBps'])",
+   "new": "worst <= 0",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_the_minimum_edge_must_survive_rounding",
+    "test_fx_triangular_rules_and_limits.Rounding.test_an_edge_equal_to_the_minimum_is_refused"
+   ]
+  },
+  {
+   "id": "status",
+   "rule": "only an opportunity can be refused for rounding",
+   "file": "fx_triangular_110.py",
+   "old": "cycle['status'] == 'opportunity' and worst",
+   "new": "worst",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices",
+    "test_fx_triangular_110.RoundingTests.test_stale_stays_stale_and_bad_precision_is_refused"
+   ]
+  },
+  {
+   "id": "count-rejected",
+   "rule": "rounding refusals are counted",
+   "file": "fx_triangular_110.py",
+   "old": "status.count('rejected_within_rounding')",
+   "new": "status.count('no_opportunity')",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices"
+   ]
+  },
+  {
+   "id": "count-opportunity",
+   "rule": "the count leaves out refused cycles",
+   "file": "fx_triangular_110.py",
+   "old": "'opportunityCount': status.count('opportunity'), ",
+   "new": "",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_rounded_markets_without_arbitrage_never_show_one",
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices"
+   ]
+  },
+  {
+   "id": "missing-precision",
+   "rule": "every quote states its precision",
+   "file": "fx_triangular_110.py",
+   "old": " or 'roundedToDecimals' not in q for q",
+   "new": "for q",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_stale_stays_stale_and_bad_precision_is_refused"
+   ]
+  }
+ ]
+}

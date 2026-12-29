@@ -36,6 +36,13 @@ const held = Promise.withResolvers();
 const release = Promise.withResolvers();
 const disconnected = Promise.withResolvers();
 const calls = [];
+// Refusals the owner API names (#1272, #1273). `other` is a code the page does not know and must not pass on.
+const refusals = {
+  "Bearer no-second-factor": { status: 401, code: "mfa_required" },
+  "Bearer closed-session": { status: 401, code: "session_revoked" },
+  "Bearer verifier-down": { status: 503, code: "identity_verifier_unavailable" },
+  "Bearer other": { status: 401, code: "internal_reason_not_for_the_page" },
+};
 
 function json(response, status, body) {
   response.writeHead(status, { "content-type": "application/json" });
@@ -51,6 +58,8 @@ const upstream = createServer(async (request, response) => {
   });
   if (token === "Bearer expired")
     return json(response, 401, { error: "unauthorized" });
+  if (Object.hasOwn(refusals, token ?? ""))
+    return json(response, refusals[token].status, { error: refusals[token].code, detail: "private upstream detail" });
   if (token === "Bearer revoked" || token === "Bearer missing-profile")
     return json(response, 403, { error: "membership_required" });
   const identity =
@@ -139,6 +148,17 @@ for (const stream of [next.stdout, next.stderr])
 
 const extension = await mkdtemp(join(tmpdir(), "gefi-workspace-zoom-"));
 let context;
+// Fail if `promise` takes longer than `ms`. The timer stops once it settles, so it cannot fail a check that has passed.
+const within = async (promise, ms, message) => {
+  const timer = new AbortController();
+  try {
+    await Promise.race([promise, wait(ms, undefined, { signal: timer.signal }).then(() => assert.fail(message), (error) => {
+      if (error.name !== "AbortError") throw error;
+    })]);
+  } finally {
+    timer.abort();
+  }
+};
 try {
   let ready = false;
   for (let i = 0; i < 80 && next.exitCode === null; i++) {
@@ -299,7 +319,11 @@ try {
   assert.equal(await signIn.getAttribute("href"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess");
   await page.locator("header.top").getByText("Signed out", { exact: true }).waitFor();
   await refresh.focus();
-  for (const name of ["Sign in through your organization", "Open the demo workspace", "Browse the public model catalogue"]) {
+  // The private space of one person is a way in of its own, with its limit: not on every site, synthetic data only.
+  const mine = page.getByRole("link", { name: "Open My workspace" });
+  assert.equal(await mine.getAttribute("href"), "/workspace/personal");
+  assert.match(await mine.evaluate((node) => document.getElementById(node.getAttribute("aria-describedby")).textContent), /where this site offers it\..*Synthetic data only/);
+  for (const name of ["Sign in through your organization", "Open My workspace", "Open the demo workspace", "Browse the public model catalogue"]) {
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), name, `signed-out Tab order reaches ${name}`);
   }
@@ -342,12 +366,45 @@ try {
       assert.equal(await page.getByRole("link", { name: "Request access" }).evaluate((node) => node === document.activeElement), true);
       assert.equal(await page.getByRole("link", { name: "Request access" }).getAttribute("href"), "/contact?topic=access");
       await page.keyboard.press("Tab");
+      assert.equal(await page.getByRole("link", { name: "Open My workspace" }).evaluate((node) => node === document.activeElement), true);
+      await page.keyboard.press("Tab");
       assert.equal(await page.getByRole("link", { name: "Open the demo workspace" }).evaluate((node) => node === document.activeElement), true);
       await page.keyboard.press("Tab");
       assert.equal(await catalogue.evaluate((node) => node === document.activeElement), true);
       await page.keyboard.press("Enter");
       await page.waitForURL("**/explore/models");
       await page.getByRole("heading", { name: "Find a model by the question it answers" }).waitFor();
+    }
+
+    // #95: each refusal the service names has its own message, header and next step, and keeps the project link.
+    for (const [identity, message, header, canSignIn] of [
+      ["no-second-factor", /requires multi-factor sign-in/, "Multi-factor sign-in needed", true],
+      ["closed-session", /session is no longer open.*service does not say which/, "Signed out", true],
+      ["verifier-down", /sign-in could not be checked.*nothing was decided/, "Session not confirmed", false],
+      ["other", /current browser session is required/, "Signed out", true],
+    ]) {
+      const answer = await fetch(endpoint, { headers: { authorization: `Bearer ${identity}` } });
+      const { status: expected, code } = refusals[`Bearer ${identity}`];
+      assert.equal(answer.status, expected);
+      assert.equal(await answer.text(), identity === "other" ? "" : JSON.stringify({ error: code }), "only a known code is passed on");
+      token = identity;
+      await page.goto(`${entry}?project=alpha`);
+      await shown(message);
+      await retryTo(message);
+      assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+      await page.locator("header.top").getByText(header, { exact: true }).waitFor();
+      assert.equal(await select.isDisabled(), true);
+      assert.deepEqual(await options(), ["Select a project"]);
+      const signInAgain = page.getByRole("link", { name: "Sign in through your organization" });
+      assert.equal(await signInAgain.count(), canSignIn ? 1 : 0, `${identity} sign-in link`);
+      if (canSignIn) assert.equal(await signInAgain.getAttribute("href"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess%3Fproject%3Dalpha");
+      else await page.getByRole("alert").filter({ hasText: "Your sign-in could not be checked." }).waitFor({ state: "attached" });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${identity} does not overflow at ${width}px`);
+      if (process.env.WEB_SHOTS) await page.screenshot({ path: join(process.env.WEB_SHOTS, `${identity}-${width}.png`), fullPage: true });
+      // Recovery: once the service accepts the person, the kept link opens the same project.
+      token = "first";
+      projects = firstProjects;
+      await retryTo(/Active project alpha/);
     }
 
     token = "first";
@@ -358,6 +415,8 @@ try {
     await retryTo(/no authorized projects.*Ask the project owner to grant you access/);
     assert.equal(await select.isDisabled(), true);
     assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.getByRole("link", { name: "Open My workspace" }).evaluate((node) => node === document.activeElement), true);
     await page.keyboard.press("Tab");
     assert.equal(await page.getByRole("link", { name: "Open the demo workspace" }).evaluate((node) => node === document.activeElement), true);
     await page.keyboard.press("Tab");
@@ -479,21 +538,13 @@ try {
 
   holdProjects = true;
   await select.selectOption("alpha");
-  await Promise.race([
-    held.promise,
-    wait(4000).then(() =>
-      assert.fail("The older request never reached discovery"),
-    ),
-  ]);
+  await within(held.promise, 4000, "The older request never reached discovery");
   await shown(/Checking workspace access/);
   assert.equal(await page.getByText(organizationA).count(), 0);
   token = "second";
   await refresh.click();
   await shown(/previous project is no longer available/);
-  await Promise.race([
-    disconnected.promise,
-    wait(2000).then(() => assert.fail("The older request was not cancelled")),
-  ]);
+  await within(disconnected.promise, 2000, "The older request was not cancelled");
   release.resolve();
   assert.equal(await page.getByText(organizationA).count(), 0);
   await page.getByText(organizationB).waitFor();

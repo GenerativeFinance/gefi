@@ -1,8 +1,9 @@
+import { AddressNotice } from "@/components/m8/address-notice";
 import Link from "next/link";
 import { DatasetUsage } from "@/components/m8/dataset-usage";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
-import { NO_TERMS_DATASET, READBACK_DATASET_KEY, SHARING_LINKS, USAGE_LINKS, selectUsageState } from "@/lib/m8/provider-sharing";
+import { NO_TERMS_DATASET, READBACK_DATASET_KEY, SHARING_LINKS, USAGE_LINKS, USAGE_PERIOD, selectUsageState } from "@/lib/m8/provider-sharing";
 
 export const metadata = { title: "How your data has been used — GeFi" };
 
@@ -16,6 +17,10 @@ export default async function DatasetUsagePage({ searchParams }: { searchParams:
   const state = dataset === NO_TERMS_DATASET.datasetRef ? "notshared" : selection.kind === "state" ? selection.key : "recorded";
   return (
     <Shell project="Atlas Runway Plan" active="data" crumbs={["Data", "Usage"]} role="Data provider">
+      <AddressNotice values={[
+        { what: "provider", asked: params.provider, known: ["PRV-0007"], shown: "PRV-0007" },
+        { what: "period", asked: params.from || params.to ? `${params.from ?? "?"} to ${params.to ?? "?"}` : undefined, known: [`${USAGE_PERIOD.from} to ${USAGE_PERIOD.to}`], shown: "2 Dec to 10 Dec 2026" },
+      ]} />
       <div className="ph">
         <div>
           <h1>How your data has been used</h1>

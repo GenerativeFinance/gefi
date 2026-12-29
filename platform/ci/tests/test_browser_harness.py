@@ -13,14 +13,18 @@ Live runs against a built app are recorded on #1230; they need a browser and are
 """
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 BROWSER = ROOT / "platform" / "ci" / "browser"
+sys.path.insert(0, str(BROWSER))
+import selection  # noqa: E402
 NODE = shutil.which("node")
 
 
@@ -102,7 +106,7 @@ class CountAssertionsTests(unittest.TestCase):
 
 
 RUNNER_PROBE = """
-import { classify, childEnv, exclusion, firstFailure, scanEvidence, JOURNEYS } from %s;
+import { batchRows, classify, childEnv, exclusion, firstFailure, scanEvidence, JOURNEYS } from %s;
 const cases = {
   passed: classify({ code: 0, assertions: 3, output: "" }),
   zero: classify({ code: 0, assertions: 0, output: "" }),
@@ -115,20 +119,40 @@ const cases = {
   excluded: classify({ code: null, assertions: 0, output: "", excluded: "needs TEST_RUNWAY_EVIDENCE" }),
 };
 const leaks = scanEvidence(process.argv[2], ["fixture-private-value-123"]);
-const parent = { PATH: "/bin", HOME: "/h", GITHUB_TOKEN: "x", AWS_SECRET_ACCESS_KEY: "y", TEST_RUNWAY_EVIDENCE: "/r.json",
+const parent = { PATH: "/bin", HOME: "/h", GITHUB_TOKEN: "x", AWS_SECRET_ACCESS_KEY: "y", TEST_RUNWAY_EVIDENCE: "/r.json", TEST_RUNWAY_API_URL: "a",
   TEST_RUNWAY_BEARER: "b", CHROMIUM_EXECUTABLE_PATH: "/c" };
 const env = { runway: childEnv(parent, "runway-workspace", { WEB_TEST_URL: "u" }), comparison: childEnv(parent, "comparison-outcome", {}) };
 const exclusions = {
   unset: exclusion("runway-workspace", {}),
-  receiptOnly: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, (p) => p === "/r.json"),
-  both: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, () => true),
+  noApi: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, () => true),
+  receiptOnly: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json", TEST_RUNWAY_API_URL: "a" }, (p) => p === "/r.json"),
+  both: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json", TEST_RUNWAY_API_URL: "a" }, () => true),
   other: exclusion("comparison-outcome", {}),
 };
-console.log(JSON.stringify({ cases, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded") }));
+const rows = [["a", "one"], ["b", "two"], ["c", "one"], ["d", null]].map(([script, batch]) => ({ script: `${script}-browser-check.mjs`, batch }));
+const refused = (names) => { try { batchRows(names, rows); return null; } catch (error) { return error.message; } };
+const batches = { one: [...batchRows(["one"], rows).keys()], both: [...batchRows(["two", "one"], rows).keys()], unknown: refused(["one", "three"]) };
+console.log(JSON.stringify({ cases, batches, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
+  collected: firstFailure('table\\n{\\n  "combinations": 78,\\n  "failures": [\\n    "100%% /a skip-link: first stop is \\\\"X\\\\"",\\n    "400%% /b order: y"\\n  ]\\n}'),
+  faults: firstFailure('{\\n "result": "failed",\\n "faults": [\\n  { "name": "keeps the model", "actual": "USD 5,098,000.00", "expected": 0 }\\n ]\\n}\\nAssertionError [ERR_ASSERTION]: 1 faults\\n'),
+  placed: firstFailure("AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\\n+ 'USD 5,098,000.00'\\n- ''\\n    at file:///w/scripts/zoom-focus-browser-check.mjs:128:12 {\\n  code: 'X'\\n}"),
+  punctuation: firstFailure('walked 3 pages\\n{\\n  "failures": []\\n}'), onlyPunctuation: firstFailure("{\\n}\\n"), nothing: firstFailure(""),
+  event: firstFailure("a\\nbrowserContext.waitForEvent: Timeout 30000ms exceeded\\nNode.js v24.0.0") }));
 """
 
 
 class JourneyRunnerTests(unittest.TestCase):
+    def test_a_check_gets_tsx_when_a_script_it_imports_loads_typescript(self):
+        files = {"/s/plain.mjs": 'import { x } from "./helper.mjs";', "/s/helper.mjs": 'import { y } from "./plain.mjs";',
+                 "/s/direct.mjs": 'import { z } from "@gefi/schemas";', "/s/page.mjs": 'import { p } from "./people.mjs";',
+                 "/s/people.mjs": 'import { f } from "./fixture.mjs";', "/s/fixture.mjs": 'const app = await load("apps/api/src/index.ts");'}
+        script = (f"import {{ importsTypeScript }} from {json.dumps((BROWSER / 'run-journeys.mjs').as_uri())};"
+                  f"const files = {json.dumps(files)};"
+                  "console.log(JSON.stringify(Object.keys(files).filter((path) => importsTypeScript(path, (file) => files[file]))));")
+        done = subprocess.run([NODE, "--input-type=module", "-e", script], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), ["/s/direct.mjs", "/s/page.mjs", "/s/people.mjs", "/s/fixture.mjs"])
+
     def test_verdicts_and_evidence_scan(self):
         with tempfile.TemporaryDirectory() as tmp:
             evidence = Path(tmp) / "evidence"
@@ -146,6 +170,7 @@ class JourneyRunnerTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             result = json.loads(done.stdout)
         cases = result["cases"]
+        self.assertEqual(result["batches"], {"one": ["a", "c"], "both": ["b", "a", "c"], "unknown": "no browser check is in batch three"})
         self.assertEqual(cases["passed"], {"state": "passed", "detail": "3 assertions"})
         self.assertEqual(cases["zero"], {"state": "failed", "detail": "exited 0 having passed no assertion"})
         self.assertEqual(cases["caught"], {"state": "failed", "detail": "exited 0 but 1 assertion(s) failed and were caught"})
@@ -161,17 +186,25 @@ class JourneyRunnerTests(unittest.TestCase):
         self.assertEqual(kinds["b.json"], "private env value")
         self.assertEqual(kinds["huge.log"], "unscanned: larger than 50 MiB")
         self.assertEqual(kinds["trace.zip"], "unscanned: compressed archive")
-        self.assertEqual(result["env"]["runway"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c",
-                                                   "TEST_RUNWAY_EVIDENCE": "/r.json", "TEST_RUNWAY_BEARER": "b", "WEB_TEST_URL": "u"})
-        self.assertEqual(result["env"]["comparison"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c"})
+        self.assertEqual(result["env"]["runway"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c", "CHROMIUM_BIN": "/c",
+                                                   "TEST_RUNWAY_EVIDENCE": "/r.json", "TEST_RUNWAY_API_URL": "a",
+                                                   "TEST_RUNWAY_BEARER": "b", "WEB_TEST_URL": "u"})
+        self.assertEqual(result["env"]["comparison"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c", "CHROMIUM_BIN": "/c"})
         exclusions = result["exclusions"]
         self.assertIn("needs TEST_RUNWAY_EVIDENCE", exclusions["unset"])
-        self.assertEqual(exclusions["receiptOnly"], "fixture file(s) missing: 1 of 2 named by TEST_RUNWAY_EVIDENCE")
+        self.assertEqual(exclusions["receiptOnly"], "fixture file(s) missing: 1 of 2 named by TEST_RUNWAY_EVIDENCE, TEST_RUNWAY_API_URL")
+        self.assertIn("needs TEST_RUNWAY_API_URL", exclusions["noApi"])
         self.assertIsNone(exclusions["both"])
         self.assertIsNone(exclusions["other"])
         self.assertTrue(all("gho_" not in json.dumps(leak) and "fixture-private" not in json.dumps(leak) for leak in result["leaks"]))
         self.assertEqual(result["journeys"], ["runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"])
         self.assertEqual(result["first"], "locator.click: Timeout 5000ms exceeded")
+        self.assertEqual(result["collected"], '2 failures, first: 100% /a skip-link: first stop is "X"')
+        # Compared values can be page content, so they stay in the log.
+        self.assertEqual(result["faults"], "1 failure, first: keeps the model")
+        self.assertEqual(result["placed"], "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: at zoom-focus-browser-check.mjs:128")
+        self.assertEqual([result[k] for k in ("punctuation", "onlyPunctuation", "nothing")], ['"failures": []', "failed without a message", "no output"])
+        self.assertEqual(result["event"], "browserContext.waitForEvent: Timeout 30000ms exceeded")
 
     def test_forcing_an_excluded_journey_is_refused_before_anything_runs(self):
         env = {"PATH": "/usr/bin:/bin"}
@@ -229,11 +262,39 @@ class ShapeTests(unittest.TestCase):
             for secret in ("GITHUB_TOKEN", "GH_TOKEN", "CLOUDFLARE_API_TOKEN", "secrets."):
                 self.assertNotIn(secret, text, name)
 
-    def test_no_workflow_runs_the_harness_yet(self):
-        # Wiring is S02's (central CI) and waits on #1230's owner decisions 2 and 3. Replace this guard when it lands.
+    def test_only_the_informational_workflows_run_the_harness_and_they_hold_no_credential(self):
+        # #1230 owner decisions 2 and 3 as wired: pull requests that reach the web app, and the runner's own Chromium.
         callers = [p.name for p in (ROOT / ".github" / "workflows").glob("*.y*ml")
-                   if "ci/browser/" in p.read_text()]
-        self.assertEqual(callers, [])
+                   if "ci/browser/" in "".join(line for line in p.read_text().splitlines(True) if " run:" in line or "node " in line)]
+        self.assertEqual(sorted(callers), ["browser-ci.yml", "browser-nightly.yml"])
+        for name in callers:
+            text = (ROOT / ".github" / "workflows" / name).read_text()
+            with self.subTest(name):
+                self.assertEqual(re.findall(r"^\s+(\S+: (?:read|write|none))$", text, re.M), ["contents: read"])
+                for word in ("secrets.", "GITHUB_TOKEN", "github.token", "pull_request_target", "playwright install", "continue-on-error"):
+                    self.assertNotIn(word, text)
+                self.assertIn("persist-credentials: false", text)
+
+    def test_the_nightly_workflow_prepares_what_its_checks_need(self):
+        """The first hosted run lacked both, so three checks could not start (#1230)."""
+        text = (ROOT / ".github" / "workflows" / "browser-nightly.yml").read_text()
+        needs = {"pdftotext": "poppler-utils", '".pages"': "build:pages"}
+        for word, step in needs.items():
+            users = [path.name for path in (ROOT / "platform" / "apps" / "web" / "scripts").glob("*-browser-check.mjs") if word in path.read_text()]
+            self.assertTrue(users, word)
+            self.assertRegex(text, r"(?m)^\s+(?:run: .*|pnpm .*)" + step)
+
+    def test_the_nightly_workflow_runs_every_batch_exactly_once(self):
+        text = (ROOT / ".github" / "workflows" / "browser-nightly.yml").read_text()
+        wired = [batch for group in re.findall(r'batches: "([^"]+)"', text) for batch in group.split(",")]
+        rows = json.loads((BROWSER / "inventory.json").read_text())["scripts"]
+        self.assertEqual(sorted(wired), sorted({row["batch"] for row in rows if row["batch"]} - {"pr-journeys"}))
+        self.assertNotIn("pull_request", text)
+
+    def test_the_workflow_runs_for_exactly_the_paths_the_selection_names(self):
+        text = (ROOT / ".github" / "workflows" / "browser-ci.yml").read_text()
+        paths = text.split("    paths:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertEqual(tuple(re.findall(r'^      - "(.+)"$', paths, re.M)), selection.PR_PATHS)
 
 
 if __name__ == "__main__":

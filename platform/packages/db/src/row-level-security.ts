@@ -19,6 +19,13 @@ export const RLS_DERIVED_TENANT_TABLES: Record<string, string> = {
   update_commitments: "training_rounds.id", aggregation_commitments: "training_rounds.id", proof_artifacts: "training_rounds.id",
 };
 
+/**
+ * My workspace (#1256): tables whose policy requires the person as well as the organisation (migrations 0060 and 0061), so an
+ * organisation request reads none of their rows. `personal_workspaces` may be read by any personal request of the partition,
+ * because the enrolment cap counts its rows; a row is written for the current person only.
+ */
+export const RLS_PERSONAL_TABLES = ["personal_workspaces", "personal_sessions", "personal_runs", "personal_reports", "personal_report_checks"] as const;
+
 /** Tables on which gefi_app may never INSERT or DELETE: provisioning runs as gefi_operator or gefi_migrator. */
 export const RLS_PROVISIONING_ONLY_TABLES = ["organizations", "users"] as const;
 

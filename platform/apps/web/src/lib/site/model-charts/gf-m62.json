@@ -1,0 +1,169 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M62",
+  "slug": "fx-triangular-arbitrage-scanner",
+  "views": [
+    {
+      "id": "money-after-the-round-trip",
+      "title": "Money before and after a trade through three currencies",
+      "shows": "Dollars are changed to euros, to pounds and back to dollars at made-up prices, which is worth doing only when more comes back than went in, and the refused trade shows what would have come back.",
+      "doesNotShow": "It does not show whether all three trades could really be made at the same moment, or what is left over when one of them is filled only in part.",
+      "form": "bars",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "plan",
+              "place": "baseInput.startCurrency"
+            }
+          ]
+        },
+        {
+          "label": "thousandths of a second",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "replay",
+          "path": "platform/evaluation/results/gfm62-fx-paper-replay-v1.json",
+          "sha256": "b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b"
+        },
+        {
+          "id": "plan",
+          "path": "platform/evaluation/protocols/gfm62-fx-paper-replay-v1.json",
+          "sha256": "dd4b01035a68b1a48fb35ce182d5a72e3adf9314a63572ce42d2671568984c64"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/fx-triangular-cycle-1.1.0.json",
+          "sha256": "9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103"
+        }
+      ],
+      "lists": [
+        {
+          "source": "replay",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "cycles[0].observed.legs[0].inputAmount.exact",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "cycles[0].observed.finalAmount.exact",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "answer",
+          "label": "Answer of the model",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "cycles[0].observed.status",
+          "value": "text"
+        },
+        {
+          "id": "gain",
+          "label": "Gain or loss",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "cycles[0].observed.netPnLStartCurrency.exact",
+          "value": "fraction"
+        },
+        {
+          "id": "other-way",
+          "label": "After, the other way round",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "cycles[1].observed.finalAmount.exact",
+          "value": "fraction"
+        },
+        {
+          "id": "age",
+          "label": "Age of the oldest price",
+          "role": "result",
+          "unit": "thousandths of a second",
+          "list": 0,
+          "field": "cycles[0].observed.maxQuoteAgeMs",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no amounts and no answer, because the model does not calculate it.",
+      "test": {
+        "name": "Round trips through three currencies on paper",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "replay",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "fx-triangular-cycle-1.0.0",
+            "source": "plan",
+            "place": "producer.version"
+          },
+          {
+            "text": "fx-triangular-cycle-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "replay",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"fresh-control","name":"Fresh prices that do not fit together","at":["fresh-control"],"values":["1000/1","1024/1"],"cells":["opportunity","24/1","15625/16","100"]},
+        {"order":"consistent-round-trip","name":"Prices that fit together exactly","at":["consistent-round-trip"],"values":["1000/1","1000/1"],"cells":["no_opportunity","0/1","1000/1","100"]},
+        {"order":"wide-spread","name":"Buying costs more than selling brings","at":["wide-spread"],"values":["1000/1","4928/5"],"cells":["no_opportunity","-72/5","78125/83","100"]},
+        {"order":"exact-age-limit","name":"One price just young enough","at":["exact-age-limit"],"values":["1000/1","1024/1"],"cells":["opportunity","24/1","15625/16","500"]},
+        {"order":"stale-one-leg","name":"Trade refused: one price too old","at":["stale-one-leg"],"values":["1000/1","1024/1"],"cells":["rejected_stale_quote","24/1","15625/16","501"]},
+        {"order":"fee-control","name":"Fee on every trade","at":["fee-control"],"values":["1000/1","78922998/78125"],"cells":["opportunity","797998/78125","39461499/40960","100"]},
+        {"order":"ask-size-cap","name":"Only a small amount on offer","at":["ask-size-cap"],"values":["375/1","118384497/312500"],"cells":["opportunity","1196997/312500","39461499/40960","100"]},
+        {"order":"partial-residuals","name":"Small amount on offer, trades filled in part","at":["partial-residuals"],"values":["375/1","118384497/312500"],"cells":["opportunity","1196997/312500","39461499/40960","100"]},
+        {"order":"zero-ask-size","name":"Nothing on offer","at":["zero-ask-size"],"values":["0/1","0/1"],"cells":["no_opportunity","0/1","15625/16","100"]},
+        {"order":"unsupported-inverse","name":"Input refused: price for one step missing","at":["unsupported-inverse"],"values":[null,null],"cells":[null,null,null,null]}
+      ]
+    }
+  ]
+}

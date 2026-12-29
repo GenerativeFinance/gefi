@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { auditView } from "./audit-activity.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 const event = (id, subjectType = "model") => ({
   id, organizationId: "org", actorId: "u1", kind: "model.created", subjectType, subjectId: "m1", payload: {}, createdAt: "2026-12-01T00:00:00.000Z",
@@ -24,7 +25,8 @@ test("refusals keep their reason and are never shown as empty or missing", () =>
   assert.equal(denied.error, "permission_denied");
   assert.match(denied.detail, /not a missing record/);
   assert.equal(auditView(403, { error: "membership_required" }).title, "You are not a member of this organization");
-  assert.equal(auditView(401, { error: "unauthorized" }).title, "Sign in to read activity");
+  const signedOut = auditView(401, { error: "unauthorized" });
+  assert.deepEqual([signedOut.title, signedOut.detail, signedOut.error], ["Sign in to read activity", SIGNED_OUT.text, "unauthorized"]);
   assert.equal(auditView(403, null).error, "forbidden");
 });
 
@@ -32,6 +34,9 @@ test("503 and other failures are unavailable with no items", () => {
   const verifier = auditView(503, { error: "identity_verifier_unavailable" });
   assert.equal(verifier.phase, "unavailable");
   assert.match(verifier.detail, /identity service did not answer/);
+  const silent = auditView(503, { error: "control_api_unavailable" });
+  assert.equal(silent.title, "Activity unavailable");
+  assert.equal(silent.detail, `${NO_ANSWER.readText} No earlier activity is shown meanwhile.`);
   for (const status of [500, 502, 504]) {
     const view = auditView(status, { items: [event("leak")] });
     assert.equal(view.phase, "unavailable", String(status));

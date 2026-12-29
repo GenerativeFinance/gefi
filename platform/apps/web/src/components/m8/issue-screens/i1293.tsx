@@ -195,7 +195,7 @@ function View({ v }: { v: Values }) {
                 </button>
               </div>
               <p id="h1293" style={st.tinyMuted}>
-                Unavailable in the pilot. The pilot owner decides what joins it (#1255).
+                Unavailable in the pilot. The owner decided on 24 Dec 2026 to keep the marketplace closed for 12 months (#1255). The start date is not set, and legal has not reviewed this.
               </p>
             </section>
           ) : null}

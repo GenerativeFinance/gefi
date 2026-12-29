@@ -61,6 +61,7 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
   const held = heldReason(screenKey, state.key);
   const flowIndex = G06_FLOW.findIndex(([, k]) => k === screenKey);
   const H = embedded ? "h3" : "h2";
+  const CardHeading = embedded ? "h4" : "h3";
 
   const figures = (key: string) => reviewFigures(G06_AUDITS, G06_ISSUES, key === "nodata" || key === "exportnodata" ? { start: "2026-06-01", end: "2026-08-31" } : { start: "2026-09-01", end: "2026-12-10" }, G06_TODAY);
   // The unavailable state shows no figures, so nothing may be exported from it (the fixture figures would be invented).
@@ -169,7 +170,7 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
           <div className="g3">
             {view.cards.map((c) => (
               <article key={c.title} className="card col" style={{ borderLeft: c.tone && c.tone !== "off" ? undefined : "3px dashed var(--ln2)", minWidth: 0 }}>
-                <div className="ch"><h4 style={{ fontSize: 14, overflowWrap: "anywhere" }}>{c.title}</h4></div>
+                <div className="ch"><CardHeading style={{ fontSize: 14, overflowWrap: "anywhere" }}>{c.title}</CardHeading></div>
                 {c.tag ? <span className={CHIP[c.tone ?? "off"]}>{c.tag}</span> : null}
                 {c.rows?.length ? <dl className="kvs sm">{c.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl> : null}
                 {c.act && c.to ? cardAction(c) : null}
@@ -183,7 +184,7 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
       {screen.search && view.rows.length > 0 ? (
         <div className="col" style={{ gap: 4 }}>
           <label htmlFor={`${uid}-q`} className="sm b">{screen.search}</label>
-          <input id={`${uid}-q`} ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onSearchKey} style={{ minHeight: 40, maxWidth: 420, width: "100%" }} />
+          <input id={`${uid}-q`} ref={searchBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onSearchKey} style={{ minHeight: 44, maxWidth: 420, width: "100%" }} />
           <p role="status" aria-live="polite" className="xs mu">{searchCount(rows.length, view.rows.length, unit, q)}</p>
         </div>
       ) : null}
@@ -251,7 +252,7 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
           <div className="g3">
             {screen.fields.map(([id, label, hint, , , opts]) => {
               const bad = badFields.includes(id);
-              const common = { id: `${uid}-${id}`, "aria-describedby": `${uid}-${id}-hint`, "aria-invalid": bad, value: values[id] ?? "", onChange: (e: { target: { value: string } }) => { setValues((v) => ({ ...v, [id]: e.target.value })); setFormStatus("idle"); }, style: { minHeight: 40, width: "100%" } };
+              const common = { id: `${uid}-${id}`, "aria-describedby": `${uid}-${id}-hint`, "aria-invalid": bad, value: values[id] ?? "", onChange: (e: { target: { value: string } }) => { setValues((v) => ({ ...v, [id]: e.target.value })); setFormStatus("idle"); }, style: { minHeight: 44, width: "100%" } };
               return (
                 <div key={id} className="col" style={{ gap: 4, minWidth: 0 }}>
                   <label htmlFor={`${uid}-${id}`} className="sm b">{label}</label>
@@ -292,7 +293,6 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
           <dl className="kvs sm">{screen.defs.map(([k, v, u]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v} <span className="xs mu">· {u}</span></dd></div>)}</dl>
         </details>
       ) : null}
-      <p className="xs mu">Design {screen.id} · {screen.kind} · {screen.issues}. Spec route: {screen.route}.</p>
     </div>
   );
 }

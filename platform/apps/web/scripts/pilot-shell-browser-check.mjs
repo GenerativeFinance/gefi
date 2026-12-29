@@ -58,7 +58,8 @@ try {
     const [pilot, plain] = await Promise.all([staging, demo].map(async (origin) => (await fetch(origin + route)).text()));
     if (!pilot.includes(PILOT_NOTICE.text)) missing.push(`${route}: no notice`);
     if (pilot.includes("data-prototype") === PILOT.includes(route)) missing.push(`${route}: prototype label`);
-    if (plain.includes(PILOT_NOTICE.text) || plain.includes("data-prototype")) missing.push(`${route}: changed in demo`);
+    // My workspace (#1256) prints the same sentence itself, in every mode. There the notice is known by its own mark.
+    if (plain.includes(route === "/workspace/personal" ? "data-notice" : PILOT_NOTICE.text) || plain.includes("data-prototype")) missing.push(`${route}: changed in demo`);
   }));
   assert.deepEqual(missing, []);
 
@@ -90,6 +91,13 @@ try {
     await page.waitForURL(`${staging}/workspace/access`);
     await context.close();
   }
+
+  // My workspace opens no organization session, so the notice there sends nobody to sign in: each save asks again.
+  const personal = await visitor(390);
+  await personal.page.goto(`${staging}/workspace/personal`);
+  await notice(personal.page, "per-save").waitFor();
+  assert.equal(await notice(personal.page, "per-save").locator("a, button").count(), 0);
+  await personal.context.close();
 
   const programme = await visitor(1440);
   await programme.page.goto(`${staging}/programme`);

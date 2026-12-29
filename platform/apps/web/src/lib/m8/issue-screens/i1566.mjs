@@ -520,9 +520,11 @@ const why = (q, P) => {
                 : "role";
     return o(
       "no decision covers this " + w,
-      w === "role"
-        ? "No decision covers the " + RN[q.projectRole] + " role. The records name analyst, reviewer and owner only."
-        : "No decision covers this " + w + ". A decision counts only for the exact values it names.",
+      q.institutionId === "northwind-field-research" && w === "institution"
+        ? "Northwind Field Research, Inc. (demo) is a separate legal entity, and POL-FUND does not cover it. It needs its own approved policy."
+        : w === "role"
+          ? "No decision covers the " + RN[q.projectRole] + " role. The records name analyst, reviewer and owner only."
+          : "No decision covers this " + w + ". A decision counts only for the exact values it names.",
     );
   }
   if (r === "scope_review_inactive") {
@@ -1272,7 +1274,7 @@ export class Screen extends ScreenLogic {
         hP: HP,
         hK: g0.rows.length
           ? (g0.rows.length > 1 ? "The decisions name" : "The decision names") +
-            " Northwind Analytics (demo). The project’s own company, Northwind Field Research, Inc. (demo), has no decision."
+            " Northwind Analytics (demo). The project’s own company, Northwind Field Research, Inc. (demo), is a separate legal entity. This policy does not cover it: it needs its own approved policy."
           : "",
         nx: NX,
         openN,

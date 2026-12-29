@@ -19,6 +19,7 @@ the D1 and R2 code of the local Workers runtime.
 | `migrations/0004_register_evidence_unlinked.sql` | #1622 | Register evidence may be stored without a resource link |
 | `migrations/0005_register_merge_proposals.sql` | #1622 | Merge proposals from 'Canonical Reconciliation', each waiting for a person's final decision |
 | `migrations/0006_history_cannot_be_replaced.sql` | #1620, #1622, #1623 | Recorded history cannot be replaced, deleted or renamed; one artifact can have several sources |
+| `migrations/0007_ingest_deliveries.sql` | #1618, #1619 | Queue deliveries, spent nonces and dead letters that the indexer Worker records |
 | `register.py`, `register_contract.v2.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
@@ -187,9 +188,11 @@ traffic. Keep a successful drill record before any operator promotes the restore
    and need separate authorization.
 2. Check out the code revision whose migrations match the manifest.
 3. Restore with the recorded `manifest_sha256` and compare the drill record with the manifest.
-4. Replay every withdrawal and every `denied` or `unknown` rights decision recorded after `snapshot_created_at` (in the
-   drill record). The snapshot does not know about them, so a right denied since then reads as `granted` again, and a
-   withdrawn artifact as approved. Restore does not do this step and cannot detect that it was missed.
+4. Replay every withdrawal, rights decision, contradiction, claim status and source recorded after `snapshot_created_at` (in the drill record), in the
+   original order and with the original basis and decider. The snapshot does not know about them, so a right denied since
+   then reads as `granted` again, and a withdrawn artifact as approved. Restore does not do this step and cannot detect
+   that it was missed. Admission can: `knowledge/store_evidence.py` compares the store with the decision heads recorded
+   outside it and refuses with `rights_history_rollback` or `decision_history_rollback` until the replay is complete.
 5. Only after comparison and replay does an owner decide whether to switch readers to the restored store.
 
 **Proposed targets (not approved; owner decision in #1608):** RPO 24 h (daily snapshot), RTO 4 h, retention of 7

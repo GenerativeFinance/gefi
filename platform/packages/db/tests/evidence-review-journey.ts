@@ -32,7 +32,7 @@ function open({ repo, org, project, subject, creator, bundles, url }: Fixture) {
   const sql = postgres(url, { onnotice: () => {} });
   let creatorAccount = "";
   const security: ApiSecurity = {
-    mode: "authenticated", audience: "review-journey",
+    mode: "authenticated", identityEnvironment: "dev", audience: "review-journey",
     verifyIdentity: async request => {
       const name = names.find(candidate => request.headers.get("authorization") === `Bearer gho_review${candidate}`);
       if (!name) return { active: false };

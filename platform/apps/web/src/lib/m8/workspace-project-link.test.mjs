@@ -21,7 +21,7 @@ test("shared project ID does not carry a previous user's or tenant's choice acro
   assert.equal(currentWorkspaceSelection(access, workspaceProjectHint("?project=beta"), selected)?.projectId, "beta");
 });
 test("all supported reader links retain the exact valid project without extra scope claims", () => {
-  for (const path of ["/workspace/access", "/workspace/models", "/reviews/cash"])
+  for (const path of ["/workspace/access", "/workspace/access/settings", "/workspace/models", "/reviews/cash"])
     assert.equal(workspaceProjectHref(path, "alpha-2026_12"), `${path}?project=alpha-2026_12`);
   assert.throws(() => workspaceProjectHref("/workspace/access", "../foreign"));
 });

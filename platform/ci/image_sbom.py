@@ -7,7 +7,7 @@ unpinned generator.
 
 The SBOM is bound to the image and the source. `metadata.component` is the image, with its manifest digest as the
 version and a SHA-256 hash. `gefi:*` properties carry the manifest, config and rootfs digests and the source
-revision. Each package becomes a component with a purl: Debian `pkg:deb/debian`, Python `pkg:pypi`, Node
+revision. Each package becomes a component with a purl: Debian or Ubuntu `pkg:deb/<distribution>`, Python `pkg:pypi`, Node
 `pkg:npm`. The first-party context is a `gefi:first-party` component at the source revision. No licence is
 stated, because choosing a licence expression is a licence decision (#92).
 
@@ -40,12 +40,12 @@ class SbomError(ValueError):
     pass
 
 
-def purl(component):
+def purl(component, distribution):
     kind, _, rest = component["source"]["path"].partition(":")
     name, version = component["name"], component["version"]
     if kind == "deb":
         arch = rest.rsplit(":", 1)[-1]
-        return f"pkg:deb/debian/{name}@{version}?arch={arch}"
+        return f"pkg:deb/{distribution}/{name}@{version}?arch={arch}"
     if kind == "python":
         return f"pkg:pypi/{re.sub(r'[-_.]+', '-', name).lower()}@{version}"
     if kind == "npm":
@@ -92,6 +92,9 @@ def convert(inventory, binding):
             {"name": "gefi:rootfs-sha256", "value": binding["rootfsSha256"]},
         ],
     }
+    distribution = binding.get("distribution", "debian")  # an image without os-release gets the Debian default
+    if distribution not in ("debian", "ubuntu"):
+        raise SbomError("distribution_unknown")
     components = []
     for component in inventory["components"]:
         if component is image:
@@ -101,7 +104,7 @@ def convert(inventory, binding):
             entry.update(type="application", properties=[{"name": "gefi:first-party", "value": component["source"]["path"]},
                                                          {"name": "gefi:source-revision", "value": revision}])
         else:
-            locator = purl(component)
+            locator = purl(component, distribution)
             if locator is None:
                 raise SbomError(f"component_kind_unknown:{component['id']}")
             entry["purl"] = locator

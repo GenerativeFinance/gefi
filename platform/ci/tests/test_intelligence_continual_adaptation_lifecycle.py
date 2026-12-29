@@ -100,6 +100,20 @@ class LifecycleTests(unittest.TestCase):
     def confirm(self, session, epoch=0, reviewer="human-reviewer"):
         return self.store.approve(reviewer=reviewer, expected_epoch=epoch, **session)
 
+    def test_a_generation_built_from_its_own_evaluation_task_is_refused(self):
+        leaked = replace(admitted("b"), content_digest=digest({"wave": 2, "i": 0}))
+        with self.assertRaisesRegex(Refused, "generation_built_from_evaluation_task"):
+            self.confirm(self.prepare(material=leaked))
+
+    def test_a_withdrawn_generation_cannot_return_on_its_old_reports(self):
+        first = self.prepare()
+        self.confirm(first)
+        self.store.withdraw(actor="revoker", identity=first["generation"], expected_epoch=1)
+        again = self.prepare(material=admitted("relabelled"))
+        self.assertEqual(again["reports"], first["reports"])
+        with self.assertRaisesRegex(Refused, "generation_evaluation_already_used"):
+            self.confirm(again, epoch=2)
+
     def test_self_declared_design_hash_cannot_stand_in_for_reviewer_registration(self):
         profile = {**BASE, "retrieval": "b" * 64}
         components = adaptation_identity("improved-retrieval", BASE, profile)

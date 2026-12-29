@@ -1,0 +1,286 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M34",
+  "slug": "cap-table-manager",
+  "views": [
+    {
+      "id": "shares-before-and-after",
+      "title": "Shares of each owner before and after two early contracts turn into shares",
+      "shows": "For one made-up company, how many shares each owner holds before and after two investors swap their early contracts for shares.",
+      "doesNotShow": "It does not show what the shares are worth.",
+      "form": "bars",
+      "unit": "shares",
+      "units": [
+        {
+          "label": "shares",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Owner",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "holder",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json",
+          "sha256": "be1aa2d29d36a327a59eca21021893ef997726bb6f85ace1bc0732bee041ed51"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.holders",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before",
+          "role": "comparison",
+          "unit": "shares",
+          "list": 0,
+          "field": "outstandingShares.before",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After",
+          "role": "result",
+          "unit": "shares",
+          "list": 0,
+          "field": "outstandingShares.after",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "options",
+          "label": "Shares the owner may still buy",
+          "role": "result",
+          "unit": "shares",
+          "list": 0,
+          "field": "optionShares.after",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"alice","name":"Early shareholder","at":[0],"values":["100","100"],"cells":["0"]},
+        {"order":"emp","name":"Employee with an option","at":[1],"values":["0","0"],"cells":["100"]},
+        {"order":"founder","name":"Founder","at":[2],"values":["900","900"],"cells":["0"]},
+        {"order":"inv-a","name":"First investor","at":[3],"values":["0","120"],"cells":["0"]},
+        {"order":"inv-b","name":"Second investor","at":[4],"values":["0","33"],"cells":["0"]}
+      ]
+    },
+    {
+      "id": "ownership-before-and-after",
+      "title": "Part of the company that each owner holds, before and after",
+      "shows": "For the same company, the part that belongs to each owner, where promised shares count as well, but an early contract only after it has turned into shares.",
+      "doesNotShow": "It does not show the shares kept free for future employees, which belong to nobody yet.",
+      "form": "bars",
+      "unit": "share of the company, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Owner",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "holder",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json",
+          "sha256": "be1aa2d29d36a327a59eca21021893ef997726bb6f85ace1bc0732bee041ed51"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.holders",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before",
+          "role": "comparison",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "knownFullyDilutedOwnership.before",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "knownFullyDilutedOwnership.after",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"alice","name":"Early shareholder","at":[0],"values":["1/12","100/1353"],"cells":[]},
+        {"order":"emp","name":"Employee with an option","at":[1],"values":["1/12","100/1353"],"cells":[]},
+        {"order":"founder","name":"Founder","at":[2],"values":["3/4","300/451"],"cells":[]},
+        {"order":"inv-a","name":"First investor","at":[3],"values":["0/1","40/451"],"cells":[]},
+        {"order":"inv-b","name":"Second investor","at":[4],"values":["0/1","1/41"],"cells":[]}
+      ]
+    },
+    {
+      "id": "shares-by-case",
+      "title": "Number of shares before and after a change, by tested case",
+      "shows": "For each made-up change to a list of owners, the number of shares before and after it, or the reason why the model did not carry it out.",
+      "doesNotShow": "It does not show a legal list of owners, because the model only prepares the change for a person to confirm.",
+      "form": "bars",
+      "unit": "shares",
+      "units": [
+        {
+          "label": "shares",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json",
+          "sha256": "be1aa2d29d36a327a59eca21021893ef997726bb6f85ace1bc0732bee041ed51"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before",
+          "role": "comparison",
+          "unit": "shares",
+          "list": 0,
+          "field": "observed.totals.outstandingShares.before",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After",
+          "role": "result",
+          "unit": "shares",
+          "list": 0,
+          "field": "observed.totals.outstandingShares.after",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A change that the model did not carry out has no numbers.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"convert_safe_and_note_lapse_warrant","name":"Two contracts turned into shares, one right ran out","at":[0],"values":["1000","1153"],"cells":[]},
+        {"order":"lapse_warrant_only_keeps_others_unresolved","name":"Only one right ran out","at":[1],"values":["1000","1000"],"cells":[]},
+        {"order":"conversion_blocked_while_others_remain","name":"Stopped: other contracts still open","at":[2],"values":[null,null],"cells":[]},
+        {"order":"unknown_instrument_rejected","name":"Refused: contract not in the list","at":[3],"values":[null,null],"cells":[]},
+        {"order":"slice1_rejects_holder_id","name":"Refused: name of an owner in the wrong form","at":[4],"values":[null,null],"cells":[]},
+        {"order":"invalid_retirement_reason","name":"Input refused: unknown reason for the change","at":[5],"values":[null,null],"cells":[]},
+        {"order":"proof_required_blocked","name":"Request refused: a proof was asked for","at":[6],"values":[null,null],"cells":[]}
+      ]
+    }
+  ]
+}

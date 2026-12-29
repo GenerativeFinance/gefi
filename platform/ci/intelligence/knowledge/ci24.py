@@ -17,7 +17,7 @@ from .admission import HEX, REVISION, Refused, matches
 
 ROOT = Path(__file__).resolve().parents[4]
 MAX_PATCH_BYTES = 1024 * 1024
-SOURCE_PATHS = (":(top)platform/ci", ":(top).github/workflows")
+SOURCE_PATHS = (":(top)platform/ci", ":(top).github/workflows", ":(top)infrastructure/cloudflare/intelligence")
 
 # One independent hand-declared positive and negative fixture per control.
 CONTROLS = {
@@ -110,7 +110,7 @@ def verify_source(expected_sha: str, root: Path) -> None:
         if git(root, "diff-files", "--name-only", "--", *SOURCE_PATHS, index=index):
             raise Refused("qualification_source_unverified")
     # An ignored module could still be imported in place of a tracked one.
-    if any(name.endswith((".py", ".so")) for name in git(root, "ls-files", "--others", "--", *SOURCE_PATHS).splitlines()):
+    if any(name.endswith((".py", ".so", ".ts")) for name in git(root, "ls-files", "--others", "--", *SOURCE_PATHS).splitlines()):
         raise Refused("qualification_source_unverified")
 
 

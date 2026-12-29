@@ -2,15 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import {
+  approvalsNotCounted,
   readReviewRecord,
   releaseLabel,
+  reviewerStanding,
   reviewNextActor,
   reviewIdSchema,
   type ReviewRecord,
   type ReviewStatus,
 } from "@/lib/m8/governance-review";
 import { effectiveDecision, reviewHistory, scopeChanges, withdrawnReleases } from "@/lib/m8/governance-review-history";
-import { readReviewLocation, readSubmittedReviewArtifact, reviewRecordHref, type ReviewLocation } from "@/lib/m8/governance-review-finding";
+import { readReviewLocation, readSubmittedReviewArtifact, REVIEW_ID_ERROR, reviewLinkError, reviewRecordHref, type ReviewLocation } from "@/lib/m8/governance-review-finding";
+import { offersNewReview, type NewReviewOutcome } from "@/lib/m8/governance-new-review";
+import { SIGNED_OUT, SIGN_IN_OPTIONS } from "@/lib/m8/service-state-copy";
+import { GovernanceNewReviewForm } from "./governance-new-review-form";
 import { ActionNotice, GovernanceReviewActions, type ActionNoticeValue } from "./governance-review-actions";
 import { StatePanel } from "./state-panel";
 
@@ -22,6 +27,9 @@ const statuses: Record<ReviewStatus, string> = {
   blocked: "Blocked · required evidence unavailable or failed",
   findings_open: "Open blocking findings",
 };
+
+const statusText = (record: ReviewRecord) => approvalsNotCounted(record)
+  ? "Submitted · recorded approvals are not all counted now" : statuses[record.effectiveStatus];
 
 type View =
   | { phase: "loading" }
@@ -69,11 +77,12 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
   const changes = scopeChanges(record);
   const withdrawn = new Set(withdrawnReleases(record).map(release => release.id));
   const history = reviewHistory(record);
+  const standing = reviewerStanding(record);
   return (
     <section className="card col" aria-label="Authorized review record" style={{ overflowWrap: "anywhere" }}>
       <h2>{effectiveStatus === "approved" && !currentApproval
         ? "Human approval recorded · current evidence unavailable"
-        : statuses[effectiveStatus]}</h2>
+        : statusText(record)}</h2>
       <dl className="kvs">
         <dt>Intended use</dt><dd>{scope.intendedUse}</dd>
         <dt>Request reason</dt><dd>{review.reason}</dd>
@@ -130,6 +139,13 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
         <p>{release.reason}</p>
         <p>No execution is inferred from approval. Authorization <code>{release.id}</code>.</p>
       </article>) : <p>No release authorization was supplied. Review approval does not establish execution.</p>}
+      <h3>Assigned reviewers · {standing.filter(row => row.decision === "approve").length} of {standing.length} recorded an approval</h3>
+      <ul aria-label="Assigned reviewers">{standing.map(row => <li key={row.reviewerId}>
+        <code>{row.reviewerId}</code> · {row.decision === "approve" ? "approved" : row.decision === "reject" ? "rejected" : "no decision yet"}
+        {row.at && <> · <time dateTime={row.at}>{row.at}</time> UTC</>}
+      </li>)}</ul>
+      {effectiveStatus === "pending" && standing.some(row => !row.decision) &&
+        <p>The service does not report whether a reviewer with no decision still has access.</p>}
       <h3>Recorded decisions · original scope</h3>
       {decisions.length ? <ol className="col">{decisions.map(decision => <li key={decision.id}>
         <b>{decision.decision === "approve" ? "Approved" : "Rejected"}</b> — {decision.reason}
@@ -168,7 +184,7 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
           <b>{entry.label}</b> · {entry.detail}
           <p><time dateTime={entry.at}>{entry.at}</time> UTC · actor <code>{entry.actorId}</code> · {entry.source === "release" ? "authorization" : "event"} <code>{entry.id}</code></p>
         </li>)}</ol>
-        <p>Current assessment at this read: <b>{statuses[effectiveStatus]}</b>. This line is derived from the latest response and is not a recorded event.</p>
+        <p>Current assessment at this read: <b>{statusText(record)}</b>. This line is derived from the latest response and is not a recorded event.</p>
       </section>
     </section>
   );
@@ -176,7 +192,7 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
 
 function statusError(status: number) {
   if (status === 401)
-    return "An active browser session is required. Sign in through the configured service before retrying.";
+    return SIGNED_OUT.text;
   if (status === 403)
     return "Your current membership or review assignment does not permit access.";
   if (status === 404 || status === 503)
@@ -187,8 +203,14 @@ function statusError(status: number) {
 export function GovernanceReviewReader() {
   const [view, setView] = useState<View>(null);
   const [notice, setNotice] = useState<ActionNoticeValue | null>(null);
+  /** A request answered after another record was opened. No list of reviews exists, so this stays until the page is left. */
+  const [lateRequest, setLateRequest] = useState<ActionNoticeValue | null>(null);
   const [location, setLocation] = useState<ReviewLocation>({});
   const [reviewInput, setReviewInput] = useState("");
+  // The field has no maxLength: cutting a pasted ID (a leading space is enough) would make a good ID look bad.
+  // A bad ID is a field error, not a service answer. A new `attempt` remounts the alert, so it is announced again.
+  const [idError, setIdError] = useState<{ message: string; attempt: number } | null>(null);
+  const idField = useRef<HTMLInputElement>(null);
   const loadedId = useRef<string | undefined>(undefined);
   const request = useRef<AbortController | null>(null);
   const outcome = useRef<HTMLDivElement>(null);
@@ -226,10 +248,12 @@ export function GovernanceReviewReader() {
       typeof value === "string" ? value.trim().toLowerCase() : value,
     );
     if (!id.success) {
-      setView({
-        phase: "error",
-        message: "Enter the UUID of a submitted review.",
-      });
+      loadedId.current = undefined;
+      select();
+      setNotice(null);
+      setView(null);
+      setIdError(previous => ({ message: REVIEW_ID_ERROR, attempt: (previous?.attempt ?? 0) + 1 }));
+      idField.current?.focus();
       return;
     }
     const next = location.reviewId === id.data ? location : { reviewId: id.data };
@@ -294,6 +318,7 @@ export function GovernanceReviewReader() {
     request.current?.abort();
     select();
     setReviewInput(id ?? "");
+    setIdError(null);
     setNotice(null);
     setView(id ? { phase: "loading" } : null);
     if (id) void load(id, true);
@@ -305,6 +330,9 @@ export function GovernanceReviewReader() {
       focusNext.current = true;
       setLocation(next);
       if (next.reviewId !== loadedId.current) openReview(next.reviewId);
+      // Explained on arrival, without moving focus to the field.
+      const message = reviewLinkError(window.location.search);
+      setIdError(message ? { message, attempt: 0 } : null);
     };
     sync();
     window.addEventListener("popstate", sync);
@@ -314,6 +342,30 @@ export function GovernanceReviewReader() {
       loadedId.current = undefined;
     };
   }, [openReview]);
+
+  // Whether the request form is on the page now. A re-read after another action can remove it while its request is in flight.
+  const requestFormShown = useRef(false);
+  useEffect(() => { requestFormShown.current = view?.phase === "loaded" && offersNewReview(view.record); }, [view]);
+
+  /** Open a confirmed new review by an ordinary read, or report a late answer without leaving the record now open. */
+  function settleRequest(owner: number, result: NewReviewOutcome) {
+    const late = owner !== generation.current;
+    if (!late && !result.reviewId && !requestFormShown.current) {
+      // The form that would have shown this answer is gone, so the answer is kept here instead of being dropped.
+      setLateRequest({ ...result, action: "request", message: "This answers the new review request you sent before this record changed. " + (result.tone === "refused" ? result.message
+        : "The service did not confirm it. A new review may or may not have been recorded, and this service has no list of reviews to check.") });
+    } else if (late && result.tone !== "refused") {
+      setLateRequest({ ...result, action: "request", message: "This answers a request you sent from another record. " + (result.tone === "recorded" ? result.message
+        : "The service did not confirm it. A new review may or may not have been recorded, and this service has no list of reviews to check.") });
+    } else if (!late && result.reviewId) {
+      const next = { reviewId: result.reviewId };
+      focusNext.current = true;
+      window.history.pushState(null, "", reviewRecordHref(next));
+      setLocation(next);
+      openReview(next.reviewId);
+      setNotice({ ...result, action: "request" });
+    }
+  }
 
   const navigate: Navigate = (event, next) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -331,40 +383,51 @@ export function GovernanceReviewReader() {
     <div className="col">
       <form
         className="card col"
+        noValidate
         onSubmit={read}
         aria-busy={view?.phase === "loading"}
       >
         <label className="col">
           Review ID
           <input
+            ref={idField}
             className="btn"
+            style={{ minHeight: 44 }}
             name="reviewId"
             autoComplete="off"
             required
-            maxLength={36}
             value={reviewInput}
+            aria-invalid={idError ? true : undefined}
+            aria-describedby={idError ? "review-id-error" : undefined}
             onChange={event => {
               request.current?.abort();
               loadedId.current = undefined;
               setReviewInput(event.currentTarget.value);
+              setIdError(null);
               select();
               setNotice(null);
               setView(null);
             }}
           />
         </label>
+        {idError && (
+          <p key={idError.attempt} id="review-id-error" role="alert" className="sm" style={{ color: "var(--bad)", overflowWrap: "anywhere" }}>
+            {idError.message}
+          </p>
+        )}
         <div>
-          <button className="btn p">Read or refresh review record</button>
+          <button className="btn p" style={{ minHeight: 44 }}>Read or refresh review record</button>
         </div>
       </form>
       {view?.phase === "loading" && (
         <p role="status">Reading the current review state…</p>
       )}
+      {lateRequest && <ActionNotice notice={lateRequest} />}
       <div ref={outcome} tabIndex={-1} aria-label="Review read outcome">
-      {view?.phase === "error" && notice && <ActionNotice notice={notice} />}
+      {notice && (view?.phase === "error" || notice.action === "request") && <ActionNotice notice={notice} />}
       {view?.phase === "error" && (
         <div role="alert">
-          <StatePanel title="Review record unavailable" tone="error">
+          <StatePanel title="Review record unavailable" tone="error" action={view.message === SIGNED_OUT.text ? SIGN_IN_OPTIONS : undefined}>
             {view.message}
           </StatePanel>
         </div>
@@ -376,8 +439,15 @@ export function GovernanceReviewReader() {
           key={selected + ":" + view.record.review.id}
           record={view.record}
           refresh={guard(selected, () => load(view.record.review.id, false))}
-          notice={notice}
+          notice={notice?.action === "request" ? null : notice}
           onNotice={guard(selected, setNotice)}
+        />
+      )}
+      {view?.phase === "loaded" && offersNewReview(view.record) && (
+        <GovernanceNewReviewForm
+          key={"new:" + selected + ":" + view.record.review.id}
+          record={view.record}
+          onOutcome={(result) => settleRequest(selected, result)}
         />
       )}
     </div>

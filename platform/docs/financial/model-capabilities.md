@@ -29,6 +29,34 @@ Refusals: `409 model_version_not_approved`, `409 model_version_evidence_unavaila
 evidence, or it is for another version), `409 model_version_exists` (added earlier on other evidence), and `403` for
 any other role. The caller cannot state the engine, configuration or capabilities.
 
+## What a screen needs to know about a version
+
+`GET /v1/projects/:projectId/model-registry/:versionId/contract` needs `models:read`. It describes one version that the
+project holds and this release can run. The API reads it from the producer's pinned declaration, so a screen keeps no
+copy of a model's inputs, refusals or results, and calculates nothing.
+
+| Field | Content |
+|---|---|
+| `id`, `version`, `contract.modelDefinitionId`, `contract.experimentId` | Which model and version this is. |
+| `evidenceStatus`, `execution` | Whether the evidence is still bound, and whether a run can start now. A blocked version states its reason. |
+| `contract.inputSchema`, `contract.validation` | The JSON Schema of the input, its required fields and the model's refusal codes. |
+| `contract.dataRequirement` | `none`, `snapshot` (a run must bind a dataset) or `undeclared`. |
+| `contract.units`, `horizon`, `rounding`, `missingValues`, `permittedUse`, `limitations` | As the declaration states them. |
+| `contract.outputSchema`, `contract.result` | The result's JSON Schema, its summary fields and its tables, each with field kinds and units. |
+| `run`, `stored` | The run route, its limits, final statuses and errors with their HTTP status, the run history and the replays. |
+
+`null` or `undeclared` means that the declaration does not say, as with most versions that this release can run. It never
+means "no refusals" or "no data needed".
+
+A table has an `axis` only if every row has a date or a period number and the rows have no ids of their own. Only those
+tables can be drawn as a line. `resultSeries` in `@gefi/schemas/domain/model-contract` turns such a table and the `output`
+of a stored artifact into points. Each point has the `exact` published value, for tables and exports, and a `plot` number,
+for drawing only. A missing value stays `null`. A row that the model left open-ended has `x: null`; show it, but not on the line.
+
+Refusals: `404` for a version that the project does not hold, `409 valuation_version_unsupported` for one that this release
+cannot run, `409 valuation_version_binding_mismatch` when the stored version is not the pinned one, and
+`503 valuation_runtime_unavailable` when no producer is configured. The contract is not evidence that a model is accurate.
+
 ## Project activation of an admitted capability
 
 A passed catalogue experiment does not make a capability available by
