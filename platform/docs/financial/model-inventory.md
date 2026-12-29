@@ -1,16 +1,16 @@
 # Model inventory
 
-A snapshot at `6901887fe`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `f5d0f5959`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
 ## Summary
 
-- 92 models, 215 declared versions. 9 models have no declared version.
+- 92 models, 216 declared versions. 9 models have no declared version.
 - Evidence: 71 models have a passed registered experiment, 1 a failed one, 5 have reference studies only and 15 have none admitted. The experiments use synthetic inputs.
 - 54 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
 - 7 more have a passed experiment on a declared version and no API version: GF-M62, GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
-- 192 of 215 versions have a named test that recalculates their published result.
+- 193 of 216 versions have a named test that recalculates their published result.
 - The evidence register names an owner for 2 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
 
 ## Models
@@ -69,8 +69,8 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M48 | Debt Schedule Engine (Treasury) | #160 | 1 | experiment passed | 2 | `debt-1_0_0` | `/workspace/models` | 9 | 73 | none |
 | GF-M49 | Working Capital Forecaster (Treasury) | #161 | 2 | experiment passed | 3 | `working-capital-1_0_0` | `/workspace/models` | 9 | 36 | none |
 | GF-M50 | Securitization Modeler (Structured Finance) | #162 | 3 | experiment passed | 3 | `securitization-1_2_0` | `/workspace/models` | 11 | 17 | none |
-| GF-M51 | Trend Following Engine (Trading / Directional) | #163 | 3 | none admitted | 2 | none | recorded results only | 15 | 83 | no admitted evidence; no API version |
-| GF-M52 | Cross-Sectional Mean Reversion (Trading / Directional) | #164 | 2 | none admitted | 1 | none | recorded results only | 11 | 100 | no admitted evidence; no API version |
+| GF-M51 | Trend Following Engine (Trading / Directional) | #163 | 4 | none admitted | 2 | none | recorded results only | 17 | 100 | no admitted evidence; no API version |
+| GF-M52 | Cross-Sectional Mean Reversion (Trading / Directional) | #164 | 2 | none admitted | 1 | none | recorded results only | 13 | 100 | no admitted evidence; no API version |
 | GF-M53 | Breakout Signal Engine (Trading / Directional) | #165 | 2 | experiment passed | 2 | `breakout-1_1_0` | `/workspace/models` | 9 | 46 | none |
 | GF-M54 | Reversal Detector (Trading / Directional) | #166 | 1 | reference studies only | 3 | none | recorded results only | 7 | 46 | no registered experiment; no API version |
 | GF-M55 | Global Macro Signal Engine (Trading / Directional) | #167 | 3 | experiment passed | 3 | `macro-signal-1_2_0` | `/workspace/models` | 9 | 66 | none |
@@ -277,6 +277,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M51 | `trend-following-1.0.0` | trend-following research signals; closed-bar inputs, lagged positions, no orders | `trend_following` | bars, breakoutHoldPolicy, costBpsPerUnitTurnover, executionLagBars, exposurePolicy, parameters, priceAdjustmentPolicy, regimes and 3 more (11 of 11 typed) | 2 | not declared | walk-forward selection uses training net return then grid order and keeps losing folds. an empty training window is an error. | units, horizon, missing values, example, replay test |
 | GF-M51 | `trend-following-1.1.0` | trend research 1.1.0: 1.0.0 signals and exposures, with a cost on every trade that holds them | `trend_following_110` | bars, breakoutHoldPolicy, costBpsPerUnitTurnover, executionLagBars, exposurePolicy, parameters, priceAdjustmentPolicy, regimes and 3 more (11 of 11 typed) | 2 | none | walk-forward selection uses training net return then grid order and keeps losing folds. an empty training window is an error. | units, horizon, missing values, example, replay test |
 | GF-M51 | `trend-following-1.2.0` | trend research 1.2.0: 1.1.0, and it says when the newest bar is old (#1238, owner decision of 24 December 2026) | `trend_following_120` | bars, breakoutHoldPolicy, costBpsPerUnitTurnover, decisionDate, executionLagBars, exposurePolicy, maxAgeDays, parameters and 5 more (13 of 13 typed) | 2 | none | walk-forward selection uses training net return then grid order and keeps losing folds. an empty training window is an error. | units, horizon, missing values, example, replay test |
+| GF-M51 | `trend-following-1.3.0` | trend research 1.3.0: 1.2.0, and rounding no longer decides which rule a walk-forward fold selects | `trend_following_130` | bars, breakoutHoldPolicy, costBpsPerUnitTurnover, decisionDate, executionLagBars, exposurePolicy, maxAgeDays, parameters and 5 more (13 of 13 typed) | 2 | none | Every result is that of trend-following-1.2.0, except the rule that a walk-forward fold selects when training returns are equal, and the outcome of a flat test period. walk-forward selection uses training net return then grid order and keeps losing folds. | units, horizon, missing values, example, replay test |
 | GF-M52 | `cross-sectional-reversion-1.0.0` | group-neutral cross-sectional reversal research; exact weights, lagged trades | `cross_sectional_reversion` | borrowFeeBpsPerDate, costBpsPerUnitTurnover, halfLife, holdingDates, lookbackDates, minimumGroupSize, neutralisation, panel and 4 more (12 of 12 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M52 | `cross-sectional-reversion-1.1.0` | cross-sectional reversal research 1.1.0: 1.0.0 formation and weights, with a cost on every trade that holds them | `cross_sectional_reversion_110` | borrowFeeBpsPerDate, costBpsPerUnitTurnover, halfLife, holdingDates, lookbackDates, minimumGroupSize, neutralisation, panel and 4 more (12 of 12 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M53 | `breakout-1.0.0` | prior-only breakout events with timed confirmation and deferred outcomes | `breakout` | asOfIndex, bars, confirmationBars, costBpsRoundTrip, duplicatePolicy, lookbackBars, minimumVolumeRatio, outcomeHorizonBars and 3 more (11 of 11 typed) | 2 | not declared | One fixed event definition: precision and false-breakout rates are not calibrated probabilities, and no learned confirmation score exists (confirmationScore unavailable). | units, horizon, missing values, example, replay test |
