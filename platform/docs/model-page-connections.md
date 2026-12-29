@@ -4,8 +4,8 @@ Written by `apps/web/scripts/build-model-connections.mjs`. Do not edit it by han
 
 Of 92 catalogue models:
 
-- 56 have a version that the API can run for an approved project. The other 36 have none, so their pages say that nothing can be started.
-- Each of those versions has a page that starts and saves a run. 51 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
+- 57 have a version that the API can run for an approved project. The other 35 have none, so their pages say that nothing can be started.
+- Each of those versions has a page that starts and saves a run. 52 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs.
 - 3 have a guide that matches the declared version.
 - 83 declare their inputs with types or units, and 8 give names only.
@@ -83,7 +83,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M64 | Options Volatility Arbitrage Engine (`/models/options-vol-arb-engine`) | none | none | none | declared | 4 |
 | GF-M65 | Market Making Engine (`/models/market-making-engine`) | `avellaneda-stoikov-replay-1_0_0` | `/workspace/models` | none | declared | 2 |
 | GF-M66 | HFT Signal Research Engine (`/models/hft-signal-research-engine`) | none | none | none | declared | 3 |
-| GF-M67 | Multifactor Ranking Engine (`/models/multifactor-ranking-engine`) | none | none | none | declared | 2 |
+| GF-M67 | Multifactor Ranking Engine (`/models/multifactor-ranking-engine`) | `multifactor-ranking-1_2_0` | `/workspace/models` | none | declared | 2 |
 | GF-M68 | Momentum Factor Screener (`/models/momentum-factor-screener`) | none | none | none | declared | 3 |
 | GF-M69 | Value & Low-Volatility Screener (`/models/value-low-vol-screener`) | none | none | none | names only | 3 |
 | GF-M70 | Risk Parity Allocator (`/models/risk-parity-allocator`) | `risk-parity-1_0_1` | `/workspace/models` | none | declared | 4 |
