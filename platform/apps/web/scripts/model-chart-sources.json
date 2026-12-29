@@ -6143,7 +6143,7 @@
           "id": "warnings-by-method",
           "title": "Warnings that a price move will turn, and how many were false, by method",
           "shows": "How many warnings each method gave on made-up prices, and how many of them matched no turning point close by.",
-          "doesNotShow": "It does not show how the methods would do on real prices.",
+          "doesNotShow": "It does not show how the methods would do on real prices, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "warnings",
           "order": {
@@ -6165,7 +6165,7 @@
           "id": "paper-result-by-method",
           "title": "Sum of the paper trade results after all warnings, by method",
           "shows": "The results of one paper trade after each warning, added up before costs, after the lower and after the higher of the tested trading costs.",
-          "doesNotShow": "It does not show the result of a portfolio, because the trades may overlap and every one counts alone.",
+          "doesNotShow": "It does not show the result of a portfolio, because the trades may overlap and every one counts alone, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "share of the amount traded, added up over all warnings",
           "order": {
@@ -6188,7 +6188,7 @@
           "id": "input-prices",
           "title": "Input prices of the made-up markets, by time step",
           "shows": "The made-up prices that the model was given for each market.",
-          "doesNotShow": "It does not show results of the model or prices of a real market.",
+          "doesNotShow": "It does not show results of the model or prices of a real market, and it does not show the newer version of the model that is declared today.",
           "form": "line",
           "unit": "price units, currency not recorded",
           "order": {"label": "Time step", "kind": "step", "unit": "step"},

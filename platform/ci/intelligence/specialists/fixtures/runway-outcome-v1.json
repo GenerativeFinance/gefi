@@ -1,0 +1,1596 @@
+{
+ "about": "Shared cases for ci/intelligence/specialists/runway_outcome.py and packages/schemas/src/domain/runway-outcome.ts (#2314). Everything is synthetic; the GF-M38 engine calculated each `runs.*.output`. A case takes the record of field-mapping-v1.json, puts in one run, changes it by path and seals it again. `unsealed` keeps the seal of the unchanged run. The expected answers are typed in, not calculated.",
+ "runs": {
+  "burn": {
+   "input": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "horizonMonths": 4,
+     "openingCashMinor": "1200000",
+     "thresholdMinor": "500000",
+     "monthlyReceiptsMinor": "40000",
+     "monthlyPaymentsMinor": "140000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": [
+      {
+       "id": "grant",
+       "currency": "USD",
+       "date": "2027-01-15",
+       "amountMinor": "100000"
+      }
+     ]
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2026-12-31",
+    "maxAgeDays": 30,
+    "stalePolicy": "block"
+   },
+   "output": {
+    "model": "GF-M38",
+    "modelVersion": "runway-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "fundingScenarioId": "base",
+    "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+    "dataFreshness": {
+     "ageDays": 1,
+     "maxAgeDays": 30,
+     "sourceObservedOn": "2026-12-31",
+     "status": "fresh"
+    },
+    "hiringCostByPeriodMinor": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "projection": {
+     "numericsVersion": "cashflow-1.0.0",
+     "method": "deterministic_calendar_cash",
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "endExclusive": "2027-05-01",
+     "currentNetBurnMinor": "100000",
+     "staticRunway": {
+      "status": "finite",
+      "numerator": "1200000",
+      "denominator": "100000",
+      "unit": "months"
+     },
+     "thresholdCrossing": {
+      "status": "not_reached",
+      "date": null,
+      "pointIndex": null
+     },
+     "zeroCashCrossing": {
+      "status": "not_reached",
+      "date": null,
+      "pointIndex": null
+     },
+     "points": [
+      {
+       "date": "2027-01-01",
+       "kind": "opening",
+       "openingMinor": "1200000",
+       "inflowsMinor": "0",
+       "outflowsMinor": "0",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-01-15",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "100000",
+       "outflowsMinor": "0",
+       "closingMinor": "1300000"
+      },
+      {
+       "date": "2027-01-31",
+       "kind": "posting",
+       "openingMinor": "1300000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-02-28",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1100000"
+      },
+      {
+       "date": "2027-03-31",
+       "kind": "posting",
+       "openingMinor": "1100000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1000000"
+      },
+      {
+       "date": "2027-04-30",
+       "kind": "posting",
+       "openingMinor": "1000000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "900000"
+      }
+     ],
+     "periods": [
+      {
+       "startDate": "2027-01-01",
+       "endExclusive": "2027-02-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "startDate": "2027-02-01",
+       "endExclusive": "2027-03-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1100000"
+      },
+      {
+       "startDate": "2027-03-01",
+       "endExclusive": "2027-04-01",
+       "openingMinor": "1100000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1000000"
+      },
+      {
+       "startDate": "2027-04-01",
+       "endExclusive": "2027-05-01",
+       "openingMinor": "1000000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "900000"
+      }
+     ],
+     "pendingReceiptsMinor": "0",
+     "reconciliationResidualMinor": "0"
+    },
+    "warnings": [],
+    "alertDeliveryStatus": "not_measured"
+   }
+  },
+  "burn_without_opening_cash": {
+   "input": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "horizonMonths": 4,
+     "openingCashMinor": "0",
+     "thresholdMinor": "500000",
+     "monthlyReceiptsMinor": "40000",
+     "monthlyPaymentsMinor": "140000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2026-12-31",
+    "maxAgeDays": 30,
+    "stalePolicy": "block"
+   },
+   "output": {
+    "model": "GF-M38",
+    "modelVersion": "runway-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "fundingScenarioId": "base",
+    "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+    "dataFreshness": {
+     "ageDays": 1,
+     "maxAgeDays": 30,
+     "sourceObservedOn": "2026-12-31",
+     "status": "fresh"
+    },
+    "hiringCostByPeriodMinor": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "projection": {
+     "numericsVersion": "cashflow-1.0.0",
+     "method": "deterministic_calendar_cash",
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "endExclusive": "2027-05-01",
+     "currentNetBurnMinor": "100000",
+     "staticRunway": {
+      "status": "finite",
+      "numerator": "0",
+      "denominator": "100000",
+      "unit": "months"
+     },
+     "thresholdCrossing": {
+      "status": "observed",
+      "date": "2027-01-01",
+      "pointIndex": 0
+     },
+     "zeroCashCrossing": {
+      "status": "observed",
+      "date": "2027-01-01",
+      "pointIndex": 0
+     },
+     "points": [
+      {
+       "date": "2027-01-01",
+       "kind": "opening",
+       "openingMinor": "0",
+       "inflowsMinor": "0",
+       "outflowsMinor": "0",
+       "closingMinor": "0"
+      },
+      {
+       "date": "2027-01-31",
+       "kind": "posting",
+       "openingMinor": "0",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-100000"
+      },
+      {
+       "date": "2027-02-28",
+       "kind": "posting",
+       "openingMinor": "-100000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-200000"
+      },
+      {
+       "date": "2027-03-31",
+       "kind": "posting",
+       "openingMinor": "-200000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-300000"
+      },
+      {
+       "date": "2027-04-30",
+       "kind": "posting",
+       "openingMinor": "-300000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-400000"
+      }
+     ],
+     "periods": [
+      {
+       "startDate": "2027-01-01",
+       "endExclusive": "2027-02-01",
+       "openingMinor": "0",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-100000"
+      },
+      {
+       "startDate": "2027-02-01",
+       "endExclusive": "2027-03-01",
+       "openingMinor": "-100000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-200000"
+      },
+      {
+       "startDate": "2027-03-01",
+       "endExclusive": "2027-04-01",
+       "openingMinor": "-200000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-300000"
+      },
+      {
+       "startDate": "2027-04-01",
+       "endExclusive": "2027-05-01",
+       "openingMinor": "-300000",
+       "inflowsMinor": "40000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-400000"
+      }
+     ],
+     "pendingReceiptsMinor": "0",
+     "reconciliationResidualMinor": "0"
+    },
+    "warnings": [],
+    "alertDeliveryStatus": "not_measured"
+   }
+  },
+  "zero_burn": {
+   "input": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "horizonMonths": 4,
+     "openingCashMinor": "1200000",
+     "thresholdMinor": "500000",
+     "monthlyReceiptsMinor": "140000",
+     "monthlyPaymentsMinor": "140000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2026-12-31",
+    "maxAgeDays": 30,
+    "stalePolicy": "block"
+   },
+   "output": {
+    "model": "GF-M38",
+    "modelVersion": "runway-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "fundingScenarioId": "base",
+    "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+    "dataFreshness": {
+     "ageDays": 1,
+     "maxAgeDays": 30,
+     "sourceObservedOn": "2026-12-31",
+     "status": "fresh"
+    },
+    "hiringCostByPeriodMinor": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "projection": {
+     "numericsVersion": "cashflow-1.0.0",
+     "method": "deterministic_calendar_cash",
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "endExclusive": "2027-05-01",
+     "currentNetBurnMinor": "0",
+     "staticRunway": {
+      "status": "unbounded",
+      "numerator": null,
+      "denominator": null,
+      "unit": "months"
+     },
+     "thresholdCrossing": {
+      "status": "not_reached",
+      "date": null,
+      "pointIndex": null
+     },
+     "zeroCashCrossing": {
+      "status": "not_reached",
+      "date": null,
+      "pointIndex": null
+     },
+     "points": [
+      {
+       "date": "2027-01-01",
+       "kind": "opening",
+       "openingMinor": "1200000",
+       "inflowsMinor": "0",
+       "outflowsMinor": "0",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-01-31",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-02-28",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-03-31",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-04-30",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      }
+     ],
+     "periods": [
+      {
+       "startDate": "2027-01-01",
+       "endExclusive": "2027-02-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "startDate": "2027-02-01",
+       "endExclusive": "2027-03-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "startDate": "2027-03-01",
+       "endExclusive": "2027-04-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "startDate": "2027-04-01",
+       "endExclusive": "2027-05-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      }
+     ],
+     "pendingReceiptsMinor": "0",
+     "reconciliationResidualMinor": "0"
+    },
+    "warnings": [],
+    "alertDeliveryStatus": "not_measured"
+   }
+  },
+  "net_inflow": {
+   "input": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "horizonMonths": 4,
+     "openingCashMinor": "1200000",
+     "thresholdMinor": "500000",
+     "monthlyReceiptsMinor": "240000",
+     "monthlyPaymentsMinor": "140000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2026-12-31",
+    "maxAgeDays": 30,
+    "stalePolicy": "block"
+   },
+   "output": {
+    "model": "GF-M38",
+    "modelVersion": "runway-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "fundingScenarioId": "base",
+    "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+    "dataFreshness": {
+     "ageDays": 1,
+     "maxAgeDays": 30,
+     "sourceObservedOn": "2026-12-31",
+     "status": "fresh"
+    },
+    "hiringCostByPeriodMinor": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "projection": {
+     "numericsVersion": "cashflow-1.0.0",
+     "method": "deterministic_calendar_cash",
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "endExclusive": "2027-05-01",
+     "currentNetBurnMinor": "-100000",
+     "staticRunway": {
+      "status": "unbounded",
+      "numerator": null,
+      "denominator": null,
+      "unit": "months"
+     },
+     "thresholdCrossing": {
+      "status": "not_reached",
+      "date": null,
+      "pointIndex": null
+     },
+     "zeroCashCrossing": {
+      "status": "not_reached",
+      "date": null,
+      "pointIndex": null
+     },
+     "points": [
+      {
+       "date": "2027-01-01",
+       "kind": "opening",
+       "openingMinor": "1200000",
+       "inflowsMinor": "0",
+       "outflowsMinor": "0",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-01-31",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1300000"
+      },
+      {
+       "date": "2027-02-28",
+       "kind": "posting",
+       "openingMinor": "1300000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1400000"
+      },
+      {
+       "date": "2027-03-31",
+       "kind": "posting",
+       "openingMinor": "1400000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1500000"
+      },
+      {
+       "date": "2027-04-30",
+       "kind": "posting",
+       "openingMinor": "1500000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1600000"
+      }
+     ],
+     "periods": [
+      {
+       "startDate": "2027-01-01",
+       "endExclusive": "2027-02-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1300000"
+      },
+      {
+       "startDate": "2027-02-01",
+       "endExclusive": "2027-03-01",
+       "openingMinor": "1300000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1400000"
+      },
+      {
+       "startDate": "2027-03-01",
+       "endExclusive": "2027-04-01",
+       "openingMinor": "1400000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1500000"
+      },
+      {
+       "startDate": "2027-04-01",
+       "endExclusive": "2027-05-01",
+       "openingMinor": "1500000",
+       "inflowsMinor": "240000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1600000"
+      }
+     ],
+     "pendingReceiptsMinor": "0",
+     "reconciliationResidualMinor": "0"
+    },
+    "warnings": [],
+    "alertDeliveryStatus": "not_measured"
+   }
+  },
+  "zero_burn_then_dated_payment": {
+   "input": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "horizonMonths": 4,
+     "openingCashMinor": "1200000",
+     "thresholdMinor": "500000",
+     "monthlyReceiptsMinor": "140000",
+     "monthlyPaymentsMinor": "140000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": [
+      {
+       "id": "tax",
+       "currency": "USD",
+       "date": "2027-03-15",
+       "amountMinor": "-1300000"
+      }
+     ]
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2026-12-31",
+    "maxAgeDays": 30,
+    "stalePolicy": "block"
+   },
+   "output": {
+    "model": "GF-M38",
+    "modelVersion": "runway-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "fundingScenarioId": "base",
+    "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+    "dataFreshness": {
+     "ageDays": 1,
+     "maxAgeDays": 30,
+     "sourceObservedOn": "2026-12-31",
+     "status": "fresh"
+    },
+    "hiringCostByPeriodMinor": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "projection": {
+     "numericsVersion": "cashflow-1.0.0",
+     "method": "deterministic_calendar_cash",
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "endExclusive": "2027-05-01",
+     "currentNetBurnMinor": "0",
+     "staticRunway": {
+      "status": "unbounded",
+      "numerator": null,
+      "denominator": null,
+      "unit": "months"
+     },
+     "thresholdCrossing": {
+      "status": "observed",
+      "date": "2027-03-15",
+      "pointIndex": 3
+     },
+     "zeroCashCrossing": {
+      "status": "observed",
+      "date": "2027-03-15",
+      "pointIndex": 3
+     },
+     "points": [
+      {
+       "date": "2027-01-01",
+       "kind": "opening",
+       "openingMinor": "1200000",
+       "inflowsMinor": "0",
+       "outflowsMinor": "0",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-01-31",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-02-28",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "date": "2027-03-15",
+       "kind": "posting",
+       "openingMinor": "1200000",
+       "inflowsMinor": "0",
+       "outflowsMinor": "1300000",
+       "closingMinor": "-100000"
+      },
+      {
+       "date": "2027-03-31",
+       "kind": "posting",
+       "openingMinor": "-100000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-100000"
+      },
+      {
+       "date": "2027-04-30",
+       "kind": "posting",
+       "openingMinor": "-100000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-100000"
+      }
+     ],
+     "periods": [
+      {
+       "startDate": "2027-01-01",
+       "endExclusive": "2027-02-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "startDate": "2027-02-01",
+       "endExclusive": "2027-03-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "1200000"
+      },
+      {
+       "startDate": "2027-03-01",
+       "endExclusive": "2027-04-01",
+       "openingMinor": "1200000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "1440000",
+       "closingMinor": "-100000"
+      },
+      {
+       "startDate": "2027-04-01",
+       "endExclusive": "2027-05-01",
+       "openingMinor": "-100000",
+       "inflowsMinor": "140000",
+       "outflowsMinor": "140000",
+       "closingMinor": "-100000"
+      }
+     ],
+     "pendingReceiptsMinor": "0",
+     "reconciliationResidualMinor": "0"
+    },
+    "warnings": [],
+    "alertDeliveryStatus": "not_measured"
+   }
+  },
+  "net_inflow_then_falling_receipts": {
+   "input": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "horizonMonths": 4,
+     "openingCashMinor": "50000",
+     "thresholdMinor": "500000",
+     "monthlyReceiptsMinor": "150000",
+     "monthlyPaymentsMinor": "140000",
+     "growthPpm": -300000,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2026-12-31",
+    "maxAgeDays": 30,
+    "stalePolicy": "block"
+   },
+   "output": {
+    "model": "GF-M38",
+    "modelVersion": "runway-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "fundingScenarioId": "base",
+    "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+    "dataFreshness": {
+     "ageDays": 1,
+     "maxAgeDays": 30,
+     "sourceObservedOn": "2026-12-31",
+     "status": "fresh"
+    },
+    "hiringCostByPeriodMinor": [
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "projection": {
+     "numericsVersion": "cashflow-1.0.0",
+     "method": "deterministic_calendar_cash",
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2027-01-01",
+     "endExclusive": "2027-05-01",
+     "currentNetBurnMinor": "-10000",
+     "staticRunway": {
+      "status": "unbounded",
+      "numerator": null,
+      "denominator": null,
+      "unit": "months"
+     },
+     "thresholdCrossing": {
+      "status": "observed",
+      "date": "2027-01-01",
+      "pointIndex": 0
+     },
+     "zeroCashCrossing": {
+      "status": "observed",
+      "date": "2027-03-31",
+      "pointIndex": 3
+     },
+     "points": [
+      {
+       "date": "2027-01-01",
+       "kind": "opening",
+       "openingMinor": "50000",
+       "inflowsMinor": "0",
+       "outflowsMinor": "0",
+       "closingMinor": "50000"
+      },
+      {
+       "date": "2027-01-31",
+       "kind": "posting",
+       "openingMinor": "50000",
+       "inflowsMinor": "150000",
+       "outflowsMinor": "140000",
+       "closingMinor": "60000"
+      },
+      {
+       "date": "2027-02-28",
+       "kind": "posting",
+       "openingMinor": "60000",
+       "inflowsMinor": "105000",
+       "outflowsMinor": "140000",
+       "closingMinor": "25000"
+      },
+      {
+       "date": "2027-03-31",
+       "kind": "posting",
+       "openingMinor": "25000",
+       "inflowsMinor": "73500",
+       "outflowsMinor": "140000",
+       "closingMinor": "-41500"
+      },
+      {
+       "date": "2027-04-30",
+       "kind": "posting",
+       "openingMinor": "-41500",
+       "inflowsMinor": "51450",
+       "outflowsMinor": "140000",
+       "closingMinor": "-130050"
+      }
+     ],
+     "periods": [
+      {
+       "startDate": "2027-01-01",
+       "endExclusive": "2027-02-01",
+       "openingMinor": "50000",
+       "inflowsMinor": "150000",
+       "outflowsMinor": "140000",
+       "closingMinor": "60000"
+      },
+      {
+       "startDate": "2027-02-01",
+       "endExclusive": "2027-03-01",
+       "openingMinor": "60000",
+       "inflowsMinor": "105000",
+       "outflowsMinor": "140000",
+       "closingMinor": "25000"
+      },
+      {
+       "startDate": "2027-03-01",
+       "endExclusive": "2027-04-01",
+       "openingMinor": "25000",
+       "inflowsMinor": "73500",
+       "outflowsMinor": "140000",
+       "closingMinor": "-41500"
+      },
+      {
+       "startDate": "2027-04-01",
+       "endExclusive": "2027-05-01",
+       "openingMinor": "-41500",
+       "inflowsMinor": "51450",
+       "outflowsMinor": "140000",
+       "closingMinor": "-130050"
+      }
+     ],
+     "pendingReceiptsMinor": "0",
+     "reconciliationResidualMinor": "0"
+    },
+    "warnings": [],
+    "alertDeliveryStatus": "not_measured"
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "a positive burn gives a finite number of months",
+   "run": "burn",
+   "outcome": {
+    "state": "finite",
+    "months": {
+     "numerator": "1200000",
+     "denominator": "100000"
+    },
+    "net_burn": {
+     "value": "100000",
+     "scale": 2,
+     "currency": "USD"
+    },
+    "as_of": "2027-01-01",
+    "horizon": "2027-01-01/2027-05-01",
+    "zero_cash": {
+     "state": "not_reached",
+     "date": null
+    }
+   }
+  },
+  {
+   "name": "a positive burn without opening cash is zero months, not no burn",
+   "run": "burn_without_opening_cash",
+   "outcome": {
+    "state": "finite",
+    "months": {
+     "numerator": "0",
+     "denominator": "100000"
+    },
+    "net_burn": {
+     "value": "100000",
+     "scale": 2,
+     "currency": "USD"
+    },
+    "as_of": "2027-01-01",
+    "horizon": "2027-01-01/2027-05-01",
+    "zero_cash": {
+     "state": "observed",
+     "date": "2027-01-01"
+    }
+   }
+  },
+  {
+   "name": "receipts equal to payments",
+   "run": "zero_burn",
+   "outcome": {
+    "state": "no_current_net_burn",
+    "months": null,
+    "net_burn": {
+     "value": "0",
+     "scale": 2,
+     "currency": "USD"
+    },
+    "as_of": "2027-01-01",
+    "horizon": "2027-01-01/2027-05-01",
+    "zero_cash": {
+     "state": "not_reached",
+     "date": null
+    }
+   }
+  },
+  {
+   "name": "receipts above payments",
+   "run": "net_inflow",
+   "outcome": {
+    "state": "no_current_net_burn",
+    "months": null,
+    "net_burn": {
+     "value": "-100000",
+     "scale": 2,
+     "currency": "USD"
+    },
+    "as_of": "2027-01-01",
+    "horizon": "2027-01-01/2027-05-01",
+    "zero_cash": {
+     "state": "not_reached",
+     "date": null
+    }
+   }
+  },
+  {
+   "name": "no current burn, but a dated payment uses up the cash",
+   "run": "zero_burn_then_dated_payment",
+   "outcome": {
+    "state": "no_current_net_burn",
+    "months": null,
+    "net_burn": {
+     "value": "0",
+     "scale": 2,
+     "currency": "USD"
+    },
+    "as_of": "2027-01-01",
+    "horizon": "2027-01-01/2027-05-01",
+    "zero_cash": {
+     "state": "observed",
+     "date": "2027-03-15"
+    }
+   }
+  },
+  {
+   "name": "no current burn, but falling receipts use up the cash",
+   "run": "net_inflow_then_falling_receipts",
+   "outcome": {
+    "state": "no_current_net_burn",
+    "months": null,
+    "net_burn": {
+     "value": "-10000",
+     "scale": 2,
+     "currency": "USD"
+    },
+    "as_of": "2027-01-01",
+    "horizon": "2027-01-01/2027-05-01",
+    "zero_cash": {
+     "state": "observed",
+     "date": "2027-03-31"
+    }
+   }
+  },
+  {
+   "name": "changed after it was sealed",
+   "run": "burn",
+   "record": {
+    "output.projection.currentNetBurnMinor": "0"
+   },
+   "unsealed": true,
+   "outcome": {
+    "state": "unavailable",
+    "reason": "record_damaged"
+   }
+  },
+  {
+   "name": "another run identifier under the same seal",
+   "run": "zero_burn",
+   "record": {
+    "run": "run-2"
+   },
+   "unsealed": true,
+   "outcome": {
+    "state": "unavailable",
+    "reason": "record_damaged"
+   }
+  },
+  {
+   "name": "another model",
+   "run": "zero_burn",
+   "record": {
+    "model": {
+     "model_id": "model-startup-runway-tracker",
+     "version": "runway-1.1.0"
+    }
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "version_unsupported"
+   }
+  },
+  {
+   "name": "another output version",
+   "run": "zero_burn",
+   "record": {
+    "output.modelVersion": "runway-1.1.0"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "version_unsupported"
+   }
+  },
+  {
+   "name": "another numerical version",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.numericsVersion": "cashflow-1.1.0"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "version_unsupported"
+   }
+  },
+  {
+   "name": "another basis for the runway",
+   "run": "zero_burn",
+   "record": {
+    "output.staticRunwayBasis": "includes_funding"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "version_unsupported"
+   }
+  },
+  {
+   "name": "no projection",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:projection"
+   }
+  },
+  {
+   "name": "no currentNetBurnMinor",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.currentNetBurnMinor"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:currentNetBurnMinor"
+   }
+  },
+  {
+   "name": "no staticRunway",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.staticRunway"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:staticRunway"
+   }
+  },
+  {
+   "name": "no zeroCashCrossing",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.zeroCashCrossing"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:zeroCashCrossing"
+   }
+  },
+  {
+   "name": "no points",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.points"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:points"
+   }
+  },
+  {
+   "name": "no currency",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.currency"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:currency"
+   }
+  },
+  {
+   "name": "no minorDigits",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.minorDigits"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:minorDigits"
+   }
+  },
+  {
+   "name": "no startDate",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.startDate"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:startDate"
+   }
+  },
+  {
+   "name": "no endExclusive",
+   "run": "zero_burn",
+   "record_remove": [
+    "output.projection.endExclusive"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:endExclusive"
+   }
+  },
+  {
+   "name": "no cash inputs",
+   "run": "zero_burn",
+   "record_remove": [
+    "input.cash"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:cash"
+   }
+  },
+  {
+   "name": "no opening cash in the inputs",
+   "run": "zero_burn",
+   "record_remove": [
+    "input.cash.openingCashMinor"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:openingCashMinor"
+   }
+  },
+  {
+   "name": "no payments in the inputs",
+   "run": "zero_burn",
+   "record_remove": [
+    "input.cash.monthlyPaymentsMinor"
+   ],
+   "outcome": {
+    "state": "unavailable",
+    "reason": "missing:monthlyPaymentsMinor"
+   }
+  },
+  {
+   "name": "an empty net burn",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.currentNetBurnMinor": null
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:currentNetBurnMinor"
+   }
+  },
+  {
+   "name": "a net burn stored as a number",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.currentNetBurnMinor": 0
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:currentNetBurnMinor"
+   }
+  },
+  {
+   "name": "minus zero",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.currentNetBurnMinor": "-0"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:currentNetBurnMinor"
+   }
+  },
+  {
+   "name": "an empty runway",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.staticRunway": null
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "an unknown status",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.staticRunway.status": "infinite"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "no burn with a denominator",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.staticRunway.denominator": "0"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "no burn with a month count",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.staticRunway.numerator": "999"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "a unit other than months",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.staticRunway.unit": "days"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "an extra key in the runway",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.staticRunway.months": "12"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "a finite runway divided by zero",
+   "run": "burn",
+   "record": {
+    "output.projection.staticRunway.denominator": "0"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "a finite runway without a numerator",
+   "run": "burn",
+   "record": {
+    "output.projection.staticRunway.numerator": null
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "a negative denominator",
+   "run": "burn",
+   "record": {
+    "output.projection.staticRunway.denominator": "-100000"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:staticRunway"
+   }
+  },
+  {
+   "name": "a day that does not exist",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.startDate": "2027-02-31"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:startDate"
+   }
+  },
+  {
+   "name": "an empty list of points",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.points": []
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:points"
+   }
+  },
+  {
+   "name": "a zero-cash date without a date",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.zeroCashCrossing.status": "observed"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "invalid:zeroCashCrossing"
+   }
+  },
+  {
+   "name": "a finite status with a negative net burn",
+   "run": "net_inflow",
+   "record": {
+    "output.projection.staticRunway": {
+     "status": "finite",
+     "numerator": "1200000",
+     "denominator": "100000",
+     "unit": "months"
+    }
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "status_contradicts_net_burn"
+   }
+  },
+  {
+   "name": "a status of no burn with a positive net burn",
+   "run": "burn",
+   "record": {
+    "output.projection.staticRunway": {
+     "status": "unbounded",
+     "numerator": null,
+     "denominator": null,
+     "unit": "months"
+    }
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "status_contradicts_net_burn"
+   }
+  },
+  {
+   "name": "a numerator that is not the opening cash",
+   "run": "burn",
+   "record": {
+    "output.projection.staticRunway.numerator": "2400000"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "ratio_mismatch"
+   }
+  },
+  {
+   "name": "a denominator that is not the net burn",
+   "run": "burn",
+   "record": {
+    "output.projection.staticRunway.denominator": "50000"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "ratio_mismatch"
+   }
+  },
+  {
+   "name": "a hidden zero-cash date",
+   "run": "zero_burn_then_dated_payment",
+   "record": {
+    "output.projection.zeroCashCrossing": {
+     "status": "not_reached",
+     "date": null,
+     "pointIndex": null
+    }
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "zero_cash_mismatch"
+   }
+  },
+  {
+   "name": "an invented zero-cash date",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.zeroCashCrossing": {
+     "status": "observed",
+     "date": "2027-03-31",
+     "pointIndex": 3
+    }
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "zero_cash_mismatch"
+   }
+  },
+  {
+   "name": "another currency scale in the output",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.minorDigits": 0
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "currency_mismatch"
+   }
+  },
+  {
+   "name": "another currency scale in the inputs",
+   "run": "zero_burn",
+   "record": {
+    "input.cash.minorDigits": 3
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "currency_mismatch"
+   }
+  },
+  {
+   "name": "another currency",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.currency": "EUR"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "currency_mismatch"
+   }
+  },
+  {
+   "name": "another start date in the inputs",
+   "run": "zero_burn",
+   "record": {
+    "input.cash.startDate": "2027-02-01"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "period_mismatch"
+   }
+  },
+  {
+   "name": "another number of months in the inputs",
+   "run": "zero_burn",
+   "record": {
+    "input.cash.horizonMonths": 12
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "period_mismatch"
+   }
+  },
+  {
+   "name": "postings that start later than the projection",
+   "run": "zero_burn",
+   "record": {
+    "output.projection.startDate": "2026-12-01"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "period_mismatch"
+   }
+  },
+  {
+   "name": "another opening cash in the inputs",
+   "run": "zero_burn",
+   "record": {
+    "input.cash.openingCashMinor": "1"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "opening_cash_mismatch"
+   }
+  },
+  {
+   "name": "payments that give a net burn",
+   "run": "zero_burn",
+   "record": {
+    "input.cash.monthlyPaymentsMinor": "240000"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "net_burn_mismatch"
+   }
+  },
+  {
+   "name": "receipts that give another inflow",
+   "run": "net_inflow",
+   "record": {
+    "input.cash.monthlyReceiptsMinor": "340000"
+   },
+   "outcome": {
+    "state": "unavailable",
+    "reason": "net_burn_mismatch"
+   }
+  }
+ ]
+}

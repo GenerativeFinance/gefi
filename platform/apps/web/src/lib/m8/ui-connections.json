@@ -134,6 +134,13 @@
    "error": "unavailable"
   },
   {
+   "route": "/join",
+   "signIn": "none: the person signs in with Google from here",
+   "loading": "Reading your invitation…",
+   "empty": "This address has no invitation in it.",
+   "error": "The service did not answer, so you may or may not have joined."
+  },
+  {
    "route": "/sign-in",
    "signIn": "none",
    "loading": null,
@@ -227,6 +234,14 @@
    "permission": "own grants",
    "source": "domain_project_grants",
    "test": "workspace-access-browser-check.mjs"
+  },
+  {
+   "route": "/join",
+   "action": "Accept an invitation and sign in with Google",
+   "call": "WEB POST /api/auth/google/start",
+   "permission": "the invited email address, checked by the service",
+   "source": "Google identity, then POST /v1/invitations/acceptances and POST /v1/browser-sessions",
+   "test": "google-join.test.mjs"
   },
   {
    "route": "/sign-in",
@@ -1671,11 +1686,6 @@
  ],
  "gaps": [
   {
-   "need": "Accept an invitation",
-   "api": "POST /v1/invitations/acceptances",
-   "state": "No page on this branch. Built in #2143 (sign-in with an invitation link)."
-  },
-  {
    "need": "Run a saved, approved model definition",
    "api": null,
    "state": "Built in #1972 and #2051, both open."
@@ -1783,11 +1793,12 @@
    "issue": 95,
    "pages": [
     "/workspace/access",
-    "/sign-in"
+    "/sign-in",
+    "/join"
    ],
-   "missing": "Accept an invitation; say why access was refused. /onboarding shows an example.",
-   "waitsFor": "an open pull request",
-   "detail": "#2143, #1879"
+   "missing": "Show a missing profile as its own state. The service gives it the same answer as no membership.",
+   "waitsFor": "a service route",
+   "detail": "a separate answer from the access service"
   },
   {
    "issue": 96,

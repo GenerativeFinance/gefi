@@ -69,7 +69,7 @@ The API refuses a run until the notice is accepted. Calculate buttons stay enabl
 
 ## G11-S34 and G11-S35 · Every state
 
-Generated. "In code" means the message is read from the code that shows it. "Page pending" means the API gives this answer and no page shows it yet. Those messages, and the ones marked "Code pending", are proposals.
+Generated. "In code" means the message is read from the code that shows it. The messages marked "Code pending" are proposals.
 
 <!-- generated:states -->
 | State ID | State | API answer | Cause | Who can fix it | Next action | First sentence | Status |
@@ -86,11 +86,11 @@ Generated. "In code" means the message is read from the code that shows it. "Pag
 | `G11-S34.service` | Workspace service failure | 503, or an unreadable answer | The access service did not answer | GeFi operator | Check access again | The workspace access service is unavailable. | In code |
 | `G11-S34.offline` | Offline | No request made | The browser has no connection | You | Reconnect, then check again | You are offline. | In code |
 | `G11-S34.checking` | Checking | Pending | The answer has not arrived | Nobody yet | Wait | Checking workspace access… The page is asking the access service who you are. | In code |
-| `G11-S35.accepted` | Invitation accepted | 201 with the organization and role, and no project | Signed in as the invited person | Nobody | Open Projects | You have joined [organization] as [role]. | Page pending: #1276 |
-| `G11-S35.expired` | Invitation expired | 409 `invitation_expired` | More than 7 days since it was sent | The person who invited you | Ask for a new invitation | This invitation has expired. No access was granted. | Page pending: #1276 |
-| `G11-S35.used` | Invitation already used | 409 `invitation_used` | An invitation works once | You, or the person who invited you | Check workspace access | This invitation has already been used. If you used it, check your workspace access. | Page pending: #1276 |
-| `G11-S35.revoked` | Invitation withdrawn | 409 `invitation_revoked` | Withdrawn, or the person who sent it can no longer give this role; the code does not say which | The person who invited you | Ask for a new invitation | This invitation is no longer valid. No access was granted. | Page pending: #1276 |
-| `G11-S35.mismatch` | Invitation for someone else | 403 `invitation_identity_mismatch` | The signed-in account is not the invited one | You | Sign in with the invited account | This invitation is for a different account. No access was granted, and the invitation can still be used. | Page pending: #1276 |
+| `G11-S35.accepted` | Invitation accepted | 201 with the organization and role, and no project | Signed in as the invited person | Nobody | Open a project once one is granted | No message of its own: the person is signed in and lands on workspace access. | In code |
+| `G11-S35.expired` | Invitation expired | 409 `invitation_expired` | More than 7 days since it was sent | The person who invited you | Ask for a new invitation | This invitation has ended. | In code |
+| `G11-S35.used` | Invitation already used | 409 `invitation_used` | An invitation works once | You, or the person who invited you | Check workspace access | No message of its own: a member is signed in, and anyone else is told that they have no access. | In code |
+| `G11-S35.revoked` | Invitation withdrawn | 409 `invitation_revoked` | Withdrawn, or the person who sent it can no longer give this role; the code does not say which | The person who invited you | Ask for a new invitation | This invitation was withdrawn. | In code |
+| `G11-S35.mismatch` | Invitation for someone else | 403 `invitation_identity_mismatch` | The Google account is not the invited one | You | Open the link again and choose the invited account | This invitation is for another email address. | In code |
 | `G11-S32.notice` | Notice not acknowledged | 403 `pilot_notice_not_acknowledged` | A run was asked for before the notice was accepted | You | Read and accept the notice | Accept the synthetic-data notice at the top of the page first, then try again. | In code |
 <!-- /generated:states -->
 
@@ -101,16 +101,14 @@ Generated. "In code" means the message is read from the code that shows it. "Pag
 
 ## G11-S35 · Invitation page
 
-**Route:** `/workspace/invitation` (proposed) · **File:** `(services)/workspace/invitation/page.tsx`
+**Route:** `/join` · **File:** `(public)/join/page.tsx`
 
-1. The invitation link opens this page. The secret is in the address fragment, so it stays out of server logs and referrer headers. The page removes it from the address bar after reading it.
-2. Signed out: the page says an invitation is waiting and offers sign-in. It does not name the organization or project before the service has checked the account.
-3. Signed in: it offers "Accept invitation". Nothing is accepted on load.
-4. Accepted: it shows the organization and role the service returned. Focus moves to the heading, and one link opens Projects.
+1. The invitation link opens this page. The secret is in the address fragment, so it stays out of server logs and referrer headers.
+2. The page offers "Join with Google" and nothing is accepted on load. It does not name the organization or project.
+3. The secret goes to GeFi in a form and is kept through sign-in in the encrypted, HttpOnly flow cookie. Google never receives it.
+4. Accepted: the person is signed in and lands on workspace access. Refused: they return to this page, which says what to do next.
 
 **Gaps in the API:** an invitation carries a role in the organization and no project, so a project grant is a separate step. Nothing returns the organization, role or expiry before acceptance.
-
-Keeping the invitation through sign-in needs a design in #1276, because a fragment does not survive the trip to Google.
 
 ## Layout and access
 
@@ -121,7 +119,7 @@ Keeping the invitation through sign-in needs a design in #1276, because a fragme
 | 390 px and 320 px, and 1280 px at four-times zoom | project, notice and main task above the navigation; one column; no sideways scrolling |
 
 - Tab order: skip link, project, search, navigation, notice, task. The focus ring is #B3AAFF, 2 px.
-- After a page load, a refusal is announced in a `role="status"` region and focus stays where it was. After an action, such as "Accept invitation", focus moves to the result heading.
+- After a page load, a refusal is announced in a `role="status"` region and focus stays where it was. After an action, focus moves to the result heading.
 - An outage is also an alert. Buttons are 44 px high. No state depends on colour.
 
 ## Acceptance tests
@@ -140,4 +138,4 @@ Keeping the invitation through sign-in needs a design in #1276, because a fragme
 - **Checked by test:** `src/lib/m8/pilot-shell-board.test.mjs` confirms each code marked "In code" is in the named API file, and that no two states share a first sentence.
 - **Checked by hand (23 Dec 2026):** this file and its data against the brief's "must not appear" list. No category appears.
 - **Built by #1293 with its own browser check** (`scripts/pilot-shell-browser-check.mjs`): staging navigation, the prototype label and the notice.
-- **Design only:** the invitation page and the return to a saved link. No real Google sign-in was run.
+- **Built by #2143 and #2169, checked with a fake Google** (`scripts/google-join.test.mjs`, `scripts/google-session.test.mjs`): the invitation page and the return to a saved link. No real Google sign-in was run.
