@@ -4,8 +4,8 @@ Written by `apps/web/scripts/build-model-connections.mjs`. Do not edit it by han
 
 Of 92 catalogue models:
 
-- 11 have a version that the API can run for an approved project. The other 81 have none, so their pages say that nothing can be started.
-- 6 of those versions have a page that starts and saves a run. For the other 5 the route `POST /v1/projects/:projectId/model-registry/:versionId/runs` exists, and no page starts a first run.
+- 18 have a version that the API can run for an approved project. The other 74 have none, so their pages say that nothing can be started.
+- 6 of those versions have a page that starts and saves a run. For the other 12 the route `POST /v1/projects/:projectId/model-registry/:versionId/runs` exists, and no page starts a first run.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs, or no page exists.
 - 3 have a guide that matches the declared version.
 - 71 declare their inputs with types or units, and 20 give names only.
@@ -45,8 +45,8 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M26 | Carve-Out Model (`/models/carve-out-model`) | `carve-out-1_0_0` | no page | none | declared | 2 |
 | GF-M27 | Recapitalization (`/models/recapitalization-model`) | `recapitalization-1_0_0` | no page | none | declared | 2 |
 | GF-M28 | Purchase Price Allocation (`/models/purchase-price-allocation`) | none | none | none | declared | 5 |
-| GF-M29 | Growth Equity Model (`/models/growth-equity-model`) | none | none | none | declared | 3 |
-| GF-M30 | IPO Model (`/models/ipo-model`) | none | none | none | declared | 3 |
+| GF-M29 | Growth Equity Model (`/models/growth-equity-model`) | `growth-equity-1_0_0` | no page | none | declared | 3 |
+| GF-M30 | IPO Model (`/models/ipo-model`) | `ipo-1_0_0` | no page | none | declared | 3 |
 | GF-M31 | Startup Financial Model (`/models/startup-financial-model`) | `startup-1_0_0` | `/venture-round-pack` | yes | declared | 3 |
 | GF-M32 | VC Method Valuation (`/models/vc-method-valuation`) | `vc-valuation-1_0_0` | `/venture-round-pack` | yes | declared | 5 |
 | GF-M33 | VC Portfolio Tracker (`/models/vc-portfolio-tracker`) | none | none | none | names only | 3 |
@@ -58,12 +58,12 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M39 | Fund Cash-Flow Modeler (`/models/fund-cash-flow-modeler`) | `fund-cash-model-1_0_0` | `/workspace/models` | none | declared | 3 |
 | GF-M40 | Fund Performance Engine (`/models/fund-performance-engine`) | none | none | none | declared | 2 |
 | GF-M41 | Capital Budgeting Engine (`/models/capital-budgeting-engine`) | none | none | none | names only | 3 |
-| GF-M42 | Project Finance Modeler (`/models/project-finance-modeler`) | none | none | none | declared | 4 |
-| GF-M43 | Infrastructure Investment Modeler (`/models/infrastructure-investment-modeler`) | none | none | none | declared | 2 |
+| GF-M42 | Project Finance Modeler (`/models/project-finance-modeler`) | `project-finance-1_0_0` | no page | none | declared | 4 |
+| GF-M43 | Infrastructure Investment Modeler (`/models/infrastructure-investment-modeler`) | `infrastructure-1_0_0` | no page | none | declared | 2 |
 | GF-M44 | Renewable Project Modeler (`/models/renewable-project-modeler`) | none | none | none | declared | 3 |
-| GF-M45 | RE Development Modeler (`/models/re-development-modeler`) | none | none | none | declared | 3 |
-| GF-M46 | RE Acquisition Underwriter (`/models/re-acquisition-underwriter`) | none | none | none | declared | 2 |
-| GF-M47 | Lease vs. Buy Analyzer (`/models/lease-vs-buy-analyzer`) | none | none | none | declared | 2 |
+| GF-M45 | RE Development Modeler (`/models/re-development-modeler`) | `re-development-1_0_0` | no page | none | declared | 3 |
+| GF-M46 | RE Acquisition Underwriter (`/models/re-acquisition-underwriter`) | `re-underwriting-1_0_0` | no page | none | declared | 2 |
+| GF-M47 | Lease vs. Buy Analyzer (`/models/lease-vs-buy-analyzer`) | `lease-buy-1_0_0` | no page | none | declared | 2 |
 | GF-M48 | Debt Schedule Engine (`/models/debt-schedule-engine`) | `debt-1_0_0` | no page | none | declared | 2 |
 | GF-M49 | Working Capital Forecaster (`/models/working-capital-forecaster`) | none | none | none | declared | 4 |
 | GF-M50 | Securitization Modeler (`/models/securitization-modeler`) | none | none | none | declared | 4 |
