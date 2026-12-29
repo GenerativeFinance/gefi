@@ -1,0 +1,548 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M45",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-re-development-modeler",
+    "modelVersionId": "re-development-1_0_0",
+    "module": "gefi_quant.re_development",
+    "path": "services/quant-engine/gefi_quant/re_development.py",
+    "version": "re-development-1.0.0",
+    "entry": "gefi_quant.re_development.re_development",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-re_development",
+      "sha256": "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1",
+      "mediaType": "text/x-python",
+      "bytes": 10442
+    }
+  },
+  "source": {
+    "revision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "digest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "d30abb62763f1f07fe43e12b82c14beed5cf9da571539c383af3f6a112e09852",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-re-development-modeler",
+      "modelVersionId": "re-development-1_0_0",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+      "sourceDigest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-re_development",
+        "sha256": "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1",
+        "mediaType": "text/x-python",
+        "bytes": 10442
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M45",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M45",
+        "experimentVersion": "v1",
+        "protocolSha256": "900d842f7259a4e2ac2027aea7a8871239f5af8cb85e06f5b2282bc11d85b4c5",
+        "populationInputSha256": "e9d5e234671a421125c63fb0ea5d05c808d0d1ca566817b52b8f8789cb1f315a",
+        "population": [
+          "reference-three-home-scheme",
+          "phase-b-cost-overrun",
+          "slow-absorption-unsold-home",
+          "partial-collection",
+          "doubled-loan-rate",
+          "sale-before-completion",
+          "over-collection"
+        ],
+        "referencePlanId": "re-development-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.re_development",
+          "path": "services/quant-engine/gefi_quant/re_development.py",
+          "version": "re-development-1.0.0",
+          "entry": "gefi_quant.re_development.re_development",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_project.py",
+          "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M45",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "d30abb62763f1f07fe43e12b82c14beed5cf9da571539c383af3f6a112e09852",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 25,
+        "description": "Every hand-derived check of the frozen re-development reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "unit-conservation-violation-count",
+        "metricId": "unit-conservation-violation-count",
+        "unit": "phase months",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "(month, phase) rows of months[m].units over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) where any of: contractedUnits != cumulative input contract units of that phase through month m; unsoldUnits != phase units - contractedUnits; contractedUnits > phase units or unsoldUnits < 0; completedUnits != phase units when the phase completionDate <= month m endExclusive and 0 otherwise; plus one per executed path whose unsoldUnits != sum over phases of (units - total contracted units); integers, never the engine's unitResidual. Covers the unsold-inventory case at the forecast end"
+      },
+      {
+        "id": "cost-budget-residual-max",
+        "metricId": "cost-budget-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month, |cashCostMinor - (landCostMinor + otherCashCostsMinor + sum of phaseCosts amountMinor)| from the input month, and, per phase, |spentMinor - sum over months of that phase's amountMinor|, |budgetMinor - input constructionBudgetMinor| and |varianceMinor - (recomputed spent - input budget)| (overruns stay measured variance, never capped); integers"
+      },
+      {
+        "id": "sale-before-availability-count",
+        "metricId": "sale-before-availability-count",
+        "unit": "contracts",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Input contracts, over every execution of the population including rejected ones, that are dated (month startDate) before their phase completionDate or that take the phase's cumulative contracted units above its units, counted unless the execution was rejected with errorCode SALE_BEFORE_AVAILABILITY_OR_OVERSELL; covers sale-before-completion and the construction-delay-with-unchanged-sales grid point, and every accepted execution must contain no such contract"
+      },
+      {
+        "id": "collection-reconciliation-residual-max",
+        "metricId": "collection-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month m, |collectedCashMinor - sum of input receipts of month m|, |contractedValueToDateMinor - sum of units x priceMinorPerUnit of input contracts through month m| and |receivableMinor - (contracted value through m - receipts through m)|, and per path |uncollectedContractMinor - (total contracted value - total receipts)|; integers, never the engine's collectionResidualMinor"
+      },
+      {
+        "id": "development-cash-residual-max",
+        "metricId": "development-cash-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) over observed debtSchedule.periods k of |operatingCashFlowMinor_k - (receipts_k - cash cost_k + equityContributionMinor_k)| (recomputed from the input month), |O_k + operating_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}; no distributions while holding), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| chained across periods, |equityContributedToDateMinor_m - cumulative input equity|, |debtTailMinor - sum over facilities of the last observed period of (closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor)|, |peakEquityNeedAtScheduledServiceMinor - max(0, max_k(cumulative equity_k - closingCashMinor_k + U_k + reserveCashMinor))| with U_k = sum over facilities of due - paid for fees, interest and mandatory principal; and, when developerProfitMinor is non-null, |developerProfitMinor - (total receipts - total cash cost - sum of interestPaidMinor + feesPaidMinor)|, |finalDistributionMinor - max(0, last closingCashMinor - reserveCashMinor)| and |developerMoic x total equity - finalDistributionMinor|; exact rationals"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "23e9aad372c2c3e09910418020fdf7e5a66fa35b1a68cab1da45f564f4df28db",
+  "attempt": {
+    "id": "GF-M45-attempt-1",
+    "runId": "GF-M45",
+    "manifestId": "d30abb62763f1f07fe43e12b82c14beed5cf9da571539c383af3f6a112e09852",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-26T23:41:12.117Z"
+  },
+  "receipt": {
+    "id": "GF-M45-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M45",
+    "attemptId": "GF-M45-attempt-1",
+    "manifestId": "d30abb62763f1f07fe43e12b82c14beed5cf9da571539c383af3f6a112e09852",
+    "modelVersionId": "re-development-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M45",
+      "sha256": "862f7de8793ddadb737a0267d732a4209f078a5d9b7d1ed27a6810afcbe22816",
+      "mediaType": "application/json",
+      "bytes": 9695
+    },
+    "createdAt": "2026-12-26T23:41:22.452Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M45-result-1",
+    "experimentId": "GF-M45",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M45",
+      "status": "passed",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1"
+    },
+    "attemptId": "GF-M45-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "d30abb62763f1f07fe43e12b82c14beed5cf9da571539c383af3f6a112e09852",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "7eaf3f6ca2628ce7d6b15cbdb05509d98d9e38e7053cc5b86a9d6985cb7ef0be",
+    "criteriaDigest": "23e9aad372c2c3e09910418020fdf7e5a66fa35b1a68cab1da45f564f4df28db",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 25,
+        "unit": "checks",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "unit-conservation-violation-count",
+        "value": 0,
+        "unit": "phase months",
+        "denominator": 42,
+        "interval": null
+      },
+      {
+        "id": "cost-budget-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "sale-before-availability-count",
+        "value": 0,
+        "unit": "contracts",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "collection-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "development-cash-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 19,
+        "interval": null
+      },
+      {
+        "id": "peak-equity-need-reference",
+        "value": 523720,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "developer-profit-reference",
+        "value": 1219200,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "developer-irr-reference",
+        "value": 88.88340599842932,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "terminal-debt-exposure-max",
+        "value": 603360,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "sale-timing-equity-sensitivity",
+        "value": 403360,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "construction-delay-equity-sensitivity",
+        "value": 403360,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M45-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-26T23:41:12.117Z",
+    "completedAt": "2026-12-26T23:41:22.452Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M45",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M45-attempt-1",
+    "status": "passed",
+    "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "manifestId": "d30abb62763f1f07fe43e12b82c14beed5cf9da571539c383af3f6a112e09852",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "7eaf3f6ca2628ce7d6b15cbdb05509d98d9e38e7053cc5b86a9d6985cb7ef0be",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 25,
+        "description": "Every hand-derived check of the frozen re-development reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "unit-conservation-violation-count",
+        "metricId": "unit-conservation-violation-count",
+        "unit": "phase months",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "(month, phase) rows of months[m].units over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) where any of: contractedUnits != cumulative input contract units of that phase through month m; unsoldUnits != phase units - contractedUnits; contractedUnits > phase units or unsoldUnits < 0; completedUnits != phase units when the phase completionDate <= month m endExclusive and 0 otherwise; plus one per executed path whose unsoldUnits != sum over phases of (units - total contracted units); integers, never the engine's unitResidual. Covers the unsold-inventory case at the forecast end"
+      },
+      {
+        "id": "cost-budget-residual-max",
+        "metricId": "cost-budget-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month, |cashCostMinor - (landCostMinor + otherCashCostsMinor + sum of phaseCosts amountMinor)| from the input month, and, per phase, |spentMinor - sum over months of that phase's amountMinor|, |budgetMinor - input constructionBudgetMinor| and |varianceMinor - (recomputed spent - input budget)| (overruns stay measured variance, never capped); integers"
+      },
+      {
+        "id": "sale-before-availability-count",
+        "metricId": "sale-before-availability-count",
+        "unit": "contracts",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Input contracts, over every execution of the population including rejected ones, that are dated (month startDate) before their phase completionDate or that take the phase's cumulative contracted units above its units, counted unless the execution was rejected with errorCode SALE_BEFORE_AVAILABILITY_OR_OVERSELL; covers sale-before-completion and the construction-delay-with-unchanged-sales grid point, and every accepted execution must contain no such contract"
+      },
+      {
+        "id": "collection-reconciliation-residual-max",
+        "metricId": "collection-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month m, |collectedCashMinor - sum of input receipts of month m|, |contractedValueToDateMinor - sum of units x priceMinorPerUnit of input contracts through month m| and |receivableMinor - (contracted value through m - receipts through m)|, and per path |uncollectedContractMinor - (total contracted value - total receipts)|; integers, never the engine's collectionResidualMinor"
+      },
+      {
+        "id": "development-cash-residual-max",
+        "metricId": "development-cash-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) over observed debtSchedule.periods k of |operatingCashFlowMinor_k - (receipts_k - cash cost_k + equityContributionMinor_k)| (recomputed from the input month), |O_k + operating_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}; no distributions while holding), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| chained across periods, |equityContributedToDateMinor_m - cumulative input equity|, |debtTailMinor - sum over facilities of the last observed period of (closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor)|, |peakEquityNeedAtScheduledServiceMinor - max(0, max_k(cumulative equity_k - closingCashMinor_k + U_k + reserveCashMinor))| with U_k = sum over facilities of due - paid for fees, interest and mandatory principal; and, when developerProfitMinor is non-null, |developerProfitMinor - (total receipts - total cash cost - sum of interestPaidMinor + feesPaidMinor)|, |finalDistributionMinor - max(0, last closingCashMinor - reserveCashMinor)| and |developerMoic x total equity - finalDistributionMinor|; exact rationals"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 25,
+        "unit": "checks",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "unit-conservation-violation-count",
+        "value": 0,
+        "unit": "phase months",
+        "denominator": 42,
+        "interval": null
+      },
+      {
+        "id": "cost-budget-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "sale-before-availability-count",
+        "value": 0,
+        "unit": "contracts",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "collection-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "development-cash-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 19,
+        "interval": null
+      },
+      {
+        "id": "peak-equity-need-reference",
+        "value": 523720,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "developer-profit-reference",
+        "value": 1219200,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "developer-irr-reference",
+        "value": 88.88340599842932,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "terminal-debt-exposure-max",
+        "value": 603360,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "sale-timing-equity-sensitivity",
+        "value": 403360,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "construction-delay-equity-sensitivity",
+        "value": 403360,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "862f7de8793ddadb737a0267d732a4209f078a5d9b7d1ed27a6810afcbe22816"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M45.json",
+    "sha256": "862f7de8793ddadb737a0267d732a4209f078a5d9b7d1ed27a6810afcbe22816",
+    "bytes": 9695,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M45\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 157,\n  \"modelDefinitionId\": \"model-re-development-modeler\",\n  \"protocolSha256\": \"900d842f7259a4e2ac2027aea7a8871239f5af8cb85e06f5b2282bc11d85b4c5\",\n  \"population\": {\n    \"study\": \"re-development-2026-12-04\",\n    \"inputSha256\": \"e9d5e234671a421125c63fb0ea5d05c808d0d1ca566817b52b8f8789cb1f315a\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 10\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of re-development-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 25,\n      \"description\": \"Every hand-derived check of the frozen re-development reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"unit-conservation-violation-count\",\n      \"metricId\": \"unit-conservation-violation-count\",\n      \"unit\": \"phase months\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"(month, phase) rows of months[m].units over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) where any of: contractedUnits != cumulative input contract units of that phase through month m; unsoldUnits != phase units - contractedUnits; contractedUnits > phase units or unsoldUnits < 0; completedUnits != phase units when the phase completionDate <= month m endExclusive and 0 otherwise; plus one per executed path whose unsoldUnits != sum over phases of (units - total contracted units); integers, never the engine's unitResidual. Covers the unsold-inventory case at the forecast end\"\n    },\n    {\n      \"id\": \"cost-budget-residual-max\",\n      \"metricId\": \"cost-budget-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month, |cashCostMinor - (landCostMinor + otherCashCostsMinor + sum of phaseCosts amountMinor)| from the input month, and, per phase, |spentMinor - sum over months of that phase's amountMinor|, |budgetMinor - input constructionBudgetMinor| and |varianceMinor - (recomputed spent - input budget)| (overruns stay measured variance, never capped); integers\"\n    },\n    {\n      \"id\": \"sale-before-availability-count\",\n      \"metricId\": \"sale-before-availability-count\",\n      \"unit\": \"contracts\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Input contracts, over every execution of the population including rejected ones, that are dated (month startDate) before their phase completionDate or that take the phase's cumulative contracted units above its units, counted unless the execution was rejected with errorCode SALE_BEFORE_AVAILABILITY_OR_OVERSELL; covers sale-before-completion and the construction-delay-with-unchanged-sales grid point, and every accepted execution must contain no such contract\"\n    },\n    {\n      \"id\": \"collection-reconciliation-residual-max\",\n      \"metricId\": \"collection-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) of, per month m, |collectedCashMinor - sum of input receipts of month m|, |contractedValueToDateMinor - sum of units x priceMinorPerUnit of input contracts through month m| and |receivableMinor - (contracted value through m - receipts through m)|, and per path |uncollectedContractMinor - (total contracted value - total receipts)|; integers, never the engine's collectionResidualMinor\"\n    },\n    {\n      \"id\": \"development-cash-residual-max\",\n      \"metricId\": \"development-cash-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every executed path (study cases and grid points whose output has months and debtSchedule, computationStatus computed or blocked_funding, including truncated default paths; rejected executions are excluded) over observed debtSchedule.periods k of |operatingCashFlowMinor_k - (receipts_k - cash cost_k + equityContributionMinor_k)| (recomputed from the input month), |O_k + operating_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}; no distributions while holding), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| chained across periods, |equityContributedToDateMinor_m - cumulative input equity|, |debtTailMinor - sum over facilities of the last observed period of (closingPrincipalMinor + unpaidInterestMinor + unpaidFeesMinor)|, |peakEquityNeedAtScheduledServiceMinor - max(0, max_k(cumulative equity_k - closingCashMinor_k + U_k + reserveCashMinor))| with U_k = sum over facilities of due - paid for fees, interest and mandatory principal; and, when developerProfitMinor is non-null, |developerProfitMinor - (total receipts - total cash cost - sum of interestPaidMinor + feesPaidMinor)|, |finalDistributionMinor - max(0, last closingCashMinor - reserveCashMinor)| and |developerMoic x total equity - finalDistributionMinor|; exact rationals\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"unit-conservation-violation-count\": \"passed\",\n    \"cost-budget-residual-max\": \"passed\",\n    \"sale-before-availability-count\": \"passed\",\n    \"collection-reconciliation-residual-max\": \"passed\",\n    \"development-cash-residual-max\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_project.py\",\n    \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 25.0,\n      \"unit\": \"checks\",\n      \"denominator\": 25,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unit-conservation-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"phase months\",\n      \"denominator\": 42,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cost-budget-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"sale-before-availability-count\",\n      \"value\": 0.0,\n      \"unit\": \"contracts\",\n      \"denominator\": 29,\n      \"interval\": null\n    },\n    {\n      \"id\": \"collection-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"development-cash-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 19,\n      \"interval\": null\n    },\n    {\n      \"id\": \"peak-equity-need-reference\",\n      \"value\": 523720.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"developer-profit-reference\",\n      \"value\": 1219200.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"developer-irr-reference\",\n      \"value\": 88.88340599842932,\n      \"unit\": \"annual rate\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"terminal-debt-exposure-max\",\n      \"value\": 603360.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"sale-timing-equity-sensitivity\",\n      \"value\": 403360.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"construction-delay-equity-sensitivity\",\n      \"value\": 403360.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 10,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

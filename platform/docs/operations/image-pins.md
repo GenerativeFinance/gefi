@@ -191,3 +191,9 @@ uses none of them, and the build imports the service once to prove that.
 The Debian and Python packages in each SBOM were compared with the scanner's own list and are the same. For Node, the scanner also
 lists GeFi's own workspace packages, which the SBOM holds as first-party components. The SBOM does not list what is compiled into a
 binary, such as the Go modules inside `esbuild`; the scan does.
+
+## The database image of the container smoke test
+
+`platform/scripts/docker-smoke.py` reads the digest that `docker-compose.yml` pins for `postgres:16-alpine` and pulls it from
+the same three sources, twice at most, before it starts the stack. If all refuse, the job fails and says so. The base images of
+the Dockerfiles still come from Docker Hub only.

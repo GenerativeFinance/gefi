@@ -1,0 +1,478 @@
+{
+  "input": {
+    "currency": "GBP",
+    "minorDigits": 2,
+    "ruleSet": {
+      "version": "r1",
+      "weights": {
+        "financial": "1",
+        "operational": "1",
+        "cyber": "0",
+        "concentration": "0"
+      },
+      "evidenceMaxAgeDays": {
+        "financial": 365,
+        "cyber": 180
+      },
+      "incidentLookbackDays": 60,
+      "incidentPoints": {
+        "material": "0.8",
+        "minor": "0.2"
+      },
+      "reviewThreshold": "0.5",
+      "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+      {
+        "id": "A1",
+        "legalName": "Northwind Paper Ltd",
+        "taxId": "GB-100",
+        "country": "GB",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "6000"
+      },
+      {
+        "id": "A2",
+        "legalName": "NORTHWIND PAPER",
+        "taxId": null,
+        "country": "GB",
+        "category": "it",
+        "approvalStatus": "pending",
+        "annualSpendMinor": "0"
+      },
+      {
+        "id": "B1",
+        "legalName": "River Media",
+        "taxId": "IT3",
+        "country": "IT",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "4000"
+      },
+      {
+        "id": "B2",
+        "legalName": "River Publishing",
+        "taxId": null,
+        "country": "IT",
+        "category": "it",
+        "approvalStatus": "pending",
+        "annualSpendMinor": "0"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EA",
+        "vendorId": "A1",
+        "component": "financial",
+        "observedOn": "2025-12-01",
+        "riskScore": "0.4",
+        "source": "src"
+      },
+      {
+        "id": "EB",
+        "vendorId": "B1",
+        "component": "financial",
+        "observedOn": "2025-12-01",
+        "riskScore": "0.4",
+        "source": "src"
+      }
+    ],
+    "incidents": [
+      {
+        "id": "I1",
+        "vendorId": "A2",
+        "occurredOn": "2025-12-15",
+        "reportedOn": "2025-12-16",
+        "severity": "material"
+      },
+      {
+        "id": "I2",
+        "vendorId": "A1",
+        "occurredOn": "2026-01-20",
+        "reportedOn": "2026-01-21",
+        "severity": "material"
+      },
+      {
+        "id": "I3",
+        "vendorId": "A2",
+        "occurredOn": "2026-02-15",
+        "reportedOn": "2026-02-16",
+        "severity": "material"
+      },
+      {
+        "id": "J1",
+        "vendorId": "B2",
+        "occurredOn": "2025-12-10",
+        "reportedOn": "2025-12-11",
+        "severity": "material"
+      },
+      {
+        "id": "J2",
+        "vendorId": "B1",
+        "occurredOn": "2026-01-25",
+        "reportedOn": "2026-01-26",
+        "severity": "material"
+      },
+      {
+        "id": "M1",
+        "vendorId": "B1",
+        "occurredOn": "2025-12-20",
+        "reportedOn": "2025-12-21",
+        "severity": "minor"
+      }
+    ],
+    "checkpoints": [
+      "2026-01-01",
+      "2026-02-01"
+    ],
+    "horizonDays": 31,
+    "labelledPairs": [
+      {
+        "id": "L1",
+        "vendorIds": [
+          "A1",
+          "A2"
+        ],
+        "label": "same_supplier"
+      },
+      {
+        "id": "L2",
+        "vendorIds": [
+          "B1",
+          "B2"
+        ],
+        "label": "same_supplier"
+      },
+      {
+        "id": "L3",
+        "vendorIds": [
+          "A1",
+          "B1"
+        ],
+        "label": "different_supplier"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M09",
+    "modelVersion": "vendor-identity-eval-1.0.0",
+    "configurationSha256": "75544f163f1c341258167356eb8e9f77ea0ce4afeba243339a49fae4b80a1ba4",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "counts": "integers (labelled pairs or incidents)",
+      "rates": "exact ratios in [0,1]",
+      "leadDays": "calendar days (slice-1 replay)"
+    },
+    "rules": {
+      "labels": "caller-labelled unordered vendor-record pairs: same_supplier or different_supplier; a different_supplier pair inside a connected component of same_supplier pairs is rejected (INCONSISTENT_LABELS)",
+      "slice1Prediction": "a pair is predicted same iff both records lie in one vendor-risk-1.0.0 merge-candidate group (normalised taxId, or normalised legal name + country); conflict-flagged groups still count and the conflict is reported",
+      "baselinePrediction": "a pair is predicted same iff lowercase-alphanumeric legal names are equal and non-empty (no suffix stripping, country or taxId)",
+      "evaluatedPairs": "only labelled pairs are scored; unlabelled candidate pairs are neither rewarded nor penalised",
+      "confusion": "truePositive = labelled same and predicted; falseMerge = labelled different and predicted; missedMerge = labelled same and not predicted; trueNegative = labelled different and not predicted",
+      "precision": "truePositive / (truePositive + falseMerge); null when nothing is predicted",
+      "recall": "truePositive / labelled same; null when no pair is labelled same",
+      "falseMergeRate": "falseMerge / labelled different; null when no pair is labelled different",
+      "mergeAction": "none applied: every predicted pair is manual_review_no_auto_merge; spend is never combined",
+      "aliasScenario": "counterfactual only: incidents are re-attributed to the canonical record of their same-supplier cluster; clusters are connected components of the scenario's confirmed pairs; evidence, spend and approval stay on the recorded record",
+      "confirmedPairs": "as_recorded: none; confirmed_<policy>_merges: that policy's true positives (a reviewer is assumed to confirm exactly the labelled-same candidates and reject false merges); all_labelled_merges: every labelled-same pair (reference)",
+      "canonical": "smallest approved vendor id in the cluster; if none is approved, the smallest id (its incidents then stay outside the slice-1 replay, which scores approved vendors only)",
+      "replay": "each scenario runs vendor-risk-1.0.0 replay_incidents unchanged on the re-attributed incidents",
+      "missedMergeEffect": "per policy: material incidents detected before occurrence by the slice-1 model under all_labelled_merges but missed or not evaluated under confirmed_<policy>_merges"
+    },
+    "mergesApplied": "none: candidate pairs are reported for manual review; records and spend are never merged",
+    "thresholdSelection": "none: both predictors are fixed declared rules; no threshold is tuned on labels",
+    "utilityClaim": "none: synthetic-fixture arithmetic only",
+    "sliceOneVersion": "vendor-risk-1.0.0",
+    "scenarioKind": "counterfactual_attribution_not_a_merge",
+    "pairScores": {
+      "slice1_candidate_groups": {
+        "truePositives": 1,
+        "falseMerges": 0,
+        "missedMerges": 1,
+        "precision": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "recall": {
+          "numerator": "1",
+          "denominator": "2"
+        }
+      },
+      "exact_normalised_name_baseline": {
+        "truePositives": 0,
+        "falseMerges": 0,
+        "missedMerges": 2,
+        "precision": null,
+        "recall": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    "aliasIncidents": [
+      {
+        "incidentId": "I1",
+        "recordedVendorId": "A2",
+        "canonicalVendorId": "A1",
+        "severity": "material",
+        "recordedVendorApproved": false
+      },
+      {
+        "incidentId": "I3",
+        "recordedVendorId": "A2",
+        "canonicalVendorId": "A1",
+        "severity": "material",
+        "recordedVendorApproved": false
+      },
+      {
+        "incidentId": "J1",
+        "recordedVendorId": "B2",
+        "canonicalVendorId": "B1",
+        "severity": "material",
+        "recordedVendorApproved": false
+      }
+    ],
+    "scenarios": {
+      "as_recorded": {
+        "confirmedPairs": [],
+        "clusters": [],
+        "reattributedIncidentIds": [],
+        "policies": {
+          "model": {
+            "materialIncidents": 2,
+            "missedMaterialIncidents": 2,
+            "missedIncidentIds": [
+              "I2",
+              "J2"
+            ],
+            "detectedIncidentIds": [],
+            "evaluatedIncidentIds": [
+              "I2",
+              "J2"
+            ],
+            "alerts": 2,
+            "alertPrecision": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "incident_history_baseline": {
+            "materialIncidents": 2,
+            "missedMaterialIncidents": 1,
+            "missedIncidentIds": [
+              "I2"
+            ],
+            "detectedIncidentIds": [
+              "J2"
+            ],
+            "evaluatedIncidentIds": [
+              "I2",
+              "J2"
+            ],
+            "alerts": 3,
+            "alertPrecision": {
+              "numerator": "1",
+              "denominator": "3"
+            }
+          }
+        }
+      },
+      "confirmed_slice1_candidate_merges": {
+        "confirmedPairs": [
+          "L1"
+        ],
+        "clusters": [
+          [
+            "A1",
+            "A2"
+          ]
+        ],
+        "reattributedIncidentIds": [
+          "I1",
+          "I3"
+        ],
+        "policies": {
+          "model": {
+            "materialIncidents": 3,
+            "missedMaterialIncidents": 1,
+            "missedIncidentIds": [
+              "J2"
+            ],
+            "detectedIncidentIds": [
+              "I2",
+              "I3"
+            ],
+            "evaluatedIncidentIds": [
+              "I2",
+              "I3",
+              "J2"
+            ],
+            "alerts": 3,
+            "alertPrecision": {
+              "numerator": "2",
+              "denominator": "3"
+            }
+          },
+          "incident_history_baseline": {
+            "materialIncidents": 3,
+            "missedMaterialIncidents": 0,
+            "missedIncidentIds": [],
+            "detectedIncidentIds": [
+              "I2",
+              "I3",
+              "J2"
+            ],
+            "evaluatedIncidentIds": [
+              "I2",
+              "I3",
+              "J2"
+            ],
+            "alerts": 4,
+            "alertPrecision": {
+              "numerator": "3",
+              "denominator": "4"
+            }
+          }
+        }
+      },
+      "confirmed_baseline_merges": {
+        "confirmedPairs": [],
+        "clusters": [],
+        "reattributedIncidentIds": [],
+        "policies": {
+          "model": {
+            "materialIncidents": 2,
+            "missedMaterialIncidents": 2,
+            "missedIncidentIds": [
+              "I2",
+              "J2"
+            ],
+            "detectedIncidentIds": [],
+            "evaluatedIncidentIds": [
+              "I2",
+              "J2"
+            ],
+            "alerts": 2,
+            "alertPrecision": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "incident_history_baseline": {
+            "materialIncidents": 2,
+            "missedMaterialIncidents": 1,
+            "missedIncidentIds": [
+              "I2"
+            ],
+            "detectedIncidentIds": [
+              "J2"
+            ],
+            "evaluatedIncidentIds": [
+              "I2",
+              "J2"
+            ],
+            "alerts": 3,
+            "alertPrecision": {
+              "numerator": "1",
+              "denominator": "3"
+            }
+          }
+        }
+      },
+      "all_labelled_merges": {
+        "confirmedPairs": [
+          "L1",
+          "L2"
+        ],
+        "clusters": [
+          [
+            "A1",
+            "A2"
+          ],
+          [
+            "B1",
+            "B2"
+          ]
+        ],
+        "reattributedIncidentIds": [
+          "I1",
+          "I3",
+          "J1"
+        ],
+        "policies": {
+          "model": {
+            "materialIncidents": 3,
+            "missedMaterialIncidents": 0,
+            "missedIncidentIds": [],
+            "detectedIncidentIds": [
+              "I2",
+              "I3",
+              "J2"
+            ],
+            "evaluatedIncidentIds": [
+              "I2",
+              "I3",
+              "J2"
+            ],
+            "alerts": 4,
+            "alertPrecision": {
+              "numerator": "3",
+              "denominator": "4"
+            }
+          },
+          "incident_history_baseline": {
+            "materialIncidents": 3,
+            "missedMaterialIncidents": 0,
+            "missedIncidentIds": [],
+            "detectedIncidentIds": [
+              "I2",
+              "I3",
+              "J2"
+            ],
+            "evaluatedIncidentIds": [
+              "I2",
+              "I3",
+              "J2"
+            ],
+            "alerts": 4,
+            "alertPrecision": {
+              "numerator": "3",
+              "denominator": "4"
+            }
+          }
+        }
+      }
+    },
+    "missedMergeEffect": {
+      "slice1_candidate_groups": {
+        "scenario": "confirmed_slice1_candidate_merges",
+        "missedMerges": 1,
+        "incidentIdsLostToMissedMerges": [
+          "J2"
+        ],
+        "notEvaluatedUnderScenario": [],
+        "missedMaterialIncidentsDelta": 1,
+        "materialIncidentsDelta": 0
+      },
+      "exact_normalised_name_baseline": {
+        "scenario": "confirmed_baseline_merges",
+        "missedMerges": 2,
+        "incidentIdsLostToMissedMerges": [
+          "I2",
+          "I3",
+          "J2"
+        ],
+        "notEvaluatedUnderScenario": [
+          "I3"
+        ],
+        "missedMaterialIncidentsDelta": 2,
+        "materialIncidentsDelta": -1
+      }
+    }
+  }
+}

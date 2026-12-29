@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { demoState, g07Href, stateOf, type BoardChart, type BoardRow, type BoardScreen, type Definition } from "@/lib/m8/g07-board";
 import {
-  GRANTS, LEDGER_AS_OF, LEDGER_AS_OF_DAY, UNAVAILABLE_PAID, UNAVAILABLE_RATE, dayText, illustration, money2, periodUsage, reconciliation,
+  GRANTS, LEDGER_AS_OF, UNAVAILABLE_PAID, UNAVAILABLE_RATE, dayText, illustration, money2, periodUsage, reconciliation, statementPeriodOk,
   statementCsv, statementKind, type Period,
 } from "@/lib/m8/marketplace-board";
 import {
@@ -18,7 +18,6 @@ const METHOD: Record<string, string> = { "GRT-0044": "direct read", "GRT-0045": 
 
 const href = (p: Period) =>
   `/data/statements?provider=PRV-0007&dataset=DS-0131@1&from=${encodeURIComponent(p.from)}&to=${encodeURIComponent(p.to)}`;
-const validIso = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 
 /**
  * G07-S11 · Usage and revenue statement. Usage is counted from the demo usage fixture; every
@@ -28,7 +27,7 @@ const validIso = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(D
 export function ProviderStatement({ screen, defs, requested, initial }: {
   screen: BoardScreen; defs: readonly Definition[]; requested: string; initial: Period;
 }) {
-  const startPeriod = validIso(initial.from) && validIso(initial.to) && initial.from <= initial.to && initial.to <= LEDGER_AS_OF_DAY
+  const startPeriod = statementPeriodOk(initial)
     ? initial : { from: "2026-12-02", to: "2026-12-10" };
   const [draft, setDraft] = useState<Period>(startPeriod);
   const [period, setPeriod] = useState<Period>(startPeriod);
@@ -57,7 +56,7 @@ export function ProviderStatement({ screen, defs, requested, initial }: {
   function apply(event: FormEvent) {
     event.preventDefault();
     if (offline) return;
-    if (!validIso(draft.from) || !validIso(draft.to) || draft.to < draft.from || draft.to > LEDGER_AS_OF_DAY) {
+    if (!statementPeriodOk(draft)) {
       setError(STATEMENT_PERIOD_ERROR);
       fromInput.current?.focus();
       return;

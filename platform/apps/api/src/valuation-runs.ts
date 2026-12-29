@@ -14,6 +14,7 @@ import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { fundCashObservations } from "./fund-cash-contract.js";
+import { checkLeaseBuyOutput } from "./lease-buy-candidate.js";
 import { admitNewRunManifest, requireDataBinding } from "./run-input-origin.js";
 import { supportsValuationVersion, valuationArtifactBytes, type ValuationProducers } from "./valuation-producer.js";
 
@@ -28,7 +29,11 @@ const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
   // Recapitalization reports an unfunded refinancing or debt schedule as a blocked outcome, not an error.
   // Spin-off and carve-out report funding, unmapped-ledger and open-diligence outcomes the same way.
   computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_insufficient_refinancing", "blocked_debt_funding",
-    "blocked_funding", "blocked_unmapped_ledger", "computed_with_diligence_gaps"]) });
+    "blocked_funding", "blocked_unmapped_ledger", "computed_with_diligence_gaps",
+    // Growth equity without enough new cash, and project finance after a missed payment whose terms are not given.
+    "blocked_issuer_funding", "blocked_default_terms_required",
+    // Infrastructure debt left at handback, and an acquisition whose sources do not cover it. A covered one is "funded_scenario".
+    "blocked_terminal_debt", "funded_scenario", "unfunded_scenario"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -37,7 +42,7 @@ const runwayIdentity = z.object({
   alertDeliveryStatus: z.literal("not_measured"),
   assurance: z.literal("unsupported_complete_workload"),
 });
-const vcIdentity = moneyContext.extend({ modelVersion: z.string() });
+const versionIdentity = moneyContext.extend({ modelVersion: z.string() });
 const vcOutput = z.discriminatedUnion("computationStatus", [
   z.object({ computationStatus: z.literal("computed"), feasibility: z.enum(["feasible", "infeasible_ownership_above_one"]) }),
   z.object({ computationStatus: z.literal("undefined"), reason: z.enum(["no_exit_equity", "full_future_dilution"]) }),
@@ -52,6 +57,20 @@ const startupIdentity = moneyContext.extend({
   assurance: z.literal("unsupported_complete_workload"),
 });
 
+// GF-M48 stops at the first missed mandatory payment and says which terms it would need to go on.
+const debtOutput = z.discriminatedUnion("computationStatus", [
+  z.object({ computationStatus: z.literal("computed"), fundingStatus: z.enum(["covered", "shortfall"]) }),
+  z.object({ computationStatus: z.literal("blocked"), fundingStatus: z.literal("shortfall"), reason: z.literal("DEFAULT_OR_ARREARS_TERMS_REQUIRED") }),
+]);
+
+// GF-M30 reports a status for each indicative price, and none for the offering.
+const ipoOutput = z.object({ model: z.literal("GF-M30"),
+  priceSensitivity: z.array(z.object({ computationStatus: z.enum(["computed", "blocked_fee_funding"]) })).min(1) });
+
+// Where a version's input holds its currency and exponent, when that is not the top level.
+const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
+  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt" };
+
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   if (versionId === "runway-1_0_0") {
     const expected = moneyContext.parse(input.cash);
@@ -62,8 +81,12 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
+  if (versionId === "lease-buy-1_0_0") {
+    checkLeaseBuyOutput(tag, input, output);
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
   if (tag === "vc-valuation-1.0.0") {
-    const summary = vcIdentity.parse(output);
+    const summary = versionIdentity.parse(output);
     if (summary.modelVersion !== tag || summary.currency !== input.currency || summary.minorDigits !== input.minorDigits) {
       throw new Error("valuation_output_identity_mismatch");
     }
@@ -74,9 +97,7 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  const expected = moneyContext.parse(
-    versionId === "fund-cash-model-1_0_0" ? input.plan : versionId === "carve-out-1_0_0" ? input.separation : input,
-  );
+  const expected = moneyContext.parse(moneyInputs[versionId] ? input[moneyInputs[versionId]] : input);
   if (versionId === "startup-1_0_0") {
     const startup = startupIdentity.parse(output);
     if (startup.modelVersion !== tag || startup.currency !== expected.currency || startup.minorDigits !== expected.minorDigits
@@ -85,11 +106,31 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
+  if (versionId === "debt-1_0_0") {
+    const summary = versionIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    const observed = debtOutput.parse(output);
+    return observed.computationStatus === "blocked"
+      ? { status: "blocked", reason: observed.reason } as const
+      : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "ipo-1_0_0") {
+    const summary = versionIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (ipoOutput.parse(output).priceSensitivity.every(price => price.computationStatus === "blocked_fee_funding")) {
+      return { status: "blocked", reason: "blocked_fee_funding" } as const;
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
   const summary = outputIdentity.parse(output);
   if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
     throw new Error("valuation_output_identity_mismatch");
   }
-  return summary.computationStatus === "computed"
+  return summary.computationStatus === "computed" || summary.computationStatus === "funded_scenario"
     ? { status: "passed", reason: "valuation_output_recorded" } as const
     : { status: "blocked", reason: summary.computationStatus } as const;
 }

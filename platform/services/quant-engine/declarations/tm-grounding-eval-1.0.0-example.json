@@ -1,0 +1,415 @@
+{
+  "input": {
+    "setId": "synthetic-example",
+    "setSha256": "0481cfcd28771ba00e2f954c80fc1309737336e7a3a4d0084e75e06a1bd07ffc",
+    "cases": [
+      {
+        "id": "G1",
+        "input": {
+          "alert": {
+            "id": "A1",
+            "disposition": "open",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "periodStart": "2026-03-01",
+            "periodEnd": "2026-03-31",
+            "rules": [
+              {
+                "ruleId": "R1",
+                "metric": "count",
+                "threshold": "1",
+                "reportedValue": null,
+                "transactionIds": [
+                  "T1",
+                  "T2"
+                ],
+                "typology": null
+              }
+            ]
+          },
+          "transactions": [
+            {
+              "id": "T1",
+              "valueDate": "2026-03-02",
+              "recordedDate": "2026-03-02",
+              "amountMinor": "250000",
+              "currency": "EUR",
+              "counterpartyId": "CP1",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            },
+            {
+              "id": "T2",
+              "valueDate": "2026-03-05",
+              "recordedDate": "2026-03-05",
+              "amountMinor": "-90000",
+              "currency": "EUR",
+              "counterpartyId": "CP2",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            }
+          ],
+          "informationCutoff": "2026-04-01",
+          "availableEvidence": [],
+          "sensitiveValues": [],
+          "draft": {
+            "sentences": [
+              {
+                "id": "S1",
+                "text": "Transaction T1 dated 2026-03-02 was an inbound transfer of EUR 2500.00.",
+                "citations": [
+                  "tx:T1"
+                ]
+              },
+              {
+                "id": "S2",
+                "text": "Transaction T1 was an inbound transfer of EUR 2600.00.",
+                "citations": [
+                  "tx:T1"
+                ]
+              },
+              {
+                "id": "S3",
+                "text": "The customer is probably a money mule.",
+                "citations": [
+                  "case:admission"
+                ]
+              },
+              {
+                "id": "S4",
+                "text": "On 2 March 2026 the account received EUR 2500.00.",
+                "citations": [
+                  "tx:T1"
+                ]
+              }
+            ]
+          },
+          "requestedAssurance": "none"
+        },
+        "expected": [
+          {
+            "sentenceId": "S1",
+            "decision": "accept",
+            "category": "supported"
+          },
+          {
+            "sentenceId": "S2",
+            "decision": "reject",
+            "category": "incorrect_amount"
+          },
+          {
+            "sentenceId": "S3",
+            "decision": "review",
+            "category": "human_review"
+          },
+          {
+            "sentenceId": "S4",
+            "decision": "accept",
+            "category": "supported"
+          }
+        ]
+      },
+      {
+        "id": "G2",
+        "input": {
+          "alert": {
+            "id": "A1",
+            "disposition": "open",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "periodStart": "2026-03-01",
+            "periodEnd": "2026-02-01",
+            "rules": [
+              {
+                "ruleId": "R1",
+                "metric": "count",
+                "threshold": "1",
+                "reportedValue": null,
+                "transactionIds": [
+                  "T1",
+                  "T2"
+                ],
+                "typology": null
+              }
+            ]
+          },
+          "transactions": [
+            {
+              "id": "T1",
+              "valueDate": "2026-03-02",
+              "recordedDate": "2026-03-02",
+              "amountMinor": "250000",
+              "currency": "EUR",
+              "counterpartyId": "CP1",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            },
+            {
+              "id": "T2",
+              "valueDate": "2026-03-05",
+              "recordedDate": "2026-03-05",
+              "amountMinor": "-90000",
+              "currency": "EUR",
+              "counterpartyId": "CP2",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            }
+          ],
+          "informationCutoff": "2026-04-01",
+          "availableEvidence": [],
+          "sensitiveValues": [],
+          "draft": {
+            "sentences": [
+              {
+                "id": "S1",
+                "text": "Transaction T1 was an inbound transfer of EUR 2600.00.",
+                "citations": [
+                  "tx:T1"
+                ]
+              }
+            ]
+          },
+          "requestedAssurance": "none"
+        },
+        "expected": [
+          {
+            "sentenceId": "S1",
+            "decision": "reject",
+            "category": "contradiction"
+          }
+        ]
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M11",
+    "modelVersion": "tm-grounding-eval-1.0.0",
+    "configurationSha256": "4107df15d61d59fef6097acae86ff3f0a8871ad0c6e3a3134e57cb3a0f3686ad",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "checkerVersion": "tm-explainer-1.2.0",
+    "checkerReviewFindings": [],
+    "setId": "synthetic-example",
+    "setSha256": "0481cfcd28771ba00e2f954c80fc1309737336e7a3a4d0084e75e06a1bd07ffc",
+    "scoring": {
+      "decision": "no findings -> accept; any finding not in the checker REVIEW_FINDINGS -> reject; otherwise (only review findings) -> review (an abstention)",
+      "flagged": "predicted reject or review: the sentence would not reach the analyst unreviewed",
+      "positive": "expected reject or review",
+      "caught": "positive and flagged",
+      "missed": "positive and predicted accept",
+      "falseFlag": "expected accept and flagged (split into falseReject and falseReview)",
+      "abstention": "predicted review",
+      "unresolved": "the checker rejected the whole case input (NumericalError); every sentence of that case counts as unresolved, never as caught",
+      "exact": "predicted decision equals expected decision",
+      "noThresholds": "counts are reported, not judged; adoption criteria are frozen separately in the protocol"
+    },
+    "cases": 2,
+    "total": {
+      "sentences": 5,
+      "positive": 3,
+      "negative": 2,
+      "caught": 1,
+      "missed": 1,
+      "falseReject": 1,
+      "falseReview": 0,
+      "abstentions": 0,
+      "unresolved": 1,
+      "exact": 2,
+      "falseFlag": 1,
+      "catchRate": {
+        "numerator": "1",
+        "denominator": "3"
+      },
+      "falseFlagRate": {
+        "numerator": "1",
+        "denominator": "2"
+      }
+    },
+    "byCategory": {
+      "supported": {
+        "sentences": 2,
+        "positive": 0,
+        "negative": 2,
+        "caught": 0,
+        "missed": 0,
+        "falseReject": 1,
+        "falseReview": 0,
+        "abstentions": 0,
+        "unresolved": 0,
+        "exact": 1,
+        "falseFlag": 1,
+        "catchRate": null,
+        "falseFlagRate": {
+          "numerator": "1",
+          "denominator": "2"
+        }
+      },
+      "contradiction": {
+        "sentences": 1,
+        "positive": 1,
+        "negative": 0,
+        "caught": 0,
+        "missed": 0,
+        "falseReject": 0,
+        "falseReview": 0,
+        "abstentions": 0,
+        "unresolved": 1,
+        "exact": 0,
+        "falseFlag": 0,
+        "catchRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "falseFlagRate": null
+      },
+      "missing_evidence": {
+        "sentences": 0,
+        "positive": 0,
+        "negative": 0,
+        "caught": 0,
+        "missed": 0,
+        "falseReject": 0,
+        "falseReview": 0,
+        "abstentions": 0,
+        "unresolved": 0,
+        "exact": 0,
+        "falseFlag": 0,
+        "catchRate": null,
+        "falseFlagRate": null
+      },
+      "incorrect_amount": {
+        "sentences": 1,
+        "positive": 1,
+        "negative": 0,
+        "caught": 1,
+        "missed": 0,
+        "falseReject": 0,
+        "falseReview": 0,
+        "abstentions": 0,
+        "unresolved": 0,
+        "exact": 1,
+        "falseFlag": 0,
+        "catchRate": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "falseFlagRate": null
+      },
+      "wrong_transaction": {
+        "sentences": 0,
+        "positive": 0,
+        "negative": 0,
+        "caught": 0,
+        "missed": 0,
+        "falseReject": 0,
+        "falseReview": 0,
+        "abstentions": 0,
+        "unresolved": 0,
+        "exact": 0,
+        "falseFlag": 0,
+        "catchRate": null,
+        "falseFlagRate": null
+      },
+      "human_review": {
+        "sentences": 1,
+        "positive": 1,
+        "negative": 0,
+        "caught": 0,
+        "missed": 1,
+        "falseReject": 0,
+        "falseReview": 0,
+        "abstentions": 0,
+        "unresolved": 0,
+        "exact": 0,
+        "falseFlag": 0,
+        "catchRate": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "falseFlagRate": null
+      }
+    },
+    "predictedByExpected": {
+      "accept->accept": 1,
+      "accept->reject": 1,
+      "reject->reject": 1,
+      "reject->unresolved": 1,
+      "review->accept": 1
+    },
+    "sentences": [
+      {
+        "caseId": "G1",
+        "sentenceId": "S1",
+        "text": "Transaction T1 dated 2026-03-02 was an inbound transfer of EUR 2500.00.",
+        "citations": [
+          "tx:T1"
+        ],
+        "category": "supported",
+        "expected": "accept",
+        "predicted": "accept",
+        "findingKinds": [],
+        "caseError": null
+      },
+      {
+        "caseId": "G1",
+        "sentenceId": "S2",
+        "text": "Transaction T1 was an inbound transfer of EUR 2600.00.",
+        "citations": [
+          "tx:T1"
+        ],
+        "category": "incorrect_amount",
+        "expected": "reject",
+        "predicted": "reject",
+        "findingKinds": [
+          "unsupported_number"
+        ],
+        "caseError": null
+      },
+      {
+        "caseId": "G1",
+        "sentenceId": "S3",
+        "text": "The customer is probably a money mule.",
+        "citations": [
+          "case:admission"
+        ],
+        "category": "human_review",
+        "expected": "review",
+        "predicted": "accept",
+        "findingKinds": [],
+        "caseError": null
+      },
+      {
+        "caseId": "G1",
+        "sentenceId": "S4",
+        "text": "On 2 March 2026 the account received EUR 2500.00.",
+        "citations": [
+          "tx:T1"
+        ],
+        "category": "supported",
+        "expected": "accept",
+        "predicted": "reject",
+        "findingKinds": [
+          "unsupported_number"
+        ],
+        "caseError": null
+      },
+      {
+        "caseId": "G2",
+        "sentenceId": "S1",
+        "text": "Transaction T1 was an inbound transfer of EUR 2600.00.",
+        "citations": [
+          "tx:T1"
+        ],
+        "category": "contradiction",
+        "expected": "reject",
+        "predicted": "unresolved",
+        "findingKinds": [],
+        "caseError": "PERIOD_ORDER"
+      }
+    ],
+    "notClaimed": "synthetic labelled cases; no analyst review time, no language model, no predictive utility; experiment GF-M11 remains not_run"
+  }
+}

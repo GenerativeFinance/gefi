@@ -33,7 +33,7 @@ export type RunFacts = Readonly<{
     services: readonly Readonly<{ name: RunFact; mode: RunFact | null; opens: RunFact | null; today: RunFact }>[];
   }>;
   runner: Readonly<{
-    what: RunFact; closed: RunFact; data: RunFact; uncalled: RunFact; missing: RunFact;
+    what: RunFact; closed: RunFact; data: RunFact; off: RunFact; missing: RunFact;
     /** `model` is named by a version file. Without one, `tested` is the model whose recorded test ran the calculation. */
     entries: readonly Readonly<{ name: string; version: RunFact; model: RunFact | null; tested: RunFact | null; fault: RunFact | null }>[];
   }>;
@@ -53,7 +53,7 @@ const FactsShape: z.ZodType<RunFacts> = z.strictObject({
     services: z.array(z.strictObject({ name: Fact, mode: Fact.nullable(), opens: Fact.nullable(), today: Fact })).min(1),
   }),
   runner: z.strictObject({
-    what: Fact, closed: Fact, data: Fact, uncalled: Fact, missing: Fact,
+    what: Fact, closed: Fact, data: Fact, off: Fact, missing: Fact,
     entries: z.array(z.strictObject({ name: Text, version: Fact, model: Fact.nullable(), tested: Fact.nullable(), fault: Fact.nullable() })).min(1),
   }),
   api: z.array(z.strictObject({ model: Text, id: Fact, version: Fact })),
@@ -209,9 +209,9 @@ export function modelRunState(key: string, facts: RunFacts = RUN_FACTS): ModelRu
       services,
     },
     runner: {
-      ...says("Code exists that starts one calculation from a fixed list in its own closed container. The container gets its input and nothing else: no network, no password and no file of the computer that runs it. It uses made-up data only. Nothing in the platform calls this code yet.",
-        [runner.what, runner.closed, runner.data, runner.uncalled]),
-      missing: says("The code that would give it the platform's jobs is not in the main copy of the code yet.", [runner.missing]),
+      ...says("Code exists that starts one calculation from a fixed list in its own closed container. The container gets its input and nothing else: no network, no password and no file of the computer that runs it. It uses made-up data only. The API can give this code a job only after an operator switches that on, and no deployment does.",
+        [runner.what, runner.closed, runner.data, runner.off]),
+      missing: says("It has not been measured on a hosted system.", [runner.missing]),
       versions: own.map((entry) => entry.version.text),
       own: own.length > 0
         ? says(own.map(({ version, model: declared, fault }) => [
