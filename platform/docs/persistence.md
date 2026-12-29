@@ -93,6 +93,22 @@ and never takes a connection. PostgreSQL's lock still decides between processes,
 
 `tests/database-load.test.ts` proves this through the restricted role, with two repositories standing for two API processes.
 
+### Reading one page instead of everything
+
+A normal request loads all rows of its organisation. `readAs` in `packages/db/src/tenant-reads.ts` loads only the caller's own access
+rows, in a read-only snapshot, and offers named reads for the rest. Reading any other table through it is an error, so a missing table
+cannot look like an empty one. The valuation run history uses it (#2307). The rights are checked on every request, as before.
+
+With 100,000 stored runs for each of two organisations, on one machine with synthetic data:
+
+| One page of 25 | `readAs` | Whole organisation |
+| --- | --- | --- |
+| Rows sent by PostgreSQL | 43 | 400,134 |
+| Data sent | 57 kB | 464 MB |
+| Time | 0.3 s (95% within 0.5 s) | 16 s |
+
+PostgreSQL still looks at every run of the project to find the page. No index was added: with one in page order the planner kept its plan.
+
 Each one rolls the transaction back, so nothing of it is stored. Migrations, restores and exports use their own connections, without
 these limits. A connection pooler must accept these settings when a connection opens, or the API cannot connect.
 
