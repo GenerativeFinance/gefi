@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { MacroThemeLineage } from "@/components/m8/macro-theme-lineage";
+import { ExperimentHistoryView } from "@/components/m8/experiment-history";
 import { ExperimentReceiptReader } from "@/components/m8/experiment-receipt-reader";
 import { CommodityFlowReader } from "@/components/m8/commodity-flow-reader";
 import commodityStudy from "@/lib/m8/fixtures/gfm05-missing-quantity-final.json";
@@ -19,7 +20,11 @@ const example = {
   receipts: [],
 };
 
-export default function ExperimentEvidencePage() {
+type Query = Record<string, string | string[] | undefined>;
+const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : null);
+
+export default async function ExperimentEvidencePage({ searchParams }: { searchParams: Promise<Query> }) {
+  const { project, result } = await searchParams;
   return (
     <Shell active="evidence" crumbs={["Evidence", "Experiment receipts"]}>
       <div className="ph">
@@ -31,6 +36,7 @@ export default function ExperimentEvidencePage() {
           </p>
         </div>
       </div>
+      {(project !== undefined || result !== undefined) && <ExperimentHistoryView projectId={one(project)} resultId={one(result)} />}
       <a className="btn" href="#macro-theme-lineage">Inspect synthetic macro theme sources</a>
       <ExperimentReceiptReader example={example} fixtures={fixtures} termExamples={termExamples.outputs.map(item => ({ id: item.id, bundle: item.bundle }))} />
       <MacroThemeLineage />
