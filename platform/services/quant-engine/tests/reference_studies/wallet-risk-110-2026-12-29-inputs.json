@@ -1,0 +1,1889 @@
+{
+ "profile": "wallet-risk-110-2026-12-29",
+ "module": "wallet_risk_110",
+ "entry": "wallet_risk",
+ "cases": [
+  {
+   "id": "nothing_found",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The only label belongs to address 9, which has no transfer. 500 came in, all from an address without a label.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "manualReviewRequired",
+     "expected": false
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": []
+    },
+    {
+     "path": "openPoints",
+     "expected": []
+    },
+    {
+     "path": "reasonCodes",
+     "expected": []
+    },
+    {
+     "path": "dimensions.0.exposureState",
+     "expected": "none"
+    },
+    {
+     "path": "resultMeaning",
+     "expected": "no_finding_is_no_clearance"
+    },
+    {
+     "path": "inboundReconciliation",
+     "expected": {
+      "finalizedInboundBaseUnits": "500",
+      "attributedCounterpartyBaseUnits": "0",
+      "unattributedCounterpartyBaseUnits": "500",
+      "dustExcludedBaseUnits": "0"
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_direct_hit",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000002"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Address 2 is on the list and paid 500.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "applied_label"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": []
+    },
+    {
+     "path": "reasonCodes",
+     "expected": [
+      "SANCTIONS_DIRECT_INBOUND_OBSERVED_ATTRIBUTION"
+     ]
+    },
+    {
+     "path": "dimensions.0.inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution",
+     "expected": "500"
+    }
+   ]
+  },
+  {
+   "id": "an_old_sanctions_label",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000002"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2025-11-30"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "From 30 November 2025 to 1 December 2026 there are 366 days, one more than the limit. The label is not applied, and the hit stays visible.",
+   "checks": [
+    {
+     "path": "reasonCodes",
+     "expected": []
+    },
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "label_or_transfer_left_out"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": [
+      {
+       "cause": "label_older_than_limit",
+       "category": "sanctions",
+       "direction": "inbound",
+       "counterparty": "0x0000000000000000000000000000000000000002",
+       "minimumHops": 1,
+       "labelId": "L1",
+       "basis": "observed_attribution"
+      }
+     ]
+    },
+    {
+     "path": "labelDecisions",
+     "expected": [
+      {
+       "labelId": "L1",
+       "category": "sanctions",
+       "basis": "observed_attribution",
+       "status": "excluded_stale",
+       "ageDays": 366
+      },
+      {
+       "labelId": "far",
+       "category": "sanctions",
+       "basis": "observed_attribution",
+       "status": "applied",
+       "ageDays": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "many_small_transfers",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "s0",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "9",
+      "blockNumber": 104,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000068",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "s1",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "9",
+      "blockNumber": 104,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000068",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "s2",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "9",
+      "blockNumber": 104,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000068",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000004"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Three payments of 9 are each below the limit of 10. Together they are 27.",
+   "checks": [
+    {
+     "path": "reasonCodes",
+     "expected": []
+    },
+    {
+     "path": "inboundReconciliation.dustExcludedBaseUnits",
+     "expected": "27"
+    },
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "label_or_transfer_left_out"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": [
+      {
+       "cause": "transfer_below_dust_threshold",
+       "category": "sanctions",
+       "direction": "inbound",
+       "counterparty": "0x0000000000000000000000000000000000000004",
+       "minimumHops": 1,
+       "labelId": "L1",
+       "basis": "observed_attribution"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_transfer_of_nothing",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "z",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "0",
+      "blockNumber": 104,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000068",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000004"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Anyone can send a transfer of 0 to any address, so it proves nothing.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": false
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": []
+    },
+    {
+     "path": "openPoints",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "a_transfer_that_is_not_final",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "new",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "70",
+      "blockNumber": 110,
+      "blockHash": "000000000000000000000000000000000000000000000000000000000000006e",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000004"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Block 110 has 120 - 110 + 1 = 11 confirmations, and 12 are needed.",
+   "checks": [
+    {
+     "path": "reasonCodes",
+     "expected": []
+    },
+    {
+     "path": "excludedTransfers",
+     "expected": [
+      {
+       "transferId": "new",
+       "reason": "unfinalized",
+       "amountBaseUnits": "70"
+      }
+     ]
+    },
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "label_or_transfer_left_out"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": [
+      {
+       "cause": "transfer_not_final",
+       "category": "sanctions",
+       "direction": "inbound",
+       "counterparty": "0x0000000000000000000000000000000000000004",
+       "minimumHops": 1,
+       "labelId": "L1",
+       "basis": "observed_attribution"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_weak_cluster_link",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L2",
+      "chain": "ethereum",
+      "target": {
+       "type": "cluster",
+       "value": "C1"
+      },
+      "category": "mixer",
+      "basis": "inferred_cluster",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [
+     {
+      "clusterId": "C1",
+      "chain": "ethereum",
+      "members": [
+       "0x0000000000000000000000000000000000000003",
+       "0x0000000000000000000000000000000000000007"
+      ],
+      "heuristic": "co_spend",
+      "confidencePpm": 799999,
+      "sourceId": "list-b",
+      "observedOn": "2026-10-01"
+     }
+    ],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Address 3 belongs to the cluster with 79.9999 percent, and 80 are needed.",
+   "checks": [
+    {
+     "path": "reasonCodes",
+     "expected": []
+    },
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "label_or_transfer_left_out"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": [
+      {
+       "cause": "cluster_link_below_confidence",
+       "category": "mixer",
+       "direction": "outbound",
+       "counterparty": "0x0000000000000000000000000000000000000003",
+       "minimumHops": 1,
+       "labelId": "L2",
+       "basis": "inferred_cluster"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "two_reasons_at_once",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "s",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "9",
+      "blockNumber": 104,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000068",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000004"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2025-01-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The payment is small and the label is old. Leaving out one of the two rules would still hide it.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "label_or_transfer_left_out"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": [
+      {
+       "cause": "several_rules_together",
+       "category": "sanctions",
+       "direction": "inbound",
+       "counterparty": "0x0000000000000000000000000000000000000004",
+       "minimumHops": 1,
+       "labelId": "L1",
+       "basis": "observed_attribution"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_shorter_way",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "a",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000002",
+      "amountBaseUnits": "400",
+      "blockNumber": 101,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000065",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "s",
+      "from": "0x0000000000000000000000000000000000000004",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "9",
+      "blockNumber": 104,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000068",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000004"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Address 4 reaches the wallet through address 2, and with a small payment also directly. The direct way is an open point.",
+   "checks": [
+    {
+     "path": "reasonCodes",
+     "expected": [
+      "SANCTIONS_INDIRECT_INBOUND_OBSERVED_ATTRIBUTION"
+     ]
+    },
+    {
+     "path": "dimensions.0.inbound.nearestHops",
+     "expected": 2
+    },
+    {
+     "path": "dimensions.0.inbound.indirectLargestSinglePathUpperBoundBaseUnits",
+     "expected": "400"
+    },
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "applied_label",
+      "label_or_transfer_left_out"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": [
+      {
+       "cause": "transfer_below_dust_threshold",
+       "category": "sanctions",
+       "direction": "inbound",
+       "counterparty": "0x0000000000000000000000000000000000000004",
+       "minimumHops": 1,
+       "labelId": "L1",
+       "basis": "observed_attribution"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "an_old_label_of_the_wallet",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000001"
+      },
+      "category": "scam",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2024-12-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The wallet itself was reported two years ago.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "label_or_transfer_left_out"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": [
+      {
+       "cause": "label_older_than_limit",
+       "category": "scam",
+       "direction": "subject",
+       "counterparty": "0x0000000000000000000000000000000000000001",
+       "minimumHops": 0,
+       "labelId": "L1",
+       "basis": "observed_attribution"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_label_that_was_withdrawn",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     },
+     {
+      "labelId": "L1",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000002"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2025-01-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [
+     {
+      "labelId": "L1",
+      "retractedOn": "2026-06-01",
+      "sourceId": "list-a",
+      "rationale": "Wrong address"
+     }
+    ],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The source withdrew the label, so it is no hit, however old it is.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": false
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": []
+    },
+    {
+     "path": "openPoints",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "money_from_another_chain",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "bridge_in",
+      "counterpartChain": "polygon"
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The money came through a bridge, and nobody followed it.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "bridge_not_traced"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": []
+    },
+    {
+     "path": "unresolvedBridgeBoundaries.0.counterpartChain",
+     "expected": "polygon"
+    }
+   ]
+  },
+  {
+   "id": "no_label_at_all",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Without a label nothing can be found.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "no_label_applied"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "labels_of_another_chain",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "L1",
+      "chain": "polygon",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000002"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The same address on another chain is another account, so no label applies.",
+   "checks": [
+    {
+     "path": "manualReviewRequired",
+     "expected": true
+    },
+    {
+     "path": "manualReviewReasons",
+     "expected": [
+      "no_label_applied"
+     ]
+    },
+    {
+     "path": "openPoints",
+     "expected": []
+    },
+    {
+     "path": "labelDecisions.0.status",
+     "expected": "excluded_other_chain_address_reuse"
+    }
+   ]
+  },
+  {
+   "id": "mixed_case_address",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0xAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAbAb",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The checksum in the letter case is not checked, so the address is refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "ADDRESS_CASE_UNSUPPORTED"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+     "fromBlock": 100,
+     "toBlock": 110
+    },
+    "finality": {
+     "headBlock": 120,
+     "confirmations": 12
+    },
+    "canonicalBlocks": {
+     "100": "0000000000000000000000000000000000000000000000000000000000000064",
+     "101": "0000000000000000000000000000000000000000000000000000000000000065",
+     "102": "0000000000000000000000000000000000000000000000000000000000000066",
+     "103": "0000000000000000000000000000000000000000000000000000000000000067",
+     "104": "0000000000000000000000000000000000000000000000000000000000000068",
+     "105": "0000000000000000000000000000000000000000000000000000000000000069",
+     "106": "000000000000000000000000000000000000000000000000000000000000006a",
+     "107": "000000000000000000000000000000000000000000000000000000000000006b",
+     "108": "000000000000000000000000000000000000000000000000000000000000006c",
+     "109": "000000000000000000000000000000000000000000000000000000000000006d",
+     "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+     {
+      "id": "t1",
+      "from": "0x0000000000000000000000000000000000000002",
+      "to": "0x0000000000000000000000000000000000000001",
+      "amountBaseUnits": "500",
+      "blockNumber": 103,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+      "kind": "transfer",
+      "counterpartChain": null
+     },
+     {
+      "id": "t2",
+      "from": "0x0000000000000000000000000000000000000001",
+      "to": "0x0000000000000000000000000000000000000003",
+      "amountBaseUnits": "300",
+      "blockNumber": 105,
+      "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+      "kind": "transfer",
+      "counterpartChain": null
+     }
+    ],
+    "labels": [
+     {
+      "labelId": "far",
+      "chain": "ethereum",
+      "target": {
+       "type": "address",
+       "value": "0x0000000000000000000000000000000000000009"
+      },
+      "category": "sanctions",
+      "basis": "observed_attribution",
+      "sourceId": "list-a",
+      "observedOn": "2026-11-01"
+     }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+     "maxHops": 2,
+     "dustThresholdBaseUnits": "10",
+     "maxLabelAgeDays": 365,
+     "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
