@@ -345,10 +345,11 @@ test("a use that the file of any declared version forbids is shown with its vers
   const added = `${DECLARATIONS_FOLDER}/accountability/${trend.version.file}`;
   const later = buildModelRecord(entry("GF-M51"), picks.models["GF-M51"], (path) => path === added ? Buffer.from('{"prohibitedUses":["Orders."]}') : read(path));
   assert.deepEqual([later.prohibitedUse.items[0].text, later.sources[later.prohibitedUse.items[0].source].path], ["Orders.", added]);
-  assert.equal(otherVersionNote(trend.otherProhibitedUse[0].versions), "The file of trend-following-1.1.0, another version of this model, forbids these uses.");
+  assert.equal(otherVersionNote(trend.otherProhibitedUse[0].versions), "The files of trend-following-1.1.0 and trend-following-1.2.0, other versions of this model, forbid these uses.");
   // Versions that forbid the same uses share one list.
   for (const { id, otherProhibitedUse } of records) assert.equal(new Set(otherProhibitedUse.map(({ items }) => items.map(({ text }) => text).join("\n"))).size, otherProhibitedUse.length, id);
   assert.ok(record("GF-M13").otherProhibitedUse.some(({ versions }) => versions.length > 1));
+  assert.equal(otherVersionNote(["a-1.1.0"]), "The file of a-1.1.0, another version of this model, forbids these uses.");
   assert.equal(otherVersionNote(["a-1.0.0", "a-1.1.0", "b-1.0.0"]), "The files of a-1.0.0, a-1.1.0 and b-1.0.0, other versions of this model, forbid these uses.");
 });
 

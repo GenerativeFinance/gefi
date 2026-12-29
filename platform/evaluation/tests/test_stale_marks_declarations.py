@@ -8,8 +8,8 @@ import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-ENGINE = Path(__file__).resolve().parents[1]
-PLATFORM = ENGINE.parents[1]
+PLATFORM = Path(__file__).resolve().parents[2]
+ENGINE = PLATFORM / 'services/quant-engine'
 sys.path[:0] = [str(ENGINE), str(ENGINE / 'tests')]
 
 import build_stale_marks_declarations as builder  # noqa: E402

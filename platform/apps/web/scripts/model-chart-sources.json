@@ -5659,7 +5659,7 @@
         "markets": {"path": "platform/evaluation/results/gfm51-trend-following/provenance-retrieval.json"},
         "rolls": {"path": "platform/evaluation/results/gfm51-roll-development/summary.json"},
         "rollRun": {"path": "platform/evaluation/results/gfm51-roll-development/development-1.json"},
-        "declared": {"path": "platform/services/quant-engine/declarations/trend-following-1.1.0.json", "names": "experimentId"}
+        "declared": {"path": "platform/services/quant-engine/declarations/trend-following-1.2.0.json", "names": "experimentId"}
       },
       "units": {
         "gain per year divided by the size of its yearly ups and downs": ["final:metrics[\"sharpe-difference\"].unit"],
@@ -5682,7 +5682,7 @@
           "id": "rule-and-holding",
           "title": "Following the trend compared with simply holding",
           "shows": "The average result of the trend rule and of simply holding, for made-up markets with trends and for made-up markets without any trend.",
-          "doesNotShow": "It does not show real markets, where trends are weaker and change over time, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show real markets, where trends are weaker and change over time, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {"label": "Kind of market", "kind": "name", "names": {"trend": "Markets built with trends", "null": "Markets without any trend"}},
@@ -5701,7 +5701,7 @@
           "id": "difference-by-market",
           "title": "Trend rule minus simply holding, for each made-up market with trends",
           "shows": "For each made-up market with trends in the first run, which had chosen another trend rule than the final run, how much better or worse that rule did than simply holding, where a bar below zero means worse.",
-          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {"label": "Made-up market", "kind": "step"},
@@ -5727,7 +5727,7 @@
           "id": "difference-by-market-without-trend",
           "title": "Trend rule minus simply holding, for each made-up market without any trend",
           "shows": "For each made-up market without any trend in the first run, which had chosen another trend rule than the final run, how much better or worse that rule did than simply holding, where a bar below zero means worse.",
-          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {"label": "Made-up market", "kind": "step"},
@@ -5755,7 +5755,7 @@
           "id": "rules-tried",
           "title": "Trend rules that were tried before one was chosen",
           "shows": "The average result of each trend rule on the made-up markets that were kept for choosing, where the rule with the highest result was taken.",
-          "doesNotShow": "It does not show how the other rules would have done in the final test, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show how the other rules would have done in the final test, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {
