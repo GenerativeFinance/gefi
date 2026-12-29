@@ -1,0 +1,285 @@
+{
+  "model": "GF-M85",
+  "module": "gefi_quant/wallet_risk_110.py",
+  "producerVersion": "wallet-risk-1.1.0",
+  "note": "Rules of this version.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "wallet_risk_110.py",
+      "old": "VERSION = 'wallet-risk-1.1.0'",
+      "new": "VERSION = 'wallet-risk-1.1.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "old-labels-unseen",
+      "rule": "an old label is an open point",
+      "file": "wallet_risk_110.py",
+      "old": "{**label, 'observedOn': c['asOfDate']}",
+      "new": "label",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_lifting_all_rules_never_tightens_one",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "age-limit-inclusive",
+      "rule": "only a label older than the limit is lifted",
+      "file": "wallet_risk_110.py",
+      "old": ".days > limit",
+      "new": ".days < limit",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_label_from_the_future_is_no_open_point",
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_lifting_all_rules_never_tightens_one",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "withdrawn-labels-return",
+      "rule": "a withdrawn label is no open point",
+      "file": "wallet_risk_110.py",
+      "old": "return {**c, 'labels': [",
+      "new": "return {**c, 'retractions': [], 'labels': [",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "future-labels-return",
+      "rule": "a label from the future is no open point",
+      "file": "wallet_risk_110.py",
+      "old": ".days > limit",
+      "new": ".days != limit",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_label_from_the_future_is_no_open_point"
+      ]
+    },
+    {
+      "id": "small-transfers-unseen",
+      "rule": "a small transfer is an open point",
+      "file": "wallet_risk_110.py",
+      "old": "str(min(1, int(c['policy']['dustThresholdBaseUnits'])))",
+      "new": "c['policy']['dustThresholdBaseUnits']",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review",
+        "test_wallet_risk_110.WalletRisk110.test_two_rules_that_each_hide_a_way"
+      ]
+    },
+    {
+      "id": "transfers-of-nothing-count",
+      "rule": "a transfer of 0 proves nothing",
+      "file": "wallet_risk_110.py",
+      "old": "str(min(1, int(c['policy']['dustThresholdBaseUnits'])))",
+      "new": "'0'",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "dust-limit-raised",
+      "rule": "lifting a rule never tightens it",
+      "file": "wallet_risk_110.py",
+      "old": "str(min(1, int(c['policy']['dustThresholdBaseUnits'])))",
+      "new": "'1'",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_lifting_all_rules_never_tightens_one"
+      ]
+    },
+    {
+      "id": "not-final-unseen",
+      "rule": "a transfer that is not final is an open point",
+      "file": "wallet_risk_110.py",
+      "old": "'confirmations': 1}",
+      "new": "'confirmations': c['finality']['confirmations']}",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_lifting_all_rules_never_tightens_one",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review",
+        "test_wallet_risk_110.WalletRisk110.test_two_rules_that_each_hide_a_way"
+      ]
+    },
+    {
+      "id": "weak-links-unseen",
+      "rule": "a weak cluster link is an open point",
+      "file": "wallet_risk_110.py",
+      "old": "'minClusterConfidencePpm': 0}",
+      "new": "'minClusterConfidencePpm': c['policy']['minClusterConfidencePpm']}",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_weak_link_to_the_wallet_itself",
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "wallet-itself-unseen",
+      "rule": "a label of the wallet itself counts",
+      "file": "wallet_risk_110.py",
+      "old": "            hits.setdefault((label['category'], 'subject', c['subjectAddress']), (0, label['labelId'], label['basis']))",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_weak_link_to_the_wallet_itself",
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "cluster-of-the-wallet-unseen",
+      "rule": "a cluster can hold the wallet itself",
+      "file": "wallet_risk_110.py",
+      "old": "(members[target] if label['target']['type'] == 'cluster' else [target])",
+      "new": "[target]",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_weak_link_to_the_wallet_itself"
+      ]
+    },
+    {
+      "id": "unapplied-label-of-the-wallet",
+      "rule": "only an applied label counts",
+      "file": "wallet_risk_110.py",
+      "old": "label['labelId'] in applied and ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_weak_link_to_the_wallet_itself",
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "only-inbound",
+      "rule": "both directions count",
+      "file": "wallet_risk_110.py",
+      "old": "DIRECTIONS = ('inbound', 'outbound')",
+      "new": "DIRECTIONS = ('inbound',)",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "rules-one-by-one-only",
+      "rule": "two rules can hide one hit together",
+      "file": "wallet_risk_110.py",
+      "old": ", (TOGETHER, everything)]",
+      "new": "]",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_lifting_all_rules_never_tightens_one",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "together-repeats",
+      "rule": "a point is named once",
+      "file": "wallet_risk_110.py",
+      "old": "any(\n                    (p['category']",
+      "new": "any(\n                    False and (p['category']",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_weak_link_to_the_wallet_itself",
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_two_rules_that_each_hide_a_way"
+      ]
+    },
+    {
+      "id": "nearer-way-unseen",
+      "rule": "a nearer way is an open point",
+      "file": "wallet_risk_110.py",
+      "old": "(seen is None or hops < seen[0])",
+      "new": "seen is None",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "known-hits-again",
+      "rule": "a known hit is no open point",
+      "file": "wallet_risk_110.py",
+      "old": "hops < seen[0]",
+      "new": "hops <= seen[0]",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_a_policy_without_a_dust_limit_stays_as_it_is",
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "review-without-open-points",
+      "rule": "an open point asks for a review",
+      "file": "wallet_risk_110.py",
+      "old": "('label_or_transfer_left_out', points)",
+      "new": "('label_or_transfer_left_out', [])",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "review-without-bridge",
+      "rule": "a bridge asks for a review",
+      "file": "wallet_risk_110.py",
+      "old": "('bridge_not_traced', result['unresolvedBridgeBoundaries'])",
+      "new": "('bridge_not_traced', [])",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "review-without-labels",
+      "rule": "no label asks for a review",
+      "file": "wallet_risk_110.py",
+      "old": "not any(row['status'] == 'applied' for row in result['labelDecisions'])",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "supplied-is-applied",
+      "rule": "a supplied label need not apply",
+      "file": "wallet_risk_110.py",
+      "old": "not any(row['status'] == 'applied' for row in result['labelDecisions'])",
+      "new": "not result['labelDecisions']",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_earlier_version_asked_for_no_review"
+      ]
+    },
+    {
+      "id": "lists-in-given-order",
+      "rule": "the order of a list has no meaning",
+      "file": "wallet_risk_110.py",
+      "old": "return sorted(rows, key=lambda row: row[key])",
+      "new": "return rows",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_every_hand_check_holds",
+        "test_wallet_risk_110.WalletRisk110.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "malformed-rows",
+      "rule": "rows without an id are refused",
+      "file": "wallet_risk_110.py",
+      "old": "if not isinstance(rows, list) or not all(",
+      "new": "if False and not all(",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_refusals"
+      ]
+    },
+    {
+      "id": "missing-lists",
+      "rule": "a missing list is refused",
+      "file": "wallet_risk_110.py",
+      "old": "not set(ORDER) <= set(c)",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_wallet_risk_110.WalletRisk110.test_refusals"
+      ]
+    }
+  ]
+}

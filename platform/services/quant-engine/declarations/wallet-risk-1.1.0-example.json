@@ -1,0 +1,388 @@
+{
+  "scope": "Observed wallet-risk-1.1.0 output on a synthetic case of its reference study. Not an independent oracle.",
+  "input": {
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "asset": {
+      "symbol": "USDC",
+      "decimals": 6
+    },
+    "asOfDate": "2026-12-01",
+    "blockRange": {
+      "fromBlock": 100,
+      "toBlock": 110
+    },
+    "finality": {
+      "headBlock": 120,
+      "confirmations": 12
+    },
+    "canonicalBlocks": {
+      "100": "0000000000000000000000000000000000000000000000000000000000000064",
+      "101": "0000000000000000000000000000000000000000000000000000000000000065",
+      "102": "0000000000000000000000000000000000000000000000000000000000000066",
+      "103": "0000000000000000000000000000000000000000000000000000000000000067",
+      "104": "0000000000000000000000000000000000000000000000000000000000000068",
+      "105": "0000000000000000000000000000000000000000000000000000000000000069",
+      "106": "000000000000000000000000000000000000000000000000000000000000006a",
+      "107": "000000000000000000000000000000000000000000000000000000000000006b",
+      "108": "000000000000000000000000000000000000000000000000000000000000006c",
+      "109": "000000000000000000000000000000000000000000000000000000000000006d",
+      "110": "000000000000000000000000000000000000000000000000000000000000006e"
+    },
+    "transfers": [
+      {
+        "id": "a",
+        "from": "0x0000000000000000000000000000000000000004",
+        "to": "0x0000000000000000000000000000000000000002",
+        "amountBaseUnits": "400",
+        "blockNumber": 101,
+        "blockHash": "0000000000000000000000000000000000000000000000000000000000000065",
+        "kind": "transfer",
+        "counterpartChain": null
+      },
+      {
+        "id": "t1",
+        "from": "0x0000000000000000000000000000000000000002",
+        "to": "0x0000000000000000000000000000000000000001",
+        "amountBaseUnits": "500",
+        "blockNumber": 103,
+        "blockHash": "0000000000000000000000000000000000000000000000000000000000000067",
+        "kind": "transfer",
+        "counterpartChain": null
+      },
+      {
+        "id": "t2",
+        "from": "0x0000000000000000000000000000000000000001",
+        "to": "0x0000000000000000000000000000000000000003",
+        "amountBaseUnits": "300",
+        "blockNumber": 105,
+        "blockHash": "0000000000000000000000000000000000000000000000000000000000000069",
+        "kind": "transfer",
+        "counterpartChain": null
+      },
+      {
+        "id": "s",
+        "from": "0x0000000000000000000000000000000000000004",
+        "to": "0x0000000000000000000000000000000000000001",
+        "amountBaseUnits": "9",
+        "blockNumber": 104,
+        "blockHash": "0000000000000000000000000000000000000000000000000000000000000068",
+        "kind": "transfer",
+        "counterpartChain": null
+      }
+    ],
+    "labels": [
+      {
+        "labelId": "far",
+        "chain": "ethereum",
+        "target": {
+          "type": "address",
+          "value": "0x0000000000000000000000000000000000000009"
+        },
+        "category": "sanctions",
+        "basis": "observed_attribution",
+        "sourceId": "list-a",
+        "observedOn": "2026-11-01"
+      },
+      {
+        "labelId": "L1",
+        "chain": "ethereum",
+        "target": {
+          "type": "address",
+          "value": "0x0000000000000000000000000000000000000004"
+        },
+        "category": "sanctions",
+        "basis": "observed_attribution",
+        "sourceId": "list-a",
+        "observedOn": "2026-11-01"
+      }
+    ],
+    "clusters": [],
+    "retractions": [],
+    "policy": {
+      "maxHops": 2,
+      "dustThresholdBaseUnits": "10",
+      "maxLabelAgeDays": 365,
+      "minClusterConfidencePpm": 800000
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M85",
+    "modelVersion": "wallet-risk-1.1.0",
+    "configurationSha256": "f37e454fbfac482a5c7147a9a40ddbcf368a677df11361996bce30a8f58659a1",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "chain": "ethereum",
+    "subjectAddress": "0x0000000000000000000000000000000000000001",
+    "addressValidation": "evm_lowercase_hex_format_no_checksum",
+    "asset": {
+      "symbol": "USDC",
+      "decimals": 6
+    },
+    "amountUnit": "token_base_units_integer_string",
+    "graphCutoff": {
+      "asOfDate": "2026-12-01",
+      "fromBlock": 100,
+      "toBlock": 110,
+      "headBlock": 120,
+      "confirmations": 12,
+      "canonicalBlocksSha256": "1de06a595383c50f00869dfd3c45419c50b3d7ab0e494b1a0325e3d66c44aac1",
+      "includedTransferGraphSha256": "23afeb2940ee567f4877337e65b3e2752467289ed43673cf6e58cac1a29dcae2"
+    },
+    "computationStatus": "computed_provisional",
+    "exposurePolicy": "direct_observed_amounts_exact_indirect_single_path_time_ordered_bottleneck_upper_bound",
+    "dimensions": [
+      {
+        "category": "sanctions",
+        "inbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": 2,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "400",
+          "sources": [
+            {
+              "counterparty": "0x0000000000000000000000000000000000000004",
+              "minimumHops": 2,
+              "evidencePath": [
+                "a",
+                "t1"
+              ],
+              "evidencePathUpperBoundBaseUnits": "400",
+              "largestSinglePathUpperBoundBaseUnits": "400",
+              "attribution": {
+                "labelId": "L1",
+                "category": "sanctions",
+                "basis": "observed_attribution",
+                "sourceId": "list-a",
+                "observedOn": "2026-11-01",
+                "ageDays": 30,
+                "clusterId": null,
+                "clusterHeuristic": null,
+                "clusterConfidencePpm": null
+              }
+            }
+          ]
+        },
+        "outbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "exposureState": "indirect"
+      },
+      {
+        "category": "mixer",
+        "inbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "outbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "exposureState": "none"
+      },
+      {
+        "category": "darknet_market",
+        "inbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "outbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "exposureState": "none"
+      },
+      {
+        "category": "scam",
+        "inbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "outbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "exposureState": "none"
+      },
+      {
+        "category": "stolen_funds",
+        "inbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "outbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "exposureState": "none"
+      },
+      {
+        "category": "ransomware",
+        "inbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "outbound": {
+          "directTransferCount": 0,
+          "directObservedBaseUnitsByAttributionBasis": {
+            "verified_identity": "0",
+            "observed_attribution": "0",
+            "inferred_cluster": "0"
+          },
+          "nearestHops": null,
+          "indirectLargestSinglePathUpperBoundBaseUnits": "0",
+          "sources": []
+        },
+        "exposureState": "none"
+      }
+    ],
+    "reasonCodes": [
+      "SANCTIONS_INDIRECT_INBOUND_OBSERVED_ATTRIBUTION"
+    ],
+    "reviewQueue": [
+      {
+        "reasonCode": "SANCTIONS_INDIRECT_INBOUND_OBSERVED_ATTRIBUTION",
+        "decision": "manual_review_required"
+      }
+    ],
+    "manualReviewRequired": true,
+    "inboundReconciliation": {
+      "finalizedInboundBaseUnits": "500",
+      "attributedCounterpartyBaseUnits": "0",
+      "unattributedCounterpartyBaseUnits": "500",
+      "dustExcludedBaseUnits": "9"
+    },
+    "excludedTransfers": [
+      {
+        "transferId": "s",
+        "reason": "dust_below_threshold",
+        "amountBaseUnits": "9"
+      }
+    ],
+    "unresolvedBridgeBoundaries": [],
+    "labelDecisions": [
+      {
+        "labelId": "L1",
+        "category": "sanctions",
+        "basis": "observed_attribution",
+        "status": "applied",
+        "ageDays": 30
+      },
+      {
+        "labelId": "far",
+        "category": "sanctions",
+        "basis": "observed_attribution",
+        "status": "applied",
+        "ageDays": 30
+      }
+    ],
+    "uncertainClusterLinks": [],
+    "attributionFreshness": {
+      "appliedLabelCount": 2,
+      "oldestAppliedAgeDays": 30,
+      "maximumPermittedAgeDays": 365
+    },
+    "graphWork": {
+      "pathExpansions": 3,
+      "limit": 200000
+    },
+    "compositeScore": null,
+    "compositeScorePolicy": "not_supplied_no_reviewed_aggregation_policy",
+    "intentDetermination": "not_assessed_graph_proximity_is_not_intent_or_identity",
+    "travelRuleReadiness": "not_assessed_separate_operational_workflow",
+    "labelPrecisionRecall": "not_run_permitted_ground_truth_required",
+    "openPoints": [
+      {
+        "cause": "transfer_below_dust_threshold",
+        "category": "sanctions",
+        "direction": "inbound",
+        "counterparty": "0x0000000000000000000000000000000000000004",
+        "minimumHops": 1,
+        "labelId": "L1",
+        "basis": "observed_attribution"
+      }
+    ],
+    "manualReviewReasons": [
+      "applied_label",
+      "label_or_transfer_left_out"
+    ],
+    "resultMeaning": "no_finding_is_no_clearance"
+  }
+}

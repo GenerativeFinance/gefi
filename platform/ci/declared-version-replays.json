@@ -1530,6 +1530,13 @@
    "test": "services/quant-engine/declaration-tests/test_vol_arb_width_declaration.py::VolArbWidthDeclaration.test_schemas_and_worked_example"
   },
   {
+   "version": "wallet-risk-1.1.0",
+   "entry": "gefi_quant.wallet_risk_110.wallet_risk",
+   "evidence": "services/quant-engine/tests/reference_studies/wallet-risk-110-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_wallet_risk_110_declaration.py::WalletRisk110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "waterfall-1.0.0",
    "entry": "gefi_quant.waterfall.distribute_waterfall",
    "evidence": "services/quant-engine/tests/reference_studies/waterfall-s04-2026-12-04-observed.json",
