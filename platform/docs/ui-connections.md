@@ -253,42 +253,36 @@ These are the words on the page, or the start of them.
 
 ## Designs that are not complete
 
-One row for each design issue that was open on 27 December 2026. "Waits for" says what has to happen first. The script checks that each page
+One row for each design issue that was open on 29 December 2026. "Waits for" says what has to happen first. The script checks that each page
 exists. It does not check the rest of a row, so read the issue before you start.
 
 | Issue | Pages | Still missing | Waits for |
 | --- | --- | --- | --- |
 | #82 | `/workspace/models`, `/workspace/runs` | Saved scenarios. /models and /scenarios show examples. | a service route: one that stores scenarios of a project version |
 | #83 | `/reviews/record`, `/reviews/bundle` | Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure. | can be built now: after #2200, which changes the same page |
-| #85 | `/data/uploads`, `/workspace/datasets` | Allow an accepted file for a cash model. /data/rights is a preview in the browser. | an open pull request: #2240, #2243, #2220 |
+| #85 | `/data/uploads`, `/workspace/datasets` | Allow an accepted file for a cash model. /data/rights is a preview in the browser. | an open pull request: #2252. #2240 has the same work and shows as merged, but into another branch |
 | #90 | `/funding/payouts` | Reward receipts, contribution evaluation and payouts. | an owner decision: payment operation, approver and rail |
 | #92 | none | Rights decisions for the source register; no reviewer is named. | a person or reviewer |
-| #94 | `/venture-round-pack`, `/workspace/runs`, `/reviews/bundle` | The older journey from the model builder to the report keeps its runs in the browser tab. | an open pull request: #2169 |
+| #94 | `/venture-round-pack`, `/workspace/runs`, `/reviews/bundle` | The older journey from the model builder to the report keeps its runs in the browser tab. | can be built now: connect that journey to stored runs, or point it to /venture-round-pack |
 | #95 | `/workspace/access`, `/sign-in`, `/join` | Show a missing profile as its own state. The service gives it the same answer as no membership. | a service route: a separate answer from the access service |
-| #96 | `/design-system` | No service is needed. Keyboard focus and lost addresses remain. | an open pull request: #2208, #1937 |
+| #96 | `/design-system` | No service is needed. Pages for lost addresses remain. | an open pull request: #1937 |
 | #98 | `/reviews/bundle`, `/reviews/cash`, `/reviews/record` | The packet and the AI findings on /reviews are examples. No review provider is configured. | a service route: for AI findings |
 | #99 | `/reports/scenario-narratives` | Set up and sample generated scenarios; quantiles and paths. | a service route: runs are compared on /workspace/models and /workspace/runs |
 | #100 | `/data/uploads` | Register a provider, connect it, renew its credentials, share and measure use. | a service route |
 | #101 | `/workspace/runs` | /evidence calls no service. Proof receipts and the privacy budget are not shown. | an owner decision: federation and privacy claims are deferred |
 | #102 | `/federations` | Setup, readiness, rounds and recovery. | an owner decision: deferred until a consortium exists |
-| #103 | `/evaluation`, `/evaluation/evidence` | Backtests of a project; the recorded experiment results of a project. | an open pull request: #2051, #2237; the experiment list can be built now |
+| #103 | `/evaluation`, `/evaluation/evidence` | Backtests of a project. A stored result opens on /evidence/experiment, but no service route lists all of a project's results. | an open pull request: #2051, #2237 |
 | #106 | `/marketplace` | Listings, licences, entitlements and publishing. | an owner decision: the marketplace is closed for now |
-| #108 | `/reports/institutional`, `/reports/documents` | Save a corrected draft. The builder on /reports works in the browser tab only. | can be built now |
+| #108 | `/reports/institutional`, `/reports/documents` | Save a corrected draft. The builder on /reports works in the browser tab only. | can be built now: POST /v1/generative/drafts/:id/revisions, which no page calls; drafts exist only where an operator has set up a language provider |
 | #112 | `/admin`, `/admin/access`, `/admin/activity`, `/admin/activity/exports` | Moderation, appeals, support and security cases. | a service route |
-| #1259 | `/resources/evidence-labels` | Correct the design board. | an open pull request: #2199 |
-| #1260 | `/workspace/runs` | The page exists. Its design board is out of date and the hand check is not recorded. | an open pull request: #2193 |
-| #1261 | `/venture-round-pack` | The page exists. Its design board is out of date; the trace of each figure and the hand check are not recorded. | an open pull request: #2193 |
-| #1280 | `/resources/evidence-labels` | The claims lint on the model cards. | an open pull request: #2117, #2156 |
 | #1281 | none | Owners and evidence for the most urgent security rows. | a person or reviewer: inventory in #2234 |
 | #1282 | none | A published security contact and response time, and a practice run. | an owner decision: mailbox and commitment |
 | #1283 | none | A plan made with real credentials, and its review. | infrastructure: cloud project, credentials and spending |
 | #1284 | none | Deployment, sign-in and a run on staging. | infrastructure: job record in #2154 |
-| #1286 | none | Somebody to sign for findings without a fix. | a person or reviewer |
 | #1287 | none | An external test and the decision to open. | a person or reviewer |
-| #1291 | none | Archive old claims and the old task list. | an open pull request: #2158 |
-| #1292 | `/workspace/runs` | A browser check that opens a second model. | an open pull request: #2163 |
-| #1294 | `/venture-round-pack` | Nothing was found missing. The whole journey now runs by keyboard only. | an owner decision: whether the issue is accepted |
-| #1295 | `/reviews/bundle` | The page exists. Two of its design documents are missing. | can be built now: documents only |
+| #1291 | none | Retire the old Worker, after a look at what it serves. | an owner decision: in Cloudflare |
+| #1292 | `/workspace/runs` | Nothing. The browser check opens both models. | an owner decision: whether the issue is accepted |
+| #1295 | `/reviews/bundle` | Nothing. Both design documents exist. | an owner decision: the narrower readings on #98 and #108 |
 | #1529 | `/home`, `/workspace/access` | What waits for the person, and the files, reports and applications they left unfinished, are listed. An open calculation is not, and the start page keeps its present form. | an owner decision: the #1250 review |
 | #1530 | `/models/builder`, `/scenarios` | Metrics, drafts and comparisons that belong to stored runs. | an owner decision: the #1250 review and a rounding rule |
 | #1531 | `/reviews/record` | Study sessions with people. | a person or reviewer: research owner and participants |

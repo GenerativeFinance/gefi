@@ -1768,7 +1768,7 @@
    ],
    "missing": "Allow an accepted file for a cash model. /data/rights is a preview in the browser.",
    "waitsFor": "an open pull request",
-   "detail": "#2240, #2243, #2220"
+   "detail": "#2252. #2240 has the same work and shows as merged, but into another branch"
   },
   {
    "issue": 90,
@@ -1794,8 +1794,8 @@
     "/reviews/bundle"
    ],
    "missing": "The older journey from the model builder to the report keeps its runs in the browser tab.",
-   "waitsFor": "an open pull request",
-   "detail": "#2169"
+   "waitsFor": "can be built now",
+   "detail": "connect that journey to stored runs, or point it to /venture-round-pack"
   },
   {
    "issue": 95,
@@ -1813,9 +1813,9 @@
    "pages": [
     "/design-system"
    ],
-   "missing": "No service is needed. Keyboard focus and lost addresses remain.",
+   "missing": "No service is needed. Pages for lost addresses remain.",
    "waitsFor": "an open pull request",
-   "detail": "#2208, #1937"
+   "detail": "#1937"
   },
   {
    "issue": 98,
@@ -1870,9 +1870,9 @@
     "/evaluation",
     "/evaluation/evidence"
    ],
-   "missing": "Backtests of a project; the recorded experiment results of a project.",
+   "missing": "Backtests of a project. A stored result opens on /evidence/experiment, but no service route lists all of a project's results.",
    "waitsFor": "an open pull request",
-   "detail": "#2051, #2237; the experiment list can be built now"
+   "detail": "#2051, #2237"
   },
   {
    "issue": 106,
@@ -1891,7 +1891,7 @@
    ],
    "missing": "Save a corrected draft. The builder on /reports works in the browser tab only.",
    "waitsFor": "can be built now",
-   "detail": null
+   "detail": "POST /v1/generative/drafts/:id/revisions, which no page calls; drafts exist only where an operator has set up a language provider"
   },
   {
    "issue": 112,
@@ -1904,42 +1904,6 @@
    "missing": "Moderation, appeals, support and security cases.",
    "waitsFor": "a service route",
    "detail": null
-  },
-  {
-   "issue": 1259,
-   "pages": [
-    "/resources/evidence-labels"
-   ],
-   "missing": "Correct the design board.",
-   "waitsFor": "an open pull request",
-   "detail": "#2199"
-  },
-  {
-   "issue": 1260,
-   "pages": [
-    "/workspace/runs"
-   ],
-   "missing": "The page exists. Its design board is out of date and the hand check is not recorded.",
-   "waitsFor": "an open pull request",
-   "detail": "#2193"
-  },
-  {
-   "issue": 1261,
-   "pages": [
-    "/venture-round-pack"
-   ],
-   "missing": "The page exists. Its design board is out of date; the trace of each figure and the hand check are not recorded.",
-   "waitsFor": "an open pull request",
-   "detail": "#2193"
-  },
-  {
-   "issue": 1280,
-   "pages": [
-    "/resources/evidence-labels"
-   ],
-   "missing": "The claims lint on the model cards.",
-   "waitsFor": "an open pull request",
-   "detail": "#2117, #2156"
   },
   {
    "issue": 1281,
@@ -1970,13 +1934,6 @@
    "detail": "job record in #2154"
   },
   {
-   "issue": 1286,
-   "pages": [],
-   "missing": "Somebody to sign for findings without a fix.",
-   "waitsFor": "a person or reviewer",
-   "detail": null
-  },
-  {
    "issue": 1287,
    "pages": [],
    "missing": "An external test and the decision to open.",
@@ -1986,25 +1943,16 @@
   {
    "issue": 1291,
    "pages": [],
-   "missing": "Archive old claims and the old task list.",
-   "waitsFor": "an open pull request",
-   "detail": "#2158"
+   "missing": "Retire the old Worker, after a look at what it serves.",
+   "waitsFor": "an owner decision",
+   "detail": "in Cloudflare"
   },
   {
    "issue": 1292,
    "pages": [
     "/workspace/runs"
    ],
-   "missing": "A browser check that opens a second model.",
-   "waitsFor": "an open pull request",
-   "detail": "#2163"
-  },
-  {
-   "issue": 1294,
-   "pages": [
-    "/venture-round-pack"
-   ],
-   "missing": "Nothing was found missing. The whole journey now runs by keyboard only.",
+   "missing": "Nothing. The browser check opens both models.",
    "waitsFor": "an owner decision",
    "detail": "whether the issue is accepted"
   },
@@ -2013,9 +1961,9 @@
    "pages": [
     "/reviews/bundle"
    ],
-   "missing": "The page exists. Two of its design documents are missing.",
-   "waitsFor": "can be built now",
-   "detail": "documents only"
+   "missing": "Nothing. Both design documents exist.",
+   "waitsFor": "an owner decision",
+   "detail": "the narrower readings on #98 and #108"
   },
   {
    "issue": 1529,
