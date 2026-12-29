@@ -44,8 +44,8 @@ def changes(d):
 
 def build():
     declaration, example = successor('reversal-detector-1.0.0', reversal_detector_120, 'reversal_detector', ['test_reversal_detector_120.py', 'test_reversal_detector_110.py'],
-                                     'Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, and the '
-                                     'median is the middle of the values. Validation, purging and features are those of reversal-detector-1.0.0.', changes)
+                                     'Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, the '
+                                     'median is the middle of the values, and trades are in the order of time. Validation, purging and features are those of reversal-detector-1.0.0.', changes)
     declaration.update({**deepcopy(ACCOUNTABILITY), 'prohibitedUses': ['Investment advice, order placement, live trading or a claim that a turn can be predicted.']})
     return declaration, example
 

@@ -70,6 +70,16 @@ class ReversalDetector120(unittest.TestCase):
         else:
             self.assertEqual(a, b, path)
 
+    def test_the_order_of_the_partitions_changes_nothing(self):
+        c = config(zigzag())
+        c['partitions'] = [{'id': 'a', 'role': 'train', 'start': 0, 'end': 24}, {'id': 'b', 'role': 'test', 'start': 36, 'end': 48}, {'id': 'c', 'role': 'test', 'start': 48, 'end': 60}]
+        c['signals'] = [{'direction': 'top' if i < 48 else 'bottom', 'probability': '0.9'} for i in range(72)]
+        turned = {**c, 'partitions': c['partitions'][::-1]}
+        first, second = reversal_detector(c), reversal_detector(turned)
+        self.assertEqual(first['evaluation'], second['evaluation'])
+        self.assertEqual([trade['signalBar'] for trade in second['evaluation']['trades']], list(range(36, 60)))
+        self.assertNotEqual(*(detector_110(request)['evaluation']['overall']['maxDrawdown'] for request in (c, turned)))
+
     def test_the_request_is_not_changed(self):
         c = copy.deepcopy(CASES['turns_of_exactly_ten_percent'])
         reversal_detector(c)

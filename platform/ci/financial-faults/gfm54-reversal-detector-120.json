@@ -26,6 +26,7 @@
         "test_reversal_detector_120.ReversalDetector120.test_nothing_else_changes",
         "test_reversal_detector_120.ReversalDetector120.test_the_median_of_two_values",
         "test_reversal_detector_120.ReversalDetector120.test_the_nearest_turn_is_matched_and_the_earlier_of_two",
+        "test_reversal_detector_120.ReversalDetector120.test_the_order_of_the_partitions_changes_nothing",
         "test_reversal_detector_120.ReversalDetector120.test_the_rate_is_that_of_each_direction",
         "test_reversal_detector_120.ReversalDetector120.test_the_request_is_not_changed"
       ]
@@ -283,6 +284,16 @@
       "new": "{**result, **meta}",
       "expectedFailingTests": [
         "test_reversal_detector_120.ReversalDetector120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "supplied-order",
+      "rule": "trades are in the order of time",
+      "file": "reversal_detector_120.py",
+      "old": "test = sorted(t for p in parts if p['role'] == 'test' for t in p['bars'])",
+      "new": "test = [t for p in parts if p['role'] == 'test' for t in p['bars']]",
+      "expectedFailingTests": [
+        "test_reversal_detector_120.ReversalDetector120.test_the_order_of_the_partitions_changes_nothing"
       ]
     }
   ]

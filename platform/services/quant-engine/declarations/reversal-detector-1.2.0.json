@@ -12,11 +12,11 @@
     },
     "revised": {
       "experimentStatus": "not_run",
-      "scope": "Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, and the median is the middle of the values. Validation, purging and features are those of reversal-detector-1.0.0.",
+      "scope": "Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, the median is the middle of the values, and trades are in the order of time. Validation, purging and features are those of reversal-detector-1.0.0.",
       "tests": [
         {
           "path": "services/quant-engine/tests/test_reversal_detector_120.py",
-          "sha256": "0db847a162e78c4004bafaa88d54a20465db1ea7d90667985814efffdd1e8ad7"
+          "sha256": "3ce854c4a0ca41396a16d716705d1a409b43ccdd6efe4bd4a49cc9481bb22cb0"
         },
         {
           "path": "services/quant-engine/tests/test_reversal_detector_110.py",
@@ -228,7 +228,7 @@
   },
   "issue": 166,
   "limitations": [
-    "Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, and the median is the middle of the values. Validation, purging and features are those of reversal-detector-1.0.0.",
+    "Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, the median is the middle of the values, and trades are in the order of time. Validation, purging and features are those of reversal-detector-1.0.0.",
     "The module evaluates supplied probabilities against a declared event definition; it does not predict reversals and claims no market utility.",
     "Regime labels, prices and signals are caller-declared; no point-in-time provenance is verified.",
     "Trade returns use a fixed holding period and a flat cost; no slippage, gap risk, borrow or capacity.",
@@ -1687,7 +1687,7 @@
   ],
   "producer": {
     "path": "services/quant-engine/gefi_quant/reversal_detector_120.py",
-    "sha256": "7d5ab3e511833ea5b12ba4bf509e7c369504d817d11a89ae155e84713e344ddb",
+    "sha256": "535fe81bbbfd211fe74a3375de8c4d11e251e712d5a558e7fdcebca75c603f14",
     "version": "reversal-detector-1.2.0",
     "modelVersionId": "reversal-detector-1_2_0",
     "module": "gefi_quant.reversal_detector_120",

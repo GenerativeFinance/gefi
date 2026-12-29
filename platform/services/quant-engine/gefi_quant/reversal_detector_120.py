@@ -1,4 +1,4 @@
-"""GF-M54 signal evaluation, version 1.2.0 (#166): 1.1.0 with four corrections.
+"""GF-M54 signal evaluation, version 1.2.0 (#166): 1.1.0 with five corrections.
 
 - Whether a price moved far enough is decided with exact decimals. In binary, 110 * 1.1 is above 121, so a rise from 110
   to 121 was no 10 percent.
@@ -6,6 +6,7 @@
   that direction. Both together made the baseline worse than it is.
 - A training bar counts only when its outcome window ends inside its training partition. A later outcome counted as "no turn".
 - The median of an even number of lead or lag values is the mean of the two middle ones.
+- Trades are in the order of time. They were in the order of the supplied partitions, which changed the largest fall.
 
 Validation, purging, features and bars without a full window are those of 1.1.0, which is called unchanged.
 """
@@ -58,7 +59,7 @@ def reversal_detector(c):
     rate = _base_rate(c, parts, turns)
     if result['computationStatus'] == 'abstained_insufficient_data':
         return {**result, **meta, 'trainingBaseRate': _shown(rate)}
-    test = [t for p in parts if p['role'] == 'test' for t in p['bars']]
+    test = sorted(t for p in parts if p['role'] == 'test' for t in p['bars'])
     return {**result, **meta, 'labels': labels, 'trainingBaseRate': _shown(rate), 'evaluation': _evaluation(c, prices, labels, turns, test, rate)}
 
 
