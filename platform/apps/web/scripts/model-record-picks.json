@@ -3864,6 +3864,7 @@
    ]
   },
   "GF-M87": {
+   "version": {"file":"defi-protocol-risk-1.2.0.json","chosenBy":"only"},
    "outputs": [
     {"path":"composite.tier","label":"Worst level of all parts","kind":"status"},
     {"path":"dimensions.smart_contract.tier","label":"Level for the program code","kind":"status"},
@@ -3881,42 +3882,8 @@
     {"path":"stress.scenarios","label":"Price falls to test","kind":"rows"},
     {"path":"asOfDate","label":"Date of the check","kind":"date"}
    ],
-   "method": {
-    "give": "You give the programs of a protocol with their code, the reviews of that code, who may change it, its price source, past incidents, the services it depends on, and price falls to test.",
-    "does": "The calculation checks that each review belongs to the code that runs today. It gives each of six parts a level by a fixed rule. For losses it lets prices fall at once and adds up the loans that are no longer covered.",
-    "get": "You get a level for each part, the worst level of all, and the reasons. A part without evidence is marked as open. This is no promise of safety, and a specialist must review it.",
-    "rules": [
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"An assessment is current only if every scoped (address, codeHash) matches the deployed code. A changed hash marks it invalidated_code_changed_requires_review."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Instantaneous-gap bad debt max(0, debt − collateral·(1−shock)), with no liquidation before the shock, posted half-even per scenario."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"The composite is weighted tier points (0/1/2/3, scaled to 0–100) over resolved dimensions only, with the resolved weight share reported."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Its tier is the worst resolved tier, so a critical dimension cannot be averaged away."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Exact HHI of declared exposures: at least the threshold is high, at least half the threshold is elevated."}
-    ]
-   },
-   "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
-    "input": "cases[reference-protocol].input",
-    "output": "cases[reference-protocol].observed",
-    "working": ["cases[reference-protocol].reference"],
-    "outputs": [
-     {"path":"dimensions.governance.tier","label":"Level for who may change the protocol","kind":"status"},
-     {"path":"dimensions.smart_contract.assessments[0].status","label":"State of the first review","kind":"status"},
-     {"path":"dimensions.economic.scenarios[0].badDebtMinor","label":"Loans not covered after the first price fall","kind":"number"},
-     {"path":"dimensions.dependencies.hhi","label":"How much depends on few services","kind":"number"}
-    ],
-    "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"isSecurityAssurance: false. Specialist review is required."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Incident recall, false assurances and historical scenario losses are not_run."}
-   ],
-   "rounding": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Instantaneous-gap bad debt max(0, debt − collateral·(1−shock)), with no liquidation before the shock, posted half-even per scenario."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Any deployed contract with no current or stale assessment leaves the smart-contract dimension unresolved."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"A null evidence block is unresolved."}
-   ]
+   "method": {"give":"You give the programs of a protocol with their code, the reviews of that code, who may change it, its price source, past incidents, the services it depends on, and price falls to test.","does":"The calculation checks that each review belongs to the code that runs today. A serious finding counts as long as part of the reviewed code still runs. It gives each of six parts a level by a fixed rule. For losses it lets prices fall at once and adds up the loans that are no longer covered.","get":"You get a level for each part, the worst level of all, and the reasons. A part without evidence is marked as open. This is no promise of safety, and a specialist must review it.","rules":[{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"An assessment is stale after maxAssessmentAgeDays. It still counts, but the dimension is then at least elevated.","at":"horizon.assessments"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"Incidents within incidentLookbackDays count, and older ones as long as their root cause is not fixed.","at":"horizon.incidents"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"One sudden price fall. Nothing is liquidated before or during it.","at":"horizon.stress"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"While a dimension is unresolved, the overall tier is the worst that is known, and tierMeaning says that the truth can be worse.","at":"missingValues.overall"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"Points from 0, every dimension low, to 100, every dimension critical.","at":"units.score"}]},
+   "example": {"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0-example.json","outputs":[{"path":"dimensions.governance.tier","label":"Level for who may change the protocol","kind":"status"},{"path":"dimensions.smart_contract.assessments[0].status","label":"State of the first review","kind":"status"},{"path":"dimensions.economic.scenarios[0].badDebtMinor","label":"Loans not covered after the first price fall","kind":"number"},{"path":"dimensions.dependencies.hhi","label":"How much depends on few services","kind":"number"}],"origin":{"at":"scope"}}
   },
   "GF-M88": {
    "version": {"file":"monte-carlo-run-1.0.0.json","chosenBy":"only"},

@@ -8,7 +8,7 @@ Of 92 catalogue models:
 - Each of those versions has a page that starts and saves a run. 49 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs.
 - 3 have a guide that matches the declared version.
-- 83 declare their inputs with types or units, and 8 give names only.
+- 85 declare their inputs with types or units, and 6 give names only.
 - 91 show recorded results as charts.
 
 No API is hosted, so nothing here can be used by a visitor today. The public calculator at `/explore/models/cash-flow-runway` is another calculation, and it runs in the browser.
@@ -85,7 +85,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M66 | HFT Signal Research Engine (`/models/hft-signal-research-engine`) | none | none | none | declared | 3 |
 | GF-M67 | Multifactor Ranking Engine (`/models/multifactor-ranking-engine`) | none | none | none | declared | 2 |
 | GF-M68 | Momentum Factor Screener (`/models/momentum-factor-screener`) | none | none | none | declared | 3 |
-| GF-M69 | Value & Low-Volatility Screener (`/models/value-low-vol-screener`) | none | none | none | names only | 3 |
+| GF-M69 | Value & Low-Volatility Screener (`/models/value-low-vol-screener`) | none | none | none | declared | 3 |
 | GF-M70 | Risk Parity Allocator (`/models/risk-parity-allocator`) | `risk-parity-1_0_1` | `/workspace/models` | none | declared | 4 |
 | GF-M71 | Gradient-Boosted Alpha Engine (`/models/gradient-boosted-alpha-engine`) | none | none | none | names only | 4 |
 | GF-M72 | Transformer Sentiment Alpha (`/models/transformer-sentiment-alpha`) | none | none | none | names only | 2 |
@@ -103,7 +103,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M84 | Basel RWA & Capital Calculator (`/models/basel-rwa-capital-calculator`) | none | none | none | declared | 3 |
 | GF-M85 | Wallet Risk Scorer (`/models/wallet-risk-scorer`) | none | none | none | names only | 4 |
 | GF-M86 | Stablecoin Depeg Monitor (`/models/stablecoin-depeg-monitor`) | `depeg-monitor-1_0_0` | `/workspace/models` | none | declared | 3 |
-| GF-M87 | DeFi Protocol Risk Scorer (`/models/defi-protocol-risk-scorer`) | none | none | none | names only | 3 |
+| GF-M87 | DeFi Protocol Risk Scorer (`/models/defi-protocol-risk-scorer`) | none | none | none | declared | 3 |
 | GF-M88 | Monte Carlo Simulation Service (`/models/monte-carlo-simulation-service`) | none | none | none | declared | 3 |
 | GF-M89 | Volatility Surface Service (`/models/volatility-surface-service`) | `quote-iv-black76-1_0_0` | `/workspace/models` | none | declared | 4 |
 | GF-M90 | LP Treasury & Cash Management (`/models/lp-treasury-cash-management`) | `lp-treasury-1_0_0` | `/workspace/models` | none | declared | 4 |

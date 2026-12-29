@@ -1,6 +1,6 @@
 # Model inventory
 
-A snapshot at `f5d0f5959`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `36ac34d17`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
@@ -85,7 +85,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M64 | Options Volatility Arbitrage Engine (Trading / Arbitrage) | #176 | 3 | experiment failed | 3 | none | recorded results only | 10 | 97 | its experiment failed; no API version |
 | GF-M65 | Market Making Engine (Trading / Microstructure) | #177 | 1 | experiment passed | 2 | `avellaneda-stoikov-replay-1_0_0` | `/workspace/models` | 4 | 49 | none |
 | GF-M66 | HFT Signal Research Engine (Trading / Microstructure) | #178 | 1 | experiment passed | 2 | none | recorded results only | 3 | 0 | the passed experiment measured another calculation of this model; no API version |
-| GF-M67 | Multifactor Ranking Engine (Trading / Factor) | #179 | 2 | reference studies only | 2 | none | recorded results only | 12 | 34 | no registered experiment; no API version |
+| GF-M67 | Multifactor Ranking Engine (Trading / Factor) | #179 | 2 | reference studies only | 2 | none | recorded results only | 14 | 34 | no registered experiment; no API version |
 | GF-M68 | Momentum Factor Screener (Trading / Factor) | #180 | 2 | reference studies only | 2 | none | recorded results only | 9 | 40 | no registered experiment; no API version |
 | GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M70 | Risk Parity Allocator (Trading / Factor) | #182 | 1 | experiment passed | 1 | `risk-parity-1_0_1` | `/workspace/models` | 2 | 0 | none |
