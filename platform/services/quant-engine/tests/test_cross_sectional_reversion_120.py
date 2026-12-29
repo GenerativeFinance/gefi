@@ -127,9 +127,9 @@ class CrossSectionalReversion120(unittest.TestCase):
         other = cross_sectional_reversion(later)['walkForward']['folds'][0]
         self.assertEqual((fold['selected'], fold['trainNetReturn']), (other['selected'], other['trainNetReturn']))
         self.assertNotEqual(fold['testNetReturn'], other['testNetReturn'])
-        for key, code in (('candidates', 'CANDIDATE_LIMIT'), ('folds', 'FOLD_LIMIT')):
+        for change, code in (({'walkForward': {**WALK, 'candidates': WALK['candidates'] * 4}}, 'CANDIDATE_LIMIT'), ({'walkForward': {**WALK, 'folds': WALK['folds'] * 13}}, 'FOLD_LIMIT'), ({'neutralisation': 'none'}, 'NEUTRALISATION_POLICY')):
             with self.assertRaises(NumericalError) as caught:
-                cross_sectional_reversion({**c, 'walkForward': {**WALK, key: WALK[key] * 13}})
+                cross_sectional_reversion({**c, **change})
             self.assertEqual(caught.exception.code, code)
 
     def test_the_request_is_not_changed(self):

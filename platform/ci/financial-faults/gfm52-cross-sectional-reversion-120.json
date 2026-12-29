@@ -397,7 +397,7 @@
       "old": "if c['neutralisation'] != 'group_demeaned_dollar_neutral_per_group':",
       "new": "if False:",
       "expectedFailingTests": [
-        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds"
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_walk_forward_does_not_see_later_dates_and_has_limits"
       ]
     }
   ]

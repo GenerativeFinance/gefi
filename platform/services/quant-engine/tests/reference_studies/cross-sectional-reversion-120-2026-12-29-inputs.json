@@ -2006,7 +2006,7 @@
    ]
   },
   {
-   "id": "another_neutralisation",
+   "id": "a_name_after_its_delisting",
    "input": {
     "returnPolicy": "total_return_adjusted_simple_single_currency",
     "panel": [
@@ -2103,7 +2103,7 @@
        {
         "id": "A",
         "group": "G",
-        "status": "active",
+        "status": "delisted",
         "returnSincePrior": "0.1",
         "borrowable": true,
         "factorLoadings": {}
@@ -2191,16 +2191,16 @@
     "minimumGroupSize": 2,
     "costBpsPerUnitTurnover": 0,
     "borrowFeeBpsPerDate": 100,
-    "neutralisation": "none",
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
     "halfLife": null,
     "walkForward": null,
     "requestedAssurance": "none"
    },
-   "reference": "Only one rule is declared.",
+   "reference": "A is delisted on 4 January and has a row again on 5 January.",
    "checks": [
     {
      "path": "errorCode",
-     "expected": "NEUTRALISATION_POLICY"
+     "expected": "ASSET_AFTER_DELISTING"
     }
    ]
   },
