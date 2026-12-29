@@ -12,23 +12,23 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 73,
-    "experimentPassed": 72,
+    "withExperiment": 74,
+    "experimentPassed": 73,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 4,
-    "noAdmittedEvidence": 15,
-    "declaredVersions": 217,
+    "noAdmittedEvidence": 14,
+    "declaredVersions": 218,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 55,
+    "modelsWithRoutedApiVersion": 56,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 212,
+    "versionsOwnerUnassigned": 213,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -4422,16 +4422,32 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "ff959599827ed787a16c303cde05e0cd7c96fbda89642c517db55cc61e019855",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "cross-sectional-reversion-120-2026-12-29",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "cross-sectional-reversion-120-2026-12-29"
+      ],
       "declaredVersions": [
         {
           "version": "cross-sectional-reversion-1.0.0",
           "file": "cross-sectional-reversion-1.0.0.json",
           "sha256": "c51d3874cfa4f10f62024d6b8c17b7b7e118a8c2f9207b75e8069dd2bb2113f9",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -4441,12 +4457,24 @@
           "version": "cross-sectional-reversion-1.1.0",
           "file": "cross-sectional-reversion-1.1.0.json",
           "sha256": "3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
           "ownerRecords": [
             "cross-sectional-reversion-1.1.0.json"
+          ]
+        },
+        {
+          "version": "cross-sectional-reversion-1.2.0",
+          "file": "cross-sectional-reversion-1.2.0.json",
+          "sha256": "0176b1a993724774550a03c0892881a8414be3b86020336ec1d35e524e15097b",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "cross-sectional-reversion-1.2.0.json"
           ]
         }
       ],
@@ -4465,7 +4493,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "cross-sectional-reversion-1_2_0"
+      ],
       "issue": 164,
       "owner": "unassigned"
     },
