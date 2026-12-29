@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import fnmatch
 import hashlib
 import json
 import os
@@ -29,15 +30,22 @@ RESULTS = ROOT / "ci-results"
 POSTGRES_FIXTURES = {
     "test-persistence.sh": {
         "postgres-persistence": "src/repository.test.ts",
+        "postgres-connection-limits": "src/connection-limits.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
         "postgres-audit-scope": "tests/audit-scope.test.ts",
         "postgres-audit-chain": "tests/audit-chain.test.ts",
+        "postgres-tenant-exit": "tests/tenant-exit.test.ts",
         "postgres-project-administration": "tests/project-administration.test.ts",
+        "postgres-access-review": "tests/access-review.test.ts",
+        "postgres-access-elevations": "tests/access-elevations.test.ts",
         "postgres-member-administration": "tests/member-administration.test.ts",
+        "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
+        "postgres-calculation-jobs": "tests/calculation-jobs.test.ts",
+        "postgres-recovery-checkpoint": "tests/recovery-checkpoint.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
@@ -49,9 +57,12 @@ POSTGRES_FIXTURES = {
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
+        "postgres-token-allowance": "tests/token-allowance.test.ts",
         "postgres-spend-cap": "tests/spend-cap.test.ts",
+        "postgres-service-report": "tests/service-report.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-migration-order": "tests/migration-order.test.ts",
+        "postgres-connection-loss": "tests/connection-loss.test.ts",
         "postgres-restore": "src/restore.test.ts",
         "postgres-restore-check": "tests/restore-check.test.ts",
     },
@@ -67,6 +78,7 @@ POSTGRES_FIXTURES = {
     "test-row-level-security.sh": {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
         "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
+        "postgres-database-load": "tests/database-load.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -87,6 +99,39 @@ POSTGRES_FIXTURES = {
     # #194/#195: the GF-M82 restart readback and the GF-M83 retained-evidence suites ran only by hand.
     "test-irrbb-runs.sh": {
         "postgres-irrbb": "tests/irrbb-runs.test.ts",
+    },
+    # #1569-#1573: stored funding applications through the restricted application role, then a server restart.
+    "test-funding-records.sh": {
+        "postgres-funding-records": "tests/funding-records.test.ts",
+        "postgres-funding-records-restart": "tests/funding-records-restart.test.ts",
+        "postgres-funding-routes": "tests/funding-routes.test.ts",
+    },
+    # #1551-#1553, #1556: stored institutional reports from real cash runs, then a dump restored into a new database.
+    "test-institutional-reports.sh": {
+        "postgres-institutional-reports": "tests/institutional-reports.test.ts",
+        "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
+        "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
+        "postgres-access-changes": "tests/access-changes.test.ts",
+        "postgres-funding-gaps": "tests/funding-gaps.test.ts",
+        "postgres-institutional-journey": "tests/institutional-journey.test.ts",
+        "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
+    },
+    # #1536: uploaded files in quarantine through the restricted application role, then a server restart.
+    "test-dataset-uploads.sh": {
+        "postgres-dated-views": "tests/dated-views.test.ts",
+        "postgres-dataset-uploads": "tests/dataset-uploads.test.ts",
+        "postgres-dataset-uploads-restart": "tests/dataset-uploads-restart.test.ts",
+    },
+    # #1557: audit exports through the restricted application role, then a server restart.
+    "test-audit-exports.sh": {
+        "postgres-audit-exports": "tests/audit-exports.test.ts",
+        "postgres-audit-exports-restart": "tests/audit-exports-restart.test.ts",
+    },
+    # #1555: the stored control register through the restricted application role, then a server restart.
+    "test-control-records.sh": {
+        "postgres-control-records": "tests/control-records.test.ts",
+        "postgres-control-records-restart": "tests/control-records-restart.test.ts",
+        "postgres-control-register-routes": "tests/control-register-routes.test.ts",
     },
     "test-deposit-evidence.sh": {
         "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
@@ -126,6 +171,7 @@ POSTGRES_FIXTURES = {
         "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
         "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
         "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-registered-model-runs": "tests/registered-model-runs.test.ts",
         "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
         "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
         "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
@@ -176,6 +222,156 @@ POSTGRES_LIVE_CASES = {
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
     )),
+    "postgres-dated-views": tuple("dated input views on PostgreSQL " + case for case in (
+        "keeps the first release and the revision as two views with their own ranking",
+        "explains a late publication, a holiday, a clock change, a second delivery and a retraction, exactly as Python does",
+        "does not let a file say when it arrived, or publish something after it arrived",
+        "reads the original file before its correction was available, and the corrected one after",
+        "asks for the right at every read, and stops for good when a file is withdrawn",
+        "keeps others out, and refuses writes that skip the service",
+    )),
+    "postgres-funding-gaps": tuple("funding gaps from stored cash results on PostgreSQL " + case for case in (
+        "calculates from the approved results alone, and Python agrees to the digest",
+        "agrees with Python on generated schedules, and on which ones it refuses",
+        "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
+        "lets a funding package cite only a gap that GeFi calculated",
+        "stops reading a gap when a review, the source bytes or the data right changes",
+    )),
+    "postgres-audit-exports": tuple("audit exports on PostgreSQL " + case for case in (
+        "exports 251 events once each while new ones arrive, and a saved copy verifies on its own",
+        "filters by date, role, action, object and result, and calls only a complete export full history",
+        "asks for the grant again at every page and records each refused attempt",
+        "keeps a protected record out, and closes an export that already contained it",
+        "shows a changed, missing or reordered source event instead of serving a different page",
+        "lets only an owner or admin decide, never for themselves, and shows an auditor only their own",
+        "keeps the other organization out, and the database refuses what the service would",
+    )),
+    "postgres-audit-exports-restart": (
+        "audit exports after a restart computes the same frozen export from the stored chain",
+    ),
+    "postgres-dataset-uploads": tuple("uploaded files in quarantine on PostgreSQL " + case for case in (
+        "resumes an interrupted upload, reconciles it, and lets only a second person make it selectable",
+        "records refusals and exceptions, and resolves an exception only with a corrected file that names it",
+        "queues one of two simultaneous imports of the same file, from two API processes",
+        "refuses an expired grant and deletes abandoned parts, but keeps a finished file",
+        "deletes a file while it is queued, and an admitted file's snapshot can no longer be used",
+        "asks for the right again at every step, so a revoked or expired right stops later access",
+        "refuses an unregistered source, a wrong schema, other content, bad input and a reused key",
+        "takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project",
+        "keeps the other organisation out and refuses writes that skip the service",
+    )),
+    "postgres-dataset-uploads-restart": (
+        "uploaded files after a restart reads the admitted file and finishes the review that was waiting",
+    ),
+    "postgres-funding-records": tuple("funding records on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "takes one application from a bound calculation to an award and its obligations without changing cash",
+        "stops the export when the calculation, the notice, the reviewer or the package changes",
+        "needs a new review when the notice facts change after the approval",
+        "does not let one reviewer outvote another, or a package someone else may review",
+        "lets the reviewer read exactly what they approve",
+        "shows a changed package after a return as its own draft, linked to the first submission",
+        "makes no file after the submission was withdrawn",
+        "starts the obligations again when the funder's terms change",
+        "says nothing about an application id that another project uses",
+        "keeps the preparer, the reviewer, outsiders and the other organization apart",
+        "writes a retried request once across two processes and refuses a reused key",
+        "refuses a direct writer who skips the rules, edits history or reaches another organization",
+        "notices a stored row that was changed behind its back",
+        "lets only the operator role delete content, and keeps every digest",
+    )),
+    "postgres-funding-records-restart": (
+        "funding records after a PostgreSQL restart keeps the award, its obligations and the digests of deleted content",),
+    "postgres-funding-routes": tuple("funding applications over HTTP on PostgreSQL " + case for case in (
+        "refuses a funder that is not fictional, before anything is stored",
+        "takes an approved calculation through review, a manual submission, an award and its obligations, without moving cash",
+        "stops the export after a changed deadline, a rejection, a withdrawn call or a withdrawn application",
+        "stops a person whose access was revoked at the next request, and shows nothing to anyone outside",
+    )),
+    "postgres-institutional-reports": tuple("institutional reports on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "releases a report only after the panel approves, with every figure taken from the stored run",
+        "keeps dissent, conditions and a changed decision with the report",
+        "refuses a report from an unapproved run, another project's run, a small panel or the preparer's own review",
+        "gives one named reader only the approved figures, and tells nobody else that the copy exists",
+        "lets a project use a calculation internally without letting its report leave the project",
+        "does not let two copies give away together what one may not",
+        "lets dissent that was taken back stay back when its author loses access",
+        "tells a reader again when something else happens after they confirmed a notice",
+        "lets only a person whose role reviews results record or clear an error",
+        "answers about a copy as if it did not exist until it is approved, and to anyone but its reader",
+        "gives the same figures to a new panel, and refuses a revision that changes nothing",
+        "stops a copy that was rejected, expired or approved by somebody who left, and stops the run's author from reviewing",
+        "answers in the shapes the web page reads",
+        "records one opening for a retried request across two processes, and refuses a reused key",
+        "stops at download time for a lapsed reviewer, a former member, a revoked copy and a withdrawn report",
+        "holds everything that uses a wrong run, then corrects it with exact differences and a read notice",
+        "stops a report while an important question is open, and asks it again of a corrected version",
+        "refuses a direct writer who skips the rules, edits history or reaches another organization",
+        "stops when a stored figure was changed behind its back",
+        "stops when a recorded error was edited to look like a release",
+        "stops every delivery when the data provider withdraws its permission, and hands the result to the restore test",
+    )),
+    "postgres-institutional-reports-restore": (
+        "institutional reports after a database restore reads the same history and still refuses the withdrawn data",),
+    "postgres-institutional-schedules": tuple("scheduled institutional reports on PostgreSQL " + case for case in (
+        "issues one report for a period, however many processes ask",
+        "refuses a period that is early, missed, paused, stale or not covered by the run",
+        "keeps generation, approval, availability and retrieval apart for each reader",
+        "keeps issued periods when the schedule changes",
+        "stops the copies of a reader who is taken off the schedule",
+        "refuses holidays that fill a month, and lists schedules whose report was deleted",
+        "stops a period on a recorded error and delivers the corrected version again",
+        "refuses a direct writer who issues a period twice or names another report",
+        "sweeps a due period only when exactly one approved run covers it, once however many sweepers ask",
+        "stops the remaining copies when the data provider withdraws before delivery",
+    )),
+    "postgres-access-changes": tuple("changing one person's access on PostgreSQL " + case for case in (
+        "shows what a removal would end, and changes nothing",
+        "makes the confirmed change once, keeps the receipt, and closes everything it named",
+        "ends one project and leaves the rest when only a grant is revoked",
+        "asks again when the access changed after the trial",
+        "names the projects a person no longer manages after a role change",
+        "refuses the last owner, a stronger role, a stranger and an incomplete request",
+        "is held to the same rules by the database, and a receipt cannot be changed",
+    )),
+    "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
+        "calculates on authorized data, and a report waits for its reviewers",
+        "gives a second institution, where the same people work, a report of its own",
+        "carries the same run into a funding application that a second person approves",
+        "does not let permission to calculate become permission to send a result out",
+        "takes the institution's own ledger file through quarantine into a reviewed report, and lets no copy leave",
+        "stops the application when the call closes, its deadline passes or a reviewer leaves",
+        "records an opening once when the server dies before it answers and the request is sent again",
+        "stops the report, the copy and the application on one recorded error, and carries the correction through",
+        "exports once for a person to submit, and records what the funder said without changing cash",
+        "keeps a failed calculation as a failure that nothing can be built on",
+        "refuses work over the request limit and records none of it",
+        "stops everything made with a recalled model, and brings the same report back when the recall is lifted",
+        "switches calculation off without losing a record, and back on to the same report",
+        "gives an auditor the record of the case without a name or an amount, and stops when the grant is revoked",
+        "stops new deliveries when the data provider withdraws, keeps the history, and hands it to the restore test",
+    )),
+    "postgres-institutional-journey-restore": (
+        "the institution's case after a database restore keeps the report, the application, the award and the audit events, and still refuses both deliveries",
+        "the institution's case after a database restore lets the institution leave with the same package from either database, without the figures its provider withdrew"),
+    "postgres-control-records": tuple("control records on PostgreSQL " + case for case in (
+        "keeps unknown, excluded and in-scope obligations apart and leaves partial evidence unresolved",
+        "turns a failed test into a case that closes only after an independent retest",
+        "reopens the case and the test when the policy changes, and still shows the earlier days",
+        "shows a restricted auditor only the granted entities and stops when the grant ends",
+        "writes a retried request once across two processes and refuses a reused key",
+        "refuses a direct writer who skips the rules, edits history or reaches another organization",
+        "lets only the operator role delete content, and keeps every digest",
+    )),
+    "postgres-control-records-restart": (
+        "control records after a PostgreSQL restart keeps the open case and the digests of deleted content",),
+    "postgres-control-register-routes": tuple("control register over HTTP on PostgreSQL " + case for case in (
+        "refuses an obligation that does not say it is synthetic, before anything is stored",
+        "runs obligation, applicability, owner, evidence, failed test, exception, case, independent retest and close through the API",
+        "writes a retried request once, refuses a reused key with other content, and needs a key",
+        "shows a reader only the entities a reviewer granted, until the grant ends, and nothing to anyone else",
+    )),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),
@@ -209,6 +405,7 @@ POSTGRES_LIVE_CASES = {
         "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
+        "carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
     "postgres-model-use-restart": (
@@ -224,7 +421,11 @@ POSTGRES_LIVE_CASES = {
     ),
     "postgres-debt-runtime-boundary": (
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
+        "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
+    "postgres-registered-model-runs": tuple(
+        f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
+            "GF-M29", "GF-M30", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
     ),
@@ -260,6 +461,8 @@ FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-refe
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
                            "gfm-replay", "gfm-admission-bundle", "gfm-manifest-v2", "gfm-research-handoff",
                            "study-protocol-check", "evidence-reproduce", "evidence-benchmark")
+RESEARCH_REFERENCE_SUITES = {"participant-enrollment": "matrix.test.mts", "privacy-evidence-crosswalk": "crosswalk.test.mts",
+                             "reward-dispatch": "matrix.test.mts"}
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
@@ -739,11 +942,34 @@ def typescript():
         checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
                                "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
                               failures.from_output(output)))
+        # Test-only references in research/ (#63, #64, #90) and the table that maps privacy labels to their tests. Nothing ran
+        # them, and the table had gone stale (#1224).
+        for name, suite in RESEARCH_REFERENCE_SUITES.items():
+            code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                    f"../../research/{name}/{suite}"])
+            value = node_test_counts(output, suite)
+            checks.append(explain({"name": f"research-{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+                                   "scope": "test-only reference; no privacy, enrolment or payment claim"}, failures.from_output(output)))
         checks += compiled
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
+    if each:
+        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files
+        # are dealt out over eight more. The counts are the sums, and a part that collected nothing empties the whole suite.
+        names = sorted(path.name for path in folder.glob(pattern))
+        own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
+        rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
+        files = [part for part in (*(rest[start::8] for start in range(8)), *([name] for name in own)) if part]
+        logs = [[] for _ in files]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
+                                  files, logs))
+        if log is not None:
+            log.extend(line for lines in logs for line in lines)
+        value = counts(*(sum(part[key] for _, part in parts) for key in ("collected", "passed", "failed", "skipped")))
+        return next((code for code, _ in parts if code), 0), value if all(part["collected"] for _, part in parts) else counts(0, 0)
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import fnmatch, json, sys, unittest
@@ -788,7 +1014,11 @@ def python_tests():
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
         # module whose bytes are pinned by retained evidence cannot add the path itself.
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",)),
+        # The GF-M files run a whole registered experiment for each fault they test. In one process with the others they
+        # reached the limit of 600 s on a hosted runner, and each new model adds one. The other two are the slowest of the
+        # rest. The rest reached the limit too, so it runs in eight parts.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (),
+         ("test_gf_m*.py", "test_gfm_experiments.py", "test_holdout_register.py")),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
@@ -829,6 +1059,9 @@ def python_tests():
         # The GF-M51, GF-M52, GF-M55 and GF-M62 1.1.0 declarations held to their builder and producers. They need the CI jsonschema environment and import the builder from tests/.
         ("python-owner-decision-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_owner_decision_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # GF-M16 tax-residency-1.1.0: the undeclared-jurisdiction field, the unchanged 1.0.0 results and its declaration. It needs the CI jsonschema environment and imports its builder from tests/.
+        ("python-tax-residency-110-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_tax_residency_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),

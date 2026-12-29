@@ -1,0 +1,91 @@
+/* "Reading this as", "Questions about this model" and "Ask for a chart". The colours come from `.page`, so they follow
+   the theme that is present. */
+.small { font-size: var(--mp-small); color: var(--mp-mu); }
+
+/* ---------- reading this as ---------- */
+
+.roles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 20px; border: 1px solid var(--mp-ln); border-radius: 12px; background: var(--mp-card); }
+.title { font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu { display: none; }
+.place { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.mark { padding: 4px 12px; border-left: 3px solid var(--mp-link); font-size: var(--mp-small); }
+
+/* A link to a marked part stops above its heading, so that the mark is on the screen too. */
+.place:has(.mark) h2 { scroll-margin-top: 60px; }
+
+.choices button, .request button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--mp-ctl); border-radius: 8px; background: var(--mp-card); color: var(--mp-tx); font: inherit; font-size: var(--mp-small); line-height: 1.3; cursor: pointer; }
+.choices button:hover, .request button:hover { background: var(--mp-soft); }
+/* The pressed choice is bold, underlined and has a stronger edge, so the colour only repeats it. */
+.choices button[aria-pressed="true"] { border-color: var(--mp-link); box-shadow: inset 0 -3px 0 var(--mp-link); background: var(--mp-soft); font-weight: 600; }
+.menu select, .request input { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--mp-ctl); border-radius: 8px; background: var(--mp-card); color: var(--mp-tx); font: inherit; }
+:global(.app) .menu select { color-scheme: dark; }
+
+/* ---------- questions about this model ---------- */
+
+.example { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 18px; border: 1px solid var(--mp-ln); border-radius: 8px; background: var(--mp-soft); }
+.example h3 { margin-top: 0; }
+.example ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+/* Room between two links that both go over several lines. */
+.example li > a { padding-block: 6px; }
+
+.questions { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--mp-ln); }
+.questions > div { border-top: 1px solid var(--mp-ln); }
+.question[open] { padding-bottom: 14px; }
+.question > summary { margin-left: 1.1em; list-style-position: outside; }
+.open { display: block; font-weight: 400; font-size: var(--mp-small); color: var(--mp-tx); }
+.assistant { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--mp-ln); }
+.assistant ul { list-style: disc; }
+.assistant h3 { margin-top: 0; }
+.assistant :is(h4, h5) { font-weight: 600; }
+.assistant h5 { font-size: var(--mp-small); }
+
+/* ---------- ask for a chart ---------- */
+
+/* It stands above the list and the figure, so a proposal is read next to the chart that it would replace. */
+.request { container: request / inline-size; margin-bottom: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px; border: 1px solid var(--mp-ln); border-radius: 8px; }
+.request h3 { margin: 0; }
+.opener { display: none; }
+.panel, .answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.panel > label { font-weight: 600; }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.examples button { width: 100%; text-align: left; }
+.answer:empty { display: none; }
+.answer { padding: 12px; border-radius: 8px; background: var(--mp-soft); }
+.proposal { display: grid; gap: 6px; margin: 0; font-size: var(--mp-small); }
+.proposal dt { color: var(--mp-mu); }
+.proposal dd { margin: 0; overflow-wrap: anywhere; }
+.proposal dd > span { white-space: normal; }
+.request .draw { border-color: var(--mp-link); border-width: 2px; font-weight: 600; justify-self: start; }
+@container request (min-width: 480px) {
+  .ask { grid-template-columns: minmax(0, 1fr) auto; }
+  .examples { display: flex; flex-wrap: wrap; }
+  .examples button { width: auto; }
+  .proposal > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); align-items: baseline; }
+}
+@container request (min-width: 800px) {
+  .ask { max-width: 720px; }
+  .proposal { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
+
+/* On a phone the box is closed until a reader opens it, and the seven choices are one menu. */
+@media (max-width: 700px) {
+  .roles { padding: 14px 16px; }
+  .example { padding: 14px; }
+  .choices { display: none; }
+  .menu { display: block; }
+  .request { padding: 0; border: 0; }
+  .wide { display: none; }
+  .opener { display: block; width: 100%; font-weight: 600; text-align: left; }
+  .opener::after { content: " +"; }
+  .opener[aria-expanded="true"]::after { content: " −"; }
+  .request:not([data-open]) .panel { display: none; }
+}
+/* Without scripts the standard order stands, and a control would do nothing. */
+@media (scripting: none) {
+  .roles, .request { display: none; }
+}
+@media print {
+  .roles, .request { display: none; }
+}

@@ -6,10 +6,13 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Failure, Outcome } from "@/lib/m8/project-model-registry";
-import { parseValuationSelection, readRetainedValuation, readValuationArtifact, readValuationHistory, readWorkspaceModels,
-  type RetainedValuation, type ValuationHistoryRow, type ValuationSelection } from "@/lib/m8/valuation-history";
+import { runwayHref, runwayWarningText } from "@/lib/m8/runway-compare";
+import { runwayVersionId } from "@/lib/m8/runway-run";
+import { parseValuationSelection, readReceiptWarnings, readRetainedValuation, readValuationArtifact, readValuationHistory, readWorkspaceModels,
+  type RetainedValuation, type StoredWarnings, type ValuationHistoryRow, type ValuationSelection } from "@/lib/m8/valuation-history";
 
 const linkStyle = "break-all text-cyan-300 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
+const actionStyle = `${linkStyle} inline-flex min-h-11 items-center text-left`;
 const focusStyle = "focus:outline focus:outline-2 focus:outline-cyan-300";
 const failureText: Record<Failure, string> = {
   signed_out: "Sign in again to read saved valuations.",
@@ -31,8 +34,9 @@ function HistoryProblem({ kind, retry }: { kind: Failure; retry?: () => void }) 
   </div>;
 }
 
-export function ValuationHistory({ projectId, tenantId, versionId, definitionId }: {
-  projectId: string; tenantId: string; versionId: string; definitionId: string;
+/** storedRuns counts runs stored from this page; a new count re-reads the open list without closing anything. */
+export function ValuationHistory({ projectId, tenantId, versionId, definitionId, storedRuns = 0, onOpenRunway }: {
+  projectId: string; tenantId: string; versionId: string; definitionId: string; storedRuns?: number; onOpenRunway?: () => void;
 }) {
   const params = useSearchParams();
   const pathname = usePathname();
@@ -40,8 +44,13 @@ export function ValuationHistory({ projectId, tenantId, versionId, definitionId 
   const selected = parseValuationSelection(params);
   const [models, setModels] = useState<Awaited<ReturnType<typeof readWorkspaceModels>>>();
   const [refresh, setRefresh] = useState(0);
+  // An open runway receipt and its comparison stay open while the person looks through the history.
+  const kept = Object.fromEntries(["runwayReceipt", "compareReceipt"].flatMap(name => {
+    const value = params.get(name);
+    return value ? [[name, value]] : [];
+  }));
   const href: Href = values => `${pathname}?${new URLSearchParams({ project: projectId, version: versionId, ...(params.get("history") === "1" && { history: "1" }),
-    ...Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)),
+    ...Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)), ...kept,
   })}`;
 
   useEffect(() => {
@@ -72,20 +81,23 @@ export function ValuationHistory({ projectId, tenantId, versionId, definitionId 
         </select>
       </>}
       {selected.model && !knownModel && <HistoryProblem kind="not_found" />}
-      {knownModel && selected.model && <HistoryPage key={params.toString()} scope={{ projectId, tenantId }}
-        versionId={versionId} definitionId={definitionId} selected={{ ...selected, model: selected.model }} href={href} />}
+      {knownModel && selected.model && <HistoryPage key={JSON.stringify(selected)} scope={{ projectId, tenantId }}
+        versionId={versionId} definitionId={definitionId} selected={{ ...selected, model: selected.model }} href={href}
+        storedRuns={storedRuns} onOpenRunway={onOpenRunway} />}
     </>}
   </section>;
 }
 
-function HistoryPage({ scope, versionId, definitionId, selected, href }: {
+function HistoryPage({ scope, versionId, definitionId, selected, href, storedRuns, onOpenRunway }: {
   scope: Scope; versionId: string; definitionId: string; selected: ValuationSelection & { model: string }; href: Href;
+  storedRuns: number; onOpenRunway?: () => void;
 }) {
   const { projectId, tenantId } = scope;
   const { model, scenario, run, after } = selected;
   const [page, setPage] = useState<Awaited<ReturnType<typeof readValuationHistory>>>();
   const [opened, setOpened] = useState<Outcome<RetainedValuation>>();
   const [refresh, setRefresh] = useState(0);
+  const [outdated, setOutdated] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -94,7 +106,9 @@ function HistoryPage({ scope, versionId, definitionId, selected, href }: {
       const scope = { projectId, tenantId };
       const result = await readValuationHistory(scope, versionId, { model, scenario, run, after }, signal);
       if (signal.aborted) return;
-      setPage(result);
+      // A new run re-reads this list in place. If only that read fails, the earlier list stays and says so.
+      setPage(shown => result.kind === "unavailable" && shown?.kind === "ok" ? shown : result);
+      setOutdated(result.kind === "unavailable");
       if (result.kind !== "ok") return;
       const row = result.data.runs.find(item => item.runId === run);
       if (!row) return;
@@ -103,7 +117,7 @@ function HistoryPage({ scope, versionId, definitionId, selected, href }: {
     }
     load().catch(() => {});
     return () => controller.abort();
-  }, [projectId, tenantId, versionId, definitionId, model, scenario, run, after, refresh]);
+  }, [projectId, tenantId, versionId, definitionId, model, scenario, run, after, refresh, storedRuns]);
 
   const retry = () => { setPage(undefined); setOpened(undefined); setRefresh(value => value + 1); };
   if (!page) return <p role="status">Loading saved valuations…</p>;
@@ -125,16 +139,20 @@ function HistoryPage({ scope, versionId, definitionId, selected, href }: {
             {item.revision.status === "stale" && " · Earlier workspace revision"}</p>
         </li>)}
       </ul>}
+    {outdated && <div className="space-y-1 text-sm"><p role="status">This list could not be updated. A newer run may be missing.</p>
+      <button type="button" className={linkStyle} onClick={retry}>Read saved valuations again</button></div>}
     <div className="flex flex-wrap gap-3 text-sm">
       {after && <Link className={linkStyle} href={href({ model, scenario })} scroll={false}>First page</Link>}
       {page.data.next && <Link className={linkStyle} href={href({ model, scenario, after: page.data.next })} scroll={false}>Older runs</Link>}
     </div>
-    {row && (opened?.kind === "ok" ? <OpenedRun row={row} detail={opened.data} href={href} model={model} />
+    {row && (opened?.kind === "ok" ? <OpenedRun row={row} detail={opened.data} href={href} model={model} onOpenRunway={onOpenRunway} />
       : opened ? <HistoryProblem kind={opened.kind} retry={retry} /> : <p role="status">Reopening the retained run and attempt…</p>)}
   </div>;
 }
 
-function OpenedRun({ row, detail, href, model }: { row: ValuationHistoryRow; detail: RetainedValuation; href: Href; model: string }) {
+function OpenedRun({ row, detail, href, model, onOpenRunway }: {
+  row: ValuationHistoryRow; detail: RetainedValuation; href: Href; model: string; onOpenRunway?: () => void;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const { used, current, status } = row.revision;
@@ -156,12 +174,51 @@ function OpenedRun({ row, detail, href, model }: { row: ValuationHistoryRow; det
       <dt>Recorded outcome</dt><dd>{detail.record.evidence ? <>{detail.record.evidence.status} · evidence <code>{detail.record.evidence.id}</code></> : "Evidence unavailable to this session"}</dd>
     </dl>
     {detail.record.receipts.length > 0 ? <ul className="space-y-3" aria-label="Output receipts">
-      {detail.record.receipts.map(receipt => <li key={receipt.id}><ValuationReceipt receipt={receipt} /></li>)}
+      {detail.record.receipts.map(receipt => <li key={receipt.id}><ValuationReceipt receipt={receipt} onOpenRunway={onOpenRunway} /></li>)}
     </ul> : <p className="text-sm">This attempt has no output receipt.</p>}
   </section>;
 }
 
-function ValuationReceipt({ receipt }: { receipt: OutputReceipt }) {
+/** What the stored output itself says about warnings. A failed read is never worded as "no warnings". */
+function ReceiptWarnings({ receipt }: { receipt: OutputReceipt }) {
+  const [answer, setAnswer] = useState<Outcome<StoredWarnings>>();
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    readReceiptWarnings(receipt, controller.signal).then(result => { if (!controller.signal.aborted) setAnswer(result); }).catch(() => {});
+    return () => controller.abort();
+  }, [receipt, refresh]);
+  return <div className="space-y-1" data-testid="receipt-warnings">
+    <h5 className="font-semibold">Warnings kept with this run</h5>
+    {!answer ? <p role="status">Reading the stored warnings…</p>
+      : answer.kind !== "ok" ? <>
+        <p role="status">The stored warnings could not be read, so this run may have some. {answer.kind === "malformed"
+          ? "The answer did not match this receipt." : failureText[answer.kind]}</p>
+        <button type="button" className={actionStyle} onClick={() => { setAnswer(undefined); setRefresh(value => value + 1); }}>Read warnings again</button>
+      </>
+        : answer.data.warningsStatus === "reported" ? <ul className="list-disc space-y-1 break-words pl-5">
+          {answer.data.warnings?.map((code, index) => <li key={index}>{runwayWarningText(code)}</li>)}</ul>
+          : <p>{answer.data.warningsStatus === "none_reported" ? "The model reported no warnings."
+            : answer.data.warningsStatus === "unreadable" ? "The stored warnings are not readable. Download the artifact to inspect it."
+              : "This model does not report warnings in its output. That does not mean there is nothing to check."}</p>}
+  </div>;
+}
+
+function RunwayLinks({ receipt, onOpenRunway }: { receipt: OutputReceipt; onOpenRunway?: () => void }) {
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const open = params.get("runwayReceipt");
+  if (open === receipt.id) return <p>This run&apos;s figures are open above.</p>;
+  return <div className="flex flex-wrap gap-x-4">
+    <Link className={actionStyle} href={runwayHref(pathname, params.toString(), { runwayReceipt: receipt.id, compareReceipt: null })}
+      onClick={onOpenRunway}>Open the runway result</Link>
+    {open && params.get("compareReceipt") === receipt.id ? <p className="flex min-h-11 items-center">This run is being compared above.</p>
+      : open && <Link className={actionStyle} href={runwayHref(pathname, params.toString(), { compareReceipt: receipt.id })}
+      onClick={onOpenRunway}>Compare with the open run</Link>}
+  </div>;
+}
+
+function ValuationReceipt({ receipt, onOpenRunway }: { receipt: OutputReceipt; onOpenRunway?: () => void }) {
   const request = useRef<AbortController | null>(null);
   const [state, setState] = useState("");
   useEffect(() => () => request.current?.abort(), []);
@@ -190,10 +247,12 @@ function ValuationReceipt({ receipt }: { receipt: OutputReceipt }) {
     }
   }
 
-  return <div className="space-y-1 text-sm">
+  return <div className="space-y-2 text-sm">
     <dl className="break-all"><dt>Output receipt</dt><dd><code>{receipt.id}</code></dd>
       <dt>Artifact</dt><dd>{receipt.artifact.bytes} bytes · SHA-256 <code>{receipt.artifact.sha256}</code></dd></dl>
-    <button className={linkStyle} type="button" onClick={() => void download()}>Download verified artifact</button>
+    <ReceiptWarnings receipt={receipt} />
+    {receipt.modelVersionId === runwayVersionId && <RunwayLinks receipt={receipt} onOpenRunway={onOpenRunway} />}
+    <button className={actionStyle} type="button" onClick={() => void download()}>Download verified artifact</button>
     <p role="status">{state}</p>
   </div>;
 }

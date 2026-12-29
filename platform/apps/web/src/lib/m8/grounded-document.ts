@@ -87,16 +87,40 @@ export async function documentCall(path:string,signal:AbortSignal,body?:unknown)
   return value;
 }
 
-export async function verifyExport(raw:unknown,document:VerifiedDocument,approvedOnly:boolean){
+const exportBinding=z.object({
+  exportScope:z.object({tenantId:z.string(),projectId:Id,modelId:z.uuid(),recipientSubject:z.string()}),
+  revision:z.object({parentDraftId:z.uuid().nullable(),supersededByDraftIds:z.array(z.uuid()).max(1000),state:z.enum(['no_recorded_successor','superseded'])}),
+});
+export type ExportSelection={tenantId:string;projectId:string;modelId:string;recipientSubject:string;draftId:string;parentDraftId:string|null};
+/** The package must name the selected scope and the submitted recipient, and its replaced state must agree with its successor list. */
+export function checkExportBinding(raw:unknown,selected:ExportSelection){
+  const parsed=exportBinding.safeParse(raw);if(!parsed.success)return fail('document_export_mismatch');
+  const {exportScope:s,revision:r}=parsed.data,successors=r.supersededByDraftIds;
+  if(s.tenantId!==selected.tenantId||s.projectId!==selected.projectId||s.modelId!==selected.modelId||s.recipientSubject!==selected.recipientSubject||
+    r.parentDraftId!==selected.parentDraftId||(r.state==='superseded')!==successors.length>0||new Set(successors).size!==successors.length||successors.includes(selected.draftId))return fail('document_export_mismatch');
+  return {recipientSubject:s.recipientSubject,supersededByDraftIds:successors};
+}
+/** A failed binding says nothing about who received data: the response is discarded and no file is saved. */
+export const exportBindingRecovery={title:'The package could not be matched to this request',detail:'The response did not name the same document, organization, project, model, recipient and revision as this request. No file was saved. Open the document again and retry, or ask the service owner to check the export.'};
+/** Plain facts for the download notice, from the checked response only. */
+export function exportNotice(d:{id:string},file:{fileDigest:string;recordDigest:string;recipientSubject:string;supersededByDraftIds:string[]}){
+  const replaced=file.supersededByDraftIds;
+  return [`Downloaded the authorized package of ${d.id} for ${file.recipientSubject}.`,
+    replaced.length?`A newer revision is recorded: ${replaced.join(', ')}. The downloaded file says so too. A newer revision may not be reviewed yet; open it before you use this package.`:'No newer revision was recorded at the time of this download.',
+    `File SHA-256 ${file.fileDigest}. Saved record SHA-256 ${file.recordDigest}. Distribution to the recipient was not performed.`].join(' ');
+}
+
+export async function verifyExport(raw:unknown,document:VerifiedDocument,approvedOnly:boolean,request:{tenantId:string;recipientSubject:string}){
   const parsed=z.object({id:z.uuid(),digest:Digest,status:z.enum(['draft','approved','rejected']),watermark:z.enum(['DRAFT','REVIEWED']),draft:z.unknown(),specific:z.unknown(),period,distribution:z.literal('not_performed')}).safeParse(raw);
   if(!parsed.success)return fail('document_export_mismatch');const e=parsed.data;
   const d=document.data;
   if(e.id!==d.id||e.digest!==d.digest||canonical(e.draft)!==canonical(document.raw.draft)||canonical(e.specific)!==canonical(document.raw.specific)||canonical(e.period)!==canonical(d.context.period)||
     e.watermark!==(e.status==='approved'?'REVIEWED':'DRAFT')||approvedOnly&&e.status!=='approved')return fail('document_export_mismatch');
+  const binding=checkExportBinding(raw,{...request,projectId:d.context.projectId,modelId:d.context.modelId,draftId:d.id,parentDraftId:d.parentDraftId});
   // This package is a projection. Its byte hash and the saved record digest
   // are separate identities and are both retained in the download notice.
   const text=JSON.stringify(raw,null,2)+'\n',fileDigest=await bytesDigest(new TextEncoder().encode(text));
-  return {text,fileDigest,recordDigest:d.digest,filename:`gefi-${d.capability}-${d.id}-${d.digest.slice(0,12)}.json`};
+  return {...binding,text,fileDigest,recordDigest:d.digest,filename:`gefi-${d.capability}-${d.id}-${d.digest.slice(0,12)}.json`};
 }
 
 export function documentRecovery(error:unknown){
@@ -105,6 +129,7 @@ export function documentRecovery(error:unknown){
   if(e.code==='independent_reviewer_required')return {title:'An independent reviewer is required',detail:'The author cannot review their own revision. No decision was accepted. Ask an authorized independent reviewer to open this exact document.'};
   if(e.status===403)return {title:'Access was refused',detail:'The service did not grant access to this document or recipient scope. Displayed values were cleared. Ask the project owner to check your current grants.'};
   if(e.code==='unresolved_evidence_gaps')return {title:'Evidence is still missing',detail:'Approval was refused. Complete the missing sections and review a new source-bound version.'};
+  if(e.code==='contradictory_evidence')return {title:'Two sources disagree',detail:'Approval was refused because two sources give different values for the same figure. Correct the source and generate a new version, or reject this one.'};
   if(e.code==='approved_revision_required')return {title:'This revision needs approval',detail:'An independent reviewer must approve this exact revision before an approved package can be downloaded.'};
   if(e.status===409)return {title:'This document needs a fresh check',detail:'Its sources, policy or review no longer match the requested action. Open the saved version again or generate from newly admitted sources.'};
   if(e.status===502)return {title:'Document identity could not be confirmed',detail:'The received document or export did not match its included sources and selected identity. Nothing was downloaded. Retry or ask the owner to inspect the retained receipt.'};

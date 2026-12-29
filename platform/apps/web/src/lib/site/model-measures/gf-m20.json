@@ -1,0 +1,278 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M20",
+ "slug": "real-options-valuation",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/real-options-observed.json","sha256":"3a0909da0db3d6fc57d0c4f12954dd534334023c125a9a4894859ca8b61d2e21"},
+  {"path":"platform/services/quant-engine/tests/real-options-reference-observed.json","sha256":"481ca7d13a9472eb88ec0e1622fdc629b9b677239a8884939aaebc0c6c7b05ca"},
+  {"path":"platform/evaluation/GFM-EXPERIMENTS.md","sha256":"484de0a7959016df38d8b04f56bb3b79e12d4a29aec7997fdc10fa2f069fdb3c"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M20.json","sha256":"5f0359a0671a4164755ff3438c96ca85c4954e1afd82d99b82a6092206648ab8"},
+  {"path":"platform/services/quant-engine/tests/record_real_options_reference.py","sha256":"efd937f64a048d230b55eabc934ef9e399ccf77092bacb35ca843e8ca4f39b11"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "exact-value",
+   "title": "Error against the exact value of the right to start a project later",
+   "meaning": "The distance between the calculated value and the exact value that is known for this case.",
+   "better": {"side":"lower","because":"Zero would mean that the calculation gives the exact value."},
+   "test": {"id":"real-options-reference","name":"Comparison with an exact formula","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"partial_synthetic_numerical_reference","source":1,"place":"scope"}},
+   "units": [{"label":"smallest units of the currency, such as cents","stated":[]}],
+   "rows": [
+    {
+     "label": "Coarse calculation",
+     "figures": [
+      {"role":"model","label":"Error of the calculation","value":"0.01560741543833899","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[0].absoluteErrorMinor","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.03","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[0].frozenErrorLimitMinor","missing":null},
+      {"role":"detail","label":"Value from the calculation","value":"10.434976156747211","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[0].observedOptionMinor","missing":null},
+      {"role":"detail","label":"Exact value","value":"10.45058357218555","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[0].expectedClosedFormMinor","missing":null}
+     ],
+     "about": [{"label":"Time steps","text":"128","source":1,"place":"analyticConvergence[0].steps"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Finer calculation",
+     "figures": [
+      {"role":"model","label":"Error of the calculation","value":"0.007807572361521409","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[1].absoluteErrorMinor","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.015","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[1].frozenErrorLimitMinor","missing":null},
+      {"role":"detail","label":"Value from the calculation","value":"10.442775999824029","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[1].observedOptionMinor","missing":null},
+      {"role":"detail","label":"Exact value","value":"10.45058357218555","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[1].expectedClosedFormMinor","missing":null}
+     ],
+     "about": [{"label":"Time steps","text":"256","source":1,"place":"analyticConvergence[1].steps"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Finest calculation",
+     "figures": [
+      {"role":"model","label":"Error of the calculation","value":"0.0039047453682243827","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[2].absoluteErrorMinor","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.008","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[2].frozenErrorLimitMinor","missing":null},
+      {"role":"detail","label":"Value from the calculation","value":"10.446678826817326","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[2].observedOptionMinor","missing":null},
+      {"role":"detail","label":"Exact value","value":"10.45058357218555","unit":"smallest units of the currency, such as cents","range":null,"source":1,"place":"analyticConvergence[2].expectedClosedFormMinor","missing":null}
+     ],
+     "about": [{"label":"Time steps","text":"512","source":1,"place":"analyticConvergence[2].steps"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The exact value from a closed formula.",
+    "facts": [{"label":"Exact value, in the smallest units of the currency","text":"10.450583572185565","source":1,"place":"protocol.analyticCall.independentClosedFormMinor"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "One made-up project that can be started later.",
+    "facts": [
+     {"label":"Value of the project, in the smallest units of the currency","text":"100","source":1,"place":"protocol.analyticCall.assetMinor"},
+     {"label":"Cost to start it, in the smallest units of the currency","text":"100","source":1,"place":"protocol.analyticCall.exerciseMinor"},
+     {"label":"Days until the decision","text":"365","source":1,"place":"protocol.analyticCall.actualDays"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"not calibrated project volatility","source":1,"place":"limitations[0]"},{"text":"not predictive or investment utility evidence","source":1,"place":"limitations[2]"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "exact-value-document",
+   "title": "Error against the exact value of the right to start a project later, in the registered test",
+   "meaning": "The distance between the calculated value and the exact value that is known for this case.",
+   "better": {"side":"lower","because":"Zero would mean that the calculation gives the exact value."},
+   "test": {
+    "id": "GF-M20",
+    "name": "Fixed calculation checks on made-up projects",
+    "protocol": "v1",
+    "outcome": {"text":"passed","source":2,"place":"GF-M20 Real Options Valuation (#133): passed"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public synthetic hand-constructed cases; no customer, market or personal data","source":3,"place":"dataRights"}},
+   "units": [{"label":"US cents","stated":[{"text":"USD minor units","source":2,"place":"GF-M20 Real Options Valuation (#133): passed, convergence-error-512"}]}],
+   "rows": [
+    {
+     "label": "Finest calculation",
+     "figures": [
+      {"role":"model","label":"Error of the calculation","value":"0.00390475","unit":"US cents","range":null,"source":2,"place":"GF-M20 Real Options Valuation (#133): passed, convergence-error-512","missing":null},
+      {"role":"limit","label":"Largest error allowed","value":"0.008","unit":"US cents","range":null,"source":3,"place":"criteria[1].threshold","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The exact value from a closed formula.",
+    "facts": [
+     {"label":"In the test plan","text":"absolute error of the 512-step terminal-only delay option against the closed form; limit pre-registered in real-options-reference-protocol.json (commit 133bec9)","source":3,"place":"criteria[1].description"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Cases and runs","text":"10 frozen reference cases and 20 model executions in total.","source":2,"place":"GF-M20 Real Options Valuation (#133): passed"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"They do not show predictive accuracy, investment utility, or legal, accounting, actuarial or tax correctness.","source":2,"place":"What these results do not show"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "stopping-point",
+   "title": "How stable the stopping point is",
+   "meaning": "How far the point at which it is better to stop a project moves when the calculation is made finer.",
+   "better": {"side":"lower","because":"Zero would mean that a finer calculation changes nothing."},
+   "test": {
+    "id": "GF-M20",
+    "name": "Fixed calculation checks on made-up projects",
+    "protocol": "v1",
+    "outcome": {"text":"passed","source":2,"place":"GF-M20 Real Options Valuation (#133): passed"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public synthetic hand-constructed cases; no customer, market or personal data","source":3,"place":"dataRights"}},
+   "units": [{"label":"US cents","stated":[{"text":"USD minor units","source":2,"place":"GF-M20 Real Options Valuation (#133): passed, decision-boundary-stability"}]}],
+   "rows": [
+    {
+     "label": "Largest shift between the three calculations",
+     "figures": [
+      {"role":"model","label":"Shift of the stopping point","value":"0.149014","unit":"US cents","range":null,"source":2,"place":"GF-M20 Real Options Valuation (#133): passed, decision-boundary-stability","missing":null},
+      {"role":"limit","label":"Largest shift allowed","value":"5.0","unit":"US cents","range":null,"source":3,"place":"criteria[2].threshold","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"Nothing to compare with. The shift is read against the limit that was set before the test."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"In the test plan","text":"max pairwise abandonment-boundary difference at time fraction 0.5 across 128/256/512 steps; limit pre-registered in real-options-reference-protocol.json","source":3,"place":"criteria[2].description"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"They do not show predictive accuracy, investment utility, or legal, accounting, actuarial or tax correctness.","source":2,"place":"What these results do not show"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "speed",
+   "id": "calculation-time",
+   "title": "Time to calculate the value of the right to start a project later",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"real-options-reference","name":"Comparison with an exact formula","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"partial_synthetic_numerical_reference","source":1,"place":"scope"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Coarse calculation",
+     "figures": [{"role":"model","label":"Time","value":"0.0018421669956296682","unit":"seconds","range":null,"source":1,"place":"analyticConvergence[0].executionWallSeconds","missing":null}],
+     "about": [{"label":"Time steps","text":"128","source":1,"place":"analyticConvergence[0].steps"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Finer calculation",
+     "figures": [{"role":"model","label":"Time","value":"0.007001374993706122","unit":"seconds","range":null,"source":1,"place":"analyticConvergence[1].executionWallSeconds","missing":null}],
+     "about": [{"label":"Time steps","text":"256","source":1,"place":"analyticConvergence[1].steps"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Finest calculation",
+     "figures": [{"role":"model","label":"Time","value":"0.028436749998945743","unit":"seconds","range":null,"source":1,"place":"analyticConvergence[2].executionWallSeconds","missing":null}],
+     "about": [{"label":"Time steps","text":"512","source":1,"place":"analyticConvergence[2].steps"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"One made-up project that can be started later.","facts":[{"label":"Days until the decision","text":"365","source":1,"place":"protocol.analyticCall.actualDays"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {"text":"One run of the calculation.","stated":{"text":"started = time.perf_counter() result = real_options(case) elapsed = time.perf_counter() - started","source":4,"place":"line 24"}},
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"absent","sentence":"The record holds one time for each size and does not state a number of runs."}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-real-options",
+   "title": "Time of one calculation: options in one project",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"real-options","name":"Worked examples: options in one project","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"9.32080001803115e-05","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"zero-vol-delay-known-exercise","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"real-options-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"1.7917001969181e-05","unit":"seconds","range":null,"source":0,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"zero-vol-expand","source":0,"place":"cases[1].id"},
+      {"label":"Version","text":"real-options-1.0.0","source":0,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"1.2667005648836493e-05","unit":"seconds","range":null,"source":0,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"zero-vol-abandon","source":0,"place":"cases[2].id"},
+      {"label":"Version","text":"real-options-1.0.0","source":0,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","In the recorded digits, e-05 means that the decimal point moves 5 places to the left."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":5,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":5,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [{"id":"real-options","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null}],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,89 @@
+{
+ "about": "Dated input fields of the reviewed model versions (#2309). A review marked proposed was not accepted by a methodology owner.",
+ "versions": {
+  "vendor-risk-1.0.0": {
+   "definition": "model-vendor-risk-aiops",
+   "declarationSha256": "f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7",
+   "fields": {
+    "asOf": {"class": "cutoff", "status": "tested", "rationale": "The day of the assessment. A record of that day counts.", "review": "proposed"},
+    "evidence[].observedOn": {"class": "observation", "status": "tested", "rationale": "Evidence about a later day is withheld and counted.", "review": "proposed"},
+    "incidents[].occurredOn": {"class": "observation", "status": "tested", "rationale": "An incident cannot be reported before it happened, so one after the cutoff is refused or withheld by its report date.", "review": "proposed"},
+    "incidents[].reportedOn": {"class": "publication", "status": "tested", "rationale": "An incident counts from the day it was reported, whenever it happened.", "review": "proposed"},
+    "priorAssessments[].asOf": {"class": "observation", "status": "tested", "rationale": "An earlier assessment must be strictly older than this one.", "review": "proposed"},
+    "ruleSet.evidenceMaxAgeDays.cyber": {"class": "duration", "status": "exempt", "rationale": "A length of time in days, not a date.", "review": "proposed"},
+    "ruleSet.evidenceMaxAgeDays.financial": {"class": "duration", "status": "exempt", "rationale": "A length of time in days, not a date.", "review": "proposed"},
+    "ruleSet.incidentLookbackDays": {"class": "duration", "status": "exempt", "rationale": "A length of time in days, not a date.", "review": "proposed"}
+   },
+   "cannotExpress": [
+    "evidence[]: the day it arrived. A report about an earlier day that arrived after the cutoff is used. vendor-risk-1.1.0 adds receivedOn.",
+    "priorAssessments[]: the day the earlier score was published or corrected."
+   ]
+  },
+  "vendor-risk-1.1.0": {
+   "definition": "model-vendor-risk-aiops",
+   "declarationSha256": "b231b556ac8a9caeeae57c92c803f667cbeec5d701279f08d2b833be9b275213",
+   "fields": {
+    "asOf": {"class": "cutoff", "status": "tested", "rationale": "The day of the assessment. A record of that day counts.", "review": "proposed"},
+    "evidence[].observedOn": {"class": "observation", "status": "tested", "rationale": "Evidence cannot arrive before the day it describes, so a later day is refused.", "review": "proposed"},
+    "evidence[].receivedOn": {"class": "availability", "status": "tested", "rationale": "Evidence counts from the day it arrived. A late correction of an earlier day is withheld and counted.", "review": "proposed"},
+    "incidentCoverage[].coveredFrom": {"class": "effective", "status": "tested", "rationale": "The first day the feed covers. It cannot lie after the last one.", "review": "proposed"},
+    "incidentCoverage[].coveredThrough": {"class": "availability", "status": "tested", "rationale": "A feed cannot cover days after the cutoff.", "review": "proposed"},
+    "incidents[].occurredOn": {"class": "observation", "status": "tested", "rationale": "An incident cannot be reported before it happened, so one after the cutoff is refused or withheld by its report date.", "review": "proposed"},
+    "incidents[].reportedOn": {"class": "publication", "status": "tested", "rationale": "An incident counts from the day it was reported, whenever it happened.", "review": "proposed"},
+    "priorAssessments[].asOf": {"class": "observation", "status": "tested", "rationale": "An earlier assessment must be strictly older than this one.", "review": "proposed"},
+    "ruleSet.evidenceMaxAgeDays.cyber": {"class": "duration", "status": "exempt", "rationale": "A length of time in days, not a date.", "review": "proposed"},
+    "ruleSet.evidenceMaxAgeDays.financial": {"class": "duration", "status": "exempt", "rationale": "A length of time in days, not a date.", "review": "proposed"},
+    "ruleSet.evidenceMaxAgeDays.operational": {"class": "duration", "status": "exempt", "rationale": "A length of time in days, not a date.", "review": "proposed"},
+    "ruleSet.incidentLookbackDays": {"class": "duration", "status": "exempt", "rationale": "A length of time in days, not a date.", "review": "proposed"}
+   },
+   "cannotExpress": [
+    "priorAssessments[]: the day the earlier score was published or corrected.",
+    "vendors[]: the day the approval or the spend became known."
+   ]
+  },
+  "filing-sentiment-1.0.0": {
+   "definition": "model-sentiment-from-filings",
+   "declarationSha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c",
+   "fields": {
+    "filing.publishedAt": {"class": "cutoff", "status": "tested", "rationale": "Only a strictly earlier filing is compared. One published in the same second is not.", "review": "proposed"},
+    "previousFilings[].publishedAt": {"class": "publication", "status": "tested", "rationale": "A filing or a corrected version from the same second or later is excluded and counted.", "review": "proposed"}
+   },
+   "cannotExpress": [
+    "lexicon: the day its terms were chosen. A list made after the filing cannot be told from an earlier one."
+   ]
+  },
+  "payment-router-1.0.0": {
+   "definition": "model-cross-border-payment-router",
+   "declarationSha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
+   "fields": {
+    "hops[].cutoffTime": {"class": "scheduled", "status": "tested", "rationale": "A time of day that is known in advance. A payment may start in that minute's first second.", "review": "proposed"},
+    "hops[].fxQuote.expiresAt": {"class": "scheduled", "status": "tested", "rationale": "Known when the quote is given, so it may lie in the future. The quote is over in the second it expires.", "review": "proposed"},
+    "hops[].fxQuote.quotedAt": {"class": "publication", "status": "tested", "rationale": "A quote given after the request is withheld and named.", "review": "proposed"},
+    "hops[].settlementMinutes": {"class": "duration", "status": "exempt", "rationale": "A length of time in minutes, not a time.", "review": "proposed"},
+    "payment.deadline": {"class": "scheduled", "status": "tested", "rationale": "The payer sets it for the future. A route may arrive in that very second.", "review": "proposed"},
+    "payment.requestTime": {"class": "cutoff", "status": "tested", "rationale": "The time of the decision. A quote from that second counts.", "review": "proposed"}
+   },
+   "cannotExpress": [
+    "payment.referenceRate: the time it was observed. A later rate would change the stated cost of every route.",
+    "hops[]: the time its fee, limit, availability and eligibility became known."
+   ]
+  },
+  "avellaneda-stoikov-replay-1.0.0": {
+   "definition": "model-market-making-engine",
+   "declarationSha256": "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
+   "fields": {
+    "events[type=mid].seq": {"class": "order", "status": "tested", "rationale": "It orders events of the same time and must rise.", "review": "proposed"},
+    "events[type=mid].time": {"class": "observation", "status": "tested", "rationale": "What was quoted and filled up to an event does not depend on later events. Events must not go back in time.", "review": "proposed"},
+    "events[type=trade].seq": {"class": "order", "status": "tested", "rationale": "It orders events of the same time and must rise.", "review": "proposed"},
+    "events[type=trade].time": {"class": "observation", "status": "tested", "rationale": "What was quoted and filled up to an event does not depend on later events. Events must not go back in time.", "review": "proposed"},
+    "horizonSeconds": {"class": "scheduled", "status": "tested", "rationale": "The end of quoting, known at the start. Nothing is quoted from that time on.", "review": "proposed"},
+    "markoutSeconds": {"class": "duration", "status": "exempt", "rationale": "A length of time in seconds, not a time. The markout looks past a fill on purpose and is reported as an outcome, not used to quote.", "review": "proposed"},
+    "variants[].cancelLatencySeconds": {"class": "duration", "status": "exempt", "rationale": "A length of time in seconds, not a time.", "review": "proposed"}
+   },
+   "cannotExpress": [
+    "volatility and liquidityK: the time they were estimated. A value fitted to the whole day looks the same as an earlier one.",
+    "events[]: the time an event arrived, as distinct from the time it happened."
+   ]
+  }
+ }
+}

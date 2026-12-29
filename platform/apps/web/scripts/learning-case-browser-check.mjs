@@ -88,7 +88,7 @@ async function wayBack() {
   await pressKey(page, demo.getByRole("link", { name: "Scenarios", exact: true }));
   await page.waitForURL(/\/scenarios\?.*run=LOCAL-RUN-/);
   const start = new URL(page.url()), run = start.searchParams.get("run"), closing = await page.getByTestId("selected-closing").textContent();
-  await pressKey(page, page.getByRole("link", { name: `How runway is calculated for ${run}` }));
+  await pressKey(page, page.getByRole("link", { name: "How runway is calculated for Custom 3% growth" }));
   await pressKey(page, page.getByRole("link", { name: "Practice: when cash runs short" }));
   await page.waitForURL((url) => url.pathname === at);
   await toCase(page);
@@ -101,7 +101,7 @@ async function wayBack() {
   const back = new URL(page.url()).searchParams;
   assert.deepEqual([back.get("run"), back.get("compare")], [run, start.searchParams.get("compare")]);
   // The outcome is remembered while the session lasts.
-  await pressKey(page, page.getByRole("link", { name: `How runway is calculated for ${run}` }));
+  await pressKey(page, page.getByRole("link", { name: "How runway is calculated for Custom 3% growth" }));
   await pressKey(page, page.getByRole("link", { name: "Practice: when cash runs short" }));
   await page.getByTestId("lesson-state").getByText("Earlier in this session: All four parts right on the first try").waitFor();
   await context.close();

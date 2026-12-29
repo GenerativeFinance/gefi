@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
+import { modelContract, type ModelContract } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import type { ManifestBodyV2 } from "@gefi/schemas/domain/manifests";
 import { runProducerCommand } from "./cash-producer.js";
@@ -49,6 +50,55 @@ const catalogue: Record<string, CatalogueSpec> = {
     definitionId: "model-recapitalization-model", module: "recapitalization", tag: "recapitalization-1.0.0",
     declarationDigest: "89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8",
     dependencies: ["debt", "cap_table", "discounting"],
+  },
+  "debt-1_0_0": {
+    // GF-M48's admitted producer (entry `debt_schedule`). `debt` is the module itself, so it is not a dependency here.
+    sourceRevision: "5bcc8c735e2a1d8481d52874b7691a35f0bcc721",
+    definitionId: "model-debt-schedule-engine", module: "debt", entry: "debt_schedule", tag: "debt-1.0.0",
+    declarationDigest: "faf50ffcd564ab5130707b3aba532ca498077b41a2a51b0382115180e4ecece2",
+    dependencies: [],
+  },
+  "growth-equity-1_0_0": {
+    sourceRevision: "d2bfd9b83910dd1efbf44d9adee8f6a30c2ec56c",
+    definitionId: "model-growth-equity-model", module: "growth_equity", tag: "growth-equity-1.0.0",
+    declarationDigest: "c99c5d0af9a179375b68c613a7d9da5f645189f623b7c818100f860f0fd08de3",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns", "waterfall"],
+  },
+  "project-finance-1_0_0": {
+    sourceRevision: "f159d7f37d0eee09d4cb3f9a870b4ede293158f8",
+    definitionId: "model-project-finance-modeler", module: "project_finance", tag: "project-finance-1.0.0",
+    declarationDigest: "e9809350428e5c9276804e10efadc62aa9d81b87163c23c7736a999126131d8b",
+    dependencies: ["dated_returns", "debt", "discounting"],
+  },
+  "ipo-1_0_0": {
+    sourceRevision: "de6086112432b4f9eb29c15808ce07f0315fc9ba",
+    definitionId: "model-ipo-model", module: "ipo", tag: "ipo-1.0.0",
+    declarationDigest: "d86c45eabb42654a8dd199fd7b989330953086450796a2e3b4a792bae06e825b",
+    dependencies: ["cap_table", "debt", "discounting"],
+  },
+  "infrastructure-1_0_0": {
+    sourceRevision: "58341579730a159924cbd75651af053ab0fc048a",
+    definitionId: "model-infrastructure-investment-modeler", module: "infrastructure", tag: "infrastructure-1.0.0",
+    declarationDigest: "d23edaf1024a842c6ad87bb82160b9a93e684f1205ec8bbdaca110cd09868c16",
+    dependencies: ["dated_returns", "debt", "discounting", "project_finance"],
+  },
+  "re-development-1_0_0": {
+    sourceRevision: "2904cd2061187e92f9e02cc421275ed78f25bb59",
+    definitionId: "model-re-development-modeler", module: "re_development", tag: "re-development-1.0.0",
+    declarationDigest: "becda54657aad6cd5a19f3131e0c4b7290db02c8d85019fec78cd5083f6b808e",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
+  },
+  "re-underwriting-1_0_0": {
+    sourceRevision: "4f4e886db1360aac36eba021b9b1a026aa8b10a5",
+    definitionId: "model-re-acquisition-underwriter", module: "real_estate", entry: "underwrite_acquisition", tag: "re-underwriting-1.0.0",
+    declarationDigest: "f29127e1745394285f2df380507555ff770780d732be8893bcd449f57c10070c",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting"],
+  },
+  "lease-buy-1_0_0": {
+    sourceRevision: "a9482fc09bc444782bba7d306d7196a834530dd2",
+    definitionId: "model-lease-vs-buy-analyzer", module: "lease_buy", entry: "lease_vs_buy", tag: "lease-buy-1.0.0",
+    declarationDigest: "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
+    dependencies: ["debt", "discounting"],
   },
   "runway-1_0_0": {
     sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
@@ -107,6 +157,15 @@ const moduleHashes: Record<string, string> = {
   carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
   vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
+  growth_equity: "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+  fund_performance: "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23",
+  sparse_dated_returns: "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31",
+  project_finance: "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+  ipo: "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9",
+  infrastructure: "e9a8d39eee9c7e0ffad508731b26402cfc9763a1c1de40d4d86c3b40a6310294",
+  re_development: "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1",
+  real_estate: "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
+  lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 };
 const run = `
@@ -145,6 +204,8 @@ export type ValuationProducer = {
   dependencies: ManifestBodyV2["dependencies"];
   /** #1278: whether this version needs a bound dataset. Undefined while its declaration has no accountability record. */
   dataRequirement: DataRequirement | undefined;
+  /** What a screen needs to know about this version, read from the pinned declaration above. */
+  contract: ModelContract;
   produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
@@ -197,6 +258,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
       return [name, bytes] as const;
     }));
+    const requirement = await dataRequirement(spec.tag, declaration, spec.declarationDigest);
     const primary = entries.find(([name]) => name === spec.module)![1];
     const producer: ValuationProducer = {
       definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
@@ -204,7 +266,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       // `-I -S` with the pinned module copies below: no site-packages, so the modules are the whole dependency set.
       dependencies: { kind: "stdlib_only", modules: names.map(name => ({ name: name === "__init__" ? "gefi_quant" : `gefi_quant.${name}`, sha256: moduleHashes[name]! }))
         .sort((a, b) => a.name.localeCompare(b.name)) },
-      dataRequirement: await dataRequirement(spec.tag, declaration, spec.declarationDigest),
+      dataRequirement: requirement,
+      contract: modelContract(JSON.parse(declaration.toString("utf8")), requirement),
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },

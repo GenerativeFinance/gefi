@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { notListedRecovery, parseReviewLink, reviewLinkFor } from "./cash-review-link.ts";
+import { notListedRecovery, parseReviewLink, reviewLinkFor, unconfirmedReviewRequest } from "./cash-review-link.ts";
 
 const RUN = "0f6a1c2e-1234-4abc-8def-0123456789ab";
 
@@ -43,4 +43,24 @@ test("unlisted parts get a specific recovery that withholds content", () => {
   assert.match(version.detail, /in project portfolio/);
   assert.equal(notListedRecovery("run", RUN, "portfolio").action, "Choose a run");
   for (const what of ["project", "version", "run"]) assert.match(notListedRecovery(what, "id", "p").detail, /Nothing from it is shown/);
+});
+
+test("a review link names the exact review inside its run", () => {
+  const review = "2f6a1c2e-1234-4abc-8def-0123456789ab";
+  const link = { project: "portfolio", version: undefined, run: RUN, review };
+  const query = reviewLinkFor(link);
+  assert.equal(query, `?project=portfolio&run=${RUN}&review=${review}`);
+  assert.deepEqual(parseReviewLink(query), { ok: true, link });
+  assert.equal(reviewLinkFor({ project: "portfolio", review }), "?project=portfolio");
+  assert.match(parseReviewLink(`?project=p&review=${review}`).recovery.title, /without its run/);
+  assert.match(parseReviewLink(`?project=p&run=${RUN}&review=newest`).recovery.title, /review is not a valid identifier/);
+  const unlisted = notListedRecovery("review", review, "portfolio");
+  assert.equal(unlisted.kind, "choose_review");
+  assert.match(unlisted.detail, /No other review was opened in its place/);
+});
+
+test("a lost answer does not claim that no review was recorded", () => {
+  const recovery = unconfirmedReviewRequest("control_api_unavailable");
+  assert.match(recovery.detail, /may or may not have been recorded/);
+  assert.match(recovery.detail, /cannot record a second review/);
 });

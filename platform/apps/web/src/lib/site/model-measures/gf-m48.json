@@ -1,0 +1,18 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M48",
+ "slug": "debt-schedule-engine",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/debt-observed.json","sha256":"edc96d434ea39c5b4cabb46c49e3e37b72e83b59c792d043ab5e11639fa6e607"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/debt-construction-capitalization-2026-12-07-observed.json","sha256":"46e3eec2db70dad408453ff681f9d1f73a7bbe3f20d800d9be08793bde5f02fe"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"debt","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"debt-construction-capitalization-2026-12-07","name":null,"text":null,"source":1,"place":null,"note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

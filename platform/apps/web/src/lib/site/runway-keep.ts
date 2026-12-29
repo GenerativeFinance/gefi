@@ -1,5 +1,6 @@
 import { ASM_0007_V4 } from "../m8/fixtures.ts";
 import { draftText, summarizeRun, type RunSnapshot } from "../m8/model-workspace.ts";
+import { draftFromRun, type HandoffDraft, type HandoffInputId } from "./runway-handoff.ts";
 import { calculateRunwayForm } from "./runway-inputs.ts";
 
 /**
@@ -124,6 +125,19 @@ export function readKept(text: string | null, requestedId: string, currentVersio
     differences.push({ field: "Closing cash, Dec 2028", kept: money(record.summary.closing), recalculated: money(again.closing) });
   if (differences.length) return { kind: "mismatch", record, differences };
   return { kind: "restored", record, run: Object.freeze({ ...result.run, id: record.resultId, assumptionVersion: record.assumptionVersion }) };
+}
+
+/**
+ * A result this tab handed to the save step, calculated again from its six inputs under its own ID. Null when it does
+ * not come out as the tab had calculated it: then it is not shown.
+ */
+export function restoreHandedOver(draft: HandoffDraft): { values: Record<string, string>; run: RunSnapshot } | null {
+  const values = Object.fromEntries(ASM_0007_V4.map((a) => [a.id, draftText({ value: draft.inputs[a.id as HandoffInputId], unit: a.unit })]));
+  const result = calculateRunwayForm(values, 0);
+  const again = result.ok ? draftFromRun(result.run)?.tab : null;
+  if (!result.ok || !again || again.runwayMonths !== draft.tab.runwayMonths || again.firstNegativeLabel !== draft.tab.firstNegativeLabel
+    || Math.abs(again.closingCash - draft.tab.closingCash) > CLOSING_TOLERANCE) return null;
+  return { values, run: Object.freeze({ ...result.run, id: draft.localRunId }) };
 }
 
 const SHORT: Record<string, string> = {

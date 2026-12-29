@@ -8,7 +8,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Nav } from "@/components/nav";
 import { PrototypeLabel } from "@/components/web-mode";
-import { accessOutcome, serviceHeader, type ServiceSessionView } from "@/lib/m8/workspace-access-state";
+import { accessOutcome, refusalCode, serviceHeader, type ServiceSessionView } from "@/lib/m8/workspace-access-state";
 import { Shell, type Axis } from "./shell";
 
 type Publish = (view: ServiceSessionView) => void;
@@ -23,8 +23,12 @@ const PAGES: Record<string, string> = {
   "/workspace": "Model workspace",
   "/workspace/access": "Authorized workspace",
   "/workspace/access/sign-in": "Sign in through your organization",
+  "/workspace/access/settings": "Project name and archive",
   "/workspace/models": "Authorized models",
+  "/workspace/model-uses": "Models in use",
   "/workspace/runs": "Run record",
+  "/workspace/access/project": "Project access",
+  "/workspace/access/people": "Organisation people",
 };
 
 /** Provenance of the service pages: records come from the owner API, never from the demo fixtures. */
@@ -36,7 +40,7 @@ const SERVICE_AXES: Axis[] = [
 ];
 
 /** Service pages without an access reader of their own. */
-const SELF_CHECKED = new Set(["/workspace", "/workspace/access/sign-in", "/workspace/runs"]);
+const SELF_CHECKED = new Set(["/workspace", "/workspace/access/sign-in", "/workspace/access/project", "/workspace/access/people", "/workspace/runs"]);
 
 export function ServiceFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -90,7 +94,9 @@ function ServiceShell({ pathname, label, children }: { pathname: string; label: 
     (async () => {
       try {
         const response = await fetch("/api/workspace/access", { cache: "no-store", signal: request.signal });
-        const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: false });
+        const code = response.ok ? null : await refusalCode(response);
+        if (request.signal.aborted) return;
+        const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: false }, code);
         if (outcome !== "current") return setView({ outcome });
         const body = (await response.json().catch(() => null)) as { userId?: unknown } | null;
         if (request.signal.aborted) return;

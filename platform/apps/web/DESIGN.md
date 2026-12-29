@@ -63,7 +63,8 @@ success, warning and danger above. Status text always carries a label; a green
 fixture badge is never a verification receipt. Focus uses `--prit`; interactive control boundaries use `--control-border` (#7180AC), separate from decorative card borders. The final token contrast report covers these declared pairs, not full rendered WCAG compliance. Existing
 `--mu2` is secondary text; verify its contrast on the actual surface used.
 Scrollbar track/thumb/hover/active live in global CSS so new overflow regions
-inherit them; forced colors use system behavior.
+inherit them; forced colors use system behavior. They have a second, light set for
+the public pages (`:root:has(.site)`), with 3.4:1 between thumb and track.
 
 ## Typography
 

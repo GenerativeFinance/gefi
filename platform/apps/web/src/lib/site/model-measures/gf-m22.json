@@ -1,0 +1,256 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M22",
+ "slug": "accretion-dilution",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/accretion-dated-sensitivity-observed.json","sha256":"cf3fb02390d01ea2d9a085d2e32987c8f2adf3b10f8e787ab42f0f6910740890"},
+  {"path":"platform/services/quant-engine/tests/accretion-dilution-observed.json","sha256":"326897c7d61509a30ac9a233c9e4abc8469521af8e409d0a0c6c752f65fd160b"},
+  {"path":"platform/services/quant-engine/tests/accretion-forecast-observed.json","sha256":"6a9df6a92011295a07c33cbebf2e564da9134ac02134519eed66d7cb0f949855"},
+  {"path":"platform/services/quant-engine/tests/accretion-sensitivity-observed.json","sha256":"ea88e593873dc3706b3108668856523bfc223984442f310e95c575276d1a0a1e"},
+  {"path":"platform/services/quant-engine/tests/dated-share-spreadsheet-observed.json","sha256":"65e987d5844704327eab39dbd56c27ed51c0fc66761c72bf37177e6acf24f313"},
+  {"path":"platform/services/quant-engine/tests/partial-period-spreadsheet-observed.json","sha256":"0e2dd8d833c378a9fe7059a46a4c880710a956015d0045adf93ee520a660e424"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "examples-accretion-dated-sensitivity",
+   "title": "Time of one calculation: grid of prices, payment mixes and savings with dated figures",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {
+    "id": "accretion-dated-sensitivity",
+    "name": "Worked examples: grid of prices, payment mixes and savings with dated figures",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic-deal-1","source":0,"place":"cases[0].input.sourceIdentities.transaction"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.005087750003440306","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"dated-eight-cell-price-mix-synergy-grid","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"accretion-dated-sensitivity-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.003129749995423481","unit":"seconds","range":null,"source":0,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"dated-unfunded-cash-mix-cells-remain-blocked","source":0,"place":"cases[1].id"},
+      {"label":"Version","text":"accretion-dated-sensitivity-1.0.0","source":0,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_with_blocked_cells","source":0,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":6,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":6,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-accretion-dilution",
+   "title": "Time of one calculation: earnings per share after a deal",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"accretion-dilution","name":"Worked examples: earnings per share after a deal","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.00023670800146646798","unit":"seconds","range":null,"source":1,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"cash-deal","source":1,"place":"cases[0].id"},
+      {"label":"Version","text":"accretion-dilution-1.0.0","source":1,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"8.52919984026812e-05","unit":"seconds","range":null,"source":1,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"stock-deal","source":1,"place":"cases[1].id"},
+      {"label":"Version","text":"accretion-dilution-1.0.0","source":1,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"7.52909982111305e-05","unit":"seconds","range":null,"source":1,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"mixed-deal","source":1,"place":"cases[2].id"},
+      {"label":"Version","text":"accretion-dilution-1.0.0","source":1,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","In the recorded digits, e-05 means that the decimal point moves 5 places to the left."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":6,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":6,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-accretion-forecast",
+   "title": "Time of one calculation: earnings per share over several periods",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"accretion-forecast","name":"Worked examples: earnings per share over several periods","protocol":null,"outcome":{"text":"passed","source":2,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0005566250038100407","unit":"seconds","range":null,"source":2,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"three-period-exact-eps-and-conditional-synergy","source":2,"place":"cases[0].id"},
+      {"label":"Version","text":"accretion-forecast-1.0.0","source":2,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.0003316669972264208","unit":"seconds","range":null,"source":2,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"dated-two-for-one-split","source":2,"place":"cases[1].id"},
+      {"label":"Version","text":"accretion-forecast-1.0.0","source":2,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"0.0003179580016876571","unit":"seconds","range":null,"source":2,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"zero-earnings-comparison-is-not-percentage","source":2,"place":"cases[2].id"},
+      {"label":"Version","text":"accretion-forecast-1.0.0","source":2,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":2,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":6,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":6,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-accretion-sensitivity",
+   "title": "Time of one calculation: grid of prices, payment mixes and savings",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {
+    "id": "accretion-sensitivity",
+    "name": "Worked examples: grid of prices, payment mixes and savings",
+    "protocol": null,
+    "outcome": {"text":"passed","source":3,"place":"status"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0033732080046320334","unit":"seconds","range":null,"source":3,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"eight-cell-price-mix-synergy-grid","source":3,"place":"cases[0].id"},
+      {"label":"Version","text":"accretion-sensitivity-1.0.0","source":3,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":3,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.0021482920055859722","unit":"seconds","range":null,"source":3,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"unfunded-cash-mix-cells-remain-blocked","source":3,"place":"cases[1].id"},
+      {"label":"Version","text":"accretion-sensitivity-1.0.0","source":3,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_with_blocked_cells","source":3,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":3,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":6,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":6,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"accretion-dated-sensitivity","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"accretion-dilution","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"accretion-forecast","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"accretion-sensitivity","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null},
+  {"id":"dated-share-spreadsheet","name":null,"text":"passed","source":4,"place":"status","note":null,"stated":null},
+  {"id":"partial-period-spreadsheet","name":null,"text":"passed","source":5,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

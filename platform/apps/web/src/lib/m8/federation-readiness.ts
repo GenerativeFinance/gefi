@@ -186,8 +186,8 @@ export function federationState({
   blockers.push({
     kind: "service_not_integrated",
     title: "Start service not integrated",
-    detail: "No start adapter is connected to this page. The canonical API has federation round endpoints, but these fixture IDs are not bound to an owned model, roster or policy hash. This is not an outage; a fixture toggle cannot submit or retry a real round.",
-    nextOwner: "Engineering (owner API federation rounds)",
+    detail: "No start adapter is connected to this page. The service has federation rounds, but these fixture IDs are not bound to an owned model, roster or policy hash. This is not an outage; a fixture toggle cannot submit or retry a real round.",
+    nextOwner: "Engineering (federation rounds in the service)",
   });
   return { participants, eligible, blockers };
 }

@@ -1,4 +1,6 @@
 from datetime import timedelta
+import json
+from pathlib import Path
 import unittest
 
 from gefi_quant.carry_trade import carry_trade as historical
@@ -8,6 +10,16 @@ from test_carry_trade_accrual_boundary import AS_OF, config
 
 
 class PositiveAccrualTests(unittest.TestCase):
+    def test_the_recorded_1_0_0_study_reproduces_except_for_its_version(self):
+        """Stored numbers, not a second call of the 1.0.0 code, which 1.1.0 itself calls."""
+        study = Path(__file__).with_name('reference_studies') / 'carry-trade-2026-12-04-observed.json'
+        cases = json.loads(study.read_text())['cases']
+        self.assertEqual(len(cases), 4)
+        for case in cases:
+            with self.subTest(case=case['id']):
+                self.assertEqual(case['observed']['modelVersion'], 'carry-trade-1.0.0')
+                self.assertEqual(carry_trade(case['input']), {**case['observed'], 'modelVersion': VERSION})
+
     def test_exact_21_tenor_sweep_stops_at_zero(self):
         for days in range(3590, 3611):
             with self.subTest(days=days):

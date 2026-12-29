@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from 'next/form';
 import Link from 'next/link';
 import {readDebtMaturity,debtMoney,type MaturityQuery} from '@/lib/m8/debt-maturity';
@@ -9,11 +10,12 @@ export function DebtMaturityView({query}:{query:MaturityQuery}){
  const result=readDebtMaturity(query),v=result.kind==='ready'?result.value:null;
  return <section className="col" aria-label="Debt maturity reference view">
   <StatePanel title="Public synthetic reference · authorized project run unavailable" tone="warning">These are recorded debt-1.0.0 outputs, not your project’s liabilities. No model runs when this page opens. A permitted activated model and source-bound project result are required for operational use.</StatePanel>
-  <Form key={(v?.id??'unavailable')+'/'+(v?.selected.id??'')+'/'+(v?.windowEnd??'')} action={route+'#maturity-result'} className="card col">
+  <Form action={route+'#maturity-result'} className="card col">
    <div className="g2"><label className="col">Known debt case<select className="btn" name="case" defaultValue={v?.id??''} required>{!v&&<option value="" disabled>Select a recorded case</option>}{cases.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
    <label className="col">Observation date<select className="btn" name="snapshot" defaultValue={v?.selected.id??'period-0'}>{(v?.options??[{id:'opening',date:'2026-01-01',label:'Opening · before draws and service'},{id:'period-0',date:'2026-02-01',label:'After modeled payments · 2026-02-01'}]).map(o=><option key={o.id} value={o.id}>{o.date} · {o.label}</option>)}</select></label></div>
    <label className="col">Maturity-review window end<input className="btn" type="date" name="end" defaultValue={v?.windowEnd??'2028-01-01'} min={v?.selected.date} required/></label>
    <div><button className="btn p">Read maturity snapshot</button></div>
+   <FieldsFollowPage values={{ case: v?.id ?? '', snapshot: v?.selected.id ?? 'period-0', end: v?.windowEnd ?? '2028-01-01' }} />
   </Form>
   {v ? <>
    <section className="card col" aria-labelledby="maturity-result" style={{overflowWrap:'anywhere'}}>

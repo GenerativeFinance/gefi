@@ -1103,8 +1103,7 @@ function View({ v }: { v: Values }) {
                             request.*
                             <br />
                             <span style={st.muted}>
-                              The caller states these today. A real service must supply them itself. The contracting entity is not decided
-                              (#1254).
+                              The caller states these today. A real service must supply them itself. The owner decided on 24 Dec 2026 to have no contracting entity until the first paid design partner (#1254). Counsel has not reviewed this.
                             </span>
                           </li>
                           <li style={st.logEntry}>

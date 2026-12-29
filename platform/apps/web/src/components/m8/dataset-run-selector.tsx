@@ -4,44 +4,20 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Scope } from "@gefi/schemas/domain/common";
 import {
-  datasetHistoryLink, datasetRunVersions, exportDatasetRunProvenance, prepareDatasetRun, readDatasetRunAccess, readDatasetRunModels,
-  readRunDatasets, readRunSnapshots, readRunSnapshotUse, runSelectionBlock, submitDatasetRun,
-  type RunContext, type RunSubmission, type SnapshotUse,
+  DATA_OUTPUT_WORDS, DATA_OUTPUTS, DATA_USE_WORDS, DATA_USES,
+  datasetHistoryLink, datasetRunVersions, exportDatasetRunProvenance, inputValuationDate, prepareDatasetRun, readDatasetRunAccess, readDatasetRunModels,
+  readRunDatasets, readRunSnapshots, readRunSnapshotUse, readSnapshotUseDecision, runSelectionBlock, snapshotAvailability, snapshotTiming, submitDatasetRun,
+  type DataOutputName, type DataUseName, type RunContext, type RunSubmission, type SnapshotUse, type SnapshotUseDecision,
 } from "@/lib/m8/dataset-run-selection";
+import { datasetRunMessage as message, snapshotTimingWords, answerWords, askFailureWords } from "@/lib/m8/dataset-run-selection-messages";
 import type { Outcome } from "@/lib/m8/project-model-registry";
 import { readProjectModelVersion, readProjectRegistry } from "@/lib/m8/project-model-registry";
+import { NO_ANSWER, SIGNED_OUT, SIGN_IN_OPTIONS, serviceAnswer } from "@/lib/m8/service-state-copy";
 
-const field = "rounded border border-slate-500 bg-slate-900 px-3 py-2 text-slate-100";
+const field = "min-h-11 rounded border border-slate-500 bg-slate-900 px-3 py-2 text-slate-100";
 const button = field + " hover:border-cyan-300 disabled:opacity-50";
 const section = "space-y-3 rounded border border-slate-700 p-4";
 const link = "break-all text-cyan-300 underline";
-
-const messages: Record<string, string> = {
-  signed_out: "A current browser session is required.",
-  denied: "Current workspace access was denied.",
-  not_found: "The requested item is unavailable in this project.",
-  unavailable: "The owner service is unavailable. Recheck access or retry an unchanged submission.",
-  malformed: "The owner response could not be verified. Recheck the saved run history before submitting again.",
-  rights_expired_revoked_or_incompatible: "Current rights are expired, revoked, or incompatible with derived-artifact use.",
-  dataset_use_denied: "Current dataset rights refused the run. Check the selected snapshot again.",
-  dataset_binding_changed: "Current policy or snapshot binding changed. Check the updated selection before submitting again.",
-  participant_local: "Records stay in the participant environment. This valuation route accepts tenant snapshots only.",
-  single_record_required: "This valuation route requires a snapshot with exactly one committed input record.",
-  quality_not_accepted: "The owner has not accepted the source quality checks.",
-  policy_missing: "A current use policy is unavailable.",
-  dataset_after_valuation_date: "Choose a snapshot available on or before the input’s UTC valuation date.",
-  dataset_input_mismatch: "The submitted input does not match this snapshot’s commitment.",
-  invalid_committed_input: "Enter the provider-authorized input as a JSON object with a valid valuationDate.",
-  invalid_valuation_request: "The owner refused the dataset-bound request. Check the input and confirm snapshot-bound execution is deployed.",
-  valuation_model_revision_changed: "The workspace model changed. Reopen the current workspace revision before running.",
-  input_too_large: "The committed input exceeds the valuation request size limit.",
-  control_api_unavailable: "The owner response was interrupted. Retry the unchanged request to reuse its key.",
-  provenance_unavailable: "This run has no downloadable provenance.",
-};
-
-function message(code: string) {
-  return messages[code] ?? `The owner service refused this request (${code}).`;
-}
 
 function useRead<T>(load: (signal: AbortSignal) => Promise<Outcome<T>>) {
   const [state, set] = useState<Outcome<T> | null>(null);
@@ -76,12 +52,35 @@ function Select({ label, value, choose, children }: {
   </label>;
 }
 
+/** "Try again" goes away while the answer is awaited, so it leaves the focus on this place: the next Tab goes on from here. */
 function ReadState({ state, refresh }: { state: Outcome<unknown> | null; refresh: () => void }) {
-  if (!state) return <p role="status">Reading the owner service…</p>;
+  const place = useRef<HTMLDivElement>(null);
+  return <div ref={place} tabIndex={-1} className={state?.kind === "ok" ? "sr-only" : undefined}>
+    <ReadMessage state={state} refresh={() => { place.current?.focus(); refresh(); }} />
+  </div>;
+}
+
+/** A failed read, with a way on. Asking again cannot sign anyone in, so a signed-out reader gets the ways to sign in instead. */
+function ReadMessage({ state, refresh }: { state: Outcome<unknown> | null; refresh: () => void }) {
+  if (!state) return <p role="status">Reading from the service…</p>;
   if (state.kind === "ok") return null;
-  return <div className="space-y-2">
-    <p role="status">{message(state.kind)}</p>
-    <button className={button} type="button" onClick={refresh}>Retry this read</button>
+  const signedOut = state.kind === "signed_out";
+  const [title, text] = signedOut ? [SIGNED_OUT.title, SIGNED_OUT.text]
+    : state.kind === "unavailable" ? [NO_ANSWER.title, NO_ANSWER.readText] : ["", message(state.kind)];
+  return <div className={section}>
+    <div role="status">
+      {title && <p className="font-semibold">{title}</p>}
+      <p>{text}</p>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      {signedOut ? <Link className={button + " inline-flex items-center"} href={SIGN_IN_OPTIONS.href}>{SIGN_IN_OPTIONS.label}</Link>
+        : <button className={button} type="button" onClick={refresh}>Try again</button>}
+      <Link className={button + " inline-flex items-center"} href="/data">Back to Data</Link>
+    </div>
+    <details className="text-sm">
+      <summary className="min-h-11 w-fit cursor-pointer py-3">Details</summary>
+      <p>{serviceAnswer(state.status)}</p>
+    </details>
   </div>;
 }
 
@@ -210,9 +209,13 @@ function DatasetChoice({ context, onSaved, recheckAccess }: RunActions) {
   return <section aria-label="Dataset selection for new work" className={section}>
     <h2 className="font-semibold">Snapshot for new work</h2>
     <ReadState {...execution} />
-    {execution.state?.kind === "ok" && !active && <p role="status">
-      New valuation execution is unavailable. {result && result.status === "blocked" ? message(result.reason) : "No matching active runtime was reported."}
-    </p>}
+    {execution.state?.kind === "ok" && !active && <div className="space-y-2">
+      <p role="status">
+        New valuation execution is unavailable. {result && result.status === "blocked" ? message(result.reason) : "No matching active runtime was reported."}
+      </p>
+      <p>You can still read snapshots and their recorded policy here. No run can be submitted from this page until the owner service reports execution as available.</p>
+      <Link className={link + " inline-block py-3"} href={datasetHistoryLink(context)}>Open this version’s activations and execution decision in model history</Link>
+    </div>}
     <ReadState {...datasets} />
     {page && <>
       {page.datasets.length ? <Select label="Dataset" value={selected ? datasetId : ""} choose={selectDataset}>
@@ -236,9 +239,15 @@ function SnapshotChoice({ datasetId, context, active, onSaved, recheckAccess }: 
   const [cursor, setCursor] = useState<string | null>(null);
   const [selected, selectSnapshot] = useState("");
   const { scope } = context;
-  const snapshots = useRead(useCallback(signal => readRunSnapshots(scope, datasetId, cursor, signal), [scope, datasetId, cursor]));
+  const [precheck, setPrecheck] = useState("");
+  // The device clock is read once, when this page of snapshots is read. It is a hint only; the owner service uses its own clock.
+  const snapshots = useRead(useCallback(async (signal: AbortSignal) => {
+    const response = await readRunSnapshots(scope, datasetId, cursor, signal);
+    return response.kind === "ok" ? { kind: "ok" as const, data: { ...response.data, readAt: new Date() } } : response;
+  }, [scope, datasetId, cursor]));
   const page = snapshots.state?.kind === "ok" ? snapshots.state.data : null;
   const snapshot = page?.snapshots.find(item => item.id === selected);
+  const precheckDate = /^\d{4}-\d{2}-\d{2}$/.test(precheck) ? precheck : null;
   return <div className="space-y-3">
     <ReadState {...snapshots} />
     {page && <>
@@ -249,14 +258,31 @@ function SnapshotChoice({ datasetId, context, active, onSaved, recheckAccess }: 
         </option>)}
       </Select> : <p>No snapshots are available on this page.</p>}
       <PageActions cursor={cursor} next={page.next} select={value => { selectSnapshot(""); setCursor(value); }} />
+      {page.snapshots.length > 0 && <section className="space-y-2" aria-label="Snapshots on this page and the valuation date">
+        <h3 className="font-semibold">Which snapshots were available by a date</h3>
+        <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
+          Valuation date to pre-check (UTC)
+          <input type="date" className={field + " w-full min-w-0"} value={precheck} onChange={event => setPrecheck(event.target.value)}
+            aria-describedby="dataset-precheck-note" />
+        </label>
+        <p id="dataset-precheck-note">This date only fills the list below. It is not submitted and changes nothing: a run uses the valuationDate inside the typed input, and the owner service decides when the run is submitted.</p>
+        <ul className="space-y-2">
+          {snapshotAvailability(page.snapshots, precheckDate, page.readAt).map(row => <li key={row.id} className="break-words">
+            <code className="break-all">{row.id}</code> · as of {row.asOf}. {snapshotTimingWords(row.timing, precheckDate)}
+            {row.corrects && <> Corrects <code className="break-all">{row.corrects}</code>.</>}
+            {row.correctedBy.map(later => <span key={later.id}> Corrected later by <code className="break-all">{later.id}</code> (as of {later.asOf}). This original stays selectable: a correction does not replace it.</span>)}
+          </li>)}
+        </ul>
+        <p>Only the {page.snapshots.length === 1 ? "one snapshot" : `${page.snapshots.length} snapshots`} loaded on this page {page.snapshots.length === 1 ? "is" : "are"} compared (up to 50 a page). A correction held on another page is not shown here.</p>
+      </section>}
     </>}
-    {snapshot && <SnapshotDetails key={snapshot.id} snapshotId={snapshot.id} datasetId={datasetId}
+    {snapshot && <SnapshotDetails key={snapshot.id} snapshotId={snapshot.id} datasetId={datasetId} precheckDate={precheckDate}
       context={context} active={active} onSaved={onSaved} recheckAccess={recheckAccess} />}
   </div>;
 }
 
-function SnapshotDetails({ snapshotId, datasetId, context, active, onSaved, recheckAccess }: RunActions
-  & { snapshotId: string; datasetId: string; active: boolean }) {
+function SnapshotDetails({ snapshotId, datasetId, precheckDate, context, active, onSaved, recheckAccess }: RunActions
+  & { snapshotId: string; datasetId: string; precheckDate: string | null; active: boolean }) {
   const { scope } = context;
   const rights = useRead(useCallback(signal => readRunSnapshotUse(scope, datasetId, snapshotId, signal), [scope, datasetId, snapshotId]));
   if (rights.state?.kind !== "ok") return <ReadState {...rights} />;
@@ -266,10 +292,28 @@ function SnapshotDetails({ snapshotId, datasetId, context, active, onSaved, rech
   return <div className="space-y-3" aria-label="Selected snapshot rights">
     <dl className="space-y-1 break-all">
       <div><dt>Selected snapshot</dt><dd><code>{snapshot.id}</code></dd></div>
-      <div><dt>Source interval and cutoff</dt><dd>{snapshot.interval.start} to {snapshot.interval.end} (exclusive) · available as of {snapshot.asOf}</dd></div>
+      <div><dt>Period covered</dt><dd>{snapshot.interval.start} to {snapshot.interval.end} (exclusive)</dd></div>
+      <div><dt>As of</dt><dd>{snapshot.asOf} <span className="break-normal">· the snapshot’s own cutoff: every record in it was available at or before this time</span></dd></div>
+      <div><dt>Retrieved from the source</dt><dd className="break-normal">{!snapshot.source ? "Not reported: the owner service that answered is older than the one that records sources."
+        : snapshot.source.status === "recorded" ? <>{snapshot.source.retrievedAt} · the retrieval recorded when this snapshot was admitted</>
+        : "Source not recorded: this snapshot was admitted before sources were recorded."}</dd></div>
+      <div><dt>Source and terms version</dt><dd>{!snapshot.source ? <span className="break-normal">The service did not report a source.</span>
+        : snapshot.source.status === "recorded" ? <>
+          Source id <code>{snapshot.source.sourceId}</code> · terms version <code>{snapshot.source.termsVersion}</code><br />
+          SHA-256 of the retrieved bytes <code>{snapshot.source.sha256}</code><br />
+          <span className="break-normal">These are the register identifiers as recorded. They do not say that the terms were reviewed or that any use is licensed.</span>
+        </> : <span className="break-normal">Source not recorded, so no source id or terms version exists for this snapshot.</span>}</dd></div>
       <div><dt>Snapshot and schema digests</dt><dd><code>{snapshot.snapshotDigest}</code><br /><code>{snapshot.schemaDigest}</code></dd></div>
       {snapshot.parentSnapshotId && <div><dt>Corrected snapshot</dt><dd>{snapshot.parentSnapshotId} · {snapshot.correctionReason}</dd></div>}
-      <div><dt>Current policy</dt><dd>{policy ? <>Version {policy.version} · expires {policy.expiresAt} · retain until {policy.retentionUntil}</> : "Unavailable"}</dd></div>
+      <div><dt>Current policy</dt><dd className="break-normal">{policy ? <>Version {policy.version} · expires {policy.expiresAt} · retain until {policy.retentionUntil}</> : "No current policy."}</dd></div>
+      {policy && <>
+        <div><dt>Policy valid from</dt><dd>{policy.validFrom}</dd></div>
+        <div><dt>Policy revoked</dt><dd>{policy.revoked ? "Yes" : "No"}</dd></div>
+        <div><dt>Uses the policy lists</dt><dd className="break-normal">{policy.permittedUses.length
+          ? <ul>{policy.permittedUses.map(use => <li key={use}>{DATA_USE_WORDS[use]} (<code>{use}</code>)</li>)}</ul> : "None"}</dd></div>
+        <div><dt>Outputs the policy lists</dt><dd className="break-normal">{policy.permittedOutputs.length
+          ? <ul>{policy.permittedOutputs.map(output => <li key={output}>{DATA_OUTPUT_WORDS[output]} (<code>{output}</code>)</li>)}</ul> : "None"}</dd></div>
+      </>}
       <div><dt>Quality checks</dt><dd>{snapshot.quality.map(check => `${check.checkId}: ${check.status}`).join(", ")}</dd></div>
     </dl>
     <details>
@@ -279,19 +323,87 @@ function SnapshotDetails({ snapshotId, datasetId, context, active, onSaved, rech
     <p role="status">{blocked ? message(blocked) : "The owner currently permits derived-artifact use. Admission rechecks the rights and exact input."}</p>
     {decision.status === "blocked" && decision.existingArtifactAction && <p>Owner policy for existing artifacts: {decision.existingArtifactAction.replaceAll("_", " ")}.</p>}
     <button type="button" className={button} onClick={rights.refresh}>Recheck selected snapshot</button>
-    {active && !blocked && <SubmitValuation selected={selected} context={context} onSaved={onSaved}
+    {active && !blocked && <SubmitValuation selected={selected} context={context} onSaved={onSaved} precheckDate={precheckDate}
       recheckAccess={recheckAccess} recheckRights={rights.refresh} />}
+    <AskAboutUse scope={scope} datasetId={datasetId} snapshotId={snapshotId} shownPolicyDigest={policy?.policyDigest ?? null} />
   </div>;
 }
 
-function SubmitValuation({ selected, context, onSaved, recheckAccess, recheckRights }: RunActions
-  & { selected: SnapshotUse; recheckRights: () => void }) {
+type Asked = { kind: "idle" | "pending" } | { kind: "error"; code: string } | { kind: "answer"; data: SnapshotUseDecision };
+
+/** A read-only question to the owner service. Its answer is shown and nothing else: it never opens or feeds the run form. */
+function AskAboutUse({ scope, datasetId, snapshotId, shownPolicyDigest }: { scope: Scope; datasetId: string; snapshotId: string; shownPolicyDigest: string | null }) {
+  const [use, setUse] = useState<DataUseName>("evaluation");
+  const [output, setOutput] = useState<DataOutputName>("aggregate_metrics");
+  const [state, setState] = useState<Asked>({ kind: "idle" });
+  const pending = useRef<AbortController>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+
+  function change<T>(set: (value: T) => void, value: T) {
+    pending.current?.abort();
+    pending.current = null;
+    set(value);
+    setState({ kind: "idle" });
+  }
+
+  async function ask(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    setState({ kind: "pending" });
+    try {
+      const response = await readSnapshotUseDecision(scope, datasetId, snapshotId, use, output, controller.signal);
+      if (controller.signal.aborted) return;
+      setState(response.kind === "ok" ? { kind: "answer", data: response.data } : { kind: "error", code: response.kind });
+    } catch {
+      if (!controller.signal.aborted) setState({ kind: "error", code: "unavailable" });
+    } finally {
+      if (pending.current === controller) pending.current = null;
+    }
+  }
+
+  const answer = state.kind === "answer" ? state.data : null;
+  return <form onSubmit={ask} className="space-y-3 border-t border-slate-700 pt-3" aria-label="Ask about another use and output">
+    <h3 className="font-semibold">Ask about another use and output</h3>
+    <p>The owner service decides on five uses and five outputs. It does not consider who the reader is, where they are, or a purpose.</p>
+    <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">Use
+      <select className={field + " w-full min-w-0"} value={use} onChange={event => change(setUse, event.target.value as DataUseName)}>
+        {DATA_USES.map(item => <option key={item} value={item}>{DATA_USE_WORDS[item]} ({item})</option>)}
+      </select>
+    </label>
+    <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">Output
+      <select className={field + " w-full min-w-0"} value={output} onChange={event => change(setOutput, event.target.value as DataOutputName)}>
+        {DATA_OUTPUTS.map(item => <option key={item} value={item}>{DATA_OUTPUT_WORDS[item]} ({item})</option>)}
+      </select>
+    </label>
+    <button className={button} disabled={state.kind === "pending"}>{state.kind === "pending" ? "Asking the owner service…" : "Ask the owner service"}</button>
+    <div role="status" aria-live="polite" className="space-y-2">
+      {state.kind === "error" && <p>{askFailureWords(state.code)}</p>}
+      {answer && <>
+        <p><strong>{answerWords(answer.decision)}</strong></p>
+        <p>Asked: {DATA_USE_WORDS[answer.asked.use]} (<code>{answer.asked.use}</code>), output {DATA_OUTPUT_WORDS[answer.asked.output]} (<code>{answer.asked.output}</code>), for snapshot <code className="break-all">{answer.snapshot.id}</code>.</p>
+        <p>{answer.policy ? `The service answered under policy version ${answer.policy.version}.` : "No current policy."}</p>
+        {(answer.policy?.policyDigest ?? null) !== shownPolicyDigest
+          && <p>The policy behind this answer is not the one whose facts are shown above: it changed between the two reads. Use “Recheck selected snapshot” to read the current facts.</p>}
+        {answer.decision.status === "blocked" && answer.decision.existingArtifactAction
+          && <p>Owner policy for existing artifacts: {answer.decision.existingArtifactAction.replaceAll("_", " ")}.</p>}
+      </>}
+    </div>
+    {answer && <p>This is the owner service’s decision on the recorded policy only. This page sends, exports and shares nothing, and the answer starts no run.
+      Sharing a total with someone who has no access would need the data owner’s approval of each share. No function for that exists here, and that rule has not had legal review.</p>}
+  </form>;
+}
+
+function SubmitValuation({ selected, context, precheckDate, onSaved, recheckAccess, recheckRights }: RunActions
+  & { selected: SnapshotUse; precheckDate: string | null; recheckRights: () => void }) {
   const [input, setInput] = useState("");
   const [state, setState] = useState<{ kind: "ready" | "pending" | "saved" } | { kind: "error"; code: string }>({ kind: "ready" });
   const pending = useRef<AbortController>(null);
   const last = useRef<{ body: string; key: string }>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const stopped = state.kind === "error" && ["dataset_use_denied", "dataset_binding_changed", "not_found", "denied"].includes(state.code);
+  const typedDate = inputValuationDate(input);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -332,6 +444,10 @@ function SubmitValuation({ selected, context, onSaved, recheckAccess, recheckRig
         disabled={state.kind === "pending" || state.kind === "saved" || stopped}
         onChange={event => setInput(event.target.value)} autoComplete="off" spellCheck={false} />
     </label>
+    {typedDate && <p>
+      Valuation date in the typed input: {typedDate} (UTC). {snapshotTimingWords(snapshotTiming(selected.snapshot.asOf, typedDate), typedDate)}
+      {precheckDate && precheckDate !== typedDate && <> The pre-check field above says {precheckDate}; the date in the typed input is the one that counts.</>}
+    </p>}
     <p>Submit only the authorized tenant input matching this snapshot. The owner service receives the input for compute and retains its digest and snapshot identity.</p>
     <button className={button} disabled={state.kind === "pending" || state.kind === "saved" || stopped}>
       {state.kind === "pending" ? "Submitting valuation…" : "Run this snapshot"}

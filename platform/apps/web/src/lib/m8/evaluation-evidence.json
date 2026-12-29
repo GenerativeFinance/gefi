@@ -1713,6 +1713,24 @@
      "reason": "the producer's forward function does not forecast inventory; this population has no inventory events. Period roll-forward and ratio identities are covered by the unchanged GF-M49 v1 study."
     }
    ],
+   "cashGapCounts": {
+    "forecasts": 2108,
+    "companies": 120,
+    "withGap": 426,
+    "withoutGap": 1682,
+    "methods": [
+     {
+      "method": "model",
+      "missed": 169,
+      "falseAlarms": 119
+     },
+     {
+      "method": "baseline",
+      "missed": 316,
+      "falseAlarms": 3
+     }
+    ]
+   },
    "attempts": [
     {
      "stage": "development",
@@ -1857,6 +1875,7 @@
     }
    ],
    "unavailable": [],
+   "cashGapCounts": null,
    "attempts": [
     {
      "stage": "development",

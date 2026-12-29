@@ -444,7 +444,9 @@ const R = (() => {
   }
 
   const WHO = { L: "R. Lindqvist", H: "M. Haddad", O: "A. Okafor", P: "J. Park" };
-  function draftRevised(rows, who, outcomeCutoff, reason) {
+  function draftRevised(rows, who, outcomeCutoff, reason, usesRecorded = true) {
+    // owner decision: no run on a dataset before its permitted uses are recorded
+    if (!usesRecorded) return { refused: "uses_not_recorded", text: "Blocked. No permitted use of DS-085 is recorded." };
     if (who !== "L") return { refused: "not_preparer", text: "Only R. Lindqvist, who prepares this study, can start a revised study." };
     if (!String(reason || "").trim()) return { refused: "reason_required", text: "Say why a revised study is needed." };
     if (ms(outcomeCutoff) <= ms(STUDY.outcomeCutoff))
@@ -650,6 +652,7 @@ const START = () =>
       emp: false,
       late: false,
       bad: false,
+      uo: true, // demo assumption: the permitted uses of DS-085 are recorded
       cd: "2026-11-13",
       ct: "17:00",
       od: "2026-11-19",
@@ -1113,7 +1116,9 @@ export class Screen extends ScreenLogic {
       st === "none"
         ? s.bad
           ? "It cannot start yet. First settle the row the two readers disagree on, below."
-          : "Does not exist yet. It would answer another question: what do the restated outcomes show?"
+          : !s.uo
+            ? "Blocked. No study may start on DS-085 before its permitted uses are recorded."
+            : "Does not exist yet. It would answer another question: what do the restated outcomes show?"
         : "Version " +
           cur.v +
           ": " +
@@ -1144,70 +1149,78 @@ export class Screen extends ScreenLogic {
             b: "Open the difference",
             go: goT("", {}, "bd"),
           }
-        : {
-            none: {
-              l: "R. Lindqvist can start the separate study STY-0441.",
-              h: "Start the separate revised study",
-              p:
-                "STY-0440 is saved and stays as it is. The outcome restated on " +
-                DL(d23.publishedAt) +
-                " belongs in a new study, STY-0441, which does not exist yet. R. Lindqvist gives a reason and starts it (simulated). M. Haddad then decides on exactly that content.",
-              b: "Prepare STY-0441 as R. Lindqvist",
-              w: "L",
-              go: goT("L", { ed: true }, "rr"),
-            },
-            waiting: {
-              l: "M. Haddad decides on STY-0441.",
-              h: "Decide on the revised study",
-              p:
-                cur &&
-                "STY-0441 version " +
-                  cur.v +
-                  " was sent by " +
-                  cur.by +
-                  " (simulated) and waits. M. Haddad gives a reason, then accepts it or asks for changes.",
-              b: "Open the decision as M. Haddad",
-              w: "H",
-              go: goT("H", {}, "dr"),
-            },
-            accepted: {
-              l: "nothing is waiting. Both studies stay listed, the original first.",
-              h: "Nothing is waiting",
-              p:
-                cur &&
-                "M. Haddad accepted STY-0441 version " +
-                  cur.v +
-                  " (simulated). It does not replace STY-0440. Both studies stay listed, the original first.",
-              b: "Open STY-0441",
-              go: goT("", {}, "rs"),
-            },
-            changes: {
-              l: "R. Lindqvist changes STY-0441 and sends it again.",
-              h: "Change the revised study and send it again",
-              p:
-                cur &&
-                "M. Haddad asked for changes to STY-0441 version " +
-                  cur.v +
-                  ". R. Lindqvist sends a new version. The earlier one stays on file.",
-              b: "Change STY-0441 as R. Lindqvist",
-              w: "L",
-              go: goT("L", { ed: true }, "rr"),
-            },
-            outdated: {
-              l: "R. Lindqvist sends STY-0441 again.",
-              h: "Send the revised study again",
-              p:
-                cur &&
-                "Delivery DEL-25 changed what STY-0441 version " +
-                  cur.v +
-                  " would show" +
-                  (cur.dec ? ", so the decision on it has ended" : "") +
-                  ". R. Lindqvist sends a new version. The earlier one stays on file.",
-              b: "Send STY-0441 again as R. Lindqvist",
-              w: "L",
-              go: goT("L", { ed: true }, "rr"),
-            },
-          }[st],
+        : !s.uo && must
+          ? {
+              l: "the permitted uses of DS-085 are recorded. Until then no study may start on it.",
+              h: "Record the permitted uses of DS-085 first",
+              p: "No permitted use of DS-085 is recorded, so STY-0441 is blocked. STY-0440 stays as it was saved. On this page the record is switched under Demo conditions.",
+              b: "Go to the demo condition",
+              go: goT("", {}, "uo"),
+            }
+          : {
+              none: {
+                l: "R. Lindqvist can start the separate study STY-0441.",
+                h: "Start the separate revised study",
+                p:
+                  "STY-0440 is saved and stays as it is. The outcome restated on " +
+                  DL(d23.publishedAt) +
+                  " belongs in a new study, STY-0441, which does not exist yet. R. Lindqvist gives a reason and starts it (simulated). M. Haddad then decides on exactly that content.",
+                b: "Prepare STY-0441 as R. Lindqvist",
+                w: "L",
+                go: goT("L", { ed: true }, "rr"),
+              },
+              waiting: {
+                l: "M. Haddad decides on STY-0441.",
+                h: "Decide on the revised study",
+                p:
+                  cur &&
+                  "STY-0441 version " +
+                    cur.v +
+                    " was sent by " +
+                    cur.by +
+                    " (simulated) and waits. M. Haddad gives a reason, then accepts it or asks for changes.",
+                b: "Open the decision as M. Haddad",
+                w: "H",
+                go: goT("H", {}, "dr"),
+              },
+              accepted: {
+                l: "nothing is waiting. Both studies stay listed, the original first.",
+                h: "Nothing is waiting",
+                p:
+                  cur &&
+                  "M. Haddad accepted STY-0441 version " +
+                    cur.v +
+                    " (simulated). It does not replace STY-0440. Both studies stay listed, the original first.",
+                b: "Open STY-0441",
+                go: goT("", {}, "rs"),
+              },
+              changes: {
+                l: "R. Lindqvist changes STY-0441 and sends it again.",
+                h: "Change the revised study and send it again",
+                p:
+                  cur &&
+                  "M. Haddad asked for changes to STY-0441 version " +
+                    cur.v +
+                    ". R. Lindqvist sends a new version. The earlier one stays on file.",
+                b: "Change STY-0441 as R. Lindqvist",
+                w: "L",
+                go: goT("L", { ed: true }, "rr"),
+              },
+              outdated: {
+                l: "R. Lindqvist sends STY-0441 again.",
+                h: "Send the revised study again",
+                p:
+                  cur &&
+                  "Delivery DEL-25 changed what STY-0441 version " +
+                    cur.v +
+                    " would show" +
+                    (cur.dec ? ", so the decision on it has ended" : "") +
+                    ". R. Lindqvist sends a new version. The earlier one stays on file.",
+                b: "Send STY-0441 again as R. Lindqvist",
+                w: "L",
+                go: goT("L", { ed: true }, "rr"),
+              },
+            }[st],
       NX = "Next: " + nx.l,
       KEEP =
         nx.w && nx.w !== s.who
@@ -1226,7 +1239,11 @@ export class Screen extends ScreenLogic {
         wrong(q.field === "time" ? "rt" : "rd", q.error);
         return;
       }
-      const r = R.draftRevised(rows, s.who, q.at, s.rr);
+      const r = R.draftRevised(rows, s.who, q.at, s.rr, s.uo);
+      if (r.refused === "uses_not_recorded") {
+        tell("S", "ms", r.text + " Nothing was sent.");
+        return;
+      }
       if (r.refused) {
         wrong(
           r.refused === "reason_required"
@@ -1797,6 +1814,12 @@ export class Screen extends ScreenLogic {
           foc("hd1538");
         },
         who: s.who,
+        uo: s.uo ? "yes" : "no",
+        setUo: (e) => {
+          const y = e.target.value === "yes";
+          if (y === s.uo) return;
+          rec("Demo condition: the permitted uses of DS-085 are " + (y ? "recorded." : "not recorded."), { uo: y, err: {}, mg: {} });
+        },
         setWho: (e) => {
           if (e.target.value !== s.who) set(Object.assign(F0(), { who: e.target.value }));
         },

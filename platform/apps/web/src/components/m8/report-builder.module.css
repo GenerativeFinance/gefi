@@ -42,6 +42,14 @@
   margin-block: 12px;
 }
 
+.riskGroup :global(.tbl) th {
+  font-size: 12px;
+}
+
+.riskGroup :global(.tbl) tbody tr:last-child th {
+  border-bottom: 0;
+}
+
 @media screen and (max-width: 600px) {
   .facts {
     grid-template-columns: minmax(0, 1fr);

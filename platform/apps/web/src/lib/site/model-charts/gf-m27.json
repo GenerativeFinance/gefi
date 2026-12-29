@@ -1,0 +1,268 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M27",
+  "slug": "recapitalization-model",
+  "views": [
+    {
+      "id": "payout-by-rate",
+      "title": "Payment to the owners when interest rates change",
+      "shows": "For a made-up company that takes a new loan to pay its owners, how much the owners get and how much cash stays in the company when interest rates rise, stay or fall.",
+      "doesNotShow": "It does not show how likely each interest rate is.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "sweep",
+              "place": "observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "sweep",
+              "place": "observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "parts per million",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Interest rate",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "sweep",
+          "path": "platform/services/quant-engine/tests/reference_studies/recapitalization-rate-sweep-2026-12-07-observed.json",
+          "sha256": "fae49edacd606e7a24878e5a05288aae00a159d47b6eceb7b7d77f959d44c734"
+        }
+      ],
+      "lists": [
+        {
+          "source": "sweep",
+          "place": "observed.scenarios",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "asked",
+          "label": "Payment asked for",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outcome.requestedDistributionMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "paid",
+          "label": "Payment made",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outcome.distributionMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "kept",
+          "label": "Cash kept in the company",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outcome.retainedCashMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "change",
+          "label": "Input: change of the interest rate",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "referenceShockPpm",
+          "value": "decimal"
+        },
+        {
+          "id": "withheld",
+          "label": "Payment stopped to protect the lenders",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "outcome.distributionWithheldForDebtFunding",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Known answers for three interest rates",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "sweep",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "sweep",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"downside","name":"Rates rise","at":[0],"values":["100","0","105"],"cells":["100000","true"]},
+        {"order":"base","name":"Rates stay","at":[1],"values":["100","100","5"],"cells":["0","false"]},
+        {"order":"upside","name":"Rates fall","at":[2],"values":["100","100","5"],"cells":["-200000","false"]}
+      ]
+    },
+    {
+      "id": "lenders-first",
+      "title": "Payment to the owners before and after the rule that lenders come first",
+      "shows": "For each made-up case, the payment to the owners in the earlier version of the model and in the version that pays the lenders first.",
+      "doesNotShow": "It does not show what a real loan contract allows.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "sweep",
+              "place": "observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "sweep",
+              "place": "observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "sweep",
+          "path": "platform/services/quant-engine/tests/reference_studies/recapitalization-rate-sweep-2026-12-07-observed.json",
+          "sha256": "fae49edacd606e7a24878e5a05288aae00a159d47b6eceb7b7d77f959d44c734"
+        },
+        {
+          "id": "priority",
+          "path": "platform/evaluation/results/gfm27-funding-priority/attempt-1.json",
+          "sha256": "be3030f197580bfe3e20116fd6f8252ea022585e235c55f2faab2a0120df92aa"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm27-funding-priority-v1.json",
+          "sha256": "ad9670e6b8f116d69f79290706649ff0cc3888d0b84c1c3a4e8d4374643e9368"
+        }
+      ],
+      "lists": [
+        {
+          "source": "priority",
+          "place": "executions",
+          "recorded": 15,
+          "kept": 15,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "earlier",
+          "label": "Earlier version",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "proposed.distributionMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "lenders-first",
+          "label": "Version that pays lenders first",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "revised.distributionMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "asked",
+          "label": "Payment asked for",
+          "role": "note",
+          "unit": "US cents",
+          "list": 0,
+          "field": "revised.requestedDistributionMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no payment, because the model does not calculate it.",
+      "test": {
+        "name": "Test of the rule that lenders come first",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "priority",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public synthetic hand-constructed cases; no customer, lender, market or personal data",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"fp-no-distribution-requested","name":"No payment to the owners asked for","at":[0],"values":["0","0"],"cells":["0"]},
+        {"order":"fp-distribution-covered","name":"Payment covered","at":[1],"values":["100","100"],"cells":["100"]},
+        {"order":"fp-withholding-restores-coverage","name":"Payment would leave the lenders unpaid","at":[2],"values":["100","0"],"cells":["100"]},
+        {"order":"fp-interest-unpaid-after-withholding","name":"Stopped: lenders unpaid even without the payment","at":[3],"values":["100","0"],"cells":["100"]},
+        {"order":"fp-reserve-capped-distribution","name":"Payment cut to keep a reserve","at":[4],"values":["75","75"],"cells":["100"]},
+        {"order":"fp-reserve-breach-withholds","name":"Payment would use up the money for the lenders","at":[5],"values":["75","0"],"cells":["100"]},
+        {"order":"fp-insufficient-refinancing","name":"Stopped: new loan does not repay the old one","at":[6],"values":["0","0"],"cells":["100"]},
+        {"order":"fp-blocked-without-distribution","name":"Stopped: lenders unpaid, no payment asked for","at":[7],"values":["0","0"],"cells":["0"]},
+        {"order":"fp-duplicate-payoff","name":"Input refused: two old loans with the same name","at":[8],"values":[null,null],"cells":[null]},
+        {"order":"reference-full-refinance","name":"Old loan fully replaced","at":[9],"values":["100","100"],"cells":["100"]},
+        {"order":"distribution-capped","name":"Payment larger than the money there is","at":[10],"values":["105","105"],"cells":["1000"]},
+        {"order":"reserve-and-sweep","name":"Reserve kept and extra cash used for the loan","at":[11],"values":["95","95"],"cells":["100"]},
+        {"order":"insufficient-refinancing","name":"Stopped: new loan smaller than the old one","at":[12],"values":["0","0"],"cells":["100"]},
+        {"order":"nonpositive-ebitda","name":"Company without earnings","at":[13],"values":["100","100"],"cells":["100"]},
+        {"order":"duplicate-payoff","name":"Input refused: the same old loan listed twice","at":[14],"values":[null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

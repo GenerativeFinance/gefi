@@ -1,0 +1,12 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M61",
+ "slug": "merger-arbitrage-tracker",
+ "sources": [{"path":"platform/evaluation/results/gfm61-merger-availability-v1.json","sha256":"14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc"}],
+ "measures": [],
+ "unread": [{"id":"gfm61-merger-availability","name":"Test on made-up company takeovers","outcome":"passed","reason":null,"read":[{"text":"passed","source":0,"place":"status","use":"result"}],"filesRead":1}],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": ["The test on made-up deals also scored a probability that each deal closes. The test supplied that probability, and the model never works one out, so the score is not shown as the accuracy of the model."]
+}

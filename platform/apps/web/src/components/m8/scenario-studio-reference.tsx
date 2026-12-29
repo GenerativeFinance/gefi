@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { axisLabels, axisTicks, labelledPoints } from "@/lib/m8/chart-axis";
 import manifest from "@/lib/m8/scenario-reference-manifest.json";
 import { DEFAULT_SCENARIO_DRAFT, decodeScenarioRecord, decodeStudyComparison, referenceChartValues, referenceDistribution, scenarioDraftErrors, scenarioMoney, type ScenarioDraft, type ScenarioReference, type StudyScenarioComparison } from "@/lib/m8/scenario-reference";
 import { decodeScenarioSession, emptyScenarioSession, encodeScenarioSession, keepScenarioVariant, sameScenarioDraft, SCENARIO_DRAFT_STORAGE_KEY, SCENARIO_PRODUCER, type ScenarioSession } from "@/lib/m8/scenario-draft-session";
+import { ChartKey, useChartWidth, ValueLines } from "./chart-parts";
 import { ScenarioControlledComparison } from "./scenario-controlled-comparison";
 
 type Loaded = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; record: ScenarioReference; comparison: StudyScenarioComparison };
@@ -101,7 +103,7 @@ export function ScenarioStudioReference() {
     focusEditor();
   }
   return <section className="col" id="scenario-generation" aria-labelledby="scenario-generation-title">
-    <section className="card col"><h2 className="b" id="scenario-generation-title">Conditional generation · configuration request</h2>
+    <section className="card col"><h3 className="b" id="scenario-generation-title" tabIndex={-1}>Conditional generation · configuration request</h3>
       <p className="sm">Review a monthly operating cash-flow request separately from the recorded synthetic output below. New generation is unavailable here. Keeping a draft reviews a request; it creates no job, output or model activation.</p>
       <form className="col" noValidate onSubmit={review}>
         <p className="sm" aria-live="polite" aria-label="Configuration state">{hasEdits
@@ -123,7 +125,7 @@ export function ScenarioStudioReference() {
           <button className="btn" type="button" disabled>Run new generation · unavailable</button>
         </div>
       </form>
-      {reviewed && <section className="col" aria-labelledby="scenario-request-review"><h3 ref={reviewHeading} tabIndex={-1} id="scenario-request-review" className="b">Review request · no execution</h3><dl className="kvs sm"><dt>Task / producer</dt><dd>Monthly operating cash flow / {SCENARIO_PRODUCER}</dd><dt>Data scope</dt><dd>ENG-28 public synthetic history summary · USD, two minor digits. Complete history not attached. No production data authorization is established.</dd><dt>Horizon / frequency</dt><dd>{reviewed.horizon} monthly periods from July 2025</dd><dt>Paths / seed</dt><dd className="any">{reviewed.paths} / {reviewed.seed}</dd><dt>Condition</dt><dd>{conditionLabel(reviewed.condition)}</dd><dt>Constraints</dt><dd>No financing; exact cash identity; no negative generated flows</dd><dt>Status</dt><dd>Fields reviewed only. No job, model experiment or output was created; a full-input digest is unavailable until complete inputs exist.</dd></dl><button className="btn" type="button" disabled={storage !== "ready"} onClick={() => save(reviewed)}>Keep configuration request · this tab</button></section>}
+      {reviewed && <section className="col" aria-labelledby="scenario-request-review"><h4 ref={reviewHeading} tabIndex={-1} id="scenario-request-review" className="b">Review request · no execution</h4><dl className="kvs sm"><dt>Task / producer</dt><dd>Monthly operating cash flow / {SCENARIO_PRODUCER}</dd><dt>Data scope</dt><dd>ENG-28 public synthetic history summary · USD, two minor digits. Complete history not attached. No production data authorization is established.</dd><dt>Horizon / frequency</dt><dd>{reviewed.horizon} monthly periods from July 2025</dd><dt>Paths / seed</dt><dd className="any">{reviewed.paths} / {reviewed.seed}</dd><dt>Condition</dt><dd>{conditionLabel(reviewed.condition)}</dd><dt>Constraints</dt><dd>No financing; exact cash identity; no negative generated flows</dd><dt>Status</dt><dd>Fields reviewed only. No job, model experiment or output was created; a full-input digest is unavailable until complete inputs exist.</dd></dl><button className="btn" type="button" disabled={storage !== "ready"} onClick={() => save(reviewed)}>Keep configuration request · this tab</button></section>}
       {status && <p role="status" className="sm">{status}</p>}
       {(storage === "stale" || storage === "invalid") && <div className="call wa col" role="status">
         <p>{storage === "stale" ? "Kept variants belong to an earlier producer or source. They were withheld." : "Kept variants could not be read. They were withheld."}</p>
@@ -174,7 +176,7 @@ function RecordedScenarioReference() {
     })();
     return () => controller.abort();
   }, [attempt]);
-  return <section className="card col" id="recorded-scenario" aria-labelledby="recorded-scenario-title"><h2 id="recorded-scenario-title" className="b">Recorded synthetic reference · independent of the request draft</h2>
+  return <section className="card col" id="recorded-scenario" aria-labelledby="recorded-scenario-title"><h3 id="recorded-scenario-title" tabIndex={-1} className="b">Recorded synthetic reference · independent of the request draft</h3>
     <p className="sm">ENG-28 holdout example e089@2025-07, generator 1.3.0, three retained paths. This screen reads a recorded output; it does not generate new paths or evaluate a changed draft. The method is a recorded seasonal AR bootstrap fit on synthetic history, with the limitations shown below.</p>
     {loaded.kind === "loading" && <p role="status">Loading recorded reference…</p>}
     {loaded.kind === "failed" && <div className="st err col" role="alert"><p>{loaded.message}</p><p className="sm">The retained distribution and export require the complete verified path set and reporting window. The configuration editor keeps your entries.</p><button className="btn" type="button" onClick={() => setAttempt(a => a + 1)}>Retry recorded reference</button><button className="btn wrap" type="button" onClick={() => window.location.reload()}>Reload page · clears local drafts</button></div>}
@@ -188,19 +190,18 @@ function ReferenceOutput({ record, pathIndex, setPathIndex }: { record: Scenario
   const distribution = referenceDistribution(record);
   const periods = output.horizonMonths.length;
   const stressed = output.condition.filter(Boolean).length;
-  const max = chart ? Math.max(1, ...chart.flat()) : 1;
-  const min = chart ? Math.min(0, ...chart.flat()) : 0;
-  const y = (v: number) => 190 - (v - min) / (max - min) * 170;
-  const colours = ["var(--prit)", "var(--wa)", "var(--sim)"];
   return <>
     <dl className="kvs sm"><dt>Currency / horizon</dt><dd>USD, two decimal minor units · {distribution.scope}</dd><dt>Opening cash</dt><dd>{scenarioMoney(record.input.openingCashMinor)}</dd><dt>Condition</dt><dd>Stress in {stressed} of {periods} recorded monthly periods</dd><dt>Recorded static runway</dt><dd>{output.staticRunway.status} under the last-observed-month burn definition; it is not the generated cash trajectory.</dd><dt>Generated crossing count</dt><dd>{output.projectedZeroCash.pathsCrossing} of {output.projectedZeroCash.paths} retained paths at or below zero. This is not a real-world risk estimate.</dd></dl>
     <section className="col" aria-labelledby="retained-distribution-description">
-      <h3 id="retained-distribution-description" className="b sm">Closing-cash distribution in the retained window</h3>
+      <h4 id="retained-distribution-description" className="b sm">Closing-cash distribution in the retained window</h4>
       <p className="sm" id="retained-distribution-summary">{distribution.ending} Results cover the recorded window only.</p>
       <p className="xs mu">The request editor has its own horizon and sample count. Changing its settings leaves this recorded window as shown.</p>
       <a className="sm" href="#recorded-scenario-table">Go to exact recorded path values</a>
     </section>
-    {chart ? <figure><div className="tw" role="region" aria-label="Recorded synthetic paths chart" tabIndex={0}><svg viewBox="0 0 640 230" width="100%" style={{ minWidth: 640, display: "block" }} role="img" aria-label={`Recorded synthetic closing cash in USD. ${distribution.scope}.`} aria-describedby="retained-distribution-summary"><line x1="56" x2="620" y1={y(0)} y2={y(0)} stroke="var(--mu)" /><text x="8" y={y(0) - 5} fill="var(--mu)" fontSize="12">0 USD</text><text x="8" y="14" fill="var(--mu)" fontSize="12">Closing cash · USD</text>{chart.map((values, i) => <polyline key={i} fill="none" stroke={colours[i % 3]} strokeWidth="2.5" strokeDasharray={i === 1 ? "8 4" : i === 2 ? "2 4" : undefined} points={values.map((value, index) => `${56 + index / Math.max(1, values.length - 1) * 564},${y(value)}`).join(" ")} />)}<text x="56" y="218" fill="var(--mu)" fontSize="12">{distribution.firstMonth}</text>{periods > 1 && <text x="620" y="218" fill="var(--mu)" fontSize="12" textAnchor="end">{distribution.lastMonth}</text>}</svg></div><figcaption className="xs mu">The chart shows every retained trajectory. Use the path selector and exact USD table below to inspect a trajectory, including any lines that overlap.</figcaption></figure> : <p className="sm">Chart coordinates are unavailable at this amount scale; the exact integer table is retained.</p>}
+    {chart ? <figure className="col" style={{ margin: 0 }}>
+      <PathChart paths={chart.map(path => path.map(minor => minor / 100))} months={output.horizonMonths} scope={distribution.scope} />
+      <figcaption className="sm mu">The chart shows every retained trajectory. Use the path selector and exact USD table below to inspect a trajectory, including any lines that overlap.</figcaption>
+    </figure> : <p className="sm">Chart coordinates are unavailable at this amount scale; the exact integer table is retained.</p>}
     <div className="g3">{(["0.05", "0.5", "0.95"] as const).map(q => <div className="kpi" key={q}><div className="kl">Recorded cumulative net p{Number(q) * 100} · {periods} monthly {periods === 1 ? "period" : "periods"}</div><div className="sm b">{scenarioMoney(output.cumulativeNetMinorQuantiles[q])}</div></div>)}</div>
     <p className="sm">The percentiles rank each path’s total receipts minus payments over this window. {distribution.pathCount <= 19
       ? "With this sample size, p5 and p95 are the smallest and largest retained totals. "
@@ -214,14 +215,59 @@ function ReferenceOutput({ record, pathIndex, setPathIndex }: { record: Scenario
 
 function RecordedStudyComparison({ comparison }: { comparison: StudyScenarioComparison }) {
   const rows = [comparison.model, comparison.baseline];
-  const low = Math.min(...rows.map(r => Number(r.q05Minor))), high = Math.max(...rows.map(r => Number(r.q95Minor)));
-  const x = (minor: string) => 60 + (Number(minor) - low) / (high - low || 1) * 560;
-  return <section className="col" aria-labelledby="study-distribution-title"><h3 id="study-distribution-title" className="b">Recorded model and baseline distributions · 500 paths each</h3>
+  return <section className="col" aria-labelledby="study-distribution-title"><h4 id="study-distribution-title" className="b">Recorded model and baseline distributions · 500 paths each</h4>
     <p className="sm">Same synthetic unit {comparison.unit}, USD cumulative operating net, July–December 2025; generator {comparison.modelVersion}. These are registered study observations, separate from the three display paths below and from a new request. Both methods use the same history, opening cash and horizon; the seasonal-naive baseline ignores stress by design. Changing method and method-derived seed is not a causal test of one assumption.</p>
     <p className="sm">The bar spans the recorded p5 to p95 ranks of cumulative operating net. The dot marks p50. The table gives the exact values in USD. The study reports those ranks and leaves the outcomes beyond them unshown.</p>
-    <div className="tw" role="region" aria-label="Recorded study quantile chart" tabIndex={0}><svg viewBox="0 0 640 150" width="100%" style={{ minWidth: 640, display: "block" }} role="img" aria-label="Recorded 500-path model and baseline cumulative net p5 to p95, with p50 markers. Exact USD values are in the table.">{rows.map((row,i)=><g key={row.method}><text x="60" y={20+i*65} fill="var(--mu)" fontSize="12">{i===0 ? "Seasonal AR model" : "Seasonal naive baseline"}</text><line x1={x(row.q05Minor)} x2={x(row.q95Minor)} y1={40+i*65} y2={40+i*65} stroke={i===0?"var(--prit)":"var(--wa)"} strokeWidth="4" /><circle cx={x(row.q50Minor)} cy={40+i*65} r="5" fill={i===0?"var(--prit)":"var(--wa)"}/></g>)}<text x="60" y="140" fill="var(--mu)" fontSize="12">Cumulative net · USD · common axis, not closing cash</text></svg></div>
+    <RangeChart rows={rows} />
     <div className="tw" role="region" aria-label="Recorded model and baseline quantiles" tabIndex={0}><table className="tbl sm"><caption>{comparison.unit} · 500 paths per method · p5, p50 and p95 cumulative operating net in USD</caption><thead><tr><th scope="col">Method</th><th scope="col" className="r">p5 USD</th><th scope="col" className="r">p50 USD</th><th scope="col" className="r">p95 USD</th></tr></thead><tbody>{rows.map(row=><tr key={row.method}><th scope="row" style={{ position: "sticky", left: 0, background: "var(--s1)", maxWidth: 180, whiteSpace: "normal" }}>{row.method}</th><td className="num r">{scenarioMoney(row.q05Minor)}</td><td className="num r">{scenarioMoney(row.q50Minor)}</td><td className="num r">{scenarioMoney(row.q95Minor)}</td></tr>)}</tbody></table></div>
     <p className="sm">Median difference, model minus baseline: {scenarioMoney(BigInt(comparison.model.q50Minor)-BigInt(comparison.baseline.q50Minor))}. Subtracted in integer minor units before display. Synthetic realised net: {scenarioMoney(comparison.actualMinor)}. A single held-out unit does not establish population coverage or real-world forecast accuracy.</p>
     <details><summary>Registered comparison provenance</summary><dl className="kvs sm"><dt>Registered seed</dt><dd>{comparison.registeredSeed}; unit seeds are method-derived by the study runner. This comparison record does not embed each derived seed.</dd><dt>Final result / SHA-256</dt><dd className="any"><a href={`https://github.com/GenerativeFinance/gefi/blob/${manifest.source.revision}/${comparison.sourceFinal.path}`}>{comparison.sourceFinal.path}</a><br/><code>{comparison.sourceFinal.sha256}</code></dd><dt>Protocol / SHA-256</dt><dd className="any"><a href={`https://github.com/GenerativeFinance/gefi/blob/${manifest.source.revision}/${comparison.sourceProtocol.path}`}>{comparison.sourceProtocol.path}</a><br/><code>{comparison.sourceProtocol.sha256}</code></dd></dl></details>
   </section>;
+}
+
+/** Closing cash of every retained path, in USD, month by month. */
+function PathChart({ paths, months, scope }: { paths: number[][]; months: readonly string[]; scope: string }) {
+  const [region, W] = useChartWidth(236);
+  const L = 56, R = W - 32, T = 14, B = 206;
+  const ticks = axisTicks(paths.flat());
+  const x = (month: number) => L + month / Math.max(1, months.length - 1) * (R - L);
+  const y = (usd: number) => B - (usd - ticks[0]) / (ticks.at(-1)! - ticks[0] || 1) * (B - T);
+  const line = (i: number) => ({ stroke: ["var(--prit)", "var(--wa)", "var(--sim)"][i % 3], strokeWidth: 2.5, strokeDasharray: [undefined, "8 4", "2 4"][i % 3] });
+  return <>
+    <p className="sm b">Closing cash, USD · {scope}</p>
+    <div ref={region} className="tw" role="region" aria-label="Recorded synthetic paths chart" tabIndex={0} style={{ maxWidth: 860 }}>
+      <svg viewBox={`0 0 ${W} 238`} width={W} height={238} style={{ display: "block" }} role="img" aria-label={`Recorded synthetic closing cash in USD. ${scope}.`} aria-describedby="retained-distribution-summary">
+        <ValueLines ticks={ticks} y={y} left={L} right={R} />
+        {labelledPoints(months.length, R - L, 64).map(i => <text key={months[i]} x={x(i)} y="228" textAnchor="middle" fontSize="12" fill="currentColor">{months[i]}</text>)}
+        {paths.map((path, i) => <polyline key={i} fill="none" {...line(i)} points={path.map((usd, month) => `${x(month)},${y(usd)}`).join(" ")} />)}
+      </svg>
+    </div>
+    <ChartKey items={paths.map((_, i) => ({ id: `${i}`, mark: <line x1="0" x2="24" y1="6" y2="6" {...line(i)} />, text: `Path ${i + 1}` }))} />
+  </>;
+}
+
+/** The recorded p5 to p95 span of each method, with p50 as a dot, on one USD axis. */
+function RangeChart({ rows }: { rows: StudyScenarioComparison["model" | "baseline"][] }) {
+  const [region, W] = useChartWidth(236);
+  const usd = (minor: string) => Number(minor) / 100;
+  const ticks = axisTicks(rows.flatMap(row => [usd(row.q05Minor), usd(row.q95Minor)]));
+  const x = (value: number) => 32 + (value - ticks[0]) / (ticks.at(-1)! - ticks[0] || 1) * (W - 64);
+  const labels = axisLabels(ticks), zero = ticks.indexOf(0);
+  const every = x(ticks[1]) - x(ticks[0]) < 44 ? 2 : 1; // A narrow chart names every second line, counted from zero.
+  return <>
+    <p className="sm b">Cumulative operating net, USD · July–December 2025 · 500 recorded paths per method. This is not closing cash.</p>
+    <div ref={region} className="tw" role="region" aria-label="Recorded study quantile chart" tabIndex={0} style={{ maxWidth: 860 }}>
+      <svg viewBox={`0 0 ${W} 160`} width={W} height={160} style={{ display: "block" }} role="img" aria-label="Recorded 500-path model and baseline cumulative net p5 to p95, with p50 markers. Exact USD values are in the table.">
+        {ticks.map((value, i) => <g key={value} fontSize="12" fill="currentColor">
+          <line x1={x(value)} x2={x(value)} y1="8" y2="132" stroke="currentColor" strokeOpacity={value ? 0.2 : 0.6} />
+          {(i - zero) % every === 0 && <text x={x(value)} y="150" textAnchor="middle">{labels[i]}</text>}
+        </g>)}
+        {rows.map((row, i) => { const colour = ["var(--prit)", "var(--wa)"][i]; return <g key={row.method}>
+          <text x="32" y={26 + i * 60} fill="currentColor" fontSize="12" stroke="var(--s1)" strokeWidth="4" paintOrder="stroke">{i === 0 ? "Seasonal AR model" : "Seasonal naive baseline"}</text>
+          <line x1={x(usd(row.q05Minor))} x2={x(usd(row.q95Minor))} y1={44 + i * 60} y2={44 + i * 60} stroke={colour} strokeWidth="4" />
+          <circle cx={x(usd(row.q50Minor))} cy={44 + i * 60} r="6" fill={colour} />
+        </g>; })}
+      </svg>
+    </div>
+  </>;
 }

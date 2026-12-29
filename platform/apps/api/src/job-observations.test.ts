@@ -41,7 +41,20 @@ describe("job lifecycle observation contract", () => {
     }
     for (const role of ["owner", "analyst", "viewer", "regulator"]) expect(() => authorizeRoute(as(role), "GET", path)).not.toThrow();
     for (const role of ["reviewer", "support"]) expect(() => authorizeRoute(as(role), "GET", path)).toThrow("permission_denied");
-    expect(() => authorizeRoute(as("owner"), "GET", "/v1/projects/portfolio/jobs/job-one")).toThrow("permission_denied");
-    expect(() => authorizeRoute(as("owner"), "POST", "/v1/projects/portfolio/jobs/job-one/advance")).toThrow("permission_denied");
+    expect(isJobObservationRoute("GET", "/v1/projects/portfolio/jobs/job-one")).toBe(false);
+    for (const [method, other] of [["POST", "/advance"], ["POST", ""], ["DELETE", ""], ["GET", "/cancellation"], ["GET", "/attempts"]] as const) {
+      expect(() => authorizeRoute(as("owner"), method, `/v1/projects/portfolio/jobs/job-one${other}`)).toThrow("permission_denied");
+    }
+  });
+
+  it("lets project members read jobs, and only those who submit work stop them (#1522)", () => {
+    const as = (role: string): Principal => ({ userId: "user", organizationId: "org", subject: "github|1", email: "fixture@example.test", role });
+    const jobs = "/v1/projects/portfolio/jobs", cancellation = `${jobs}/job-one/cancellation`;
+    for (const role of ["owner", "admin", "analyst", "developer", "viewer", "regulator"]) {
+      for (const path of [jobs, `${jobs}/job-one`]) expect(() => authorizeRoute(as(role), "GET", path)).not.toThrow();
+    }
+    for (const role of ["reviewer", "support"]) for (const path of [jobs, `${jobs}/job-one`]) expect(() => authorizeRoute(as(role), "GET", path)).toThrow("permission_denied");
+    for (const role of ["owner", "admin", "analyst", "developer"]) expect(() => authorizeRoute(as(role), "POST", cancellation)).not.toThrow();
+    for (const role of ["viewer", "regulator", "reviewer", "support"]) expect(() => authorizeRoute(as(role), "POST", cancellation)).toThrow("permission_denied");
   });
 });

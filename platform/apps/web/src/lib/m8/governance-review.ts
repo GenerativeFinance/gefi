@@ -197,7 +197,32 @@ export function releaseLabel(release: ReviewRecord["releases"][number]) {
   if (release.executionState === "identity_mismatch") return "Execution identity mismatch";
   return "Execution failed";
 }
+
+type StandingInput = {
+  effectiveStatus: ReviewStatus;
+  review: { reviewerIds: readonly string[] };
+  decisions: readonly { actorId: string; decision: "approve" | "reject"; createdAt: string }[];
+};
+/** One row for each assigned reviewer, taken from the recorded decisions only. */
+export function reviewerStanding(record: Pick<StandingInput, "review" | "decisions">) {
+  return record.review.reviewerIds.map(reviewerId => {
+    const decision = record.decisions.find(item => item.actorId === reviewerId);
+    return { reviewerId, decision: decision?.decision ?? null, at: decision?.createdAt ?? null };
+  });
+}
+/** Recorded decisions are immutable, so once everyone has decided nobody can record another. */
+export const everyReviewerDecided = (record: Pick<StandingInput, "review" | "decisions">) =>
+  reviewerStanding(record).every(row => row.decision !== null);
+/**
+ * Every assigned reviewer approved, yet the service still reports "pending": it does not count all of
+ * them now. The response does not name which reviewer, and the state ends if that reviewer counts again.
+ */
+export const approvalsNotCounted = (record: StandingInput) => record.effectiveStatus === "pending" &&
+  reviewerStanding(record).every(row => row.decision === "approve");
+
 export function reviewNextActor(record: ReviewRecord) {
+  if (approvalsNotCounted(record))
+    return "Organization administrator: check each assigned reviewer's account, membership, role and project access. If the reviewer counts again, so does the recorded approval. Otherwise, request a new review.";
   switch (record.effectiveStatus) {
     case "blocked": return "Evidence owner: restore missing permission or evidence, then submit a new scoped review.";
     case "stale": return "Model author: submit a new review against the current policy and evidence. Earlier decisions remain historical.";

@@ -2,8 +2,11 @@
 
 Written 14 December 2026 on main `7ea8ec55`. **ADR-0002 is not decided.** #1256 has no answer, and its default
 applies only from 29 December 2026: Pages for the web; API, workers and PostgreSQL in one managed region; the
-`gefi-api` and `gefi-compliance` Worker deploy jobs retired. Every disposition below is a **proposal under that
+`gefi-api` and `gefi-compliance` Worker deploy jobs retired. Every disposition below was written as a **proposal under that
 default**, for #93's owner to confirm or decline on #93. Nothing here changes #93's body, labels or criteria.
+
+**Update, 23 December 2026.** The owner chose that hosting (row 1256-1 in
+[`decisions.md`](../architecture/decisions.md)). The dispositions below still need #93's owner, and the answer authorizes no deployment.
 
 ## #93 acceptance criteria
 

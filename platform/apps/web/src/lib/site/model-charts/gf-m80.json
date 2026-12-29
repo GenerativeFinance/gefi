@@ -1,0 +1,486 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M80",
+  "slug": "disclosure-drafter",
+  "views": [
+    {
+      "id": "this-year-and-last-year",
+      "title": "Figures for a yearly report: this year next to last year",
+      "shows": "For a made-up company, the approved figures of this year and of last year, and the change between them.",
+      "doesNotShow": "It does not show the text of the report or which laws apply, because the model decides neither.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[1].observed.financialsPayload.facts[10].currency"
+            }
+          ]
+        },
+        {
+          "label": "percent",
+          "stated": [
+            {
+              "text": "percent",
+              "source": "reference",
+              "place": "cases[1].observed.financialsPayload.facts[13].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Figure",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "metric",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-observed.json",
+          "sha256": "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.financialsPayload.facts",
+          "recorded": 14,
+          "kept": 3,
+          "subset": "only the figures of this year."
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.financialsPayload.facts",
+          "recorded": 14,
+          "kept": 3,
+          "subset": "only the figures of last year."
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.financialsPayload.facts",
+          "recorded": 14,
+          "kept": 3,
+          "subset": "only the changes in dollars."
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.financialsPayload.facts",
+          "recorded": 14,
+          "kept": 3,
+          "subset": "only the changes in percent."
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "this-year",
+          "label": "This year",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "last-year",
+          "label": "Last year",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 1,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "change",
+          "label": "Change",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 2,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "percent",
+          "label": "Change in percent of last year",
+          "role": "result",
+          "unit": "percent",
+          "list": 3,
+          "field": "value",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Where last year was zero, a change in percent does not exist.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"impairment","name":"Loss in value of assets","at":[2,3,4,5],"values":[],"cells":["120","0","120",null]},
+        {"order":"net_income","name":"Profit","at":[6,7,8,9],"values":[],"cells":["500","380","120","31.578947"]},
+        {"order":"revenue","name":"Sales","at":[10,11,12,13],"values":[],"cells":["5800","5000","800","16"]}
+      ]
+    },
+    {
+      "id": "review-that-failed",
+      "title": "A strict review of the drafting steps, which the model did not pass",
+      "shows": "For three parts of the work, how many checks were made and how many did not give the expected answer, in the last try and in the first try.",
+      "doesNotShow": "It does not judge the writing, because no language model wrote a text and no person took part.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "checks",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Part of the work",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/gfm80-deterministic-review/attempt-1.json",
+          "sha256": "31de0b51acd73563bc7f89472e420e94c0f8c27d8dceea41af14d434ffdb181e"
+        },
+        {
+          "id": "second",
+          "path": "platform/evaluation/results/gfm80-deterministic-review/attempt-2.json",
+          "sha256": "a525f6f582640bf1fa7577659876862071dd5d10864a51977ce103ede2023a64"
+        }
+      ],
+      "lists": [
+        {
+          "source": "second",
+          "place": "checks",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "first",
+          "place": "checks",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "last-checked",
+          "label": "Checks made, last try",
+          "role": "result",
+          "unit": "checks",
+          "list": 0,
+          "field": "checked",
+          "value": "decimal"
+        },
+        {
+          "id": "last-failed",
+          "label": "Not as expected, last try",
+          "role": "result",
+          "unit": "checks",
+          "list": 0,
+          "field": "failed",
+          "value": "decimal"
+        },
+        {
+          "id": "first-checked",
+          "label": "Checks made, first try",
+          "role": "result",
+          "unit": "checks",
+          "list": 1,
+          "field": "checked",
+          "value": "decimal"
+        },
+        {
+          "id": "first-failed",
+          "label": "Not as expected, first try",
+          "role": "result",
+          "unit": "checks",
+          "list": 1,
+          "field": "failed",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Review of four made-up yearly reports",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "second",
+        "place": "status",
+        "note": "The test failed: a draft that left out a known risk gave no warning and could still be approved.",
+        "because": [
+          {
+            "text": "false",
+            "source": "second",
+            "place": "cases[2].findings[11].observed"
+          },
+          {
+            "text": "allowed",
+            "source": "second",
+            "place": "cases[2].findings[12].observed"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Four fixed synthetic reference cases. No fitting, sampling, final market holdout or human rating.",
+          "source": "second",
+          "place": "population"
+        }
+      },
+      "rows": [
+        {"order":"drafting","name":"Drafting","at":["drafting","drafting"],"values":[],"cells":["71","1","71","2"]},
+        {"order":"review","name":"Review and approval","at":["review","review"],"values":[],"cells":["21","2","21","2"]},
+        {"order":"applicability","name":"Choice of the rules that apply","at":["applicability","applicability"],"values":[],"cells":["11","0","11","0"]}
+      ]
+    },
+    {
+      "id": "corrected-figures",
+      "title": "Figures that were corrected after the first report",
+      "shows": "For a made-up company, two figures that were corrected later, with the amount in the first report and the amount in the corrected one.",
+      "doesNotShow": "It does not say why a figure was corrected, because the model only finds the difference.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[1].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[1].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Corrected figure",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "metric",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-observed.json",
+          "sha256": "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.restatements",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "before",
+          "label": "First report",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "supersededMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "after",
+          "label": "Corrected report",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "currentMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"revenue","name":"Sales of this year","at":[0],"values":[],"cells":["560000","580000"]},
+        {"order":"net_income","name":"Profit of last year","at":[1],"values":[],"cells":["40000","38000"]}
+      ]
+    },
+    {
+      "id": "versions-by-case",
+      "title": "Which version of the figures is used, by tested case",
+      "shows": "For each made-up case, the approved version that the model takes for this year and for last year, and the change of sales and profit that follows from it.",
+      "doesNotShow": "It does not show drafts, because the model never uses figures that are not approved.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[1].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[1].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-observed.json",
+          "sha256": "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "this-version",
+          "label": "Version used for this year",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.currentVersionId",
+          "value": "text"
+        },
+        {
+          "id": "last-version",
+          "label": "Version used for last year",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.priorVersionId",
+          "value": "text"
+        },
+        {
+          "id": "sales",
+          "label": "Change of sales",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.changes[2].deltaMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "profit",
+          "label": "Change of profit",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.changes[1].deltaMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"draft-between-approved-prior","name":"Last year was corrected, with a draft in between","at":[0],"values":[],"cells":["fy2026-v1","fy2025-v3","60000","11000"]},
+        {"order":"two-drafts-between-approved-current","name":"Both years were corrected, this year with drafts in between","at":[1],"values":[],"cells":["fy2026-v4","fy2025-v2","80000","12000"]},
+        {"order":"drafts-on-top-keep-approved-head","name":"Newer versions of this year are only drafts","at":[2],"values":[],"cells":["fy2026-v1","fy2025-v2","60000","12000"]},
+        {"order":"ambiguous-heads-through-draft","name":"Input refused: two approved versions of last year","at":[3],"values":[],"cells":[null,null,null,null]},
+        {"order":"broken-supersession-link","name":"Input refused: a version replaces one that is missing","at":[4],"values":[],"cells":[null,null,null,null]},
+        {"order":"draft-only-cycle-rejected","name":"Input refused: two drafts replace each other","at":[5],"values":[],"cells":[null,null,null,null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[6],"values":[],"cells":[null,null,null,null]}
+      ]
+    }
+  ]
+}
