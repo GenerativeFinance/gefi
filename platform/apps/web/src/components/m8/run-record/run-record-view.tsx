@@ -13,6 +13,7 @@ import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, 
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
 import { useFocusAfterAction } from "../focus-on-mount";
+import { historyHref } from "@/lib/m8/experiment-history";
 import { EvidenceItems } from "./evidence-items";
 
 type RecordState = Extract<RunRecordState, { kind: "record" }>;
@@ -152,6 +153,8 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
             <li key={read.attempt.id} className="any" style={{ marginLeft: depth * 16, padding: "4px 0" }}>
               {depth ? "Replay" : "Original"} · <span className="mono xs">{read.attempt.id}</span> · {read.attempt.createdAt}
               {depth === 0 ? ` · ${statusText(read.evidence?.status).label}` : read.receipts.length ? " · output bytes equal the original" : " · no matching output stored"}
+              {read.evidence ? <> · <Link href={historyHref(link.projectId, read.evidence.id)}>Experiment history<span className="sr-only"> of attempt {read.attempt.id}</span></Link></>
+                : depth === 0 && " · no stored result, so no experiment history"}
             </li>))}
         </ul>
       </section>

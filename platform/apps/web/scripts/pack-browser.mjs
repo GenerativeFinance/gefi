@@ -21,7 +21,7 @@ export async function openBrowser() {
     const seen = [];
     const state = { name, intercept: null, seen, page, context };
     page.on("pageerror", (error) => errors.push(`${name} ${width}: ${error}`));
-    await page.route((url) => url.origin === base && (url.pathname.startsWith("/api/control/") || url.pathname === "/api/workspace/access"), async (route) => {
+    await context.route((url) => url.origin === base && (url.pathname.startsWith("/api/control/") || url.pathname === "/api/workspace/access"), async (route) => {
       const request = route.request();
       seen.push({ method: request.method(), path: new URL(request.url()).pathname.replace("/api/control", ""), key: request.headers()["idempotency-key"] });
       if (state.intercept && await state.intercept(route, request)) return;
