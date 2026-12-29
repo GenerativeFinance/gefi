@@ -1,0 +1,448 @@
+{
+  "model": "GF-M79",
+  "module": "gefi_quant/scenario_comparison.py",
+  "producerVersion": "scenario-comparison-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "scenario_comparison.py",
+      "old": "        raise NumericalError(\"RUN_STATUS\", name)",
+      "new": "        raise NumericalError(\"RUN_STATUS\", name)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "run-status-unknown",
+      "rule": "a run has a known status",
+      "file": "scenario_comparison.py",
+      "old": "        raise NumericalError(\"RUN_STATUS\", name)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_runs"
+      ]
+    },
+    {
+      "id": "currency-form",
+      "rule": "a currency code has three capitals",
+      "file": "scenario_comparison.py",
+      "old": "        raise NumericalError(\"INVALID_CURRENCY\", name)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_runs"
+      ]
+    },
+    {
+      "id": "result-limit",
+      "rule": "a run has at most 64 results",
+      "file": "scenario_comparison.py",
+      "old": "len(r[\"results\"]) <= 64",
+      "new": "len(r[\"results\"]) <= 65",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_runs"
+      ]
+    },
+    {
+      "id": "result-twice",
+      "rule": "a result appears once",
+      "file": "scenario_comparison.py",
+      "old": "m in results or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_runs"
+      ]
+    },
+    {
+      "id": "unit-unknown",
+      "rule": "a result has a known unit",
+      "file": "scenario_comparison.py",
+      "old": " or x[\"unit\"] not in UNITS",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_runs"
+      ]
+    },
+    {
+      "id": "currency-missing",
+      "rule": "an amount needs a currency",
+      "file": "scenario_comparison.py",
+      "old": "            raise NumericalError(\"CURRENCY_REQUIRED\", m)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_runs"
+      ]
+    },
+    {
+      "id": "same-run",
+      "rule": "a run is not compared with itself",
+      "file": "scenario_comparison.py",
+      "old": "        raise NumericalError(\"SAME_RUN\", \"scenario.runId\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_cross_run_mixing_and_invalid_inputs_rejected",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_cross_run_mixing_is_still_refused"
+      ]
+    },
+    {
+      "id": "mixed-semantics",
+      "rule": "both runs use the same method",
+      "file": "scenario_comparison.py",
+      "old": "(\"numericalSemanticsId\", \"period\",",
+      "new": "(\"period\",",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_cross_run_mixing_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "mixed-period",
+      "rule": "both runs cover the same period",
+      "file": "scenario_comparison.py",
+      "old": "\"period\", \"horizonMonths\", \"currency\"):\n        if",
+      "new": "\"horizonMonths\", \"currency\"):\n        if",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_cross_run_mixing_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "mixed-horizon",
+      "rule": "both runs look equally far ahead",
+      "file": "scenario_comparison.py",
+      "old": "\"horizonMonths\", \"currency\"):\n        if",
+      "new": "\"currency\"):\n        if",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_cross_run_mixing_and_invalid_inputs_rejected",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved"
+      ]
+    },
+    {
+      "id": "mixed-currency",
+      "rule": "both runs use the same currency",
+      "file": "scenario_comparison.py",
+      "old": "\"horizonMonths\", \"currency\"):\n        if",
+      "new": "\"horizonMonths\"):\n        if",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_cross_run_mixing_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "baseline-contributors",
+      "rule": "only the scenario is explained",
+      "file": "scenario_comparison.py",
+      "old": "base[\"contributors\"] is not None or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_only_the_scenario_has_limits_and_parts"
+      ]
+    },
+    {
+      "id": "baseline-thresholds",
+      "rule": "only the scenario has limits",
+      "file": "scenario_comparison.py",
+      "old": " or base[\"thresholds\"]:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_only_the_scenario_has_limits_and_parts"
+      ]
+    },
+    {
+      "id": "incomplete-used",
+      "rule": "an unfinished run gives no comparison",
+      "file": "scenario_comparison.py",
+      "old": "    if incomplete:\n",
+      "new": "    if False:\n",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_fixture_cases",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_sign_reversal_zero_baseline_and_causality_stay_separate",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_one_unfinished_run_stops_the_comparison"
+      ]
+    },
+    {
+      "id": "incomplete-one",
+      "rule": "one unfinished run is enough to stop",
+      "file": "scenario_comparison.py",
+      "old": "for r in (base, scen) if r[\"status\"] != \"completed\"",
+      "new": "for r in (scen,) if r[\"status\"] != \"completed\"",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_one_unfinished_run_stops_the_comparison"
+      ]
+    },
+    {
+      "id": "unit-mismatch",
+      "rule": "both values have the same unit",
+      "file": "scenario_comparison.py",
+      "old": "            raise NumericalError(\"UNIT_MISMATCH\", m)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_cross_run_mixing_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "delta-sign",
+      "rule": "a change is scenario less baseline",
+      "file": "scenario_comparison.py",
+      "old": "d = sv - bv",
+      "new": "d = bv - sv",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_every_quantitative_statement_matches_results_and_units",
+        "test_scenario_comparison.ScenarioComparisonTests.test_fixture_cases",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_small_positive_baseline_and_absolute_delta_are_not_rounded_to_zero",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_tiny_nonzero_relative_change_retains_direction_with_bounded_extension"
+      ]
+    },
+    {
+      "id": "reversal-down",
+      "rule": "a change from plus to minus is marked",
+      "file": "scenario_comparison.py",
+      "old": "(bv > 0 > sv) or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_every_quantitative_statement_matches_results_and_units",
+        "test_scenario_comparison.ScenarioComparisonTests.test_fixture_cases",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_sign_reversal_zero_baseline_and_causality_stay_separate",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_sign_changes"
+      ]
+    },
+    {
+      "id": "reversal-up",
+      "rule": "a change from minus to plus is marked",
+      "file": "scenario_comparison.py",
+      "old": " or (bv < 0 < sv)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_sign_changes"
+      ]
+    },
+    {
+      "id": "points-as-percent",
+      "rule": "a change in a percentage is in points",
+      "file": "scenario_comparison.py",
+      "old": "(\"delta_percentage_point\", \"percentage_point\") if unit == \"percent\"",
+      "new": "(\"delta_percentage_point\", \"percent\") if unit == \"percent\"",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_every_quantitative_statement_matches_results_and_units",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved"
+      ]
+    },
+    {
+      "id": "zero-base",
+      "rule": "no percentage from zero",
+      "file": "scenario_comparison.py",
+      "old": "rel, why = None, \"zero_baseline\"",
+      "new": "rel, why = Fraction(0), None",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_every_quantitative_statement_matches_results_and_units",
+        "test_scenario_comparison.ScenarioComparisonTests.test_fixture_cases",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_sign_reversal_zero_baseline_and_causality_stay_separate",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_small_positive_baseline_and_absolute_delta_are_not_rounded_to_zero",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_threshold_contributor_and_precision_changes_cannot_reuse_comparison_digest",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_tiny_nonzero_relative_change_retains_direction_with_bounded_extension",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_sign_changes"
+      ]
+    },
+    {
+      "id": "negative-base",
+      "rule": "no percentage from a negative start",
+      "file": "scenario_comparison.py",
+      "old": "elif reversal or bv < 0:",
+      "new": "elif reversal:",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_sign_changes"
+      ]
+    },
+    {
+      "id": "percent-of-scenario",
+      "rule": "the percentage is of the baseline",
+      "file": "scenario_comparison.py",
+      "old": "rel, why = d / bv * 100, None",
+      "new": "rel, why = d / (sv or bv) * 100, None",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_every_quantitative_statement_matches_results_and_units",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_small_positive_baseline_and_absolute_delta_are_not_rounded_to_zero"
+      ]
+    },
+    {
+      "id": "threshold-limit",
+      "rule": "there are at most 32 limits",
+      "file": "scenario_comparison.py",
+      "old": "len(scen[\"thresholds\"]) > 32",
+      "new": "len(scen[\"thresholds\"]) > 33",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_limit_terms"
+      ]
+    },
+    {
+      "id": "threshold-metric",
+      "rule": "a limit is for a known result",
+      "file": "scenario_comparison.py",
+      "old": "m not in scen[\"results\"] or t[\"comparison\"]",
+      "new": "t[\"comparison\"]",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_limit_terms"
+      ]
+    },
+    {
+      "id": "threshold-comparison",
+      "rule": "a limit is a maximum or a minimum",
+      "file": "scenario_comparison.py",
+      "old": " or t[\"comparison\"] not in (\"max\", \"min\"):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_limit_terms"
+      ]
+    },
+    {
+      "id": "max-boundary",
+      "rule": "a value at the maximum is allowed",
+      "file": "scenario_comparison.py",
+      "old": "lambda v: v <= limit",
+      "new": "lambda v: v < limit",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_limits_met_exactly"
+      ]
+    },
+    {
+      "id": "min-boundary",
+      "rule": "a value at the minimum is allowed",
+      "file": "scenario_comparison.py",
+      "old": "lambda v: v >= limit",
+      "new": "lambda v: v > limit",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_limits_met_exactly"
+      ]
+    },
+    {
+      "id": "restored-swapped",
+      "rule": "broken and restored are not mixed up",
+      "file": "scenario_comparison.py",
+      "old": "[(ok(bv), ok(sv))]",
+      "new": "[(ok(sv), ok(bv))]",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_fixture_cases",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_limits_met_exactly"
+      ]
+    },
+    {
+      "id": "threshold-not-critical",
+      "rule": "a broken limit is critical",
+      "file": "scenario_comparison.py",
+      "old": "severity=\"normal\" if state == \"within_both\" else \"critical\"",
+      "new": "severity=\"normal\"",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_every_quantitative_statement_matches_results_and_units",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved"
+      ]
+    },
+    {
+      "id": "contributor-limit",
+      "rule": "there are at most 64 parts",
+      "file": "scenario_comparison.py",
+      "old": "len(scen[\"contributors\"]) <= 64",
+      "new": "len(scen[\"contributors\"]) <= 65",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_parts"
+      ]
+    },
+    {
+      "id": "contributor-twice",
+      "rule": "a part is counted once",
+      "file": "scenario_comparison.py",
+      "old": "                raise NumericalError(\"DUPLICATE_CONTRIBUTOR\", cid)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_parts"
+      ]
+    },
+    {
+      "id": "gap-sign",
+      "rule": "the gap is the change less its parts",
+      "file": "scenario_comparison.py",
+      "old": "- base[\"results\"][m][\"value\"]) - total",
+      "new": "- base[\"results\"][m][\"value\"]) + total",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_contradictory_attribution_is_surfaced_critical",
+        "test_scenario_comparison.ScenarioComparisonTests.test_every_quantitative_statement_matches_results_and_units",
+        "test_scenario_comparison.ScenarioComparisonTests.test_fixture_cases",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_small_positive_baseline_and_absolute_delta_are_not_rounded_to_zero",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_bound_version_keeps_every_decimal",
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_parts"
+      ]
+    },
+    {
+      "id": "gap-not-critical",
+      "rule": "a gap is critical",
+      "file": "scenario_comparison.py",
+      "old": "severity=\"normal\" if residual == 0 else \"critical\"",
+      "new": "severity=\"normal\"",
+      "expectedFailingTests": [
+        "test_scenario_comparison.ScenarioComparisonTests.test_contradictory_attribution_is_surfaced_critical",
+        "test_scenario_comparison.ScenarioComparisonTests.test_versioned_reference_study_replays",
+        "test_scenario_comparison_bound.BoundComparisonTests.test_original_registered_experiment_and_numeric_results_are_preserved"
+      ]
+    },
+    {
+      "id": "metric-without-parts",
+      "rule": "a result to explain needs parts",
+      "file": "scenario_comparison.py",
+      "old": "    elif c[\"attributionMetric\"] is not None:\n",
+      "new": "    elif False:\n",
+      "expectedFailingTests": [
+        "test_scenario_comparison_limits.ScenarioComparisonLimitTests.test_parts"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "run-status-unknown",
+      "currency-form",
+      "result-limit",
+      "result-twice",
+      "unit-unknown",
+      "currency-missing",
+      "baseline-contributors",
+      "baseline-thresholds",
+      "incomplete-one",
+      "reversal-up",
+      "negative-base",
+      "threshold-limit",
+      "threshold-metric",
+      "threshold-comparison",
+      "max-boundary",
+      "min-boundary",
+      "contributor-limit",
+      "contributor-twice",
+      "metric-without-parts"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "incomplete-one",
+      "reversal-up",
+      "negative-base"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_scenario_comparison_limits",
+      "test_scenario_comparison",
+      "test_scenario_comparison_bound"
+    ]
+  }
+}

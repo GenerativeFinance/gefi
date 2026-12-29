@@ -1,0 +1,510 @@
+{
+  "model": "GF-M57",
+  "module": "gefi_quant/stat_arb_causal.py",
+  "producerVersion": "stat-arb-causal-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "stat_arb_causal.py",
+      "old": "for t in range(max(start, 1), end)))",
+      "new": "for t in range(max(start, 1), end)))",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "names-late",
+      "rule": "names are chosen from the training only",
+      "file": "stat_arb_causal.py",
+      "old": "for t in range(max(start, 1), end)))",
+      "new": "for t in range(max(start, 1), end + 1)))",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_first_heldout_delisting_cannot_change_training_or_threshold_scores",
+        "test_stat_arb_causal.CausalStatArbTests.test_inner_formation_does_not_select_on_validation_survival"
+      ]
+    },
+    {
+      "id": "mean-freedom",
+      "rule": "a sample uses one less",
+      "file": "stat_arb_causal.py",
+      "old": "/ (n - 1)) if n > 1",
+      "new": "/ n) if n > 1",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_yearly_figures"
+      ]
+    },
+    {
+      "id": "year-vol",
+      "rule": "a year has all its periods",
+      "file": "stat_arb_causal.py",
+      "old": "else sd * math.sqrt(periods),",
+      "new": "else sd * periods,",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_yearly_figures"
+      ]
+    },
+    {
+      "id": "year-ratio",
+      "rule": "the ratio grows with the root of the periods",
+      "file": "stat_arb_causal.py",
+      "old": "mean / sd * math.sqrt(periods),",
+      "new": "mean / sd * periods,",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_yearly_figures"
+      ]
+    },
+    {
+      "id": "no-delay",
+      "rule": "an order waits for its delay",
+      "file": "stat_arb_causal.py",
+      "old": "decision = t - delay",
+      "new": "decision = t",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar",
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket",
+        "test_stat_arb_causal.CausalStatArbTests.test_future_prices_cannot_change_an_earlier_signal_fill_or_pnl",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference",
+        "test_stat_arb_limits.HandMadeCases.test_no_signal_from_before_the_period",
+        "test_stat_arb_limits.HandMadeCases.test_weight_limit"
+      ]
+    },
+    {
+      "id": "before-start",
+      "rule": "no signal comes from before the test",
+      "file": "stat_arb_causal.py",
+      "old": "if decision >= start else {}\n        desired = {k",
+      "new": "if decision >= 0 else {}\n        desired = {k",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_no_signal_from_before_the_period"
+      ]
+    },
+    {
+      "id": "no-price",
+      "rule": "an order needs a price",
+      "file": "stat_arb_causal.py",
+      "old": "missing = sorted(k for k in desired if rets[k][t] is None)",
+      "new": "missing = []",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket"
+      ]
+    },
+    {
+      "id": "borrow-decision",
+      "rule": "a short needs shares when it fills",
+      "file": "stat_arb_causal.py",
+      "old": "not borrow_available[k][t])",
+      "new": "not borrow_available[k][decision])",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar"
+      ]
+    },
+    {
+      "id": "borrow-long",
+      "rule": "only shorts are borrowed",
+      "file": "stat_arb_causal.py",
+      "old": "if w < 0 and not borrow",
+      "new": "if not borrow",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_only_shorts_need_shares"
+      ]
+    },
+    {
+      "id": "weight-boundary",
+      "rule": "a weight at its limit is allowed",
+      "file": "stat_arb_causal.py",
+      "old": "> max_weight + 1e-12:",
+      "new": ">= max_weight:",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_weight_limit"
+      ]
+    },
+    {
+      "id": "weight-ignored",
+      "rule": "the weight limit is enforced",
+      "file": "stat_arb_causal.py",
+      "old": "elif desired and max(abs(w) for w in desired.values()) > max_weight + 1e-12:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_exposure_limits_abstain_without_fabricating_a_neutrality_plug",
+        "test_stat_arb_limits.HandMadeCases.test_weight_limit"
+      ]
+    },
+    {
+      "id": "weight-short",
+      "rule": "the limit covers shorts",
+      "file": "stat_arb_causal.py",
+      "old": "max(abs(w) for w in desired.values())",
+      "new": "max(w for w in desired.values())",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_weight_limit"
+      ]
+    },
+    {
+      "id": "beta-ignored",
+      "rule": "the market limit is enforced",
+      "file": "stat_arb_causal.py",
+      "old": "elif abs(desired_beta) > max_beta + 1e-12:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_exposure_limits_abstain_without_fabricating_a_neutrality_plug"
+      ]
+    },
+    {
+      "id": "beta-sign",
+      "rule": "the market limit covers both signs",
+      "file": "stat_arb_causal.py",
+      "old": "elif abs(desired_beta) > max_beta",
+      "new": "elif desired_beta > max_beta",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_exposure_limits_abstain_without_fabricating_a_neutrality_plug"
+      ]
+    },
+    {
+      "id": "drift",
+      "rule": "weights drift between trades",
+      "file": "stat_arb_causal.py",
+      "old": "closing[k] = weights[k] * (1 + r)",
+      "new": "closing[k] = weights[k]",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar",
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "delist-zero",
+      "rule": "a delisting has its own return",
+      "file": "stat_arb_causal.py",
+      "old": "                r = delist[k]\n                if",
+      "new": "                r = 0.0\n                if",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket"
+      ]
+    },
+    {
+      "id": "unwind",
+      "rule": "the last positions are sold",
+      "file": "stat_arb_causal.py",
+      "old": "if t == end - 2 else 0.0",
+      "new": "if False else 0.0",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "unwind-early",
+      "rule": "only the last bar sells everything",
+      "file": "stat_arb_causal.py",
+      "old": "if t == end - 2 else 0.0",
+      "new": "if t >= end - 3 else 0.0",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "unwind-free",
+      "rule": "the last sale costs something",
+      "file": "stat_arb_causal.py",
+      "old": "cost * (rebalance + unwind)",
+      "new": "cost * rebalance",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "borrow-side",
+      "rule": "only shorts pay to borrow",
+      "file": "stat_arb_causal.py",
+      "old": "sum(-w for w in weights.values() if w < 0)\n",
+      "new": "sum(abs(w) for w in weights.values())\n",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar",
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "funding-side",
+      "rule": "only longs are funded",
+      "file": "stat_arb_causal.py",
+      "old": "sum(w for w in weights.values() if w > 0)\n",
+      "new": "sum(abs(w) for w in weights.values())\n",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "net-funding",
+      "rule": "the result pays for funding",
+      "file": "stat_arb_causal.py",
+      "old": "- borrow_cost - funding_cost,",
+      "new": "- borrow_cost,",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "carry",
+      "rule": "positions are carried",
+      "file": "stat_arb_causal.py",
+      "old": "carried = {} if t == end - 2 else closing",
+      "new": "carried = {}",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference"
+      ]
+    },
+    {
+      "id": "currency",
+      "rule": "a currency has three letters",
+      "file": "stat_arb_causal.py",
+      "old": "        raise NumericalError(\"INVALID_CURRENCY\", \"currency\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_invalid_missing_negative_bool_overlap_and_work_bounds"
+      ]
+    },
+    {
+      "id": "convention",
+      "rule": "one price convention is supported",
+      "file": "stat_arb_causal.py",
+      "old": "        raise NumericalError(\"PRICE_CONVENTION\", \"priceConvention\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_invalid_missing_negative_bool_overlap_and_work_bounds"
+      ]
+    },
+    {
+      "id": "gap",
+      "rule": "the market has every price",
+      "file": "stat_arb_causal.py",
+      "old": "        raise NumericalError(\"MARKET_GAP\", \"market\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "id-twice",
+      "rule": "a name appears once",
+      "file": "stat_arb_causal.py",
+      "old": "            raise NumericalError(\"DUPLICATE_ID\", \"assets.id\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "late-listing",
+      "rule": "every name starts at the first bar",
+      "file": "stat_arb_causal.py",
+      "old": "            raise NumericalError(\"LISTING_AFTER_START_NOT_SUPPORTED\", \"assets.prices\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "available-length",
+      "rule": "availability covers every bar",
+      "file": "stat_arb_causal.py",
+      "old": "or len(a[\"borrowAvailable\"]) != n or",
+      "new": "or",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "candidate-twice",
+      "rule": "a limit is tried once",
+      "file": "stat_arb_causal.py",
+      "old": "        raise NumericalError(\"DUPLICATE_THRESHOLD\", \"thresholdCandidates\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_invalid_missing_negative_bool_overlap_and_work_bounds"
+      ]
+    },
+    {
+      "id": "train-test",
+      "rule": "the test follows the training",
+      "file": "stat_arb_causal.py",
+      "old": "if u < b or u < previous_end:",
+      "new": "if u < previous_end:",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_invalid_missing_negative_bool_overlap_and_work_bounds"
+      ]
+    },
+    {
+      "id": "tests-overlap",
+      "rule": "test periods do not overlap",
+      "file": "stat_arb_causal.py",
+      "old": "if u < b or u < previous_end:",
+      "new": "if u < b:",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "short-train",
+      "rule": "training needs ten bars before the check",
+      "file": "stat_arb_causal.py",
+      "old": "if b - a <= inner + 10 or",
+      "new": "if",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "short-test",
+      "rule": "a test has time for a fill",
+      "file": "stat_arb_causal.py",
+      "old": " or v - u <= delay + 1 or",
+      "new": " or",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "short-check",
+      "rule": "the check has time for a fill",
+      "file": "stat_arb_causal.py",
+      "old": " or inner <= delay + 1 or",
+      "new": " or",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "short-window",
+      "rule": "the first signal has its history",
+      "file": "stat_arb_causal.py",
+      "old": " or a < window:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "work",
+      "rule": "the work has a limit",
+      "file": "stat_arb_causal.py",
+      "old": "    if work > MAX_WORK:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_invalid_missing_negative_bool_overlap_and_work_bounds"
+      ]
+    },
+    {
+      "id": "inner-names",
+      "rule": "the first names leave the check out",
+      "file": "stat_arb_causal.py",
+      "old": "formation_names(rets, a, b - inner)",
+      "new": "formation_names(rets, a, b)",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_inner_formation_does_not_select_on_validation_survival"
+      ]
+    },
+    {
+      "id": "inner-fit",
+      "rule": "the first fit leaves the check out",
+      "file": "stat_arb_causal.py",
+      "old": "fit_names(inner_names, rets, market, a, b - inner)",
+      "new": "fit_names(inner_names, rets, market, a, b)",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_inner_formation_does_not_select_on_validation_survival"
+      ]
+    },
+    {
+      "id": "outer-fit",
+      "rule": "the last fit leaves the test out",
+      "file": "stat_arb_causal.py",
+      "old": "fits = fit_names(outer_names, rets, market, a, b)\n",
+      "new": "fits = fit_names(outer_names, rets, market, a, v)\n",
+      "expectedFailingTests": [
+        "test_stat_arb_causal.CausalStatArbTests.test_first_heldout_delisting_cannot_change_training_or_threshold_scores",
+        "test_stat_arb_causal.CausalStatArbTests.test_future_prices_cannot_change_an_earlier_signal_fill_or_pnl"
+      ]
+    },
+    {
+      "id": "choose-worst",
+      "rule": "the best limit is chosen",
+      "file": "stat_arb_causal.py",
+      "old": "selected = max(scores",
+      "new": "selected = min(scores",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_chosen_limit"
+      ]
+    },
+    {
+      "id": "choose-tie",
+      "rule": "equal limits take the lowest",
+      "file": "stat_arb_causal.py",
+      "old": "-x[\"threshold\"]))",
+      "new": "x[\"threshold\"]))",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_chosen_limit"
+      ]
+    },
+    {
+      "id": "bonferroni",
+      "rule": "the limit is shared by all names",
+      "file": "stat_arb_causal.py",
+      "old": "<= alpha / max(1, len(ordered))]",
+      "new": "<= alpha]",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_multiple_testing_controls"
+      ]
+    },
+    {
+      "id": "control-other",
+      "rule": "the chosen control is reported",
+      "file": "stat_arb_causal.py",
+      "old": "            if name == control:",
+      "new": "            if name == \"none\":",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_multiple_testing_controls"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "mean-freedom",
+      "year-vol",
+      "year-ratio",
+      "before-start",
+      "borrow-long",
+      "weight-boundary",
+      "weight-short",
+      "gap",
+      "id-twice",
+      "late-listing",
+      "available-length",
+      "tests-overlap",
+      "short-train",
+      "short-test",
+      "short-check",
+      "short-window",
+      "choose-worst",
+      "choose-tie",
+      "bonferroni",
+      "control-other"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "mean-freedom",
+      "year-vol",
+      "year-ratio"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_stat_arb_limits",
+      "test_stat_arb_causal"
+    ]
+  }
+}

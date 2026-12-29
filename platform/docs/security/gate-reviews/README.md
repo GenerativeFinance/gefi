@@ -13,6 +13,7 @@ record, through the guard that #1271 adds, can lift it. `GEFI_MODE=production` s
 | `packet-2026-12-14-no-candidate.json` | The 14 December 2026 gate packet. There is no candidate yet (#1284), so every row is `not_run` or `blocked` and the decision is **no-go**. This is not a review record. |
 | `p0-record-template.md` | The template for the review record `<date>-p0.md`. Fill it in only at the review (month 5 or 6, mid-April to mid-June 2027). |
 | `external-test-scope.md` | What the external penetration test covers, and what must be ready first. Not commissioned. |
+| `2026-12-25-internal-adversarial.md` | The internal adversarial review of decision 9. Done by an automated agent of the same team, so it closes no gate. |
 | `closure-handoff.md` | Each row's owner issue, its missing evidence, and how the row closes. Handed to #93 and #1250. |
 
 The machine check is `assessGateReview` in `platform/packages/schemas/src/domain/gate-review.ts`, tested by

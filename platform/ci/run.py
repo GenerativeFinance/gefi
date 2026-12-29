@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import fnmatch
 import hashlib
 import json
 import os
@@ -43,6 +44,7 @@ POSTGRES_FIXTURES = {
         "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
+        "postgres-calculation-jobs": "tests/calculation-jobs.test.ts",
         "postgres-recovery-checkpoint": "tests/recovery-checkpoint.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
@@ -169,6 +171,7 @@ POSTGRES_FIXTURES = {
         "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
         "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
         "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-registered-model-runs": "tests/registered-model-runs.test.ts",
         "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
         "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
         "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
@@ -401,6 +404,7 @@ POSTGRES_LIVE_CASES = {
         "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
+        "carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
     "postgres-model-use-restart": (
@@ -418,6 +422,9 @@ POSTGRES_LIVE_CASES = {
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
         "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
+    "postgres-registered-model-runs": tuple(
+        f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
+            "GF-M29", "GF-M30", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
     ),
@@ -946,7 +953,22 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
+    if each:
+        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files
+        # are dealt out over eight more. The counts are the sums, and a part that collected nothing empties the whole suite.
+        names = sorted(path.name for path in folder.glob(pattern))
+        own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
+        rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
+        files = [part for part in (*(rest[start::8] for start in range(8)), *([name] for name in own)) if part]
+        logs = [[] for _ in files]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
+                                  files, logs))
+        if log is not None:
+            log.extend(line for lines in logs for line in lines)
+        value = counts(*(sum(part[key] for _, part in parts) for key in ("collected", "passed", "failed", "skipped")))
+        return next((code for code, _ in parts if code), 0), value if all(part["collected"] for _, part in parts) else counts(0, 0)
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import fnmatch, json, sys, unittest
@@ -991,7 +1013,11 @@ def python_tests():
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
         # module whose bytes are pinned by retained evidence cannot add the path itself.
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",)),
+        # The GF-M files run a whole registered experiment for each fault they test. In one process with the others they
+        # reached the limit of 600 s on a hosted runner, and each new model adds one. The other two are the slowest of the
+        # rest. The rest reached the limit too, so it runs in eight parts.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (),
+         ("test_gf_m*.py", "test_gfm_experiments.py", "test_holdout_register.py")),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),

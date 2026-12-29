@@ -1,8 +1,8 @@
 # Job dispatch through a queue (#1522)
 
-**Status:** the outbox in `apps/api/src/durable-jobs.ts` is tested code with **no caller in the running platform**. The Cloudflare
-part is a disposable local trial. Real dispatch stays blocked until #1521 can prove that an attempt has stopped, and until hosting
-is decided in #1256.
+**Status:** the outbox in `apps/api/src/durable-jobs.ts` runs calculation jobs, with a worker that polls PostgreSQL
+([Calculation jobs](../../docs/operations/calculation-jobs.md)). It is off until a server is configured. The Cloudflare part is a
+disposable local trial; a hosted queue stays blocked until hosting is decided in #1256.
 
 ## How it works
 
@@ -44,7 +44,7 @@ is decided in #1256.
 - A dead letter must stay in the source queue's jurisdiction. Local queues have none, so this was not tested.
 - Hosted delivery times, limits and cost are unknown.
 - The trial's supervisor is a flag set by the test. It proves nothing about real process termination.
-- There is no job route or screen for people yet. Reopening a job was tested through the coordinator, from a second instance.
+- People have routes to submit, follow and cancel a job, but none to redrive one.
 
 ## Run
 

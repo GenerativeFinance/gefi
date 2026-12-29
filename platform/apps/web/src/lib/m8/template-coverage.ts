@@ -146,6 +146,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/reports/institutional/page.tsx", "/reports", 108, 2048, 1551),
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
   near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
+  near("(services)/workspace/model-uses/page.tsx", "/workspace", 97, 2146, 1543),
   near("(services)/workspace/access/project/page.tsx", "/workspace/access", 95, 2134, 1276),
   near("(services)/workspace/access/people/page.tsx", "/workspace/access", 95, 2144, 1276),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
