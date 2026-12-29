@@ -20,7 +20,7 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 5,
     "noAdmittedEvidence": 15,
-    "declaredVersions": 212,
+    "declaredVersions": 215,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
@@ -28,7 +28,7 @@
     "studyOutcomeDisagreementPairs": 12,
     "modelsWithRoutedApiVersion": 54,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 207,
+    "versionsOwnerUnassigned": 210,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -565,6 +565,18 @@
           "ownership": "unassigned",
           "owner": null,
           "ownerRecords": []
+        },
+        {
+          "version": "credit-oracle-missing-1.1.0",
+          "file": "credit-oracle-missing-1.1.0.json",
+          "sha256": "64a54aa707d0609351e1e84f907fcb4b43da1d4157e2fbf0760bb75f5a0b713f",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "credit-oracle-missing-1.1.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -4346,6 +4358,18 @@
           "ownerRecords": [
             "trend-following-1.1.0.json"
           ]
+        },
+        {
+          "version": "trend-following-1.2.0",
+          "file": "trend-following-1.2.0.json",
+          "sha256": "5cd9f72d4581377e37b8ddcbb19462b738874defacf18dcbe196215751b43d17",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "trend-following-1.2.0.json"
+          ]
         }
       ],
       "registeredStudies": [
@@ -5211,6 +5235,18 @@
         "calendar-spread-2026-12-04"
       ],
       "declaredVersions": [
+        {
+          "version": "calendar-spread-1.2.0",
+          "file": "calendar-spread-1.2.0.json",
+          "sha256": "70f5d95aa5eb487eb7964819d35be7515dbd04420be5e51382d514016606f2a2",
+          "relation": "separate_producer",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "calendar-spread-1.2.0.json"
+          ]
+        },
         {
           "version": "futures-calendar-marks-1.0.0",
           "file": "futures-calendar-marks-1.0.0.json",
