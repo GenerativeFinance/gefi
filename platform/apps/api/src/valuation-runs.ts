@@ -36,7 +36,11 @@ const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
     "blocked_terminal_debt", "funded_scenario", "unfunded_scenario",
     // A purchase price allocation is provisional until its supplied values are reviewed. Without all of them, or with a
     // bargain amount, it stops for a person. A treasury plan that breaks its own limits is infeasible.
-    "computed_provisional", "bargain_review_required", "blocked_unresolved_valuations", "infeasible_scenario_constraints"]) });
+    "computed_provisional", "bargain_review_required", "blocked_unresolved_valuations", "infeasible_scenario_constraints",
+    // A deal whose price allocation still needs a person, or whose funding does not cover it, and a buyout without entry funding.
+    "blocked_purchase_accounting_review", "blocked_insufficient_funding", "blocked_entry_funding",
+    // Option prices of which some, or none, have a volatility that fits. The result says why for each.
+    "computed_with_exclusions", "unavailable_no_identifiable_quotes"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -74,14 +78,30 @@ const ipoOutput = z.object({ model: z.literal("GF-M30"),
 const workingCapitalOutput = z.object({ model: z.literal("GF-M49"), modelVersion: z.string(),
   periods: z.array(moneyContext.extend({ modelVersion: z.string(), startDate: z.string(), endExclusive: z.string() })).min(1) });
 const workingCapitalInput = z.object({ periods: z.array(z.object({ startDate: z.string(), endExclusive: z.string() })) });
-// GF-M83 and GF-M90 answer an input that asks for a proof with this result, which names no currency.
+// GF-M83, GF-M89 and GF-M90 answer an input that asks for a proof with this result, which names no currency.
 const proofRefusal = z.object({ modelVersion: z.string(), computationStatus: z.literal("blocked"), code: z.literal("UNSUPPORTED_CAPABILITY") });
+
+// GF-M61 and GF-M65 return the input they used, and no currency exponent or no currency at all.
+const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.string(), z.json()),
+  permittedUse: z.enum(["research_signal_only_no_execution", "research_simulation_only"]) }).and(z.union([
+  z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
+  z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
+
+// GF-M86 measures a price against its reference value, so it names a coin and a moment and no currency exponent.
+const depegOutput = z.object({ model: z.literal("GF-M86"), modelVersion: z.string(), stablecoin: z.string(), asOf: z.string(),
+  computationStatus: z.enum(["computed_observed", "insufficient_coverage"]) });
+
+// GF-M36 either converts every contract or refuses the input, so it states no computation status.
+const conversionInput = z.object({ instruments: z.array(z.object({ id: z.string() })) });
+const conversionOutput = moneyContext.extend({ model: z.literal("GF-M36"), modelVersion: z.string(), unresolvedClauseCount: z.literal(0),
+  instruments: z.array(z.object({ id: z.string() })).min(1) });
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
-  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt" };
+  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
 
-function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
+/** The outcome of a producer's output. It throws when the output is of another version, money or input. */
+export function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   if (versionId === "runway-1_0_0") {
     const expected = moneyContext.parse(input.cash);
     const summary = runwayIdentity.parse(output);
@@ -107,11 +127,36 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
+  if (versionId === "merger-arbitrage-spread-1_0_0" || versionId === "avellaneda-stoikov-replay-1_0_0") {
+    const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : tradingOutput.parse(output);
+    if (summary.modelVersion !== tag || "input" in summary && canonical(summary.input) !== canonical(input)) throw new Error("valuation_output_identity_mismatch");
+    if ("code" in summary) return { status: "blocked", reason: summary.code } as const;
+    // A stale quote, missing terms or a known outcome suspends the signal. The result lists which.
+    return "signalStatus" in summary && summary.signalStatus === "suspended" ? { status: "blocked", reason: "signal_suspended" } as const
+      : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "depeg-monitor-1_0_0") {
+    const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : depegOutput.parse(output);
+    if (summary.modelVersion !== tag || "asOf" in summary && (summary.asOf !== input.asOf || summary.stablecoin !== input.stablecoin)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if ("code" in summary) return { status: "blocked", reason: summary.code } as const;
+    return summary.computationStatus === "computed_observed" ? { status: "passed", reason: "valuation_output_recorded" } as const
+      : { status: "inconclusive", reason: summary.computationStatus } as const;
+  }
   const expected = moneyContext.parse(moneyInputs[versionId] ? input[moneyInputs[versionId]] : input);
   if (versionId === "startup-1_0_0") {
     const startup = startupIdentity.parse(output);
     if (startup.modelVersion !== tag || startup.currency !== expected.currency || startup.minorDigits !== expected.minorDigits
         || startup.scenarioId !== input.scenarioId) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "conversion-1_0_0") {
+    const converted = conversionOutput.parse(output), sent = conversionInput.parse(input).instruments;
+    if (converted.modelVersion !== tag || converted.currency !== expected.currency || converted.minorDigits !== expected.minorDigits
+        || canonical(converted.instruments.map(({ id }) => id)) !== canonical(sent.map(({ id }) => id))) {
       throw new Error("valuation_output_identity_mismatch");
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
@@ -145,7 +190,7 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  if (versionId === "deposit-behavior-1_0_0" || versionId === "lp-treasury-1_0_0") {
+  if (["deposit-behavior-1_0_0", "lp-treasury-1_0_0", "quote-iv-black76-1_0_0"].includes(versionId)) {
     const refusal = proofRefusal.safeParse(output);
     if (refusal.success) {
       if (refusal.data.modelVersion !== tag) throw new Error("valuation_output_identity_mismatch");
@@ -156,7 +201,8 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
   if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
     throw new Error("valuation_output_identity_mismatch");
   }
-  return ["computed", "funded_scenario", "computed_provisional"].includes(summary.computationStatus)
+  if (summary.computationStatus === "unavailable_no_identifiable_quotes") return { status: "inconclusive", reason: summary.computationStatus } as const;
+  return ["computed", "funded_scenario", "computed_provisional", "computed_with_exclusions"].includes(summary.computationStatus)
     ? { status: "passed", reason: "valuation_output_recorded" } as const
     : { status: "blocked", reason: summary.computationStatus } as const;
 }

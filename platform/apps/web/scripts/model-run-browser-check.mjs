@@ -37,6 +37,23 @@ const VERSIONS = [
   { id: "project-finance-1_0_0", experiment: "GF-M42", study: "project-finance-2026-12-04" },
   { id: "growth-equity-1_0_0", experiment: "GF-M29", study: "growth-equity-2026-12-04" },
 ];
+// Each of these runs once through the form: its published example, or the first computed case of its study when it has none.
+const EXAMPLES = [
+  { id: "merger-1_0_0", experiment: "GF-M21", declaration: "merger-1.0.0" },
+  { id: "accretion-dilution-1_0_0", experiment: "GF-M22", declaration: "accretion-dilution-1.0.0" },
+  { id: "lbo-1_0_0", experiment: "GF-M23", declaration: "lbo-1.0.0" },
+  { id: "purchase-allocation-1_0_0", experiment: "GF-M28", declaration: "purchase-allocation-1.0.0" },
+  { id: "conversion-1_0_0", experiment: "GF-M36", declaration: "conversion-1.0.0" },
+  { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
+  { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
+  { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
+  { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
+  { id: "depeg-monitor-1_0_0", experiment: "GF-M86", declaration: "depeg-monitor-1.0.0" },
+  { id: "quote-iv-black76-1_0_0", experiment: "GF-M89", declaration: "quote-iv-black76-1.0.0", rounded: true },
+  { id: "lp-treasury-1_0_0", experiment: "GF-M90", study: "treasury-2026-12-03" },
+];
+/** Numbers to 11 decimals and no digest of them: the last digits of GF-M89 differ between computers. */
+const near = value => JSON.parse(JSON.stringify(value, (key, item) => key === "artifactSha256" ? undefined : typeof item === "number" ? Math.round(item * 1e11) / 1e11 : item));
 const report = [], writes = [];
 let next, browser, server;
 try {
@@ -58,7 +75,7 @@ try {
     state.artifacts.push({ id: artifact, organizationId: org, modelId: model, modelVersion: 1, kind: "version_snapshot", content, sha256: hash, mediaType: "application/json", createdBy: user, createdAt: stamp });
     state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: hash, artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
   });
-  for (const { id, experiment } of VERSIONS) {
+  for (const { id, experiment } of [...VERSIONS, ...EXAMPLES]) {
     const bundle = await text(`ci/fixtures/gfm-admission-${experiment}.json`), base = `/v1/projects/${projectId}/model-registry/${id}`;
     const adopted = await app.request(`/v1/projects/${projectId}/model-evidence/admission-bundles`, { method: "POST",
       headers: { authorization, "content-type": "application/json", "x-content-sha256": sha(bundle) }, body: new Uint8Array(bundle) });
@@ -66,7 +83,7 @@ try {
     const { resultId } = await adopted.json();
     assert.equal((await call(base, "", { experimentResultId: resultId })).status, 201);
     // The second version stays without an activation, so the screen must not offer to run it.
-    if (id === VERSIONS[0].id) assert.equal((await call(`${base}/activations`, `${experiment}-activation`, { capability: "deterministic", experimentResultId: resultId,
+    if (id !== VERSIONS[1].id) assert.equal((await call(`${base}/activations`, `${experiment}-activation`, { capability: "deterministic", experimentResultId: resultId,
       permittedUse: ["Reproduce the recorded study"], limitations: ["Synthetic inputs"], reason: "Browser check" })).status, 201);
   }
   let failNext = null;
@@ -174,6 +191,7 @@ try {
     await page.getByTestId("model-run-status").getByText(refused.observed.errorCode).waitFor();
     assert.equal(writes.length, before + 1);
     assert.equal(await page.getByTestId("model-run-facts").count(), 0);
+    assert.equal(await page.getByTestId("model-run-main").count(), 0, "a refused run names no result");
 
     await files.setInputFiles(asFile(recorded.input));
     const sensitivity = page.getByTestId("model-run-sensitivity");
@@ -199,7 +217,30 @@ try {
     await saved.getByRole("button").last().click();
     await result.waitFor();
     assert.ok(await result.getByRole("button", { name: "Put its inputs in the form" }).count() === 1);
+    for (const { id, declaration, study: name, rounded } of EXAMPLES) {
+      const example = declaration ? JSON.parse(await text(`services/quant-engine/declarations/${declaration}-example.json`))
+        : JSON.parse(await text(`services/quant-engine/tests/reference_studies/${name}-observed.json`)).cases
+          .map(({ input, observed }) => ({ input, output: observed })).find(({ output }) => /^computed/.test(output.computationStatus));
+      await page.goto(page$(id));
+      await run.waitFor();
+      await files.setInputFiles(asFile(example.input));
+      await message.getByText("Nothing was run", { exact: false }).waitFor();
+      await run.click();
+      await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
+      const kept = page.waitForEvent("download");
+      await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
+      const { output } = JSON.parse(await readFile(await (await kept).path()));
+      assert.deepEqual(rounded ? near(output) : output, rounded ? near(example.output) : example.output, id);
+      // The screen leaves the echoed inputs out, so it must not call their lists empty.
+      assert.equal(await result.getByText(/^Input \//).count(), 0, id);
+      await noOverflow();
+      await shot(`model-run-${id}`);
+    }
+    await page.goto(page$(VERSIONS[0].id));
+    await run.waitFor();
     // What is typed stays while another tab is open. The project's results do not stay on the page.
+    await saved.getByRole("button").last().click();
+    await result.waitFor();
     await page.locator("#run-input-openingCashMinor").fill("777");
     await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
     await result.waitFor({ state: "detached" });

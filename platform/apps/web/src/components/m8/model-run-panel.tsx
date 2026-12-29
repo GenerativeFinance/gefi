@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, moneyOf, readForm, shifted, valueOf, withDraft, type Draft, type Json, type Problem } from "@/lib/m8/model-run-form";
 import { exactText, modelRunBody, moneyOfRun, openModelRun, plotOf, readable, readModelContract, reasonText, replayModelRun, resultFacts, runErrorText, startModelRun,
   type Replay, type RunContext, type ServedContract, type ShownRun } from "@/lib/m8/model-run";
+import { readRunSummary, type RunSummary } from "@/lib/m8/model-run-summary";
 import { FAILURE_MESSAGES, type Failure, type Outcome } from "@/lib/m8/project-model-registry";
 import { readValuationHistory, readWorkspaceModels, type ValuationHistoryRow } from "@/lib/m8/valuation-history";
 import { ModelRunChart } from "./model-run-chart";
@@ -14,7 +15,7 @@ import { ComparisonTable, ModelRunComparison, ModelRunResult, placeText, runButt
 export type ModelRunDraft = { modelId: string; draft: Draft | null };
 export const emptyModelRunDraft: ModelRunDraft = { modelId: "", draft: null };
 type Models = Extract<Awaited<ReturnType<typeof readWorkspaceModels>>, { kind: "ok" }>["data"];
-type Loaded = { contract: ServedContract; models: Models };
+type Loaded = { contract: ServedContract; summary: RunSummary | null; models: Models };
 type Message = { text: string; alert: boolean };
 const STATUS: Record<ShownRun["status"], string> = {
   passed: "The model calculated a result.", inconclusive: "The model gave figures but does not call them a complete result. Do not use them as one.",
@@ -28,9 +29,10 @@ export function ModelRunPanel({ projectId, tenantId, versionId, canRun, held, on
   const [loaded, setLoaded] = useState<Outcome<Loaded>>(), [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController(), scope = { projectId, tenantId };
-    Promise.all([readModelContract(scope, versionId, controller.signal), readWorkspaceModels(scope, controller.signal)]).then(([contract, models]) => {
+    Promise.all([readModelContract(scope, versionId, controller.signal), readWorkspaceModels(scope, controller.signal)]).then(async ([contract, models]) => {
+      const summary = contract.kind === "ok" ? await readRunSummary(contract.data.contract.experimentId, contract.data.version) : null;
       if (controller.signal.aborted) return;
-      setLoaded(contract.kind !== "ok" ? contract : models.kind !== "ok" ? models : { kind: "ok", data: { contract: contract.data, models: models.data } });
+      setLoaded(contract.kind !== "ok" ? contract : models.kind !== "ok" ? models : { kind: "ok", data: { contract: contract.data, models: models.data, summary } });
     }).catch(() => {});
     return () => controller.abort();
   }, [projectId, tenantId, versionId, attempt]);
@@ -45,7 +47,7 @@ export function ModelRunPanel({ projectId, tenantId, versionId, canRun, held, on
 const contractProblem = (kind: Failure) => kind === "unavailable" ? "The service cannot describe this version right now, so it cannot be run from here. Nothing was changed."
   : kind === "malformed" ? "The service's description of this version could not be checked, so no form is shown." : FAILURE_MESSAGES[kind];
 
-function Workbench({ contract: served, models, scope, canRun, held, onHeld, onStored }: Loaded & { scope: RunContext["scope"]; canRun: boolean;
+function Workbench({ contract: served, models, summary, scope, canRun, held, onHeld, onStored }: Loaded & { scope: RunContext["scope"]; canRun: boolean;
   held: ModelRunDraft; onHeld: (next: ModelRunDraft) => void; onStored: () => void }) {
   const { contract } = served, schema = contract.inputSchema;
   const form = useMemo(() => formNode(schema), [schema]);
@@ -135,7 +137,7 @@ function Workbench({ contract: served, models, scope, canRun, held, onHeld, onSt
   }
 
   return <>
-    <Method contract={served} />
+    <Method contract={served} summary={summary} />
     {needsDataset ? <p>This version runs only on a dataset of this project, so its inputs cannot be typed here.</p>
       : !runnable ? <p>This version cannot be run in this project now. Its saved runs can still be opened below.</p>
         : models.length === 0 ? <p>This project has no workspace model yet. A run is stored under one, so create a model first.</p>
@@ -181,7 +183,7 @@ function Workbench({ contract: served, models, scope, canRun, held, onHeld, onSt
           <option value="">No comparison</option>{runs.filter(run => run.runId !== open.runId).map(run => <option key={run.runId} value={run.runId}>{runTitle(run)} · {run.status}</option>)}
         </select></label>}
       {other && <ModelRunComparison run={open} other={other} />}
-      <ModelRunResult run={open} other={other} tables={contract.result.tables} />
+      <ModelRunResult run={open} other={other} tables={contract.result.tables} summary={summary} />
       <details className="text-sm"><summary className="min-h-11 cursor-pointer py-2">Record of this run</summary>
         <dl className="space-y-1 break-all"><dt>Run</dt><dd><code>{open.runId}</code></dd><dt>Manifest</dt><dd><code>{open.manifestId}</code></dd>
           {open.receipt && <><dt>Receipt</dt><dd><code>{open.receipt.id}</code></dd><dt>SHA-256 of the result, checked on this device</dt><dd><code>{open.receipt.artifact.sha256}</code></dd></>}</dl></details>
@@ -196,11 +198,12 @@ function Prose({ value }: { value: unknown }) {
   return <>{String(value).replace(/^[a-z]+(_[a-z0-9]+)+$/, code => reasonText(code))}</>;
 }
 
-function Method({ contract: { contract, version } }: { contract: ServedContract }) {
+function Method({ contract: { contract, version }, summary }: { contract: ServedContract; summary: RunSummary | null }) {
   const rows: [string, unknown][] = [["Limits", contract.limitations], ["Permitted use", contract.permittedUse], ["Units", contract.units], ["Time horizon", contract.horizon],
     ["Rounding", contract.rounding], ["Missing values", contract.missingValues], ["When the model refuses", contract.validation.refusalCodes?.map(reasonText) ?? contract.validation.refusalNotes]];
   return <details className="min-w-0 rounded-md border border-slate-700 p-3 text-sm" data-testid="model-run-method">
     <summary className="min-h-11 cursor-pointer py-2 font-semibold">How this version works and what it does not do ({contract.experimentId}, {version})</summary>
+    {summary && <p className="break-words pt-2">{summary.method.give} {summary.method.does} {summary.method.get}</p>}
     <dl className="space-y-3 pt-2">{rows.map(([name, value]) => <div key={name}><dt className="font-semibold">{name}</dt><dd className="min-w-0 break-words">
       <Prose value={Array.isArray(value) && !value.length ? null : value} /></dd></div>)}</dl>
   </details>;

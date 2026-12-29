@@ -2465,6 +2465,10 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
+        },
+        "declared": {
+          "path": "platform/services/quant-engine/declarations/accretion-dilution-1.0.0.json",
+          "names": "experimentId"
         }
       },
       "units": {
@@ -2481,7 +2485,7 @@
         ],
         "scenarios": []
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status", "note": "These cases were calculated with another version than the one that is declared today.", "because": ["reference:cases[id=reference-dated-split-grid].observed.modelVersion", "declared:producer.version"]},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {

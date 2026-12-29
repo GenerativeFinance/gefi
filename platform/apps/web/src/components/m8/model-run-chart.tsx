@@ -13,8 +13,8 @@ export const MAX_LINES = STYLES.length;
 /** `text` is the value as the table shows it. `plot` only places the point and is null where the model gave no value. */
 export type ChartLine = { name: string; points: { x: string; plot: number | null; text: string }[] };
 
-/** Lines over one shared axis. A missing value leaves a gap. The exact values are in the table that the caller shows below. */
-export function ModelRunChart({ title, unit, lines }: { title: string; unit: string; lines: ChartLine[] }) {
+/** Lines over one shared axis, or bars from zero for dated payments, which have no value between two dates. A missing value leaves a gap. The exact values are in the table that the caller shows below. */
+export function ModelRunChart({ title, unit, lines, payments = false }: { title: string; unit: string; lines: ChartLine[]; payments?: boolean }) {
   const [region, width] = useChartWidth(280), id = useId(), [at, setAt] = useState<number | null>(null);
   const labels = [...new Set(lines.flatMap(line => line.points.map(point => point.x)))];
   if (labels.every(label => /^-?\d+$/.test(label))) labels.sort((a, b) => Number(a) - Number(b)); else labels.sort();
@@ -22,7 +22,7 @@ export function ModelRunChart({ title, unit, lines }: { title: string; unit: str
   const values = drawn.flatMap(line => line.points.flatMap(point => point.plot === null ? [] : [point.plot]));
   if (!labels.length || !values.length) return <p className="text-sm">There is no value to draw for this choice.</p>;
   const right = width - 40, ticks = axisTicks(values), low = ticks[0]!, high = ticks.at(-1)!;
-  const x = (index: number) => LEFT + (right - LEFT) * index / Math.max(labels.length - 1, 1);
+  const x = (index: number) => LEFT + (payments ? 24 : 0) + (right - LEFT - (payments ? 48 : 0)) * index / Math.max(labels.length - 1, 1);
   const y = (value: number) => BOTTOM - (value - low) / (high - low || 1) * (BOTTOM - TOP);
   const segments = (line: (typeof drawn)[number]) => {
     const parts: string[][] = [[]];
@@ -46,7 +46,9 @@ export function ModelRunChart({ title, unit, lines }: { title: string; unit: str
           <text x={x(index)} y={HEIGHT - 12} textAnchor="middle" fontSize="12" fill="currentColor">{labels[index]}</text>
         </g>)}
         {at !== null && <line x1={x(at)} x2={x(at)} y1={TOP} y2={BOTTOM} stroke="currentColor" strokeOpacity="0.5" />}
-        {drawn.map(line => segments(line).map((points, index) => points.length === 1
+        {payments ? drawn.map((line, index) => labels.map((label, place) => { const plot = line.by.get(label)?.plot, left = x(place) + (index - drawn.length / 2) * 10 + 1;
+          return plot === null || plot === undefined ? null : <rect key={`${line.name}-${label}`} x={left} width="8" y={Math.min(y(plot), y(0))} height={Math.max(Math.abs(y(plot) - y(0)), 1)} fill={line.stroke} />; }))
+          : drawn.map(line => segments(line).map((points, index) => points.length === 1
           ? <circle key={`${line.name}-${index}`} cx={points[0]!.split(",")[0]} cy={points[0]!.split(",")[1]} r="4" fill={line.stroke} />
           : <polyline key={`${line.name}-${index}`} fill="none" stroke={line.stroke} strokeWidth="2.5" strokeDasharray={line.dash} points={points.join(" ")} />))}
       </svg>

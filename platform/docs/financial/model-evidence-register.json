@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 47,
-    "experimentPassed": 46,
+    "withExperiment": 48,
+    "experimentPassed": 47,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
-    "noAdmittedEvidence": 31,
-    "declaredVersions": 151,
+    "noAdmittedEvidence": 30,
+    "declaredVersions": 157,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 22,
+    "modelsWithRoutedApiVersion": 30,
     "ownersAssigned": 0
   },
   "models": [
@@ -1275,10 +1275,20 @@
         "merger-accrual-2026-12-04",
         "merger-forecast-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "merger-1.0.0",
+          "file": "merger-1.0.0.json",
+          "sha256": "9979b05fcad8e85fec5757a17af4155f7a37947250c76a47e56c221313c43efa",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "merger-1_0_0"
+      ],
       "issue": 134,
       "owner": "unassigned"
     },
@@ -1333,10 +1343,20 @@
         "accretion-forecast-2026-12-04",
         "accretion-sensitivity-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "accretion-dilution-1.0.0",
+          "file": "accretion-dilution-1.0.0.json",
+          "sha256": "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "accretion-dilution-1_0_0"
+      ],
       "issue": 135,
       "owner": "unassigned"
     },
@@ -1371,10 +1391,20 @@
       "referencePlans": [
         "lbo-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "lbo-1.0.0",
+          "file": "lbo-1.0.0.json",
+          "sha256": "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "lbo-1_0_0"
+      ],
       "issue": 136,
       "owner": "unassigned"
     },
@@ -2078,15 +2108,41 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "3f1c881ff0f7faca91c2245c9be36101a58258211bbf2e0cd13b41de941369c6",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "conversion-s04-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "conversion-s04-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "conversion-1.0.0",
+          "file": "conversion-1.0.0.json",
+          "sha256": "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "conversion-1_0_0"
+      ],
+      "issue": 149,
       "owner": "unassigned"
     },
     {
@@ -3517,7 +3573,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "merger-arbitrage-spread-1_0_0"
+      ],
       "issue": 173,
       "owner": "unassigned"
     },
@@ -3797,7 +3855,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "avellaneda-stoikov-replay-1_0_0"
+      ],
       "issue": 177,
       "owner": "unassigned"
     },
@@ -4761,10 +4821,20 @@
       "referencePlans": [
         "depeg-monitor-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "depeg-monitor-1.0.0",
+          "file": "depeg-monitor-1.0.0.json",
+          "sha256": "deaace1267d7575dcea45987671ce9f737bd42afbc50aed8ffc3852fffb91cec",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "depeg-monitor-1_0_0"
+      ],
       "issue": 198,
       "owner": "unassigned"
     },
@@ -4888,10 +4958,20 @@
         "black-variance-curve-2026-12-03",
         "quote-iv-2026-12-03"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "quote-iv-black76-1.0.0",
+          "file": "quote-iv-black76-1.0.0.json",
+          "sha256": "b7916f7e4788f3f2d22da3ce19ca84adbed987ae3f334bebe3e865d107435818",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "quote-iv-black76-1_0_0"
+      ],
       "issue": 201,
       "owner": "unassigned"
     },
