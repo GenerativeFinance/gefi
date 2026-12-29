@@ -332,6 +332,22 @@ try {
         assert.equal(await result.getByRole("combobox", { name: "Value to draw" }).first().inputValue(), "free.closingMinor");
         assert.ok(await days.getByRole("row").last().getByRole("cell", { name: "412,000.00 USD", exact: true }).count() >= 1);
       }
+      if (id === "payment-router-1_0_0") {
+        // A late exchange rate was left out, and with a limit of one route the search stops early. Both stand above the result.
+        const cautions = page.getByTestId("model-run-cautions").getByRole("listitem");
+        assert.deepEqual(await cautions.allInnerTexts(), ["Exchange rates that were quoted after the request, and so were not used: 1."]);
+        await files.setInputFiles(asFile({ ...example.input, search: { ...example.input.search, maxPaths: 1 } }));
+        await message.getByText("Nothing was run", { exact: false }).waitFor();
+        await run.click();
+        await cautions.getByText("The search reached its limit before it had compared all routes. A better route may exist.").waitFor();
+        await noOverflow();
+        await shot("model-run-cautions");
+        await files.setInputFiles(asFile(example.input));
+        await message.getByText("Nothing was run", { exact: false }).waitFor();
+        await run.click();
+        await page.getByTestId("model-run-comparison").waitFor();
+        await page.waitForFunction(() => document.querySelectorAll('[data-testid="model-run-cautions"] li').length === 1);
+      }
       // The screen leaves the echoed inputs out, so it must not call their lists empty.
       assert.equal(await result.getByText(/^Input \//).count(), 0, id);
       await noOverflow();
