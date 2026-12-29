@@ -101,7 +101,7 @@ DIMENSION = record({
         'instantaneous_gap_bad_debt_no_liquidation_before_shock', **CURRENCY_FIELDS, tvlMinor=ABOVE_ZERO, worstBadDebtShareOfTvl=SHARE,
         scenarios=rows(record({'scenarioId': ID, 'priceShockPpm': whole(0, 1_000_000), 'rawBadDebtMinor': SHARE, 'badDebtMinor': NOT_NEGATIVE, 'badDebtShareOfTvl': SHARE,
                                'liquidatablePositions': rows(ID, 0, 1000)}), 1, 20)))})
-CHANGE = either(record({'score': SHARE, 'delta': ratio()}), NULL)
+CHANGE = either(record({'score': SHARE, 'delta': ratio('signed')}), NULL)
 EVENT = either(
     record({'date': DATE, 'event': {'const': 'upgrade'}, 'address': ADDRESS, 'toCodeHash': DIGEST, 'sourceId': ID}),
     record({'date': DATE, 'event': {'const': 'assessment'}, 'assessmentId': ID, 'status': STATUS}),
@@ -171,7 +171,7 @@ def build():
             'Closed schemas define shapes. The producer enforces real dates, weights that add up to 1,000,000, unique ids, scopes of known contracts, an upgrade history without gaps, and recoveries that do not exceed losses.'],
         'errors': {
             'representation': REPRESENTATION,
-            'sharedCodes': ['ASSURANCE_POLICY', 'INPUT_FIELDS', 'INVALID_AMOUNT', 'INVALID_CURRENCY', 'INVALID_DATE', 'INVALID_DECIMAL', 'INVALID_ID', 'INVALID_INTEGER', 'INVALID_JSON_INPUT', 'NEGATIVE_DOMAIN'],
+            'sharedCodes': ['AMOUNT_RANGE', 'ASSURANCE_POLICY', 'INPUT_FIELDS', 'INVALID_AMOUNT', 'INVALID_CURRENCY', 'INVALID_DATE', 'INVALID_DECIMAL', 'INVALID_ID', 'INVALID_INTEGER', 'INVALID_JSON_INPUT', 'NEGATIVE_DOMAIN'],
             'protocolCodes': ['AMBIGUOUS_UPGRADE_ORDER', 'ASSESSMENT_KIND', 'ASSESSMENT_LIMIT', 'ASSESSMENT_SCOPE', 'BAD_DEBT_POLICY', 'CONTRACT_LIMIT', 'DEPENDENCY_CONTEXT', 'DEPENDENCY_LIMIT', 'DUPLICATE_CONTRACT',
                               'DUPLICATE_ID', 'GOVERNANCE_POLICY', 'INCIDENT_AMOUNTS', 'INCIDENT_LIMIT', 'INCIDENT_POLICY', 'INVALID_ADDRESS', 'INVALID_HEX_IDENTITY', 'ORACLE_POLICY', 'STRESS_LIMIT', 'TVL_DOMAIN',
                               'UNSUPPORTED_CHAIN', 'UPGRADE_HISTORY_MISMATCH', 'UPGRADE_LIMIT', 'WEIGHT_POLICY']},
