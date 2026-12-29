@@ -58,6 +58,7 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/jobs` | Ask for a running job to stop | `POST /v1/projects/:projectId/jobs/:jobId/cancellation` | owner, admin, analyst, developer; jobs:read + jobs:write | domain_jobs, domain_job_events | `project-jobs-browser-check.mjs` | connected |
 | `/evidence/experiment` | Open a stored result from its link | `GET /v1/projects/:projectId/:resource/:resourceId/:view?` | evidence:read | domain_experiment_results | `experiment-receipt-browser-check.mjs` | connected |
 | `/evidence/experiment` | List the stored results of the same experiment, and compare two | `GET /v1/projects/:projectId/:resource/:resourceId/:view?` | evidence:read | domain_experiment_results | `experiment-receipt-browser-check.mjs` | connected |
+| `/workspace/jobs` | Read and save the stored result of a finished job | `GET /v1/projects/:projectId/jobs/:jobId/result` | runs:read on the project | domain_run_outputs | `project-jobs-browser-check.mjs` | connected |
 | `/workspace/jobs` | Read what was measured while a job ran | `GET /v1/projects/:projectId/jobs/:jobId/observations` | jobs:read | domain_job_observations, domain_job_attempt_bindings | `project-jobs-browser-check.mjs` | connected |
 | `/workspace/jobs` | Choose a project | `GET /v1/projects` | a current grant | projects, domain_project_grants | `service-shell-browser-check.mjs` | connected |
 | `/venture-round-pack` | Create a project | `POST /v1/projects` | owner or admin | domain_projects, domain_project_grants | `pack-start-browser-check.mjs` | connected |
@@ -292,7 +293,7 @@ These are the words on the page, or the start of them.
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
 | Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. On /workspace/models the inputs of any version can be changed and up to four named scenarios compared, but only their runs are stored, not the scenarios. /scenarios is a recorded example. |
 | Resume work that the person left unfinished themselves | none | Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529). |
-| Submit a durable job | `POST /v1/projects/:projectId/jobs` | No page calls it. The service offers it, and GET /v1/projects/:projectId/jobs/:jobId/result for the outcome, only where an operator has configured calculations (#1521). /workspace/jobs lists, reopens and stops jobs. |
+| Submit a durable job | `POST /v1/projects/:projectId/jobs` | No page calls it. The service offers it only where an operator has configured calculations (#1521), and has no list of the calculations a project may use. /workspace/jobs lists, reopens and stops jobs, and opens their results. |
 | Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
 | Billing | `POST /v1/billing/checkout` | No page, on purpose: billing and prices are not approved. |
 | Create an organization | `POST /v1/organizations` | No page, on purpose: the service refuses it outside the local demo. An operator sets one up. |

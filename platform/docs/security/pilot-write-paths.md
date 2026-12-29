@@ -8,9 +8,9 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 ## What staging does today
 
-- **The notice covers 12 of 156 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
+- **The notice covers 12 of 157 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
 - **A file can be uploaded without the notice.** The API checks permission, source right, size and SHA-256. It does not check that the file is synthetic.
-- **Of the routes without the notice, 22 accept amounts, 2 accept a file and 66 accept free text.**
+- **Of the routes without the notice, 23 accept amounts, 2 accept a file and 66 accept free text.**
 - **Pages outside the pilot only leave the menu.** They still open by address, with the label "Prototype". The browser relay forwards any `/v1` route, so the API alone decides.
 - **A person can accept the notice and still type real figures.** No check here can tell whether a number is real. Someone has to supervise free entry.
 
@@ -21,7 +21,7 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 | always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 25 |
 | after the notice | The same check as for a run today | 29 |
 | listed synthetic files only | The declared SHA-256 must be on a reviewed list. The API checks it before it takes the first byte, for each part and at completion | 4 |
-| not in this pilot | Refused in staging, before anything is written | 98 |
+| not in this pilot | Refused in staging, before anything is written | 99 |
 
 The proposal follows the pilot's path: sign in, open a project, run GF-M32 and GF-M38, have another person review the result, export the evidence, and leave.
 
@@ -161,10 +161,11 @@ Project permission. The validator is another person than the developer, and an i
 
 ### Tool requests
 
-Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not.
+Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not. An agent's call runs the tool's own route as the signed-in person, so that route asks for the notice.
 
 | Route | May carry | Who may send it | Notice today | Proposal |
 |---|---|---|---|---|
+| `POST /v1/mcp` | amounts | every member | no | not in this pilot |
 | `POST /v1/ai/tools/:tool` | amounts | owner, admin, analyst, developer | yes | not in this pilot |
 | `POST /v1/ai/tools/project_cash` | amounts | owner, admin, analyst, developer | yes | not in this pilot |
 | `POST /v1/ai/changes/:changeId/:action` | free text | owner, admin, analyst, developer | no | not in this pilot |
