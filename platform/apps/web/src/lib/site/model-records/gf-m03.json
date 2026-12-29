@@ -5,21 +5,21 @@
  "name": "Sentiment from Filings",
  "version": {
   "state": "described",
-  "version": "filing-sentiment-1.0.0",
-  "file": "filing-sentiment-1.0.0.json",
+  "version": "filing-sentiment-1.1.0",
+  "file": "filing-sentiment-1.1.0.json",
   "source": 0,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/filing_sentiment.py","entry":"gefi_quant.filing_sentiment.analyse_filing"}
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"filing-sentiment-1.0.0.json","example":"filing-sentiment-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/filing_sentiment_110.py","entry":"gefi_quant.filing_sentiment_110.analyse_filing"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
  "outputs": {
   "state": "declared",
   "main": [
-   {"path":"aggregates.netTone","label":"Net tone of the text","kind":"number","unit":{"text":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit. Not a probability.","place":"units.netTone"}},
+   {"path":"aggregates.netTone","label":"Net tone of the text","kind":"number","unit":{"text":"Positive minus negative terms, divided by both together: from -1 to 1. Empty without such a term. It is not a probability.","place":"units.netTone"}},
    {"path":"spans","label":"Sentences marked, each with its evidence words","kind":"rows","unit":null},
-   {"path":"aggregates.per1000Words.negative","label":"Negative words per thousand words","kind":"number","unit":{"text":"1000*category hit count/ASCII-token count; null if no token.","place":"units.per1000Words"}}
+   {"path":"aggregates.per1000Words.negative","label":"Negative words per thousand words","kind":"number","unit":{"text":"Terms for every 1,000 words of the sections that were read. Empty without words.","place":"units.per1000Words"}}
   ],
   "all": {"measurementStatus":"string","filing":"object","lexicon":"object","sections":"array","spans":"array","aggregates":"object","previousComparison":"null|object","previousExcluded":"object"},
   "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","classProbabilities","calibrationStatus","limitations","code"],
@@ -41,22 +41,22 @@
  "units": {
   "state": "recorded",
   "items": [
-   {"text":"Zero-based half-open Python Unicode CODE POINT indices in each original section text, NOT UTF-16 code units or bytes.","source":0,"place":"units.offsets"},
-   {"text":"Integer non-overlapping longest-token lexicon hits; sentence spans may repeat for different labels, so do not sum duplicate evidence as independent hits.","source":0,"place":"units.counts"},
-   {"text":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit. Not a probability.","source":0,"place":"units.netTone"},
-   {"text":"1000*category hit count/ASCII-token count; null if no token.","source":0,"place":"units.per1000Words"},
-   {"text":"Measured section character count/all supplied section character count; null for zero total characters. Not annotation or source correctness.","source":0,"place":"units.sourceCoverage"}
+   {"text":"start and end count the signs (Unicode code points) of the section text from 0. end is the place after the last sign.","source":0,"place":"units.place"},
+   {"text":"Counts are whole numbers of terms. The longest term at a place counts, and terms do not overlap. A sentence with more than one label is listed once for each label, with the same terms.","source":0,"place":"units.counts"},
+   {"text":"Positive minus negative terms, divided by both together: from -1 to 1. Empty without such a term. It is not a probability.","source":0,"place":"units.netTone"},
+   {"text":"Terms for every 1,000 words of the sections that were read. Empty without words.","source":0,"place":"units.per1000Words"},
+   {"text":"Signs in the sections that were read, as a fraction of all signs. It says nothing about the source itself.","source":0,"place":"units.sourceCoverage"}
   ]
  },
  "method": {
   "state": "recorded",
   "give": "You give the text of a filing by section, a word list with categories, and earlier filings of the same company if you have them.",
-  "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word turns it into a negative one. Sections that cannot be read are left out with a reason.",
+  "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word in the same sentence turns it into a negative one. Sections that cannot be read are left out with a reason.",
   "get": "You get the marked sentences with their evidence words, the counts for each category, the net tone and the share of the text that was measured.",
   "rules": [
-   {"text":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit.","source":0,"place":"units.netTone"},
-   {"text":"1000*category hit count/ASCII-token count; null if no token.","source":0,"place":"units.per1000Words"},
-   {"text":"A negation within negationWindow tokens before a positive term flips it to negative.","source":2,"place":"GF-M03 filing sentiment"}
+   {"text":"Positive minus negative terms, divided by both together: from -1 to 1.","source":0,"place":"units.netTone"},
+   {"text":"A sentence ends at . ! or ? before a space, and at an empty line.","source":0,"place":"limitations[1]"},
+   {"text":"A negation turns only positive words, and only within the stated number of words before them.","source":0,"place":"limitations[2]"}
   ]
  },
  "example": {
@@ -65,55 +65,57 @@
   "inputPlace": "input",
   "inputs": [
    {"field":0,"place":"filing.sections","rows":1},
-   {"field":1,"place":"lexicon.categories.negative","values":["adversely"]},
-   {"field":2,"place":"lexicon.categories.positive","values":["improved"]},
+   {"field":1,"place":"lexicon.categories.negative","values":["fall","loss","profit warning"]},
+   {"field":2,"place":"lexicon.categories.positive","values":["rose","improve","gains","record profit"]},
    {"field":3,"place":"negationWindow","value":"3"},
-   {"field":4,"place":"previousFilings","rows":3},
-   {"label":"Text of the section","kind":"text","place":"filing.sections[0].text","value":"Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."}
+   {"field":4,"place":"previousFilings","rows":1},
+   {"label":"Text of the section","kind":"text","place":"filing.sections[0].text","value":"Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."}
   ],
   "outputPlace": "output",
   "outputs": [
-   {"field":0,"place":"aggregates.netTone","value":"-0.333333333333"},
-   {"field":1,"place":"spans","rows":5},
-   {"field":2,"place":"aggregates.per1000Words.negative","value":"142.857142857143"},
-   {"label":"Positive words counted","kind":"count","unit":{"text":"Integer non-overlapping longest-token lexicon hits","place":"units.counts"},"place":"aggregates.termCounts.positive","value":"1"},
-   {"label":"Negative words counted","kind":"count","unit":{"text":"Integer non-overlapping longest-token lexicon hits","place":"units.counts"},"place":"aggregates.termCounts.negative","value":"2"}
+   {"field":0,"place":"aggregates.netTone","value":"0.000000000000"},
+   {"field":1,"place":"spans","rows":4},
+   {"field":2,"place":"aggregates.per1000Words.negative","value":"125.000000000000"},
+   {"label":"Positive words counted","kind":"count","unit":{"text":"Counts are whole numbers of terms.","place":"units.counts"},"place":"aggregates.termCounts.positive","value":"2"},
+   {"label":"Negative words counted","kind":"count","unit":{"text":"Counts are whole numbers of terms.","place":"units.counts"},"place":"aggregates.termCounts.negative","value":"2"}
   ],
-  "version": {"state":"recorded","text":"filing-sentiment-1.0.0","source":1,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"synthetic_wire_and_numerical_conformance_not_scored_NLP","source":1,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"filing-sentiment-1.1.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"made-up-words","source":1,"place":"input.lexicon.id","madeUp":true},
   "working": []
  },
  "period": {
   "state": "recorded",
   "items": [
-   {"text":"Document measurement as of supplied filing publication timestamp; prior comparator must be strictly earlier and same issuer. No future-return horizon.","source":0,"place":"horizon"}
+   {"text":"One filing at its time of publication. The previous filing is the latest one of the same company that appeared before it. Nothing is said about later prices or returns.","source":0,"place":"horizon"}
   ]
  },
- "rounding": {
-  "state": "recorded",
-  "items": [{"text":"Exact Fraction counts/ratios; fixed12-place half-even decimal strings; no binary64 estimates.","source":0,"place":"rounding"}]
- },
+ "rounding": {"state":"recorded","items":[{"text":"Exact fractions, written with 12 decimals, half to even.","source":0,"place":"rounding"}]},
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"Unsupported language/empty/malformed/low-quality OCR sections abstain with reasons. No tone, zero words or zero total chars yields null ratios where defined. No prior comparator yields null; no zero-success substitution.","source":0,"place":"missingValues"}
+   {"text":"A section in another language, without text, with more than 1 percent unreadable signs, or a scan with fewer letters than half its signs is left out with its reason. If one of the two filings could not be read, the change is empty and not zero.","source":0,"place":"missingValues"}
   ]
  },
  "allowedUse": {
   "state": "recorded",
+  "items": [{"text":"Count the words of a supplied list in supplied English texts, and show the sentences they stand in.","source":0,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
   "items": [
-   {"text":"Authorized source-language research measurement with a caller-permitted lexicon; no trading, trained probability or return signal claim.","source":0,"place":"permittedUse[0]"},
-   {"text":"Worked passages and lexicon are invented public fixtures, not a licensed third-party dictionary or actual filings.","source":0,"place":"permittedUse[1]"}
+   {"text":"Trading, credit or other decisions on the tone of a text.","source":0,"place":"prohibitedUses[0]"},
+   {"text":"Reading netTone as a probability or as the opinion of a reader.","source":0,"place":"prohibitedUses[1]"},
+   {"text":"Using a word list or a filing without the right to do so.","source":0,"place":"prohibitedUses[2]"}
   ]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Unscored deterministic lexicon only; no learned classifier, generated explanation or calibrated probability.","source":0,"place":"limitations[0]"},
-   {"text":"No corpus/data licence, SEC ingestion, OCR execution, immutable amendment chain or customer authentication is established.","source":0,"place":"limitations[1]"},
-   {"text":"No empirical span F1/macro-F1/calibration or predictive investment utility. Issuer-separated time-ordered permitted manually annotated filings remain required.","source":0,"place":"limitations[2]"},
-   {"text":"Unsupported complete NLP proof; proof-required blocks. Experiment not_run; no shared admitted result, authorized service run or UI release.","source":0,"place":"limitations[3]"}
+   {"text":"It counts words from a list. It does not understand the text, and it was not compared with labels from people.","source":0,"place":"limitations[0]"},
+   {"text":"A sentence ends at . ! or ? before a space, and at an empty line. An abbreviation such as U.S. therefore ends a sentence too.","source":0,"place":"limitations[1]"},
+   {"text":"A negation turns only positive words, and only within the stated number of words before them. Negations of more than one word have no effect.","source":0,"place":"limitations[2]"},
+   {"text":"Words are the letters A to Z with hyphens and apostrophes. A letter with an accent ends a word.","source":0,"place":"limitations[3]"},
+   {"text":"The result repeats passages of the filing, so it is as confidential as the filing.","source":0,"place":"limitations[4]"}
   ]
  },
  "resultLimits": [
@@ -121,18 +123,9 @@
   {"text":"no generated explanations","source":1,"place":"output.limitations[1]"},
   {"text":"no return prediction","source":1,"place":"output.limitations[2]"}
  ],
- "checks": {
-  "state": "recorded",
-  "items": [
-   {"text":"Bounded wire subset: at most8 sections/32768codepoints each,512title characters,5 prior filings, English lexicon with single-token negations. Legacy producer permits larger inputs and other lexicon languages; those are outside this declared interface.","source":0,"place":"runtimeValidation[0]"},
-   {"text":"Schema validation alone does not establish a valid calendar, unique section IDs, trimmed single-spaced/unambiguous terms, exact quote/offset correspondence, content identity, lexical appropriateness or tenant authority. Always execute the pinned producer and validate its result.","source":0,"place":"runtimeValidation[1]"},
-   {"text":"Lexicon tokens are ASCII, matching case-insensitively; punctuation and sentence boundaries do not reset token-stream matching/negation. A cross-sentence term can affect aggregates without belonging to one evidence span. This limitation is preserved, not claimed as linguistic correctness.","source":0,"place":"runtimeValidation[2]"},
-   {"text":"Earlier-publication comparator tie-breaks by supplied version then input order. Same filing ID is named amendment but is not a verified monotone version chain; S06 must authorize and bind immutable source versions.","source":0,"place":"runtimeValidation[3]"}
-  ]
- },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
-  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json","sha256":"d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c"},
-  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json","sha256":"c0f1055098dd6c70b47ed3859159e167df325eddb2a1da156dc3e73543a2de3d"},
-  {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"fd4a88bbdc877b47e9afed362a07a058efea3e35c02512143f5f3aa478059a83"}
+  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","sha256":"14decd3fdce61f44da543f68393a6ae05414002ca29456fb8ded0efbac256977"},
+  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0-example.json","sha256":"29d50b659f8420e647c5782721438d0ef471cba6eae6254f6061c6990e12af52"}
  ]
 }

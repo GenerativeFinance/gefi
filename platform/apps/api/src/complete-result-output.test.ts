@@ -466,3 +466,231 @@ describe("output rule of breakout-1.1.0 (#165)", () => {
     expect(() => check(usual, { model: "GF-M04" })).toThrow();
   });
 });
+
+describe("output rule of macro-signal-1.2.0 (#167)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/macro-signal-120-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("macro-signal-1_2_0", "macro-signal-1.2.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "two_surprises", { events: [event], summary } = recorded(usual).observed, [first, second] = event.inputsUsed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["two_events", "passed", "valuation_output_recorded"],
+    ["nothing_is_recent", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "macro-signal-1.1.0" }],
+    ["another delay", { tradeLagDays: 2 }],
+    ["a missing signal", { events: [] }],
+    ["another number of signals in the summary", { summary: { ...summary, events: 2 } }],
+    ["a signal on another day", { events: [{ ...event, signalOn: "2025-02-13" }] }],
+    ["a missing position", { events: [{ ...event, positions: { dollar: 0.2, bonds: -0.3 } }] }],
+    ["an unknown series", { events: [{ ...event, inputsUsed: [{ ...first, series: "wages" }, second] }] }],
+    ["a number from after the signal", { events: [{ ...event, inputsUsed: [{ ...first, firstPublishedOn: "2025-02-15" }, second] }] }],
+    ["a change from after the signal", { events: [{ ...event, inputsUsed: [{ ...first, latestVintageOn: "2025-02-15" }, second] }] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and a result without its limit on use", () => {
+    expect(() => check(usual, { model: "GF-M53" })).toThrow();
+    expect(() => check(usual, { permittedUse: "trading" })).toThrow();
+  });
+});
+
+describe("output rule of payment-router-1.0.0 (#127)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/payment-router-hand-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("payment-router-1_0_0", "payment-router-1.0.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "two_steps_beat_the_direct_route", { feasibleRoutes: [best, other], search } = recorded(usual).observed, { hops, payment } = recorded(usual).input;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["no_route_is_possible", "passed", "valuation_output_recorded"],
+    ["a_search_that_stops_early", "inconclusive", "route_search_stopped_early"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "payment-router-fee-tiers-1.0.0" }],
+    ["another amount", { amountMinor: "100001" }],
+    ["another objective", { objective: "earliest_arrival" }],
+    ["another limit of the search", { search: { ...search, maxHops: 2 } }],
+    ["a route that is not listed", { feasibleRoutes: [best] }],
+    ["a recommended route that is not the first", { recommendedRoute: other }],
+    ["no recommended route although one is possible", { recommendedRoute: null }],
+    ["a result name that does not fit", { result: "no_feasible_route" }],
+    ["routes in another order", { feasibleRoutes: [other, best], recommendedRoute: other }],
+    ["an amount that the last step did not pay out", { feasibleRoutes: [{ ...best, landedAmountMinor: "90569" }, other], recommendedRoute: { ...best, landedAmountMinor: "90569" } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it.each(["available", "complianceEligible", "sanctionsCleared"])("refuses a possible route over a step that is not %s", key => {
+    expect(() => check(usual, {}, { hops: hops.map((hop: object, place: number) => place ? hop : { ...hop, [key]: false }) })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a step that the request does not have, another latest arrival, and a payment that was started", () => {
+    expect(() => check(usual, {}, { hops: hops.slice(1) })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, {}, { payment: { ...payment, deadline: "2026-06-30T12:00:00Z" } })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { paymentInitiation: "started" })).toThrow();
+  });
+});
+
+describe("output rule of vendor-risk-1.2.0 (#122)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/vendor-risk-120-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("vendor-risk-1_2_0", "vendor-risk-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "three_vendors", held = "a_large_change", { vendors: [alpha, beta, gamma] } = recorded(usual).observed, whole = { numerator: "1", denominator: "1" };
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["known_incidents_above_the_mean", "passed", "valuation_output_recorded"],
+    [held, "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "vendor-risk-1.1.0" }],
+    ["another day", { asOf: "2026-07-01" }],
+    ["other rules", { ruleVersion: "rules-2" }],
+    ["a vendor that is left out", { vendors: [alpha, beta] }],
+    ["a vendor without approval that is not named", { excludedNotApprovedVendors: [] }],
+    ["a task that is not in the review list", { reviewQueue: ["alpha", "beta"] }],
+    ["a score above its upper bound", { vendors: [{ ...alpha, compositeScore: whole, publishedScore: whole }, beta, gamma] }],
+    ["an incident score without a list of incidents", { vendors: [alpha, beta, { ...gamma, components: { ...gamma.components, operational: { ...gamma.components.operational, score: { numerator: "0", denominator: "1" } } } }] }],
+    ["a published score that is not the calculated one", { vendors: [{ ...alpha, publishedScore: whole }, beta, gamma] }],
+    ["a case that no vendor has", { materialChangeCases: [{ vendorId: "alpha" }] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a large change that is published, a feed that was not supplied, and a certificate", () => {
+    const [first, ...rest] = recorded(held).observed.vendors;
+    expect(() => check(held, { vendors: [{ ...first, publishedScore: first.compositeScore }, ...rest] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, {}, { incidentCoverage: [] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { assuranceStatements: "certified" })).toThrow();
+  });
+});
+
+describe("output rule of trade-doc-recon-1.2.0 (#126)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/trade-doc-recon-120-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("trade-doc-recon-1_2_0", "trade-doc-recon-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "one_cent_too_much", { checks, documents } = recorded(usual).observed;
+
+  it.each([
+    ["three_documents_that_agree", "passed", "valuation_output_recorded"],
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_document_that_came_later", "passed", "valuation_output_recorded"],
+    ["a_comma_after_zero", "inconclusive", "documents_need_review"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "trade-doc-recon-1.1.0" }],
+    ["another set of documents", { bundleId: "bundle-2" }],
+    ["another day", { informationCutoff: "2026-07-01" }],
+    ["other rules", { ruleSet: { ruleSetId: "rules", version: "v2" } }],
+    ["a comparison that is left out", { checks: checks.slice(0, 4) }],
+    ["a document that is left out", { documents: documents.slice(1) }],
+    ["a difference that is not listed", { discrepancies: [] }],
+    ["a difference that the overall result hides", { bundleStatus: "no_discrepancy_detected" }],
+    ["a comparison that agrees with a reason against it", { checks: [{ ...checks[0], status: "consistent" }, ...checks.slice(1)] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a document that came later and was used, and an export that nobody approved", () => {
+    expect(() => check(usual, {}, { informationCutoff: "2026-06-20" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { informationCutoff: "2026-06-20" }, { informationCutoff: "2026-06-20" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { exportStatus: "approved" })).toThrow();
+  });
+});
+
+describe("output rule of filing-sentiment-1.1.0 (#116)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/filing-language-110-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("filing-sentiment-1_1_0", "filing-sentiment-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "three_sentences", { filing, spans, previousComparison } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_sign_outside_the_basic_plane", "passed", "valuation_output_recorded"],
+    ["a_section_that_is_damaged", "passed", "valuation_output_recorded"],
+    ["the_latest_older_report", "passed", "valuation_output_recorded"],
+    ["another_language", "inconclusive", "no_section_could_be_read"],
+    ["a_scan_with_few_letters", "inconclusive", "no_section_could_be_read"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "filing-sentiment-1.0.0" }],
+    ["another filing", { filing: { ...filing, id: "report-3" } }],
+    ["another word list", { lexicon: { id: "made-up-words", version: "2" } }],
+    ["a section that is left out", { sections: [] }],
+    ["a text without a section that was read", { measurementStatus: "abstained" }],
+    ["a sentence that is not in the text", { spans: [{ ...spans[0], quote: "Revenue fell." }] }],
+    ["a word outside its sentence", { spans: [{ ...spans[0], evidence: spans[1].evidence }] }],
+    ["a comparison with a filing that was not supplied", { previousComparison: { ...previousComparison, version: 2 } }],
+    ["a comparison that is left out", { previousComparison: null }],
+    ["a filing that is not counted", { previousExcluded: { futureOrSimultaneous: 1, otherIssuer: 0 } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a comparison with a later filing, and a probability", () => {
+    const { previousFilings } = recorded(usual).input;
+    expect(() => check(usual, {}, { previousFilings: [{ ...previousFilings[0], publishedAt: "2027-01-01T00:00:00Z" }] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { classProbabilities: { positive: 0.9 } })).toThrow();
+  });
+});
+
+describe("output rule of commodity-flow-interface-1.1.0 (#118)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/commodity-flow-110-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("commodity-flow-interface-1_1_0", "commodity-flow-interface-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "two_records_of_one_ship", { cells, voyages, counts } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["one_ship_whose_record_changes_twice", "passed", "valuation_output_recorded"],
+    ["between_the_two_changes", "passed", "valuation_output_recorded"],
+    ["a_port_outside_every_corridor", "passed", "valuation_output_recorded"],
+    ["a_week_that_begins_in_the_old_year", "inconclusive", "no_week_with_enough_coverage"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "commodity-flow-interface-1.0.0" }],
+    ["another moment", { asOf: "2026-02-01T00:00:00Z" }],
+    ["a week that is left out", { cells: cells.slice(1) }],
+    ["another unit", { cells: [{ ...cells[0], unit: "barrels" }, ...cells.slice(1)] }],
+    ["an estimate above what was seen", { cells: [{ ...cells[0], estimate: "2000.000000000000" }, ...cells.slice(1)] }],
+    ["an estimate for a week that was hardly observed", { cells: cells.map((cell: Record<string, unknown>) => ({ ...cell, estimate: cell.observedQuantity })) }],
+    ["a voyage that is left out", { voyages: voyages.slice(1) }],
+    ["a record in two voyages", { voyages: [...voyages, voyages[0]] }],
+    ["a record that is counted nowhere", { counts: { ...counts, mergedDuplicates: 0 } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a voyage from a record that came later, and a price", () => {
+    expect(() => check(usual, { asOf: "2026-01-10T00:00:00Z" }, { asOf: "2026-01-10T00:00:00Z" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { priceImpact: { status: "available" } })).toThrow();
+  });
+});

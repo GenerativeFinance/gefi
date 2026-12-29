@@ -42,6 +42,42 @@ test("reopens recorded study inputs of the runnable versions without changing a 
   assert.deepEqual(runnable.filter(tag => !covered.has(tag)), ["fund-cash-model-1.0.0"]);
 });
 
+test("offers a text or nothing for a field of both types, and says in words how a time is written", () => {
+  const schema = schemaOf("payment-router-1.0.0"), node = formNode(schema), example = read("declarations/payment-router-1.0.0-example.json").input;
+  const field = (from, name) => from.fields.find(item => item.name === name).node, payment = field(node, "payment"), deadline = field(payment, "deadline");
+  assert.deepEqual(deadline.options.map(({ label, node: { kind, shape } }) => [label, kind, shape]), [["Supplied", "text", "YYYY-MM-DDTHH:MM:SSZ"], ["Not supplied", "fixed", undefined]]);
+  assert.equal(field(field(node, "hops").item, "cutoffTime").shape, "HH:MM");
+  for (const value of [null, "2026-06-30T18:00:00Z"]) {
+    const input = { ...example, payment: { ...example.payment, deadline: value } };
+    assert.deepEqual(readForm(schema, node, draftOf(node, input)), { input, problems: [] });
+  }
+  const wrong = { ...example, payment: { ...example.payment, paymentId: "pay 1", requestTime: "today" }, hops: [{ ...example.hops[0], cutoffTime: "9:30" }] };
+  assert.deepEqual(Object.fromEntries(readForm(schema, node, draftOf(node, wrong)).problems.map(({ path, text }) => [path, text])), {
+    "payment.paymentId": "Use only letters, digits and the signs - _ . : without spaces.",
+    "payment.requestTime": "Enter a moment in UTC as YYYY-MM-DDTHH:MM:SSZ, such as 2028-02-01T09:30:00Z.",
+    "hops.0.cutoffTime": "Enter a time of day as HH:MM, such as 09:30.",
+  });
+});
+
+test("takes capital letters where a field allows only those, and names the rule when they are missing", () => {
+  const schema = schemaOf("trade-doc-recon-1.2.0"), node = formNode(schema), { input } = read("declarations/trade-doc-recon-1.2.0-example.json");
+  const textsOf = change => readForm(schema, node, draftOf(node, { ...input, ...change })).problems.map(({ text }) => text);
+  assert.deepEqual(textsOf({}), []);
+  assert.deepEqual(textsOf({ partySuffixes: ["SARL", "ltd"] }), ["Use only capital letters and digits, without spaces."]);
+  assert.deepEqual(textsOf({ quantityUnits: { kg: "1" } }), ["Use only capital letters, without spaces."]);
+  assert.deepEqual(textsOf({ currencyMinorDigits: { usd: 2 } }), ["Use a three-letter currency code, such as USD."]);
+});
+
+test("takes a passage with its line breaks and spaces, and a name in one line", () => {
+  const schema = schemaOf("filing-sentiment-1.1.0"), node = formNode(schema), example = read("declarations/filing-sentiment-1.1.0-example.json").input;
+  const field = (from, name) => from.fields.find(item => item.name === name).node, section = field(field(node, "filing"), "sections").item;
+  assert.deepEqual([field(section, "text").long, field(section, "title").long], [true, undefined]);
+  const input = { ...example, filing: { ...example.filing, sections: [{ ...example.filing.sections[0], text: "\n Gains rose.\n\nDemand fell. \n" }] } };
+  assert.deepEqual(readForm(schema, node, draftOf(node, input)), { input, problems: [] });
+  input.filing.sections[0].text = " \n ";
+  assert.deepEqual(readForm(schema, node, draftOf(node, input)).problems, [{ path: "filing.sections.0.text", text: "Enter a value." }]);
+});
+
 test("offers the values that a condition allows for a field without a type of its own", () => {
   const schema = schemaOf("purchase-allocation-1.0.0"), node = formNode(schema);
   const { input } = read("tests/reference_studies/purchase-allocation-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);

@@ -128,7 +128,8 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
     await Promise.all(open.map(repo => repo.close()));
     if (admin) for (const label of ["early", "late", ...open.map((_, n) => `restored_${n}`)]) await admin.unsafe(`drop database if exists "${copyName(label)}"`);
     await admin?.end();
-  });
+    // Seven full copies of the database are deleted one after another. On a busy disk each takes seconds.
+  }, 90_000);
 
   it("accepts one moment restored whole, serves its result, keeps the revocation and finishes the next job once", async () => {
     const { repo, bucket, report } = await restore("late", "late");
