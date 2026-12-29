@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { firstSentence } from "../src/lib/m8/access-states.ts";
+import { joinProblem } from "../src/lib/m8/join.ts";
 import { SEARCH_PAGES } from "../src/lib/m8/navigation.ts";
 import { accessMessage } from "../src/lib/m8/workspace-access-state.ts";
 import { noticeRefusal, PILOT_ENTRY_KEYS, PILOT_NOTICE, PROTOTYPE_LABEL } from "../src/lib/pilot-notice.ts";
@@ -17,10 +18,10 @@ const code = (kind, extra = {}) => firstSentence(accessMessage({ kind, hint: nul
 /** [id, state, API answer, where the code is, cause, who can fix it, next action, message] */
 const built = (id, state, answer, source, cause, fixer, action, message) => ({ id, state, answer, source, cause, fixer, action, message, status: "In code" });
 const proposed = (id, state, answer, issue, cause, fixer, action, message) => ({ id, state, answer, source: null, issue, cause, fixer, action, message, status: `Code pending: ${issue}` });
-/** The API answers with this code; no page shows it yet, so the message is a proposal. */
-const answered = (id, state, answer, source, issue, ...rest) => ({ ...proposed(id, state, answer, issue, ...rest), source, status: `Page pending: ${issue}` });
+/** A refusal that the join page explains. */
+const joined = (id, state, status, refusal, ...rest) => built(`G11-S35.${id}`, state, `${status} \`${refusal}\``, { file: MEMBERS, code: refusal }, ...rest, firstSentence(joinProblem(refusal)));
 const API = "apps/api/src/authorization.ts", SESSIONS = "apps/api/src/browser-sessions.ts", MEMBERS = "apps/api/src/member-routes.ts", NOTICE = "apps/api/src/pilot-notice.ts";
-const SIGN_IN = "Sign in again", ADMIN = "Organization administrator";
+const SIGN_IN = "Sign in again", ADMIN = "Organization administrator", INVITER = "The person who invited you";
 
 export const STATES = [
   built("G11-S33.signedout", "Signed out", "401 `unauthorized`, or no session cookie", { file: API, code: "unauthorized" }, "No current sign-in", "You", "Sign in", code("signed_out")),
@@ -35,11 +36,11 @@ export const STATES = [
   built("G11-S34.service", "Workspace service failure", "503, or an unreadable answer", null, "The access service did not answer", "GeFi operator", "Check access again", code("unavailable")),
   built("G11-S34.offline", "Offline", "No request made", null, "The browser has no connection", "You", "Reconnect, then check again", code("offline", { checkedAt: null })),
   built("G11-S34.checking", "Checking", "Pending", null, "The answer has not arrived", "Nobody yet", "Wait", code("loading")),
-  answered("G11-S35.accepted", "Invitation accepted", "201 with the organization and role, and no project", null, "#1276", "Signed in as the invited person", "Nobody", "Open Projects", "You have joined [organization] as [role]."),
-  answered("G11-S35.expired", "Invitation expired", "409 `invitation_expired`", { file: MEMBERS, code: "invitation_expired" }, "#1276", "More than 7 days since it was sent", "The person who invited you", "Ask for a new invitation", "This invitation has expired. No access was granted."),
-  answered("G11-S35.used", "Invitation already used", "409 `invitation_used`", { file: MEMBERS, code: "invitation_used" }, "#1276", "An invitation works once", "You, or the person who invited you", "Check workspace access", "This invitation has already been used. If you used it, check your workspace access."),
-  answered("G11-S35.revoked", "Invitation withdrawn", "409 `invitation_revoked`", { file: MEMBERS, code: "invitation_revoked" }, "#1276", "Withdrawn, or the person who sent it can no longer give this role; the code does not say which", "The person who invited you", "Ask for a new invitation", "This invitation is no longer valid. No access was granted."),
-  answered("G11-S35.mismatch", "Invitation for someone else", "403 `invitation_identity_mismatch`", { file: MEMBERS, code: "invitation_identity_mismatch" }, "#1276", "The signed-in account is not the invited one", "You", "Sign in with the invited account", "This invitation is for a different account. No access was granted, and the invitation can still be used."),
+  built("G11-S35.accepted", "Invitation accepted", "201 with the organization and role, and no project", null, "Signed in as the invited person", "Nobody", "Open a project once one is granted", "No message of its own: the person is signed in and lands on workspace access."),
+  joined("expired", "Invitation expired", 409, "invitation_expired", "More than 7 days since it was sent", INVITER, "Ask for a new invitation"),
+  built("G11-S35.used", "Invitation already used", "409 `invitation_used`", { file: MEMBERS, code: "invitation_used" }, "An invitation works once", "You, or the person who invited you", "Check workspace access", "No message of its own: a member is signed in, and anyone else is told that they have no access."),
+  joined("revoked", "Invitation withdrawn", 409, "invitation_revoked", "Withdrawn, or the person who sent it can no longer give this role; the code does not say which", INVITER, "Ask for a new invitation"),
+  joined("mismatch", "Invitation for someone else", 403, "invitation_identity_mismatch", "The Google account is not the invited one", "You", "Open the link again and choose the invited account"),
   built("G11-S32.notice", "Notice not acknowledged", "403 `pilot_notice_not_acknowledged`", { file: NOTICE, code: "pilot_notice_not_acknowledged" }, "A run was asked for before the notice was accepted", "You", "Read and accept the notice", firstSentence(noticeRefusal("pilot_notice_not_acknowledged"))),
 ];
 
