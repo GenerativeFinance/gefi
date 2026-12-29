@@ -6,7 +6,7 @@ import { scaled, unscaled } from "@/lib/m8/round-pack-inputs";
 import { sameModel } from "@/lib/m8/round-pack-identity";
 import { calculate, cellOf, gridOf, openStoredRun, printMoney, refusalOf, type StoredRun, type Workbench } from "@/lib/m8/round-pack-results";
 import { checkGrid, gridCellInput, NOT_RUN, vcVersionId, type GridSpec, type RoundStep } from "@/lib/m8/venture-round-pack";
-import { recordHref } from "../run-record/run-record-view";
+import { recordHref } from "@/lib/m8/run-record";
 import { Field, tall } from "./fields";
 
 type VcRun = StoredRun<typeof vcVersionId>;

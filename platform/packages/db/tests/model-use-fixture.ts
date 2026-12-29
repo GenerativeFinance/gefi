@@ -17,6 +17,7 @@ import type { Repository } from "../src/index.js";
 const definitions = validateRegistry(catalogue);
 const definition = definitions[0]!;
 const resolveDefinition = (id: string) => definitions.find(row => row.id === id);
+export const definitionOf = resolveDefinition;
 export const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 export const HOUR = 3_600_000;
 
@@ -26,7 +27,7 @@ export const PEOPLE = ["admin", "developer", "owner", "validator", "risk", "moni
 export type Person = typeof PEOPLE[number];
 export const personId = (organizationId: string, person: Person) =>
   `15430000-0000-4000-8000-0000000${organizationId.at(-1)}00${(PEOPLE.indexOf(person) + 1).toString(16).padStart(2, "0")}`;
-const subject = (organizationId: string, person: Person) => `synthetic|${organizationId.at(-1)}|${person}`;
+const subject = (organizationId: string, person: Person) => `github|1543${organizationId === LENDER ? 1 : 2}${PEOPLE.indexOf(person)}`;
 const PERMISSIONS: Record<Person, string[]> = {
   admin: ["models:read", "models:write", "models:activate", "runs:read", "runs:write", "evidence:read", "evidence:write", "evidence:publish"],
   developer: ["models:read", "models:write", "evidence:read", "results:review"], owner: ["models:read", "evidence:read", "results:review"],

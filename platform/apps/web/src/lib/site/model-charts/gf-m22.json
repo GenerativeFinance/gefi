@@ -46,6 +46,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
           "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/accretion-dilution-1.0.0.json",
+          "sha256": "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37"
         }
       ],
       "lists": [
@@ -140,8 +145,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "accretion-dated-sensitivity-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "accretion-dilution-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -203,6 +219,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
           "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/accretion-dilution-1.0.0.json",
+          "sha256": "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37"
         }
       ],
       "lists": [
@@ -284,8 +305,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "accretion-dated-sensitivity-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "accretion-dilution-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -352,6 +384,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
           "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/accretion-dilution-1.0.0.json",
+          "sha256": "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37"
         }
       ],
       "lists": [
@@ -433,8 +470,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "accretion-dated-sensitivity-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "accretion-dilution-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -502,6 +550,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
           "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/accretion-dilution-1.0.0.json",
+          "sha256": "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37"
         }
       ],
       "lists": [
@@ -555,8 +608,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "accretion-dated-sensitivity-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "accretion-dilution-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

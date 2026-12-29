@@ -80,6 +80,7 @@ POSTGRES_FIXTURES = {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
         "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
         "postgres-database-load": "tests/database-load.test.ts",
+        "postgres-valuation-history": "tests/valuation-history.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -170,8 +171,10 @@ POSTGRES_FIXTURES = {
         "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
         "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
         "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
+        "postgres-experiment-history": "tests/experiment-history.test.ts",
         "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
         "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-registered-model-runs": "tests/registered-model-runs.test.ts",
         "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
         "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
         "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
@@ -257,6 +260,7 @@ POSTGRES_LIVE_CASES = {
         "deletes a file while it is queued, and an admitted file's snapshot can no longer be used",
         "asks for the right again at every step, so a revoked or expired right stops later access",
         "refuses an unregistered source, a wrong schema, other content, bad input and a reused key",
+        "takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project",
         "keeps the other organisation out and refuses writes that skip the service",
     )),
     "postgres-dataset-uploads-restart": (
@@ -401,9 +405,11 @@ POSTGRES_LIVE_CASES = {
         "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
         "reinstates only after remediation, new evidence and a separate validator",
         "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "starts no new run of a version that the register has suspended, or whose approved uses have all lapsed",
         "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
+        "carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
     "postgres-model-use-restart": (
@@ -421,8 +427,15 @@ POSTGRES_LIVE_CASES = {
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
         "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
+    "postgres-registered-model-runs": tuple(
+        f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
+            "GF-M02", "GF-M03", "GF-M04", "GF-M05", "GF-M07", "GF-M08", "GF-M09", "GF-M13", "GF-M14", "GF-M21", "GF-M22", "GF-M23", "GF-M28", "GF-M29", "GF-M30", "GF-M33", "GF-M34", "GF-M35", "GF-M36", "GF-M37", "GF-M40", "GF-M41", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47", "GF-M49", "GF-M50", "GF-M53", "GF-M55", "GF-M57", "GF-M58", "GF-M60", "GF-M61", "GF-M65", "GF-M70", "GF-M73", "GF-M75", "GF-M83", "GF-M86", "GF-M89", "GF-M90")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
+    ),
+    "postgres-experiment-history": (
+        "experiment history against PostgreSQL pages one experiment's results in a stable order, keeps projects apart and "
+        "stops when access ends",
     ),
     "postgres-fund-cash": (
         "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "

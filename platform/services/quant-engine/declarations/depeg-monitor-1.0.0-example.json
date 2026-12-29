@@ -1,0 +1,249 @@
+{
+  "input": {
+    "stablecoin": "DEMO",
+    "asOf": "2026-12-01T12:00:00Z",
+    "pegHistory": [
+      {
+        "effectiveFrom": "2025-01-01T00:00:00Z",
+        "pegCurrency": "USD",
+        "referenceValue": "1",
+        "sourceId": "made-up-terms"
+      }
+    ],
+    "fxRates": [
+      {
+        "currency": "EUR",
+        "pegCurrency": "USD",
+        "rate": "1.25",
+        "observedAt": "2026-12-01T11:58:00Z",
+        "sourceId": "made-up-rate"
+      }
+    ],
+    "quotes": [
+      {
+        "venueId": "north",
+        "observedAt": "2026-12-01T11:59:00Z",
+        "currency": "USD",
+        "bid": "0.993",
+        "ask": "0.995",
+        "bidDepth": "400000",
+        "askDepth": "400000"
+      },
+      {
+        "venueId": "south",
+        "observedAt": "2026-12-01T11:59:30Z",
+        "currency": "USD",
+        "bid": "0.995",
+        "ask": "0.997",
+        "bidDepth": "300000",
+        "askDepth": "300000"
+      },
+      {
+        "venueId": "east",
+        "observedAt": "2026-12-01T11:59:40Z",
+        "currency": "EUR",
+        "bid": "0.7992",
+        "ask": "0.8008",
+        "bidDepth": "200000",
+        "askDepth": "200000"
+      },
+      {
+        "venueId": "west",
+        "observedAt": "2026-12-01T11:30:00Z",
+        "currency": "USD",
+        "bid": "0.9",
+        "ask": "0.902",
+        "bidDepth": "900000",
+        "askDepth": "900000"
+      }
+    ],
+    "reserveDocuments": [
+      {
+        "documentId": "october",
+        "kind": "attestation",
+        "periodEnd": "2026-10-31",
+        "publishedAt": "2026-11-15T09:00:00Z",
+        "sourceId": "made-up-issuer"
+      }
+    ],
+    "redemption": {
+      "available": true,
+      "gated": false,
+      "feeBps": 5,
+      "minimumTokens": "100000",
+      "settlementBusinessDays": 2,
+      "sourceId": "made-up-terms"
+    },
+    "policy": {
+      "maxQuoteAgeSeconds": 300,
+      "maxFxAgeSeconds": 600,
+      "maxSpreadBps": 50,
+      "minDepthPeg": "100000",
+      "outlierBandBps": 100,
+      "minVenues": 3,
+      "warnBps": 30,
+      "alertBps": 100,
+      "clearBps": 10,
+      "renotifyAfterSeconds": 3600,
+      "maxReserveAgeDays": 45,
+      "reportingMinorDigits": 2
+    },
+    "previousAlert": null,
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M86",
+    "modelVersion": "depeg-monitor-1.0.0",
+    "configurationSha256": "2e74874153616a0e7d72213802d2a9c8530e09c18a41d560c3828495953eff74",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "stablecoin": "DEMO",
+    "asOf": "2026-12-01T12:00:00Z",
+    "peg": {
+      "pegCurrency": "USD",
+      "referenceValue": "1",
+      "effectiveFrom": "2025-01-01T00:00:00Z",
+      "sourceId": "made-up-terms"
+    },
+    "aggregationPolicy": "median_of_eligible_venue_mids_then_outlier_band_around_preliminary_median",
+    "venueDecisions": [
+      {
+        "venueId": "north",
+        "observedAt": "2026-12-01T11:59:00Z",
+        "ageSeconds": 60,
+        "quoteCurrency": "USD",
+        "midPeg": {
+          "numerator": "497",
+          "denominator": "500"
+        },
+        "spreadBps": {
+          "numerator": "10000",
+          "denominator": "497"
+        },
+        "depthPeg": {
+          "numerator": "400000",
+          "denominator": "1"
+        },
+        "decision": "eligible"
+      },
+      {
+        "venueId": "south",
+        "observedAt": "2026-12-01T11:59:30Z",
+        "ageSeconds": 30,
+        "quoteCurrency": "USD",
+        "midPeg": {
+          "numerator": "249",
+          "denominator": "250"
+        },
+        "spreadBps": {
+          "numerator": "5000",
+          "denominator": "249"
+        },
+        "depthPeg": {
+          "numerator": "300000",
+          "denominator": "1"
+        },
+        "decision": "eligible"
+      },
+      {
+        "venueId": "east",
+        "observedAt": "2026-12-01T11:59:40Z",
+        "ageSeconds": 20,
+        "quoteCurrency": "EUR",
+        "fx": {
+          "rate": {
+            "numerator": "5",
+            "denominator": "4"
+          },
+          "observedAt": "2026-12-01T11:58:00Z",
+          "sourceId": "made-up-rate",
+          "ageSeconds": 120
+        },
+        "midPeg": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "spreadBps": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "depthPeg": {
+          "numerator": "250000",
+          "denominator": "1"
+        },
+        "decision": "eligible"
+      },
+      {
+        "venueId": "west",
+        "observedAt": "2026-12-01T11:30:00Z",
+        "ageSeconds": 1800,
+        "quoteCurrency": "USD",
+        "decision": "excluded_stale_quote"
+      }
+    ],
+    "eligibleVenueCount": 3,
+    "retainedVenueCount": 3,
+    "reserve": {
+      "status": "fresh",
+      "latestDocumentId": "october",
+      "periodEnd": "2026-10-31",
+      "ageDays": 31,
+      "notYetPublishedAtCutoff": [],
+      "evidenceNature": "point_in_time_document_not_continuous_proof_or_redemption_guarantee",
+      "kind": "attestation",
+      "maximumAgeDays": 45
+    },
+    "redemption": {
+      "available": true,
+      "gated": false,
+      "feeBps": 5,
+      "minimumTokens": "100000",
+      "settlementBusinessDays": 2,
+      "sourceId": "made-up-terms",
+      "impaired": false,
+      "signal": "separate_contractual_terms_not_holder_redemption_guarantee"
+    },
+    "stressForecast": null,
+    "stressForecastStatus": "not_supplied_observed_prices_only",
+    "detectionMetrics": "not_run_permitted_labelled_event_data_required",
+    "computationStatus": "computed_observed",
+    "aggregateMidPeg": {
+      "numerator": "249",
+      "denominator": "250"
+    },
+    "aggregateMidPegDecimal": "0.99600000",
+    "deviationBps": {
+      "numerator": "-40",
+      "denominator": "1"
+    },
+    "deviationBpsPosted": "-40.00",
+    "crossVenueDispersionBps": {
+      "numerator": "60",
+      "denominator": "1"
+    },
+    "crossVenueDispersionBpsPosted": "60.00",
+    "retainedDepthPeg": {
+      "numerator": "950000",
+      "denominator": "1"
+    },
+    "retainedDepthPegPosted": "950000.00",
+    "freshness": {
+      "oldestRetainedQuoteAgeSeconds": 60,
+      "newestRetainedQuoteAgeSeconds": 20,
+      "maximumQuoteAgeSeconds": 300
+    },
+    "alert": {
+      "state": "warning",
+      "level": "warning",
+      "action": "open",
+      "alertId": "DEMO-2026-12-01T12:00:00Z",
+      "notify": true,
+      "thresholdsBps": {
+        "clear": 10,
+        "warn": 30,
+        "alert": 100
+      }
+    }
+  }
+}

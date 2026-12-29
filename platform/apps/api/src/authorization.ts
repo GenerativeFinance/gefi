@@ -103,7 +103,7 @@ export function isReportRoute(method: string, path: string) {
 /** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
 export function isFundingRoute(method: string, path: string) {
   const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
-  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy)?)$`).test(path) ||
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
     method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/gaps|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
 }
 
@@ -156,6 +156,11 @@ export function isValuationRunRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
 }
 
+/** The history of one model's stored valuation runs. It needs only the caller's own access rows (#2307). */
+export function isValuationHistoryRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
+}
+
 /** #1265: replay of one stored valuation run, and the read of that replay. Project replay grants decide the rest. */
 export function isValuationReplayRoute(method: string, path: string) {
   const replays = /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs\/[^/]+\/replays/;
@@ -200,6 +205,15 @@ export function isBrowserSessionCreateRoute(method: string, path: string) {
   return method === "POST" && path === "/v1/browser-sessions";
 }
 
+/** #1543: the model-use register. Project permissions decide the rest inside each transaction. */
+export function isModelUseRoute(method: string, path: string) {
+  const under = /^\/v1\/projects\/[^/]+\/model-uses(\/.*)?$/.exec(path);
+  if (!under) return false;
+  const rest = under[1] ?? "";
+  return method === "GET" ? /^(?:|\/[^/]+)$/.test(rest)
+    : method === "POST" && /^(?:|\/thresholds|\/releases\/[^/]+\/issue|\/[^/]+\/(?:observations|releases|validations|reinstatements|suspensions|remediations|dissents|presentations))$/.test(rest);
+}
+
 /** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
 export function isProjectAdministrationRoute(method: string, path: string) {
   return method === "POST" && (path === "/v1/projects" || /^\/v1\/projects\/[^/]+\/(archive|grants\/[^/]+\/revocations)$/.test(path)) ||
@@ -228,6 +242,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isBrowserSessionCreateRoute(method, path) || method === "POST" && path === "/v1/browser-sessions/current/revocations") return;
   // #1293: every member reads their own session and accepts the synthetic-data notice on it.
   if (method === "GET" && path === "/v1/browser-sessions/current" || method === "POST" && path === "/v1/browser-sessions/current/acknowledgements") return;
+  // #1529: every member reads which decisions wait for them. Only what their role and grants let them decide now is listed.
+  if (method === "GET" && path === "/v1/open-work") return;
   if (method === "POST" && /^\/v1\/users\/[^/]+\/browser-sessions\/revocations$/.test(path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
@@ -252,6 +268,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     const decision = method === "POST" && path.endsWith("/decisions");
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isModelUseRoute(method, path)) {
+    const anyReader = method === "GET" || /\/(?:presentations|dissents)$/.test(path), decides = /\/(?:validations|reinstatements)$/.test(path);
+    if (principal.role !== "support" && (anyReader || ["owner", "admin", "analyst", "developer"].includes(principal.role) || decides && principal.role === "reviewer")) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {

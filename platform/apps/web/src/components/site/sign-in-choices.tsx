@@ -35,9 +35,10 @@ function Choice({ title, facts, children }: { title: string; facts: readonly Fac
  * The two ways in on the sign-in page, as cards of equal rank: the private space of one person, and an organization's
  * projects. A provider's button is shown only where that provider is configured; otherwise one sentence says that
  * sign-in is unavailable and its two actions follow it as links. Each card's button returns to the place the card names.
- * `next` is the return address the page has already checked: one of the two listed My workspace addresses, or nothing.
+ * `next` and `back` are return addresses the page has already checked: one of the two listed My workspace addresses, and the
+ * workspace page a member came from.
  */
-export function SignInChoices({ enabled, next }: { enabled: boolean; next?: string }) {
+export function SignInChoices({ enabled, next, back }: { enabled: boolean; next?: string; back?: string }) {
   return (
     <ul className="g2" style={{ listStyle: "none", padding: 0, marginTop: "28px" }}>
       <Choice title="My workspace · Only you" facts={PERSONAL}>
@@ -56,8 +57,9 @@ export function SignInChoices({ enabled, next }: { enabled: boolean; next?: stri
         </div>
       </Choice>
       <Choice title="Your organization’s projects" facts={ORGANIZATION}>
-        <div className="row">
-          {enabled && <a className="btn p" href="/api/auth/google/start">Sign in as a member with Google</a>}
+        {!enabled && <p className="sm mu">Sign-in is not available on this site today.</p>}
+        <div className="row" style={{ marginTop: enabled ? 0 : "14px" }}>
+          {enabled && <a className="btn p" href={`/api/auth/google/start${back ? `?${new URLSearchParams({ next: back })}` : ""}`}>Sign in as a member with Google</a>}
           <Link className="btn" href="/workspace/access">Open organization access</Link>
         </div>
       </Choice>

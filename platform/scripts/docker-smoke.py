@@ -30,6 +30,39 @@ def fetch_database_image(pinned: str, pull, wait=time.sleep) -> str:
     raise RuntimeError(f"database image unavailable: every registry refused {digest}. This is not a test failure.")
 
 
+# Asked by a new process inside the API's container: when it reaches a service that the API still calls unavailable, the fault is in the API.
+PROBE = """
+const dns = require('node:dns/promises');
+const ask = async (service, port) => {
+  const from = Date.now(), seen = { service };
+  try { seen.address = (await dns.lookup(service)).address; } catch (error) { seen.address = String(error.code); }
+  seen.lookupMs = Date.now() - from;
+  try {
+    const answer = await fetch(`http://${service}:${port}/ready`, { signal: AbortSignal.timeout(5000) });
+    seen.status = answer.status; seen.body = (await answer.text()).slice(0, 300);
+  } catch (error) { seen.error = String(error.cause?.code ?? error.name); }
+  seen.totalMs = Date.now() - from;
+  console.log(JSON.stringify(seen));
+};
+Promise.all([ask('quant', 8090), ask('verifier', 8092)]).then(() => process.exit(0));
+"""
+
+
+def explain_failure(compose: list[str], run, say=print) -> None:
+    """Say in the job log what the stack looked like when the test failed (#2350). It never changes the result: the test has failed already."""
+    questions = {
+        "containers": compose + ["ps", "--all", "--format", "json"],
+        "seen from the API container": compose + ["exec", "-T", "api", "node", "-e", PROBE],
+        **{f"last log lines of {service}": compose + ["logs", "--no-color", "--timestamps", "--tail", "25", service] for service in ("api", "quant", "verifier", "postgres")},
+    }
+    for name, arguments in questions.items():
+        try:
+            answer = run(arguments)
+        except Exception as error:
+            answer = f"not available: {type(error).__name__}"
+        say(f"--- {name}\n{answer.strip()[-6000:]}", flush=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default=str(PLATFORM / "infra/docker/reports"))
@@ -47,7 +80,7 @@ def main() -> int:
         (output / f"{name}.txt").write_text(result.stdout)
         passed = result.returncode == 0 if expected_error is None else result.returncode != 0 and expected_error in result.stdout
         record["steps"].append({"name": name, "status": "passed" if passed else "failed", "exitCode": result.returncode, "expectedError": expected_error, "elapsedSeconds": round(time.monotonic() - start, 3)})
-        print(f"{name}: {'passed' if passed else 'failed'} (exit {result.returncode})", flush=True)
+        print(f"{name}: {'passed' if passed else 'failed'} (exit {result.returncode}, {time.monotonic() - start:.1f} s)", flush=True)
         if not passed:
             raise RuntimeError(f"{name} failed; see {name}.txt: {result.stdout[-2000:]}")
         return result.stdout
@@ -178,6 +211,7 @@ def main() -> int:
         record["status"] = "failed"
         record["error"] = str(error)
         print(f"Docker smoke failed: {error}", flush=True)
+        explain_failure(compose, lambda arguments: subprocess.run(arguments, cwd=PLATFORM, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=20).stdout)
         return 1
     finally:
         try:

@@ -7,11 +7,16 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ModelVersion } from "../../schemas/src/domain/models.js";
+import { createApp } from "../../../apps/api/src/index.js";
+import { valuationAvailability } from "../../../apps/api/src/valuation-runs.js";
+import type { ValuationProducers } from "../../../apps/api/src/valuation-producer.js";
+import { Presented, Use, Uses } from "../../../apps/web/src/lib/m8/model-uses.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
 import {
-  activationsAs, admitVersion, hash, INSURER, LENDER, observation, personId, predictiveThresholds, PROJECT, provision, reconciliationThresholds,
-  scopeOf, strategyThresholds, testClock, useRequest, usesAs, type Overrides, type Person,
+  activationsAs, admitVersion, definitionOf, hash, INSURER, LENDER, observation, personId, predictiveThresholds, PROJECT, provision, reconciliationThresholds,
+  scopeOf, principal, strategyThresholds, testClock, useRequest, usesAs, type Overrides, type Person,
 } from "./model-use-fixture.js";
 
 const url = process.env.TEST_MODEL_USE_DATABASE_URL;
@@ -112,6 +117,11 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
     // The viewer sees that something was flagged. The restriction, the people and the approved scope stay hidden.
     const seen = await as("viewer").inspect(lender, use.useId);
     expect(seen).toMatchObject({ status: "active", outOfScopeFlags: 1, detail: null });
+    // The screen reads exactly what the register sends.
+    const sent = (value: unknown) => JSON.parse(JSON.stringify(value));
+    Uses.parse(sent({ uses: await as("viewer").list(lender) }));
+    for (const value of [seen, await as("risk").inspect(lender, use.useId)]) Use.parse(sent(value));
+    Presented.parse(sent(flagged));
     const disclosed = JSON.stringify([flagged, seen, await as("viewer").list(lender)]);
     for (const secret of ["RESTRICTED", LENDING, "Two synthetic years", personId(LENDER, "owner"), personId(LENDER, "validator")]) expect(disclosed).not.toContain(secret);
     expect((await detail(use.useId)).history).toContainEqual(expect.objectContaining({ eventId: (flagged as { flagId: string }).flagId, kind: "out_of_scope",
@@ -298,6 +308,57 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
     await validate(revoked.useId, LENDER, 60);
   });
 
+  it("starts no new run of a version that the register has suspended, or whose approved uses have all lapsed", async () => {
+    // The names of three versions that the valuation API runs, on the synthetic build of this file.
+    const [faulty, dated, spare] = ["liquidation-1_0_0", "real-options-1_0_0", "spin-off-1_0_0"];
+    const run = (versionId: string, organizationId = LENDER) => repository.transaction(organizationId, async state => {
+      const { projectId, tenantId } = scope(organizationId);
+      const row = state.registryModelVersions.find(item => item.projectId === projectId && item.organizationId === tenantId && item.id.endsWith(`:${versionId}`))!;
+      const version = ModelVersion.parse(row.body);
+      const producers = new Map([[versionId, { definitionId: version.definitionId, tag: version.version, configuration: version.configuration, engine: version.engine }]]);
+      const answer = await valuationAvailability(state, scope(organizationId), version, definitionOf(version.definitionId), producers as unknown as ValuationProducers, clock.now());
+      return answer.status === "blocked" ? answer.reason : answer.status;
+    });
+    const deterministic = { capability: "deterministic", claim: "arithmetic", set: "reconciliation" } as const;
+    const register = async (versionId: string, key: string, days?: number) => {
+      const use = await as("developer").register(lender, key, useRequest(LENDER, versionId, thresholds.reconciliation!, [LENDING], { capability: "deterministic", claim: "arithmetic" }));
+      expect(await run(versionId)).toBe("available"); // Nobody has validated this use yet, so it decides nothing.
+      await check(use.useId, days);
+      return use.useId;
+    };
+    const steady = { labelCount: 0, metrics: { "relative-error": undefined, "coverage-gap": undefined, "population-shift": undefined, "override-rate": undefined,
+      "interval-width": undefined, "realized-loss": undefined, residual: "0" } };
+    const check = async (useId: string, days?: number) => {
+      const { observationId, outcome } = await observe(useId, steady);
+      expect(outcome).toBe("within_thresholds");
+      await as("validator").validate(lender, useId, { observationId, ...validity(days) });
+    };
+    for (const versionId of [faulty, dated, spare]) await admitVersion(repository, LENDER, versionId, [LENDING], deterministic.capability);
+    await admitVersion(repository, INSURER, faulty, [PRICING], "deterministic");
+    const main = await register(faulty, "run-gate-main"), short = await register(dated, "run-gate-short", 4);
+    expect([await run(faulty), await run(dated), await run(spare)]).toEqual(["available", "available", "available"]);
+
+    // A fault of the version stops its runs here, not those of another version or of the other institution.
+    await as("risk").suspend(lender, main, { reason: "Synthetic finding" });
+    expect([await run(faulty), await run(spare), await run(faulty, INSURER)]).toEqual(["model_version_suspended", "available", "available"]);
+    await as("risk").remediate(lender, main, { statement: "Synthetic correction", sourceBaselines: [] });
+    expect(await run(faulty)).toBe("model_version_suspended");
+    const { observationId } = await observe(main, steady);
+    await as("second").reinstate(lender, main, { observationId, ...validity() });
+    expect(await run(faulty)).toBe("available");
+
+    // The review date passes and nobody opens the register: the run is refused all the same. Another current use is enough.
+    const long = await register(dated, "run-gate-long");
+    clock.advance(49);
+    expect(await run(dated)).toBe("available");
+    await as("viewer").present(lender, short, { requestedUse: LENDING });
+    expect((await detail(short)).history.at(-1)).toMatchObject({ kind: "suspended", body: { triggers: [{ kind: "review_missed" }] } });
+    expect(await run(dated)).toBe("available");
+    clock.advance(24 * 14);
+    expect((await admin`select count(*)::int as n from domain_model_use_events where use_id = ${long} and kind = 'suspended'`)[0]!.n).toBe(0);
+    expect([await run(dated), await run(spare)]).toEqual(["model_use_not_current", "available"]);
+  });
+
   it("suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back", async () => {
     const use = await liveUse("late-review", { days: 4 });
     const request = useRequest(LENDER, "late-review", thresholds.predictive!, [PRICING]);
@@ -392,6 +453,55 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
       const { observationId } = await observe(contested.useId);
       await as("second").reinstate(lender, contested.useId, { observationId, ...validity() });
     }
+  });
+
+  it("carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail", async () => {
+    const wall = testClock(); // the routes run on the server's own clock
+    const app = createApp(repository, LENDER, { mode: "authenticated", identityEnvironment: "dev", audience: "canonical:test", verifyIdentity: async request => ({ active: true, credential_type: "user",
+      claims: { iss: "https://github.com", sub: principal(LENDER, (request.headers.get("authorization") ?? "").slice("Bearer gho_".length) as Person).subject,
+        aud: "canonical:test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) });
+    const call = async (person: Person, method: string, path: string, body?: unknown, key: string | null = randomUUID()) => {
+      const response = await app.request(`/v1/projects/${PROJECT}/model-uses${path}`, { method, headers: { authorization: `Bearer gho_${person}`, "content-type": "application/json", ...(key ? { "idempotency-key": key } : {}) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      return { status: response.status, cache: response.headers.get("cache-control"), body: await response.json() as Record<string, any> };
+    };
+    const version = await admitVersion(repository, LENDER, "over-http", [LENDING]);
+    const set = await call("developer", "POST", "/thresholds", { ...predictiveThresholds, rationale: "Synthetic limits for the HTTP case" });
+    expect(set).toMatchObject({ status: 201, cache: "private, no-store" });
+    const asked = useRequest(LENDER, "over-http", set.body.thresholdSetId, [LENDING]);
+    expect(await call("developer", "POST", "", asked, null)).toMatchObject({ status: 400, body: { error: "idempotency_key_required" } });
+    const registered = await call("developer", "POST", "", asked, "http-use"), path = `/${registered.body.useId}`;
+    expect(registered).toMatchObject({ status: 201, body: { status: "pending_validation" } });
+    // A lost answer is asked for again; the same key with another request is refused.
+    expect((await call("developer", "POST", "", asked, "http-use")).body.useId).toBe(registered.body.useId);
+    expect(await call("developer", "POST", "", { ...asked, materiality: { level: "low", rationale: "Changed" } }, "http-use")).toMatchObject({ status: 409, body: { error: "idempotency_conflict" } });
+    expect(await call("viewer", "POST", "", asked)).toMatchObject({ status: 404 });
+
+    await new Promise(resolve => setTimeout(resolve, 5));
+    const from = new Date(Date.now() - 1).toISOString();
+    const seen = { ...observation(wall), window: { from, to: new Date().toISOString() } };
+    const measured = await call("monitor", "POST", `${path}/observations`, seen);
+    expect(measured).toMatchObject({ status: 201, body: { outcome: "within_thresholds" } });
+    const decision = { observationId: measured.body.observationId, evidenceExpiresAt: wall.at(240), nextReviewAt: wall.at(120), statement: "Synthetic decision" };
+    expect(await call("second", "POST", `${path}/validations`, decision)).toMatchObject({ status: 409, body: { reason: "named_validator_required" } });
+    expect(await call("validator", "POST", `${path}/validations`, decision)).toMatchObject({ status: 201, body: { status: "active" } });
+    const planned = await call("admin", "POST", `${path}/releases`, { receiptId: version.receiptId, claim: "Synthetic ranking", scheduledFor: new Date().toISOString() });
+    expect(await call("admin", "POST", `/releases/${planned.body.releaseId}/issue`)).toMatchObject({ status: 200, body: { status: "released" } });
+
+    const shown = () => call("viewer", "POST", `${path}/presentations`, { requestedUse: LENDING });
+    expect(await shown()).toMatchObject({ status: 200, body: { status: "current", claim: "Synthetic ranking", valueKind: "estimated" } });
+    expect((await call("viewer", "POST", `${path}/presentations`, { requestedUse: "Set synthetic retail prices" })).body).toEqual({ status: "out_of_scope", flagId: expect.any(String) });
+    const read = [await call("viewer", "GET", path), await call("viewer", "GET", "")];
+    expect(read[0]).toMatchObject({ status: 200, body: { status: "active", outOfScopeFlags: 1, detail: null } });
+    for (const secret of ["RESTRICTED", personId(LENDER, "validator")]) expect(JSON.stringify(read)).not.toContain(secret);
+
+    expect(await call("developer", "POST", `${path}/suspensions`, { reason: "Synthetic withdrawal" })).toMatchObject({ status: 201, body: { status: "suspended" } });
+    expect((await shown()).body).toEqual({ status: "withheld", reason: "suspended" });
+    expect(await call("second", "POST", `${path}/reinstatements`, decision)).toMatchObject({ status: 409, body: { reason: "remediation_required" } });
+    expect(await call("developer", "POST", `${path}/remediations`, { statement: "Synthetic fix", sourceBaselines: [] })).toMatchObject({ status: 201 });
+    expect(await call("owner", "POST", `${path}/dissents`, { statement: "Synthetic objection" })).toMatchObject({ status: 201 });
+    expect(await call("developer", "POST", `${path}/suspensions`, { reason: "x", status: "active" })).toMatchObject({ status: 400 });
+    expect(await call("developer", "GET", `/${randomUUID()}`)).toMatchObject({ status: 404 });
   });
 
   it("refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself", async () => {

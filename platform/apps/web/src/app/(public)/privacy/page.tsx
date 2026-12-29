@@ -131,6 +131,16 @@ export default function PrivacyPage() {
 </div>
 </section>
 
+<section className="sec" id="your-request" aria-labelledby="req">
+<div className="wrap">
+<h2 id="req" className="h3">See, correct or delete your own data</h2>
+<div className="g2" style={{marginTop: "16px"}}>
+<div className="card"><h3 className="b" style={{fontSize: "17px"}}>What you can do yourself</h3><ul className="sm" style={{marginTop: "8px", paddingLeft: "18px", listStyle: "disc"}}><li>Clear this site’s data in your browser. That removes what the examples keep there.</li><li>In <Link href="/workspace/personal">My workspace</Link>, where this site offers it, open a saved run and erase its figures.</li></ul></div>
+<div className="card"><h3 className="b" style={{fontSize: "17px"}}>Ask GeFi</h3><p className="sm" style={{marginTop: "8px"}}>Choose “A privacy question” on the <Link href="/contact?topic=privacy">contact form</Link>. Sending it deletes nothing. If the form says it isn’t connected, your request was not forwarded, so keep a copy of your text. A direct contact address: <PendingFact id="direct-contact" /></p><p className="sm" style={{marginTop: "8px"}}>If you get a request number, keep it. An email address alone does not prove who you are. The full procedure: <PendingFact id="privacy-policy" /></p></div>
+</div>
+</div>
+</section>
+
 <section className="sec" id="retention" aria-labelledby="ret">
 <div className="wrap g2" style={{gap: "40px"}}>
 <div>
@@ -195,7 +205,7 @@ return (
 <p className="sm mu" style={{marginTop: "4px"}}>The full capability table is in the demo workspace, next to fictional sample records.</p>
 <div className="row" style={{marginTop: "12px"}}><Link className="btn" href="/programme#h-truth">Open the capability table in the demo workspace</Link></div>
 </div>
-<div className="row" style={{marginTop: "24px"}}><Link className="btn" href="/legal#open-items">See what’s not confirmed yet</Link><Link className="btn q" href="/contact">Ask a privacy question</Link></div>
+<div className="row" style={{marginTop: "24px"}}><Link className="btn" href="/legal#open-items">See what’s not confirmed yet</Link><Link className="btn q" href="/contact?topic=privacy">Ask a privacy question</Link></div>
 </div>
 </section>
 

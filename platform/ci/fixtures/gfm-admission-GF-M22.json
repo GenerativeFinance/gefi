@@ -1,0 +1,427 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M22",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-accretion-dilution",
+    "modelVersionId": "accretion-dilution-1_0_0",
+    "module": "gefi_quant.accretion_dilution",
+    "path": "services/quant-engine/gefi_quant/accretion_dilution.py",
+    "version": "accretion-dilution-1.0.0",
+    "entry": "gefi_quant.accretion_dilution.accretion_dilution",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-accretion_dilution",
+      "sha256": "225488b0ff69298bc472c569849ce058cf42d8f23805405adf7c74f1ec48b408",
+      "mediaType": "text/x-python",
+      "bytes": 2322
+    }
+  },
+  "source": {
+    "revision": "72835f550adfe019ff4535e716963b2da5a428a6",
+    "digest": "6a2dfb04e872dc434c48e56cd753e9fc9845ba1b78cfc0e1f89d2d4c9c07787b"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "f77cb4f867a7b2925aa2a92d6e33bc8ee23c16d7212e8cc4e3681dab741f8909",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-accretion-dilution",
+      "modelVersionId": "accretion-dilution-1_0_0",
+      "sourceRevision": "72835f550adfe019ff4535e716963b2da5a428a6",
+      "sourceDigest": "6a2dfb04e872dc434c48e56cd753e9fc9845ba1b78cfc0e1f89d2d4c9c07787b",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-accretion_dilution",
+        "sha256": "225488b0ff69298bc472c569849ce058cf42d8f23805405adf7c74f1ec48b408",
+        "mediaType": "text/x-python",
+        "bytes": 2322
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M22",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M22",
+        "experimentVersion": "v1",
+        "protocolSha256": "c1cbb5c3e19845129d1b2306d1111fad27a21a1d82d7096d533f718da9174c95",
+        "populationInputSha256": "ab40f2902a1cae28e7fd1434bcac791faaa3f84fedfdea9559419b1657cdceb3",
+        "population": [
+          "cash-deal",
+          "stock-deal",
+          "mixed-deal",
+          "stub-period-dilution",
+          "zero-baseline",
+          "negative-baseline",
+          "blocked-funding",
+          "extra-field"
+        ],
+        "referencePlanId": "accretion-dilution-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.accretion_dilution",
+          "path": "services/quant-engine/gefi_quant/accretion_dilution.py",
+          "version": "accretion-dilution-1.0.0",
+          "entry": "gefi_quant.accretion_dilution.accretion_dilution",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_experiments.py",
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "dependencies": [
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M22",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "f77cb4f867a7b2925aa2a92d6e33bc8ee23c16d7212e8cc4e3681dab741f8909",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 33,
+        "description": "Every hand-derived check of the frozen accretion-dilution reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "eps-reconciliation-residual-max",
+        "metricId": "eps-reconciliation-residual-max",
+        "unit": "USD minor units per unit",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |pro forma EPS - pro forma net income / weighted units| and |change - (pro forma - standalone)| over computed cases, exact rationals"
+      },
+      {
+        "id": "break-even-error-max",
+        "metricId": "break-even-error-max",
+        "unit": "USD minor units per unit",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |EPS after adding the reported break-even synergy - standalone EPS| over computed non-baseline-zero cases, exact rationals"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "b9c4d0fcb3fe9ff2d4756b23ab0eb993cbdb154cc5d8b73a05c3bf4914343607",
+  "attempt": {
+    "id": "GF-M22-attempt-1",
+    "runId": "GF-M22",
+    "manifestId": "f77cb4f867a7b2925aa2a92d6e33bc8ee23c16d7212e8cc4e3681dab741f8909",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T11:37:27.560Z"
+  },
+  "receipt": {
+    "id": "GF-M22-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M22",
+    "attemptId": "GF-M22-attempt-1",
+    "manifestId": "f77cb4f867a7b2925aa2a92d6e33bc8ee23c16d7212e8cc4e3681dab741f8909",
+    "modelVersionId": "accretion-dilution-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M22",
+      "sha256": "93d2bf5c8c12e0f0b12126e9c9022fb44380d81a4ce042577c5e96103d87d0ed",
+      "mediaType": "application/json",
+      "bytes": 4976
+    },
+    "createdAt": "2026-12-27T11:37:44.546Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M22-result-1",
+    "experimentId": "GF-M22",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M22",
+      "status": "passed",
+      "sourceRevision": "72835f550adfe019ff4535e716963b2da5a428a6"
+    },
+    "attemptId": "GF-M22-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "f77cb4f867a7b2925aa2a92d6e33bc8ee23c16d7212e8cc4e3681dab741f8909",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "fe7b0297970bb66b56d14c839b28fb9bc7c3f9a4da0cbd7af5f9264aea46b796",
+    "criteriaDigest": "b9c4d0fcb3fe9ff2d4756b23ab0eb993cbdb154cc5d8b73a05c3bf4914343607",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 33,
+        "unit": "checks",
+        "denominator": 33,
+        "interval": null
+      },
+      {
+        "id": "eps-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units per unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "break-even-error-max",
+        "value": 0,
+        "unit": "USD minor units per unit",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "sensitivity-table-points",
+        "value": 15,
+        "unit": "points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "noninterpretable-percentage-count",
+        "value": 2,
+        "unit": "cases",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 29,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M22-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T11:37:27.560Z",
+    "completedAt": "2026-12-27T11:37:44.546Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M22",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M22-attempt-1",
+    "status": "passed",
+    "sourceRevision": "72835f550adfe019ff4535e716963b2da5a428a6",
+    "manifestId": "f77cb4f867a7b2925aa2a92d6e33bc8ee23c16d7212e8cc4e3681dab741f8909",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "fe7b0297970bb66b56d14c839b28fb9bc7c3f9a4da0cbd7af5f9264aea46b796",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 33,
+        "description": "Every hand-derived check of the frozen accretion-dilution reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "eps-reconciliation-residual-max",
+        "metricId": "eps-reconciliation-residual-max",
+        "unit": "USD minor units per unit",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |pro forma EPS - pro forma net income / weighted units| and |change - (pro forma - standalone)| over computed cases, exact rationals"
+      },
+      {
+        "id": "break-even-error-max",
+        "metricId": "break-even-error-max",
+        "unit": "USD minor units per unit",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |EPS after adding the reported break-even synergy - standalone EPS| over computed non-baseline-zero cases, exact rationals"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 33,
+        "unit": "checks",
+        "denominator": 33,
+        "interval": null
+      },
+      {
+        "id": "eps-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units per unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "break-even-error-max",
+        "value": 0,
+        "unit": "USD minor units per unit",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "sensitivity-table-points",
+        "value": 15,
+        "unit": "points",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "noninterpretable-percentage-count",
+        "value": 2,
+        "unit": "cases",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 29,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "93d2bf5c8c12e0f0b12126e9c9022fb44380d81a4ce042577c5e96103d87d0ed"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M22.json",
+    "sha256": "93d2bf5c8c12e0f0b12126e9c9022fb44380d81a4ce042577c5e96103d87d0ed",
+    "bytes": 4976,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M22\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 135,\n  \"modelDefinitionId\": \"model-accretion-dilution\",\n  \"protocolSha256\": \"c1cbb5c3e19845129d1b2306d1111fad27a21a1d82d7096d533f718da9174c95\",\n  \"population\": {\n    \"study\": \"accretion-dilution-2026-12-04\",\n    \"inputSha256\": \"ab40f2902a1cae28e7fd1434bcac791faaa3f84fedfdea9559419b1657cdceb3\",\n    \"referenceCases\": 8,\n    \"modelExecutions\": 29\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of accretion-dilution-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 33,\n      \"description\": \"Every hand-derived check of the frozen accretion-dilution reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"eps-reconciliation-residual-max\",\n      \"metricId\": \"eps-reconciliation-residual-max\",\n      \"unit\": \"USD minor units per unit\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max |pro forma EPS - pro forma net income / weighted units| and |change - (pro forma - standalone)| over computed cases, exact rationals\"\n    },\n    {\n      \"id\": \"break-even-error-max\",\n      \"metricId\": \"break-even-error-max\",\n      \"unit\": \"USD minor units per unit\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max |EPS after adding the reported break-even synergy - standalone EPS| over computed non-baseline-zero cases, exact rationals\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"eps-reconciliation-residual-max\": \"passed\",\n    \"break-even-error-max\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_experiments.py\",\n    \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 33.0,\n      \"unit\": \"checks\",\n      \"denominator\": 33,\n      \"interval\": null\n    },\n    {\n      \"id\": \"eps-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units per unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"break-even-error-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units per unit\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"sensitivity-table-points\",\n      \"value\": 15.0,\n      \"unit\": \"points\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"noninterpretable-percentage-count\",\n      \"value\": 2.0,\n      \"unit\": \"cases\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 29,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

@@ -20,7 +20,7 @@ The frontend renders its demo workspace with its current source data. To enable 
 
 ### Size of the server code
 
-Cloudflare Pages refuses server code over 25 MiB. Its check on GitHub then only says "Build failed"; the reason is in the Pages build log. After the build command, Cloudflare bundles `_worker.js/index.js` once more without shortening it, which adds about a sixth to a large file, and uploads the other modules of that folder unchanged. `scripts/package-pages.mjs` therefore writes a one-line `index.js` that hands over to `server.js`. It prints the size and stops the build when the code is over the limit.
+Cloudflare Pages refuses server code over 25 MiB. Its check on GitHub then only says "Build failed"; the reason is in the Pages build log. After the build command, Cloudflare bundles `_worker.js/index.js` once more without shortening it, which adds about a sixth to a large file, and uploads the other modules of that folder unchanged. `scripts/package-pages.mjs` therefore writes a one-line `index.js` that hands over to `server.js`. It prints the size, warns above 23.5 MiB and stops the build when the code is over the limit.
 
 To measure what Cloudflare receives, run this in `platform/` after `build:pages`. The size of the output file is what counts.
 
@@ -28,7 +28,9 @@ To measure what Cloudflare receives, run this in `platform/` after `build:pages`
 apps/web/node_modules/.bin/wrangler pages functions build --build-output-directory apps/web/.pages --outfile /tmp/pages.bundle --compatibility-date=2026-12-01 --compatibility-flags=nodejs_compat --compatibility-flags=fetch_redirect_error
 ```
 
-On 26 December 2026 that was 20.4 MiB, with the data of the 92 model pages.
+On 29 December 2026 that was 16.7 MiB, with 208 pages.
+
+The same script compresses every stored JSON record over 8 KB in the server code (`scripts/pack-records.mjs`), which saves 5.6 MiB. A page unpacks its record when it first loads it, so the pages and their figures stay the same. Only the Cloudflare package changes, not the container image.
 
 For every page, Next.js lists the client components that the page can load (`page_client-reference-manifest.js`), and most entries are the same on every page. `patches/@opennextjs__cloudflare@1.20.19.patch` stores each entry once, which saves 4.4 MiB. Check that patch when the adapter is updated.
 

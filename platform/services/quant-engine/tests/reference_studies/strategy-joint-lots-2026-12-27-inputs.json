@@ -1,0 +1,2067 @@
+{
+ "profile": "strategy-joint-lots-2026-12-27",
+ "module": "strategy_joint_lots",
+ "entry": "construct_joint_lots",
+ "cases": [
+  {
+   "id": "two_assets_and_a_gross_limit",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "0.5",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "5000",
+        "lotSize": 20,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "0.6",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "0.6",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0.01"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Every lot is a tenth of the portfolio of 1,000,000. One tenth-weight w of A adds 0.09w - 0.04w^2 after its cost of 1%, and of B 0.04w - 0.04w^2. A at 0.4 (0.0296) and B at 0.2 (0.0064) use the gross limit of 0.6. A at 0.3 with B at 0.3 gives 0.0318. Five by five points, three of them above 0.6. Cost: 1% of 600,000.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 40
+    },
+    {
+     "path": "targets.1.targetShares",
+     "expected": 40
+    },
+    {
+     "path": "objective.net",
+     "expected": {
+      "numerator": "9",
+      "denominator": "250"
+     }
+    },
+    {
+     "path": "objective.expectedAlpha",
+     "expected": {
+      "numerator": "1",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "objective.annualisedVariance",
+     "expected": {
+      "numerator": "1",
+      "denominator": "125"
+     }
+    },
+    {
+     "path": "costs.costChargedMinor",
+     "expected": {
+      "numerator": "6000",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "objective.postCostCashMinor",
+     "expected": {
+      "numerator": "394000",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "objective.oneWayTurnover",
+     "expected": {
+      "numerator": "3",
+      "denominator": "10"
+     }
+    },
+    {
+     "path": "search.candidateCount",
+     "expected": "25"
+    },
+    {
+     "path": "search.feasibleCandidates",
+     "expected": 22
+    },
+    {
+     "path": "search.rejections.gross",
+     "expected": 3
+    }
+   ]
+  },
+  {
+   "id": "perfect_hedge_with_a_short_position",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "0",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "-0.4",
+       "B": "-0.4"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "5"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0.04"
+      ],
+      [
+       "0.04",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Both assets move together, so holding 0.4 of A and -0.4 of B has no risk. It keeps the whole score of A: 0.1 * 0.4 = 0.04. A alone at 0.4 would lose 5 * 0.04 * 0.16 = 0.032 of it.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 40
+    },
+    {
+     "path": "targets.1.targetShares",
+     "expected": -40
+    },
+    {
+     "path": "objective.net",
+     "expected": {
+      "numerator": "1",
+      "denominator": "25"
+     }
+    },
+    {
+     "path": "objective.annualisedVariance",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "objective.preCostCashMinor",
+     "expected": {
+      "numerator": "1000000",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "equal_assets_take_the_first_in_order",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "0.1",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "0.1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Room for one lot of either. Both have the same result and turnover, so the list of shares that comes first is taken: 0 of A and 10 of B.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 0
+    },
+    {
+     "path": "targets.1.targetShares",
+     "expected": 10
+    },
+    {
+     "path": "objective.net",
+     "expected": {
+      "numerator": "6",
+      "denominator": "625"
+     }
+    }
+   ]
+  },
+  {
+   "id": "no_reason_to_trade_keeps_the_holding",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "0",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "0",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "20"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "10"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "0"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Score, risk and cost are zero, so every allowed point scores 0. The one without turnover is the present holding.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 20
+    },
+    {
+     "path": "targets.1.targetShares",
+     "expected": 10
+    },
+    {
+     "path": "objective.net",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "objective.oneWayTurnover",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "odd_holding_may_stay",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "0",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "7"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0"
+      },
+      "upper": {
+       "A": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "0"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0.01"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A"
+     ],
+     "covariance": [
+      [
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Seven shares are no whole lot of ten. Any trade costs money and brings nothing.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 7
+    },
+    {
+     "path": "targets.0.tradeShares",
+     "expected": 0
+    },
+    {
+     "path": "objective.net",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "search.domainByAsset.0.includeHeld",
+     "expected": true
+    },
+    {
+     "path": "search.candidateCount",
+     "expected": "6"
+    }
+   ]
+  },
+  {
+   "id": "old_signal_freezes_the_position",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-20",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "20"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "0.5",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "0.5",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The signal of A is ten days old and five are allowed. A stays at 20 shares, a fifth of the portfolio, and uses gross limit and risk. B gets the rest: 0.3. Score 0.03, risk 0.04 * (0.04 + 0.09) = 0.0052.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 20
+    },
+    {
+     "path": "targets.1.targetShares",
+     "expected": 30
+    },
+    {
+     "path": "objective.net",
+     "expected": {
+      "numerator": "31",
+      "denominator": "1250"
+     }
+    },
+    {
+     "path": "signalEligibility.0.status",
+     "expected": "stale_signal"
+    },
+    {
+     "path": "objective.expectedAlpha",
+     "expected": {
+      "numerator": "3",
+      "denominator": "100"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tiers_and_impact",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0.4"
+      },
+      "upper": {
+       "A": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "100"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": "0.1",
+       "marginalRate": "0.001"
+      },
+      {
+       "upToParticipation": null,
+       "marginalRate": "0.01"
+      }
+     ],
+     "impactCoefficient": "0.02",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A"
+     ],
+     "covariance": [
+      [
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Only 40 shares are allowed. A tenth of the volume of 100 is 10 shares at 0.1%: 100. The other 30 at 1%: 3000. Impact 0.02 * 10000 * 40^2 / 100 = 3200.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 40
+    },
+    {
+     "path": "costs.assets.0.tierCostMinor",
+     "expected": {
+      "numerator": "3100",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "costs.assets.0.impactCostMinor",
+     "expected": {
+      "numerator": "3200",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "costs.costChargedMinor",
+     "expected": {
+      "numerator": "6300",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "objective.postCostCashMinor",
+     "expected": {
+      "numerator": "593700",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trade_limit_in_shares",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0"
+      },
+      "upper": {
+       "A": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A"
+     ],
+     "covariance": [
+      [
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "25"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "At most 25 shares may be traded, so two lots of ten.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "targets.0.targetShares",
+     "expected": 20
+    },
+    {
+     "path": "constraints.residuals.byAsset.0.liquiditySlackShares",
+     "expected": 5
+    },
+    {
+     "path": "search.candidateCount",
+     "expected": "3"
+    }
+   ]
+  },
+  {
+   "id": "cost_leaves_too_little_cash",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0.4"
+      },
+      "upper": {
+       "A": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0.01"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A"
+     ],
+     "covariance": [
+      [
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000"
+     },
+     "minPostCostCashMinor": "596001"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The only point leaves 600,000 less 4,000 of cost. That is one unit short.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "infeasible"
+    },
+    {
+     "path": "targets",
+     "expected": null
+    },
+    {
+     "path": "search.rejections.post_cost_cash",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "turnover_too_large",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0.4"
+      },
+      "upper": {
+       "A": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A"
+     ],
+     "covariance": [
+      [
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "0.19",
+     "maxTradeShares": {
+      "A": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Buying 0.4 is a one-way turnover of 0.2.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "infeasible"
+    },
+    {
+     "path": "search.rejections.turnover",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "too_many_points",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 24,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Five by five points against a limit of 24.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable"
+    },
+    {
+     "path": "reason",
+     "expected": "JOINT_CANDIDATE_LIMIT"
+    },
+    {
+     "path": "search.enumeratedCandidates",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "no_usable_signal",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "No asset has a signal.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable"
+    },
+    {
+     "path": "reason",
+     "expected": "NO_ELIGIBLE_SIGNAL"
+    }
+   ]
+  },
+  {
+   "id": "covariance_that_cannot_exist_rejected",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0.05"
+      ],
+      [
+       "0.05",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "A correlation of 1.25 is impossible.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "COVARIANCE_NOT_PSD"
+    }
+   ]
+  },
+  {
+   "id": "signal_from_the_future_rejected",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-07-01",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "1",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "1",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The signal is dated after the decision.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "LOOK_AHEAD"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "construction": {
+     "decisionDate": "2026-06-30",
+     "signalPolicy": {
+      "horizonDays": 30,
+      "maxSignalAgeDays": 5
+     },
+     "signals": [
+      {
+       "assetId": "A",
+       "score": "1",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      },
+      {
+       "assetId": "B",
+       "score": "0.5",
+       "asOf": "2026-06-29",
+       "horizonDays": 30
+      }
+     ],
+     "portfolio": {
+      "currency": "USD",
+      "navMinor": "1000000",
+      "positions": [
+       {
+        "assetId": "A",
+        "priceMinor": "10000",
+        "lotSize": 10,
+        "currentShares": "0"
+       },
+       {
+        "assetId": "B",
+        "priceMinor": "5000",
+        "lotSize": 20,
+        "currentShares": "0"
+       }
+      ]
+     },
+     "riskModel": {
+      "modelId": "example-volatility",
+      "version": "1",
+      "annualisedVol": {
+       "A": "0.2",
+       "B": "0.2"
+      }
+     },
+     "targetGross": "0.6",
+     "constraints": {
+      "lower": {
+       "A": "0",
+       "B": "0"
+      },
+      "upper": {
+       "A": "0.4",
+       "B": "0.4"
+      },
+      "maxGross": "0.6",
+      "minNet": "-1",
+      "maxNet": "1"
+     },
+     "costModel": {
+      "modelId": "example-volume",
+      "version": "1",
+      "proportionalRate": "0",
+      "impactCoefficient": "0",
+      "advShares": {
+       "A": "1000",
+       "B": "1000"
+      }
+     },
+     "objective": {
+      "alphaScale": "0.1",
+      "riskAversion": "1"
+     },
+     "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+     "modelId": "example-cost",
+     "version": "1",
+     "tiers": [
+      {
+       "upToParticipation": null,
+       "marginalRate": "0.01"
+      }
+     ],
+     "impactCoefficient": "0",
+     "impactExponent": "2"
+    },
+    "covarianceModel": {
+     "modelId": "example-covariance",
+     "version": "1",
+     "asOf": "2026-06-29",
+     "assetIds": [
+      "A",
+      "B"
+     ],
+     "covariance": [
+      [
+       "0.04",
+       "0"
+      ],
+      [
+       "0",
+       "0.04"
+      ]
+     ]
+    },
+    "jointPolicy": {
+     "maxJointCandidates": 20000,
+     "maxOneWayTurnover": "1",
+     "maxTradeShares": {
+      "A": "1000",
+      "B": "1000"
+     },
+     "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this calculation.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

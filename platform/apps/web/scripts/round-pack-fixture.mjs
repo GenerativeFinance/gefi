@@ -2,6 +2,7 @@
 // venture round pack and evidence review browser checks (#1292, #1294, #1295).
 // The three model versions are admitted from actual evidence: the admission bundles `python3 ci/run.py financial` writes.
 // Fixture identities only: the bearer tokens below resolve through a fixture verifier, never a real identity provider.
+// The URL names an administrator, for the set-up. The API signs in as gefi_app, so the server must accept that role too.
 //   GEFI_PACK_DATABASE_URL=postgres://…/empty GEFI_PACK_PYTHON=/usr/bin/python3 GEFI_PACK_ADMISSIONS=<gfm-admissions dir> \
 //   GEFI_PACK_API_PORT=8787 pnpm --dir platform/apps/api exec tsx ../web/scripts/round-pack-fixture.mjs
 import assert from "node:assert/strict";
@@ -26,6 +27,7 @@ const { valuationOptionsFromEnvironment } = await load("apps/api/src/valuation-p
 const { createRegistryModelVersions } = await load("apps/api/src/registry-model-versions.ts");
 const { resolveProjectGrants } = await load("apps/api/src/project-admission.ts");
 const { postgresRepository } = await load("packages/db/src/repository.ts");
+const { DATABASE_ROLES } = await load("packages/db/src/row-level-security.ts");
 const { validateRegistry } = await load("packages/schemas/src/domain/models.ts");
 const catalogue = JSON.parse(readFileSync(resolve(platform, "packages/schemas/src/domain/catalogue.v1.json"), "utf8"));
 
@@ -48,6 +50,15 @@ const ROLES = { analyst: "owner", partner: "reviewer", second: "reviewer", reade
 export const NEWCOMER = { name: "newcomer", email: "newcomer@example.test", subject: "google|7099" };
 const VERSIONS = [["GF-M31", "startup-1_0_0"], ["GF-M32", "vc-valuation-1_0_0"], ["GF-M38", "runway-1_0_0"]];
 
+/** Fails unless row-level security binds this connection's role. */
+async function assertRestricted(url) {
+  const app = postgres(url, { max: 1, onnotice: () => {} });
+  try {
+    const [role] = await app`select current_user as name, rolsuper or rolbypassrls as free from pg_roles where rolname = current_user`;
+    assert.deepEqual({ ...role }, { name: DATABASE_ROLES.application, free: false }, "the API must run as the restricted role");
+  } finally { await app.end(); }
+}
+
 /** `mode: "staging"` serves the same project with the synthetic-data notice required (#1293); people then sign in with `signIn`. */
 export async function startRoundPackApi({ databaseUrl, python, admissions, port = 0, mode = "demo" }) {
   assert.ok(databaseUrl && python && admissions, "database URL, absolute Python path and admission bundle directory are required");
@@ -65,7 +76,12 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
     } };
   const sql = postgres(databaseUrl, { onnotice: () => {} });
   await migrate(drizzle(sql), { migrationsFolder: resolve(platform, "packages/db/drizzle") });
-  const repository = postgresRepository(databaseUrl);
+  // The API gets the role it has in production, so row-level security applies. The operator's own steps keep the given one.
+  await sql.unsafe(readFileSync(resolve(platform, "packages/db/scripts/setup-database-roles.sql"), "utf8"));
+  const restricted = new URL(databaseUrl);
+  restricted.username = DATABASE_ROLES.application;
+  await assertRestricted(restricted.href);
+  const repository = postgresRepository(restricted.href);
   const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: python });
   const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: platform });
   const app = createApp(repository, ids.org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);

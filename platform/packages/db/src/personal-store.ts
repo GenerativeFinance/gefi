@@ -4,6 +4,7 @@
 // The owner's decision of 25 Dec 2026 keeps these rows in the deployment's partition, keyed by the verified identity and
 // visible to no organisation member. Counsel has not reviewed that decision. Stored report drafts and erasing a run
 // follow the owner's answers 4 and 5 of the same day, which counsel has not reviewed either.
+import type { Admission } from "./admission";
 import type { MemoryAudit } from "./index";
 
 export type PersonalWorkspaceRow = {
@@ -109,7 +110,7 @@ export type PersonalState = {
   auditEvents: MemoryAudit[];
 };
 
-export type PersonalUnitOfWork = <T>(tenantId: string | null, caller: PersonalCaller, work: (state: PersonalState) => Promise<T>) => Promise<T>;
+export type PersonalUnitOfWork = <T>(tenantId: string | null, caller: PersonalCaller, work: (state: PersonalState) => Promise<T>, admission?: Admission) => Promise<T>;
 
 /** Errors the personal unit of work throws; each rolls the whole transaction back. */
 export const PERSONAL_STORE_ERRORS = [

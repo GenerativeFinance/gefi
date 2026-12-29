@@ -39,7 +39,7 @@ const PERSONAL = ["GET /v1/personal/workspace", "POST /v1/personal/workspace", "
   "POST /v1/personal/sessions", "POST /v1/personal/sessions/current/revocations",
   "POST /v1/personal/reports", "GET /v1/personal/reports", "GET /v1/personal/reports/:reportId", "POST /v1/personal/reports/:reportId/versions",
   "POST /v1/personal/reports/:reportId/versions/:version/self-check", "GET /v1/personal/reports/:reportId/versions/:version/export",
-  "POST /v1/personal/runs/:runId/erasure"];
+  "POST /v1/personal/runs/:runId/erasure", "GET /v1/personal/activity"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
   "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "GET /v1/browser-sessions/current", "POST /v1/browser-sessions/current/acknowledgements", "POST /v1/users/:userId/browser-sessions/revocations",
@@ -72,7 +72,7 @@ const TENANT = [
   "GET /v1/audit-exports", "POST /v1/audit-exports", "POST /v1/audit-exports/grants", "POST /v1/audit-exports/grants/:grantId/revocation", "POST /v1/audit-exports/protections", "POST /v1/audit-exports/:exportId/pages",
   "GET /v1/projects/:projectId/dataset-uploads", "GET /v1/projects/:projectId/dataset-uploads/:uploadId/rows", "POST /v1/projects/:projectId/dataset-uploads", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/parts/:number", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/completion", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/checks", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/reviews", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/withdrawal", "POST /v1/projects/:projectId/dataset-uploads/expirations",
   "GET /v1/projects/:projectId/control-register", "GET /v1/projects/:projectId/control-register/audit", "POST /v1/projects/:projectId/control-register/obligations", "POST /v1/projects/:projectId/control-register/controls", "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence", "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence-withdrawals", "POST /v1/projects/:projectId/control-register/controls/:controlId/tests", "POST /v1/projects/:projectId/control-register/controls/:controlId/exceptions", "POST /v1/projects/:projectId/control-register/controls/:controlId/case-steps", "POST /v1/projects/:projectId/control-register/readers/:userId",
-  "GET /v1/projects/:projectId/funding/shortlist", "GET /v1/projects/:projectId/funding/applications/:applicationId", "GET /v1/projects/:projectId/funding/applications/:applicationId/audit", "GET /v1/projects/:projectId/funding/applications/:applicationId/review-copy", "POST /v1/projects/:projectId/funding/applications", "POST /v1/projects/:projectId/funding/applications/:applicationId/notices", "POST /v1/projects/:projectId/funding/applications/:applicationId/reviews", "POST /v1/projects/:projectId/funding/applications/:applicationId/exports", "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal", "POST /v1/projects/:projectId/funding/applications/:applicationId/submissions", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligations", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events",
+  "GET /v1/projects/:projectId/funding/shortlist", "GET /v1/projects/:projectId/funding/applications/:applicationId", "GET /v1/projects/:projectId/funding/applications/:applicationId/audit", "GET /v1/projects/:projectId/funding/applications/:applicationId/review-copy", "GET /v1/projects/:projectId/funding/applications/:applicationId/working-copy", "POST /v1/projects/:projectId/funding/applications", "POST /v1/projects/:projectId/funding/applications/:applicationId/notices", "POST /v1/projects/:projectId/funding/applications/:applicationId/reviews", "POST /v1/projects/:projectId/funding/applications/:applicationId/exports", "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal", "POST /v1/projects/:projectId/funding/applications/:applicationId/submissions", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligations", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events",
   "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies", "GET /v1/report-copies", "POST /v1/report-copies/:copyId/openings", "POST /v1/report-copies/:copyId/acknowledgment",
   "GET /v1/financial/cash-runs/:id/historical", "POST /v1/financial/cash-runs/:id/replays",
   "GET /v1/financial/cash-runs/:id/replays/:replayId",
@@ -98,10 +98,14 @@ const TENANT = [
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
   "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations", "POST /v1/access-reviews",
-  "GET /v1/access-changes", "POST /v1/access-changes", "POST /v1/access-changes/trials", "GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/:elevationId/decisions", "POST /v1/access-elevations/:elevationId/end",
+  "GET /v1/open-work", "GET /v1/access-changes", "POST /v1/access-changes", "POST /v1/access-changes/trials", "GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/:elevationId/decisions", "POST /v1/access-elevations/:elevationId/end",
   "POST /v1/mcp", "GET /v1/agent/receipts", "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",
+  "GET /v1/projects/:projectId/model-uses", "POST /v1/projects/:projectId/model-uses", "POST /v1/projects/:projectId/model-uses/thresholds",
+  "GET /v1/projects/:projectId/model-uses/:id", "POST /v1/projects/:projectId/model-uses/releases/:id/issue",
+  ...["observations", "releases", "validations", "reinstatements", "suspensions", "remediations", "dissents", "presentations"]
+    .map(action => `POST /v1/projects/:projectId/model-uses/:id/${action}`),
 ];
 
 const orgA = randomUUID(), orgB = randomUUID(), userA = randomUUID(), userB = randomUUID();

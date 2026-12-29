@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import importlib.util
+from itertools import product
 import json
 from pathlib import Path
 import sys
@@ -11,8 +12,9 @@ from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
 PLATFORM=Path(__file__).resolve().parents[2]
 ENGINE=PLATFORM/'services/quant-engine'
-sys.path.insert(0,str(ENGINE))
+sys.path[:0]=[str(ENGINE),str(PLATFORM/'evaluation')]
 from gefi_quant.cash import NumericalError
+from gfm_measures.gf_m75 import grid_input
 from gefi_quant.strategy_joint_lots import VERSION, construct_joint_lots
 
 
@@ -41,6 +43,28 @@ class JointLotDeclaration(unittest.TestCase):
                 observed=construct_joint_lots(request);self.output.validate(observed)
                 self.assertEqual(observed,case['output']);self.assertEqual(request,case['input'])
                 self.assertEqual(json.loads(json.dumps(observed,allow_nan=False)),observed)
+
+    def test_the_frozen_study_replays_exactly_and_conforms(self):
+        study=json.loads((ENGINE/'tests/reference_studies/strategy-joint-lots-2026-12-27-observed.json').read_bytes())
+        self.assertEqual((study['status'],len(study['cases'])),('passed',15))
+        for case in study['cases']:
+            with self.subTest(case=case['id']):
+                if 'errorCode' in case['observed']:
+                    with self.assertRaises(NumericalError) as refusal:construct_joint_lots(deepcopy(case['input']))
+                    self.assertEqual(refusal.exception.code,case['observed']['errorCode'])
+                else:
+                    self.input.validate(case['input']);self.output.validate(case['observed'])
+                    self.assertEqual(construct_joint_lots(deepcopy(case['input'])),case['observed'])
+
+    def test_the_registered_grid_conforms(self):
+        grid=json.loads((PLATFORM/'evaluation/gfm_protocols/plans/GF-M75.json').read_bytes())['population']['perturbationGrid']
+        base=json.loads((ENGINE/'tests/reference_studies/strategy-joint-lots-2026-12-27-inputs.json').read_bytes())['cases'][0]['input']
+        statuses=set()
+        for parts in product(grid['books'],grid['signals'],grid['limits'],grid['costs']):
+            with self.subTest(case=[part['id'] for part in parts]):
+                data=grid_input(base,grid,*parts);self.input.validate(data)
+                observed=construct_joint_lots(data);self.output.validate(observed);statuses.add(observed['computationStatus'])
+        self.assertEqual(statuses,{'computed','infeasible','unavailable'})
 
     def test_no_unsafe_json_numbers_and_integer_string_domain_counts(self):
         def inspect(value):
