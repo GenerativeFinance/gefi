@@ -47,6 +47,8 @@ def credit():
              'That input is refused as LOG_ODDS_OUT_OF_RANGE and gets no probability.')
     d['producer'] = producer('credit_oracle_missing_110', version, entry)
     d['evidence'] = {'historical': historical(parent), 'revised': revised(TESTS, scope), 'productAvailability': 'planned'}
+    d.update({**deepcopy(ACCOUNTABILITY), 'prohibitedUses': ['Approving, declining or pricing a loan without the review of a qualified person.',
+                                                              'Presenting the probability as validated for real borrowers.']})
     d['limitations'] = [scope, *d['limitations'], NOT_ACTIVATED]
     request = load(f'{parent}-example.json')['input']
     return d, {'scope': f'Observed {version} output on the authored synthetic {parent} example input. Not an independent oracle.',
