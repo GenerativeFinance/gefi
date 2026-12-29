@@ -41,8 +41,8 @@ export function movedFunding(date) {
   return output;
 }
 
-const stale = fixture("staleAllowed");
-const outputFor = (input) => JSON.stringify(input) === JSON.stringify(stale.request.input) || input.sourceObservedOn === stale.request.input.sourceObservedOn
+const stale = fixture("staleAllowed"), noBurn = fixture("zeroBurn");
+const outputFor = (input) => JSON.stringify(input) === JSON.stringify(noBurn.request.input) ? JSON.parse(noBurn.bytes).output : JSON.stringify(input) === JSON.stringify(stale.request.input) || input.sourceObservedOn === stale.request.input.sourceObservedOn
   ? JSON.parse(stale.bytes).output : movedFunding(input.funding[0].date);
 
 export function runwayOwner() {
