@@ -246,7 +246,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: null,
     evidence: "scripts/experiment-receipt-browser-check.mjs",
     environment: "committed example records",
-    operatorAction: "Experiment-result schemas and ingestion (#73) are closed; this page still reads committed example records, not a tenant's stored result.",
+    operatorAction: "Experiment-result schemas and ingestion (#73) are closed; without a link to a stored result this page reads committed example records. A run record's experiment history link opens the project's stored results here (#2313).",
   },
   {
     id: "shared-reflow",

@@ -103,8 +103,8 @@
   {
    "id": "actor_reference",
    "place": "PostgreSQL, organisation records",
-   "stores": ["*.user_id", "*.worker_subject", "verifier_admissions.subject", "*.actor_id", "*.created_by", "*.requested_by", "*.reviewer_ids", "*.revoked_by", "*.recorded_by", "*.registered_by", "organization_invitations.invited_by", "organization_invitations.accepted_by", "tool_changes.proposed_by", "tool_changes.reviewed_by", "release_authorizations.authorized_by", "transport_dispatch_grants.issued_by", "transport_dispatch_attempts.opened_by", "domain_model_activations.approved_by", "domain_model_uses.decision_owner", "domain_model_uses.developer", "domain_model_uses.validator", "domain_model_use_releases.scheduled_by", "domain_evidence_reviews.run_created_by", "domain_evidence_review_decisions.actor_role", "domain_evidence_review_decisions.actor_permissions", "domain_dataset_snapshot_sources.retrieved_by"],
-   "fields": ["internal user number or sign-in identity of who acted", "their role at that time"],
+   "stores": ["*.user_id", "*.worker_subject", "verifier_admissions.subject", "*.actor_id", "*.created_by", "*.requested_by", "*.reviewer_ids", "*.revoked_by", "*.recorded_by", "*.registered_by", "organization_invitations.invited_by", "organization_invitations.accepted_by", "tool_changes.proposed_by", "tool_changes.reviewed_by", "release_authorizations.authorized_by", "transport_dispatch_grants.issued_by", "transport_dispatch_attempts.opened_by", "domain_model_activations.approved_by", "domain_model_uses.decision_owner", "domain_model_uses.developer", "domain_model_uses.validator", "domain_model_use_releases.scheduled_by", "domain_evidence_reviews.run_created_by", "domain_evidence_review_decisions.actor_role", "domain_evidence_review_decisions.actor_permissions", "domain_dataset_snapshot_sources.retrieved_by", "domain_control_records.subject_id", "domain_control_records.outcome"],
+   "fields": ["internal user number or sign-in identity of who acted", "their role at that time", "who may see a control, and who owns it"],
    "legalRole": "not decided, counsel",
    "owner": "The organisation, through its administrator",
    "purpose": "Show who calculated, reviewed and approved a financial result",
@@ -175,7 +175,6 @@
   "participants.display_name": "An organisation in a federation round",
   "audit_events.subject_type": "A kind of record",
   "domain_evidence_reviews.subject_id": "The record under review",
-  "domain_control_records.subject_id": "The control",
   "domain_grant_records.subject_id": "The project, a call or a saved search",
   "domain_award_records.subject_id": "An application, a receipt, an expense, a charge or a report",
   "domain_sponsored_records.subject_id": "An offer or an amount",

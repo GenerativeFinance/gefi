@@ -1,5 +1,6 @@
 import type { MemoryStore, Repository } from "@gefi/db";
-import { authorize, digest, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
+import { z } from "zod";
+import { authorize, digest, Id, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult, evaluate } from "@gefi/schemas/domain/evidence";
 import { Attempt, OutputReceipt, RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { createDomainAccess, scopedDomainId, type VerifiedDomainPrincipal } from "./domain-access.js";
@@ -19,6 +20,17 @@ function priorResult(state: MemoryStore, access: Admission, scope: Scope, id: st
   const row = state.experimentResults.find(candidate => candidate.id === scopedDomainId(scope.projectId, id));
   if (!row) throw new Error("not_found");
   return ExperimentResult.parse(row.result);
+}
+
+export const ExperimentHistoryQuery = z.strictObject({ limit: z.coerce.number().int().min(1).max(100).default(20), after: Id.optional() });
+export type ExperimentHistoryQuery = z.infer<typeof ExperimentHistoryQuery>;
+
+/** In the order the results were stored. Two rows stored at the same time keep one order, by record ID. */
+function storedHistory(state: MemoryStore, access: Admission, scope: Scope, experimentId: string) {
+  authorize(access, scope, "evidence:read");
+  return state.experimentResults
+    .filter(row => row.projectId === scope.projectId && (row.result as { experimentId?: unknown }).experimentId === experimentId)
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1));
 }
 
 function checkOutcome(plan: ExperimentPlan, result: ExperimentResult) {
@@ -111,13 +123,19 @@ export function createExperimentEvidenceRepository(
     get(scope: Scope, id: string) {
       return transaction(async (state, access) => immutable(priorResult(state, access, scope, id)), scope.projectId);
     },
+    /** Every stored result of one experiment, oldest first. */
     history(scope: Scope, experimentId: string) {
+      return transaction(async (state, access) => storedHistory(state, access, scope, experimentId)
+        .map(({ result }) => immutable(ExperimentResult.parse(result))), scope.projectId);
+    },
+    /** #2313: one page of the same history, newest first. `after` is a result of this experiment and project, or nothing is found. */
+    historyPage(scope: Scope, experimentId: string, { limit, after }: ExperimentHistoryQuery) {
       return transaction(async (state, access) => {
-        authorize(access, scope, "evidence:read");
-        return state.experimentResults.filter(row => row.projectId === scope.projectId)
-          .map(row => ExperimentResult.parse(row.result))
-          .filter(result => result.experimentId === experimentId)
-          .map(result => immutable(result));
+        const rows = storedHistory(state, access, scope, experimentId).reverse();
+        const start = after === undefined ? 0 : rows.findIndex(row => row.id === scopedDomainId(scope.projectId, after)) + 1;
+        if (after !== undefined && start === 0) throw new Error("not_found");
+        const results = rows.slice(start, start + limit).map(({ result }) => immutable(ExperimentResult.parse(result)));
+        return { results, next: start + limit < rows.length ? results.at(-1)!.id : null };
       }, scope.projectId);
     },
     publication(scope: Scope, id: string, allow: NonNullable<RunManifestServices["approveArtifactRead"]>) {

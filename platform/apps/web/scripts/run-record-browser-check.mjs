@@ -86,6 +86,18 @@ try {
   await state(page, "G11-S10.failed").waitFor();
   assert.ok(await page.getByText("No output is stored for this run.").isVisible());
 
+  // #2313: the attempt opens its experiment's stored results from the service, and nothing stays when access ends.
+  await page.goto(href(passed.runId));
+  await pressKey(page, page.getByRole("link", { name: "Experiment history of attempt" }));
+  const history = page.getByTestId("experiment-history");
+  await history.getByText("This is the only stored result of this experiment in this project.").waitFor();
+  assert.ok((await page.getByTestId("opened-result").innerText()).includes(passed.receipt.manifestId));
+  await api.setGrant("analyst", api.grants.analyst.filter((permission) => permission !== "evidence:read"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.getByText("Not found or not shared with you.").waitFor();
+  assert.equal(await history.count(), 0);
+  await api.setGrant("analyst", api.grants.analyst);
+
   // Run again: a lost answer is retried under the same key and creates one run; the next press is a new request.
   await page.goto(href(passed.runId));
   const again = page.getByRole("button", { name: "Ask the owner to run again", exact: true });
