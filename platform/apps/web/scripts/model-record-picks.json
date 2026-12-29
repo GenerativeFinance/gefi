@@ -285,9 +285,9 @@
    "version": {
     "file": "credit-oracle-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Three versions were declared when this record was built. The recorded credit studies measured this one. The version credit-oracle-missing-1.0.0 changes only how an empty optional answer is treated, and credit-oracle-bounded-1.0.0 refuses inputs that are too large to calculate.",
+    "reason": "Four versions were declared when this record was built. The recorded credit studies measured this one. The version credit-oracle-missing-1.0.0 changes only how an empty optional answer is treated. The versions credit-oracle-bounded-1.0.0 and credit-oracle-missing-1.1.0 refuse inputs that are too large to calculate.",
     "measuredIn": ["platform/evaluation/protocols/gfm06-credit-calibration-v1.json", "platform/evaluation/protocols/gfm06-policy-threshold-sensitivity-v1.json"],
-    "others": ["credit-oracle-bounded-1.0.0.json", "credit-oracle-missing-1.0.0.json"]
+    "others": ["credit-oracle-bounded-1.0.0.json", "credit-oracle-missing-1.0.0.json", "credit-oracle-missing-1.1.0.json"]
    },
    "question": [
     {"kind":"readers"},
@@ -2238,9 +2238,9 @@
    "version": {
     "file": "trend-following-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The two recorded studies of this model measured this one. The newer version has the same signals and charges a cost on every trade, as a recorded decision of 24 December 2026 asks. No recorded study of the newer version was found.",
+    "reason": "Three versions were declared when this record was built. The two recorded studies of this model measured this one. Version 1.1.0 has the same signals and charges a cost on every trade, and version 1.2.0 also says when the newest price is too old, as recorded decisions of 24 December 2026 ask. No recorded study of the two newer versions was found.",
     "measuredIn": ["platform/evaluation/protocols/gfm51-trend-following-v1.json","platform/evaluation/protocols/gfm51-roll-development-v1.json"],
-    "others": ["trend-following-1.1.0.json"]
+    "others": ["trend-following-1.1.0.json", "trend-following-1.2.0.json"]
    },
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Charge trades caused by drift and contract rolls"},
    "question": [
@@ -2890,7 +2890,7 @@
    }
   },
   "GF-M63": {
-   "version": {"file":"futures-calendar-marks-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"futures-calendar-marks-1.0.0.json","chosenBy":"hand","reason":"Two versions were declared when this record was built, and they calculate different things. This one works out the gain or loss of a futures spread between two dates. The version calendar-spread-1.2.0 compares supplied prices of a futures or option spread with prices from supplied assumptions. The recorded replay on made-up prices measured this one, and no recorded study of the other version was found.","measuredIn":["platform/evaluation/protocols/gfm63-fixed-calendar-replay-v1.json"],"others":["calendar-spread-1.2.0.json"]},
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Refuse total variance that falls with expiry"},
    "question": [
     {"kind":"research","file":"platform/docs/financial/calendar-spread-optimizer-evaluation.md","quote":"Can a strictly time-valid, execution-aware model predict changes in the far-minus-near price of a specified pair of listed commodity futures, net of transaction costs, better than simple calendar/seasonality and carry-based baselines while respecting real contractual and margin constraints?"}
