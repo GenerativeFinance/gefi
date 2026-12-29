@@ -11,7 +11,7 @@ export const metadata = { title: "Organization activity — GeFi" };
 export default async function AdminActivityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const g06State = selectState(G06_SCREENS.activity, (await searchParams).state).key;
   return (
-    <Shell active="admin" crumbs={["Northwind Analytics", "Administration", "Activity"]} role="Organization member" axes={[
+    <Shell active="activity" crumbs={["Administration", "Activity"]} role="Organization member" serviceScope axes={[
       { icon: "db", label: "Data", value: "Events your access allows" },
       { icon: "cpu", label: "Compute", value: "Read only" },
       { icon: "shield", label: "Verification", value: "Chosen by the service; not filtered here" },

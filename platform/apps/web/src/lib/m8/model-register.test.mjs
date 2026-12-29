@@ -8,11 +8,13 @@ import { EvidenceChipLink } from "../../components/site/model-evidence.ts";
 import { INVENTORY, filterInventory } from "../site/inventory.ts";
 import { modelEvidenceFor } from "../site/model-evidence.ts";
 import { definitions } from "./catalogue.ts";
+import { datasetRunVersions } from "./dataset-run-selection.ts";
+import { planVersionId, runwayVersionId, vcVersionId } from "./venture-round-pack.ts";
 import {
   EVIDENCE_FILTERS, catalogueReturn, definitionHref, describePublicCatalogue, evidenceStateLabel, evidenceStateOf,
   filterDefinitionsByEvidence, filterPublicCatalogue, publicEvidenceState, readCatalogueFilters, workspaceAvailabilityOptions, workspaceEvidenceOptions,
 } from "./model-register-filter.ts";
-import { NOT_CONNECTED, VERSION_RELATIONS, registerCoverage, registerRecordFor, runRecords } from "./model-register-record.ts";
+import { NOT_CONNECTED, VERSION_RELATIONS, registerCoverage, registerRecordFor, runPaths, runRecords } from "./model-register-record.ts";
 import { RESULT_KINDS } from "./result-kind.ts";
 
 const web = new URL("../../../", import.meta.url);
@@ -224,6 +226,31 @@ test("nothing on the model page says that a model can run", () => {
   assert.match(detailPage, /title="Executable version unavailable"/);
   assert.match(detailPage, /<ModelRegisterRecord record=\{record\} showReason=\{vc\} \/>/);
   assert.doesNotMatch(detailPage, /Initial experiment status/);
+});
+
+test("every routed version names the page that saves its runs, and its guide if there is one", () => {
+  const paths = definitions.flatMap((model) => runPaths(registerRecordFor(model.slug)));
+  const at = (href) => paths.filter(({ page }) => page.href === href).map(({ versionId }) => versionId).sort();
+  assert.deepEqual(at("/venture-round-pack"), [planVersionId, runwayVersionId, vcVersionId].sort());
+  assert.deepEqual(at("/workspace/datasets"), [...datasetRunVersions].sort());
+  const registry = read("src/components/m8/project-model-registry.tsx"), api = read("../api/src/valuation-producer.ts");
+  assert.match(registry, /detail\.version\.id === "fund-cash-model-1_0_0" && <FundCashRunner/);
+  // Any other version gets a form from its contract, if the API runs it and it needs no stored dataset.
+  assert.match(registry, /runsFromContract = [^;]*valuationVersion && !runwaySelected && detail\.version\.id !== "fund-cash-model-1_0_0";/);
+  assert.match(registry, /\{runsFromContract && projectId && \(\s*<ModelRunPanel/);
+  const declaration = (path) => { const file = new URL(`../../services/quant-engine/declarations/${path}.json`, web); return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}; };
+  for (const versionId of at("/workspace/models")) {
+    const entry = new RegExp(`^  "${versionId}": \\{([\\s\\S]*?)^  \\}`, "m").exec(api)?.[1];
+    assert.ok(entry, `${versionId}: the API does not run it`);
+    const tag = /\btag: "([^"]+)"/.exec(entry)[1], own = /\bdeclaration: "([^"]+)"/.exec(entry)?.[1] ?? tag;
+    assert.notEqual(declaration(own).dataRequirement ?? declaration(`accountability/${tag}`).dataRequirement, "snapshot", `${versionId}: needs a stored dataset`);
+  }
+  assert.deepEqual(paths.filter(({ guide }) => guide).map(({ guide }) => guide),
+    ["startup", "vc-valuation", "runway"].map((name) => `/resources/model-guides/${name}-1-0-0`));
+  assert.equal(paths.length, 54);
+  // A guide written for another declaration is not offered.
+  const record = registerRecordFor("startup-financial-model");
+  assert.equal(runPaths({ ...record, versions: record.versions.map((version) => ({ ...version, sha256: "0".repeat(64) })) })[0].guide, null);
 });
 
 test("the register stays out of the browser bundle", () => {

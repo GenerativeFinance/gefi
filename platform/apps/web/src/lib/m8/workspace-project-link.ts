@@ -24,6 +24,6 @@ export function currentWorkspaceSelection(
 /** From a public model page to the version in a project that the reader still has to choose. It names nothing private. */
 export const workspaceVersionHref = (versionId: string): string => `/workspace/models?${new URLSearchParams({ version: Id.parse(versionId) })}`;
 
-export function workspaceProjectHref(path: "/workspace/access" | "/workspace/access/settings" | "/workspace/models" | "/workspace/jobs" | "/reviews/cash", projectId: string): string {
+export function workspaceProjectHref(path: "/workspace/access" | "/workspace/access/settings" | "/workspace/access/project" | "/workspace/datasets" | "/venture-round-pack" | "/workspace/models" | "/workspace/jobs" | "/reviews/cash", projectId: string): string {
   return `${path}?${new URLSearchParams({ project: Id.parse(projectId) })}`;
 }

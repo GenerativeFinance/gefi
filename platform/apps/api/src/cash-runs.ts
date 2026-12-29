@@ -15,6 +15,7 @@ import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
 import { currentDatasetUse, matchesCurrentDatasetBindings, snapshotAsOf } from "./dataset-rights.js";
+import { cashFiguresPermitted } from "./project-admission.js";
 import { institutionalReportMethods, type ReportSourceResult } from "./institutional-reports.js";
 import { cashReviewMethods } from "./cash-reviews.js";
 import { admitNewRunManifest, requireDataBinding, type DataRequirementResolver } from "./run-input-origin.js";
@@ -355,7 +356,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
 
   return {
     ...reviews,
-    reports: institutionalReportMethods({ tenant, tx, canReview: authority.canReview, holds: authority.holds, source: reportSource }),
+    reports: institutionalReportMethods({ tenant, tx, canReview: authority.canReview, holds: authority.holds, source: reportSource, permitted: (state, projectId, runId) => cashFiguresPermitted(state, tenant, projectId, runId) }),
     async execute(principal: Principal, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
       const input = CashRunInput.parse(raw);

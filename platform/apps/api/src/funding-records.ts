@@ -3,7 +3,7 @@
 // funding activities of each institution and market are reviewed (#1566, #2064), only a fictional or synthetic funder is accepted.
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
-import type { FundingRecordRow, MemoryStore, Repository } from "@gefi/db";
+import type { CashRunRow, FundingRecordRow, MemoryStore, Repository } from "@gefi/db";
 import { canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
 import { AwardObligation, checkObligations, dayIn, fundingStage, gapProblems, obligationStates, recordObligation, type ObligationEvent } from "@gefi/schemas/domain/funding-lifecycle";
 import { Application, exportApplication, previewApplication, recordSubmission, submissionView, type SubmissionEvent } from "@gefi/schemas/domain/funding-workflow";
@@ -14,7 +14,7 @@ import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { REVIEW as CASH_REVIEW, REVIEW_ROLES } from "./cash-reviews.js";
 import { createDomainAccess, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { heldRunDigests } from "./institutional-reports.js";
-import { currentCashManifestPolicy, resolveProjectGrants } from "./project-admission.js";
+import { cashFiguresPermitted, currentCashManifestPolicy, resolveProjectGrants } from "./project-admission.js";
 
 const text = z.string().trim().min(1).max(4000);
 const Key = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);
@@ -27,6 +27,7 @@ export const FundingReview = z.strictObject({ packageDigest: Digest, decision: z
   conditions: z.array(z.strictObject({ id: Id, dueAt: Timestamp, met: z.boolean() })).max(32), dissent: z.array(text).max(16) });
 const Withdrawal = z.strictObject({ reason: text });
 
+const GapSources = z.object({ sources: z.object({ dated: z.object({ artifactSha256: Digest, minorDigits: z.number().int() }), monthly: z.object({ artifactSha256: Digest }) }) });
 type Stored<T> = { row: FundingRecordRow; record: T };
 type PackageRecord = z.infer<typeof FundingPackage>;
 type ReviewRecord = z.infer<typeof FundingReview>;
@@ -64,13 +65,17 @@ export async function approvedCashDigests(state: MemoryStore, organizationId: st
   return current;
 }
 
+/** The runs behind one reviewed cash result. */
+const runsOf = (state: MemoryStore, organizationId: string, projectId: string, artifactSha256: string) =>
+  state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId && review.artifactSha256 === artifactSha256)
+    .map(review => state.cashRuns.find(row => row.id === review.runId && row.organizationId === organizationId && row.projectId === projectId));
+
 /** The gap's runs whose data may not be shared outside the project now. Permission to calculate is not permission to send a
  * result to a funder: this needs the same right as publishing evidence or sharing a report. An unknown run may not be shared. */
 async function unshareableSources(state: MemoryStore, organizationId: string, projectId: string, fundingGap: unknown, now: Date): Promise<string[]> {
   const named = z.object({ sources: z.record(z.string(), z.object({ runId: z.string(), artifactSha256: Digest })) }).safeParse(fundingGap), problems = new Set<string>();
   for (const { runId, artifactSha256 } of named.success ? Object.values(named.data.sources) : []) {
-    const runs = state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId && review.artifactSha256 === artifactSha256)
-      .map(review => state.cashRuns.find(row => row.id === review.runId && row.organizationId === organizationId && row.projectId === projectId));
+    const runs = runsOf(state, organizationId, projectId, artifactSha256);
     let shareable = runs.length > 0;
     for (const row of runs) {
       const manifest = await verifyManifest(state.runManifests.find(entry => entry.organizationId === organizationId && entry.id === row?.manifestId)?.manifest).catch(() => null);
@@ -196,7 +201,12 @@ export function createFundingRecords(repository: Repository, principal: Verified
   async function content(tx: Tx, projectId: string, applicationId: string) {
     const rows = await verified(history(tx.state, projectId, applicationId)), { application, fundingGap } = rowsOf<PackageRecord>(rows, "package").at(-1)!.record, { obligations, events: under, submissions, award, terms } = duties(rows);
     const stated = submissions.filter(event => event.kind === "submission_stated").find(event => event.submissionId === award?.submissionId);
-    return { ...await previewApplication(application), application, fundingGap, notice: rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1)?.record ?? null,
+    // What a funder and the applicant agreed goes on after the data is withdrawn. The amounts calculated from that data do not.
+    const { sources } = GapSources.parse(fundingGap), runs = Object.values(sources).map(({ artifactSha256 }) => runsOf(tx.state, organizationId, projectId, artifactSha256));
+    // A result that is not on record here cannot be shown to be permitted.
+    const permitted = await Promise.all(runs.flatMap<CashRunRow | undefined>(found => found.length ? found : [undefined]).map(async row => row !== undefined && await cashFiguresPermitted(tx.state, organizationId, projectId, row.id)));
+    const { packageDigest, ...rest } = await previewApplication(application), amounts = permitted.every(Boolean) ? { withheld: false as const, ...rest, application, fundingGap } : { withheld: true as const };
+    return { ...amounts, packageDigest, currency: application.requested.currency, minorDigits: sources.dated.minorDigits, noticeRevision: application.notice.revision, milestones: application.milestones, notice: rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1)?.record ?? null,
       stated: stated ? { externalReference: stated.externalReference, packageDigest: stated.packageDigest, by: stated.actorId, at: stated.occurredAt } : null, acceptedTermsDigest: terms, obligations, obligationEvents: under };
   }
   const refuse = (result: string) => { if (result !== "recorded") throw new Error(`funding_${result}`); };

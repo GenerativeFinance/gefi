@@ -13,7 +13,7 @@ test("a unit or default change names the field, the example, the links and the s
   assert.deepEqual(rest, []);
   assert.deepEqual(found.fields, ["maxAgeDays"]);
   assert.deepEqual([found.sections, found.example], [["inputs", "refusals", "example"], true]);
-  assert.deepEqual(found.links, ["app/(public)/resources/model-guides/page.tsx", "components/m8/run-record/run-record-view.tsx", "components/m8/venture-round-pack/round-pack-view.tsx", "components/site/publication.tsx"]);
+  assert.deepEqual(found.links, ["app/(public)/resources/model-guides/page.tsx", "components/m8/run-record/run-record-view.tsx", "components/m8/venture-round-pack/round-pack-view.tsx", "lib/m8/model-register-record.ts", "components/site/publication.tsx"]);
   const { inputs, refusals } = GUIDE_TEXT[runway];
   assert.deepEqual(found.search, [inputs.find((field) => field.path === "maxAgeDays").label, ...refusals.map(({ code }) => `Refused: ${code}`), "Worked example"]);
 });

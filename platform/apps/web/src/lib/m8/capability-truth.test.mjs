@@ -45,7 +45,7 @@ test("OWNER_API_READERS agrees with the register's owner-endpoint routes", () =>
     assert.ok(!registered.has(route), `exception ${route} now has a register row; remove the exception`);
     assert.ok(reason.length > 20, `exception ${route} states its reason`);
   }
-  assert.deepEqual(Object.keys(OWNER_API_READER_EXCEPTIONS), ["/admin"]);
+  assert.deepEqual(Object.keys(OWNER_API_READER_EXCEPTIONS), []);
 });
 
 test("the sign-in row cites the sign-in page and session module, and claims no live check", () => {

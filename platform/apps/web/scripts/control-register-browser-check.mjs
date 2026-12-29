@@ -104,6 +104,17 @@ try {
   await cases(chair).getByText("challenge: Closed").waitFor();
   await finance.screenshot({ path: `${output}/register.png`, fullPage: true });
 
+  // Evidence is taken back with a reason, and is then no longer listed as evidence.
+  await open(finance); await pick(finance);
+  const back = form(finance, "Take evidence back");
+  await unfold(part(finance, "Control challenge"), "Take evidence back");
+  const held = await back.getByRole("combobox", { name: "Which one" }).locator("option").allInnerTexts();
+  await choose(back, "Which one", "0"); await back.getByLabel("Reason").fill("The wrong document was sent");
+  await back.getByRole("button").click();
+  await said(finance, "Taken back. A test that relied on it no longer counts.");
+  const { body: afterwards } = await api("finance", `${register}/audit`);
+  assert.ok(held.length > 1 && JSON.stringify(afterwards).includes("evidence_withdrawal"));
+
   // One reader sees one company, and does not learn that the control also answers another one.
   const reader = await as("reader");
   await alert(reader, "There is nothing here that you may see");

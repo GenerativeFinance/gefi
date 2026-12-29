@@ -39,7 +39,7 @@ const PERSONAL = ["GET /v1/personal/workspace", "POST /v1/personal/workspace", "
   "POST /v1/personal/sessions", "POST /v1/personal/sessions/current/revocations",
   "POST /v1/personal/reports", "GET /v1/personal/reports", "GET /v1/personal/reports/:reportId", "POST /v1/personal/reports/:reportId/versions",
   "POST /v1/personal/reports/:reportId/versions/:version/self-check", "GET /v1/personal/reports/:reportId/versions/:version/export",
-  "POST /v1/personal/runs/:runId/erasure"];
+  "POST /v1/personal/runs/:runId/erasure", "GET /v1/personal/activity"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
   "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "GET /v1/browser-sessions/current", "POST /v1/browser-sessions/current/acknowledgements", "POST /v1/users/:userId/browser-sessions/revocations",
@@ -98,7 +98,7 @@ const TENANT = [
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
   "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations", "POST /v1/access-reviews",
-  "GET /v1/access-changes", "POST /v1/access-changes", "POST /v1/access-changes/trials", "GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/:elevationId/decisions", "POST /v1/access-elevations/:elevationId/end",
+  "GET /v1/open-work", "GET /v1/access-changes", "POST /v1/access-changes", "POST /v1/access-changes/trials", "GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/:elevationId/decisions", "POST /v1/access-elevations/:elevationId/end",
   "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",

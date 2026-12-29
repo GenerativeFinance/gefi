@@ -37,7 +37,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 <h3 className="b sm" id="admin-service-abilities">What the service can do today for an owner or admin</h3>
 <p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_SERVICE_ABILITIES_NOTE}</p>
 <ul className="sm" aria-labelledby="admin-service-abilities" style={{maxWidth: "72ch", paddingLeft: 18}} data-testid="admin-service-abilities">
-{ADMIN_SERVICE_ABILITIES.map((row) => <li key={row.action}><b>{row.action}.</b> {row.limit}</li>)}
+{ADMIN_SERVICE_ABILITIES.map((row) => <li key={row.action}><b>{row.action}.</b> {row.limit} <Link href={row.page.href} style={{minHeight: 44, display: "inline-flex", alignItems: "center"}}>{row.page.label}<span className="sr-only">: {row.action}</span></Link></li>)}
 </ul>
 <details className="sm" data-testid="admin-service-routes"><summary style={{ minHeight: 44, paddingBlock: 12 }}>Source records (for engineers)</summary>
 <ul aria-label="Service routes for these actions" style={{maxWidth: "72ch", paddingLeft: 18}}>

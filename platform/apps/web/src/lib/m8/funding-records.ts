@@ -41,9 +41,12 @@ export const shortlistResponse = z.array(z.object({ applicationId: z.string(), s
 export type Listed = z.infer<typeof shortlistResponse>[number];
 const Notice = z.object({ id: Id, revision: Id, state: z.enum(["open", "closed", "withdrawn"]), deadline: When, currency: Currency, ceilingMinor: Minor });
 const Preview = z.object({ requested: Money, matchMinor: Minor, budget: z.array(z.object({ label: z.string(), minor: Minor, funding: z.string() })), milestones: z.array(z.object({ id: z.string(), dueOn: Day })), claims: z.array(z.object({ text: z.string(), sourceDigest: Digest })), attachments: z.array(z.object({ id: z.string(), sha256: Digest })) });
-export const contentResponse = z.object({ preview: Preview, packageDigest: Digest, problems: z.array(z.string()), application: Application, fundingGap: Raw, notice: z.object({ notice: Notice, sourceDigest: Digest }).nullable(),
+const Lasting = z.object({ packageDigest: Digest, currency: Currency, minorDigits: z.number().int(), noticeRevision: Id, milestones: z.array(z.object({ id: z.string(), dueOn: Day })), notice: z.object({ notice: Notice, sourceDigest: Digest }).nullable(),
   stated: z.object({ externalReference: z.string(), packageDigest: Digest, by: z.uuid(), at: When }).nullable(), acceptedTermsDigest: Digest.nullable(), obligations: z.array(AwardObligation), obligationEvents: z.array(ObligationEvent) });
-export type Content = z.infer<typeof contentResponse>;
+/** `withheld`: the permission to use the data behind the amounts has ended. What was agreed with the funder stays. */
+export const contentResponse = z.discriminatedUnion("withheld", [Lasting.extend({ withheld: z.literal(true) }), Lasting.extend({ withheld: z.literal(false), preview: Preview, problems: z.array(z.string()), application: Application, fundingGap: Raw })]);
+export type Lasting = z.infer<typeof Lasting>;
+export type Content = Extract<z.infer<typeof contentResponse>, { withheld: false }>;
 export const exportResponse = z.union([z.object({ exported: z.literal(true), packageDigest: Digest, bytes: z.string(), dissent: z.array(z.string()) }), z.object({ exported: z.literal(false), reasons: z.array(z.string()) })]);
 
 export const STAGE: Record<string, string> = { draft: "Draft", approved: "Approved. A person can submit it", submitted: "Submitted by a person", awarded: "Awarded", rejected: "Declined by the funder", withdrawn: "Withdrawn", unavailable: "Cannot be shown" };

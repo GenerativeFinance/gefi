@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { z } from "zod";
 import { cashCall } from "@/lib/m8/authorized-cash";
 import { APPLIES, CONTROL_STATE, explainControl, gapText, registerResponse, STATUS, TRAIL, trailResponse, type Register } from "@/lib/m8/control-records";
@@ -8,15 +8,20 @@ import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { CaseCard, ControlForms, DefineControl, ObligationForm, ReaderForm } from "./control-register-forms";
 import { Table } from "./dataset-parts";
 import { useSend, utc } from "./funding-parts";
-import { StatePanel } from "./state-panel";
+import { ServiceProblem } from "./service-problem";
+import { UnlistedProject, useProjectAddress } from "./use-project-address";
 
-export function ControlRegister() {
+export function ControlRegister() { return <Suspense fallback={<p className="sm">Loading…</p>}><Registers /></Suspense>; }
+function Registers() {
   const [projects, setProjects] = useState<ProjectRow[] | null>(null), [projectId, setProjectId] = useState(""), [error, setError] = useState("");
-  useEffect(() => { void listProjects().then(result => { setProjects(result.ok ? result.projects : []); if (!result.ok) setError(result.error); }); }, []);
+  const [tries, setTries] = useState(0);
+  useEffect(() => { void listProjects().then(result => { setProjects(result.ok ? result.projects : []); if (!result.ok) setError(result.error); }); }, [tries]);
+  const { remember, unlisted } = useProjectAddress(useMemo(() => projects && projects.map(row => row.id), [projects]), projectId, setProjectId);
   return <div className="col" style={{ gap: 16, minWidth: 0 }}>
-    <section className="card col"><label className="col sm">Project<select className="btn" value={projectId} disabled={!projects} onChange={event => { setProjectId(event.target.value); setError(""); }}>
-      <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : "No project available to you"}</option>{projects?.map(row => <option key={row.id} value={row.id}>{row.name ?? row.id}</option>)}</select></label></section>
-    {error && <div role="alert"><StatePanel title="Not done" tone="error">{explainControl(error)}</StatePanel></div>}
+    <section className="card col"><label className="col sm">Project<select className="btn" value={projectId} disabled={!projects} onChange={event => { setProjectId(event.target.value); remember(event.target.value); setError(""); }}>
+      <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : error ? "Your projects could not be read" : "No project available to you"}</option>{projects?.map(row => <option key={row.id} value={row.id}>{row.name ?? row.id}</option>)}</select></label></section>
+    <div role="alert">{error && <ServiceProblem code={error} explain={explainControl} onRetry={() => { setError(""); setProjects(null); setTries(tries + 1); }} />}</div>
+    {unlisted && !error && <UnlistedProject />}
     {projectId && <ProjectRegister key={projectId} projectId={projectId} />}
   </div>;
 }
@@ -43,7 +48,7 @@ function ProjectRegister({ projectId }: { projectId: string }) {
   const now = shown?.asOf === today, person = (id: string) => id === shown?.readerId ? "you" : <code className="xs" style={{ overflowWrap: "anywhere" }}>{id}</code>;
   const selected = shown?.controls.find(control => control.id === openId), states = new Map(shown?.matrix.flatMap(row => row.controls.map(control => [control.controlId, control] as const)));
   return <>
-    <div role="alert">{error && <StatePanel title="Not done" tone="error">{explainControl(error)}</StatePanel>}</div>
+    <div role="alert">{error && <ServiceProblem code={error} explain={explainControl} onRetry={shown ? undefined : () => { setError(""); void read(day); }} />}</div>
     <p role="status" className="sm">{message}</p>
     {shown && <>
       <section className="card col"><label className="col sm">Show the register at the end of this day<input className="btn" type="date" max={today} value={day || shown.asOf} onChange={event => { if (!event.target.value) return; setDay(event.target.value); setMessage(""); setError(""); void read(event.target.value === today ? "" : event.target.value); }} /></label>

@@ -86,9 +86,21 @@ try {
   await form.getByRole("button", { name: "Add statement" }).click();
   const claim = form.getByRole("group", { name: "Statement 1" });
   await claim.getByLabel("Statement", { exact: true }).fill("Cash falls below the reserve"); await claim.getByLabel("Who answers for it").fill("finance");
+  const sent = finance.waitForRequest(request => request.method() === "POST" && request.url().endsWith("/funding/applications"));
   await form.getByRole("button", { name: "Save the application" }).click();
   await said(finance, "Saved as a draft.");
+  const firstDraft = (await sent).postDataJSON();
   const selected = page => page.getByRole("article", { name: "Selected application" }), makes = page => part(page, "Prepare").getByRole("button", { name: "Make the file for the funder" });
+  // The address names the open application, so a new visit opens it again.
+  assert.equal(new URL(finance.url()).searchParams.get("application"), "pilot");
+  const again = await as("finance", 320); await again.goto(finance.url()); await selected(again).waitFor();
+  // So does the preparer's own list of unfinished work.
+  await again.goto(`${base}/workspace/access`);
+  await again.getByRole("list", { name: "Your unfinished work" }).getByRole("link", { name: /^Finish a funding application\W+pilot$/ }).waitFor();
+  assert.ok(await again.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lists fit at 320 px");
+  await again.screenshot({ path: `${output}/unfinished-320.png`, fullPage: true });
+  await again.getByRole("link", { name: /^Finish a funding application\W+pilot$/ }).click();
+  await selected(again).waitFor(); await again.context().close();
   const view = selected(finance).getByRole("group", { name: "What the funder would get" });
   assert.match(await view.innerText(), /Other project costs[\s\S]*400\.00/);
   assert.doesNotMatch(await view.innerText(), /Salary|Supplier/);
@@ -175,6 +187,20 @@ try {
   assert.deepEqual([end.stage, end.cashAvailableChangeMinor, end.obligations[0].state], ["awarded", "0", "met"]);
   await finance.screenshot({ path: `${output}/award.png`, fullPage: true });
 
+  // A second draft is dropped with a reason. It stays on record as withdrawn, can no longer be corrected or filed, and the first is untouched.
+  const spare = JSON.parse(JSON.stringify(firstDraft).replaceAll('"pilot"', '"spare"'));
+  assert.equal((await api("finance", `/v1/projects/${project}/funding/applications`, spare)).status, 201);
+  const link = await as("finance");
+  await link.goto(`${base}/funding/applications?project=${project}&application=spare`);
+  await selected(link).getByText("Drop this application", { exact: true }).click();
+  await selected(link).getByLabel("Reason", { exact: true }).fill("The call was cancelled");
+  await selected(link).getByRole("button", { name: "Withdraw for good" }).click();
+  await said(link, "Withdrawn.");
+  await part(link, "Prepare").waitFor({ state: "detached" });
+  await link.context().close();
+  assert.equal((await api("finance", `/v1/projects/${project}/funding/applications/spare`)).body.stage, "withdrawn");
+  assert.equal((await state()).stage, "awarded");
+
   // A person whose project access ends loses the content at the next action.
   await open(checker);
   const gone = { kind: "grant_revocation", userId: audit, projectId: project }, trial = await api("finance", "/v1/access-changes/trials", gone);
@@ -183,6 +209,17 @@ try {
   await alert(checker, "It does not exist, or you do not have the access this needs.");
   assert.equal(await selected(checker).count(), 0, "the application leaves the page with the access");
   await part(checker, "How much is needed, and by when").waitFor({ state: "detached" });
+
+  // The data behind the amounts is withdrawn. The amounts leave, and what was agreed with the funder can still be recorded.
+  assert.equal((await fetch(`${fixture}/__fixture/withdraw-data`)).status, 204);
+  await part(finance, "How much is needed, and by when").getByText(/below the reserve/).waitFor();
+  await open(finance); await finance.getByText(/below the reserve/).waitFor({ state: "detached" }); await finance.getByText(/The permission to use the data behind these amounts has ended/).waitFor();
+  assert.equal(await selected(finance).getByRole("group", { name: "What the funder would get" }).count(), 0);
+  assert.equal(await part(finance, "Prepare").count(), 0, "nothing can be corrected or filed from withdrawn data");
+  await part(finance, "What the award requires").getByText(/Deliver the pilot: Met/).waitFor();
+  await outside(finance, "award_amended", "REF-1", "Amended letter", async form => { await form.getByLabel("Amount awarded in USD").fill("1200"); await form.getByLabel("Conditions still open, one per line").fill("Send the final report"); });
+  await selected(finance).getByText("Still open: Send the final report").waitFor();
+  await finance.screenshot({ path: `${output}/withheld.png`, fullPage: true });
   assert.deepEqual(errors, []);
   console.log("funding records browser check passed");
 } catch (error) {
