@@ -31,6 +31,6 @@ test("a changed, missing, extra or foreign file is named in words", async () => 
 });
 
 test("a name that the browser numbered is read as the original name", () => {
-  for (const name of ["report (1).html", "report(12).html", "report.html"]) assert.equal(savedName(name), "report.html");
+  for (const name of ["report (1).html", "report(12).html", "report.html", "not-released-report.html", "not-released-report (1).html"]) assert.equal(savedName(name), "report.html");
   assert.equal(savedName("notes (draft).txt"), "notes (draft).txt");
 });

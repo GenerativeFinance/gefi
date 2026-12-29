@@ -5,7 +5,7 @@ import Link from "next/link";
 export const metadata = { title: "Funding needs and applications — GeFi" };
 
 export default function FundingApplicationsPage() {
-  return <Shell active="funding" crumbs={["Funding & bounties", "Needs and applications"]} role="Project member" serviceScope axes={[
+  return <Shell active="funding-applications" crumbs={["Funding & bounties", "Needs and applications"]} role="Project member" serviceScope axes={[
     { icon: "db", label: "Data", value: "Approved cash results of a project" },
     { icon: "shield", label: "Limit", value: "Nothing is sent, paid or promised" },
     { icon: "flag", label: "Environment", value: "Owner API · deployment not asserted" },

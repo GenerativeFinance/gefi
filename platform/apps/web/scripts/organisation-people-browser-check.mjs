@@ -34,11 +34,23 @@ try {
   const accept = (who) => api.app.request("/v1/invitations/acceptances", { method: "POST", headers: { authorization: api.browserToken(who), "content-type": "application/json" }, body: JSON.stringify({ token }) });
   assert.deepEqual([(await accept("outsider")).status, (await api.app.request("/v1/browser-sessions", { method: "POST", headers: { authorization: api.browserToken(NEWCOMER.name) } })).status], [403, 403]);
   assert.equal((await accept(NEWCOMER.name)).status, 201);
-  const me = await api.app.request("/v1/auth/me", { headers: await api.signIn(NEWCOMER.name) });
-  assert.deepEqual((await me.json()).roles, ["viewer"]);
+  const session = await api.signIn(NEWCOMER.name), whoAmI = () => api.app.request("/v1/auth/me", { headers: session });
+  assert.deepEqual((await (await whoAmI()).json()).roles, ["viewer"]);
   await pressKey(page, button(page, "Reload"));
   await page.locator("[data-member]").nth(6).waitFor();
   assert.equal(await page.getByText(token).count() + await page.locator('[data-state="organisation.link"]').count(), 0, "the link is not shown again");
+
+  // The newcomer is signed out everywhere: the open session stops at once, the role stays, and a repeat finds nothing to end.
+  const joined = page.locator("[data-member]").filter({ hasText: NEWCOMER.email });
+  const named = (await joined.locator("h3").textContent()).trim();
+  for (const [text, state] of [[`${named} was signed out of 1 session. They can sign in again.`, 401], [`${named} had no open session. Nothing was changed.`, 401]]) {
+    await pressKey(page, button(joined, `Sign out ${named}`));
+    await pressKey(page, button(joined, `Sign ${named} out everywhere`));
+    await joined.getByText(text).waitFor();
+    assert.equal((await whoAmI()).status, state);
+  }
+  assert.equal(await joined.getAttribute("data-role"), "viewer");
+  assert.equal(await button(page.locator(`[data-member="${ids.analyst}"]`), "Sign out Synthetic analyst").count(), 0, "a person signs themselves out in the menu");
 
   // 3. A lost answer to an invitation: the link is gone, so withdraw it and invite again.
   let lose = "/v1/invitations";

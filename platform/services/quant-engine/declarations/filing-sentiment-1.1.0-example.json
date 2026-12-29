@@ -1,0 +1,265 @@
+{
+  "input": {
+    "filing": {
+      "id": "report-2",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2026-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "Made-up section",
+          "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+        }
+      ]
+    },
+    "lexicon": {
+      "id": "made-up-words",
+      "version": "1",
+      "language": "en",
+      "categories": {
+        "positive": [
+          "rose",
+          "improve",
+          "gains",
+          "record profit"
+        ],
+        "negative": [
+          "fall",
+          "loss",
+          "profit warning"
+        ],
+        "uncertainty": [
+          "may"
+        ],
+        "litigious": [
+          "lawsuit",
+          "claim"
+        ],
+        "forward_looking": [
+          "expect",
+          "we expect"
+        ]
+      },
+      "negations": [
+        "not",
+        "no",
+        "didn't"
+      ]
+    },
+    "previousFilings": [
+      {
+        "id": "report-1",
+        "issuerId": "acme",
+        "version": 1,
+        "language": "en",
+        "publishedAt": "2025-03-01T12:00:00Z",
+        "sourceFormat": "text",
+        "sections": [
+          {
+            "id": "s1",
+            "title": "Made-up section",
+            "text": "Profit warning: a loss of $1.25 million. A lawsuit may follow."
+          }
+        ]
+      }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M03",
+    "modelVersion": "filing-sentiment-1.1.0",
+    "configurationSha256": "17fa0e8801d5949af82022b3e0814eefba8a5bd362ec1c984b655bbc8f489e8f",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "completed",
+    "measurementStatus": "measured",
+    "sections": [
+      {
+        "sectionId": "s1",
+        "status": "measured",
+        "words": 16,
+        "spans": 4
+      }
+    ],
+    "spans": [
+      {
+        "sectionId": "s1",
+        "start": 0,
+        "end": 29,
+        "label": "tone_positive",
+        "quote": "Revenue rose to $3.5 million.",
+        "evidence": [
+          {
+            "start": 8,
+            "end": 12,
+            "term": "rose",
+            "category": "positive",
+            "negated": false,
+            "quote": "rose"
+          }
+        ]
+      },
+      {
+        "sectionId": "s1",
+        "start": 30,
+        "end": 54,
+        "label": "tone_negative",
+        "quote": "Margins did not improve.",
+        "evidence": [
+          {
+            "start": 46,
+            "end": 53,
+            "term": "improve",
+            "category": "negative",
+            "negated": true,
+            "quote": "improve"
+          }
+        ]
+      },
+      {
+        "sectionId": "s1",
+        "start": 55,
+        "end": 100,
+        "label": "risk",
+        "quote": "We expect further gains, but demand may fall.",
+        "evidence": [
+          {
+            "start": 55,
+            "end": 64,
+            "term": "we expect",
+            "category": "forward_looking",
+            "negated": false,
+            "quote": "We expect"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "term": "gains",
+            "category": "positive",
+            "negated": false,
+            "quote": "gains"
+          },
+          {
+            "start": 91,
+            "end": 94,
+            "term": "may",
+            "category": "uncertainty",
+            "negated": false,
+            "quote": "may"
+          },
+          {
+            "start": 95,
+            "end": 99,
+            "term": "fall",
+            "category": "negative",
+            "negated": false,
+            "quote": "fall"
+          }
+        ]
+      },
+      {
+        "sectionId": "s1",
+        "start": 55,
+        "end": 100,
+        "label": "forward_looking",
+        "quote": "We expect further gains, but demand may fall.",
+        "evidence": [
+          {
+            "start": 55,
+            "end": 64,
+            "term": "we expect",
+            "category": "forward_looking",
+            "negated": false,
+            "quote": "We expect"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "term": "gains",
+            "category": "positive",
+            "negated": false,
+            "quote": "gains"
+          },
+          {
+            "start": 91,
+            "end": 94,
+            "term": "may",
+            "category": "uncertainty",
+            "negated": false,
+            "quote": "may"
+          },
+          {
+            "start": 95,
+            "end": 99,
+            "term": "fall",
+            "category": "negative",
+            "negated": false,
+            "quote": "fall"
+          }
+        ]
+      }
+    ],
+    "aggregates": {
+      "termCounts": {
+        "positive": 2,
+        "negative": 2,
+        "uncertainty": 1,
+        "litigious": 0,
+        "forward_looking": 1
+      },
+      "words": 16,
+      "netTone": "0.000000000000",
+      "per1000Words": {
+        "positive": "125.000000000000",
+        "negative": "125.000000000000",
+        "uncertainty": "62.500000000000",
+        "litigious": "0.000000000000",
+        "forward_looking": "62.500000000000"
+      },
+      "sourceCoverage": "1.000000000000"
+    },
+    "filing": {
+      "id": "report-2",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2026-03-01T12:00:00Z",
+      "sourceFormat": "text"
+    },
+    "lexicon": {
+      "id": "made-up-words",
+      "version": "1"
+    },
+    "classProbabilities": null,
+    "calibrationStatus": "unavailable_unscored_lexicon",
+    "previousComparison": {
+      "filingId": "report-1",
+      "version": 1,
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "relation": "prior_filing",
+      "status": "measured",
+      "termCountChange": {
+        "positive": 2,
+        "negative": 0,
+        "uncertainty": 0,
+        "litigious": -1,
+        "forward_looking": 1
+      },
+      "netToneChange": "1.000000000000"
+    },
+    "previousExcluded": {
+      "futureOrSimultaneous": 0,
+      "otherIssuer": 0
+    },
+    "limitations": [
+      "lexicon counts, not a validated classifier",
+      "no generated explanations",
+      "no return prediction"
+    ]
+  }
+}

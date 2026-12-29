@@ -4,7 +4,8 @@
 // is rendered before it is answered, and a 401 from any later request clears what was shown. So does the answer that
 // another account has signed in: every request of an open view names the workspace on screen. The views are chosen
 // by the address: ?step=save (the save step), ?run=RUN-0001&v=1 (one saved run), ?view=report (a private report from a
-// saved run; ?run= and ?v= then only preselect), otherwise the list of saved runs.
+// saved run; ?run= and ?v= then only preselect), otherwise the home view: saved
+// runs, report drafts, the person's projects and their own history.
 // Every state names its view and says what the space is and who can open it, before and after signing in.
 // No deployment switches personal workspaces on yet: where they are not offered the page says so.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -18,6 +19,7 @@ import { PersonalReport } from "./personal-report";
 import { RunVersions } from "./run-versions";
 import { SaveRun } from "./save-run";
 import { SavedRuns } from "./saved-runs";
+import { WorkspaceOverview } from "./workspace-overview";
 import css from "./personal.module.css";
 
 type Props = { step?: string; run?: string; version?: string; view?: string };
@@ -130,7 +132,12 @@ export function PersonalWorkspace({ step, run, version, view }: Props) {
           <Gate {...gate} view={name} draftId={null} />
           {asks && name === "report" && <PersonalReport asks={asks} address={address} changes={changes} onRefusal={onRefusal} />}
           {asks && name === "run" && <RunVersions asks={asks} runId={address?.runId ?? null} version={address?.version ?? null} onChanged={onChanged} onRefusal={onRefusal} />}
-          {open && asks && name === "runs" && <SavedRuns asks={asks} workspace={open} changes={changes} onRefusal={onRefusal} />}
+          {open && asks && name === "runs" && (
+            <>
+              <SavedRuns asks={asks} workspace={open} changes={changes} onRefusal={onRefusal} />
+              <WorkspaceOverview asks={asks} changes={changes} onRefusal={onRefusal} />
+            </>
+          )}
         </>
       )}
     </div>

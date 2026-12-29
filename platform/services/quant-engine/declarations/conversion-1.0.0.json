@@ -1,0 +1,674 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-safe-note-conversion",
+  "experimentId": "GF-M36",
+  "issue": 149,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "conversion-1.0.0",
+    "modelVersionId": "conversion-1_0_0",
+    "module": "gefi_quant.conversion",
+    "entry": "gefi_quant.conversion.convert_instruments",
+    "path": "services/quant-engine/gefi_quant/conversion.py",
+    "sha256": "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "conversion-s04-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M36.json",
+        "sha256": "3f1c881ff0f7faca91c2245c9be36101a58258211bbf2e0cd13b41de941369c6"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/conversion-s04-2026-12-04-inputs.json",
+        "sha256": "33f0a6c000b07b049cf789917a1754c946ded775d83cc9fd85271ff1ebc314ae"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/conversion-s04-2026-12-04-observed.json",
+        "sha256": "748c4de0cb41e0c37a4009d80c65fa9db42a4b432d52faaff7f73f132e30a58b"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment solved the same made-up contracts by another exact method and got the same prices, shares and ownership. It did not compare a result with a signed contract.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "money": "Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.",
+    "price": "A price for each share is an exact fraction in minor units.",
+    "shares": "Shares after conversion are exact fractions. They are not rounded to whole shares.",
+    "ownership": "Ownership is a fraction of all shares after the round, not a percentage.",
+    "rates": "discountPpm and annualInterestPpm are in millionths: 200000 is 20%.",
+    "time": "Dates are calendar days. Interest counts the day of issue and not the day of conversion."
+  },
+  "horizon": "One conversion date and one financing round. Later rounds are not modelled.",
+  "rounding": "Interest rounds half to even to one minor unit. Prices, shares and ownership are exact and are never rounded.",
+  "missingValues": "capMinor null means that the contract has no cap. Every other term is required. A term that is unknown or not supported is refused, and never guessed.",
+  "permittedUse": [
+    "Work out how supplied SAFEs and convertible notes turn into shares in one priced round, for planning and review."
+  ],
+  "prohibitedUses": [
+    "Issuing shares, or changing a cap table or share ledger, from this result.",
+    "Reading the result as legal advice, or as the meaning of a signed contract."
+  ],
+  "limitations": [
+    "The terms are typed in. The model reads no contract, and nobody checked that the terms match a signed one.",
+    "The price of the round is supplied. It is not worked out from a company value, and the round adds no option pool.",
+    "Shares stay fractional. How to round them, and who gets the money that is left, must be agreed before any share is issued.",
+    "The model does not cover most-favoured-nation terms, side letters, seniority, a sale of the company or a note past its maturity date.",
+    "The smallest qualifying round is compared with the new money only. It is not a legal test of the round."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "conversionCodes": [
+      "CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION",
+      "CONVERSION_DATE_ORDER",
+      "CONVERSION_SHARE_POLICY",
+      "DUPLICATE_INSTRUMENT",
+      "INSTRUMENT_LIMIT",
+      "LEDGER_ID",
+      "MATURITY_CONVERSION_TERMS_REQUIRED",
+      "POSITIVE_CAP_REQUIRED",
+      "POSITIVE_PRICE_REQUIRED",
+      "POSITIVE_PRINCIPAL_REQUIRED",
+      "QUALIFIED_FINANCING_NOT_MET",
+      "UNRESOLVED_CAPITALIZATION_OR_CUSTOM_CYCLE",
+      "UNRESOLVED_CONVERSION_CLAUSE",
+      "UNRESOLVED_NOTE_CLAUSE",
+      "UNRESOLVED_SAFE_CLAUSE",
+      "UNSUPPORTED_DAY_COUNT",
+      "UNSUPPORTED_INSTRUMENT_RULE"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "conversionDate",
+      "baseCapitalizationShares",
+      "roundPriceExactMinorPerShare",
+      "newInvestmentMinor",
+      "sharePolicy",
+      "instruments"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "conversionDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "baseCapitalizationShares": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "roundPriceExactMinorPerShare": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          }
+        }
+      },
+      "newInvestmentMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "sharePolicy": {
+        "const": "exact_fractional_simulation_not_ledger_commit"
+      },
+      "instruments": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "principalMinor",
+                "capMinor",
+                "discountPpm",
+                "issuedOn",
+                "annualInterestPpm",
+                "dayCount",
+                "maturityDate",
+                "interestTreatment",
+                "capitalizationPolicy",
+                "conversionRule",
+                "qualifiedFinancingMinimumMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "const": "post_money_safe"
+                },
+                "principalMinor": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "capMinor": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  ]
+                },
+                "discountPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "annualInterestPpm": {
+                  "const": 0
+                },
+                "dayCount": {
+                  "const": "not_applicable"
+                },
+                "maturityDate": {
+                  "type": "null"
+                },
+                "interestTreatment": {
+                  "const": "none"
+                },
+                "capitalizationPolicy": {
+                  "const": "base_plus_all_conversions_excludes_new_money"
+                },
+                "conversionRule": {
+                  "const": "lower_of_cap_and_discounted_round"
+                },
+                "qualifiedFinancingMinimumMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "principalMinor",
+                "capMinor",
+                "discountPpm",
+                "issuedOn",
+                "annualInterestPpm",
+                "dayCount",
+                "maturityDate",
+                "interestTreatment",
+                "capitalizationPolicy",
+                "conversionRule",
+                "qualifiedFinancingMinimumMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "const": "pre_money_safe"
+                },
+                "principalMinor": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "capMinor": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  ]
+                },
+                "discountPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "annualInterestPpm": {
+                  "const": 0
+                },
+                "dayCount": {
+                  "const": "not_applicable"
+                },
+                "maturityDate": {
+                  "type": "null"
+                },
+                "interestTreatment": {
+                  "const": "none"
+                },
+                "capitalizationPolicy": {
+                  "const": "base_excludes_all_conversions"
+                },
+                "conversionRule": {
+                  "const": "lower_of_cap_and_discounted_round"
+                },
+                "qualifiedFinancingMinimumMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "principalMinor",
+                "capMinor",
+                "discountPpm",
+                "issuedOn",
+                "annualInterestPpm",
+                "dayCount",
+                "maturityDate",
+                "interestTreatment",
+                "capitalizationPolicy",
+                "conversionRule",
+                "qualifiedFinancingMinimumMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "const": "note_pre_money"
+                },
+                "principalMinor": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "capMinor": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    }
+                  ]
+                },
+                "discountPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "annualInterestPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "dayCount": {
+                  "enum": [
+                    "ACT/365F",
+                    "ACT/360",
+                    "ACT/ACT_ISDA"
+                  ]
+                },
+                "maturityDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "interestTreatment": {
+                  "const": "simple_same_conversion_price"
+                },
+                "capitalizationPolicy": {
+                  "const": "base_excludes_all_conversions"
+                },
+                "conversionRule": {
+                  "const": "lower_of_cap_and_discounted_round"
+                },
+                "qualifiedFinancingMinimumMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "instruments",
+      "unresolvedClauseCount",
+      "totalConversionShares",
+      "newMoneyShares",
+      "postFinancingShares",
+      "baseOwnership",
+      "newMoneyOwnership",
+      "shareResidual",
+      "circularityMethod"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M36"
+      },
+      "modelVersion": {
+        "const": "conversion-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "instruments": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "accruedInterestMinor",
+            "conversionAmountMinor",
+            "conversionPriceExactMinorPerShare",
+            "conversionShares",
+            "bindingRule",
+            "postFinancingOwnership",
+            "amountResidualExactMinor"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "kind": {
+              "enum": [
+                "post_money_safe",
+                "pre_money_safe",
+                "note_pre_money"
+              ]
+            },
+            "accruedInterestMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "conversionAmountMinor": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            },
+            "conversionPriceExactMinorPerShare": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "denominator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            },
+            "conversionShares": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "denominator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            },
+            "bindingRule": {
+              "enum": [
+                "cap",
+                "cap_discount_tie",
+                "discounted_round"
+              ]
+            },
+            "postFinancingOwnership": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                "denominator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            },
+            "amountResidualExactMinor": {
+              "const": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          }
+        }
+      },
+      "unresolvedClauseCount": {
+        "const": 0
+      },
+      "totalConversionShares": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "newMoneyShares": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "postFinancingShares": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "baseOwnership": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "newMoneyOwnership": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "shareResidual": {
+        "const": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      "circularityMethod": {
+        "const": "exact_active_set_shared_post_money_denominator"
+      }
+    }
+  }
+}

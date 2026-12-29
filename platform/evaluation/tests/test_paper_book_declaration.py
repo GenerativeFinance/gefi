@@ -1,5 +1,6 @@
 import copy
 import hashlib
+from itertools import product
 import json
 from pathlib import Path
 import subprocess
@@ -11,10 +12,11 @@ from jsonschema import Draft202012Validator, ValidationError
 PLATFORM = Path(__file__).resolve().parents[2]
 ENGINE = PLATFORM / 'services/quant-engine'
 DECLARATIONS = ENGINE / 'declarations'
-sys.path.insert(0, str(ENGINE))
+sys.path[:0] = [str(ENGINE), str(PLATFORM / 'evaluation')]
 
 from gefi_quant.paper_book_execution import VERSION, replay_paper_execution
-
+from gefi_quant.reference_common import NumericalError
+from gfm_measures.gf_m73 import grid_input
 
 
 class PaperBookDeclarationTests(unittest.TestCase):
@@ -50,6 +52,29 @@ class PaperBookDeclarationTests(unittest.TestCase):
         refusal = replay_paper_execution(blocked)
         self.output_schema.validate(refusal)
         self.assertEqual(refusal['computationStatus'], 'blocked')
+
+    def test_the_frozen_study_replays_exactly_and_conforms(self):
+        study = json.loads((ENGINE / 'tests/reference_studies/paper-book-execution-2026-12-27-observed.json').read_bytes())
+        self.assertEqual((study['status'], len(study['cases'])), ('passed', 15))
+        for case in study['cases']:
+            with self.subTest(case=case['id']):
+                if 'errorCode' in case['observed']:
+                    with self.assertRaises(NumericalError) as refusal:
+                        replay_paper_execution(copy.deepcopy(case['input']))
+                    self.assertEqual(refusal.exception.code, case['observed']['errorCode'])
+                else:
+                    self.input_schema.validate(case['input'])
+                    self.output_schema.validate(case['observed'])
+                    self.assertEqual(replay_paper_execution(copy.deepcopy(case['input'])), case['observed'])
+
+    def test_the_registered_grid_conforms(self):
+        grid = json.loads((PLATFORM / 'evaluation/gfm_protocols/plans/GF-M73.json').read_bytes())['population']['perturbationGrid']
+        base = json.loads((ENGINE / 'tests/reference_studies/paper-book-execution-2026-12-27-inputs.json').read_bytes())['cases'][0]['input']
+        for parts in product(*(grid[name] for name in ('markets', 'orders', 'limits', 'costs'))):
+            with self.subTest(case=[part['id'] for part in parts]):
+                data = grid_input(base, grid, *parts)
+                self.input_schema.validate(data)
+                self.output_schema.validate(replay_paper_execution(data))
 
     def test_input_and_output_reject_unbound_fields(self):
         input_ = copy.deepcopy(self.example['input'])

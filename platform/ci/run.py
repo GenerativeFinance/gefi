@@ -79,6 +79,7 @@ POSTGRES_FIXTURES = {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
         "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
         "postgres-database-load": "tests/database-load.test.ts",
+        "postgres-valuation-history": "tests/valuation-history.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -480,6 +481,7 @@ POSTGRES_LIVE_CASES = {
         "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
         "reinstates only after remediation, new evidence and a separate validator",
         "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "starts no new run of a version that the register has suspended, or whose approved uses have all lapsed",
         "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
@@ -503,7 +505,7 @@ POSTGRES_LIVE_CASES = {
     ),
     "postgres-registered-model-runs": tuple(
         f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
-            "GF-M29", "GF-M30", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47")),
+            "GF-M02", "GF-M03", "GF-M04", "GF-M05", "GF-M07", "GF-M08", "GF-M09", "GF-M13", "GF-M14", "GF-M21", "GF-M22", "GF-M23", "GF-M28", "GF-M29", "GF-M30", "GF-M33", "GF-M34", "GF-M35", "GF-M36", "GF-M37", "GF-M40", "GF-M41", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47", "GF-M49", "GF-M50", "GF-M53", "GF-M55", "GF-M57", "GF-M58", "GF-M60", "GF-M61", "GF-M65", "GF-M70", "GF-M73", "GF-M75", "GF-M83", "GF-M86", "GF-M89", "GF-M90")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
     ),
@@ -914,7 +916,15 @@ def postgres_counts(phases):
     return counts(len(phases[0]), passed, failed, skipped)
 
 
+# Runs beside the other database scripts: it takes about as long as all of them together. On a slow hosted runner it needed
+# 9 min 53 s of the usual 10 minutes, so it has 15. The lane's own limit in the workflow is unchanged.
+POSTGRES_LONGEST = "test-persistence.sh"
+
+
 def postgres_checks():
+    """Run every database script, the longest beside the rest, and report the checks in the registry's order.
+
+    Each script starts its own server and database, and only the longest uses fixed API ports, so two never share state."""
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
@@ -925,9 +935,10 @@ def postgres_checks():
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
         env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
-        checks = []
-        for script, suites in POSTGRES_FIXTURES.items():
-            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+
+        def fixture(script):
+            checks, suites = [], POSTGRES_FIXTURES[script]
+            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=900 if script == POSTGRES_LONGEST else 600)
             # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
             # first error once, and tell a suite that passed its own tests from one that never ran.
             shared = failures.from_output(output) if code != 0 else None
@@ -963,7 +974,13 @@ def postgres_checks():
                     else:
                         explain(check)
                 checks.append(check)
-        return checks
+            return checks
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            longest = pool.submit(fixture, POSTGRES_LONGEST)
+            found = {script: fixture(script) for script in POSTGRES_FIXTURES if script != POSTGRES_LONGEST}
+            found[POSTGRES_LONGEST] = longest.result()
+        return [check for script in POSTGRES_FIXTURES for check in found[script]]
 
 
 def typescript():

@@ -212,8 +212,9 @@ it("rechecks current access after delayed bytes and rejects a foreign project", 
   await expect(readPortfolioResult(other.ports, { ...other.selection, scope: { ...scope, projectId: "foreign-project" } })).rejects.toThrow();
 });
 
-it("does not manufacture supported runtime availability or mutate input/output records", async () => {
-  expect(supportsValuationVersion("portfolio-optimiser-1_0_0")).toBe(false);
+it("does not mutate input/output records", async () => {
+  // The version runs in a project because of its registered experiment (valuation-producer.ts), not because of this reader.
+  expect(supportsValuationVersion("portfolio-optimiser-1_0_0")).toBe(true);
   const row = exported.cases[0], before = clone(row);
   await reconcilePortfolioOutput(row.input, row.output);
   expect(row).toEqual(before);
@@ -235,7 +236,7 @@ it("private schema translation preserves every forbidden-field condition", async
   }
 });
 
-it("existing valuation consumer returns the actual unsupported-version state, never an executable portfolio", async () => {
+it("existing valuation consumer offers no portfolio run without a configured runtime", async () => {
   const f = await admitted(exported.cases[0]);
   const version = ModelVersion.parse({ schemaVersion: DOMAIN_VERSION, id: f.selection.modelVersionId,
     definitionId: declaration.modelDefinitionId, version: declaration.producer.version, engine: f.manifest.body.engine,
@@ -243,7 +244,7 @@ it("existing valuation consumer returns the actual unsupported-version state, ne
       sha256: f.manifest.body.environmentDigest, bytes: 1, mediaType: "application/json" },
     capabilities: ["deterministic"], acceptedEvidenceIds: [f.result.id] });
   expect(await valuationAvailability(createMemoryStore(), scope, version, undefined))
-    .toEqual({ status: "blocked", reason: "valuation_version_unsupported" });
+    .toEqual({ status: "blocked", reason: "valuation_runtime_unavailable" });
 });
 
 it("rejects mismatched asset alignment, future covariance, asymmetry and non-PSD covariance with exact comparisons", async () => {

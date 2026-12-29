@@ -230,6 +230,20 @@ try {
     await compare.getByText(/^(These runs cannot be compared|The open run closes|Both runs close)/).waitFor();
     await page.getByText("This run is being compared above.", { exact: true }).waitFor();
 
+    // #2314: no current net burn is named and explained, without a month count, and goes away when the receipt may not be read.
+    await page.goto(url.href);
+    await request.fill(JSON.stringify(fixture("zeroBurn").request));
+    await run.click();
+    await result.getByText("No current net burn. Uses base recurring inputs.", { exact: false }).waitFor();
+    const note = page.getByTestId("runway-outcome-note");
+    assert.match((await note.allInnerTexts()).join(" "), /^Monthly payments are not above monthly receipts at the start, so no number of months can be calculated\. .* The dated projection does not reach zero cash before \d{4}-\d{2}-\d{2}\. It says nothing about later dates\.$/);
+    await fits("no net burn");
+    state.deniedReceipt = `receipt-${state.runs.length}`;
+    await panel.getByRole("link", { name: "Reopen this exact receipt" }).click();
+    await panel.getByRole("alert").waitFor();
+    assert.deepEqual([await note.count(), await result.count()], [0, 0]);
+    state.deniedReceipt = null;
+
     assert.deepEqual(errors, []);
     report.push({ width, stored: state.runs.length, submitted: state.posts.length, distinctKeys: new Set(state.posts).size });
     await context.close();

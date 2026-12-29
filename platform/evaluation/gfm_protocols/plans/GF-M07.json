@@ -1,0 +1,738 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cash flows, collateral and stress assumptions; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Amounts are whole minor units and ratios are exact fractions; both are compared exactly. The number of results by state is descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M07",
+  "issue": 120,
+  "modelDefinitionId": "model-liquidity-stress-engine",
+  "engine": "gefi_quant.liquidity_stress",
+  "population": {
+    "study": "liquidity-2026-12-03",
+    "inputSha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e",
+    "caseIds": [
+      "leap_ladder",
+      "clustered",
+      "delay",
+      "pledged",
+      "collateral_haircut",
+      "late_maturity",
+      "restricted_release",
+      "adverse",
+      "settlement_order",
+      "duplicate_capacity"
+    ],
+    "perturbationGrid": {
+      "base": "leap_ladder",
+      "horizonEndExclusive": "2024-03-11",
+      "longerHorizonEndExclusive": "2024-03-21",
+      "structures": [
+        {
+          "id": "nothing-due",
+          "note": "No cash flow and no collateral.",
+          "openingCashMinor": "0",
+          "openingRestrictedMinor": "0",
+          "flows": [],
+          "collateral": []
+        },
+        {
+          "id": "week-of-payments",
+          "note": "Receipts and payments of odd amounts on many days, two of them on one day.",
+          "openingCashMinor": "100003",
+          "openingRestrictedMinor": "0",
+          "flows": [
+            {
+              "id": "rent",
+              "settlementDate": "2024-02-29",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "40005"
+            },
+            {
+              "id": "sale-1",
+              "settlementDate": "2024-03-01",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "25007"
+            },
+            {
+              "id": "wages",
+              "settlementDate": "2024-03-01",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "61113"
+            },
+            {
+              "id": "sale-2",
+              "settlementDate": "2024-03-04",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "33333"
+            },
+            {
+              "id": "tax",
+              "settlementDate": "2024-03-05",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "27777"
+            },
+            {
+              "id": "supplier",
+              "settlementDate": "2024-03-08",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "15001"
+            },
+            {
+              "id": "sale-3",
+              "settlementDate": "2024-03-10",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "9999"
+            }
+          ],
+          "collateral": []
+        },
+        {
+          "id": "same-day-both-ways",
+          "note": "A payment that can be made only when the receipt of the same day comes first.",
+          "openingCashMinor": "10",
+          "openingRestrictedMinor": "0",
+          "flows": [
+            {
+              "id": "in",
+              "settlementDate": "2024-03-02",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "1000"
+            },
+            {
+              "id": "out",
+              "settlementDate": "2024-03-02",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "900"
+            }
+          ],
+          "collateral": []
+        },
+        {
+          "id": "one-minor-unit-short",
+          "note": "Cash that is one minor unit less than the unstressed payment.",
+          "openingCashMinor": "4999",
+          "openingRestrictedMinor": "0",
+          "flows": [
+            {
+              "id": "bill",
+              "settlementDate": "2024-03-03",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "5000"
+            },
+            {
+              "id": "later",
+              "settlementDate": "2024-03-04",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "1"
+            }
+          ],
+          "collateral": []
+        },
+        {
+          "id": "restricted-and-free",
+          "note": "Restricted cash that pays its own obligation, is topped up, and is released in part.",
+          "openingCashMinor": "2000",
+          "openingRestrictedMinor": "9000",
+          "flows": [
+            {
+              "id": "escrow-fee",
+              "settlementDate": "2024-02-29",
+              "kind": "outflow",
+              "account": "restricted",
+              "amountMinor": "1501"
+            },
+            {
+              "id": "escrow-in",
+              "settlementDate": "2024-03-02",
+              "kind": "inflow",
+              "account": "restricted",
+              "amountMinor": "777"
+            },
+            {
+              "id": "release",
+              "settlementDate": "2024-03-04",
+              "kind": "release_restricted",
+              "account": "restricted",
+              "amountMinor": "5000"
+            },
+            {
+              "id": "bill",
+              "settlementDate": "2024-03-04",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "6000"
+            },
+            {
+              "id": "escrow-close",
+              "settlementDate": "2024-03-07",
+              "kind": "outflow",
+              "account": "restricted",
+              "amountMinor": "2500"
+            }
+          ],
+          "collateral": []
+        },
+        {
+          "id": "restricted-too-small",
+          "note": "An obligation of the restricted account that free cash must not pay.",
+          "openingCashMinor": "1000000",
+          "openingRestrictedMinor": "100",
+          "flows": [
+            {
+              "id": "escrow-claim",
+              "settlementDate": "2024-03-01",
+              "kind": "outflow",
+              "account": "restricted",
+              "amountMinor": "101"
+            },
+            {
+              "id": "bill",
+              "settlementDate": "2024-03-05",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "10"
+            }
+          ],
+          "collateral": []
+        },
+        {
+          "id": "collateral-of-every-kind",
+          "note": "Collateral that is free, pledged, without an instruction, sold later than it matures, and paid after the horizon.",
+          "openingCashMinor": "500",
+          "openingRestrictedMinor": "0",
+          "flows": [
+            {
+              "id": "margin",
+              "settlementDate": "2024-03-05",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "9001"
+            },
+            {
+              "id": "coupon",
+              "settlementDate": "2024-03-06",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "333"
+            },
+            {
+              "id": "fee",
+              "settlementDate": "2024-03-09",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "2005"
+            }
+          ],
+          "collateral": [
+            {
+              "id": "bill-a",
+              "faceMinor": "10007",
+              "pledged": false,
+              "maturityDate": "2024-03-01",
+              "monetizationDate": "2024-03-01"
+            },
+            {
+              "id": "bill-b",
+              "faceMinor": "8000",
+              "pledged": true,
+              "maturityDate": "2024-03-01",
+              "monetizationDate": "2024-03-01"
+            },
+            {
+              "id": "bill-c",
+              "faceMinor": "7000",
+              "pledged": false,
+              "maturityDate": "2024-03-02",
+              "monetizationDate": null
+            },
+            {
+              "id": "bill-d",
+              "faceMinor": "3001",
+              "pledged": false,
+              "maturityDate": "2024-03-02",
+              "monetizationDate": "2024-03-07"
+            },
+            {
+              "id": "bill-e",
+              "faceMinor": "50000",
+              "pledged": false,
+              "maturityDate": "2024-03-20",
+              "monetizationDate": "2024-03-20"
+            }
+          ]
+        },
+        {
+          "id": "half-minor-units",
+          "note": "Amounts whose stressed value falls exactly between two minor units.",
+          "openingCashMinor": "50",
+          "openingRestrictedMinor": "50",
+          "flows": [
+            {
+              "id": "a",
+              "settlementDate": "2024-02-28",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "1"
+            },
+            {
+              "id": "b",
+              "settlementDate": "2024-02-29",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "3"
+            },
+            {
+              "id": "c",
+              "settlementDate": "2024-03-01",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "5"
+            },
+            {
+              "id": "d",
+              "settlementDate": "2024-03-02",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "2"
+            },
+            {
+              "id": "e",
+              "settlementDate": "2024-03-02",
+              "kind": "inflow",
+              "account": "restricted",
+              "amountMinor": "5"
+            }
+          ],
+          "collateral": [
+            {
+              "id": "odd",
+              "faceMinor": "7",
+              "pledged": false,
+              "maturityDate": "2024-03-01",
+              "monetizationDate": "2024-03-01"
+            }
+          ]
+        },
+        {
+          "id": "large-amounts",
+          "note": "Amounts beyond the exact range of a binary number.",
+          "openingCashMinor": "9007199254740993",
+          "openingRestrictedMinor": "1",
+          "flows": [
+            {
+              "id": "in",
+              "settlementDate": "2024-03-01",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "9007199254740995"
+            },
+            {
+              "id": "out",
+              "settlementDate": "2024-03-02",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "9007199254740997"
+            }
+          ],
+          "collateral": []
+        },
+        {
+          "id": "zero-amounts",
+          "note": "Movements of zero, which are still events.",
+          "openingCashMinor": "0",
+          "openingRestrictedMinor": "0",
+          "flows": [
+            {
+              "id": "in",
+              "settlementDate": "2024-03-01",
+              "kind": "inflow",
+              "account": "free",
+              "amountMinor": "0"
+            },
+            {
+              "id": "out",
+              "settlementDate": "2024-03-01",
+              "kind": "outflow",
+              "account": "free",
+              "amountMinor": "0"
+            }
+          ],
+          "collateral": [
+            {
+              "id": "worthless",
+              "faceMinor": "0",
+              "pledged": false,
+              "maturityDate": "2024-03-01",
+              "monetizationDate": "2024-03-02"
+            }
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "none",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0"
+        },
+        {
+          "id": "receipts-halved",
+          "inflowMultiplier": "0.5",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0.1"
+        },
+        {
+          "id": "payments-half-more",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1.5",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "0.333"
+        },
+        {
+          "id": "receipts-late",
+          "inflowMultiplier": "1",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 3,
+          "collateralHaircut": "0"
+        },
+        {
+          "id": "all-at-once",
+          "inflowMultiplier": "0.75",
+          "outflowMultiplier": "1.25",
+          "inflowDelayDays": 2,
+          "collateralHaircut": "0.25"
+        },
+        {
+          "id": "no-receipts",
+          "inflowMultiplier": "0",
+          "outflowMultiplier": "1",
+          "inflowDelayDays": 0,
+          "collateralHaircut": "1"
+        }
+      ],
+      "settlementOrders": [
+        "inflows_before_outflows",
+        "outflows_before_inflows"
+      ],
+      "refusals": [
+        {
+          "id": "unknown-order",
+          "change": {
+            "settlementOrder": "random"
+          },
+          "expectedErrorCode": "SETTLEMENT_POLICY"
+        },
+        {
+          "id": "empty-horizon",
+          "change": {
+            "horizonEndExclusive": "2024-02-28"
+          },
+          "expectedErrorCode": "HORIZON_RANGE"
+        },
+        {
+          "id": "horizon-too-long",
+          "change": {
+            "horizonEndExclusive": "2034-03-08"
+          },
+          "expectedErrorCode": "HORIZON_RANGE"
+        },
+        {
+          "id": "date-not-real",
+          "change": {
+            "asOfDate": "2023-02-29"
+          },
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "negative-cash",
+          "change": {
+            "openingCashMinor": "-1"
+          },
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "field-missing",
+          "remove": [
+            "openingRestrictedMinor"
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "scenario-of-tomorrow",
+          "scenario": {
+            "effectiveDate": "2024-02-29"
+          },
+          "expectedErrorCode": "FUTURE_POLICY"
+        },
+        {
+          "id": "receipts-above-contract",
+          "scenario": {
+            "inflowMultiplier": "1.01"
+          },
+          "expectedErrorCode": "STRESS_COEFFICIENT"
+        },
+        {
+          "id": "payments-below-contract",
+          "scenario": {
+            "outflowMultiplier": "0.99"
+          },
+          "expectedErrorCode": "STRESS_COEFFICIENT"
+        },
+        {
+          "id": "haircut-above-one",
+          "scenario": {
+            "collateralHaircut": "1.01"
+          },
+          "expectedErrorCode": "STRESS_COEFFICIENT"
+        },
+        {
+          "id": "scenario-without-owner",
+          "scenario": {
+            "ownerId": ""
+          },
+          "expectedErrorCode": "INVALID_ID"
+        },
+        {
+          "id": "flow-before-start",
+          "flow": {
+            "settlementDate": "2024-02-27"
+          },
+          "expectedErrorCode": "FLOW_BEFORE_START"
+        },
+        {
+          "id": "flow-in-another-currency",
+          "flow": {
+            "currency": "EUR"
+          },
+          "expectedErrorCode": "FLOW_CONTEXT"
+        },
+        {
+          "id": "unknown-kind",
+          "flow": {
+            "kind": "transfer"
+          },
+          "expectedErrorCode": "FLOW_CONTEXT"
+        },
+        {
+          "id": "release-of-free-cash",
+          "flow": {
+            "kind": "release_restricted"
+          },
+          "expectedErrorCode": "RESTRICTED_RELEASE_ACCOUNT"
+        },
+        {
+          "id": "two-flows-with-one-id",
+          "flow": {
+            "id": "bill"
+          },
+          "expectedErrorCode": "DUPLICATE_EVENT_OR_COLLATERAL"
+        },
+        {
+          "id": "flow-paid-by-collateral",
+          "flow": {
+            "collateralId": "bill-a"
+          },
+          "expectedErrorCode": "DUPLICATE_COLLATERAL_CAPACITY"
+        },
+        {
+          "id": "collateral-funds-twice",
+          "collateral": [
+            {
+              "id": "one",
+              "faceMinor": "10",
+              "pledged": false,
+              "maturityDate": "2024-03-01",
+              "monetizationDate": "2024-03-01",
+              "fundingSourceId": "same"
+            },
+            {
+              "id": "two",
+              "faceMinor": "10",
+              "pledged": false,
+              "maturityDate": "2024-03-01",
+              "monetizationDate": "2024-03-01",
+              "fundingSourceId": "same"
+            }
+          ],
+          "expectedErrorCode": "DUPLICATE_COLLATERAL_CAPACITY"
+        },
+        {
+          "id": "collateral-sold-before-maturity",
+          "collateral": [
+            {
+              "id": "one",
+              "faceMinor": "10",
+              "pledged": false,
+              "maturityDate": "2024-03-02",
+              "monetizationDate": "2024-03-01"
+            }
+          ],
+          "expectedErrorCode": "COLLATERAL_MATURITY_POLICY"
+        },
+        {
+          "id": "collateral-in-another-currency",
+          "collateral": [
+            {
+              "id": "one",
+              "faceMinor": "10",
+              "pledged": false,
+              "maturityDate": "2024-03-01",
+              "monetizationDate": "2024-03-01",
+              "currency": "EUR"
+            }
+          ],
+          "expectedErrorCode": "COLLATERAL_CONTEXT"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "running totals in gfm_measures/gf_m07.py from the declared conventions of liquidity-stress-1.0.0: every movement is put in one list by date, by the declared order of kinds and then by id; the balance of an account after any movement is its opening balance plus the sum of the movements up to there; the first movement that would make a sum negative is the first unmet obligation, and nothing after it is settled; stressed contract amounts are rounded half to even and collateral proceeds are rounded down; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 17,
+      "description": "Every hand-derived check of the frozen liquidity-2026-12-03 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "state-mismatch-count",
+      "metricId": "state-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose state, first unmet obligation (event, date, account, required, available and missing amount) or number of days covered differs from the recomputation, or a case of the grid outside the refusal list that returns an error"
+    },
+    {
+      "id": "balance-mismatch-count",
+      "metricId": "balance-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Opening, received, paid or closing amounts of either account on any day, closing totals, scheduled outflows, settled events or coverage ratios that differ from the running totals"
+    },
+    {
+      "id": "collateral-mismatch-count",
+      "metricId": "collateral-mismatch-count",
+      "unit": "assets",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Collateral rows whose proceeds, cash date or state differs from the recomputation"
+    },
+    {
+      "id": "event-accounting-mismatch-count",
+      "metricId": "event-accounting-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions in which an event with a cash date is not exactly once in the settled events or the open events, or an open event has another date, amount, account or source than supplied"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the flows and the collateral in reverse order changes anything but the order of the collateral rows"
+    },
+    {
+      "id": "gap-sufficiency-mismatch-count",
+      "metricId": "gap-sufficiency-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions with an unmet obligation in which opening cash of the same account that is higher by the reported gap does not pay that obligation, or opening cash that is higher by the gap less one minor unit does not leave the same obligation unmet by exactly one minor unit"
+    },
+    {
+      "id": "horizon-prefix-mismatch-count",
+      "metricId": "horizon-prefix-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a longer horizon changes a day of the shorter one"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "unmet-count",
+      "unit": "executions",
+      "method": "computed executions that stop at an unmet obligation"
+    },
+    {
+      "metricId": "restricted-unmet-count",
+      "unit": "executions",
+      "method": "computed executions that stop at an obligation of the restricted account"
+    },
+    {
+      "metricId": "monetized-count",
+      "unit": "assets",
+      "method": "collateral rows that supplied cash"
+    },
+    {
+      "metricId": "observed-run-off-error",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of an observed liquidity stress is part of this study"
+    },
+    {
+      "metricId": "regulatory-ratio-agreement",
+      "unit": "ratio",
+      "availability": "unavailable: no reviewed jurisdiction rule pack is supplied"
+    }
+  ]
+}

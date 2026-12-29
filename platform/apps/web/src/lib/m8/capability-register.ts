@@ -42,6 +42,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Provision browser sign-in (#61). Owner authentication and PostgreSQL persistence (#58, #59) are closed; until a login exists, the check injects a bearer credential.",
   },
   {
+    id: "project-names",
+    operation: "Show the stored name of each project that the session can open; print the ID alone when there is no name or it cannot be read",
+    route: "/admin",
+    endpoint: "GET /api/control/v1/projects/:projectId/name",
+    evidence: "scripts/workspace-access-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Provision browser sign-in (#61) and repeat with a real tenant session.",
+  },
+  {
     id: "cash-artifact",
     operation: "Download the selected cash run's stored artifact and refuse a superseded one",
     route: "/workspace",
@@ -114,15 +123,6 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Provision browser sign-in (#61); until then a bearer credential is injected by the check, not by a login.",
   },
   {
-    id: "project-model-uses",
-    operation: "List a project's model uses, read one, see the result allowed for a purpose, and approve, suspend, remediate, reinstate or object under current project grants",
-    route: "/workspace/model-uses",
-    endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects · /api/control/v1/projects/:projectId/model-uses/**",
-    evidence: "scripts/project-model-uses-browser-check.mjs",
-    environment: "local Next.js + synthetic owner upstream",
-    operatorAction: "Run an owner API on PostgreSQL with migration 0050 and provision browser sign-in (#61). Thresholds, uses, observations and releases are registered through the API only.",
-  },
-  {
     id: "project-access",
     operation: "List who in the organisation can open one project; give, change, end and remove a person's access",
     route: "/workspace/access/project",
@@ -139,6 +139,15 @@ export const CAPABILITIES: Capability[] = [
     evidence: "scripts/organisation-people-browser-check.mjs",
     environment: "local Next.js + owner API on PostgreSQL",
     operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and admission bundles for the shared fixture; identities are fixture bearer tokens, not a login.",
+  },
+  {
+    id: "project-model-uses",
+    operation: "List a project's model uses, read one, see the result allowed for a purpose, and approve, suspend, remediate, reinstate or object under current project grants",
+    route: "/workspace/model-uses",
+    endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects · /api/control/v1/projects/:projectId/model-uses/**",
+    evidence: "scripts/project-model-uses-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Run an owner API on PostgreSQL with migration 0050 and provision browser sign-in (#61). Thresholds, uses, observations and releases are registered through the API only.",
   },
   {
     id: "run-record",

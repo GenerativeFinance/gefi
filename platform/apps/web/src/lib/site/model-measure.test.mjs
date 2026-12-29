@@ -659,6 +659,9 @@ const EXPLAINS = [
   ["The model does not find turning points by itself. It checks warnings that a user supplies.", /Evaluates supplied probabilities; no predictive model/],
   ["The made-up prices come from the same kind of curve that the model fits. This makes the test easier", /Same-family SVI-generated truth favors raw-SVI fitting/],
   ["The user supplies the signals.", /same supplied signals and limits/],
+  ["The test used the earlier version of the model.", /"positions":\s*"pairs-trading-1\.0\.0"/],
+  ["The learned rule is another version of the model.", /"learnedPolicy": \{"learning"/],
+  ["The test used another version of the model, which looks at each asset alone.", /unchanged `strategy-nonlinear-costs-1\.0\.0` producer\.|existing separable nonlinear-cost constructor/],
   ["The right labels were made with the same written rules", /declared in this protocol from the documented attribution rules/],
   ["The incidents were made from a rule that the model follows.", /Labels are constructed from the issue rule/],
   ["The made-up data had a gap at the moment of the alarm.", /the declared outage covers 12:20 and 12:21/],
@@ -909,7 +912,10 @@ test("a model without a figure says whether it was not measured or does not appl
   // The models of one family work on different things, so the sentence of the family names all of them.
   assert.match(measureSet("portfolio", "GF-M47", null, rowOf("GF-M47")).absence.reason, /^This model works on one property, one lease or one purchase that you describe\./);
   assert.equal(ABSENT_MEASURE.accuracy, "No accuracy test is recorded for this model, so no figure is shown.");
-  assert.equal(measureSet("accuracy", "GF-M03", null, rowOf("GF-M03")).absence.reason, NO_TEST);
+  // Every model has a test on record by now, so the sentence for none is checked on a row without its tests.
+  const untested = { ...rowOf("GF-M03"), experiment: null, referenceStudies: [], registeredStudies: [], otherEvidence: [] };
+  assert.equal(measureSet("accuracy", "GF-M03", null, untested).absence.reason, NO_TEST);
+  assert.notEqual(measureSet("accuracy", "GF-M03", null, rowOf("GF-M03")).absence.reason, NO_TEST);
 });
 
 test("figures from an older version of the test plan say so for as long as the register uses another one", () => {
@@ -945,7 +951,7 @@ test("figures say when their test used an older version of the model or a progra
   const needed = measures.map((item) => testedNote(item)), sentences = [OLDER_VERSION_NOTE, UNDECLARED_VERSION_NOTE];
   measures.forEach(({ measure, name }, index) => assert.deepEqual(measure.notes.filter((note) => sentences.includes(note)), needed[index] ? [needed[index]] : [], name));
   for (const each of [...sentences, null]) assert.ok(needed.includes(each), String(each));
-  assert.deepEqual([...new Set(measures.filter((_, index) => needed[index] === UNDECLARED_VERSION_NOTE).map(({ file }) => file.model))], ["GF-M13", "GF-M73", "GF-M88"]);
+  assert.deepEqual([...new Set(measures.filter((_, index) => needed[index] === UNDECLARED_VERSION_NOTE).map(({ file }) => file.model))], ["GF-M13", "GF-M21", "GF-M22", "GF-M73", "GF-M88"]);
   assert.equal(testedVersion([{ by: "gefi_quant.a@a-1.9.0" }], ["a-1.9.0", "a-1.10.0"]), "older");
   assert.equal(testedVersion([{ by: "a-1.9.0" }, ["a-1.10.0"]], ["a-1.9.0", "a-1.10.0"]), null);
   assert.equal(testedVersion([{ by: "a-1.0.0" }], ["a-more-1.1.0"]), null);
@@ -1116,7 +1122,7 @@ test("one model loads alone, by page slug, catalogue slug or id, and nothing is 
   assert.deepEqual(MODELS_WITH_A_FILE, files.map((file) => file.model));
   assert.deepEqual(Object.keys(MEASURE_FILES), files.map((file) => file.model));
   assert.deepEqual(await loadModelMeasures("GF-M12"), fileOf("GF-M12"));
-  assert.equal(await loadModelMeasures("GF-M03"), null);
+  assert.equal(await loadModelMeasures("GF-M11"), null);
   assert.equal(await loadModelMeasures("no-such-model"), null);
   for (const entry of INVENTORY) for (const key of [entry.slug, entry.sourceSlug ?? entry.slug]) assert.ok(rowOf((await measuredModel(key)).model), key);
   assert.equal((await measuredModel("cash-flow-runway")).model, (await measuredModel("startup-runway-tracker")).model);

@@ -1,0 +1,1579 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: no parameter is chosen on data, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed curves; no market data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. The recomputation keeps 80 digits. A reported rate has 12 decimals and a discount factor 18, so each may differ from the recomputed value by half of its last decimal and not more. A factor counts as standing still when its values differ by less than 1e-30. The sizes of the misses are descriptive.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M04",
+  "issue": 117,
+  "modelDefinitionId": "model-yield-curve-forecaster",
+  "engine": "gefi_quant.yield_curve_forecast",
+  "population": {
+    "study": "yield-curve-forecast-hand-2026-12-27",
+    "inputSha256": "959d85f0c6713c4e5fdbe44aa749b55db8951053791fb7e014b11c578c841c48",
+    "caseIds": [
+      "a_level_that_rises_by_one",
+      "a_level_that_halves",
+      "two_months_ahead_over_the_new_year",
+      "too_few_curves_for_a_line",
+      "a_rate_below_zero_that_stands_still",
+      "simple_interest_and_basis_points",
+      "rates_that_the_last_curve_implies",
+      "a_start_before_the_first_term",
+      "slope_and_curvature_each_with_its_own_line",
+      "a_forecast_above_all_allowed_rates_rejected",
+      "a_curve_from_after_the_cutoff_rejected",
+      "a_missing_month_rejected",
+      "fewer_curves_than_asked_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "a_level_that_rises_by_one",
+      "firstMonth": "2019-08",
+      "publishedOnDay": 7,
+      "shiftPercent": "1",
+      "histories": [
+        {
+          "id": "all-three-move",
+          "unit": "percent",
+          "tenorMonths": [
+            3,
+            12,
+            24,
+            60,
+            120,
+            360
+          ],
+          "rates": [
+            [
+              "0.92",
+              "1.35",
+              "1.76",
+              "2.37",
+              "2.60",
+              "2.64"
+            ],
+            [
+              "2.33",
+              "2.82",
+              "2.93",
+              "3.45",
+              "3.35",
+              "3.55"
+            ],
+            [
+              "2.73",
+              "2.64",
+              "3.09",
+              "2.89",
+              "3.08",
+              "3.46"
+            ],
+            [
+              "2.21",
+              "2.51",
+              "2.97",
+              "3.77",
+              "3.79",
+              "3.74"
+            ],
+            [
+              "2.62",
+              "2.96",
+              "3.12",
+              "3.21",
+              "3.53",
+              "3.64"
+            ],
+            [
+              "2.39",
+              "2.79",
+              "2.65",
+              "3.28",
+              "3.26",
+              "2.91"
+            ],
+            [
+              "2.50",
+              "2.66",
+              "3.15",
+              "3.53",
+              "3.98",
+              "3.83"
+            ],
+            [
+              "2.27",
+              "2.48",
+              "2.68",
+              "2.97",
+              "3.08",
+              "3.10"
+            ],
+            [
+              "1.38",
+              "1.97",
+              "2.18",
+              "2.83",
+              "2.78",
+              "3.00"
+            ],
+            [
+              "2.79",
+              "2.80",
+              "3.34",
+              "3.29",
+              "3.53",
+              "3.92"
+            ],
+            [
+              "2.56",
+              "2.63",
+              "2.87",
+              "3.36",
+              "3.26",
+              "3.19"
+            ],
+            [
+              "1.66",
+              "2.11",
+              "2.37",
+              "2.59",
+              "2.97",
+              "3.09"
+            ],
+            [
+              "2.45",
+              "2.95",
+              "2.90",
+              "3.68",
+              "3.71",
+              "3.37"
+            ],
+            [
+              "1.55",
+              "1.81",
+              "2.40",
+              "2.91",
+              "3.42",
+              "3.28"
+            ],
+            [
+              "2.33",
+              "2.64",
+              "2.94",
+              "3.37",
+              "3.53",
+              "3.56"
+            ],
+            [
+              "2.74",
+              "3.10",
+              "3.09",
+              "3.44",
+              "3.27",
+              "3.46"
+            ],
+            [
+              "1.84",
+              "1.95",
+              "2.59",
+              "2.67",
+              "2.97",
+              "3.36"
+            ],
+            [
+              "2.62",
+              "2.79",
+              "3.13",
+              "3.75",
+              "3.71",
+              "3.65"
+            ],
+            [
+              "3.02",
+              "3.25",
+              "3.28",
+              "3.20",
+              "3.45",
+              "3.55"
+            ],
+            [
+              "1.50",
+              "2.10",
+              "2.15",
+              "3.06",
+              "3.15",
+              "2.82"
+            ],
+            [
+              "2.91",
+              "2.94",
+              "3.32",
+              "3.51",
+              "3.90",
+              "3.74"
+            ],
+            [
+              "1.38",
+              "1.79",
+              "2.18",
+              "2.75",
+              "2.97",
+              "3.01"
+            ],
+            [
+              "1.78",
+              "2.25",
+              "2.34",
+              "2.82",
+              "2.70",
+              "2.91"
+            ],
+            [
+              "3.20",
+              "3.09",
+              "3.51",
+              "3.27",
+              "3.45",
+              "3.82"
+            ],
+            [
+              "1.67",
+              "1.94",
+              "2.37",
+              "3.14",
+              "3.15",
+              "3.10"
+            ],
+            [
+              "3.08",
+              "3.41",
+              "3.54",
+              "3.59",
+              "3.90",
+              "4.01"
+            ],
+            [
+              "1.56",
+              "2.26",
+              "2.41",
+              "3.46",
+              "3.60",
+              "3.28"
+            ],
+            [
+              "1.96",
+              "2.09",
+              "2.56",
+              "2.90",
+              "3.34",
+              "3.18"
+            ],
+            [
+              "2.74",
+              "2.92",
+              "3.10",
+              "3.35",
+              "3.45",
+              "3.47"
+            ],
+            [
+              "1.84",
+              "2.41",
+              "2.60",
+              "3.22",
+              "3.15",
+              "3.37"
+            ],
+            [
+              "2.25",
+              "2.23",
+              "2.75",
+              "2.66",
+              "2.89",
+              "3.27"
+            ],
+            [
+              "3.03",
+              "3.07",
+              "3.29",
+              "3.74",
+              "3.63",
+              "3.56"
+            ],
+            [
+              "2.13",
+              "2.56",
+              "2.78",
+              "2.98",
+              "3.34",
+              "3.46"
+            ],
+            [
+              "1.90",
+              "2.38",
+              "2.31",
+              "3.05",
+              "3.07",
+              "2.73"
+            ],
+            [
+              "2.02",
+              "2.25",
+              "2.82",
+              "3.30",
+              "3.79",
+              "3.64"
+            ],
+            [
+              "1.79",
+              "2.07",
+              "2.34",
+              "2.74",
+              "2.89",
+              "2.92"
+            ]
+          ]
+        },
+        {
+          "id": "only-the-level-moves",
+          "unit": "percent",
+          "tenorMonths": [
+            6,
+            24,
+            84,
+            240
+          ],
+          "rates": [
+            [
+              "1.300",
+              "1.700",
+              "2.200",
+              "2.750"
+            ],
+            [
+              "2.160",
+              "2.560",
+              "3.060",
+              "3.610"
+            ],
+            [
+              "3.020",
+              "3.420",
+              "3.920",
+              "4.470"
+            ],
+            [
+              "1.400",
+              "1.800",
+              "2.300",
+              "2.850"
+            ],
+            [
+              "2.260",
+              "2.660",
+              "3.160",
+              "3.710"
+            ],
+            [
+              "3.120",
+              "3.520",
+              "4.020",
+              "4.570"
+            ],
+            [
+              "1.500",
+              "1.900",
+              "2.400",
+              "2.950"
+            ],
+            [
+              "2.360",
+              "2.760",
+              "3.260",
+              "3.810"
+            ],
+            [
+              "0.740",
+              "1.140",
+              "1.640",
+              "2.190"
+            ],
+            [
+              "1.600",
+              "2.000",
+              "2.500",
+              "3.050"
+            ],
+            [
+              "2.460",
+              "2.860",
+              "3.360",
+              "3.910"
+            ],
+            [
+              "0.840",
+              "1.240",
+              "1.740",
+              "2.290"
+            ],
+            [
+              "1.700",
+              "2.100",
+              "2.600",
+              "3.150"
+            ],
+            [
+              "2.560",
+              "2.960",
+              "3.460",
+              "4.010"
+            ],
+            [
+              "0.940",
+              "1.340",
+              "1.840",
+              "2.390"
+            ],
+            [
+              "1.800",
+              "2.200",
+              "2.700",
+              "3.250"
+            ],
+            [
+              "0.180",
+              "0.580",
+              "1.080",
+              "1.630"
+            ],
+            [
+              "1.040",
+              "1.440",
+              "1.940",
+              "2.490"
+            ]
+          ]
+        },
+        {
+          "id": "below-zero",
+          "unit": "bp",
+          "tenorMonths": [
+            1,
+            2,
+            6,
+            13,
+            36,
+            120,
+            600
+          ],
+          "rates": [
+            [
+              "-88",
+              "-76",
+              "-63",
+              "-48",
+              "-38",
+              "-23",
+              "0"
+            ],
+            [
+              "-80",
+              "-78",
+              "-55",
+              "-50",
+              "-30",
+              "-15",
+              "8"
+            ],
+            [
+              "-76",
+              "-64",
+              "-51",
+              "-36",
+              "-26",
+              "-11",
+              "12"
+            ],
+            [
+              "-66",
+              "-54",
+              "-41",
+              "-26",
+              "-16",
+              "9",
+              "32"
+            ],
+            [
+              "-40",
+              "-28",
+              "-15",
+              "-10",
+              "10",
+              "25",
+              "48"
+            ],
+            [
+              "-69",
+              "-57",
+              "-44",
+              "-29",
+              "-19",
+              "-4",
+              "19"
+            ],
+            [
+              "-82",
+              "-80",
+              "-57",
+              "-52",
+              "-32",
+              "-17",
+              "6"
+            ],
+            [
+              "-48",
+              "-36",
+              "-23",
+              "-8",
+              "2",
+              "17",
+              "40"
+            ],
+            [
+              "-59",
+              "-47",
+              "-34",
+              "-19",
+              "-9",
+              "16",
+              "39"
+            ],
+            [
+              "-54",
+              "-42",
+              "-29",
+              "-24",
+              "-4",
+              "11",
+              "34"
+            ],
+            [
+              "-53",
+              "-41",
+              "-28",
+              "-13",
+              "-3",
+              "12",
+              "35"
+            ],
+            [
+              "-87",
+              "-85",
+              "-62",
+              "-57",
+              "-37",
+              "-22",
+              "1"
+            ],
+            [
+              "-74",
+              "-62",
+              "-49",
+              "-34",
+              "-24",
+              "-9",
+              "14"
+            ],
+            [
+              "-55",
+              "-43",
+              "-30",
+              "-15",
+              "-5",
+              "20",
+              "43"
+            ],
+            [
+              "-71",
+              "-59",
+              "-46",
+              "-41",
+              "-21",
+              "-6",
+              "17"
+            ],
+            [
+              "-91",
+              "-79",
+              "-66",
+              "-51",
+              "-41",
+              "-26",
+              "-3"
+            ],
+            [
+              "-95",
+              "-93",
+              "-70",
+              "-65",
+              "-45",
+              "-30",
+              "-7"
+            ],
+            [
+              "-103",
+              "-91",
+              "-78",
+              "-63",
+              "-53",
+              "-38",
+              "-15"
+            ],
+            [
+              "-105",
+              "-93",
+              "-80",
+              "-65",
+              "-55",
+              "-30",
+              "-7"
+            ],
+            [
+              "-91",
+              "-79",
+              "-66",
+              "-61",
+              "-41",
+              "-26",
+              "-3"
+            ],
+            [
+              "-81",
+              "-69",
+              "-56",
+              "-41",
+              "-31",
+              "-16",
+              "7"
+            ],
+            [
+              "-55",
+              "-53",
+              "-30",
+              "-25",
+              "-5",
+              "10",
+              "33"
+            ],
+            [
+              "-84",
+              "-72",
+              "-59",
+              "-44",
+              "-34",
+              "-19",
+              "4"
+            ],
+            [
+              "-107",
+              "-95",
+              "-82",
+              "-67",
+              "-57",
+              "-32",
+              "-9"
+            ],
+            [
+              "-63",
+              "-51",
+              "-38",
+              "-33",
+              "-13",
+              "2",
+              "25"
+            ]
+          ]
+        },
+        {
+          "id": "nothing-moves",
+          "unit": "percent",
+          "tenorMonths": [
+            12,
+            36,
+            60,
+            120,
+            180
+          ],
+          "rates": [
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ],
+            [
+              "2.5",
+              "2.25",
+              "2.4",
+              "3.05",
+              "3.1"
+            ]
+          ]
+        },
+        {
+          "id": "four-curves",
+          "unit": "bp",
+          "tenorMonths": [
+            12,
+            24,
+            36,
+            48
+          ],
+          "rates": [
+            [
+              "212",
+              "224",
+              "236",
+              "248"
+            ],
+            [
+              "187",
+              "211",
+              "235",
+              "259"
+            ],
+            [
+              "236",
+              "272",
+              "308",
+              "344"
+            ],
+            [
+              "359",
+              "407",
+              "455",
+              "503"
+            ]
+          ]
+        }
+      ],
+      "horizons": [
+        1,
+        4,
+        12
+      ],
+      "settings": [
+        {
+          "id": "yearly",
+          "compounding": "annual",
+          "lambdaPerMonth": "0.0609",
+          "minHistory": 4,
+          "intervalLevel": "0.5"
+        },
+        {
+          "id": "half-yearly",
+          "compounding": "semiannual",
+          "lambdaPerMonth": "0.31",
+          "minHistory": 2,
+          "intervalLevel": "0.9"
+        },
+        {
+          "id": "continuous",
+          "compounding": "continuous",
+          "lambdaPerMonth": "0.0173",
+          "minHistory": 3,
+          "intervalLevel": "0.75"
+        },
+        {
+          "id": "simple",
+          "compounding": "simple",
+          "lambdaPerMonth": "0.1",
+          "minHistory": 4,
+          "intervalLevel": "0.99"
+        }
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "minHistory"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "curves",
+                0,
+                "source"
+              ],
+              "x"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "two-curves",
+          "set": [],
+          "remove": [
+            [
+              "curves",
+              4
+            ],
+            [
+              "curves",
+              3
+            ],
+            [
+              "curves",
+              2
+            ]
+          ],
+          "expectedErrorCode": "ROW_LIMIT"
+        },
+        {
+          "id": "three-terms",
+          "set": [],
+          "remove": [
+            [
+              "curves",
+              0,
+              "points",
+              3
+            ],
+            [
+              "curves",
+              1,
+              "points",
+              3
+            ],
+            [
+              "curves",
+              2,
+              "points",
+              3
+            ],
+            [
+              "curves",
+              3,
+              "points",
+              3
+            ],
+            [
+              "curves",
+              4,
+              "points",
+              3
+            ]
+          ],
+          "expectedErrorCode": "INSUFFICIENT_TENORS"
+        },
+        {
+          "id": "terms-in-another-order",
+          "set": [
+            [
+              [
+                "curves",
+                1,
+                "points",
+                1,
+                "tenorMonths"
+              ],
+              12
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TENOR_ORDER"
+        },
+        {
+          "id": "another-term-in-one-curve",
+          "set": [
+            [
+              [
+                "curves",
+                3,
+                "points",
+                1,
+                "tenorMonths"
+              ],
+              25
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURVE_CONVENTION_CHANGE"
+        },
+        {
+          "id": "another-compounding-in-one-curve",
+          "set": [
+            [
+              [
+                "curves",
+                2,
+                "compounding"
+              ],
+              "simple"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURVE_CONVENTION_CHANGE"
+        },
+        {
+          "id": "another-country-in-one-curve",
+          "set": [
+            [
+              [
+                "curves",
+                4,
+                "geography"
+              ],
+              "YY"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURVE_CONVENTION_CHANGE"
+        },
+        {
+          "id": "unknown-compounding",
+          "set": [
+            [
+              [
+                "curves",
+                0,
+                "compounding"
+              ],
+              "monthly"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNSUPPORTED_OPTION"
+        },
+        {
+          "id": "rate-above-a-hundred",
+          "set": [
+            [
+              [
+                "curves",
+                0,
+                "points",
+                0,
+                "rate"
+              ],
+              "100.1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DECIMAL_RANGE"
+        },
+        {
+          "id": "rate-as-a-number",
+          "set": [
+            [
+              [
+                "curves",
+                0,
+                "points",
+                0,
+                "rate"
+              ],
+              1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "month-twice",
+          "set": [
+            [
+              [
+                "curves",
+                2,
+                "period"
+              ],
+              "2024-02"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NON_CONSECUTIVE_PERIODS"
+        },
+        {
+          "id": "month-thirteen",
+          "set": [
+            [
+              [
+                "curves",
+                2,
+                "period"
+              ],
+              "2024-13"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_PERIOD"
+        },
+        {
+          "id": "published-before-its-month",
+          "set": [
+            [
+              [
+                "curves",
+                0,
+                "asOf"
+              ],
+              "2023-12-31T00:00:00Z"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURVE_AVAILABILITY_ORDER"
+        },
+        {
+          "id": "published-with-the-curve-before",
+          "set": [
+            [
+              [
+                "curves",
+                2,
+                "asOf"
+              ],
+              "2024-03-05T00:00:00Z"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURVE_AVAILABILITY_ORDER"
+        },
+        {
+          "id": "published-after-the-cutoff",
+          "set": [
+            [
+              [
+                "informationCutoff"
+              ],
+              "2024-06-04T23:59:59Z"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURVE_AFTER_CUTOFF"
+        },
+        {
+          "id": "no-months-ahead",
+          "set": [
+            [
+              [
+                "horizonMonths"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "lambda-of-zero",
+          "set": [
+            [
+              [
+                "lambdaPerMonth"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DECIMAL_RANGE"
+        },
+        {
+          "id": "band-level-below-one-half",
+          "set": [
+            [
+              [
+                "intervalLevel"
+              ],
+              "0.49"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DECIMAL_RANGE"
+        },
+        {
+          "id": "fewer-curves-than-asked",
+          "set": [
+            [
+              [
+                "minHistory"
+              ],
+              6
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INSUFFICIENT_HISTORY"
+        },
+        {
+          "id": "simple-interest-below-minus-everything",
+          "set": [
+            [
+              [
+                "curves",
+                0,
+                "compounding"
+              ],
+              "simple"
+            ],
+            [
+              [
+                "curves",
+                1,
+                "compounding"
+              ],
+              "simple"
+            ],
+            [
+              [
+                "curves",
+                2,
+                "compounding"
+              ],
+              "simple"
+            ],
+            [
+              [
+                "curves",
+                3,
+                "compounding"
+              ],
+              "simple"
+            ],
+            [
+              [
+                "curves",
+                4,
+                "compounding"
+              ],
+              "simple"
+            ],
+            [
+              [
+                "curves",
+                0,
+                "points",
+                3,
+                "rate"
+              ],
+              "-10"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DISCOUNT_BASE"
+        },
+        {
+          "id": "forecast-above-a-hundred",
+          "set": [
+            [
+              [
+                "curves",
+                0,
+                "points",
+                0,
+                "rate"
+              ],
+              "1.2"
+            ],
+            [
+              [
+                "curves",
+                0,
+                "points",
+                1,
+                "rate"
+              ],
+              "1.2"
+            ],
+            [
+              [
+                "curves",
+                0,
+                "points",
+                2,
+                "rate"
+              ],
+              "1.2"
+            ],
+            [
+              [
+                "curves",
+                0,
+                "points",
+                3,
+                "rate"
+              ],
+              "1.2"
+            ],
+            [
+              [
+                "curves",
+                1,
+                "points",
+                0,
+                "rate"
+              ],
+              "3.6"
+            ],
+            [
+              [
+                "curves",
+                1,
+                "points",
+                1,
+                "rate"
+              ],
+              "3.6"
+            ],
+            [
+              [
+                "curves",
+                1,
+                "points",
+                2,
+                "rate"
+              ],
+              "3.6"
+            ],
+            [
+              [
+                "curves",
+                1,
+                "points",
+                3,
+                "rate"
+              ],
+              "3.6"
+            ],
+            [
+              [
+                "curves",
+                2,
+                "points",
+                0,
+                "rate"
+              ],
+              "10.8"
+            ],
+            [
+              [
+                "curves",
+                2,
+                "points",
+                1,
+                "rate"
+              ],
+              "10.8"
+            ],
+            [
+              [
+                "curves",
+                2,
+                "points",
+                2,
+                "rate"
+              ],
+              "10.8"
+            ],
+            [
+              [
+                "curves",
+                2,
+                "points",
+                3,
+                "rate"
+              ],
+              "10.8"
+            ],
+            [
+              [
+                "curves",
+                3,
+                "points",
+                0,
+                "rate"
+              ],
+              "32.4"
+            ],
+            [
+              [
+                "curves",
+                3,
+                "points",
+                1,
+                "rate"
+              ],
+              "32.4"
+            ],
+            [
+              [
+                "curves",
+                3,
+                "points",
+                2,
+                "rate"
+              ],
+              "32.4"
+            ],
+            [
+              [
+                "curves",
+                3,
+                "points",
+                3,
+                "rate"
+              ],
+              "32.4"
+            ],
+            [
+              [
+                "curves",
+                4,
+                "points",
+                0,
+                "rate"
+              ],
+              "97.2"
+            ],
+            [
+              [
+                "curves",
+                4,
+                "points",
+                1,
+                "rate"
+              ],
+              "97.2"
+            ],
+            [
+              [
+                "curves",
+                4,
+                "points",
+                2,
+                "rate"
+              ],
+              "97.2"
+            ],
+            [
+              [
+                "curves",
+                4,
+                "points",
+                3,
+                "rate"
+              ],
+              "97.2"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FORECAST_OUT_OF_DOMAIN"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m04.py from the declared rules: the fit by orthogonal projection, the line through pairs from all differences between two pairs, each earlier forecast made again from the curves before it, and powers and logarithms of the growth of one unit of money; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 60,
+      "description": "Every hand-derived check of the frozen yield-curve-forecast-hand-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose curve, months, conventions or number of curves do not belong to the input"
+    },
+    {
+      "id": "factor-mismatch-count",
+      "metricId": "factor-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Next values of level, slope and curvature, or their methods, that differ from the recomputation"
+    },
+    {
+      "id": "rate-mismatch-count",
+      "metricId": "rate-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Forecast rates, changes, misses of the fit or unchanged rates that differ from the recomputation"
+    },
+    {
+      "id": "band-mismatch-count",
+      "metricId": "band-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Bands, their status or the number of earlier misses that differ from the recomputation"
+    },
+    {
+      "id": "discount-mismatch-count",
+      "metricId": "discount-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Discount factors of the forecast that differ from the recomputation"
+    },
+    {
+      "id": "implied-rate-mismatch-count",
+      "metricId": "implied-rate-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Rates implied by the last curve, or missing ones, that differ from the recomputation"
+    },
+    {
+      "id": "quote-unit-mismatch-count",
+      "metricId": "quote-unit-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the same rates in the other unit change the result"
+    },
+    {
+      "id": "level-shift-mismatch-count",
+      "metricId": "level-shift-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which one percent more on every rate does not move every forecast and band by one percent"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "compared-term-count",
+      "unit": "terms",
+      "method": "terms of a curve compared over all executions"
+    },
+    {
+      "metricId": "largest-earlier-miss-bp",
+      "unit": "basis points",
+      "method": "largest earlier miss of a forecast rate over all compared executions"
+    },
+    {
+      "metricId": "real-rate-forecast-error",
+      "unit": "basis points",
+      "availability": "unavailable: no permitted record of real curves is part of this study"
+    }
+  ]
+}

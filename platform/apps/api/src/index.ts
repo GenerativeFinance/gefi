@@ -37,7 +37,7 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { receiveBody } from "./request-body.js";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelUseRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isCashDataRoute, isDatasetSetupRoute, isFundingRoute, isQuestionRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isValuationHistoryRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelUseRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isCashDataRoute, isDatasetSetupRoute, isFundingRoute, isQuestionRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles } from "./authorization.js";
 import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
@@ -48,7 +48,7 @@ import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION }
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { appendAuditEvent } from "@gefi/audit-events";
-import { databaseBusy, memoryRepository, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
+import { databaseBusy, memoryRepository, type Admission, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
   createBudget,
@@ -167,7 +167,11 @@ export function createApp(
       if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
       if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
-      await repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!(tenantId, async (store: MemoryStore, provision?: ProvisionInvitedUser) => {
+      const { readAs } = repository, reader = subject;
+      const unitOfWork: (tenantId: string | null, work: (store: MemoryStore, provision?: ProvisionInvitedUser) => Promise<void>, admission?: Admission) => Promise<void> =
+        reader !== null && readAs && isValuationHistoryRoute(c.req.method, c.req.path) ? (id, work, admission) => readAs(id, reader, state => work(state), admission)
+          : repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!;
+      await unitOfWork(tenantId, async (store, provision) => {
         // The caller left while waiting for the lock and will never read an answer, so a retry must find nothing done.
         if (c.req.raw.signal.aborted) { c.res = c.json({ error: "client_closed_request" }, 499 as 408); throw new RequestRollback(); }
         if (joins && identity) {

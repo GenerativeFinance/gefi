@@ -1451,6 +1451,23 @@
       "last_true_pass": null
     },
     {
+      "script": "model-run-browser-check.mjs",
+      "package_script": [
+        "test:model-run-browser"
+      ],
+      "needs": [
+        "GEFI_MODEL_RUN_DATABASE_URL",
+        "GEFI_MODEL_RUN_PYTHON",
+        "WEB_TEST_PORT"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs GEFI_MODEL_RUN_DATABASE_URL, GEFI_MODEL_RUN_PYTHON, WEB_TEST_PORT: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "modules-browser-check.mjs",
       "package_script": [
         "test:modules-browser"
@@ -2357,6 +2374,17 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-09",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "service-shell-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-14",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null

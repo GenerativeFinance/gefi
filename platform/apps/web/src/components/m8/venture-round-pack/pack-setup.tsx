@@ -16,12 +16,12 @@ const STEP: Readonly<Record<VersionRow["step"], string>> = { not_released: "Not 
 export function useStep(after: () => void, problem = setupProblem) {
   const [busy, setBusy] = useState(false), [said, setSaid] = useState<{ bad: boolean; text: string } | null>(null), open = useRef(false), message = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (said) message.current?.focus(); }, [said]);
-  const run = async (work: () => Promise<Done>, good: string) => {
+  const run = async <T,>(work: () => Promise<Done<T>>, good: string | ((value: T) => string)) => {
     if (open.current) return;
     open.current = true; setBusy(true); setSaid(null);
     const answer = await work();
     open.current = false; setBusy(false);
-    setSaid(answer.ok ? { bad: false, text: good } : { bad: true, text: problem(answer) });
+    setSaid(answer.ok ? { bad: false, text: typeof good === "string" ? good : good(answer.value) } : { bad: true, text: problem(answer) });
     if (answer.ok) after();
     return answer;
   };

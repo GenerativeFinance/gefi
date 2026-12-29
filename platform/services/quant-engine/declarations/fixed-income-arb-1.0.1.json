@@ -1,0 +1,871 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-fixed-income-arbitrage-engine",
+  "experimentId": "GF-M60",
+  "issue": 172,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "fixed-income-arb-1.0.1",
+    "modelVersionId": "fixed-income-arb-1_0_1",
+    "module": "gefi_quant.fixed_income_arb_101",
+    "entry": "gefi_quant.fixed_income_arb_101.fixed_income_arb",
+    "path": "services/quant-engine/gefi_quant/fixed_income_arb_101.py",
+    "sha256": "2aa852f4c639335b1a9f967a8b67efbd42295fea959d19d15f284b17572e90ff",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fixed_income_arb.py",
+        "sha256": "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "fixed-income-arb-101-2026-12-27",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M60.json",
+        "sha256": "4d5fd8a57108b0755bc7e7e1a721a1ea2e3314842f2fb49e90586d5442c82c91"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/fixed-income-arb-101-2026-12-27-inputs.json",
+        "sha256": "9a47d011b3465d808845ca21f3927f4ce96ac1f4eea0cefd84f5e8b4778fee9f"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/fixed-income-arb-101-2026-12-27-observed.json",
+        "sha256": "8d3086f69530b7113d7833d6dee27da8a4efa5fb8fcc83efe87d1efd0814f48d"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment replayed made-up bond pairs as a list of payments and got the same prices, hedge, results and labels. Its first attempt failed on two comparisons in the measuring code and is kept. It used no market price.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "amounts": "Money and face values are in whole units of one currency, such as dollars, with decimals. The input names no currency. Both bonds must be in the same one.",
+    "price": "A price is for 100 of face value. The dirty price includes accrued interest and the clean price does not.",
+    "yields": "Yields, coupon rates, loan rates and haircuts are decimals per year or of the value: 0.045 is 4.5 percent. A yield compounds as often as the bond pays.",
+    "spread": "entrySpreadBps, spreadBps and targetSpreadBps are in basis points of yield. One basis point is 0.0001.",
+    "risk": "dv01Per100 is the change in the price of 100 face for one basis point. residualDv01 is the same for the whole position, in currency.",
+    "accrual": "accruedFraction and accruedPer100 are exact fractions, by 30/360 or ACT/ACT_ICMA as the bond says.",
+    "funding": "Interest on both loans is simple, on ACT/360."
+  },
+  "horizon": "From settlement to the last date of each path. All dates come before both maturities. Up to 20 paths with up to 500 dates each.",
+  "rounding": "Accrued interest, spreads and the label at the end of a path are exact. Prices and amounts are binary numbers and are not rounded to cents. The hedge is rounded to whole lots, half to even.",
+  "missingValues": "Every field is required, and no yield or rate is filled in between two dates.",
+  "permittedUse": [
+    "Replay a bought bond against one sold short on supplied yields, loan rates and costs, for research and review."
+  ],
+  "prohibitedUses": [
+    "Placing, sizing or financing a real trade from this result.",
+    "Reading a path as a forecast, or its result as an expected return."
+  ],
+  "limitations": [
+    "The yields, loan rates, haircuts and costs are typed in. Nobody checked that a market offered them.",
+    "Two bonds with regular fixed coupons only. A first or last coupon of another length, a settlement calendar and default are not modelled.",
+    "The face values stay as they are at the start. The hedge is not adjusted later.",
+    "The amounts borrowed stay as they are at the start. A higher haircut raises the margin that is asked for, and its interest cost is not part of the result.",
+    "A lender that ends the loan, a recall of the bond sold short and a forced sale are not modelled.",
+    "Two paths may have the same name. The result keeps the order in which they were supplied."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "modelCodes": [
+      "ASSURANCE_POLICY",
+      "COUPON_RANGE",
+      "DAY_COUNT",
+      "DECIMAL_RANGE",
+      "FREQUENCY",
+      "HAIRCUT_RANGE",
+      "INVALID_DECIMAL",
+      "INVALID_ID",
+      "MARK_COUNT",
+      "MARK_DATES",
+      "NONPOSITIVE_DV01",
+      "PATH_COUNT",
+      "SETTLEMENT_AFTER_MATURITY",
+      "VALUE_RANGE",
+      "YIELD_RANGE"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "costs": {
+        "additionalProperties": false,
+        "properties": {
+          "entryBpsOfPrice": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "exitBpsOfPrice": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entryBpsOfPrice",
+          "exitBpsOfPrice"
+        ],
+        "type": "object"
+      },
+      "entry": {
+        "additionalProperties": false,
+        "properties": {
+          "longFace": {
+            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,6})?$",
+            "type": "string"
+          },
+          "longHaircut": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "longYield": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "repoRate": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "reverseRepoRate": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "shortHaircut": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "shortYield": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "targetSpreadBps": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "longFace",
+          "longYield",
+          "shortYield",
+          "repoRate",
+          "reverseRepoRate",
+          "longHaircut",
+          "shortHaircut",
+          "targetSpreadBps"
+        ],
+        "type": "object"
+      },
+      "hedgeLotFace": {
+        "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,6})?$",
+        "type": "string"
+      },
+      "long": {
+        "additionalProperties": false,
+        "properties": {
+          "couponRate": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "dayCount": {
+            "enum": [
+              "30/360",
+              "ACT/ACT_ICMA"
+            ]
+          },
+          "frequency": {
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "maturity": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "couponRate",
+          "frequency",
+          "maturity",
+          "dayCount"
+        ],
+        "type": "object"
+      },
+      "paths": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "marks": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "date": {
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                  },
+                  "longHaircut": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "longYield": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "repoRate": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "reverseRepoRate": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "shortHaircut": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "shortYield": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "date",
+                  "longYield",
+                  "shortYield",
+                  "repoRate",
+                  "reverseRepoRate",
+                  "longHaircut",
+                  "shortHaircut"
+                ],
+                "type": "object"
+              },
+              "maxItems": 500,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "marks"
+          ],
+          "type": "object"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "settlement": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "short": {
+        "additionalProperties": false,
+        "properties": {
+          "couponRate": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "dayCount": {
+            "enum": [
+              "30/360",
+              "ACT/ACT_ICMA"
+            ]
+          },
+          "frequency": {
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "maturity": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "couponRate",
+          "frequency",
+          "maturity",
+          "dayCount"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "long",
+      "short",
+      "settlement",
+      "entry",
+      "hedgeLotFace",
+      "costs",
+      "paths",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M60"
+          },
+          "modelVersion": {
+            "const": "fixed-income-arb-1.0.1"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "entryCost": {
+            "type": "number"
+          },
+          "entrySpreadBps": {
+            "type": "number"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "hedge": {
+            "additionalProperties": false,
+            "properties": {
+              "lotFace": {
+                "type": "number"
+              },
+              "method": {
+                "const": "dv01_neutral_face"
+              },
+              "residualDv01": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "method",
+              "residualDv01",
+              "lotFace"
+            ],
+            "type": "object"
+          },
+          "initialMarginDemand": {
+            "type": "number"
+          },
+          "legs": {
+            "additionalProperties": false,
+            "properties": {
+              "long": {
+                "additionalProperties": false,
+                "properties": {
+                  "accruedFraction": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "accruedPer100": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "cashFlowSign": {
+                    "const": 1
+                  },
+                  "cleanPrice": {
+                    "type": "number"
+                  },
+                  "dirtyPrice": {
+                    "type": "number"
+                  },
+                  "dv01Per100": {
+                    "type": "number"
+                  },
+                  "face": {
+                    "type": "number"
+                  },
+                  "id": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "nextCoupon": {
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "face",
+                  "dirtyPrice",
+                  "cleanPrice",
+                  "dv01Per100",
+                  "accruedPer100",
+                  "accruedFraction",
+                  "nextCoupon",
+                  "cashFlowSign"
+                ],
+                "type": "object"
+              },
+              "short": {
+                "additionalProperties": false,
+                "properties": {
+                  "accruedFraction": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "accruedPer100": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "cashFlowSign": {
+                    "const": -1
+                  },
+                  "cleanPrice": {
+                    "type": "number"
+                  },
+                  "dirtyPrice": {
+                    "type": "number"
+                  },
+                  "dv01Per100": {
+                    "type": "number"
+                  },
+                  "exactHedgeFace": {
+                    "type": "number"
+                  },
+                  "face": {
+                    "type": "number"
+                  },
+                  "id": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "lots": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "nextCoupon": {
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "face",
+                  "dirtyPrice",
+                  "cleanPrice",
+                  "dv01Per100",
+                  "accruedPer100",
+                  "accruedFraction",
+                  "nextCoupon",
+                  "exactHedgeFace",
+                  "lots",
+                  "cashFlowSign"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "long",
+              "short"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "missingValuePolicy": {
+            "const": "all_fields_required; no_interpolated_marks"
+          },
+          "model": {
+            "const": "GF-M60"
+          },
+          "modelVersion": {
+            "const": "fixed-income-arb-1.0.1"
+          },
+          "paths": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "cashFlows": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      },
+                      "date": {
+                        "format": "date",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                        "type": "string"
+                      },
+                      "leg": {
+                        "enum": [
+                          "long",
+                          "short"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "leg",
+                      "amount"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 80000,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "convergence": {
+                  "enum": [
+                    "converged",
+                    "non_convergence_widened",
+                    "non_convergence_partial"
+                  ]
+                },
+                "decomposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "couponCarry": {
+                      "type": "number"
+                    },
+                    "dirtyPriceChange": {
+                      "type": "number"
+                    },
+                    "entryCost": {
+                      "type": "number"
+                    },
+                    "exitCost": {
+                      "type": "number"
+                    },
+                    "repoFinancing": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "dirtyPriceChange",
+                    "couponCarry",
+                    "repoFinancing",
+                    "entryCost",
+                    "exitCost"
+                  ],
+                  "type": "object"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "marks": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "couponCashToDate": {
+                        "type": "number"
+                      },
+                      "cumulativePnl": {
+                        "type": "number"
+                      },
+                      "date": {
+                        "format": "date",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                        "type": "string"
+                      },
+                      "dirtyLong": {
+                        "type": "number"
+                      },
+                      "dirtyShort": {
+                        "type": "number"
+                      },
+                      "dirtyValueChange": {
+                        "type": "number"
+                      },
+                      "financingToDate": {
+                        "type": "number"
+                      },
+                      "marginCall": {
+                        "type": "number"
+                      },
+                      "marginDemand": {
+                        "type": "number"
+                      },
+                      "residualDv01": {
+                        "type": "number"
+                      },
+                      "spreadBps": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "spreadBps",
+                      "dirtyLong",
+                      "dirtyShort",
+                      "dirtyValueChange",
+                      "couponCashToDate",
+                      "financingToDate",
+                      "cumulativePnl",
+                      "marginDemand",
+                      "marginCall",
+                      "residualDv01"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 500,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "maxAbsResidualDv01": {
+                  "type": "number"
+                },
+                "maxDrawdown": {
+                  "type": "number"
+                },
+                "netOutcome": {
+                  "type": "number"
+                },
+                "peakMarginDemand": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "marks",
+                "cashFlows",
+                "decomposition",
+                "netOutcome",
+                "maxDrawdown",
+                "peakMarginDemand",
+                "maxAbsResidualDv01",
+                "convergence"
+              ],
+              "type": "object"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "permittedUse": {
+            "const": "research_relative_value_analysis_not_execution"
+          },
+          "roundingPolicy": {
+            "const": "exact_rational_accrued_interest; hedge_face_rounded_half_even_to_lot"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "targetSpreadBps": {
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "amounts": {
+                "const": "currency"
+              },
+              "dv01": {
+                "const": "currency_per_bp"
+              },
+              "prices": {
+                "const": "per_100_face"
+              },
+              "repo": {
+                "const": "ACT/360_simple"
+              },
+              "yields": {
+                "const": "annual_street_convention"
+              }
+            },
+            "required": [
+              "prices",
+              "amounts",
+              "dv01",
+              "yields",
+              "repo"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "units",
+          "roundingPolicy",
+          "missingValuePolicy",
+          "permittedUse",
+          "legs",
+          "hedge",
+          "entrySpreadBps",
+          "targetSpreadBps",
+          "initialMarginDemand",
+          "entryCost",
+          "computationStatus",
+          "paths",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  }
+}

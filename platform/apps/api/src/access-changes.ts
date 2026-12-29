@@ -85,6 +85,66 @@ function accessOf(state: MemoryStore, organizationId: string, userId: string, no
 }
 type Access = ReturnType<typeof accessOf>;
 
+/** What one of the caller's open decisions is about, by id, so that a page can open exactly that record. */
+function openWorkOf(state: MemoryStore, { organizationId, userId }: Principal, now: Date) {
+  const { waiting } = accessOf(state, organizationId, userId, now);
+  return waiting.map(row => {
+    const evidence = row.kind === "evidence" ? state.evidenceReviews.find(item => item.organizationId === organizationId && item.id === row.id) : undefined;
+    const report = row.kind === "report" ? row.id : row.kind === "report_copy" ? state.reportRecords.find(item => item.organizationId === organizationId && item.copyId === row.id)?.reportId : undefined;
+    return { ...row, ...(evidence && { subject: { kind: evidence.subjectKind, id: evidence.subjectId, scope: evidence.scope } }), ...(report && { reportId: report }) };
+  });
+}
+
+/** Who may prepare a record in a project: the routes for files, reports and applications ask for the same roles and permissions. */
+const AUTHORS = ["owner", "admin", "analyst", "developer"];
+const PREPARE = { file: ["datasets:read", "datasets:write"], report: ["runs:read", "evidence:read", "models:read", "evidence:write"], application: ["runs:read", "evidence:read", "evidence:write"] };
+type Unfinished = { kind: "file" | "report" | "application"; id: string; projectId: string; reason: "not_sent" | "not_checked" | "to_correct" | "sent_back" | "not_submitted" };
+
+/** What the caller started and nobody has to answer first: it stays until they finish it or take it back. By id only, and only while they may still work on it. */
+function unfinishedWorkOf(state: MemoryStore, { organizationId, userId }: Principal, now: Date): Unfinished[] {
+  const { role, projects } = accessOf(state, organizationId, userId, now), found: Unfinished[] = [];
+  if (!role || !AUTHORS.includes(role)) return found;
+  const may = (kind: Unfinished["kind"], projectId: string) => projects.some(row => row.projectId === projectId && PREPARE[kind].every(permission => (row.permissions as string[]).includes(permission)));
+  /** Each history in order. One whose content was deleted is finished. */
+  const each = <T extends { organizationId: string; projectId: string; sequence: number; record: unknown }>(kind: Unfinished["kind"], rows: readonly T[], idOf: (row: T) => string, reasonOf: (history: T[]) => Unfinished["reason"] | null) => {
+    const histories = new Map<string, T[]>();
+    for (const row of rows) if (row.organizationId === organizationId) histories.set(`${row.projectId} ${idOf(row)}`, [...histories.get(`${row.projectId} ${idOf(row)}`) ?? [], row]);
+    for (const history of histories.values()) {
+      const sorted = history.sort((a, b) => a.sequence - b.sequence), { projectId } = sorted[0]!;
+      const reason = may(kind, projectId) && sorted.every(row => row.record !== null) ? reasonOf(sorted) : null;
+      if (reason) found.push({ kind, id: idOf(sorted[0]!), projectId, reason });
+    }
+  };
+  /** A correction that was not taken back or left to run out answers the file it names. */
+  const files = state.datasetUploadRecords.filter(row => row.organizationId === organizationId), gone = new Set(files.filter(row => ["withdrawn", "expired"].includes(row.kind)).map(row => row.uploadId));
+  const corrected = new Set(files.filter(row => row.kind === "grant" && !gone.has(row.uploadId)).map(row => (row.record as { corrects?: { uploadId: string } | null } | null)?.corrects?.uploadId));
+  each("file", state.datasetUploadRecords, row => row.uploadId, rows => {
+    const [grant] = rows;
+    if (grant!.kind !== "grant" || grant!.actorId !== userId || gone.has(grant!.uploadId)) return null;
+    const last = rows.at(-1)!;
+    if (last.kind === "checked" || last.kind === "reviewed") return corrected.has(last.uploadId) ? null : last.outcome === "refused" ? "to_correct" : last.outcome === "rejected" ? "sent_back" : null;
+    if (rows.some(row => row.kind === "completed")) return "not_checked";
+    // Its time ran out: it can only be deleted, and the page of files offers that.
+    return Date.parse((grant!.record as { expiresAt: string }).expiresAt) > now.getTime() ? "not_sent" : null;
+  });
+  each("report", state.reportRecords, row => row.reportId, rows => {
+    const issue = rows.filter(row => row.kind === "issue").at(-1);
+    if (issue?.actorId !== userId || rows.some(row => row.kind === "withdrawal")) return null;
+    const latest = new Map<string, string | undefined>();
+    for (const row of rows) if (row.kind === "review" && row.subjectDigest === issue.subjectDigest) {
+      const event = (row.record as { event?: { kind: string; decision?: string } }).event;
+      if (event?.kind === "decide" || event?.kind === "retract") latest.set(row.actorId, event.decision);
+    }
+    return [...latest.values()].some(decision => decision === "request_changes" || decision === "reject") ? "sent_back" : null;
+  });
+  each("application", state.fundingRecords, row => row.applicationId, rows => {
+    const pack = rows.filter(row => row.kind === "package").at(-1);
+    if (pack?.actorId !== userId || rows.some(row => row.kind === "withdrawal" || row.kind === "submission")) return null;
+    return rows.some(row => row.kind === "review" && row.packageDigest === pack.packageDigest && row.sequence > pack.sequence && row.decision === "reject") ? "sent_back" : "not_submitted";
+  });
+  return found;
+}
+
 /** What `before` has and `after` does not. An entry that only shrank counts as changed. */
 function ended(before: Access, after: Access) {
   const order = (row: object) => `${"kind" in row ? row.kind : ""} ${canonical(row)}`;
@@ -156,6 +216,15 @@ export function registerAccessChangeRoutes(app: Hono<AppEnv>) {
     appendAuditEvent(state, { organizationId, actorId: userId, kind: "access_change.recorded", subjectType: "member", subjectId: receipt.userId,
       payload: { receiptId: receipt.id, change: receipt.kind, planSha256: receipt.planSha256 }, createdAt: now });
     return c.json(view(receipt), 201);
+  });
+
+  // #1529: the decisions that wait for the caller, by the rules the trial above uses. It takes no user ID, so nobody can ask about somebody else.
+  app.get("/v1/open-work", c => {
+    const principal = c.get("principal");
+    if (!principal) return c.json({ error: "authenticated_mode_required" }, 409);
+    c.header("Cache-Control", "private, no-store");
+    const now = new Date();
+    return c.json({ decisions: openWorkOf(c.get("store"), principal, now), unfinished: unfinishedWorkOf(c.get("store"), principal, now) });
   });
 
   app.get("/v1/access-changes", c => {

@@ -13,8 +13,10 @@ export async function setDigest(files: readonly SavedFile[]) {
   const manifest = files.find(row => row.path === "manifest.json");
   return manifest ? bytesDigest(manifest.bytes) : null;
 }
-/** A browser saves a second "report.html" as "report (1).html". */
-export const savedName = (name: string) => name.replace(/ ?\(\d+\)(?=\.[a-z]+$)/, "");
+/** Starts the name of each file saved from a version that is not released. */
+export const NOT_RELEASED = "not-released-";
+/** A browser saves a second "report.html" as "report (1).html", and a version that is not released has its own prefix. */
+export const savedName = (name: string) => (name.startsWith(NOT_RELEASED) ? name.slice(NOT_RELEASED.length) : name).replace(/ ?\(\d+\)(?=\.[a-z]+$)/, "");
 
 const PROBLEM: Record<string, string> = {
   file_duplicate: "The same file was chosen twice.", manifest_missing: "manifest.json is missing. Choose all files of the report together.",

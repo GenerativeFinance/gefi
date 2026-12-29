@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cashCall } from "@/lib/m8/authorized-cash";
 import { AUDIENCE, type Report } from "@/lib/m8/institutional-reports";
-import { checkFiles, filesResponse, savedName, setDigest, toSaved, type CheckedFiles } from "@/lib/m8/report-files";
+import { checkFiles, filesResponse, NOT_RELEASED, savedName, setDigest, toSaved, type CheckedFiles } from "@/lib/m8/report-files";
 
 type Text = { path: string; text: string };
 
-export function SaveLinks({ files }: { files: readonly Text[] }) {
-  return <p className="row wrap">{files.map(file => <a key={file.path} className="btn s" download={file.path} href={`data:application/octet-stream;charset=utf-8,${encodeURIComponent(file.text)}`}>Save {file.path}</a>)}</p>;
+export function SaveLinks({ files, prefix = "" }: { files: readonly Text[]; prefix?: string }) {
+  return <p className="row wrap">{files.map(file => <a key={file.path} className="btn s" download={`${prefix}${file.path}`} href={`data:application/octet-stream;charset=utf-8,${encodeURIComponent(file.text)}`}>Save {file.path}</a>)}</p>;
 }
 
 export function Fingerprint({ digest, children }: { digest: string; children?: string }) {
@@ -24,20 +24,23 @@ export function OpenedFiles({ files }: { files: readonly Text[] }) {
 
 /** The exact files that the reviewers decide on. They are checked here before they are offered. */
 export function ReportFiles({ report, onRefused }: { report: Report; onRefused: (code: string, status: number) => void }) {
-  const [files, setFiles] = useState<Text[] | null>(null), [problems, setProblems] = useState<string[]>([]), [busy, setBusy] = useState(false);
+  const [files, setFiles] = useState<Text[] | null>(null), [problems, setProblems] = useState<string[]>([]), [busy, setBusy] = useState(false), left = useRef(false);
+  useEffect(() => { left.current = false; return () => { left.current = true; }; }, []);
   async function get() {
     setBusy(true); setFiles(null); setProblems([]);
     const result = await cashCall(`/v1/projects/${encodeURIComponent(report.projectId)}/reports/${report.reportId}/files`, filesResponse);
+    if (left.current) return;
     setBusy(false);
     if (!result.ok) return onRefused(result.error, result.status);
     const checked = await checkFiles(toSaved(result.data.files), report.manifestDigest);
+    if (left.current) return;
     if (checked.ok) setFiles(result.data.files); else setProblems(checked.problems);
   }
   return <section className="card col" aria-labelledby="report-files"><h2 className="b" id="report-files">Files</h2>
     <p className="sm">The page, the table and the figures of version {report.revision}, for people with access to this project.{report.status !== "released" && " This version is not released, so do not pass them on."}</p>
     <Fingerprint digest={report.manifestDigest} />
     <button type="button" className="btn wrap" disabled={busy} onClick={() => void get()}>Get the files</button>
-    <div role="status" aria-label="Files of this report" className="sm">{files && <><p>{files.length} files, unchanged since the report was prepared. Checked in this browser.</p><SaveLinks files={files} /></>}{problems.map(text => <p key={text}>{text}</p>)}</div>
+    <div role="status" aria-label="Files of this report" className="sm">{files && <><p>{files.length} files, unchanged since the report was prepared. Checked in this browser.</p><SaveLinks files={files} prefix={report.status === "released" ? "" : NOT_RELEASED} /></>}{problems.map(text => <p key={text}>{text}</p>)}</div>
   </section>;
 }
 

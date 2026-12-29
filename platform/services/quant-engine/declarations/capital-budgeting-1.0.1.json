@@ -1,0 +1,780 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-capital-budgeting-engine",
+  "experimentId": "GF-M41",
+  "issue": 153,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "capital-budgeting-1.0.1",
+    "modelVersionId": "capital-budgeting-1_0_1",
+    "module": "gefi_quant.capital_budgeting_101",
+    "entry": "gefi_quant.capital_budgeting_101.capital_budget",
+    "path": "services/quant-engine/gefi_quant/capital_budgeting_101.py",
+    "sha256": "9133ae4e0975850d919a77e2c84a887fd41100d1eb5250f7bb52cf0e0658118a",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/capital_budgeting.py",
+        "sha256": "0e296de5a76223256ba276ec8d5f517c5b8487af7beb503e81ef31a5fc0942c8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "capital-budgeting-101-2026-12-15",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M41.json",
+        "sha256": "1b3c7945cdd78f78ba54e95457a820e5c38ece82a8aae54594c7714bbbbd6345"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/capital-budgeting-101-2026-12-15-inputs.json",
+        "sha256": "d3d6462d7bb6aeda594907e7abb8950f98f0fe6467c63c81290763dc4c40a6ef"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/capital-budgeting-101-2026-12-15-observed.json",
+        "sha256": "5e0c4438c69e85b77ac2de96b7f515f8b2158284aee0a4c82778a3e251823165"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment recomputed made-up projects by another exact method and got the same values, returns and selections. It did not compare a result with a completed project.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "money": "Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.",
+    "exactMoney": "npvExactMinor and selectedNpvExactMinor are exact fractions in minor units. npvMinor is the same value in whole minor units.",
+    "rates": "discountRatePpmPerPeriod is in millionths per period: 100000 is 10 percent per period, not per year. ratePerPeriod is a decimal rate per period.",
+    "ratios": "profitabilityIndex is an exact fraction: the present value of the money coming in over that of the money going out.",
+    "counts": "periodDays, periodIndex and feasibleSubsetsEvaluated are whole numbers. Period 0 is the valuation date."
+  },
+  "horizon": "Up to 13 cash flows per project, at equal periods from the valuation date.",
+  "rounding": "Values stay exact. Only npvMinor is rounded, half to even, to one minor unit. Each return is found inside an interval no wider than 0.000000000001.",
+  "missingValues": "Every field is required, and a period without money needs a cash flow of 0. exclusionGroup null means that the project excludes no other. The index has no value without costs, and the payback has none when the money never comes back.",
+  "permittedUse": [
+    "Compare supplied projects, and find the set with the highest net present value within a supplied budget, for planning and review."
+  ],
+  "prohibitedUses": [
+    "Approving or funding a project from this result.",
+    "Reading the result as proof that a cash flow or a discount rate is realistic."
+  ],
+  "limitations": [
+    "The cash flows, the discount rate and the budget are typed in. Nobody checked them.",
+    "Tax, inflation and exchange rates must already be in the cash flows.",
+    "The money committed to a project is separate from its cash flows. The budget limits only the commitment.",
+    "A project may have several returns or none. The choice uses only the net present value.",
+    "The payback is the first period at which the money is back. The project can lose money again after it.",
+    "When two sets are worth the same, the one whose names come first in the alphabet is shown. It can hold a project that adds no value."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "modelCodes": [
+      "APPRAISAL_POLICY",
+      "CASH_FLOW_LIMIT",
+      "DATE_RANGE",
+      "EXCLUSION_GROUP",
+      "IRR_ISOLATION_LIMIT",
+      "PROJECT_DEPENDENCY",
+      "PROJECT_ID",
+      "PROJECT_LIMIT",
+      "REGULAR_DATE_GRID_REQUIRED"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "valuationDate",
+      "periodDays",
+      "discountRatePpmPerPeriod",
+      "cashFlowBasis",
+      "paybackConvention",
+      "capitalBudgetMinor",
+      "projects"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "valuationDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "periodDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 366
+      },
+      "discountRatePpmPerPeriod": {
+        "type": "integer",
+        "minimum": -999999,
+        "maximum": 10000000
+      },
+      "cashFlowBasis": {
+        "enum": [
+          "nominal_after_tax",
+          "real_after_tax"
+        ]
+      },
+      "paybackConvention": {
+        "const": "first_nonnegative_observation_after_investment"
+      },
+      "capitalBudgetMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "projects": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "capitalCommitmentMinor",
+            "requires",
+            "exclusionGroup",
+            "cashFlows"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "capitalCommitmentMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "requires": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 15,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "uniqueItems": true
+            },
+            "exclusionGroup": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                }
+              ]
+            },
+            "cashFlows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 13,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "amountMinor"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "amountMinor": {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "rateUnit",
+      "projects",
+      "selectedProjectIds",
+      "selectedNpvExactMinor",
+      "committedCapitalMinor",
+      "unusedCapitalMinor",
+      "capitalResidualMinor",
+      "selectionMethod",
+      "feasibleSubsetsEvaluated"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M41"
+      },
+      "modelVersion": {
+        "const": "capital-budgeting-1.0.1"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "rateUnit": {
+        "const": "ratio_per_explicit_period"
+      },
+      "projects": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "capitalCommitmentMinor",
+            "requires",
+            "exclusionGroup",
+            "npvExactMinor",
+            "npvMinor",
+            "profitabilityIndex",
+            "payback",
+            "irr"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "capitalCommitmentMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "requires": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 15,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "uniqueItems": true
+            },
+            "exclusionGroup": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                }
+              ]
+            },
+            "npvExactMinor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "string",
+                  "pattern": "^(0|-?[1-9][0-9]*)$"
+                },
+                "denominator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            },
+            "npvMinor": {
+              "type": "string",
+              "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+            },
+            "profitabilityIndex": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "finite"
+                    },
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "reason"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "undefined"
+                    },
+                    "reason": {
+                      "const": "no_discounted_cost"
+                    }
+                  }
+                }
+              ]
+            },
+            "payback": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "periodIndex"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "observed"
+                    },
+                    "periodIndex": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "periodIndex"
+                  ],
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "not_reached",
+                        "undefined"
+                      ]
+                    },
+                    "periodIndex": {
+                      "type": "null"
+                    }
+                  }
+                }
+              ]
+            },
+            "irr": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "reason",
+                    "roots"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "undefined"
+                    },
+                    "reason": {
+                      "const": "identically_zero_npv"
+                    },
+                    "roots": {
+                      "const": []
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "reason",
+                    "roots"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "none"
+                    },
+                    "reason": {
+                      "const": "no_finite_real_irr"
+                    },
+                    "roots": {
+                      "const": []
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "reason",
+                    "roots",
+                    "domain",
+                    "rateUnit",
+                    "distinctRoots",
+                    "rateBracketTolerance"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "none"
+                    },
+                    "reason": {
+                      "const": "no_finite_real_irr"
+                    },
+                    "roots": {
+                      "const": []
+                    },
+                    "domain": {
+                      "const": "all_finite_real_rates_greater_than_minus_one"
+                    },
+                    "rateUnit": {
+                      "const": "ratio_per_period"
+                    },
+                    "distinctRoots": {
+                      "const": true
+                    },
+                    "rateBracketTolerance": {
+                      "const": "0.000000000001"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "reason",
+                    "roots",
+                    "domain",
+                    "rateUnit",
+                    "distinctRoots",
+                    "rateBracketTolerance"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "unique"
+                    },
+                    "reason": {
+                      "type": "null"
+                    },
+                    "roots": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "ratePerPeriod",
+                          "lowerRate",
+                          "upperRate",
+                          "npvResidualMinorAtMidpoint"
+                        ],
+                        "properties": {
+                          "ratePerPeriod": {
+                            "type": "number"
+                          },
+                          "lowerRate": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(0|-?[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          },
+                          "upperRate": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(0|-?[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          },
+                          "npvResidualMinorAtMidpoint": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(0|-?[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "domain": {
+                      "const": "all_finite_real_rates_greater_than_minus_one"
+                    },
+                    "rateUnit": {
+                      "const": "ratio_per_period"
+                    },
+                    "distinctRoots": {
+                      "const": true
+                    },
+                    "rateBracketTolerance": {
+                      "const": "0.000000000001"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "reason",
+                    "roots",
+                    "domain",
+                    "rateUnit",
+                    "distinctRoots",
+                    "rateBracketTolerance"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "multiple"
+                    },
+                    "reason": {
+                      "type": "null"
+                    },
+                    "roots": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 12,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "ratePerPeriod",
+                          "lowerRate",
+                          "upperRate",
+                          "npvResidualMinorAtMidpoint"
+                        ],
+                        "properties": {
+                          "ratePerPeriod": {
+                            "type": "number"
+                          },
+                          "lowerRate": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(0|-?[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          },
+                          "upperRate": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(0|-?[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          },
+                          "npvResidualMinorAtMidpoint": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(0|-?[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "domain": {
+                      "const": "all_finite_real_rates_greater_than_minus_one"
+                    },
+                    "rateUnit": {
+                      "const": "ratio_per_period"
+                    },
+                    "distinctRoots": {
+                      "const": true
+                    },
+                    "rateBracketTolerance": {
+                      "const": "0.000000000001"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "selectedProjectIds": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 16,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "uniqueItems": true
+      },
+      "selectedNpvExactMinor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "committedCapitalMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "unusedCapitalMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "capitalResidualMinor": {
+        "const": "0"
+      },
+      "selectionMethod": {
+        "const": "exhaustive_exact_npv_maximum_lexicographic_tie"
+      },
+      "feasibleSubsetsEvaluated": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65536
+      }
+    }
+  }
+}
