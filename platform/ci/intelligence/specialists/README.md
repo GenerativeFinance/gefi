@@ -135,5 +135,27 @@ month, currency or forecast does not pass.
 mapping with `python3 ci/tests/test_intelligence_specialists_field_mapping.py --write`.
 
 Limits: the caller must build the session and read the records from a store that a request cannot reach. A profitable company
-has no finite runway, so its explanation is refused (`value_absent:static_runway`). No route, tool or language model uses
+has no finite runway, so its explanation is refused (`value_absent:static_runway`; see the next section). No route, tool or language model uses
 this, and a mapping says nothing about whether the supplied amounts are true.
+
+## A run without current net burn
+
+The engine stores no months when monthly payments are not above monthly receipts. That is a known answer, not a missing one.
+`runway_outcome.py` reads a stored GF-M38 run and returns one of three states:
+
+| State | Meaning |
+| --- | --- |
+| `finite` | Months as an exact fraction: opening cash / net burn. No opening cash gives `0/…`, which is still finite |
+| `no_current_net_burn` | Payments are not above receipts today, so no number of months exists |
+| `unavailable` | One stable reason, such as `missing:currentNetBurnMinor` or `status_contradicts_net_burn` |
+
+- A missing, malformed or contradicting field is always `unavailable`, never "no burn".
+- `zero_cash` is reported beside the state and only within `horizon`. A run without current net burn can still reach zero
+  cash through a dated payment or falling receipts, so the state promises nothing about later dates.
+- The specialist mapping is unchanged and still refuses such a run before any tool is called. Accepting it needs a reviewed
+  version on both sides.
+- The caller checks access first. The reader checks the seal, the version and the inputs, not the caller's rights.
+
+`packages/schemas/src/domain/runway-outcome.ts` is a separate implementation; the website uses it for the sentences beside the
+result. Both are held to `fixtures/runway-outcome-v1.json`, where the engine calculated the runs and the expected answers are
+typed in. After changing an input there, run `python3 ci/tests/test_intelligence_specialists_runway_outcome.py --write`.

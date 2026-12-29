@@ -85,6 +85,13 @@ def seal(body):
     return {**body, "record_digest": _digest(RECORD, body)}
 
 
+def sealed(record):
+    """Whether `record` is a whole admitted record that nobody has changed since it was sealed."""
+    return (isinstance(record, dict) and set(record) == _RECORD_FIELDS and record["schema"] == RECORD and record["state"] in STATES
+            and record["record_digest"] == _digest(RECORD, {key: value for key, value in record.items() if key != "record_digest"})
+            and _shaped(record))
+
+
 def _pairs(pairs):
     if len({key for key, _ in pairs}) != len(pairs):
         raise ValueError
@@ -150,9 +157,7 @@ def _admitted(request, run, session, records):
     if len(held) != 1:
         raise Refusal("record_ambiguous" if held else "record_not_available")
     record = held[0]
-    if (set(record) != _RECORD_FIELDS or record["schema"] != RECORD or record["state"] not in STATES
-            or record["record_digest"] != _digest(RECORD, {key: value for key, value in record.items() if key != "record_digest"})
-            or not _shaped(record)):
+    if not sealed(record):
         raise Refusal("record_damaged")
     if record["model"] != request["model"]:
         raise Refusal("record_version_mismatch")

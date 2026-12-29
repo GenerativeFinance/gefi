@@ -1,5 +1,6 @@
 // #82: two stored runway runs side by side. Both results were already verified by reopenRunway; nothing is estimated here.
 import { formatMinor } from "./authorized-cash";
+import { NO_NET_BURN } from "./runway-outcome-text";
 import type { RunwayResult } from "./runway-run";
 
 export type ComparisonRow = { label: string; open: string; other: string; difference: string };
@@ -7,7 +8,7 @@ export type RunwayComparison = { kind: "mismatch"; reasons: string[] } | { kind:
 type Projection = RunwayResult["output"]["projection"];
 
 export function staticRunwayText(value: Projection["staticRunway"]) {
-  return value.status === "unbounded" ? "Unbounded at zero or negative current net burn" : `${value.numerator} / ${value.denominator} months`;
+  return value.status === "unbounded" ? NO_NET_BURN : `${value.numerator} / ${value.denominator} months`;
 }
 export const crossingText = (value: Projection["zeroCashCrossing"]) =>
   value.status === "observed" ? value.date : "Not reached within the horizon";

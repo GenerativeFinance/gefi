@@ -104,6 +104,12 @@ function shaped(record: AdmittedRun): boolean {
   return texts(record.model, ["model_id", "version"]) && texts(record.dataset, ["dataset_id", "revision", "sha256"]) && Array.isArray(record.purposes) && isTree(record.input) && isTree(record.output);
 }
 
+/** Whether `record` is a whole admitted record that nobody has changed since it was sealed. */
+export async function isSealed(record: AdmittedRun): Promise<boolean> {
+  const { record_digest: sealed, ...body } = record;
+  return hasKeys(record, RECORD_FIELDS) && record.schema === RECORD && (STATES as readonly string[]).includes(record.state) && sealed === await digest(RECORD, body) && shaped(record);
+}
+
 async function admitted(request: SpecialistRequest, run: string, session: MappingSession, records: readonly AdmittedRun[]): Promise<AdmittedRun> {
   if (!session.models.some(model => model.model_id === request.model.model_id && model.version === request.model.version)) return refuse("model_version_not_entitled");
   if (session.revoked === null) return refuse("revocation_state_unavailable");
@@ -111,13 +117,12 @@ async function admitted(request: SpecialistRequest, run: string, session: Mappin
     : records.filter(record => record.organization === session.organization && record.project === session.project && record.run === run);
   const record = held[0];
   if (!record || held.length > 1) return refuse(record ? "record_ambiguous" : "record_not_available");
-  const { record_digest: sealed, ...body } = record;
-  if (!hasKeys(record, RECORD_FIELDS) || record.schema !== RECORD || !(STATES as readonly string[]).includes(record.state) || sealed !== await digest(RECORD, body) || !shaped(record)) return refuse("record_damaged");
+  if (!await isSealed(record)) return refuse("record_damaged");
   if (canonical(record.model) !== canonical(request.model)) return refuse("record_version_mismatch");
   const [dataset, ...more] = request.datasets;
   if (!dataset || more.length || (["dataset_id", "revision", "sha256"] as const).some(key => dataset[key] !== record.dataset[key])) return refuse("dataset_mismatch");
   if (!record.purposes.includes(dataset.use)) return refuse("purpose_not_permitted");
-  if (session.revoked.includes(sealed) || session.revoked.includes(record.dataset.sha256)) return refuse("evidence_revoked");
+  if (session.revoked.includes(record.record_digest) || session.revoked.includes(record.dataset.sha256)) return refuse("evidence_revoked");
   if (!(session.states as readonly string[]).includes(record.state)) return refuse("evidence_state_not_accepted");
   const observed = record.input.sourceObservedOn, age = isDate(observed) ? (Date.parse(session.today) - Date.parse(observed)) / 86_400_000 : -1;
   return age >= 0 && age <= session.maxAgeDays ? record : refuse("evidence_stale");
