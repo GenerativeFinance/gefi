@@ -565,6 +565,14 @@
   },
   {
    "route": "/workspace/jobs",
+   "action": "Read and save the stored result of a finished job",
+   "call": "GET /v1/projects/:projectId/jobs/:jobId/result",
+   "permission": "runs:read on the project",
+   "source": "domain_run_outputs",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
    "action": "Read what was measured while a job ran",
    "call": "GET /v1/projects/:projectId/jobs/:jobId/observations",
    "permission": "jobs:read",
@@ -1708,7 +1716,7 @@
   {
    "need": "Submit a durable job",
    "api": "POST /v1/projects/:projectId/jobs",
-   "state": "No page calls it. The service offers it, and GET /v1/projects/:projectId/jobs/:jobId/result for the outcome, only where an operator has configured calculations (#1521). /workspace/jobs lists, reopens and stops jobs."
+   "state": "No page calls it. The service offers it only where an operator has configured calculations (#1521), and has no list of the calculations a project may use. /workspace/jobs lists, reopens and stops jobs, and opens their results."
   },
   {
    "need": "Federation rounds, privacy budget and proof checks",
