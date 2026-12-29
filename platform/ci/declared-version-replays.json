@@ -1418,6 +1418,13 @@
    "test": "services/quant-engine/tests/test_underwriting_pricing.py::UnderwritingPricingTests.test_versioned_reference_study_replays"
   },
   {
+   "version": "value-low-vol-1.2.0",
+   "entry": "gefi_quant.value_low_vol_120.value_low_vol_screen",
+   "evidence": "services/quant-engine/tests/reference_studies/value-low-vol-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_value_low_vol_120_declaration.py::ValueLowVol120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "vc-portfolio-1.0.0",
    "entry": "gefi_quant.vc_portfolio.vc_portfolio",
    "evidence": "services/quant-engine/tests/reference_studies/vc-portfolio-s04-2026-12-04-observed.json",
