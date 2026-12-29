@@ -8,10 +8,11 @@ import { noticeRefusal } from "@/lib/pilot-notice";
 import { guideEntry, guideHref } from "@/lib/site/model-guide-index";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/lib/m8/bundle-review";
-import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, replayRun, runAgain, runModel, runResponseLabel,
+import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, recordHref, replayRun, reviewHref, runAgain, runModel, runResponseLabel,
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
+import { ReceiptWarnings } from "../receipt-warnings";
 import { useFocusAfterAction } from "../focus-on-mount";
 import { historyHref } from "@/lib/m8/experiment-history";
 import { EvidenceItems } from "./evidence-items";
@@ -32,10 +33,6 @@ async function readEvidence(record: RecordState): Promise<Evidence> {
   }
   return { ok: false, code };
 }
-
-export const recordHref = (projectId: string, runId: string, compare?: string) =>
-  `/workspace/runs?${new URLSearchParams({ project: projectId, run: runId, ...(compare ? { compare } : {}) })}`;
-export const reviewHref = (projectId: string, kind: string, id: string) => `/reviews/bundle?${new URLSearchParams({ project: projectId, kind, id })}`;
 
 const tall = { minHeight: 44 };
 const pathNow = () => window.location.pathname + window.location.search;
@@ -129,6 +126,8 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
             <li key={stage.name} style={{ padding: "4px 0" }}><span className="b">{stage.name}</span>: {stage.done ? "done" : "not done"}. <span className="mu">{stage.text}</span></li>))}
         </ol>
       </section>
+
+      {first.receipts[0] && <ReceiptWarnings receipt={first.receipts[0]} level="h2" className="btn" />}
 
       <section className="col" aria-labelledby="items-h">
         <h2 id="items-h" className="h3s">Evidence items</h2>

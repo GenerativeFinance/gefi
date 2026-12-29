@@ -528,6 +528,18 @@ try {
         body: JSON.stringify({ modelId: ids.burnModel, scenarioId: ids.burnScenario, key: "monthly_payments", value, unit: "currency" }) });
       const reviewByApi = (id, decision, reason) => json("modelAdmin", `/v1/ai/changes/${id}/review`, { method: "POST", body: JSON.stringify({ decision, reason }) });
       region = await open(tab, ids.burnV2, recalculated.runId);
+      // "Calculate current version" sends one request and opens the run that comes back.
+      const calculate = async (version) => {
+        const answered = tab.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/v1/financial/cash-runs"));
+        await region.getByRole("button", { name: `Calculate current version ${version}`, exact: true }).click();
+        return answered;
+      };
+      const answer = await calculate(2), calculated = await answer.json();
+      assert.ok(answer.ok(), `calculate: ${answer.status()}`);
+      assert.equal(calculated.input.modelVersion, 2);
+      await region.getByRole("heading", { name: `2 · Result of run ${calculated.runId}` }).waitFor();
+      await region.getByTestId("revision-status").filter({ hasText: "Current · calculated at model version 2" }).waitFor();
+      assert.deepEqual(posts.splice(0), ["/v1/financial/cash-runs"]);
       const amount = region.getByLabel("New monthly amount (USD)");
       const source = region.getByLabel("Assumption source");
       const changeField = region.getByLabel("Change ID");
@@ -579,6 +591,12 @@ try {
       await shown("apply-withheld").waitFor();
       await shown("original").filter({ hasText: "Not shown." }).waitFor();
       assert.equal(await fits(), true);
+
+      // Version 3 has no admitted cash component, so the owner refuses to calculate it. The page says so and shows no new result.
+      const refusedRun = await calculate(3);
+      assert.ok(refusedRun.status() >= 400, `calculate version 3: ${refusedRun.status()}`);
+      await region.getByRole("alert").filter({ hasText: "Recalculation did not return a usable result" }).filter({ hasText: "No new result is shown here." }).waitFor();
+      await region.getByRole("heading", { name: `2 · Result of run ${calculated.runId}` }).waitFor();
 
       // Copy into the form: text typed there is kept, nothing is posted, and focus lands on the amount.
       const copy = region.getByRole("button", { name: "Use these values in a new proposal" });

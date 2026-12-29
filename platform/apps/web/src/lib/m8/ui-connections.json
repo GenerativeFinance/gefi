@@ -1,0 +1,2061 @@
+{
+ "pages": [
+  {
+   "route": "/workspace",
+   "signIn": "none (local demo API only)",
+   "loading": "Checking local configuration…",
+   "empty": null,
+   "error": "Could not reach the local calculation service."
+  },
+  {
+   "route": "/workspace/access",
+   "signIn": "organization session",
+   "loading": "Checking workspace access…",
+   "empty": "has no authorized projects",
+   "error": "unavailable"
+  },
+  {
+   "route": "/workspace/access/project",
+   "signIn": "organization session",
+   "loading": "Reading who can open this project…",
+   "empty": null,
+   "error": "You cannot see who has access"
+  },
+  {
+   "route": "/workspace/access/people",
+   "signIn": "organization session",
+   "loading": "Reading who belongs to your organisation…",
+   "empty": null,
+   "error": "This list cannot be read now"
+  },
+  {
+   "route": "/workspace/access/settings",
+   "signIn": "organization session",
+   "loading": "Checking workspace access…",
+   "empty": "There are no earlier names.",
+   "error": "could not be read"
+  },
+  {
+   "route": "/workspace/models",
+   "signIn": "organization session",
+   "loading": "Loading the exact version…",
+   "empty": "has no model versions yet",
+   "error": "unavailable. Try checking again."
+  },
+  {
+   "route": "/workspace/datasets",
+   "signIn": "organization session",
+   "loading": "Reading from the service…",
+   "empty": "No snapshots are available on this page.",
+   "error": "unavailable"
+  },
+  {
+   "route": "/workspace/runs",
+   "signIn": "organization session",
+   "loading": "Loading the run record…",
+   "empty": "No output is stored for this run.",
+   "error": "could not be read, so no item is shown."
+  },
+  {
+   "route": "/evidence/experiment",
+   "signIn": "organization session; the receipt reader below works without one, on the reader's device",
+   "loading": "Loading the experiment history…",
+   "empty": "This is the only stored result of this experiment in this project.",
+   "error": "Try again"
+  },
+  {
+   "route": "/workspace/jobs",
+   "signIn": "organization session",
+   "loading": "Reading jobs…",
+   "empty": "This project has no jobs.",
+   "error": "The job service did not answer."
+  },
+  {
+   "route": "/workspace/personal",
+   "signIn": "personal session (off by default)",
+   "loading": "Reading the saved run…",
+   "empty": "No saved run is shown.",
+   "error": "Check again"
+  },
+  {
+   "route": "/venture-round-pack",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "You have no project yet.",
+   "error": "could not be read. Code:"
+  },
+  {
+   "route": "/reviews/bundle",
+   "signIn": "organization session",
+   "loading": "Loading the evidence and its reviews…",
+   "empty": "No review has been requested.",
+   "error": "unavailable"
+  },
+  {
+   "route": "/reviews/cash",
+   "signIn": "organization session",
+   "loading": "Checking your current access before showing this project again…",
+   "empty": "No authorized cash project",
+   "error": "No file was saved."
+  },
+  {
+   "route": "/reviews/record",
+   "signIn": "organization session",
+   "loading": "Reading the current review state…",
+   "empty": "No recorded decisions for this request.",
+   "error": "could not return this review record. Try again."
+  },
+  {
+   "route": "/reports/documents",
+   "signIn": "organization session",
+   "loading": "Checking current access and sources",
+   "empty": "No compatible attempts were returned.",
+   "error": "unavailable"
+  },
+  {
+   "route": "/reports/scenario-narratives",
+   "signIn": "organization session",
+   "loading": "Checking current source access…",
+   "empty": null,
+   "error": "unavailable; no current scenario is inferred."
+  },
+  {
+   "route": "/admin/activity",
+   "signIn": "organization session",
+   "loading": "Reading activity…",
+   "empty": "No activity you can view.",
+   "error": "unavailable"
+  },
+  {
+   "route": "/admin",
+   "signIn": "organization session",
+   "loading": "Checking workspace access…",
+   "empty": "has no authorized projects",
+   "error": "unavailable"
+  },
+  {
+   "route": "/sign-in",
+   "signIn": "none",
+   "loading": null,
+   "empty": null,
+   "error": "unavailable"
+  },
+  {
+   "route": "/home",
+   "signIn": "none; shows more when signed in",
+   "loading": "Checking project access…",
+   "empty": null,
+   "error": "Project access could not be checked."
+  },
+  {
+   "route": "/contact",
+   "signIn": "none",
+   "loading": "Sending…",
+   "empty": null,
+   "error": "Try again"
+  },
+  {
+   "route": "/data/uploads",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No files here that you may see.",
+   "error": "unavailable"
+  },
+  {
+   "route": "/reports/institutional",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No reports yet.",
+   "error": "Not opened"
+  },
+  {
+   "route": "/admin/access",
+   "signIn": "organization session",
+   "loading": "Reading who has access…",
+   "empty": "None yet.",
+   "error": "Not done"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "None.",
+   "error": "Not done"
+  },
+  {
+   "route": "/admin/ai-tokens",
+   "signIn": "organization session",
+   "loading": "Reading token usage…",
+   "empty": "No AI use was reported for this month.",
+   "error": "Token usage could not be loaded"
+  },
+  {
+   "route": "/funding/applications",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No application yet.",
+   "error": "Not done"
+  },
+  {
+   "route": "/governance/controls",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "Nothing is recorded yet.",
+   "error": "Not done"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "signIn": "organization session",
+   "loading": "Reading the register…",
+   "empty": "No model use is registered in this project yet.",
+   "error": "unavailable"
+  }
+ ],
+ "actions": [
+  {
+   "route": "/contact",
+   "action": "Send a contact request",
+   "call": "FORM app/(public)/contact/actions.ts",
+   "permission": "none",
+   "source": "nothing is kept by GeFi; sent to CONTACT_WEBHOOK_URL, and refused as unavailable without it",
+   "test": "trust-path-browser-check.mjs"
+  },
+  {
+   "route": "/home",
+   "action": "Say which projects the person can open",
+   "call": "WEB GET /api/workspace/access",
+   "permission": "own grants",
+   "source": "domain_project_grants",
+   "test": "workspace-access-browser-check.mjs"
+  },
+  {
+   "route": "/sign-in",
+   "action": "Start a Google sign-in and return to the page that asked for it",
+   "call": "WEB GET /api/auth/google/start",
+   "permission": "none",
+   "source": "Google identity, then POST /v1/browser-sessions",
+   "test": "site/personal-session.test.mjs"
+  },
+  {
+   "route": "/sign-in",
+   "action": "Sign out",
+   "call": "WEB POST /api/auth/sign-out",
+   "permission": "own session",
+   "source": "browser_sessions",
+   "test": "google-session.test.mjs"
+  },
+  {
+   "route": "/workspace",
+   "action": "Read one local calculation by ID",
+   "call": "GET /v1/calculations/:calculationId",
+   "permission": "models:read",
+   "source": "calculations",
+   "test": "calculation-reader-check.mjs"
+  },
+  {
+   "route": "/workspace",
+   "action": "Accept the synthetic-data notice (staging only, on every workspace page)",
+   "call": "POST /v1/browser-sessions/current/acknowledgements",
+   "permission": "any open browser session",
+   "source": "browser session",
+   "test": "pilot-shell-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "List the projects the person can open",
+   "call": "GET /v1/projects",
+   "permission": "own grants",
+   "source": "domain_project_grants",
+   "test": "workspace-access-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "Show the name of each project, here and in every project picker",
+   "call": "GET /v1/projects/:projectId/name",
+   "permission": "any grant on the project",
+   "source": "domain_project_names",
+   "test": "workspace-access-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "List what waits for the person and what they started and did not finish, each with a link to its exact record",
+   "call": "GET /v1/open-work",
+   "permission": "own decisions and own records, by current role and grants",
+   "source": "cash and evidence reviews, report, funding and file records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "List the report questions that wait for the person",
+   "call": "GET /v1/report-questions",
+   "permission": "own questions",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access",
+   "action": "List the report copies and notices that wait for the person",
+   "call": "GET /v1/report-copies",
+   "permission": "own copies",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/project",
+   "action": "List who can open a project",
+   "call": "GET /v1/projects/:projectId/grants",
+   "permission": "owner or admin",
+   "source": "domain_project_grants, memberships",
+   "test": "project-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/project",
+   "action": "Give or change a person's access",
+   "call": "PUT /v1/projects/:projectId/grants/:userId",
+   "permission": "owner or admin; no more than their own grant",
+   "source": "domain_project_grants",
+   "test": "project-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/project",
+   "action": "Remove a person's access",
+   "call": "POST /v1/projects/:projectId/grants/:userId/revocations",
+   "permission": "owner or admin",
+   "source": "domain_project_grants",
+   "test": "project-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
+   "action": "List members",
+   "call": "GET /v1/members",
+   "permission": "owner or admin",
+   "source": "memberships, users",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
+   "action": "Change a member's role",
+   "call": "PUT /v1/members/:userId",
+   "permission": "owner or admin",
+   "source": "memberships",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
+   "action": "Remove a member",
+   "call": "POST /v1/members/:userId/removal",
+   "permission": "owner or admin",
+   "source": "memberships, browser_sessions",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
+   "action": "Sign a member out everywhere",
+   "call": "POST /v1/users/:userId/browser-sessions/revocations",
+   "permission": "owner or admin",
+   "source": "browser_sessions",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
+   "action": "List invitations",
+   "call": "GET /v1/invitations",
+   "permission": "owner or admin",
+   "source": "organization_invitations",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
+   "action": "Invite a person",
+   "call": "POST /v1/invitations",
+   "permission": "owner or admin",
+   "source": "organization_invitations",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
+   "action": "Withdraw an invitation",
+   "call": "POST /v1/invitations/:invitationId/revocations",
+   "permission": "owner or admin",
+   "source": "organization_invitations",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/settings",
+   "action": "Read a project's name and earlier names",
+   "call": "GET /v1/projects/:projectId/name",
+   "permission": "any grant on the project",
+   "source": "domain_project_names",
+   "test": "project-settings-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/settings",
+   "action": "Rename a project",
+   "call": "PUT /v1/projects/:projectId/name",
+   "permission": "owner or admin",
+   "source": "domain_project_names",
+   "test": "project-settings-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/settings",
+   "action": "Archive a project",
+   "call": "POST /v1/projects/:projectId/archive",
+   "permission": "owner or admin",
+   "source": "domain_projects",
+   "test": "project-settings-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "List model versions of a project",
+   "call": "GET /v1/projects/:projectId/model-registry/:view?",
+   "permission": "models:read",
+   "source": "domain_model_versions, domain_model_activations",
+   "test": "project-model-registry-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Read the inputs, limits and result of any version the service runs",
+   "call": "GET /v1/projects/:projectId/model-registry/:versionId/contract",
+   "permission": "models:read",
+   "source": "domain_model_versions, domain_model_activations, the pinned declaration",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Run any version that the service runs, compare up to four named scenarios, and test the sensitivity to an input",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Replay a stored run of any version",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
+   "permission": "models:read + runs:read + runs:write + evidence:read + replay:read + replay:run",
+   "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Run GF-M38 and reopen saved runs",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "runway-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Run GF-M39 on typed assumptions and download the result",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "fund-cash-reconciliation-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/datasets",
+   "action": "List datasets and snapshots",
+   "call": "GET /v1/projects/:projectId/datasets/:datasetId?",
+   "permission": "datasets:read",
+   "source": "domain_datasets, domain_dataset_snapshots, domain_dataset_policies",
+   "test": "dataset-run-selection-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/datasets",
+   "action": "Run a valuation on an exact snapshot",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write + datasets:read",
+   "source": "domain_run_manifests, domain_dataset_snapshots",
+   "test": "dataset-run-selection-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/runs",
+   "action": "Open a run, its attempts, receipts and evidence",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "models:read + runs:read + evidence:read",
+   "source": "domain_run_manifests, domain_run_outputs, domain_experiment_results",
+   "test": "run-record-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/runs",
+   "action": "List a model's runs to compare two",
+   "call": "GET /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read",
+   "source": "domain_run_manifests",
+   "test": "run-record-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/runs",
+   "action": "Ask for a new run",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_run_manifests",
+   "test": "run-record-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/runs",
+   "action": "Ask for an exact replay",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
+   "permission": "models:read + runs:read + evidence:read + replay:read + replay:run + runs:write",
+   "source": "domain_valuation_replays",
+   "test": "run-record-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/runs",
+   "action": "Read the model's own warnings, kept with the run",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "runs:read + the right to use the stored output",
+   "source": "stored output",
+   "test": "run-record-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "List a project's jobs",
+   "call": "GET /v1/projects/:projectId/jobs",
+   "permission": "jobs:read",
+   "source": "domain_jobs, domain_job_events",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "Open a job and its history",
+   "call": "GET /v1/projects/:projectId/jobs/:jobId",
+   "permission": "jobs:read",
+   "source": "domain_jobs, domain_job_events",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "Ask for a running job to stop",
+   "call": "POST /v1/projects/:projectId/jobs/:jobId/cancellation",
+   "permission": "owner, admin, analyst, developer; jobs:read + jobs:write",
+   "source": "domain_jobs, domain_job_events",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/evidence/experiment",
+   "action": "Open a stored result from its link",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "evidence:read",
+   "source": "domain_experiment_results",
+   "test": "experiment-receipt-browser-check.mjs"
+  },
+  {
+   "route": "/evidence/experiment",
+   "action": "List the stored results of the same experiment, and compare two",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "evidence:read",
+   "source": "domain_experiment_results",
+   "test": "experiment-receipt-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "Read what was measured while a job ran",
+   "call": "GET /v1/projects/:projectId/jobs/:jobId/observations",
+   "permission": "jobs:read",
+   "source": "domain_job_observations, domain_job_attempt_bindings",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "Choose a project",
+   "call": "GET /v1/projects",
+   "permission": "a current grant",
+   "source": "projects, domain_project_grants",
+   "test": "service-shell-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "Create a project",
+   "call": "POST /v1/projects",
+   "permission": "owner or admin",
+   "source": "domain_projects, domain_project_grants",
+   "test": "pack-start-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "Propose a saved model",
+   "call": "POST /v1/ai/tools/:tool",
+   "permission": "owner, admin, analyst, developer; models:write",
+   "source": "tool_changes, models",
+   "test": "pack-journey-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "Approve and apply the saved model",
+   "call": "POST /v1/ai/changes/:changeId/:action",
+   "permission": "owner, admin, analyst, developer; models:write; another person approves",
+   "source": "tool_changes, models",
+   "test": "pack-journey-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "List the model versions a project can add",
+   "call": "GET /v1/projects/:projectId/approved-model-versions",
+   "permission": "owner or admin; models:write",
+   "source": "domain_model_versions",
+   "test": "pack-journey-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "Load a test-evidence bundle",
+   "call": "POST /v1/projects/:projectId/model-evidence/admission-bundles",
+   "permission": "owner or admin; runs:write + evidence:write",
+   "source": "domain_experiment_results",
+   "test": "pack-journey-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "Add a model version",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId",
+   "permission": "owner or admin; models:write",
+   "source": "domain_model_versions",
+   "test": "pack-journey-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "Approve a model version for use",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/activations",
+   "permission": "owner or admin; models:activate + evidence:read",
+   "source": "domain_model_activations",
+   "test": "pack-journey-browser-check.mjs"
+  },
+  {
+   "route": "/venture-round-pack",
+   "action": "Calculate the valuation, runway and customer plan",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_run_manifests, domain_run_outputs",
+   "test": "venture-round-pack-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/bundle",
+   "action": "Read a result's evidence and reviews",
+   "call": "GET /v1/projects/:projectId/evidence-reviews",
+   "permission": "models:read + runs:read + evidence:read",
+   "source": "domain_evidence_reviews, domain_evidence_review_decisions",
+   "test": "evidence-review-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/bundle",
+   "action": "Ask for a review",
+   "call": "POST /v1/projects/:projectId/evidence-reviews",
+   "permission": "owner, admin, analyst, developer; evidence:write",
+   "source": "domain_evidence_reviews",
+   "test": "evidence-review-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/bundle",
+   "action": "Approve or refuse",
+   "call": "POST /v1/projects/:projectId/evidence-reviews/:reviewId/decisions",
+   "permission": "named reviewer, never the requester; results:review",
+   "source": "domain_evidence_review_decisions",
+   "test": "evidence-review-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/bundle",
+   "action": "Download the approved evidence pack",
+   "call": "GET /v1/projects/:projectId/evidence-exports/:kind/:subjectId",
+   "permission": "models:read + runs:read + evidence:read; approved review in force",
+   "source": "domain_evidence_reviews, artifact store",
+   "test": "evidence-review-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "List cash projects",
+   "call": "GET /v1/financial/cash-projects",
+   "permission": "models:read + runs:read",
+   "source": "domain_cash_runs, domain_project_grants",
+   "test": "authorized-cash-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Open a stored cash run and its file",
+   "call": "GET /v1/financial/cash-runs/:id/artifact",
+   "permission": "models:read + runs:read + evidence:read",
+   "source": "domain_cash_runs, artifacts",
+   "test": "authorized-cash-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Propose, review, cancel and apply a changed input",
+   "call": "POST /v1/ai/changes/:changeId/:action",
+   "permission": "owner, admin, analyst, developer; models:write; another person reviews",
+   "source": "tool_changes, assumptions",
+   "test": "authorized-cash-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Ask for a review of the run",
+   "call": "POST /v1/financial/cash-runs/:id/reviews",
+   "permission": "owner, admin, analyst, developer; evidence:write",
+   "source": "domain_cash_reviews",
+   "test": "authorized-cash-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Approve or refuse the run",
+   "call": "POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions",
+   "permission": "named reviewer, never the requester",
+   "source": "domain_cash_review_decisions",
+   "test": "authorized-cash-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Export the reviewed run",
+   "call": "GET /v1/financial/cash-runs/:id/reviews/:reviewId/export",
+   "permission": "models:read + runs:read + evidence:read",
+   "source": "domain_cash_reviews, artifacts",
+   "test": "authorized-cash-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Replay the run and compare",
+   "call": "POST /v1/financial/cash-runs/:id/replays",
+   "permission": "replay:read + replay:run + runs:write",
+   "source": "domain_cash_replays",
+   "test": "cash-replay-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Calculate the current input version",
+   "call": "POST /v1/financial/cash-runs",
+   "permission": "runs:write + runs:read + evidence:write + evidence:read + models:read",
+   "source": "domain_cash_runs, artifacts",
+   "test": "authorized-cash-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/record",
+   "action": "Open a review record",
+   "call": "GET /v1/governance/reviews/:id",
+   "permission": "requester, named reviewer or oversight role",
+   "source": "governance_reviews, governance_events",
+   "test": "governance-review-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/record",
+   "action": "Ask for a new review",
+   "call": "POST /v1/governance/reviews",
+   "permission": "owner, admin, analyst, developer",
+   "source": "governance_reviews",
+   "test": "governance-actions-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/record",
+   "action": "Record a decision",
+   "call": "POST /v1/governance/reviews/:id/decisions",
+   "permission": "named reviewer, never the requester",
+   "source": "governance_events",
+   "test": "governance-actions-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/record",
+   "action": "Record a finding",
+   "call": "POST /v1/governance/reviews/:id/findings",
+   "permission": "named reviewer",
+   "source": "governance_events",
+   "test": "governance-actions-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/record",
+   "action": "Answer or resolve a finding",
+   "call": "POST /v1/governance/reviews/:id/remediation",
+   "permission": "requester, or the reviewer who opened it",
+   "source": "governance_events",
+   "test": "governance-actions-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/record",
+   "action": "Authorize a release",
+   "call": "POST /v1/governance/releases",
+   "permission": "owner or admin",
+   "source": "release_authorizations",
+   "test": "governance-actions-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/record",
+   "action": "Record a release execution",
+   "call": "POST /v1/governance/releases/:id/executions",
+   "permission": "owner or admin",
+   "source": "release_executions",
+   "test": "governance-actions-browser-check.mjs"
+  },
+  {
+   "route": "/reports/documents",
+   "action": "List generation attempts",
+   "call": "GET /v1/generative/attempts",
+   "permission": "runs:read + evidence:read",
+   "source": "grounded_records",
+   "test": "memo-revision-browser-check.mjs"
+  },
+  {
+   "route": "/reports/documents",
+   "action": "Ask for a grounded draft",
+   "call": "POST /v1/generative/attempts",
+   "permission": "owner, admin, analyst, developer; model workflow must be admitted",
+   "source": "grounded_records",
+   "test": "memo-revision-browser-check.mjs"
+  },
+  {
+   "route": "/reports/documents",
+   "action": "Review a draft",
+   "call": "POST /v1/generative/drafts/:id/reviews",
+   "permission": "owner, admin, analyst, reviewer; never the author",
+   "source": "grounded_records",
+   "test": "memo-revision-browser-check.mjs"
+  },
+  {
+   "route": "/reports/documents",
+   "action": "Export a reviewed document",
+   "call": "POST /v1/generative/drafts/:id/exports",
+   "permission": "owner, admin, analyst, developer",
+   "source": "grounded_records",
+   "test": "memo-revision-browser-check.mjs"
+  },
+  {
+   "route": "/reports/scenario-narratives",
+   "action": "Read a scenario narrative",
+   "call": "GET /v1/generative/drafts/:id",
+   "permission": "runs:read + evidence:read",
+   "source": "grounded_records",
+   "test": "scenario-narrative-scope-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity",
+   "action": "Read organization activity",
+   "call": "GET /v1/audit",
+   "permission": "any member; each event filtered by project grant",
+   "source": "audit_events",
+   "test": "audit-activity-browser-check.mjs"
+  },
+  {
+   "route": "/admin",
+   "action": "Check workspace access",
+   "call": "GET /v1/projects",
+   "permission": "own grants",
+   "source": "domain_project_grants",
+   "test": "workspace-access-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Create the workspace",
+   "call": "POST /v1/personal/workspace",
+   "permission": "own identity only",
+   "source": "personal_workspaces",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Save a run or a new version",
+   "call": "POST /v1/personal/runs",
+   "permission": "own identity only",
+   "source": "personal_runs",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Reopen saved runs",
+   "call": "GET /v1/personal/runs",
+   "permission": "own identity only",
+   "source": "personal_runs",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Erase a run's figures",
+   "call": "POST /v1/personal/runs/:runId/erasure",
+   "permission": "own identity only",
+   "source": "personal_runs",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "List your report drafts",
+   "call": "GET /v1/personal/reports",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "See your own activity",
+   "call": "GET /v1/personal/activity",
+   "permission": "own identity only",
+   "source": "personal_workspaces, personal_runs, personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Open the files, jobs or reports of your projects",
+   "call": "GET /v1/projects",
+   "permission": "own grants",
+   "source": "domain_project_grants",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Keep a private report draft",
+   "call": "POST /v1/personal/reports",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Keep your own checks with a stored report draft",
+   "call": "POST /v1/personal/reports/:reportId/versions/:version/self-check",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Download a stored report draft",
+   "call": "GET /v1/personal/reports/:reportId/versions/:version/export",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks, personal_runs",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List the projects the person can open",
+   "call": "GET /v1/projects",
+   "permission": "own grants",
+   "source": "domain_project_grants",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List the project's datasets",
+   "call": "GET /v1/projects/:projectId/datasets/:datasetId?",
+   "permission": "datasets:read",
+   "source": "domain_datasets, domain_dataset_policies",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List files; without write or review permission, only accepted ones",
+   "call": "GET /v1/projects/:projectId/dataset-uploads",
+   "permission": "datasets:read",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Start a file or a corrected file",
+   "call": "POST /v1/projects/:projectId/dataset-uploads",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Send the parts of a file, and the rest after a break",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/parts/:number",
+   "permission": "datasets:write; only the person who sent the file",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Finish sending a file",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/completion",
+   "permission": "datasets:write; only the person who sent the file",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Compare a file with totals from the books",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/checks",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Show the rows as they were read",
+   "call": "GET /v1/projects/:projectId/dataset-uploads/:uploadId/rows",
+   "permission": "datasets:read",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Accept or reject a file",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/reviews",
+   "permission": "datasets:read + results:review; not the person who sent the file",
+   "source": "domain_dataset_upload_records, domain_dataset_snapshots",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Withdraw a file and delete its content",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/withdrawal",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Delete unfinished files that ran out of time",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/expirations",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List stored views of a past moment",
+   "call": "GET /v1/projects/:projectId/dated-views",
+   "permission": "datasets:read",
+   "source": "domain_dated_views",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Open a stored view",
+   "call": "GET /v1/projects/:projectId/dated-views/:viewId",
+   "permission": "datasets:read",
+   "source": "domain_dated_views, domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Store what was known at a past moment",
+   "call": "POST /v1/projects/:projectId/dated-views",
+   "permission": "datasets:write",
+   "source": "domain_dated_views, domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List cash projects",
+   "call": "GET /v1/financial/cash-projects",
+   "permission": "models:read + runs:read",
+   "source": "domain_cash_runs, domain_project_grants",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List reports",
+   "call": "GET /v1/projects/:projectId/reports",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare a report from an approved run",
+   "call": "POST /v1/projects/:projectId/reports",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records, domain_cash_runs",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Open a report",
+   "call": "GET /v1/projects/:projectId/reports/:reportId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Record a review decision",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/decisions",
+   "permission": "runs:read + evidence:read + models:read + results:review; a named reviewer who did not prepare it",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Ask, answer or reassign a question",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/questions",
+   "permission": "runs:read + evidence:read + models:read; the service limits who may answer",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List the questions waiting for the person",
+   "call": "GET /v1/report-questions",
+   "permission": "own questions",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare a corrected version",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/revisions",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Withdraw a report",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/withdrawal",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare a copy for a named reader",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/copies",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "See what a reader gets",
+   "call": "GET /v1/projects/:projectId/reports/:reportId/copies/:copyId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Approve a copy",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/decisions",
+   "permission": "runs:read + evidence:read + models:read + results:review; a named reviewer, not its preparer or reader",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Revoke a copy",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/revocation",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List the copies sent to the person",
+   "call": "GET /v1/report-copies",
+   "permission": "own copies; no project access needed",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Open a copy, which is recorded",
+   "call": "POST /v1/report-copies/:copyId/openings",
+   "permission": "the named reader",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Confirm a notice about an opened copy",
+   "call": "POST /v1/report-copies/:copyId/acknowledgment",
+   "permission": "the named reader",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Record an error in the run behind a report",
+   "call": "POST /v1/projects/:projectId/run-impacts/:runId/holds",
+   "permission": "runs:read + evidence:read + models:read + results:review",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Clear a recorded error",
+   "call": "POST /v1/projects/:projectId/run-impacts/:runId/releases",
+   "permission": "runs:read + evidence:read + models:read + results:review; not the person who recorded it",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List month-end schedules",
+   "call": "GET /v1/projects/:projectId/report-schedules",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Save a schedule",
+   "call": "POST /v1/projects/:projectId/report-schedules",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Pause or change a schedule",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/versions",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare one month's report",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare the due months that one approved run covers",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare the copies of a scheduled report",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Read and save the files of a version",
+   "call": "GET /v1/projects/:projectId/reports/:reportId/files",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "See which reports and funding applications use a run",
+   "call": "GET /v1/projects/:projectId/run-impacts/:runId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "report and funding records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "List the organisation's people",
+   "call": "GET /v1/members",
+   "permission": "owner or administrator",
+   "source": "memberships",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "List access changes",
+   "call": "GET /v1/access-changes",
+   "permission": "owner or administrator",
+   "source": "domain_access_change_receipts",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "List requests for temporary access",
+   "call": "GET /v1/access-elevations",
+   "permission": "owner or administrator",
+   "source": "domain_access_elevations",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "List projects",
+   "call": "GET /v1/projects",
+   "permission": "a current grant",
+   "source": "projects",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "Try an access change without making it",
+   "call": "POST /v1/access-changes/trials",
+   "permission": "owner or administrator",
+   "source": "memberships, domain_project_grants",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "Make an access change",
+   "call": "POST /v1/access-changes",
+   "permission": "owner or administrator",
+   "source": "domain_access_change_receipts",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "Ask for temporary access",
+   "call": "POST /v1/access-elevations",
+   "permission": "owner or administrator",
+   "source": "domain_access_elevations",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "Decide on a request for temporary access",
+   "call": "POST /v1/access-elevations/:elevationId/decisions",
+   "permission": "owner or administrator, not the person who asked",
+   "source": "domain_access_elevations",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "End temporary access early",
+   "call": "POST /v1/access-elevations/:elevationId/end",
+   "permission": "owner or administrator",
+   "source": "domain_access_elevations",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/access",
+   "action": "Record an access review",
+   "call": "POST /v1/access-reviews",
+   "permission": "owner or administrator",
+   "source": "domain_access_change_receipts",
+   "test": "access-control-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "action": "List protected exports and auditors",
+   "call": "GET /v1/audit-exports",
+   "permission": "signed in; the whole list needs owner or administrator",
+   "source": "domain_audit_export_records",
+   "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "action": "List the organisation's people",
+   "call": "GET /v1/members",
+   "permission": "owner or administrator",
+   "source": "memberships",
+   "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "action": "Prepare a protected export",
+   "call": "POST /v1/audit-exports",
+   "permission": "named auditor",
+   "source": "domain_audit_export_records",
+   "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "action": "Name an auditor",
+   "call": "POST /v1/audit-exports/grants",
+   "permission": "owner or administrator, never oneself",
+   "source": "domain_audit_export_records",
+   "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "action": "Withdraw an auditor",
+   "call": "POST /v1/audit-exports/grants/:grantId/revocation",
+   "permission": "owner or administrator",
+   "source": "domain_audit_export_records",
+   "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "action": "Protect a field",
+   "call": "POST /v1/audit-exports/protections",
+   "permission": "owner or administrator",
+   "source": "domain_audit_export_records",
+   "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/activity/exports",
+   "action": "Read the pages of an export",
+   "call": "POST /v1/audit-exports/:exportId/pages",
+   "permission": "named auditor",
+   "source": "audit_events",
+   "test": "audit-exports-browser-check.mjs"
+  },
+  {
+   "route": "/admin/ai-tokens",
+   "action": "Read a month's AI token usage",
+   "call": "GET /v1/usage/tokens",
+   "permission": "owner or admin",
+   "source": "token allowance records; no AI provider is connected and no allowance is set",
+   "test": "token-usage-browser-check.mjs"
+  },
+  {
+   "route": "/admin/ai-tokens",
+   "action": "Show members by name",
+   "call": "GET /v1/members",
+   "permission": "owner or admin",
+   "source": "memberships",
+   "test": "token-usage-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "List projects",
+   "call": "GET /v1/projects",
+   "permission": "a current grant",
+   "source": "projects",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "List funding gaps",
+   "call": "GET /v1/projects/:projectId/funding/gaps",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_funding_gaps",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Read a funding gap",
+   "call": "GET /v1/projects/:projectId/funding/gaps/:gapId",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_funding_gaps",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Calculate a funding gap",
+   "call": "POST /v1/projects/:projectId/funding/gaps",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_gaps",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Compare the applications",
+   "call": "GET /v1/projects/:projectId/funding/shortlist",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Read an application's state",
+   "call": "GET /v1/projects/:projectId/funding/applications/:applicationId",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Read an application to work on it",
+   "call": "GET /v1/projects/:projectId/funding/applications/:applicationId/working-copy",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Read an application to review it",
+   "call": "GET /v1/projects/:projectId/funding/applications/:applicationId/review-copy",
+   "permission": "runs:read + evidence:read + results:review",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Prepare an application",
+   "call": "POST /v1/projects/:projectId/funding/applications",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Record a check of the call",
+   "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/notices",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Decide on an application",
+   "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/reviews",
+   "permission": "runs:read + evidence:read + results:review, an independent reviewer",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Export the reviewed application",
+   "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/exports",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Drop an application",
+   "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Record what was sent to the funder",
+   "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/submissions",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Set the duties of an award",
+   "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/obligations",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/funding/applications",
+   "action": "Update or review a duty",
+   "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events",
+   "permission": "runs:read + evidence:read + evidence:write; a review needs results:review",
+   "source": "domain_funding_records",
+   "test": "funding-records-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Read the register",
+   "call": "GET /v1/projects/:projectId/control-register",
+   "permission": "runs:read + evidence:read",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Read the register's history",
+   "call": "GET /v1/projects/:projectId/control-register/audit",
+   "permission": "runs:read + evidence:read + evidence:write, or results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Record an obligation",
+   "call": "POST /v1/projects/:projectId/control-register/obligations",
+   "permission": "runs:read + evidence:read + evidence:write; a decision needs results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Record a control",
+   "call": "POST /v1/projects/:projectId/control-register/controls",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Add evidence",
+   "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Take evidence back",
+   "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence-withdrawals",
+   "permission": "runs:read + evidence:read + evidence:write",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Record a test",
+   "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/tests",
+   "permission": "runs:read + evidence:read + results:review, an independent tester",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Approve a time-limited exception",
+   "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/exceptions",
+   "permission": "runs:read + evidence:read + results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Record a step of a failed test",
+   "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/case-steps",
+   "permission": "runs:read + evidence:read + evidence:write; a retest or closing needs results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/governance/controls",
+   "action": "Limit what a reader sees",
+   "call": "POST /v1/projects/:projectId/control-register/readers/:userId",
+   "permission": "runs:read + evidence:read + results:review",
+   "source": "domain_control_records",
+   "test": "control-register-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Read who is signed in",
+   "call": "WEB GET /api/workspace/access",
+   "permission": "organization session",
+   "source": "memberships, domain_project_grants",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "List the models in use",
+   "call": "GET /v1/projects/:projectId/model-uses",
+   "permission": "models:read",
+   "source": "domain_model_uses",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Read one model use",
+   "call": "GET /v1/projects/:projectId/model-uses/:id",
+   "permission": "models:read",
+   "source": "domain_model_uses, domain_model_use_events",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Record a validation",
+   "call": "POST /v1/projects/:projectId/model-uses/:id/validations",
+   "permission": "models:read + evidence:read + results:review",
+   "source": "domain_model_uses, domain_model_use_events",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Suspend a use",
+   "call": "POST /v1/projects/:projectId/model-uses/:id/suspensions",
+   "permission": "models:read + evidence:read + models:write",
+   "source": "domain_model_uses, domain_model_use_events",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Record a correction",
+   "call": "POST /v1/projects/:projectId/model-uses/:id/remediations",
+   "permission": "models:read + evidence:read + models:write",
+   "source": "domain_model_uses, domain_model_use_events",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Reinstate a use",
+   "call": "POST /v1/projects/:projectId/model-uses/:id/reinstatements",
+   "permission": "models:read + evidence:read + results:review",
+   "source": "domain_model_uses, domain_model_use_events",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Record an objection",
+   "call": "POST /v1/projects/:projectId/model-uses/:id/dissents",
+   "permission": "models:read + evidence:read",
+   "source": "domain_model_uses, domain_model_use_events",
+   "test": "project-model-uses-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/model-uses",
+   "action": "Check whether a result may be shown",
+   "call": "POST /v1/projects/:projectId/model-uses/:id/presentations",
+   "permission": "models:read",
+   "source": "domain_model_uses, domain_model_use_events",
+   "test": "project-model-uses-browser-check.mjs"
+  }
+ ],
+ "gaps": [
+  {
+   "need": "Accept an invitation",
+   "api": "POST /v1/invitations/acceptances",
+   "state": "No page on this branch. Built in #2143 (sign-in with an invitation link)."
+  },
+  {
+   "need": "Run a saved, approved model definition",
+   "api": null,
+   "state": "Built in #1972 and #2051, both open."
+  },
+  {
+   "need": "Backtest a project strategy",
+   "api": null,
+   "state": "API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only."
+  },
+  {
+   "need": "Save scenarios and assumptions for any model",
+   "api": "POST /v1/models/:modelId/scenarios",
+   "state": "No page calls it. On /workspace/models the inputs of any version can be changed and up to four named scenarios compared, but only their runs are stored, not the scenarios. /scenarios is a recorded example."
+  },
+  {
+   "need": "Resume work that the person left unfinished themselves",
+   "api": null,
+   "state": "Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529)."
+  },
+  {
+   "need": "Submit a durable job",
+   "api": "POST /v1/projects/:projectId/jobs",
+   "state": "No page calls it. The service offers it, and GET /v1/projects/:projectId/jobs/:jobId/result for the outcome, only where an operator has configured calculations (#1521). /workspace/jobs lists, reopens and stops jobs."
+  },
+  {
+   "need": "Federation rounds, privacy budget and proof checks",
+   "api": "POST /v1/federation/rounds",
+   "state": "No page calls it. /federations and /evidence show recorded examples."
+  },
+  {
+   "need": "Billing",
+   "api": "POST /v1/billing/checkout",
+   "state": "No page, on purpose: billing and prices are not approved."
+  },
+  {
+   "need": "Create an organization",
+   "api": "POST /v1/organizations",
+   "state": "No page, on purpose: the service refuses it outside the local demo. An operator sets one up."
+  }
+ ],
+ "noCall": {
+  "/reports/cash-receipt": "Compares two files on the reader's device. It shares a file with the cash review and sends no request.",
+  "/integration-review": "Prints the capability register, which names service routes. It sends no request to them.",
+  "/programme/recovery-check": "A test page. It asks a fixture route of the web app, which answers only when GEFI_RECOVERY_CHECK=1."
+ },
+ "designs": [
+  {
+   "issue": 82,
+   "pages": [
+    "/workspace/models",
+    "/workspace/runs"
+   ],
+   "missing": "Saved scenarios. /models and /scenarios show examples.",
+   "waitsFor": "a service route",
+   "detail": "one that stores scenarios of a project version"
+  },
+  {
+   "issue": 83,
+   "pages": [
+    "/reviews/record",
+    "/reviews/bundle"
+   ],
+   "missing": "Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure.",
+   "waitsFor": "can be built now",
+   "detail": "after #2200, which changes the same page"
+  },
+  {
+   "issue": 85,
+   "pages": [
+    "/data/uploads",
+    "/workspace/datasets"
+   ],
+   "missing": "Allow an accepted file for a cash model. /data/rights is a preview in the browser.",
+   "waitsFor": "an open pull request",
+   "detail": "#2240, #2243, #2220"
+  },
+  {
+   "issue": 90,
+   "pages": [
+    "/funding/payouts"
+   ],
+   "missing": "Reward receipts, contribution evaluation and payouts.",
+   "waitsFor": "an owner decision",
+   "detail": "payment operation, approver and rail"
+  },
+  {
+   "issue": 92,
+   "pages": [],
+   "missing": "Rights decisions for the source register; no reviewer is named.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 94,
+   "pages": [
+    "/venture-round-pack",
+    "/workspace/runs",
+    "/reviews/bundle"
+   ],
+   "missing": "The older journey from the model builder to the report keeps its runs in the browser tab.",
+   "waitsFor": "an open pull request",
+   "detail": "#2169"
+  },
+  {
+   "issue": 95,
+   "pages": [
+    "/workspace/access",
+    "/sign-in"
+   ],
+   "missing": "Accept an invitation; say why access was refused. /onboarding shows an example.",
+   "waitsFor": "an open pull request",
+   "detail": "#2143, #1879"
+  },
+  {
+   "issue": 96,
+   "pages": [
+    "/design-system"
+   ],
+   "missing": "No service is needed. Keyboard focus and lost addresses remain.",
+   "waitsFor": "an open pull request",
+   "detail": "#2208, #1937"
+  },
+  {
+   "issue": 98,
+   "pages": [
+    "/reviews/bundle",
+    "/reviews/cash",
+    "/reviews/record"
+   ],
+   "missing": "The packet and the AI findings on /reviews are examples. No review provider is configured.",
+   "waitsFor": "a service route",
+   "detail": "for AI findings"
+  },
+  {
+   "issue": 99,
+   "pages": [
+    "/reports/scenario-narratives"
+   ],
+   "missing": "Set up and sample generated scenarios; quantiles and paths.",
+   "waitsFor": "a service route",
+   "detail": "runs are compared on /workspace/models and /workspace/runs"
+  },
+  {
+   "issue": 100,
+   "pages": [
+    "/data/uploads"
+   ],
+   "missing": "Register a provider, connect it, renew its credentials, share and measure use.",
+   "waitsFor": "a service route",
+   "detail": null
+  },
+  {
+   "issue": 101,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "/evidence calls no service. Proof receipts and the privacy budget are not shown.",
+   "waitsFor": "an owner decision",
+   "detail": "federation and privacy claims are deferred"
+  },
+  {
+   "issue": 102,
+   "pages": [
+    "/federations"
+   ],
+   "missing": "Setup, readiness, rounds and recovery.",
+   "waitsFor": "an owner decision",
+   "detail": "deferred until a consortium exists"
+  },
+  {
+   "issue": 103,
+   "pages": [
+    "/evaluation",
+    "/evaluation/evidence"
+   ],
+   "missing": "Backtests of a project; the recorded experiment results of a project.",
+   "waitsFor": "an open pull request",
+   "detail": "#2051, #2237; the experiment list can be built now"
+  },
+  {
+   "issue": 106,
+   "pages": [
+    "/marketplace"
+   ],
+   "missing": "Listings, licences, entitlements and publishing.",
+   "waitsFor": "an owner decision",
+   "detail": "the marketplace is closed for now"
+  },
+  {
+   "issue": 108,
+   "pages": [
+    "/reports/institutional",
+    "/reports/documents"
+   ],
+   "missing": "Save a corrected draft. The builder on /reports works in the browser tab only.",
+   "waitsFor": "can be built now",
+   "detail": null
+  },
+  {
+   "issue": 112,
+   "pages": [
+    "/admin",
+    "/admin/access",
+    "/admin/activity",
+    "/admin/activity/exports"
+   ],
+   "missing": "Moderation, appeals, support and security cases.",
+   "waitsFor": "a service route",
+   "detail": null
+  },
+  {
+   "issue": 1259,
+   "pages": [
+    "/resources/evidence-labels"
+   ],
+   "missing": "Correct the design board.",
+   "waitsFor": "an open pull request",
+   "detail": "#2199"
+  },
+  {
+   "issue": 1260,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "The page exists. Its design board is out of date and the hand check is not recorded.",
+   "waitsFor": "an open pull request",
+   "detail": "#2193"
+  },
+  {
+   "issue": 1261,
+   "pages": [
+    "/venture-round-pack"
+   ],
+   "missing": "The page exists. Its design board is out of date; the trace of each figure and the hand check are not recorded.",
+   "waitsFor": "an open pull request",
+   "detail": "#2193"
+  },
+  {
+   "issue": 1280,
+   "pages": [
+    "/resources/evidence-labels"
+   ],
+   "missing": "The claims lint on the model cards.",
+   "waitsFor": "an open pull request",
+   "detail": "#2117, #2156"
+  },
+  {
+   "issue": 1281,
+   "pages": [],
+   "missing": "Owners and evidence for the most urgent security rows.",
+   "waitsFor": "a person or reviewer",
+   "detail": "inventory in #2234"
+  },
+  {
+   "issue": 1282,
+   "pages": [],
+   "missing": "A published security contact and response time, and a practice run.",
+   "waitsFor": "an owner decision",
+   "detail": "mailbox and commitment"
+  },
+  {
+   "issue": 1283,
+   "pages": [],
+   "missing": "A plan made with real credentials, and its review.",
+   "waitsFor": "infrastructure",
+   "detail": "cloud project, credentials and spending"
+  },
+  {
+   "issue": 1284,
+   "pages": [],
+   "missing": "Deployment, sign-in and a run on staging.",
+   "waitsFor": "infrastructure",
+   "detail": "job record in #2154"
+  },
+  {
+   "issue": 1286,
+   "pages": [],
+   "missing": "Somebody to sign for findings without a fix.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 1287,
+   "pages": [],
+   "missing": "An external test and the decision to open.",
+   "waitsFor": "a person or reviewer",
+   "detail": null
+  },
+  {
+   "issue": 1291,
+   "pages": [],
+   "missing": "Archive old claims and the old task list.",
+   "waitsFor": "an open pull request",
+   "detail": "#2158"
+  },
+  {
+   "issue": 1292,
+   "pages": [
+    "/workspace/runs"
+   ],
+   "missing": "A browser check that opens a second model.",
+   "waitsFor": "an open pull request",
+   "detail": "#2163"
+  },
+  {
+   "issue": 1294,
+   "pages": [
+    "/venture-round-pack"
+   ],
+   "missing": "Nothing was found missing. The whole journey now runs by keyboard only.",
+   "waitsFor": "an owner decision",
+   "detail": "whether the issue is accepted"
+  },
+  {
+   "issue": 1295,
+   "pages": [
+    "/reviews/bundle"
+   ],
+   "missing": "The page exists. Two of its design documents are missing.",
+   "waitsFor": "can be built now",
+   "detail": "documents only"
+  },
+  {
+   "issue": 1529,
+   "pages": [
+    "/home",
+    "/workspace/access"
+   ],
+   "missing": "What waits for the person, and the files, reports and applications they left unfinished, are listed. An open calculation is not, and the start page keeps its present form.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review"
+  },
+  {
+   "issue": 1530,
+   "pages": [
+    "/models/builder",
+    "/scenarios"
+   ],
+   "missing": "Metrics, drafts and comparisons that belong to stored runs.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review and a rounding rule"
+  },
+  {
+   "issue": 1531,
+   "pages": [
+    "/reviews/record"
+   ],
+   "missing": "Study sessions with people.",
+   "waitsFor": "a person or reviewer",
+   "detail": "research owner and participants"
+  },
+  {
+   "issue": 1532,
+   "pages": [
+    "/learn",
+    "/learn/paths",
+    "/learn/cash-timing"
+   ],
+   "missing": "Saved progress, attempts, scores and the check after seven days.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review, then a service route"
+  },
+  {
+   "issue": 1533,
+   "pages": [
+    "/resources/model-guides",
+    "/workspace/models"
+   ],
+   "missing": "The guide of the time beside each stored result.",
+   "waitsFor": "an owner decision",
+   "detail": "eligible workflow and reviewer; inventory in #2202"
+  },
+  {
+   "issue": 1534,
+   "pages": [
+    "/publications"
+   ],
+   "missing": "Corrections and withdrawals that reach every copy; search by kind.",
+   "waitsFor": "an owner decision",
+   "detail": "the #1250 review and a reviewer"
+  }
+ ]
+}

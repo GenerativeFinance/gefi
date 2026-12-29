@@ -168,7 +168,7 @@ export function createAuditExports(repository: Repository, principal: { organiza
     list: () => run(async tx => {
       const rows = await history(tx.state), all = administers(tx.actor);
       const grants = rows.filter(row => row.kind === "granted").map(row => grantOf(rows, row.subjectId)!).filter(grant => all || grant.auditorId === tx.actor.userId);
-      return { grants, exports: rows.filter(row => row.kind === "exported" && (all || row.actorId === tx.actor.userId)).map(exportView), ...(all ? { protectedSubjectIds: protectedIn(rows) } : {}) };
+      return { readerId: tx.actor.userId, grants, exports: rows.filter(row => row.kind === "exported" && (all || row.actorId === tx.actor.userId)).map(exportView), ...(all ? { protectedSubjectIds: protectedIn(rows) } : {}) };
     }),
   };
 }

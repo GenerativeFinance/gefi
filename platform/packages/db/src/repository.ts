@@ -3,6 +3,7 @@ import { CONNECTION_LIMITS, connectionLimits, type ConnectionLimits } from "./co
 import { QUEUE_LIMITS, tenantTurns, type Admission, type AdmissionCounts, type QueueLimits } from "./admission";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
+import { tenantReads, type ReadAs } from "./tenant-reads";
 
 /** A request-scoped unit of work. No live state is cached between requests. `admission` belongs to the first one of a request only:
  * later ones store what was already done, so a caller who leaves must not stop them. */
@@ -15,6 +16,8 @@ export interface Repository {
   administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, with the bytes of uploaded files (#1536). They commit or roll back with the upload's history. */
   withUploadObjects?<T>(tenantId: string | null, work: (state: MemoryStore, objects: UploadObjects) => Promise<T>): Promise<T>;
+  /** A read-only unit of work with one caller's access rows and named, bounded reads (#2307). PostgreSQL only. */
+  readAs?: ReadAs;
   personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
   /** How many units of work wait and were refused in this process. PostgreSQL only. */
   queueCounts?(): AdmissionCounts;
@@ -200,6 +203,7 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
     withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
+    readAs: tenantReads(client, turn),
     personal: personalUnitOfWork(client, turn),
     queueCounts: turn.counts,
     async close() { await client.end(); },

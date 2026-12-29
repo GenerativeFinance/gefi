@@ -5,21 +5,21 @@
  "name": "Commodities Flow Nowcast",
  "version": {
   "state": "described",
-  "version": "commodity-flow-interface-1.0.0",
-  "file": "commodity-flow-interface-1.0.0.json",
+  "version": "commodity-flow-interface-1.1.0",
+  "file": "commodity-flow-interface-1.1.0.json",
   "source": 0,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/commodity_flow_interface.py","entry":"gefi_quant.commodity_flow_interface.estimate_observed_flows"}
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"commodity-flow-interface-1.0.0.json","example":"commodity-flow-interface-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/commodity_flow_110.py","entry":"gefi_quant.commodity_flow_110.estimate_observed_flows"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
  "outputs": {
   "state": "declared",
   "main": [
-   {"path":"cells[].estimate","label":"Estimated cargo for a lane, week and cargo type","kind":"quantity","unit":{"text":"Per cargo class:tonnes,barrels or MWh; declared cross-dimension factors require source identities.","place":"units.canonicalQuantity"}},
-   {"path":"cells[].interval.lower","label":"Lower end from the declared source errors","kind":"quantity","unit":{"text":"Per cargo class:tonnes,barrels or MWh; declared cross-dimension factors require source identities.","place":"units.canonicalQuantity"}},
-   {"path":"cells[].interval.upper","label":"Upper end from the declared source errors","kind":"quantity","unit":{"text":"Per cargo class:tonnes,barrels or MWh; declared cross-dimension factors require source identities.","place":"units.canonicalQuantity"}}
+   {"path":"cells[].estimate","label":"Estimated cargo for a lane, week and cargo type","kind":"quantity","unit":{"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","place":"units.quantity"}},
+   {"path":"cells[].interval.lower","label":"Lower end from the declared source errors","kind":"quantity","unit":{"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","place":"units.quantity"}},
+   {"path":"cells[].interval.upper","label":"Upper end from the declared source errors","kind":"quantity","unit":{"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","place":"units.quantity"}}
   ],
   "all": {"asOf":"string","cells":"array","voyages":"array","counts":"object"},
   "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","priceImpact","limitations","code"],
@@ -32,7 +32,7 @@
    {"path":"observations[].quantity","label":"Quantity in each record, in the unit that the record names","kind":"number","unit":null},
    {"path":"coverage[].fraction","label":"Share of ships the source can see","kind":"ratio","unit":{"text":"fraction","place":"inputSchema.properties.coverage.items.required[2]"}},
    {"path":"weeks","label":"Weeks to report","kind":"text","unit":null},
-   {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":{"text":"UTC to whole seconds, receipt cutoff inclusive; an arrival requires a receipt on/after arrival.","place":"units.timestamps"}}
+   {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":{"text":"The requested weeks, as known at asOf. A record received at that moment still counts. Nothing is forecast.","place":"horizon"}}
   ],
   "all": {"asOf":"string","canonicalUnits":"object","conversions":"array","corridors":"array","observations":"array","coverage":"array","weeks":"array","minCoverage":"string","overlapToleranceHours":"integer"},
   "housekeeping": ["requestedAssurance"],
@@ -41,10 +41,12 @@
  "units": {
   "state": "recorded",
   "items": [
-   {"text":"Per cargo class:tonnes,barrels or MWh; declared cross-dimension factors require source identities.","source":0,"place":"units.canonicalQuantity"},
-   {"text":"Exact reduced {numerator,denominator} integer strings; error is a dimensionless source declaration, not measured calibration.","source":0,"place":"units.voyageQuantityAndRelativeError"},
-   {"text":"Actual ISO8601 week-year; requested weeks unique; invalid week53 and year0000 rejected.","source":0,"place":"units.weeks"},
-   {"text":"UTC to whole seconds, receipt cutoff inclusive; an arrival requires a receipt on/after arrival.","source":0,"place":"units.timestamps"}
+   {"text":"Tonnes, barrels or MWh, one unit for each cargo class. 1 tonne is 1,000 kg, 1 barrel is 0.158987294928 cubic metres and 1 GWh is 1,000 MWh. Any other conversion needs a supplied factor with its source.","source":0,"place":"units.quantity"},
+   {"text":"quantity and relativeError of a voyage are exact fractions.","source":0,"place":"units.voyageQuantity"},
+   {"text":"A fraction of the quantity, supplied with each record: 0.1 is 10 percent. It is not a tested error.","source":0,"place":"units.relativeError"},
+   {"text":"Share of the ships of a corridor and week that the sources can see, from 0 to 1.","source":0,"place":"units.fraction"},
+   {"text":"Weeks of the ISO calendar, from Monday to Sunday in UTC. A voyage belongs to the week of its arrival.","source":0,"place":"units.weeks"},
+   {"text":"overlapToleranceHours are hours between the end of one record and the start of the next.","source":0,"place":"units.hours"}
   ]
  },
  "method": {
@@ -53,9 +55,9 @@
   "does": "The calculation keeps only records received by the cut-off, converts them to one unit, joins records of the same voyage, and adds the voyages up by week of arrival. A cell below the coverage floor gets no estimate.",
   "get": "You get the observed quantity, an estimate with a lower and an upper end, and the voyages behind them.",
   "rules": [
-   {"text":"Deduplication: records for the same vessel, corridor and cargo whose windows overlap within the tolerance are one voyage. Source priority is customs > AIS > satellite, then the latest receipt.","source":3,"place":"GF-M05 commodity flows"},
-   {"text":"Aggregation: by ISO week of arrival, per corridor and cargo. A cell below the AIS coverage floor reports insufficient_coverage, a null estimate and the observed quantity.","source":3,"place":"GF-M05 commodity flows"},
-   {"text":"Interval: a linear sum of source-declared relative errors.","source":3,"place":"GF-M05 commodity flows"}
+   {"text":"Of a record and its revisions, only the last one received by asOf counts.","source":0,"place":"limitations[0]"},
+   {"text":"Records of one ship, corridor and cargo class whose times at sea overlap are one voyage. Customs speak before AIS, and AIS before satellites.","source":0,"place":"limitations[1]"},
+   {"text":"A week without a share of ships seen, or with a share below minCoverage, has no estimate.","source":0,"place":"missingValues"}
   ]
  },
  "example": {
@@ -63,79 +65,71 @@
   "source": 1,
   "inputPlace": "input",
   "inputs": [
-   {"field":0,"place":"observations","rows":2},
-   {"field":1,"label":"Quantity in the first record","place":"observations[0].quantity","value":"500"},
-   {"field":2,"place":"coverage[0].fraction","value":"1"},
-   {"field":3,"place":"weeks","values":["2020-W53"]},
-   {"field":4,"place":"asOf","value":"2021-01-02T00:00:00Z"},
-   {"label":"Unit of the first record","kind":"text","place":"observations[0].unit","value":"barrels"},
-   {"label":"Quantity in the second record","kind":"number","place":"observations[1].quantity","value":"158.987294928"},
-   {"label":"Unit of the second record","kind":"text","place":"observations[1].unit","value":"m3"}
+   {"field":0,"place":"observations","rows":4},
+   {"field":1,"label":"Quantity in the first record","place":"observations[0].quantity","value":"1000"},
+   {"field":2,"place":"coverage[0].fraction","value":"0.9"},
+   {"field":3,"place":"weeks","values":["2026-W02","2026-W03"]},
+   {"field":4,"place":"asOf","value":"2026-01-31T00:00:00Z"},
+   {"label":"Unit of the first record","kind":"text","place":"observations[0].unit","value":"tonnes"},
+   {"label":"Quantity in the second record","kind":"number","place":"observations[1].quantity","value":"950000"},
+   {"label":"Unit of the second record","kind":"text","place":"observations[1].unit","value":"kg"}
   ],
   "outputPlace": "output",
   "outputs": [
-   {"field":0,"place":"cells[0].estimate","value":"1000.000000000000"},
-   {"field":1,"place":"cells[0].interval.lower","value":"900.000000000000"},
-   {"field":2,"place":"cells[0].interval.upper","value":"1100.000000000000"},
-   {"label":"Unit of the estimate","kind":"text","place":"cells[0].unit","value":"barrels"},
-   {"label":"Voyages counted","kind":"number","place":"cells[0].voyages","value":"1"}
+   {"field":0,"place":"cells[0].estimate","value":"1350.000000000000"},
+   {"field":1,"place":"cells[0].interval.lower","value":"1231.000000000000"},
+   {"field":2,"place":"cells[0].interval.upper","value":"1469.000000000000"},
+   {"label":"Unit of the estimate","kind":"text","place":"cells[0].unit","value":"tonnes"},
+   {"label":"Voyages counted","kind":"number","place":"cells[0].voyages","value":"2"}
   ],
-  "version": {"state":"recorded","text":"commodity-flow-interface-1.0.0","source":1,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"synthetic_interface_conformance_not_forecast_calibration","source":2,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"commodity-flow-interface-1.1.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"ship-1","source":1,"place":"input.observations[0].vesselId","madeUp":false},
   "working": []
  },
  "period": {
   "state": "recorded",
-  "items": [{"text":"Requested corridor/week/cargo cells, at most520 distinct requested weeks; no new forecast or price-impact model.","source":0,"place":"horizon.scope"}]
+  "items": [{"text":"The requested weeks, as known at asOf. A record received at that moment still counts. Nothing is forecast.","source":0,"place":"horizon"}]
  },
  "rounding": {
   "state": "recorded",
-  "items": [
-   {"text":"Unchanged base producer: exact rational arithmetic followed by fixed12-place half-even display.","source":0,"place":"rounding.cells"},
-   {"text":"No rounding or float conversion: exact rational JSON objects.","source":0,"place":"rounding.voyages"}
-  ]
+  "items": [{"text":"Exact fractions. Weekly quantities, limits and shares are written with 12 decimals, half to even.","source":0,"place":"rounding"}]
  },
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"Missing coverage stays null/unavailable, including when minCoverage=0; observed quantity remains visible.","source":0,"place":"missingValues.coverage"},
-   {"text":"Explicit null means no prior revision; an omitted field is invalid.","source":0,"place":"missingValues.revisionOf"},
-   {"text":"Always unavailable/SEPARATE_VERSIONED_MODEL_REQUIRED, never zero error.","source":0,"place":"missingValues.priceImpact"}
+   {"text":"A week without a share of ships seen, or with a share below minCoverage, has no estimate. What was seen stays visible as observedQuantity. A record whose arrival is not confirmed does not count and is listed as provisionalArrival.","source":0,"place":"missingValues"}
   ]
  },
  "allowedUse": {
   "state": "recorded",
+  "items": [{"text":"Add up supplied ship, customs and satellite records by corridor and week, for research.","source":0,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
   "items": [
-   {"text":"Caller-authorized research reconstruction only; provider and source rights remain caller-declared until bound by S01.","source":0,"place":"permittedUse[0]"}
+   {"text":"Trading or price decisions on the result alone.","source":0,"place":"prohibitedUses[0]"},
+   {"text":"Reading the limits as a confidence interval.","source":0,"place":"prohibitedUses[1]"},
+   {"text":"Using ship or customs data without the right to do so.","source":0,"place":"prohibitedUses[2]"}
   ]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Reuses commodity-flows-1.1.0 calculations; no entity resolution beyond declared vessel IDs, no coverage scaling or interpolation.","source":0,"place":"limitations[0]"},
-   {"text":"Source-relative-error intervals are not empirically calibrated confidence intervals.","source":0,"place":"limitations[1]"},
-   {"text":"Does not retrieve AIS/customs/satellite observations, verify use rights, run a nowcast study or authorize financial use.","source":0,"place":"limitations[2]"}
+   {"text":"Of a record and its revisions, only the last one received by asOf counts.","source":0,"place":"limitations[0]"},
+   {"text":"Records of one ship, corridor and cargo class whose times at sea overlap are one voyage. Customs speak before AIS, and AIS before satellites. The quantities are not added up, so a cargo declared in parts is counted with one part only.","source":0,"place":"limitations[1]"},
+   {"text":"Nothing is added for ships that were not seen.","source":0,"place":"limitations[2]"},
+   {"text":"Ships are told apart by the supplied names only.","source":0,"place":"limitations[3]"},
+   {"text":"The limits add up the supplied errors. They were not compared with measured quantities.","source":0,"place":"limitations[4]"}
   ]
  },
  "resultLimits": [
-  {"text":"estimate is the deduplicated observed flow; no coverage scaling or interpolation","source":1,"place":"output.limitations[0]"},
-  {"text":"source priority customs > ais > satellite, then latest receipt","source":1,"place":"output.limitations[1]"},
-  {"text":"no entity resolution beyond declared vessel ids","source":1,"place":"output.limitations[2]"},
-  {"text":"arrival must be confirmed by a record received on or after arrival","source":1,"place":"output.limitations[3]"},
-  {"text":"a missing coverage observation has no estimate","source":1,"place":"output.limitations[4]"}
+  {"text":"an estimate is the sum of the records that count: nothing is added for ships that were not seen","source":1,"place":"output.limitations[0]"},
+  {"text":"records of one voyage are not added up: one of them gives the quantity","source":1,"place":"output.limitations[1]"},
+  {"text":"ships are told apart by the supplied names only","source":1,"place":"output.limitations[2]"}
  ],
- "checks": {
-  "state": "recorded",
-  "items": [
-   {"text":"JSON Schema covers shape; actual ISO week validity, coverage-key uniqueness, bounds, references, conversions and revision semantics are enforced at runtime.","source":0,"place":"runtimeValidation[0]"},
-   {"text":"Duplicate requested weeks are rejected, not silently collapsed.","source":0,"place":"runtimeValidation[1]"}
-  ]
- },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
-  {"path":"platform/services/quant-engine/declarations/commodity-flow-interface-1.0.0.json","sha256":"86ef78c8e167370b608a3ad7071546e3896a4aceb8b93baa54b9d57e034c7737"},
-  {"path":"platform/services/quant-engine/declarations/commodity-flow-interface-1.0.0-example.json","sha256":"a716c98db2ee4dcd8606cb300fcdc73d47b91d1c7cdbb859b58319aa9faea09f"},
-  {"path":"platform/evaluation/results/s06-commodity-flow-interface/observed.json","sha256":"4486cbf0e520dbad40ba37065f58b9aca4344a895ff6c5eeaf8857922060a20c"},
-  {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"fd4a88bbdc877b47e9afed362a07a058efea3e35c02512143f5f3aa478059a83"}
+  {"path":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","sha256":"4bd7914c5cdc126ef603345f7ef775f7ddff5f609e8cab2f6218300f791d0749"},
+  {"path":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0-example.json","sha256":"ef2e27e8e409c824ade701f8755940e09e1b9d3ed31881fa79313c1af3fadb15"}
  ]
 }

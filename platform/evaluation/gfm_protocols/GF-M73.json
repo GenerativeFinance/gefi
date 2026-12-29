@@ -1,0 +1,358 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M73",
+  "version": "v1",
+  "title": "Fixed plans for splitting an order, replayed share by share on made-up quotes",
+  "registeredAt": "2026-12-27T20:17:23Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the replay fill every plan only within the size on offer, the share of volume, the order, the position limit and the period, and does it charge each plan its exact cost against the price at arrival?",
+    "rationale": "A share that is filled where none was on offer, a delay that is not applied or a missing share that costs nothing would make a plan look cheaper than it was."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, plan-mismatch-count, fill-mismatch-count, limit-mismatch-count, cash-mismatch-count, shortfall-mismatch-count, currency-scale-mismatch-count, delay-shift-mismatch-count, single-delay-mismatch-count, mirror-mismatch-count, more-room-loss-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one plan, fill, reason, amount of cash, cost, reward or refusal differs from the replay of single shares."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic orders and quotes.",
+    "prohibited": [
+      "Judging what an order would cost in a real market",
+      "Choosing, training or sending an order plan"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "paper-book-execution-2026-12-27",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed orders, quotes and volumes; no market or customer data",
+        "snapshotSha256": "c10ad593972e822c568a701aae56f48a1c26b2ec2c7eed5b842f065ff43bea91"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 77 checks of the reference study were known to pass and the source of the engine had been read. A throwaway probe had replayed 3,000 random orders that are not part of this grid share by share, without a difference. The refusal codes had been looked up. The five failed runs of the trained policy (GF-M73-SYN1, #720) were known. They stay failed and are not measured here."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of fixed plans on supplied records: nothing is fitted, trained, calibrated or tuned, so there is no training or validation data and no holdout reuse. This is route (a) of GFM73-ADMISSION-ROUTE.md, chosen by the owner on 24 December 2026.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen paper-book-execution-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions of the study and grid that return no result, or whose described order, prices, limits, delays or plan statuses differ from the input and the replay",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "plan-mismatch-count",
+      "unit": "fields",
+      "description": "Shares of the supplied, even or forecast plan that differ from the replay, or a plan that asks for more than the order",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "fill-mismatch-count",
+      "unit": "fields",
+      "description": "Requested, filled, cancelled, late, missing or held shares that differ from the replay",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "limit-mismatch-count",
+      "unit": "fields",
+      "description": "Reasons for a smaller fill that differ from the replay, or fills above the size on offer, the share of volume, the order or the position limit",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "cash-mismatch-count",
+      "unit": "fields",
+      "description": "Prices, fees or cash of a bucket or plan that differ from the replay",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "shortfall-mismatch-count",
+      "unit": "fields",
+      "description": "Shortfall, its parts, the charge for missing shares or the reward that differ from the replay, or parts that do not add up",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "currency-scale-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which seven times every price does not give the same shares, seven times every amount and the same fractions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "delay-shift-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which a delay of two buckets differs from the same plan written two buckets later without delay",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "single-delay-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which a delay gives another result when it is asked for alone",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "mirror-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which the opposite order in the mirrored market does not fill the same shares at the same costs before fees",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "more-room-loss-count",
+      "unit": "executions",
+      "description": "Grid executions in which twice the size on offer and twice the volume leave fewer shares filled at the end of any bucket",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "compared-plan-count",
+      "unit": "plans",
+      "description": "replayed plans in all compared executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "incomplete-plan-count",
+      "unit": "plans",
+      "description": "compared plans that leave shares missing",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "late-share-count",
+      "unit": "shares",
+      "description": "shares of compared plans that arrive after the period",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "live-shortfall-forecast-error",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of real orders is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "trained-policy-saving",
+      "unit": "ratio",
+      "description": "unavailable: no policy is trained or measured in this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "replay in gfm_measures/gf_m73.py from the declared rules of paper-book-execution-1.0.0: every share is offered alone and filled only when each limit still has room for one more; the shortfall is the gain of a paper order filled at arrival less the gain of the cash and shares really held, both valued at the closing reference; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 77,
+      "description": "Every hand-derived check of the frozen paper-book-execution-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose described order, prices, limits, delays or plan statuses differ from the input and the replay",
+      "basis": "exact_invariant",
+      "rationale": "The answer must belong to the question."
+    },
+    {
+      "id": "plan-mismatch-count",
+      "metricId": "plan-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Shares of the supplied, even or forecast plan that differ from the replay, or a plan that asks for more than the order",
+      "basis": "exact_invariant",
+      "rationale": "Whole shares are allocated by a declared rule."
+    },
+    {
+      "id": "fill-mismatch-count",
+      "metricId": "fill-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Requested, filled, cancelled, late, missing or held shares that differ from the replay",
+      "basis": "exact_invariant",
+      "rationale": "Shares are counted."
+    },
+    {
+      "id": "limit-mismatch-count",
+      "metricId": "limit-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Reasons for a smaller fill that differ from the replay, or fills above the size on offer, the share of volume, the order or the position limit",
+      "basis": "exact_invariant",
+      "rationale": "Every limit holds in every bucket."
+    },
+    {
+      "id": "cash-mismatch-count",
+      "metricId": "cash-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Prices, fees or cash of a bucket or plan that differ from the replay",
+      "basis": "exact_invariant",
+      "rationale": "Money is the sum over single shares."
+    },
+    {
+      "id": "shortfall-mismatch-count",
+      "metricId": "shortfall-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Shortfall, its parts, the charge for missing shares or the reward that differ from the replay, or parts that do not add up",
+      "basis": "exact_invariant",
+      "rationale": "The shortfall is the difference between two exact gains."
+    },
+    {
+      "id": "currency-scale-mismatch-count",
+      "metricId": "currency-scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which seven times every price does not give the same shares, seven times every amount and the same fractions",
+      "basis": "exact_invariant",
+      "rationale": "The unit of money is a choice."
+    },
+    {
+      "id": "delay-shift-mismatch-count",
+      "metricId": "delay-shift-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a delay of two buckets differs from the same plan written two buckets later without delay",
+      "basis": "exact_invariant",
+      "rationale": "A delay only moves the shares."
+    },
+    {
+      "id": "single-delay-mismatch-count",
+      "metricId": "single-delay-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a delay gives another result when it is asked for alone",
+      "basis": "exact_invariant",
+      "rationale": "The replays of one request do not touch each other."
+    },
+    {
+      "id": "mirror-mismatch-count",
+      "metricId": "mirror-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the opposite order in the mirrored market does not fill the same shares at the same costs before fees",
+      "basis": "exact_invariant",
+      "rationale": "Buying in a market that rises is selling in one that falls."
+    },
+    {
+      "id": "more-room-loss-count",
+      "metricId": "more-room-loss-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which twice the size on offer and twice the volume leave fewer shares filled at the end of any bucket",
+      "basis": "exact_invariant",
+      "rationale": "Room that is added takes none away."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Records that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M73@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic records only: a passed criterion says nothing about costs in a real market",
+    "The quotes stay as supplied whatever is traded: no influence of the order on the price, no queue and no second price level",
+    "Fixed plans only. No learned policy is part of this study, and the five failed runs of the trained policy stay as they are",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M73.json",
+    "sha256": "2394b7954128b133c79b05ba860781f368099cb57ee513ccac4eed94a9b2cc7f"
+  }
+}

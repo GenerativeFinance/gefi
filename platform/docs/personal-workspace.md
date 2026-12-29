@@ -9,7 +9,7 @@ may be entered anywhere. The owner answered the eight questions below on 25 Dec 
 |---|---|
 | Shared contracts: `packages/schemas/src/domain/personal-workspace.ts`, `personal-report.ts` | Built, with their tests. Shapes only |
 | Storage: `packages/db/drizzle/0060_personal_workspace.sql`, `0061_personal_reports.sql` | Built. Five tables under forced row-level security: an organization request reads none of them, and a row can be written only for its own person. Both numbers are working numbers and change at the final rebase |
-| API routes under `/v1/personal`: `apps/api/src/personal/` | Built. Workspace, saved runs and versions, sessions, report drafts, the owner's own check, export, erasing a run |
+| API routes under `/v1/personal`: `apps/api/src/personal/` | Built. Workspace, saved runs and versions, sessions, report drafts, the owner's own check, export, erasing a run, the owner's own history |
 | Cookie sign-in for a person without an organization: `apps/web/src/lib/google-session.ts` | Built and tested with a simulated Google and a simulated owner API. Never run against Google |
 | Pages: `/workspace/personal`, `/sign-in` | Built. "Erase this run" is at the end of a saved run. The API's own check and export of a report draft have no button: the page makes its file in the browser |
 
@@ -27,6 +27,11 @@ A person who signs in and belongs to no organization gets one workspace, named "
 - **Report drafts.** A stored draft records choices: the saved run version it cites, that version's result digest and the parts of
   the report. It holds no figure and no text. The document is rebuilt from the cited run for each export, and an export is refused
   until the owner has recorded their own checks for exactly that version. That is not an independent review, and the document says so.
+- **Your activity.** What the person saved, checked or erased, with its time, newest first, at most the latest 100. It is worked out
+  from the person's own rows, so the organization's audit chain is not read. It holds no figure and no digest. Opening a page is not recorded.
+- **Projects and datasets.** The home view lists the projects an organization lets this sign-in open, with links to their files, jobs
+  and reports. The list comes from the organization's own access check, not from My workspace, and nothing is copied either way. The
+  page asks for its workspace again after that list, so another account's projects are never shown.
 - **Erasing a run.** The six inputs and the result are removed from every version of the run. Its ids, numbers, digests and times stay,
   and a report that cites it can no longer be exported. The page says so before the choice. It also says what an erasure does not
   reach: files a person downloaded or printed, a result kept in the browser, another tab that still shows the run, and database

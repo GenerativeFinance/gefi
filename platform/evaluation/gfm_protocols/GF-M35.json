@@ -1,0 +1,325 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M35",
+  "version": "v1",
+  "title": "Sale proceeds shared between share classes, against another exact method",
+  "registeredAt": "2026-12-27T13:13:17Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the payouts and conversion choices of the waterfall engine equal an exact recomputation that never tries the choices?",
+    "rationale": "A wrong claim, cap or conversion choice would pay one class of holders with the money of another."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, claim-mismatch-count, payout-mismatch-count, election-mismatch-count, conservation-residual-max, rounding-mismatch-count, seniority-violation-count, exact-monotonicity-violation-count, order-dependence-count, money-homogeneity-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one payout, choice, claim, rounded amount or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic share classes.",
+    "prohibited": [
+      "Paying holders or deciding a distribution",
+      "Evidence that the engine reads a signed charter or term sheet correctly"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "waterfall-s04-2026-12-04",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed share classes and proceeds; no signed agreement, company, customer or personal data",
+        "snapshotSha256": "22f4e703cc24c14afe09a6636ee987ce013b42d4e732790a7e193e20ddec96e4"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any measuring code existed and before any grid case was run. The 23 checks of the reference study were known to pass, the source of the engine had been read, and earlier studies of the same engine (waterfall-checks and waterfall-grid) had been seen. One grid structure, one-three-three, repeats the rounding example of WATERFALL-HANDOFF.md."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact distribution arithmetic over supplied class terms: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen waterfall-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "claim-mismatch-count",
+      "unit": "classes",
+      "description": "Per class of each computed execution: preferenceClaimMinor or participationCapMinor not equal to invested x multiple rounded half to even",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "payout-mismatch-count",
+      "unit": "classes",
+      "description": "Per class of each computed execution: payoutExactMinor not equal to the exact recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "election-mismatch-count",
+      "unit": "classes",
+      "description": "Per class of each computed execution: election not equal to the choice in the recomputation, where a tie keeps the preference",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "conservation-residual-max",
+      "unit": "USD minor units",
+      "description": "max over computed executions of |proceeds - sum of payoutExactMinor| and |proceeds - sum of payoutMinor|, and of the two reported residuals",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "rounding-mismatch-count",
+      "unit": "classes",
+      "description": "Per class of each computed execution: payoutMinor not equal to the largest-remainder allocation of the exact payouts, with ties by class id",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "seniority-violation-count",
+      "unit": "executions",
+      "description": "Computed executions in which a class with a claim that stays in preference is paid less than its claim while a class of a junior rank, or a common or converted class, is paid anything",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "exact-monotonicity-violation-count",
+      "unit": "steps",
+      "description": "Per class and neighbouring amounts of a proceeds ladder: payoutExactMinor falls although the proceeds rise",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions whose result, matched by class id, changes when the classes are listed in reverse order",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions whose claims and caps are whole numbers before rounding, in which multiplying the proceeds and every invested amount by k does not multiply every exact payout by k or changes an election",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a distribution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "converted-share",
+      "unit": "ratio",
+      "description": "classes with a right to convert that convert, over all classes with that right, in computed executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "capped-class-count",
+      "unit": "classes",
+      "description": "participating classes of computed executions that stay in preference and are paid exactly their cap",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "displayed-fall-count",
+      "unit": "steps",
+      "description": "per class and neighbouring amounts of a proceeds ladder: payoutMinor falls although the proceeds rise (the declared rounding rule permits a fall of one unit)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "signed-terms-agreement",
+      "unit": "ratio",
+      "description": "unavailable: no signed charter with a completed distribution is permitted here; every class is hand-built",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "clause-reading-accuracy",
+      "unit": "ratio",
+      "description": "unavailable: the engine takes declared parameters and reads no contract; a legal reading needs a named reviewer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m35.py from the declared conventions of waterfall-1.0.0: claim = invested x preference multiple and cap = invested x cap multiple, each rounded half to even once; while the proceeds do not exceed the sum of all claims, they pay the claims by seniority, pro rata to the claims within a rank, and nobody converts; above it, let v be the value of one common share: a common class takes v x shares; a preferred class that stays takes its claim (non-participating) or the smaller of its cap and claim + v x shares (participating); a class that may convert takes the larger of that and v x shares, and converts only when v x shares is strictly larger; v is the root of the sum of these minus the proceeds, a nondecreasing piecewise-linear function solved exactly between its breakpoints; whole minor units by largest remainder with ties by class id; the reference study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Every hand-derived check of the frozen waterfall-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "claim-mismatch-count",
+      "metricId": "claim-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: preferenceClaimMinor or participationCapMinor not equal to invested x multiple rounded half to even",
+      "basis": "exact_invariant",
+      "rationale": "A claim is defined exactly, with one stated rounding, so none may differ."
+    },
+    {
+      "id": "payout-mismatch-count",
+      "metricId": "payout-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: payoutExactMinor not equal to the exact recomputation",
+      "basis": "exact_invariant",
+      "rationale": "Both methods use exact fractions, so no payout may differ."
+    },
+    {
+      "id": "election-mismatch-count",
+      "metricId": "election-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: election not equal to the choice in the recomputation, where a tie keeps the preference",
+      "basis": "exact_invariant",
+      "rationale": "The rule for a choice, with its tie, is stated exactly."
+    },
+    {
+      "id": "conservation-residual-max",
+      "metricId": "conservation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |proceeds - sum of payoutExactMinor| and |proceeds - sum of payoutMinor|, and of the two reported residuals",
+      "basis": "exact_invariant",
+      "rationale": "Every unit of the proceeds goes to a class, and no more."
+    },
+    {
+      "id": "rounding-mismatch-count",
+      "metricId": "rounding-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: payoutMinor not equal to the largest-remainder allocation of the exact payouts, with ties by class id",
+      "basis": "exact_invariant",
+      "rationale": "The rounding rule is stated exactly."
+    },
+    {
+      "id": "seniority-violation-count",
+      "metricId": "seniority-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions in which a class with a claim that stays in preference is paid less than its claim while a class of a junior rank, or a common or converted class, is paid anything",
+      "basis": "exact_invariant",
+      "rationale": "A senior claim is paid in full before a junior holder gets anything."
+    },
+    {
+      "id": "exact-monotonicity-violation-count",
+      "metricId": "exact-monotonicity-violation-count",
+      "unit": "steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class and neighbouring amounts of a proceeds ladder: payoutExactMinor falls although the proceeds rise",
+      "basis": "exact_invariant",
+      "rationale": "More proceeds cannot lower the exact payout of a class under these terms."
+    },
+    {
+      "id": "order-dependence-count",
+      "metricId": "order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions whose result, matched by class id, changes when the classes are listed in reverse order",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list has no financial meaning."
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "metricId": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions whose claims and caps are whole numbers before rounding, in which multiplying the proceeds and every invested amount by k does not multiply every exact payout by k or changes an election",
+      "basis": "exact_invariant",
+      "rationale": "Counting money in another unit cannot change who gets what."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Terms that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M35@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic share classes only: a passed criterion is not evidence that signed terms are read correctly",
+    "Debt, tax and costs of the sale must already be taken off the proceeds",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M35.json",
+    "sha256": "d8781727b9c2700770e0a517b6a4bbe1444b8f7166b5b353b14217f06dd0f639"
+  }
+}

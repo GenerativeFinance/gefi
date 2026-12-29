@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { partNames, reopenChoices, type Reopened, type Selection } from "@/lib/m8/personal-report";
 import {
-  STORED_DRAFT_TEXT, draftProblem, draftState, draftsUnread, heldDraft, listDrafts, reopenDraft, saveDraft, savedDraftLabel, savedMessage, withDraft, type StoredDraft,
+  FILE_BLOCKS, STORED_DRAFT_TEXT, draftProblem, draftState, draftsUnread, heldDraft, keepChecks, listDrafts, readStoredFile, reopenDraft, saveDraft, savedDraftLabel, savedMessage, withDraft, type StoredDraft,
 } from "@/lib/m8/personal-stored-report";
 import { SAVE_UNSURE, saveProblem, savedAtText, type Fetcher, type Refusal, type RunVersionView } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
@@ -36,6 +36,10 @@ export type StoredDrafts = {
   state: (selection: Selection | null) => { saved: boolean; text: string };
   save: (choice: Selection, continued: StoredDraft | null) => void;
   reopen: (draft: StoredDraft, runs: Runs, select: (choices: Choices) => void) => void;
+  /** Keeps the person's four checks with this stored version. */
+  check: (draft: StoredDraft) => void;
+  /** Downloads the service's file of this stored version. */
+  file: (draft: StoredDraft) => void;
 };
 
 /** The stored drafts of the signed-in person, read once when the report step opens. */
@@ -95,6 +99,36 @@ export function useStoredDrafts(asks: Fetcher, onRefusal: (refusal: Refusal, sai
     });
   }, [asks, busy, onRefusal]);
 
+  const check = useCallback((draft: StoredDraft) => {
+    if (busy) return;
+    setBusy(true);
+    setMessage(null);
+    void keepChecks(draft, undefined, asks).then((outcome) => {
+      setBusy(false);
+      if (outcome.kind === "signed_out" || outcome.kind === "changed") return onRefusal(outcome, "Your checks were not kept.");
+      if (outcome.kind !== "ok") return setMessage({ bad: true, text: draftProblem("save", outcome) });
+      setList((before) => (before ? withDraft(before, outcome.data, "same") : before));
+      setMessage({ bad: false, text: `Your checks are kept with ${outcome.data.displayId} v${outcome.data.version}. They are not an independent review.` });
+    });
+  }, [asks, busy, onRefusal]);
+
+  const file = useCallback((draft: StoredDraft) => {
+    if (busy) return;
+    setBusy(true);
+    setMessage(null);
+    void readStoredFile(draft, asks).then((outcome) => {
+      setBusy(false);
+      if (outcome.kind === "signed_out" || outcome.kind === "changed") return onRefusal(outcome, "Nothing was downloaded.");
+      if (outcome.kind !== "ok") return setMessage({ bad: true, text: "reason" in outcome ? outcome.reason : "The service did not find this draft in your workspace. Nothing was downloaded." });
+      const url = URL.createObjectURL(new Blob([outcome.bytes], { type: "application/json" })), link = document.createElement("a");
+      link.href = url;
+      link.download = outcome.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage({ bad: false, text: `Download started: ${outcome.name}. The service calculated it from the saved run. SHA-256 ${outcome.sha256}` });
+    });
+  }, [asks, busy, onRefusal]);
+
   const drafts = list ?? [];
   return {
     on: list !== null,
@@ -107,6 +141,8 @@ export function useStoredDrafts(asks: Fetcher, onRefusal: (refusal: Refusal, sai
     state: (selection) => draftState(drafts, selection, unsure),
     save,
     reopen,
+    check,
+    file,
   };
 }
 
@@ -117,9 +153,11 @@ type PanelProps = {
   /** The service's list of saved runs. A draft is reopened only for a run this list holds. */
   runs: Runs;
   onSelect: (choices: Choices) => void;
+  /** Why the four checks cannot be kept yet, or null once the previewed report has every check ticked. */
+  unchecked: string | null;
 };
 
-export function StoredDraftsPanel({ drafts, selection, runs, onSelect }: PanelProps) {
+export function StoredDraftsPanel({ drafts, selection, runs, onSelect, unchecked }: PanelProps) {
   if (!drafts.on) return null;
   const held = heldDraft(drafts.list, selection);
   const open = drafts.open;
@@ -162,9 +200,20 @@ export function StoredDraftsPanel({ drafts, selection, runs, onSelect }: PanelPr
           <h3 className={css.h3}>Keep what is chosen above</h3>
           {!selection && <p className={css.muted}>Choose a run and a version first. A draft keeps that choice and the parts.</p>}
           {selection && held && (
-            <p data-testid="personal-report-drafts-held">
-              <span className={`${css.pill} ${css.pillSaved}`}>{savedDraftLabel(held)}</span> The latest version of this draft holds exactly what is chosen above.
-            </p>
+            <>
+              <p data-testid="personal-report-drafts-held">
+                <span className={`${css.pill} ${css.pillSaved}`}>{savedDraftLabel(held)}</span> The latest version of this draft holds exactly what is chosen above.
+              </p>
+              <h3 className={css.h3}>Your checks and the file of this version</h3>
+              {held.selfCheck ? <p>You kept your four checks with this version on {savedAtText(held.selfCheck.checkedAt)}. They are not an independent review.</p>
+                : held.export.available || held.export.reason === "self_check_required" ? <>
+                  <p id="personal-report-checks-why">{unchecked ?? "Every check is ticked. Keep them with this version, and the service gives you its own file of it, also after you come back."}</p>
+                  <button type="button" className={css.button} aria-disabled={drafts.busy || unchecked !== null} aria-describedby="personal-report-checks-why" data-testid="personal-report-keep-checks"
+                    onClick={() => { if (unchecked === null) drafts.check(held); }}>Keep my checks with {held.displayId} v{held.version}</button></> : null}
+              {held.export.available
+                ? <button type="button" className={css.button} aria-disabled={drafts.busy} data-testid="personal-report-stored-file" onClick={() => drafts.file(held)}>Download the stored report</button>
+                : held.export.reason !== "self_check_required" && <p>{FILE_BLOCKS[held.export.reason]}</p>}
+            </>
           )}
           {selection && !held && (
             <>
