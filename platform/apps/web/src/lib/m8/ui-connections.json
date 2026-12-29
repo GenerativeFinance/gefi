@@ -57,6 +57,13 @@
    "error": "could not be read, so no item is shown."
   },
   {
+   "route": "/evidence/experiment",
+   "signIn": "organization session; the receipt reader below works without one, on the reader's device",
+   "loading": "Loading the experiment history…",
+   "empty": "This is the only stored result of this experiment in this project.",
+   "error": "Try again"
+  },
+  {
    "route": "/workspace/jobs",
    "signIn": "organization session",
    "loading": "Reading jobs…",
@@ -499,6 +506,30 @@
    "call": "POST /v1/projects/:projectId/jobs/:jobId/cancellation",
    "permission": "owner, admin, analyst, developer; jobs:read + jobs:write",
    "source": "domain_jobs, domain_job_events",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/evidence/experiment",
+   "action": "Open a stored result from its link",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "evidence:read",
+   "source": "domain_experiment_results",
+   "test": "experiment-receipt-browser-check.mjs"
+  },
+  {
+   "route": "/evidence/experiment",
+   "action": "List the stored results of the same experiment, and compare two",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "evidence:read",
+   "source": "domain_experiment_results",
+   "test": "experiment-receipt-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "Read what was measured while a job ran",
+   "call": "GET /v1/projects/:projectId/jobs/:jobId/observations",
+   "permission": "jobs:read",
+   "source": "domain_job_observations, domain_job_attempt_bindings",
    "test": "project-jobs-browser-check.mjs"
   },
   {

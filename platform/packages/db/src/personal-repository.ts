@@ -6,7 +6,7 @@ import type postgres from "postgres";
 import type { MemoryAudit } from "./index";
 import type { PersonalBrowserSession, PersonalReportCheckRow, PersonalReportRow, PersonalRunRow, PersonalSessionRow, PersonalState, PersonalStoreError, PersonalUnitOfWork,
   PersonalWorkspaceRow } from "./personal-store";
-import type { TenantTurns } from "./repository";
+import type { Admission, TenantTurns } from "./admission";
 
 export type { PersonalUnitOfWork } from "./personal-store";
 
@@ -31,7 +31,7 @@ const UNIQUE: Record<string, PersonalStoreError> = {
 };
 
 export function personalUnitOfWork(client: postgres.Sql, turn: TenantTurns): PersonalUnitOfWork {
-  return async (tenantId, caller, work) => {
+  return async (tenantId, caller, work, admission) => {
     if (!tenantId || !UUID.test(tenantId)) return fail("tenant_required");
     const subject = caller?.subject;
     if (typeof subject !== "string" || subject.length > 255 || !SUBJECT.test(subject)) return fail("personal_subject_required");
@@ -179,7 +179,7 @@ export function personalUnitOfWork(client: postgres.Sql, turn: TenantTurns): Per
           await insert("audit_events", row);
         }
         return value;
-      })) as Awaited<ReturnType<typeof work>>;
+      }), admission) as Awaited<ReturnType<typeof work>>;
     } catch (error) {
       const { code, constraint_name: constraint } = error as { code?: string; constraint_name?: string };
       if (code === "23505" && constraint && UNIQUE[constraint]) throw new Error(UNIQUE[constraint], { cause: error });

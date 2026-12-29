@@ -115,7 +115,7 @@ export function registerPersonalRoutes(app: Hono<AppEnv>, { repository, tenantId
         // Hono turns a thrown handler error into a response. Propagate it so the transaction rolls back.
         if (c.error) throw c.error;
         if (c.res.status >= 400) throw new Rollback();
-      });
+      }, { signal: c.req.raw.signal });
     } catch (error) {
       if (error instanceof Rollback) {
         // No route under the prefix matched: the same body as an unknown record.

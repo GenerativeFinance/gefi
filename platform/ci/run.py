@@ -169,6 +169,7 @@ POSTGRES_FIXTURES = {
         "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
         "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
         "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
+        "postgres-experiment-history": "tests/experiment-history.test.ts",
         "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
         "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
         "postgres-registered-model-runs": "tests/registered-model-runs.test.ts",
@@ -257,6 +258,7 @@ POSTGRES_LIVE_CASES = {
         "deletes a file while it is queued, and an admitted file's snapshot can no longer be used",
         "asks for the right again at every step, so a revoked or expired right stops later access",
         "refuses an unregistered source, a wrong schema, other content, bad input and a reused key",
+        "takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project",
         "keeps the other organisation out and refuses writes that skip the service",
     )),
     "postgres-dataset-uploads-restart": (
@@ -427,6 +429,10 @@ POSTGRES_LIVE_CASES = {
             "GF-M29", "GF-M30", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
+    ),
+    "postgres-experiment-history": (
+        "experiment history against PostgreSQL pages one experiment's results in a stable order, keeps projects apart and "
+        "stops when access ends",
     ),
     "postgres-fund-cash": (
         "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
