@@ -100,7 +100,7 @@ def regulatory_change(c):
     moved = {event['previousPassageId']: event['passageId'] for event in changes if event['kind'] == 'passage_renumbered'}
     now = {passage['id'] for passage in current['passages']}
     known = now | {passage['id'] for passage in (before['passages'] if before else [])}
-    reason, cause = _document_reason(events, was, status) if before else (None, None)
+    reason, cause = _document_reason(events, was, status)
     places = {moved.get(entry['passageId'], entry['passageId']) for entry in entries}
     return {**result, 'events': events, 'suppressedDuplicateEventKeys': [event['eventKey'] for event in changes if event['eventKey'] in emitted],
             'reviewTasks': _tasks(events, entries, moved, status, reason, cause, known if reason == 'rule_no_longer_applies' else now),
