@@ -264,7 +264,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #85 | `/data/uploads`, `/workspace/datasets` | Allow an accepted file for a cash model. /data/rights is a preview in the browser. | an open pull request: #2252. #2240 has the same work and shows as merged, but into another branch |
 | #90 | `/funding/payouts` | Reward receipts, contribution evaluation and payouts. | an owner decision: payment operation, approver and rail |
 | #92 | none | Rights decisions for the source register; no reviewer is named. | a person or reviewer |
-| #94 | `/venture-round-pack`, `/workspace/runs`, `/reviews/bundle` | The older journey from the model builder to the report keeps its runs in the browser tab. | can be built now: connect that journey to stored runs, or point it to /venture-round-pack |
+| #94 | `/venture-round-pack`, `/workspace/runs`, `/reviews/bundle` | The older journey from the model builder to the report keeps its runs in the browser tab. | an owner decision: a stored run for the model of that journey, which the service does not have; its pages point to /venture-round-pack |
 | #95 | `/workspace/access`, `/sign-in`, `/join` | Show a missing profile as its own state. The service gives it the same answer as no membership. | a service route: a separate answer from the access service |
 | #96 | `/design-system` | No service is needed. Pages for lost addresses remain. | an open pull request: #1937 |
 | #98 | `/reviews/bundle`, `/reviews/cash`, `/reviews/record` | The packet and the AI findings on /reviews are examples. No review provider is configured. | a service route: for AI findings |
