@@ -21,19 +21,17 @@ test("every rule names a field that the version of its model returns, of a kind 
     const { outputSchema } = load(declared + picks[experimentId].version.file);
     for (const [path, text] of rules) {
       const found = schemasAt(outputSchema, path);
-      assert.ok(found.some(node => ["integer", "array", "boolean"].includes(node.type) || node.properties?.numerator), `${experimentId} ${path}`);
-      assert.equal(found.some(node => node.type === "boolean") || path === "warnings", !text.includes("{n}"), `${experimentId} ${path}`);
+      assert.ok(found.some(node => ["integer", "array"].includes(node.type) || node.properties?.numerator), `${experimentId} ${path}`);
+      assert.equal(path === "warnings", !text.includes("{n}"), `${experimentId} ${path}`);
       assert.match(text, /\.$/);
     }
   }
 });
 
-test("a stopped route search is said, and a complete one is not", () => {
+test("a late exchange rate is said for the declared example of the payment router", () => {
   const { output } = load(`${declared}payment-router-1.0.0-example.json`);
-  const stopped = { ...output, search: { ...output.search, searchExhaustive: false }, withheldQuotes: { count: 0, quoteIds: [] } };
-  assert.deepEqual(runCautions("GF-M14", stopped), ["The search reached its limit before it had compared all routes. A better route may exist."]);
-  assert.equal(output.search.searchExhaustive, true);
-  assert.deepEqual(runCautions("GF-M14", output), [`Exchange rates that were quoted after the request, and so were not used: ${output.withheldQuotes.count}.`]);
+  assert.equal(output.withheldQuotes.count, 1);
+  assert.deepEqual(runCautions("GF-M14", output), ["Exchange rates that were quoted after the request, and so were not used: 1."]);
 });
 
 test("counts, lists and shares are given as they are, and nothing is said for none", () => {

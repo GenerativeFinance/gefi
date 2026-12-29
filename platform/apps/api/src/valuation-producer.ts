@@ -624,6 +624,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module, entry],
             valuationArtifactBytes, canonical(input), signal);
           if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
+          if (result.stopped) return { reason: `valuation_${result.stopped}_limit_reached`, exitCode: result.exitCode };
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",

@@ -8,6 +8,7 @@ import { rowField, type ResultTable } from "@gefi/schemas/domain/model-contract"
 import { z } from "zod";
 import { cashCall } from "./authorized-cash.ts";
 import { moneyOf, unitText, type Json } from "./model-run-form.ts";
+import { RESULT_REASONS } from "./run-reasons.ts";
 import { readProjectResponse, type Outcome } from "./project-model-registry.ts";
 import { readValuationArtifact } from "./valuation-history.ts";
 
@@ -178,8 +179,10 @@ export function runErrorText({ status, code }: { status: number; code: string })
   return "The service could not complete this. Try again.";
 }
 
-/** A model's own refusal code, such as MISSING_POOL_OUTCOME, in words. The code itself is shown beside it. */
-export const reasonText = (reason: string) => reason.replace(/_/g, " ").toLowerCase().replace(/^./, letter => letter.toUpperCase());
+/** Why a run gives no complete result, without the full stop: a sentence when there is one, else the model's own refusal code,
+ * such as MISSING_POOL_OUTCOME, in words. The page shows the code itself beside it. */
+export const reasonText = (reason: string) => Object.hasOwn(RESULT_REASONS, reason) ? RESULT_REASONS[reason]!.replace(/\.$/, "")
+  : reason.replace(/_/g, " ").toLowerCase().replace(/^./, letter => letter.toUpperCase());
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isScalar = (value: unknown) => typeof value === "string" || typeof value === "number";

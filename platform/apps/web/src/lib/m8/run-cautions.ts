@@ -1,6 +1,7 @@
 /**
  * What a reader should know before using a result (#1542): something was left out, is too old, or was not decided.
  * Each note names one field that the model itself fills. The page repeats what the saved result says and judges nothing.
+ * A result that the service itself calls inconclusive already says why; see `run-reasons.ts`.
  */
 import type { Json } from "./model-run-form.ts";
 import { isFraction, plotOf } from "./model-run.ts";
@@ -20,10 +21,7 @@ export const CAUTIONS: Readonly<Record<string, readonly CautionRule[]>> = {
     ["missingDocuments", "Kinds of documents that are missing: {n}."],
     ["withheldAfterCutoff.count", "Documents that arrived after the last day that counts, and so were not used: {n}."],
   ],
-  "GF-M14": [
-    ["search.searchExhaustive", "The search reached its limit before it had compared all routes. A better route may exist."],
-    ["withheldQuotes.count", "Exchange rates that were quoted after the request, and so were not used: {n}."],
-  ],
+  "GF-M14": [["withheldQuotes.count", "Exchange rates that were quoted after the request, and so were not used: {n}."]],
   "GF-M19": [["unresolvedPriorityCount", "Claims without a rank: {n}. Nothing is paid out before each claim has one."]],
   "GF-M26": [["unresolvedDiligenceCount", "Open points of the separation, such as lines without a place or undecided dependencies: {n}."]],
   "GF-M28": [["unresolvedValuationIds", "Assets or debts without a value: {n}. Goodwill cannot be calculated before each has one."]],
@@ -52,9 +50,8 @@ const isRecord = (value: unknown): value is Record<string, Json> => typeof value
 const at = (output: Record<string, Json>, path: string) =>
   path.split(".").reduce<Json | undefined>((value, step) => isRecord(value) && Object.hasOwn(value, step) ? value[step] : undefined, output);
 
-/** The number to print, or null when there is nothing to say: no field, no value, zero, an empty list, or true ("all compared"). */
+/** The number to print, or null when there is nothing to say: no field, no value, zero or an empty list. */
 function amountOf(value: Json | undefined): string | null {
-  if (value === false) return "";
   if (Array.isArray(value)) return value.length > 0 ? String(value.length) : null;
   if (typeof value === "number") return value > 0 ? String(value) : null;
   if (!isFraction(value)) return null;
