@@ -2,9 +2,9 @@
 
 Run from anywhere: python3 platform/services/quant-engine/tests/build_trend_following_130_declaration.py
 """
-from build_deal_model_declarations import text
 from build_owner_decision_declarations import add, computed, successor
 from build_s11_version_declarations import DECLARATIONS, NOT_ACTIVATED
+from build_deal_model_declarations import text
 from gefi_quant import trend_following_130
 
 

@@ -1383,6 +1383,13 @@
    "test": "evaluation/tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "trend-following-1.3.0",
+   "entry": "gefi_quant.trend_following_130.trend_following",
+   "evidence": "services/quant-engine/tests/reference_studies/trend-following-130-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_trend_following_130_declaration.py::TrendFollowing130Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "underwriting-pricing-1.0.0",
    "entry": "gefi_quant.underwriting_pricing.underwriting_pricing",
    "evidence": "services/quant-engine/tests/reference_studies/underwriting-pricing-2026-12-04-observed.json",
