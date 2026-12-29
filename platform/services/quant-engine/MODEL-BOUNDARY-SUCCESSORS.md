@@ -91,3 +91,57 @@ Two other answers differ:
 - Sums over events and roots are taken with 50 digits, and each reported number is the nearest binary64 number. The last digits therefore no longer depend on the Python version. When numbers come out in order, the results are those of 1.1.0, within 1e-12.
 
 **Not yet approved.** The rule needs the repository owner's review (#167). Versions 1.0.0 and 1.1.0, their declarations and the failed replay of 1.0.0 stay unchanged.
+
+## GF-M09 vendor risk 1.2.0
+
+`gefi_quant.vendor_risk_120.assess_vendors` changes one rule of version 1.1.0: how names are compared. It takes the same input and returns the same fields.
+
+Version 1.1.0 compares names in plain ASCII with each other, and all other names with each other. "O'Brien Ltd" with a straight apostrophe and with a curly one have the same normalized name, but the pair is not reported. The same happens with a long dash or full-width letters. Version 1.2.0 reports every pair with the same normalized name in one country. A person still decides, and no spend is combined.
+
+Scores, bounds, dates, cases and refusals are those of 1.1.0. Only the possible duplicates, the task `identity_review` and the review list can differ.
+
+**Not yet approved.** The rule needs the repository owner's review (#122). Versions 1.0.0 and 1.1.0, their declarations, studies and results stay unchanged.
+
+## GF-M13 trade document reconciliation 1.2.0
+
+`gefi_quant.trade_doc_120.reconcile_documents` changes one rule of version 1.1.0: how a number that begins with zero and has a comma is read. It takes the same input and returns the same fields.
+
+Version 1.1.0 takes every comma for a thousands separator. It reads "0,500 KG" as 500 kg and "USD 0,999" as 999 dollars, and accepts both. No group of thousands begins with zero, so the comma is more likely a decimal comma, and the value is then a thousand times too large. Version 1.2.0 reports such a number as `unparseable`. It goes to the review list and is not used in a check.
+
+"1,500 KG" stays 1,500 kg, as declared. Whoever supplies the texts must know that a comma separates thousands here. Documents without such a number give the result of 1.1.0.
+
+**Not yet approved.** The rule needs the repository owner's review (#126). Versions 1.0.0 and 1.1.0, their declarations, studies and results stay unchanged. The reviewer draft `trade-document-review` still reads numbers with the earlier rule.
+
+## GF-M03 filing language 1.1.0
+
+`gefi_quant.filing_sentiment_110.analyse_filing` takes the input of version 1.0.0 and returns the same fields. It changes how a text is cut into sentences and what a sentence may contain.
+
+| Text | Version 1.0.0 | Version 1.1.0 |
+| --- | --- | --- |
+| "The net loss was $3.5 million against a gain of $1.2 million." | Three pieces, cut at the decimal points. One reads as negative and one as positive | One sentence with one negative and one positive word, so without a tone |
+| "Costs did not change. Growth was strong." | "not" turns "Growth" of the next sentence into a negative word | "Growth" is positive |
+| "We keep going. Forward sales may fall." | "going forward" is found across the two sentences | Not found |
+| A heading, an empty line and a paragraph | One sentence | Two sentences |
+| "didn’t" with a curly apostrophe, where the word list has "didn't" | Not recognised | Recognised |
+
+Two more rules concern the previous filing. If one of the two filings could not be measured, the change is empty and not counted from zero. If two previous filings have the same time and version, the id decides and not the order of the list. Two previous filings with the same id and version are refused (`DUPLICATE_FILING`).
+
+An abbreviation such as "U.S. sales" still ends a sentence, and a negation still turns only positive words.
+
+**Not yet approved.** The rules need the repository owner's review (#116). Version 1.0.0, its declaration, tests and evaluators stay unchanged.
+
+## GF-M05 commodity flows 1.1.0
+
+`gefi_quant.commodity_flow_110.estimate_observed_flows` takes the input of `commodity-flow-interface-1.0.0` and returns the same fields. Three rules differ.
+
+| Case | Version 1.0.0 | Version 1.1.0 |
+| --- | --- | --- |
+| A record is revised twice, and the first revision has no confirmed arrival | The first and the last record both count. One ship with 100 tonnes gives 200 | Only the last record received counts: 100 |
+| The last record received says that the ship has not arrived yet | The older record still counts | Nothing counts until the arrival is confirmed. The record is listed as `provisionalArrival` |
+| A supplied factor contradicts a fixed one, such as 0.01 tonnes in a kilogram | The supplied factor is used | Refused (`CONVERSION_CONTRADICTS_DEFINITION`) |
+
+Dates at the end of the year 9999 stopped version 1.0.0 without an error code. They no longer do.
+
+Records of one voyage are still not added up. If a ship's cargo is declared in several parts under the same cargo class, only one part counts, and `mergedRecordIds` names the others.
+
+**Not yet approved.** The rules need the repository owner's review (#118). Version 1.0.0, its declaration, tests and evaluators stay unchanged.

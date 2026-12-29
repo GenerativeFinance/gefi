@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore, Repository } from "@gefi/db";
@@ -100,6 +101,47 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M05 adds up ship records by week. It adds nothing for ships that were not seen, and gives no price.
+const weeklyFlowsRequest = z.looseObject({ asOf: z.string(), canonicalUnits: z.record(z.string(), z.string()), weeks: z.array(z.string()), corridors: z.array(z.looseObject({ id: z.string() })),
+  observations: z.array(z.looseObject({ recordId: z.string(), receivedAt: z.string() })) });
+const weeklyFlows = z.looseObject({ model: z.literal("GF-M05"), modelVersion: z.string(), computationStatus: z.literal("completed"), asOf: z.string(), priceImpact: z.looseObject({ status: z.literal("unavailable") }),
+  cells: z.array(z.looseObject({ corridorId: z.string(), week: z.string(), cargoClass: z.string(), unit: z.string(), coverageFlag: z.enum(["sufficient", "insufficient_coverage", "coverage_unavailable"]),
+    observedQuantity: z.string(), estimate: z.string().nullable(), interval: z.looseObject({}).nullable() })),
+  voyages: z.array(z.looseObject({ voyageId: z.string(), mergedRecordIds: z.array(z.string()) })),
+  counts: z.object({ notYetReceived: z.number(), supersededRevisions: z.number(), provisionalArrival: z.number(), unmappedLane: z.number(), mergedDuplicates: z.number() }) });
+// GF-M03 counts the words of a supplied list in filing texts. It gives no probability and no forecast.
+const filingWordsRequest = z.looseObject({ filing: z.looseObject({ issuerId: z.string(), publishedAt: z.string(), sections: z.array(z.looseObject({ id: z.string(), text: z.string() })) }),
+  lexicon: z.looseObject({ id: z.string(), version: z.string() }), previousFilings: z.array(z.looseObject({ id: z.string(), issuerId: z.string(), version: z.number(), publishedAt: z.string() })) });
+const filingWordsPlace = z.looseObject({ start: z.number(), end: z.number(), quote: z.string() });
+const filingWords = z.looseObject({ model: z.literal("GF-M03"), modelVersion: z.string(), computationStatus: z.literal("completed"), measurementStatus: z.enum(["measured", "abstained"]), classProbabilities: z.null(),
+  filing: z.looseObject({}), lexicon: z.looseObject({ id: z.string(), version: z.string() }), sections: z.array(z.looseObject({ sectionId: z.string(), status: z.enum(["measured", "abstained"]) })),
+  spans: z.array(filingWordsPlace.extend({ sectionId: z.string(), evidence: z.array(filingWordsPlace) })), previousComparison: z.looseObject({ filingId: z.string(), version: z.number() }).nullable(),
+  previousExcluded: z.looseObject({ futureOrSimultaneous: z.number(), otherIssuer: z.number() }) });
+// GF-M13 compares document texts for a person. It never approves an export and makes no statement about compliance.
+const tradeComparisonRequest = z.looseObject({ bundleId: z.string(), informationCutoff: z.string(), ruleSet: z.looseObject({ ruleSetId: z.string(), version: z.string(), checks: z.array(z.looseObject({ ruleId: z.string() })) }),
+  documents: z.array(z.looseObject({ documentId: z.string(), receivedDate: z.string() })) });
+const tradeComparison = z.looseObject({ model: z.literal("GF-M13"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), exportStatus: z.literal("requires_reviewer_approval"),
+  complianceDetermination: z.literal("not_made_rule_ids_are_declared_configuration"), bundleId: z.string(), informationCutoff: z.string(), ruleSet: z.looseObject({ ruleSetId: z.string(), version: z.string() }), bundleStatus: z.string(),
+  documents: z.array(z.looseObject({ documentId: z.string() })), missingDocuments: z.array(z.string()), fields: z.array(z.looseObject({ documentId: z.string() })),
+  checks: z.array(z.looseObject({ ruleId: z.string(), status: z.enum(["consistent", "discrepancy", "review_required"]), reasons: z.array(z.string()) })), discrepancies: z.array(z.unknown()), reviewQueue: z.array(z.unknown()) });
+// GF-M09 scores vendors for a person. Without a current list of incidents there is no incident score, and a large change is not published.
+const vendorRiskRequest = z.looseObject({ asOf: z.string(), currency: z.string(), minorDigits: z.number(), ruleSet: z.looseObject({ version: z.string() }),
+  vendors: z.array(z.looseObject({ id: z.string(), approvalStatus: z.string() })), incidentCoverage: z.array(z.looseObject({ vendorId: z.string() })) });
+const exactShare = z.strictObject({ numerator: z.string().regex(/^[0-9]+$/), denominator: z.string().regex(/^[1-9][0-9]*$/) });
+const atMost = (a: z.infer<typeof exactShare>, b: z.infer<typeof exactShare>) => BigInt(a.numerator) * BigInt(b.denominator) <= BigInt(b.numerator) * BigInt(a.denominator);
+const vendorRisk = z.looseObject({ model: z.literal("GF-M09"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), asOf: z.string(), currency: z.string(), minorDigits: z.number(), ruleVersion: z.string(),
+  assuranceStatements: z.string().startsWith("none_generated"), excludedNotApprovedVendors: z.array(z.string()), reviewQueue: z.array(z.string()), materialChangeCases: z.array(z.looseObject({ vendorId: z.string() })),
+  vendors: z.array(z.looseObject({ vendorId: z.string(), actions: z.array(z.string()), caseOpened: z.boolean(), incidentCoverage: z.looseObject({ status: z.string() }),
+    components: z.looseObject({ operational: z.looseObject({ score: exactShare.nullable() }) }), compositeBounds: z.looseObject({ lower: exactShare, upper: exactShare }),
+    compositeScore: exactShare.nullable(), publishedScore: exactShare.nullable(), priorScore: exactShare.nullable() })) });
+// GF-M14 recommends a route for a person. It may never say that a payment was started, and it may use only steps that are open and allowed.
+const paymentRequest = z.looseObject({ objective: z.string(), search: z.looseObject({ maxHops: z.number(), maxPaths: z.number() }),
+  payment: z.looseObject({ paymentId: z.string(), sourceCurrency: z.string(), destinationCurrency: z.string(), amountMinor: z.string(), requestTime: z.string(), deadline: z.string().nullable() }),
+  hops: z.array(z.looseObject({ hopId: z.string(), available: z.boolean(), complianceEligible: z.boolean(), sanctionsCleared: z.boolean() })) });
+const paymentRoute = z.looseObject({ model: z.literal("GF-M14"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), paymentInitiation: z.literal("not_supported_recommendation_only"),
+  paymentId: z.string(), objective: z.string(), sourceCurrency: z.string(), destinationCurrency: z.string(), amountMinor: z.string(), requestTime: z.string(), deadline: z.string().nullable(),
+  search: z.looseObject({ maxHops: z.number(), maxPaths: z.number(), candidatesEvaluated: z.number(), searchExhaustive: z.boolean() }), result: z.enum(["route_recommended", "no_feasible_route"]), recommendedRoute: z.unknown(),
+  feasibleRoutes: z.array(z.looseObject({ rank: z.number(), landedAmountMinor: z.string(), hops: z.array(z.looseObject({ hopId: z.string(), amountOutMinor: z.string() })) })), rejectedRoutes: z.array(z.unknown()) });
 // GF-M55 answers every signal of the request and may use only numbers of that day or earlier.
 const macroInput = z.looseObject({ series: z.array(z.looseObject({ id: z.string() })), assets: z.array(z.looseObject({ id: z.string() })), policy: z.looseObject({ tradeLagDays: z.number() }),
   events: z.array(z.looseObject({ id: z.string(), signalOn: z.string(), tradeOn: z.string() })) });
@@ -255,6 +297,92 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "commodity-flow-interface-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = weeklyFlows.parse(output), request = weeklyFlowsRequest.parse(input), { cells, voyages, counts } = result;
+    const received = new Set(request.observations.filter(({ receivedAt }) => receivedAt <= request.asOf).map(({ recordId }) => recordId)), merged = voyages.flatMap(({ mergedRecordIds }) => mergedRecordIds);
+    const places = request.corridors.flatMap(({ id }) => request.weeks.flatMap(week => Object.keys(request.canonicalUnits).sort().map(cargo => [id, week, cargo, request.canonicalUnits[cargo]])));
+    if (result.modelVersion !== tag || result.asOf !== request.asOf || !isDeepStrictEqual(cells.map(cell => [cell.corridorId, cell.week, cell.cargoClass, cell.unit]), places)
+        || cells.some(({ coverageFlag, estimate, interval, observedQuantity }) => estimate !== (coverageFlag === "sufficient" ? observedQuantity : null) || (interval === null) !== (estimate === null))
+        || new Set(merged).size !== merged.length || merged.some(id => !received.has(id)) || voyages.some(({ voyageId, mergedRecordIds }) => !mergedRecordIds.includes(voyageId))
+        || counts.notYetReceived !== request.observations.length - received.size || counts.mergedDuplicates !== merged.length - voyages.length
+        // Every record is somewhere: in a voyage, or counted as left out.
+        || counts.notYetReceived + counts.supersededRevisions + counts.provisionalArrival + counts.unmappedLane + merged.length !== request.observations.length) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return cells.some(({ estimate }) => estimate !== null) ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "inconclusive", reason: "no_week_with_enough_coverage" } as const;
+  }
+  if (versionId === "filing-sentiment-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = filingWords.parse(output), { filing: { sections, ...filing }, lexicon, previousFilings } = filingWordsRequest.parse(input);
+    // The model counts places in Unicode code points, and a JavaScript text does not.
+    const texts = new Map(sections.map(({ id, text }) => [id, [...text]])), quoted = (id: string, at: { start: number; end: number; quote: string }) => texts.get(id)?.slice(at.start, at.end).join("") === at.quote;
+    const earlier = previousFilings.filter(({ issuerId, publishedAt }) => issuerId === filing.issuerId && publishedAt < filing.publishedAt).map(({ id, version }) => `${id} ${version}`);
+    const compared = result.previousComparison, excluded = result.previousExcluded;
+    if (result.modelVersion !== tag || !isDeepStrictEqual(result.filing, filing) || result.lexicon.id !== lexicon.id || result.lexicon.version !== lexicon.version
+        || !isDeepStrictEqual(result.sections.map(({ sectionId }) => sectionId), sections.map(({ id }) => id))
+        || (result.measurementStatus === "measured") !== result.sections.some(({ status }) => status === "measured")
+        || result.spans.some(span => !quoted(span.sectionId, span) || span.evidence.some(term => term.start < span.start || term.end > span.end || !quoted(span.sectionId, term)))
+        || (compared === null ? earlier.length > 0 : !earlier.includes(`${compared.filingId} ${compared.version}`))
+        || excluded.futureOrSimultaneous + excluded.otherIssuer !== previousFilings.length - earlier.length) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return result.measurementStatus === "measured" ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "inconclusive", reason: "no_section_could_be_read" } as const;
+  }
+  if (versionId === "trade-doc-recon-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = tradeComparison.parse(output), request = tradeComparisonRequest.parse(input);
+    const used = result.documents.map(({ documentId }) => documentId), differences = result.checks.filter(({ status }) => status === "discrepancy").length + result.missingDocuments.length;
+    const state = differences ? "discrepancies_found" : result.reviewQueue.length ? "review_required" : "no_discrepancy_detected";
+    if (result.modelVersion !== tag || result.bundleId !== request.bundleId || result.informationCutoff !== request.informationCutoff
+        || result.ruleSet.ruleSetId !== request.ruleSet.ruleSetId || result.ruleSet.version !== request.ruleSet.version
+        || !isDeepStrictEqual(result.checks.map(({ ruleId }) => ruleId), request.ruleSet.checks.map(({ ruleId }) => ruleId))
+        || !isDeepStrictEqual([...used].sort(), request.documents.filter(({ receivedDate }) => receivedDate <= request.informationCutoff).map(({ documentId }) => documentId).sort())
+        || result.fields.some(({ documentId }) => !used.includes(documentId))
+        || result.checks.some(({ status, reasons }) => (status === "consistent") !== (reasons.length === 0))
+        || result.discrepancies.length !== differences || result.bundleStatus !== state) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // Nothing was found, but not everything could be compared.
+    return state === "review_required" ? { status: "inconclusive", reason: "documents_need_review" } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "vendor-risk-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = vendorRisk.parse(output), request = vendorRiskRequest.parse(input);
+    const ids = (approved: boolean) => request.vendors.filter(vendor => (vendor.approvalStatus === "approved") === approved).map(({ id }) => id).sort();
+    const listed = (rows: typeof result.vendors) => rows.map(({ vendorId }) => vendorId), feeds = new Set(request.incidentCoverage.map(({ vendorId }) => vendorId));
+    if (result.modelVersion !== tag || (["asOf", "currency", "minorDigits"] as const).some(key => result[key] !== request[key]) || result.ruleVersion !== request.ruleSet.version
+        || !isDeepStrictEqual(listed(result.vendors), ids(true)) || !isDeepStrictEqual(result.excludedNotApprovedVendors, ids(false))
+        || !isDeepStrictEqual(result.reviewQueue, listed(result.vendors.filter(({ actions }) => actions.join() !== "monitor")))
+        || !isDeepStrictEqual(listed(result.vendors.filter(({ caseOpened }) => caseOpened)), result.materialChangeCases.map(({ vendorId }) => vendorId))
+        || result.vendors.some(({ vendorId, components, incidentCoverage, compositeScore, compositeBounds, publishedScore, priorScore, caseOpened }) =>
+          (incidentCoverage.status === "missing") === feeds.has(vendorId) || (components.operational.score !== null) !== (incidentCoverage.status === "current")
+          || (compositeScore !== null && !(atMost(compositeBounds.lower, compositeScore) && atMost(compositeScore, compositeBounds.upper)))
+          || !isDeepStrictEqual(publishedScore, caseOpened ? priorScore : compositeScore))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "payment-router-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = paymentRoute.parse(output), { payment, search, objective, hops } = paymentRequest.parse(input);
+    const steps = new Map(hops.map(hop => [hop.hopId, hop])), [best = null] = result.feasibleRoutes;
+    if (result.modelVersion !== tag || result.objective !== objective || result.search.maxHops !== search.maxHops || result.search.maxPaths !== search.maxPaths
+        || (["paymentId", "sourceCurrency", "destinationCurrency", "amountMinor", "requestTime", "deadline"] as const).some(key => result[key] !== payment[key])
+        || result.feasibleRoutes.length + result.rejectedRoutes.length !== result.search.candidatesEvaluated
+        || !isDeepStrictEqual(result.recommendedRoute, best) || (result.result === "route_recommended") !== (best !== null)
+        || result.feasibleRoutes.some((route, place) => route.rank !== place + 1 || route.landedAmountMinor !== route.hops.at(-1)?.amountOutMinor
+          || route.hops.some(({ hopId }) => { const step = steps.get(hopId); return !step?.available || !step.complianceEligible || !step.sanctionsCleared; }))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // A search that stopped early may have missed a better route.
+    return result.search.searchExhaustive ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "inconclusive", reason: "route_search_stopped_early" } as const;
   }
   if (versionId === "macro-signal-1_2_0") {
     const refusal = proofRefusal.safeParse(output);
