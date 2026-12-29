@@ -839,6 +839,25 @@ def postgres_counts(phases):
     return counts(len(phases[0]), passed, failed, skipped)
 
 
+# A script is stopped after this many seconds. The largest took 593 s on a slow hosted runner and passed, and 600 s on another,
+# where the former limit of 600 s stopped it. The job's own limit still ends a run that hangs.
+POSTGRES_SCRIPT_SECONDS = 1200
+
+
+def postgres_scripts(env):
+    """Run every fixture script and return (script, suites, exit code, output) in the order of POSTGRES_FIXTURES.
+
+    The first script takes as long as all the others together, so it runs beside them. Each script starts its own server, on a
+    free port or a private socket, and keeps its files in its own temporary folder. The others stay one after the other.
+    """
+    def run_all(entries):
+        return [(script, suites, *execute(["bash", f"scripts/{script}"], env=env, timeout=POSTGRES_SCRIPT_SECONDS)) for script, suites in entries]
+
+    entries = list(POSTGRES_FIXTURES.items())
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        return [result for part in pool.map(run_all, (entries[:1], entries[1:])) for result in part]
+
+
 def postgres_checks():
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
@@ -851,8 +870,7 @@ def postgres_checks():
         env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
         checks = []
-        for script, suites in POSTGRES_FIXTURES.items():
-            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+        for script, suites, code, output in postgres_scripts(env):
             # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
             # first error once, and tell a suite that passed its own tests from one that never ran.
             shared = failures.from_output(output) if code != 0 else None

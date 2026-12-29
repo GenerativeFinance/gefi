@@ -85,6 +85,35 @@ class TypeScriptLaneOrderTests(unittest.TestCase):
                 self.assertEqual(checks[name], "failed")
                 self.assertEqual(len(commands), 3)
 
+    def scripts(self, execute):
+        with patch.object(run, "execute", execute):
+            return run.postgres_scripts({})
+
+    def test_the_largest_database_script_runs_beside_the_others(self):
+        names, first, others, order = list(run.POSTGRES_FIXTURES), threading.Event(), threading.Event(), []
+
+        def execute(command, env=None, timeout=None):
+            script = command[1].removeprefix("scripts/")
+            # Each side waits for the other to start, which only happens when they overlap.
+            (first if script == names[0] else others).set()
+            self.assertTrue((others if script == names[0] else first).wait(10))
+            order.append(script)
+            return int(script == names[2]), script
+
+        results = self.scripts(execute)
+        self.assertEqual(names[0], "test-persistence.sh")
+        self.assertEqual([(script, output) for script, _, _, output in results], [(name, name) for name in names])
+        self.assertEqual([script for script, _, code, _ in results if code], [names[2]])
+        self.assertEqual([script for script in order if script != names[0]], names[1:])
+
+    def test_a_script_has_its_own_limit_below_the_limit_of_the_job(self):
+        limits = []
+        self.scripts(lambda command, env=None, timeout=None: limits.append(timeout) or (0, ""))
+        self.assertEqual(set(limits), {run.POSTGRES_SCRIPT_SECONDS})
+        workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
+        minutes = int(workflow.split("name: Platform / TypeScript")[1].split("timeout-minutes: ")[1].split()[0])
+        self.assertLess(run.POSTGRES_SCRIPT_SECONDS, minutes * 60)
+
 
 if __name__ == "__main__":
     unittest.main()
