@@ -1,7 +1,7 @@
 <!-- Written by apps/web/scripts/build-ui-connections.mjs. Change src/lib/m8/ui-connections.json and run it again. -->
 # Which page calls which service
 
-30 of 212 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
+31 of 213 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
 calculates in the browser tab. A button on such a page saves nothing in a service. The public pages also ask whether someone is
 signed in, so that the header can say so.
 
@@ -17,6 +17,7 @@ wherever a permission such as `runs:read` is named.
 | --- | --- | --- | --- | --- | --- | --- |
 | `/contact` | Send a contact request | `FORM app/(public)/contact/actions.ts` | none | nothing is kept by GeFi; sent to CONTACT_WEBHOOK_URL, and refused as unavailable without it | `trust-path-browser-check.mjs` | connected |
 | `/home` | Say which projects the person can open | `WEB GET /api/workspace/access` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` | connected |
+| `/join` | Accept an invitation and sign in with Google | `WEB POST /api/auth/google/start` | the invited email address, checked by the service | Google identity, then POST /v1/invitations/acceptances and POST /v1/browser-sessions | `google-join.test.mjs` | connected |
 | `/sign-in` | Start a Google sign-in and return to the page that asked for it | `WEB GET /api/auth/google/start` | none | Google identity, then POST /v1/browser-sessions | `site/personal-session.test.mjs` | connected |
 | `/sign-in` | Sign out | `WEB POST /api/auth/sign-out` | own session | browser_sessions | `google-session.test.mjs` | connected |
 | `/workspace` | Read one local calculation by ID | `GET /v1/calculations/:calculationId` | models:read | calculations | `calculation-reader-check.mjs` | connected |
@@ -223,6 +224,7 @@ These are the words on the page, or the start of them.
 | `/reports/scenario-narratives` | organization session | Checking current source access… | not shown | unavailable; no current scenario is inferred. |
 | `/admin/activity` | organization session | Reading activity… | No activity you can view. | unavailable |
 | `/admin` | organization session | Checking workspace access… | has no authorized projects | unavailable |
+| `/join` | none: the person signs in with Google from here | Reading your invitation… | This address has no invitation in it. | The service did not answer, so you may or may not have joined. |
 | `/sign-in` | none | not shown | not shown | unavailable |
 | `/home` | none; shows more when signed in | Checking project access… | not shown | Project access could not be checked. |
 | `/contact` | none | Sending… | not shown | Try again |
@@ -239,7 +241,6 @@ These are the words on the page, or the start of them.
 
 | Need | Service route today | State |
 | --- | --- | --- |
-| Accept an invitation | `POST /v1/invitations/acceptances` | No page on this branch. Built in #2143 (sign-in with an invitation link). |
 | Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
 | Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. On /workspace/models the inputs of any version can be changed and up to four named scenarios compared, but only their runs are stored, not the scenarios. /scenarios is a recorded example. |
@@ -262,7 +263,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #90 | `/funding/payouts` | Reward receipts, contribution evaluation and payouts. | an owner decision: payment operation, approver and rail |
 | #92 | none | Rights decisions for the source register; no reviewer is named. | a person or reviewer |
 | #94 | `/venture-round-pack`, `/workspace/runs`, `/reviews/bundle` | The older journey from the model builder to the report keeps its runs in the browser tab. | an open pull request: #2169 |
-| #95 | `/workspace/access`, `/sign-in` | Accept an invitation; say why access was refused. /onboarding shows an example. | an open pull request: #2143, #1879 |
+| #95 | `/workspace/access`, `/sign-in`, `/join` | Say why access was refused, in the words that #1879 proposes. /onboarding shows an example. | can be built now: the wording is on the pilot shell board |
 | #96 | `/design-system` | No service is needed. Keyboard focus and lost addresses remain. | an open pull request: #2208, #1937 |
 | #98 | `/reviews/bundle`, `/reviews/cash`, `/reviews/record` | The packet and the AI findings on /reviews are examples. No review provider is configured. | a service route: for AI findings |
 | #99 | `/reports/scenario-narratives` | Set up and sample generated scenarios; quantiles and paths. | a service route: runs are compared on /workspace/models and /workspace/runs |
