@@ -90,6 +90,7 @@ wherever a permission such as `runs:read` is named.
 | `/reviews/record` | Record a release execution | `POST /v1/governance/releases/:id/executions` | owner or admin | release_executions | `governance-actions-browser-check.mjs` | connected |
 | `/reports/documents` | List generation attempts | `GET /v1/generative/attempts` | runs:read + evidence:read | grounded_records | `memo-revision-browser-check.mjs` | connected |
 | `/reports/documents` | Ask for a grounded draft | `POST /v1/generative/attempts` | owner, admin, analyst, developer; model workflow must be admitted | grounded_records | `memo-revision-browser-check.mjs` | connected |
+| `/reports/documents` | Save a corrected draft as a new revision | `POST /v1/generative/drafts/:id/revisions` | drafts:write, runs:read, evidence:read | grounded_records | `draft-correction-browser-check.mjs` | connected |
 | `/reports/documents` | Review a draft | `POST /v1/generative/drafts/:id/reviews` | owner, admin, analyst, reviewer; never the author | grounded_records | `memo-revision-browser-check.mjs` | connected |
 | `/reports/documents` | Export a reviewed document | `POST /v1/generative/drafts/:id/exports` | owner, admin, analyst, developer | grounded_records | `memo-revision-browser-check.mjs` | connected |
 | `/reports/scenario-narratives` | Read a scenario narrative | `GET /v1/generative/drafts/:id` | runs:read + evidence:read | grounded_records | `scenario-narrative-scope-browser-check.mjs` | connected |
@@ -273,7 +274,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #102 | `/federations` | Setup, readiness, rounds and recovery. | an owner decision: deferred until a consortium exists |
 | #103 | `/evaluation`, `/evaluation/evidence` | Backtests of a project. A stored result opens on /evidence/experiment, but no service route lists all of a project's results. | an open pull request: #2051, #2237 |
 | #106 | `/marketplace` | Listings, licences, entitlements and publishing. | an owner decision: the marketplace is closed for now |
-| #108 | `/reports/institutional`, `/reports/documents` | Save a corrected draft. The builder on /reports works in the browser tab only. | can be built now: POST /v1/generative/drafts/:id/revisions, which no page calls; drafts exist only where an operator has set up a language provider |
+| #108 | `/reports/institutional`, `/reports/documents` | Nothing was found missing. Documents exist only where an operator has set up a language provider, and the builder on /reports works in the browser tab only. | an owner decision: a language provider, and the narrower reading of the issue |
 | #112 | `/admin`, `/admin/access`, `/admin/activity`, `/admin/activity/exports` | Moderation, appeals, support and security cases. | a service route |
 | #1281 | none | Owners and evidence for the most urgent security rows. | a person or reviewer: inventory in #2234 |
 | #1282 | none | A published security contact and response time, and a practice run. | an owner decision: mailbox and commitment |

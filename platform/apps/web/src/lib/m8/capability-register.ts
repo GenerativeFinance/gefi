@@ -178,12 +178,12 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     id: "grounded-documents",
-    operation: "Read grounded document drafts and compare memo revisions against their cited owner records",
+    operation: "Read grounded document drafts, compare memo revisions against their cited owner records, and save a corrected draft as a new revision",
     route: "/reports/documents",
     endpoint: "/api/control/v1/generative/** (owner generative document routes)",
     evidence: "scripts/memo-revision-browser-check.mjs",
     environment: "local Next.js + synthetic owner upstream",
-    operatorAction: "The check replays synthetic owner captures (#833 fixture); run it against a provisioned generative owner API with a signed-in reviewer before treating this as deployed.",
+    operatorAction: "The check replays synthetic owner captures (#833 fixture), and scripts/draft-correction-browser-check.mjs saves a correction through the real service code over a memory store; run them against a provisioned generative owner API with a signed-in reviewer before treating this as deployed.",
   },
   {
     id: "scenario-narratives",

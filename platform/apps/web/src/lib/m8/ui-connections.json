@@ -821,6 +821,14 @@
   },
   {
    "route": "/reports/documents",
+   "action": "Save a corrected draft as a new revision",
+   "call": "POST /v1/generative/drafts/:id/revisions",
+   "permission": "drafts:write, runs:read, evidence:read",
+   "source": "grounded_records",
+   "test": "draft-correction-browser-check.mjs"
+  },
+  {
+   "route": "/reports/documents",
    "action": "Review a draft",
    "call": "POST /v1/generative/drafts/:id/reviews",
    "permission": "owner, admin, analyst, reviewer; never the author",
@@ -1889,9 +1897,9 @@
     "/reports/institutional",
     "/reports/documents"
    ],
-   "missing": "Save a corrected draft. The builder on /reports works in the browser tab only.",
-   "waitsFor": "can be built now",
-   "detail": "POST /v1/generative/drafts/:id/revisions, which no page calls; drafts exist only where an operator has set up a language provider"
+   "missing": "Nothing was found missing. Documents exist only where an operator has set up a language provider, and the builder on /reports works in the browser tab only.",
+   "waitsFor": "an owner decision",
+   "detail": "a language provider, and the narrower reading of the issue"
   },
   {
    "issue": 112,
