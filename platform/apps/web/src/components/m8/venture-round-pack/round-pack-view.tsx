@@ -13,6 +13,7 @@ import { modelOfLink, sameModel, type PackModel } from "@/lib/m8/round-pack-iden
 import { calculate, cashAnswer, nextRoundOf, openProject, openStoredRun, printMoney, printMoneyFraction, printMonths, printShare, refusalOf, sameInput,
   type StoredRun, type Workbench } from "@/lib/m8/round-pack-results";
 import { currentAccess, savedRuns, type SavedRun } from "@/lib/m8/run-record";
+import { runwayOutcomeNote } from "@/lib/m8/runway-outcome-text";
 import { DATASET_STATEMENT, planVersionId, runwayVersionId, vcVersionId, type PackVersion } from "@/lib/m8/venture-round-pack";
 import { recordHref } from "@/lib/m8/run-record";
 import { ClosedState, Message, type Closed } from "../run-record/run-record-view";
@@ -401,6 +402,7 @@ function Runway({ run, apart, valuation, nextRound }: { run: StoredRun<typeof ru
       <Figure name="Projection ends before" value={projection.endExclusive} hint="nothing is known after this date" />
       <Figure name="Age of the cash balance" value={`${dataFreshness.ageDays} days`} />
     </dl>
+    {runwayOutcomeNote(run.output)?.map((sentence) => <p key={sentence} className="sm" data-testid="runway-outcome-note">{sentence}</p>)}
   </>;
 }
 
