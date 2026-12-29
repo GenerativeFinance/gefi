@@ -9,7 +9,7 @@ from gefi_quant import securitization as earlier
 from gefi_quant.reference_common import NumericalError
 from gefi_quant.securitization_120 import model_securitization
 from gfm_measures import gf_m50 as m
-from wrong_engine import WrongEngineCase, changed
+from wrong_engine import WrongEngineCase, changed, kept_answer
 
 ROOT = Path(__file__).parents[2]
 STUDY = json.loads((ROOT / 'services/quant-engine/tests/reference_studies/securitization-120-2026-12-27-inputs.json').read_text())
@@ -25,7 +25,7 @@ def answer_to(change):
         other = deepcopy(data)
         change(other)
         try:
-            return model_securitization(other)
+            return kept_answer(model_securitization, other)
         except NumericalError:
             return out
     return corrupt
