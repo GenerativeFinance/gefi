@@ -2238,9 +2238,9 @@
    "version": {
     "file": "trend-following-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Three versions were declared when this record was built. The two recorded studies of this model measured this one. Version 1.1.0 has the same signals and charges a cost on every trade, and version 1.2.0 also says when the newest price is too old, as recorded decisions of 24 December 2026 ask. No recorded study of the two newer versions was found.",
+    "reason": "Four versions were declared when this record was built. The two recorded studies of this model measured this one. Version 1.1.0 has the same signals and charges a cost on every trade, and version 1.2.0 also says when the newest price is too old, as recorded decisions of 24 December 2026 ask. Version 1.3.0 no longer lets rounding choose between rules with equal results. No recorded study of real or simulated markets with the three newer versions was found.",
     "measuredIn": ["platform/evaluation/protocols/gfm51-trend-following-v1.json","platform/evaluation/protocols/gfm51-roll-development-v1.json"],
-    "others": ["trend-following-1.1.0.json", "trend-following-1.2.0.json"]
+    "others": ["trend-following-1.1.0.json", "trend-following-1.2.0.json", "trend-following-1.3.0.json"]
    },
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Charge trades caused by drift and contract rolls"},
    "question": [
