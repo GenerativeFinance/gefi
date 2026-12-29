@@ -1060,6 +1060,13 @@
    "test": "services/quant-engine/tests/test_reversal_detector.py::ReversalDetectorTests.test_independent_versioned_reference_outputs"
   },
   {
+   "version": "reversal-detector-1.2.0",
+   "entry": "gefi_quant.reversal_detector_120.reversal_detector",
+   "evidence": "services/quant-engine/tests/reference_studies/reversal-detector-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_reversal_detector_120_declaration.py::ReversalDetector120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "risk-parity-1.0.1",
    "entry": "gefi_quant.risk_parity.risk_parity",
    "evidence": "services/quant-engine/tests/reference_studies/risk-parity-scaled-2026-12-03-observed.json",
