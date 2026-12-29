@@ -76,7 +76,7 @@ test("words that no longer stand in their file stop the build", () => {
     [{ [limits]: (text) => text.replace("Staging has not been deployed anywhere", "Staging runs in one region") }, /text_missing:.*limitations.*Staging has not been deployed/],
     [{ [limits]: (text) => `${text}\nStaging has not been deployed anywhere (#1284).` }, /text_not_unique:.*Staging has not been deployed/],
     [{ [start]: (text) => text.replace("PRODUCTION_GATE_RECORD: string | null = null", "PRODUCTION_GATE_RECORD: string | null = \"2027-05-01-p0.md\"") }, /text_missing:.*PRODUCTION_GATE_RECORD/],
-    [{ [runner]: (text) => text.replace("Nothing in the platform calls it yet", "The job API calls it") }, /text_missing:.*isolated-calculation.*Nothing in the platform/],
+    [{ [runner]: (text) => text.replace("and no deployment does", "and staging does") }, /text_missing:.*isolated-calculation.*no deployment does/],
     [{ [gate]: (text) => text.replace("Owner issue: #1287.", "Owner issue: none.") }, /text_missing:.*Owner issue/],
     [{ [demo]: (text) => text.replace("\n  web:\n", "\n  cache:\n    image: cache\n\n  web:\n") }, /demo_service_without_name:cache/],
     [{ [demo]: (text) => text.replace("127.0.0.1:${GEFI_API_PORT", "0.0.0.0:${GEFI_API_PORT") }, /demo_service_open_to_a_network:api/],
@@ -98,8 +98,8 @@ test("facts of another shape are refused with the model or the part and the reas
   const broken = (change) => { const value = copy(); change(value); return () => parseRunFacts(value); };
   assert.doesNotThrow(broken(() => {}));
   assert.throws(broken((value) => { value.price = "none"; }), /model_run_facts_shape:.*price/i);
-  assert.throws(broken((value) => { value.api[0].owner = "x"; }), /model_run_facts_shape:GF-M19:api\.0/);
-  assert.throws(broken((value) => { delete value.api[1].version.place; }), /model_run_facts_shape:GF-M20:api\.1\.version\.place/);
+  assert.throws(broken((value) => { value.api[0].owner = "x"; }), /model_run_facts_shape:GF-M02:api\.0/);
+  assert.throws(broken((value) => { delete value.api[1].version.place; }), /model_run_facts_shape:GF-M03:api\.1\.version\.place/);
   assert.throws(broken((value) => { value.sources[0].sha256 = "abc"; }), /model_run_facts_shape:sources\.0\.sha256/);
   assert.throws(broken((value) => { value.environments.staging.text = " "; }), /model_run_facts_shape:environments\.staging\.text/);
   assert.throws(broken((value) => { value.environments.staging.source = 99; }), /model_run_facts_rule:source 99:source_unknown/);
@@ -108,7 +108,7 @@ test("facts of another shape are refused with the model or the part and the reas
   assert.throws(broken((value) => { value.demo.services[0].name.text = "cache"; }), /model_run_facts_rule:cache:service_without_name/);
   assert.throws(broken((value) => { value.demo.services[3].opens.text = "0.0.0.0"; }), /model_run_facts_rule:api:service_open_to_a_network/);
   assert.throws(broken((value) => { value.api[0].model = "GF-M99"; }), /model_run_facts_rule:GF-M99:model_not_in_catalogue/);
-  assert.throws(broken((value) => { value.api.push({ ...value.api[0], model: "GF-M01" }); }), /model_run_facts_rule:GF-M19:api_version_repeats:liquidation-1_0_0/);
+  assert.throws(broken((value) => { value.api.push({ ...value.api[0], model: "GF-M01" }); }), /model_run_facts_rule:GF-M02:api_version_repeats:portfolio-optimiser-1_0_0/);
   assert.throws(() => modelRunState("not-a-model"), /model_run_state_model_unknown:not-a-model/);
 });
 
@@ -139,7 +139,7 @@ test("the services of the demo are the ones in its file, and no setting of its d
   assert.doesNotMatch(committed, /password|postgres(?:ql)?:\/\/|DATABASE_URL/i);
 });
 
-test("nothing in the platform calls the closed runner", () => {
+test("nothing that is deployed switches the closed runner on", () => {
   const skipped = new Set(["node_modules", ".next", ".open-next", ".pages", ".wrangler", "dist", "target", "__pycache__", ".venv", "coverage", "test-results"]);
   const code = /\.(?:[cm]?[jt]sx?|py|rs|toml|ya?ml|json|sh)$|(?:^|\/)Dockerfile[^/]*$/;
   const files = (folder) => readdirSync(new URL(`${folder}/`, repository), { withFileTypes: true }).flatMap((item) =>
@@ -147,11 +147,14 @@ test("nothing in the platform calls the closed runner", () => {
   const searched = ["platform/apps", "platform/packages", "platform/services", "platform/infra", "infrastructure"].flatMap(files);
   assert.ok(searched.length > 1000, "the search reads the code");
   const naming = searched.filter((path) => /calculation[-_]supervisor|Dockerfile\.calculation/i.test(read(path)));
-  // The runner's own folder and its image. The other files hold and check this page's statement.
+  // The runner's own folder and its image. The other files hold and check this page's statement, or test the runner with the API.
   const own = naming.filter((path) => path.startsWith("platform/services/calculation-supervisor/") || path === "platform/infra/docker/Dockerfile.calculation");
-  const statement = ["platform/apps/web/scripts/build-model-run-facts.mjs", RUN_FACTS_PATH, "platform/apps/web/src/lib/site/model-run-state.test.mjs"];
+  const statement = ["platform/apps/web/scripts/build-model-run-facts.mjs", RUN_FACTS_PATH, "platform/apps/web/src/lib/site/model-run-state.test.mjs", "platform/packages/db/tests/calculation-jobs.test.ts"];
   assert.ok(own.length > 1, "the search finds the runner itself");
   assert.deepEqual(naming.filter((path) => !own.includes(path) && !statement.includes(path)), []);
+  // The API reads the two switches. No other code, compose file, deployment file or workflow names them.
+  const switches = [...searched, ...files(".github")].filter((path) => /GEFI_CALCULATION(?:S|_WORKERS)\b/.test(read(path)));
+  assert.deepEqual(switches.filter((path) => !statement.includes(path)), ["platform/apps/api/src/calculation-jobs.ts"]);
 });
 
 /** The model that each calculation version names in the results of the recorded tests, read from every result file. */
@@ -194,7 +197,7 @@ test("a calculation on the closed runner's list stands with the model that decla
       assert.equal(of, declaring(version)[0] ?? [...inTests.get(version) ?? []][0] ?? null, version);
       assert.ok(of === null || text.includes(`(${of})`), text);
     }
-    assert.match(runner.text, /Nothing in the platform calls this code yet\.$/);
+    assert.match(runner.text, /only after an operator switches that on, and no deployment does\.$/);
   }
   const withOwn = register.models.filter((row) => modelRunState(row.experimentId).runner.versions.length > 0).map((row) => row.experimentId);
   assert.deepEqual(withOwn, ["GF-M38", "GF-M57", "GF-M88"]);
@@ -290,7 +293,11 @@ test("the words are plain, offer nothing and make no claim that the platform can
   const own = [...words].filter((text) => !recordedIn(facts).some((item) => item.text === text));
   assert.ok(own.length > 20);
   const offer = /\b(?:request|contact|buy|price|cost|fee|sign up|book|order|soon|ready|approved)\b|[$€£]/i;
-  for (const text of own) assert.doesNotMatch(text, offer, text);
+  // A recorded version name is quoted as it is: "lease-buy-1.0.0" is not an offer. The words around it still count.
+  const versions = facts.api.flatMap((row) => [row.id.text, row.version.text]);
+  const unquoted = (text) => versions.reduce((rest, version) => rest.replaceAll(version, ""), text);
+  for (const text of own) assert.doesNotMatch(unquoted(text), offer, text);
+  assert.match(unquoted("Buy lease-buy-1.0.0 today"), offer);
   // Controls: the same scan finds a claim, and the word list finds an offer.
   assert.notEqual(scanText("Live in production", "visible.json", phrases).length, 0);
   assert.match("Request an environment", offer);

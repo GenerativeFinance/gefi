@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import fnmatch
 import hashlib
 import json
 import os
@@ -29,6 +30,7 @@ RESULTS = ROOT / "ci-results"
 POSTGRES_FIXTURES = {
     "test-persistence.sh": {
         "postgres-persistence": "src/repository.test.ts",
+        "postgres-connection-limits": "src/connection-limits.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
@@ -37,11 +39,13 @@ POSTGRES_FIXTURES = {
         "postgres-tenant-exit": "tests/tenant-exit.test.ts",
         "postgres-project-administration": "tests/project-administration.test.ts",
         "postgres-access-review": "tests/access-review.test.ts",
+        "postgres-agent-interface": "tests/agent-interface.test.ts",
         "postgres-access-elevations": "tests/access-elevations.test.ts",
         "postgres-member-administration": "tests/member-administration.test.ts",
         "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
+        "postgres-calculation-jobs": "tests/calculation-jobs.test.ts",
         "postgres-recovery-checkpoint": "tests/recovery-checkpoint.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
@@ -54,6 +58,7 @@ POSTGRES_FIXTURES = {
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
+        "postgres-token-allowance": "tests/token-allowance.test.ts",
         "postgres-spend-cap": "tests/spend-cap.test.ts",
         "postgres-service-report": "tests/service-report.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
@@ -74,6 +79,8 @@ POSTGRES_FIXTURES = {
     "test-row-level-security.sh": {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
         "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
+        "postgres-database-load": "tests/database-load.test.ts",
+        "postgres-valuation-history": "tests/valuation-history.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -164,8 +171,10 @@ POSTGRES_FIXTURES = {
         "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
         "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
         "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
+        "postgres-experiment-history": "tests/experiment-history.test.ts",
         "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
         "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-registered-model-runs": "tests/registered-model-runs.test.ts",
         "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
         "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
         "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
@@ -251,6 +260,7 @@ POSTGRES_LIVE_CASES = {
         "deletes a file while it is queued, and an admitted file's snapshot can no longer be used",
         "asks for the right again at every step, so a revoked or expired right stops later access",
         "refuses an unregistered source, a wrong schema, other content, bad input and a reused key",
+        "takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project",
         "keeps the other organisation out and refuses writes that skip the service",
     )),
     "postgres-dataset-uploads-restart": (
@@ -395,9 +405,11 @@ POSTGRES_LIVE_CASES = {
         "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
         "reinstates only after remediation, new evidence and a separate validator",
         "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "starts no new run of a version that the register has suspended, or whose approved uses have all lapsed",
         "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
+        "carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
     "postgres-model-use-restart": (
@@ -413,9 +425,17 @@ POSTGRES_LIVE_CASES = {
     ),
     "postgres-debt-runtime-boundary": (
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
+        "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
+    "postgres-registered-model-runs": tuple(
+        f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
+            "GF-M02", "GF-M03", "GF-M04", "GF-M05", "GF-M07", "GF-M08", "GF-M09", "GF-M13", "GF-M14", "GF-M21", "GF-M22", "GF-M23", "GF-M28", "GF-M29", "GF-M30", "GF-M33", "GF-M34", "GF-M35", "GF-M36", "GF-M37", "GF-M40", "GF-M41", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47", "GF-M49", "GF-M50", "GF-M53", "GF-M55", "GF-M57", "GF-M58", "GF-M60", "GF-M61", "GF-M65", "GF-M70", "GF-M73", "GF-M75", "GF-M83", "GF-M86", "GF-M89", "GF-M90")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
+    ),
+    "postgres-experiment-history": (
+        "experiment history against PostgreSQL pages one experiment's results in a stable order, keeps projects apart and "
+        "stops when access ends",
     ),
     "postgres-fund-cash": (
         "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
@@ -820,7 +840,15 @@ def postgres_counts(phases):
     return counts(len(phases[0]), passed, failed, skipped)
 
 
+# Runs beside the other database scripts: it takes about as long as all of them together. On a slow hosted runner it needed
+# 9 min 53 s of the usual 10 minutes, so it has 15. The lane's own limit in the workflow is unchanged.
+POSTGRES_LONGEST = "test-persistence.sh"
+
+
 def postgres_checks():
+    """Run every database script, the longest beside the rest, and report the checks in the registry's order.
+
+    Each script starts its own server and database, and only the longest uses fixed API ports, so two never share state."""
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
@@ -831,9 +859,10 @@ def postgres_checks():
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
         env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
-        checks = []
-        for script, suites in POSTGRES_FIXTURES.items():
-            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+
+        def fixture(script):
+            checks, suites = [], POSTGRES_FIXTURES[script]
+            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=900 if script == POSTGRES_LONGEST else 600)
             # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
             # first error once, and tell a suite that passed its own tests from one that never ran.
             shared = failures.from_output(output) if code != 0 else None
@@ -869,7 +898,13 @@ def postgres_checks():
                     else:
                         explain(check)
                 checks.append(check)
-        return checks
+            return checks
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            longest = pool.submit(fixture, POSTGRES_LONGEST)
+            found = {script: fixture(script) for script in POSTGRES_FIXTURES if script != POSTGRES_LONGEST}
+            found[POSTGRES_LONGEST] = longest.result()
+        return [check for script in POSTGRES_FIXTURES for check in found[script]]
 
 
 def typescript():
@@ -942,7 +977,28 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
+# Processes of the Python lane that run at once, over all its suites: one for each core of a hosted runner.
+PYTHON_PROCESS_LIMIT = 4
+PYTHON_PROCESSES = threading.BoundedSemaphore(PYTHON_PROCESS_LIMIT)
+
+
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
+    if each:
+        # Every file that a pattern in `each` names is its own process with its own time limit. The other files are dealt
+        # out over eight more. The named files are the slowest, so they start first: one that starts last runs alone at the end.
+        # The counts are the sums, and a part that collected nothing empties the whole suite.
+        names = sorted(path.name for path in folder.glob(pattern))
+        own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
+        rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
+        files = [part for part in (*([name] for name in own), *(rest[start::8] for start in range(8))) if part]
+        logs = [[] for _ in files]
+        with ThreadPoolExecutor(max_workers=PYTHON_PROCESS_LIMIT) as pool:
+            parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
+                                  files, logs))
+        if log is not None:
+            log.extend(line for lines in logs for line in lines)
+        value = counts(*(sum(part[key] for _, part in parts) for key in ("collected", "passed", "failed", "skipped")))
+        return next((code for code, _ in parts if code), 0), value if all(part["collected"] for _, part in parts) else counts(0, 0)
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import fnmatch, json, sys, unittest
@@ -969,8 +1025,9 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
-                                *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        with PYTHON_PROCESSES:  # The time limit starts when the process does, not while it waits for its turn.
+            code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
+                                    *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         if log is not None:
             log.append(output)
         try:
@@ -982,12 +1039,18 @@ sys.exit(0 if result.wasSuccessful() else 1)
 
 def python_tests():
     groups = (
-        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        # In one process these took 578 s of the 600 s a process may take, on a slow hosted runner. The three named are the slowest.
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py", (), (),
+         ("test_import_closure_ratchet.py", "test_pages_smoke.py", "test_merge_applicability.py")),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
         # module whose bytes are pinned by retained evidence cannot add the path itself.
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",)),
+        # The GF-M files run a whole registered experiment for each fault they test. In one process with the others they
+        # reached the limit of 600 s on a hosted runner, and each new model adds one. The other two are the slowest of the
+        # rest. The rest reached the limit too, so it runs in eight parts.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",), (),
+         ("test_gf_m*.py", "test_gfm_experiments.py", "test_holdout_register.py")),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
@@ -1028,6 +1091,9 @@ def python_tests():
         # The GF-M51, GF-M52, GF-M55 and GF-M62 1.1.0 declarations held to their builder and producers. They need the CI jsonschema environment and import the builder from tests/.
         ("python-owner-decision-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_owner_decision_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # GF-M16 tax-residency-1.1.0: the undeclared-jurisdiction field, the unchanged 1.0.0 results and its declaration. It needs the CI jsonschema environment and imports its builder from tests/.
+        ("python-tax-residency-110-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_tax_residency_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
@@ -1068,9 +1134,9 @@ def python_tests():
             return {"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"}
         return suite(name, folder, "test_*.py", paths, python=python)
 
-    # Each suite is its own process, so two run at a time. One after the other they took 8 to 14 minutes, and on a slow
-    # runner the job was cancelled at its limit after every suite had passed. The evaluation suite alone is about half
-    # of the total, so more than two at a time saves nothing. The report keeps the order of the tables above.
+    # Two suites run at a time, and a suite in parts runs several processes. One after the other the suites took 8 to 14 minutes,
+    # and on a slow runner the job was cancelled at its limit after every suite had passed. PYTHON_PROCESSES keeps the total to
+    # the runner's cores. The report keeps the order of the tables above.
     with ThreadPoolExecutor(max_workers=2) as pool:
         ordinary, separate = pool.map(group, groups), pool.map(pinned_group, pinned)
         checks = [*ordinary, *separate]

@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -214,7 +214,10 @@ if (!database) {
         name: "Startup Runway Tracker", version: "runway-1.0.0", inProject: false });
       const body = { experimentResultId: "any-result" };
       const refused = async (response: Response) => ({ status: response.status, error: (await response.json()).error });
-      expect(await refused(await post(`${add}/portfolio-optimiser-1_0_0`, "", body))).toEqual({ status: 409, error: "model_version_not_approved" });
+      // Any declared version that this release has not approved, so that approving one more does not break this test.
+      const other = readdirSync(join(root, "services/quant-engine/declarations")).map(file => file.replace(/\.json$/, "").replaceAll(".", "_")).find(id => /-\d+_\d+_\d+$/.test(id) && !producers.has(id));
+      expect(other).toBeDefined();
+      expect(await refused(await post(`${add}/${other}`, "", body))).toEqual({ status: 409, error: "model_version_not_approved" });
       expect(await refused(await post(`${add}/runway-1_0_0`, "", body))).toEqual({ status: 409, error: "model_version_evidence_unavailable" });
       // The caller cannot state an engine, a configuration or a capability.
       expect(await refused(await post(`${add}/runway-1_0_0`, "", { ...body, engine: producers.get("runway-1_0_0")!.engine }))).toEqual({ status: 400, error: "validation_failed" });

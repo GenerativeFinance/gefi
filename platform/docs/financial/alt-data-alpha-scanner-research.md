@@ -4,7 +4,7 @@
 **Research review:** 7 December 2026  
 **Catalogue:** Alternative Data Alpha Scanner / alt-data-alpha-scanner / GF-M74  
 **Scope:** licensed satellite/footfall, aggregated payment-panel and web-interest signals; source attribution; empirical validation; evidence and privacy controls  
-**Companion:** [catalogue model](../../../_models/alt-data-alpha-scanner.md), [issue #186](https://github.com/GenerativeFinance/gefi/issues/186), [slice 1 handoff](../../services/quant-engine/ALT-DATA-HANDOFF.md), [slice 2 handoff](../../services/quant-engine/ALT-DATA-PANEL-HANDOFF.md)
+**Companion:** [catalogue model](../../../archive/2026-jekyll-claims/_models/alt-data-alpha-scanner.md), [issue #186](https://github.com/GenerativeFinance/gefi/issues/186), [slice 1 handoff](../../services/quant-engine/ALT-DATA-HANDOFF.md), [slice 2 handoff](../../services/quant-engine/ALT-DATA-PANEL-HANDOFF.md)
 
 > **Evidence boundary.** The literature supports testing whether particular alternative datasets contain incremental information in specific markets. It does **not** establish an alpha score, return, Sharpe ratio, coverage lift, privacy guarantee or deployable federation for GeFi. The public catalogue currently identifies this model as **not runnable** and **not evaluated**. The Python components below provide bounded arithmetic and synthetic reference tests, not a completed GF-M74 empirical study.
 

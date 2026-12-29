@@ -29,7 +29,7 @@ test("periods, growth and runway read as a finance lead would say them", () => {
   assert.equal(ratioText("15", "2"), "7.5");
   assert.equal(ratioText("1", "4"), "0.2"); // 2.5 tenths rounds half to even
   assert.equal(ratioText("3", "4"), "0.8"); // 7.5 tenths rounds half to even
-  assert.equal(runwayText({ status: "unbounded", numerator: null, denominator: null }), "Not limited: current net burn is zero or negative");
+  assert.equal(runwayText({ status: "unbounded", numerator: null, denominator: null }), "No current net burn, so no number of months");
   assert.equal(runwayText(undefined), "Not in this artifact");
 });
 
@@ -113,12 +113,12 @@ test("zero notes include equality, opening-date crossings say so and an unlisted
   assert.equal(crossingNotes(synthetic)[0].text, "Balance first fell below the threshold on 2027-01-10.");
 });
 
-test("figure sources state the balance rule and say when a runway is unbounded or missing", () => {
+test("figure sources state the balance rule and say when there is no current net burn or no runway", () => {
   const rows = figureSources(synthetic, "50000");
   assert.deepEqual(rows.map((row) => row.exact), ["40000 minor units", "100000 ÷ 30000", "2027-01-10", "No date: not reached in the horizon"]);
   assert.match(rows[2].rule, /First recorded balance strictly below the USD 500\.00 threshold\..*after each day's postings, not only month ends/);
   assert.match(rows[3].rule, /at or below zero/);
-  assert.match(figureSources({ ...synthetic, staticRunway: { status: "unbounded", numerator: null, denominator: null } })[1].exact, /^Unbounded/);
+  assert.match(figureSources({ ...synthetic, staticRunway: { status: "unbounded", numerator: null, denominator: null } })[1].exact, /^No current net burn/);
   const older = figureSources({ ...synthetic, staticRunway: undefined })[1];
   assert.deepEqual([older.fields, older.exact], [[], "Not in this artifact"]);
 });

@@ -6,7 +6,8 @@ import { INVENTORY } from "./inventory.ts";
 import { ALLOWED_USE_TOO, EXAMPLE_NOTE, NO_CHECKER, NO_DATA, modelAnswers } from "./model-answers.ts";
 import { openingChoice, periodsOf, scalesOf, selectRows } from "./model-chart.ts";
 import { askForChart, exampleRequests, proposeView, stem } from "./model-chart-request.ts";
-import { MAINTAINER, MAINTAINER_MEANS, NO_CONTRIBUTORS, NO_REGISTER_OWNER, measureGlance } from "./model-measure.ts";
+import { MAINTAINER, MAINTAINER_MEANS, NO_CONTRIBUTORS, measureGlance, registerOwnerSentence } from "./model-measure.ts";
+import { MODEL_EVIDENCE_REGISTER } from "./model-evidence.ts";
 import { MODEL_PARTS, partAnchor, withoutReferences } from "./model-page-parts.ts";
 import { INTENDED, fieldUnit, loadModelPage, modelActions } from "./model-page-view.ts";
 import { entryName, otherVersionNote, plainText } from "./model-record.ts";
@@ -193,7 +194,7 @@ test("every fixed answer stands word for word in the record, the measures or the
     }
     // The maintainer is GeFi, and the register entry without an owner stays in the answer.
     const { texts: people } = answers.find(({ id }) => id === "people");
-    for (const sentence of [MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER, NO_CONTRIBUTORS, NO_CHECKER]) assert.ok(people.includes(sentence), `${at}: ${sentence}`);
+    for (const sentence of [MAINTAINER, MAINTAINER_MEANS, registerOwnerSentence(MODEL_EVIDENCE_REGISTER.models.find(({ experimentId }) => experimentId === record.id)), NO_CONTRIBUTORS, NO_CHECKER]) assert.ok(people.includes(sentence), `${at}: ${sentence}`);
     // Failed and inconclusive tests stand beside the closed question, and each is named in the answer.
     const tested = answers.find(({ id }) => id === "tested");
     assert.equal(tested.open, answer.tests, at);

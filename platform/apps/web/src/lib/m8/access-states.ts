@@ -4,6 +4,7 @@
  * the page where the state appears; it shows whatever the current answer is and never forces a state.
  */
 import { missingState } from "./missing-object.ts";
+import { joinProblem } from "./join.ts";
 import { signInHref } from "./organization-sign-in.ts";
 import { accessMessage } from "./workspace-access-state.ts";
 import { workspaceProjectHref } from "./workspace-project-link.ts";
@@ -44,6 +45,12 @@ export const ACCESS_STATES: readonly AccessStateRow[] = [
   row("Session expired", firstSentence(accessMessage({ kind: "expired", hint: null })),
     "The sign-in ended after an earlier successful check", "Any workspace page", "Sign in again; return to the same address",
     "current", ACCESS_HREF),
+  row("Session closed", firstSentence(accessMessage({ kind: "session_revoked", hint: null })),
+    "The access service no longer accepts this session; it does not say why", "Any workspace page", "Sign in again; ask your administrator if that is refused",
+    "current", ACCESS_HREF),
+  row("Multi-factor sign-in missing", firstSentence(accessMessage({ kind: "mfa_required", hint: null })),
+    "The organization requires a second factor and this sign-in did not show one", "Any workspace page",
+    "Turn on multi-factor sign-in with your identity provider, then sign in again", "current", ACCESS_HREF),
   row("No membership", firstSentence(accessMessage({ kind: "denied" })),
     "Signed in, but the organization has given no workspace membership", "Organization entry",
     "Ask your organization administrator; request access", "current", ACCESS_HREF),
@@ -56,9 +63,9 @@ export const ACCESS_STATES: readonly AccessStateRow[] = [
   row("Grant removed", firstSentence(accessMessage({ kind: "revoked", hint: EXAMPLE_PROJECT, projectCount: 0, cause: "grant" })),
     "Project in the address is absent from the answer", "Project access, selected run", "Choose another project; ask the owner",
     "current", projectAccess),
-  row("Invitation expired", "Invitation expired. No access was granted.",
-    "Not reported by the access service yet", "Organization entry, once reported", "Ask the project owner for a new invitation",
-    "needs-owner-api", null),
+  row("Invitation expired", firstSentence(joinProblem("invitation_expired") ?? ""),
+    "The invitation is more than 7 days old", "Invitation page, after signing in with Google", "Ask the person who invited you for a new one",
+    "current", "/join"),
   row("Missing profile", "Finish your profile to continue.",
     "Not reported by the access service yet", "Organization entry, once reported", "Complete the profile your organization requires",
     "needs-owner-api", null),
@@ -70,6 +77,9 @@ export const ACCESS_STATES: readonly AccessStateRow[] = [
     "current", projectAccess),
   row("Service unavailable", firstSentence(accessMessage({ kind: "unavailable", hint: null })),
     "Any other failure or no answer", "Any workspace page", "Check again; nothing was changed",
+    "current", ACCESS_HREF),
+  row("Sign-in not checked", firstSentence(accessMessage({ kind: "identity_unavailable", hint: null })),
+    "The identity service did not answer", "Any workspace page", "Check again in a few minutes; nothing was decided",
     "current", ACCESS_HREF),
   row("Offline", firstSentence(accessMessage({ kind: "offline", hint: null, checkedAt: null })),
     "Browser reports no connection", "Any page", "Keep reading loaded pages; retry when online",

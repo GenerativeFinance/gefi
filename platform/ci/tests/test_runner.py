@@ -157,7 +157,8 @@ class RunnerTests(unittest.TestCase):
     def test_postgres_phase_cannot_disappear_from_reports(self):
         def one_phase(command, *, env, timeout):
             directory = Path(env["GEFI_POSTGRES_REPORT_DIR"])
-            for name, suite in run.POSTGRES_SUITES.items():
+            # Two scripts run at a time, so each writes its own reports only, as the real ones do.
+            for name, suite in run.POSTGRES_FIXTURES[command[-1].removeprefix("scripts/")].items():
                 if name == "postgres-restore":
                     continue
                 (directory / f"{name}.json").write_text(json.dumps({
@@ -466,6 +467,90 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual([check["name"] for check in checks if check["status"] == "failed"],
                          ["python-fl-mechanism-tests", "python-lp-treasury-declaration-tests"])
 
+    def test_a_suite_in_parts_runs_every_file_once_and_adds_the_counts(self):
+        case = "import unittest\nclass T(unittest.TestCase):\n    def test_a(self): %s\n    def test_b(self): pass\n"
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for name in ("test_big_1.py", "test_big_2.py", "test_other.py"):
+                (folder / name).write_text(case % "pass")
+            log = []
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(6, 6)))
+            self.assertEqual("".join(log).count("test_a ("), 3)
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), ("test_other.py",), ("test_big_1.py",)), (0, run.counts(4, 4)))
+            # More of the other files than there are parts for them: each still runs once, and a fault in any of them counts.
+            more = [f"test_more_{number}.py" for number in range(11)]
+            for name in more:
+                (folder / name).write_text(case % "pass")
+            log = []
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(28, 28)))
+            for name in (*more, "test_other.py", "test_big_1.py", "test_big_2.py"):
+                self.assertEqual("".join(log).count(f"test_a ({name[:-3]}."), 1, name)
+            (folder / more[-1]).write_text(case % "self.fail()")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(28, 27, 1)))
+            for name in more:
+                (folder / name).unlink()
+            (folder / "test_big_2.py").write_text(case % "self.fail()")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(6, 5, 1)))
+            # A file that defines no test may not disappear among the others.
+            (folder / "test_big_2.py").write_text("")
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",))[1], run.counts(0, 0))
+
+    def test_two_suites_in_parts_share_one_process_limit(self):
+        lock, running, most, order = threading.Lock(), 0, 0, []
+
+        def execute(command, *_, **__):
+            nonlocal running, most
+            report, folder, excluded = Path(command[3]), Path(command[4]), json.loads(command[6])
+            with lock:
+                running, most = running + 1, max(most, running + 1)
+                order.append((folder.name, sorted({path.name for path in folder.glob("test_*.py")} - set(excluded))))
+            time.sleep(0.05)
+            with lock:
+                running -= 1
+            report.write_text(json.dumps(run.counts(1, 1)))
+            return 0, ""
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(run, "execute", side_effect=execute):
+            folders = [Path(directory) / name for name in ("one", "two")]
+            for folder in folders:
+                folder.mkdir()
+                for name in ("test_a.py", "test_b.py", "test_c.py", "test_d.py", "test_slow_1.py", "test_slow_2.py"):
+                    (folder / name).write_text("")
+            suites = [threading.Thread(target=run.run_python_suite, args=(folder, "test_*.py", (), (), ("test_slow_*.py",))) for folder in folders]
+            for suite in suites:
+                suite.start()
+            for suite in suites:
+                suite.join()
+        self.assertEqual(most, run.PYTHON_PROCESS_LIMIT)
+        for folder in ("one", "two"):
+            parts = [files for name, files in order if name == folder]
+            self.assertEqual(sorted(name for files in parts for name in files),
+                             ["test_a.py", "test_b.py", "test_c.py", "test_d.py", "test_slow_1.py", "test_slow_2.py"])
+
+    def test_the_slow_files_of_a_suite_start_first(self):
+        started = []
+
+        def execute(command, *_, **__):
+            started.append(set(path.name for path in Path(command[4]).glob("test_*.py")) - set(json.loads(command[6])))
+            Path(command[3]).write_text(json.dumps(run.counts(1, 1)))
+            return 0, ""
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(run, "execute", side_effect=execute), \
+                patch.object(run, "PYTHON_PROCESS_LIMIT", 1):
+            for name in ("test_a.py", "test_b.py", "test_slow_1.py", "test_slow_2.py"):
+                (Path(directory) / name).write_text("")
+            run.run_python_suite(Path(directory), "test_*.py", (), (), ("test_slow_*.py",))
+        self.assertEqual(started, [{"test_slow_1.py"}, {"test_slow_2.py"}, {"test_a.py"}, {"test_b.py"}])
+
+    def test_the_slow_files_named_for_the_lane_exist(self):
+        with patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))) as suite, patch.object(run, "write_report", return_value=0):
+            run.python_tests()
+        named = {call.args[0]: call.args[4] for call in suite.call_args_list if len(call.args) > 4}
+        self.assertEqual({folder.relative_to(run.ROOT).as_posix() for folder in named}, {"ci/tests", "evaluation/tests"})
+        for folder, patterns in named.items():
+            for pattern in patterns:
+                self.assertTrue(list(folder.glob(pattern)), pattern)
+
     def test_output_of_suites_running_together_is_not_interleaved(self):
         lines = []
 
@@ -500,6 +585,7 @@ class RunnerTests(unittest.TestCase):
             "test_fund_cash_dispersion_declaration.py": (engine, engine / "tests"),
             "test_lp_treasury_declaration.py": (engine,),
             "test_s11_version_declarations.py": (engine, engine / "tests"),
+            "test_tax_residency_110.py": (engine, engine / "tests"),
             "test_gfm12_decision_authority_110.py": (engine, engine / "tests"),
             "test_vol_arb_width_declaration.py": (engine, engine / "tests"),
         }
@@ -514,6 +600,7 @@ class RunnerTests(unittest.TestCase):
         names = [row["name"] for row in report.call_args.args[1]]
         for check in ("python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
                       "python-s11-version-declaration-tests",
+                      "python-tax-residency-110-declaration-tests",
                       "python-gfm12-decision-authority-declaration-tests",
                       "python-vol-arb-width-declaration-tests"):
             self.assertEqual(names.count(check), 1)
@@ -527,6 +614,7 @@ class RunnerTests(unittest.TestCase):
                        "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                        "python-study-execution-declaration-tests", "python-fund-cash-dispersion-declaration-tests",
                        "python-lp-treasury-declaration-tests", "python-s11-version-declaration-tests",
+                       "python-tax-residency-110-declaration-tests",
                        "python-gfm12-decision-authority-declaration-tests",
                        "python-vol-arb-width-declaration-tests")
         for name in suite_names:

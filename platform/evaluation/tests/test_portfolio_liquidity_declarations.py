@@ -3,10 +3,13 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services/quant-engine/tests"))
+import build_liquidity_example
 from liquidity_reference import run_liquidity_reference
 from portfolio_optimiser_reference import run_portfolio_reference
 from gefi_quant.cash import NumericalError
@@ -119,3 +122,15 @@ class PortfolioAndLiquidityDeclarations(unittest.TestCase):
         relief = {**base, "scenario": {**base["scenario"], "outflowMultiplier": "0.5"}}
         with self.assertRaisesRegex(NumericalError, "STRESS_COEFFICIENT"):
             liquidity_stress(relief)
+
+    def test_the_liquidity_example_is_current_valid_and_adds_up_by_hand(self):
+        example = json.loads(build_liquidity_example.FILE.read_text())
+        self.assertEqual(example, build_liquidity_example.example())
+        declaration = read_declaration("liquidity-stress-1.0.0")
+        for name in ("input", "output"):
+            Draft202012Validator(declaration[f"{name}Schema"], format_checker=FormatChecker()).validate(example[name])
+        out = example["output"]
+        # 500 000 - 275 000 payroll + 320 000 customers + 152 000 bill + 100 000 escrow - 385 000 suppliers, in dollars.
+        closing = {row["date"]: row["free"]["closingMinor"] for row in out["periods"]}
+        self.assertEqual([closing[f"2027-01-{day:02d}"] for day in (5, 6, 7, 8, 13)], ["50000000", "22500000", "54500000", "41200000", "41200000"])
+        self.assertEqual((out["computationStatus"], out["daysCovered"], out["closingRestrictedMinor"]), ("computed_provisional", 10, "0"))

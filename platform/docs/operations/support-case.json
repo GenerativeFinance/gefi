@@ -1,0 +1,92 @@
+{
+ "schema": "gefi.support-case-contract/v1",
+ "status": "draft for owner approval (#2334). It names no channel, person, hours or target.",
+ "topics": {
+  "access": "support",
+  "calculation": "support",
+  "evidence": "support",
+  "incident": "docs/operations/incident-response.md",
+  "privacy": "the person who handles privacy requests (#1253, not named yet)",
+  "commercial": "the owner",
+  "security": "docs/operations/incident-response.md"
+ },
+ "severities": [
+  "normal",
+  "blocking",
+  "deadline_at_risk"
+ ],
+ "findings": [
+  "product_defect",
+  "usage_clarification",
+  "input_withdrawn",
+  "inconclusive"
+ ],
+ "stages": [
+  "sign_in",
+  "admission",
+  "queue",
+  "calculation",
+  "storage",
+  "review",
+  "export"
+ ],
+ "codes": [
+  "approved_revision_required",
+  "auth_unavailable",
+  "calculation_input_invalid",
+  "cash_artifact_integrity_failed",
+  "cash_dataset_rights_unavailable",
+  "cash_identity_revoked",
+  "cash_output_unavailable",
+  "cash_use_not_authorized",
+  "conflict",
+  "database_busy",
+  "dataset_policy_integrity_failed",
+  "dataset_use_denied",
+  "evidence_integrity_unavailable",
+  "idempotency_conflict",
+  "not_found",
+  "payload_too_large",
+  "project_access_unavailable",
+  "request_too_large",
+  "run_erased",
+  "runner_or_output_admission_failed",
+  "session_required",
+  "too_many_requests",
+  "unauthorized",
+  "validation_failed",
+  "valuation_integrity_unavailable",
+  "valuation_output_identity_mismatch",
+  "valuation_output_recorded",
+  "valuation_producer_or_artifact_validation_failed",
+  "valuation_request_cancelled",
+  "valuation_runtime_unavailable",
+  "verified_identity_required",
+  "version_conflict",
+  "workspace_changed"
+ ],
+ "modelVersions": [
+  "startup-1.0.0",
+  "startup-1_0_0",
+  "vc-valuation-1.0.0",
+  "vc-valuation-1_0_0",
+  "runway-1.0.0",
+  "runway-1_0_0"
+ ],
+ "dataRightsGuide": "docs/financial/dataset-rights.md",
+ "messages": {
+  "received": "We have your report. A person is looking at it. Your result and its record have not been changed.",
+  "reopened": "We have opened your report again. A person is looking at it. Your result and its record have not been changed.",
+  "product_defect": "We found an error on our side that affects this result. Do not rely on it. The original stays in your project, and a corrected result will be linked to it.",
+  "usage_clarification": "We checked the result against its recorded inputs, and it follows from them. A person will explain which input gives the difference. The result has not been changed.",
+  "input_withdrawn": "An input of this result has been withdrawn. Do not use the result for a new decision. The original stays in your project as a record.",
+  "inconclusive": "We could not yet show whether the result is right or wrong. Do not rely on it until we write again. It has not been changed.",
+  "resolved": "We think this report is resolved. Please confirm it, or open it again if it is not."
+ },
+ "openDecisions": [
+  "The support channel, and proof that a person reads it (#1282)",
+  "The first person and the backup",
+  "Service hours, coverage and targets",
+  "Who handles privacy requests (#1253)"
+ ]
+}

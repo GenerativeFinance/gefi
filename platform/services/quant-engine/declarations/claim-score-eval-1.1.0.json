@@ -1,0 +1,1353 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-claim-fraud-vision",
+  "experimentId": "GF-M12",
+  "issue": 125,
+  "producer": {
+    "version": "claim-score-eval-1.1.0",
+    "modelVersionId": "claim-score-eval-1_1_0",
+    "module": "gefi_quant.claim_score_eval_110",
+    "entry": "gefi_quant.claim_score_eval_110.evaluate_claim_scores_110",
+    "path": "services/quant-engine/gefi_quant/claim_score_eval_110.py",
+    "sha256": "0caac9659faa18e802b49827163cb0723a934fd93a27446dce021bcf57646ac7",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/claim_anomaly.py",
+        "sha256": "6298bafdb39775c26bf2f50f7e5399d8cee17a5d132ffa51ef68692476d71101"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/claim_score_eval.py",
+        "sha256": "93b3efa08243d9cc8ff1cd7504d7de376d0a3a52e592cd37f96d8f7f5d6dcacd"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "operationScope": "external_claim_image_score_evaluation",
+  "units": {
+    "score": "decimal string in [0,1]; higher is more suspicious",
+    "timestamps": "UTC YYYY-MM-DDTHH:MM:SSZ",
+    "nearDuplicateThreshold": "differing bits, 0 to hashBits/4",
+    "referralBudgets": "integer number of referred test records",
+    "rates": "exact {numerator, denominator} ratios, including average precision, Brier score and calibration error"
+  },
+  "horizon": {
+    "asOf": "One asOf per call. A label dated after it is counted and not used, in both partitions.",
+    "limits": "1 to 2000 records, 1 to 100 reliability bins, 1 to 50 referral budgets and 1 to 50 buckets of each kind."
+  },
+  "rounding": "None. Every metric is an exact ratio.",
+  "missingValues": {
+    "score": "A test record with an admitted label and a null score is an abstention. It is counted and left out of every metric.",
+    "label": "A null or late label is counted and left out.",
+    "hashOrDevice": "A null hash or device leaves the split unverified. Metrics are still computed and splitVerified is false.",
+    "rates": "A rate with a zero denominator is null. Average precision is null when no evaluated record is positive."
+  },
+  "refusals": {
+    "typed": "Invalid input raises a NumericalError with a code and a field. errors.codes lists every code this entry can raise.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no metric. The other input fields are not validated in that case.",
+    "splitLeakage": "A claimant, device or near-duplicate image in both partitions is not an error. The result has evaluationStatus blocked_split_leakage and metrics null."
+  },
+  "permittedUse": [
+    "Evaluate scores supplied by an external claim-image model against investigator labels, for a reviewer of that model, on synthetic or permitted research records."
+  ],
+  "prohibitedUses": [
+    "Denying a claim, finding fraud or scoring a claimant on the result.",
+    "Choosing an operating threshold, or accepting a model or hash for use, on these figures. No acceptance threshold is registered.",
+    "Use on real claims, images or claimant data without separate authorization."
+  ],
+  "limitations": [
+    "Scores come from an external model that is not run, versioned or verified here; only the declared source identity is echoed.",
+    "Image-quality and capture-source buckets are caller-declared; no image is decoded or graded.",
+    "Labels are investigator outcomes and may be incomplete or biased toward previously referred claims.",
+    "Abstentions (null test scores) are excluded, which can bias every metric.",
+    "The split check compares claimId as supplied. The same claim under two ids is not found.",
+    "The split check does not compare time. Training records may be later than test records.",
+    "Several test images of one claim or claimant are counted as separate records."
+  ],
+  "errors": {
+    "codes": {
+      "ASSURANCE_POLICY": "requestedAssurance is not an allowed value.",
+      "BUCKET_COUNT": "A bucket list does not have 1 to 50 entries.",
+      "DECIMAL_RANGE": "A decimal is larger than 1000000 in size.",
+      "DUPLICATE_BUCKET": "A bucket is declared twice.",
+      "DUPLICATE_RECORD_ID": "Two records have the same id.",
+      "INPUT_FIELDS": "An object is missing a field, has an unknown field, or is not an object.",
+      "INVALID_BUDGET": "referralBudgets is not a list of 1 to 50 distinct integers from 1 to 2000.",
+      "INVALID_DECIMAL": "A decimal is not a plain decimal string with at most 12 decimal places.",
+      "INVALID_HASH": "A hash is not a lowercase hex string of hashBits/4 characters.",
+      "INVALID_HASH_BITS": "hashBits is not 64, 128 or 256.",
+      "INVALID_ID": "An id is not 1 to 128 letters, digits or _ . : - characters.",
+      "INVALID_INTEGER": "An integer setting has the wrong type or is out of range.",
+      "INVALID_JSON_INPUT": "The input holds a value JSON cannot represent, such as NaN.",
+      "INVALID_LABEL": "A label is missing, unknown, repeated or of the wrong type.",
+      "INVALID_PARTITION": "A partition is not train or test.",
+      "INVALID_TIMESTAMP": "A timestamp is not a real UTC time written YYYY-MM-DDTHH:MM:SSZ.",
+      "LABEL_TIME_REQUIRED": "A labelled record has no labelledAt.",
+      "LABEL_TIME_WITHOUT_LABEL": "A record has labelledAt but no label.",
+      "RECORD_COUNT": "A list is not a list or has too few or too many records.",
+      "SCORE_RANGE": "A score is outside 0 to 1.",
+      "UNKNOWN_BUCKET": "A record names an undeclared bucket."
+    }
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_claim_score_eval_110.py",
+      "evaluation/tests/test_claim_score_eval_110_declaration.py"
+    ],
+    "retainedStudies": []
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "timestamp": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+      },
+      "unit": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "records",
+      "scoreSource",
+      "asOf",
+      "hashBits",
+      "nearDuplicateThreshold",
+      "imageQualityBuckets",
+      "captureSourceBuckets",
+      "reliabilityBins",
+      "referralBudgets",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "records": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "claimId",
+            "claimantId",
+            "deviceId",
+            "perceptualHash",
+            "partition",
+            "score",
+            "label",
+            "labelledAt",
+            "imageQuality",
+            "captureSource"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "claimId": {
+              "$ref": "#/$defs/id"
+            },
+            "claimantId": {
+              "$ref": "#/$defs/id"
+            },
+            "deviceId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "perceptualHash": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{16}|[0-9a-f]{32}|[0-9a-f]{64})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "partition": {
+              "enum": [
+                "train",
+                "test"
+              ]
+            },
+            "score": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/unit"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "label": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "labelledAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "imageQuality": {
+              "$ref": "#/$defs/id"
+            },
+            "captureSource": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      },
+      "scoreSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "modelId",
+          "modelVersion"
+        ],
+        "properties": {
+          "modelId": {
+            "$ref": "#/$defs/id"
+          },
+          "modelVersion": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "asOf": {
+        "$ref": "#/$defs/timestamp"
+      },
+      "hashBits": {
+        "enum": [
+          64,
+          128,
+          256
+        ]
+      },
+      "nearDuplicateThreshold": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 64
+      },
+      "imageQualityBuckets": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "$ref": "#/$defs/id"
+        },
+        "uniqueItems": true
+      },
+      "captureSourceBuckets": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "$ref": "#/$defs/id"
+        },
+        "uniqueItems": true
+      },
+      "reliabilityBins": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "referralBudgets": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "uniqueItems": true
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "rate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "signed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "stratum": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "count",
+          "positives",
+          "prevalence",
+          "averagePrecision",
+          "brier"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+          },
+          "positives": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+          },
+          "prevalence": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "averagePrecision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brier": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "timestamp": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "decisionAuthority",
+          "thresholds",
+          "limitations",
+          "notClaimed",
+          "asOf",
+          "scoreSource",
+          "splitCheck",
+          "counts",
+          "evaluationStatus",
+          "splitVerified",
+          "metrics",
+          "baseline",
+          "robustnessStrata"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-score-eval-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "scores": "caller-supplied decimals in [0, 1], higher = more suspicious; not verified as probabilities",
+              "labels": "boolean investigator labels (true = confirmed anomaly worth review), admitted by labelledAt",
+              "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ",
+              "budgets": "integer number of referred test records",
+              "rates": "exact {numerator, denominator}; null when undefined",
+              "brier": "mean squared error of score against label in [0, 1] (exact ratio)"
+            }
+          },
+          "rules": {
+            "const": {
+              "splitCheck": "slice-1 check_split_leakage over all records (claimant, non-null device, train/test hash distance <= nearDuplicateThreshold); leakage_detected -> no metrics are computed (evaluationStatus blocked_split_leakage); unverified_missing_metadata -> metrics computed and marked splitVerified false",
+              "labelAdmission": "label admitted iff label is not null and labelledAt <= asOf; later or missing labels are counted and excluded",
+              "evaluationSet": "test partition records with an admitted label and a non-null score; null test scores are abstentions, counted and excluded (exclusion can bias metrics)",
+              "averagePrecision": "distinct scores descending as thresholds (ties form one step); AP = sum over thresholds of (recall_k - recall_{k-1}) * precision_k; null if no positive",
+              "prCurve": "one point per distinct score threshold: refer iff score >= threshold",
+              "brier": "mean of (score - label)^2 over the evaluation set",
+              "reliability": "B equal-width bins on [0, 1]; bin = min(floor(score*B), B-1); per bin count, mean score, observed positive rate, gap = observed - mean score; ECE = sum count/n * |gap|",
+              "referralBudget": "refer the top k by score descending, ties broken by record id ascending (tiesAtCut reported); k clipped to the evaluation-set size; precision, recall and false-investigation rate FP/(FP+TN)",
+              "baseline": "train_prevalence_baseline: constant score = positive rate of admitted train labels (no test label used); its AP equals test prevalence and its Brier is mean (p - label)^2",
+              "strata": "evaluation set split by declared imageQuality and captureSource buckets; per bucket count, positives, AP and Brier; empty buckets are listed",
+              "claimHoldout": "a claim with records in both partitions is leakage; its ids are listed in splitCheck.sharedClaimIds"
+            }
+          },
+          "decisionAuthority": {
+            "const": "human_investigator"
+          },
+          "thresholds": {
+            "const": "none declared; acceptance thresholds must be preregistered before a statistical run"
+          },
+          "limitations": {
+            "const": [
+              "Scores come from an external model that is not run, versioned or verified here; only the declared source identity is echoed.",
+              "Image-quality and capture-source buckets are caller-declared; no image is decoded or graded.",
+              "Labels are investigator outcomes and may be incomplete or biased toward previously referred claims.",
+              "Abstentions (null test scores) are excluded, which can bias every metric."
+            ]
+          },
+          "notClaimed": {
+            "const": "no model training, recalibration or threshold selection, no fraud determination, no localisation quality, no predictive utility beyond the supplied holdout; experiment GF-M12 is not_run"
+          },
+          "asOf": {
+            "$ref": "#/$defs/timestamp"
+          },
+          "scoreSource": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "modelId",
+              "modelVersion",
+              "status"
+            ],
+            "properties": {
+              "modelId": {
+                "$ref": "#/$defs/id"
+              },
+              "modelVersion": {
+                "$ref": "#/$defs/id"
+              },
+              "status": {
+                "const": "external_scores_taken_as_supplied_not_run_here"
+              }
+            }
+          },
+          "splitCheck": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "trainImages",
+              "testImages",
+              "nearDuplicatePairs",
+              "sharedClaimantIds",
+              "sharedDeviceIds",
+              "imagesMissingHash",
+              "imagesMissingDevice",
+              "guardVersion",
+              "sharedClaimIds"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "clean",
+                  "unverified_missing_metadata"
+                ]
+              },
+              "trainImages": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "testImages": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "nearDuplicatePairs": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 1000000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "trainImageId",
+                    "testImageId",
+                    "hammingDistance"
+                  ],
+                  "properties": {
+                    "trainImageId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "testImageId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "hammingDistance": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 64
+                    }
+                  }
+                }
+              },
+              "sharedClaimantIds": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "sharedDeviceIds": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "imagesMissingHash": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "imagesMissingDevice": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "guardVersion": {
+                "const": "claim-anomaly-1.0.0"
+              },
+              "sharedClaimIds": {
+                "type": "array",
+                "maxItems": 0,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "testRecords",
+              "testLabelsWithheldOrMissing",
+              "testAbstentions",
+              "evaluated"
+            ],
+            "properties": {
+              "testRecords": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "testLabelsWithheldOrMissing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "testAbstentions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "evaluated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
+          },
+          "evaluationStatus": {
+            "enum": [
+              "evaluated",
+              "no_evaluable_records"
+            ]
+          },
+          "splitVerified": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "count",
+              "positives",
+              "prevalence",
+              "averagePrecision",
+              "prCurve",
+              "brier",
+              "reliability",
+              "referralBudgets"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "positives": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "prevalence": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "averagePrecision": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "prCurve": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "threshold",
+                    "truePositive",
+                    "falsePositive",
+                    "precision",
+                    "recall"
+                  ],
+                  "properties": {
+                    "threshold": {
+                      "$ref": "#/$defs/rate"
+                    },
+                    "truePositive": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2000
+                    },
+                    "falsePositive": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2000
+                    },
+                    "precision": {
+                      "$ref": "#/$defs/rate"
+                    },
+                    "recall": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/rate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "brier": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reliability": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bins",
+                  "table",
+                  "expectedCalibrationError"
+                ],
+                "properties": {
+                  "bins": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "table": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "bin",
+                            "lower",
+                            "upper",
+                            "count",
+                            "meanScore",
+                            "observedRate",
+                            "gap"
+                          ],
+                          "properties": {
+                            "bin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 99
+                            },
+                            "lower": {
+                              "$ref": "#/$defs/rate"
+                            },
+                            "upper": {
+                              "$ref": "#/$defs/rate"
+                            },
+                            "count": {
+                              "const": 0
+                            },
+                            "meanScore": {
+                              "type": "null"
+                            },
+                            "observedRate": {
+                              "type": "null"
+                            },
+                            "gap": {
+                              "type": "null"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "bin",
+                            "lower",
+                            "upper",
+                            "count",
+                            "meanScore",
+                            "observedRate",
+                            "gap"
+                          ],
+                          "properties": {
+                            "bin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 99
+                            },
+                            "lower": {
+                              "$ref": "#/$defs/rate"
+                            },
+                            "upper": {
+                              "$ref": "#/$defs/rate"
+                            },
+                            "count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2000
+                            },
+                            "meanScore": {
+                              "$ref": "#/$defs/rate"
+                            },
+                            "observedRate": {
+                              "$ref": "#/$defs/rate"
+                            },
+                            "gap": {
+                              "$ref": "#/$defs/signed"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "expectedCalibrationError": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/rate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "referralBudgets": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "budget",
+                    "effectiveBudget",
+                    "truePositive",
+                    "falsePositive",
+                    "precision",
+                    "recall",
+                    "falseInvestigationRate",
+                    "tiesAtCut"
+                  ],
+                  "properties": {
+                    "budget": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2000
+                    },
+                    "effectiveBudget": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2000
+                    },
+                    "truePositive": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2000
+                    },
+                    "falsePositive": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2000
+                    },
+                    "precision": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/rate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "recall": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/rate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "falseInvestigationRate": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/rate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tiesAtCut": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2000
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "baseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "trainLabelledRecords",
+              "constantScore",
+              "averagePrecision",
+              "brier"
+            ],
+            "properties": {
+              "rule": {
+                "const": "train_prevalence_baseline"
+              },
+              "trainLabelledRecords": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "constantScore": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "averagePrecision": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "brier": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "robustnessStrata": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "imageQuality",
+              "captureSource"
+            ],
+            "properties": {
+              "imageQuality": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 50,
+                "propertyNames": {
+                  "$ref": "#/$defs/id"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/stratum"
+                }
+              },
+              "captureSource": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 50,
+                "propertyNames": {
+                  "$ref": "#/$defs/id"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/stratum"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "decisionAuthority",
+          "thresholds",
+          "limitations",
+          "notClaimed",
+          "asOf",
+          "scoreSource",
+          "splitCheck",
+          "counts",
+          "evaluationStatus",
+          "splitVerified",
+          "metrics"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-score-eval-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "scores": "caller-supplied decimals in [0, 1], higher = more suspicious; not verified as probabilities",
+              "labels": "boolean investigator labels (true = confirmed anomaly worth review), admitted by labelledAt",
+              "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ",
+              "budgets": "integer number of referred test records",
+              "rates": "exact {numerator, denominator}; null when undefined",
+              "brier": "mean squared error of score against label in [0, 1] (exact ratio)"
+            }
+          },
+          "rules": {
+            "const": {
+              "splitCheck": "slice-1 check_split_leakage over all records (claimant, non-null device, train/test hash distance <= nearDuplicateThreshold); leakage_detected -> no metrics are computed (evaluationStatus blocked_split_leakage); unverified_missing_metadata -> metrics computed and marked splitVerified false",
+              "labelAdmission": "label admitted iff label is not null and labelledAt <= asOf; later or missing labels are counted and excluded",
+              "evaluationSet": "test partition records with an admitted label and a non-null score; null test scores are abstentions, counted and excluded (exclusion can bias metrics)",
+              "averagePrecision": "distinct scores descending as thresholds (ties form one step); AP = sum over thresholds of (recall_k - recall_{k-1}) * precision_k; null if no positive",
+              "prCurve": "one point per distinct score threshold: refer iff score >= threshold",
+              "brier": "mean of (score - label)^2 over the evaluation set",
+              "reliability": "B equal-width bins on [0, 1]; bin = min(floor(score*B), B-1); per bin count, mean score, observed positive rate, gap = observed - mean score; ECE = sum count/n * |gap|",
+              "referralBudget": "refer the top k by score descending, ties broken by record id ascending (tiesAtCut reported); k clipped to the evaluation-set size; precision, recall and false-investigation rate FP/(FP+TN)",
+              "baseline": "train_prevalence_baseline: constant score = positive rate of admitted train labels (no test label used); its AP equals test prevalence and its Brier is mean (p - label)^2",
+              "strata": "evaluation set split by declared imageQuality and captureSource buckets; per bucket count, positives, AP and Brier; empty buckets are listed",
+              "claimHoldout": "a claim with records in both partitions is leakage; its ids are listed in splitCheck.sharedClaimIds"
+            }
+          },
+          "decisionAuthority": {
+            "const": "human_investigator"
+          },
+          "thresholds": {
+            "const": "none declared; acceptance thresholds must be preregistered before a statistical run"
+          },
+          "limitations": {
+            "const": [
+              "Scores come from an external model that is not run, versioned or verified here; only the declared source identity is echoed.",
+              "Image-quality and capture-source buckets are caller-declared; no image is decoded or graded.",
+              "Labels are investigator outcomes and may be incomplete or biased toward previously referred claims.",
+              "Abstentions (null test scores) are excluded, which can bias every metric."
+            ]
+          },
+          "notClaimed": {
+            "const": "no model training, recalibration or threshold selection, no fraud determination, no localisation quality, no predictive utility beyond the supplied holdout; experiment GF-M12 is not_run"
+          },
+          "asOf": {
+            "$ref": "#/$defs/timestamp"
+          },
+          "scoreSource": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "modelId",
+              "modelVersion",
+              "status"
+            ],
+            "properties": {
+              "modelId": {
+                "$ref": "#/$defs/id"
+              },
+              "modelVersion": {
+                "$ref": "#/$defs/id"
+              },
+              "status": {
+                "const": "external_scores_taken_as_supplied_not_run_here"
+              }
+            }
+          },
+          "splitCheck": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "trainImages",
+              "testImages",
+              "nearDuplicatePairs",
+              "sharedClaimantIds",
+              "sharedDeviceIds",
+              "imagesMissingHash",
+              "imagesMissingDevice",
+              "guardVersion",
+              "sharedClaimIds"
+            ],
+            "properties": {
+              "status": {
+                "const": "leakage_detected"
+              },
+              "trainImages": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "testImages": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "nearDuplicatePairs": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 1000000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "trainImageId",
+                    "testImageId",
+                    "hammingDistance"
+                  ],
+                  "properties": {
+                    "trainImageId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "testImageId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "hammingDistance": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 64
+                    }
+                  }
+                }
+              },
+              "sharedClaimantIds": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "sharedDeviceIds": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "imagesMissingHash": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "imagesMissingDevice": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              },
+              "guardVersion": {
+                "const": "claim-anomaly-1.0.0"
+              },
+              "sharedClaimIds": {
+                "type": "array",
+                "maxItems": 2000,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "testRecords",
+              "testLabelsWithheldOrMissing",
+              "testAbstentions",
+              "evaluated"
+            ],
+            "properties": {
+              "testRecords": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "testLabelsWithheldOrMissing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "testAbstentions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "evaluated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
+          },
+          "evaluationStatus": {
+            "const": "blocked_split_leakage"
+          },
+          "splitVerified": {
+            "const": false
+          },
+          "metrics": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-score-eval-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

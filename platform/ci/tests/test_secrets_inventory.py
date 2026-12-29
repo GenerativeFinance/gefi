@@ -29,6 +29,18 @@ class SecretsInventoryTests(unittest.TestCase):
         missing = {n for n in names if f"`{n}`" not in self.text}
         self.assertEqual(missing, set())
 
+    def test_every_credential_and_address_the_services_read_is_listed(self):
+        read = r"""(?:\benv(?:iron)?(?:\.get)?(?:\.|\(|\[)\s*["']?|getenv\(["']|env::var\(["'])([A-Z][A-Z0-9_]+)"""
+        names = set()
+        for folder in ("apps/api/src", "packages/db/src", "services"):
+            for path in (REPO / "platform" / folder).rglob("*"):
+                where = path.relative_to(REPO).as_posix()
+                if path.suffix in {".ts", ".mjs", ".py", ".rs"} and not re.search(r"node_modules|/target/|\.test\.|\.integration\.|/tests?/|/test_|fixtures", where):
+                    names |= set(re.findall(read, path.read_text()))
+        names = {n for n in names if re.search(r"(URL|DSN|TOKEN|SECRET|PASSWORD|CREDENTIALS?|KEY)$", n)}
+        self.assertLessEqual({"DATABASE_URL", "EXIT_DATABASE_URL"}, names)
+        self.assertEqual({n for n in names if f"`{n}`" not in self.text}, set())
+
     def test_api_database_and_contact_secrets_are_listed(self):
         for name in ("DATABASE_URL", "CONTACT_WEBHOOK_URL", "GEFI_ORGANIZATION_ID"):
             self.assertIn(f"`{name}`", self.text)

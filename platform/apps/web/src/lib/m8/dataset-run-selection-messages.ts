@@ -1,5 +1,5 @@
 // Plain wording for every state /workspace/datasets can meet: local checks, owner reads and the owner's named refusals.
-// The four execution reasons are the registry page's own sentences, reused so the two pages cannot disagree.
+// The execution reasons are the registry page's own sentences, reused so the two pages cannot disagree.
 import { EXECUTION_REASONS } from "./project-model-registry.ts";
 import type { SnapshotTiming } from "./dataset-run-selection.ts";
 import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";

@@ -9,7 +9,7 @@ The code is `catalogue-crosswalk.ts` and `model-marketplace.ts` in `platform/pac
 | Population | State |
 |---|---|
 | 92 GF-M entries | In the committed catalogue. |
-| 92 historical model screens | All join the catalogue by exact slug, read from `tasks/BUILD-LEDGER.md`. Screen 42 is the project finance model by its slug. |
+| 92 historical model screens | All join the catalogue by exact slug, read from `tasks/archive/2026-08-claude-design-queue/BUILD-LEDGER.md`. Screen 42 is the project finance model by its slug. |
 | 308 research proposals | Not in the repository. They are counted as missing, so the evidenced total is 92, not 400. |
 | Sample workspace records | Never mapped to a model. |
 

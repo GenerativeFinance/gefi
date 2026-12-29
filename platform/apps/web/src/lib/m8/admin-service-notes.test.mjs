@@ -1,7 +1,7 @@
 // /admin wording (#1517, #1518, #1576): every route the page names exists in the merged API source, the page calls
 // none of them, and the budget note holds no amount and no control.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { ADMIN_BUDGET_LINK, ADMIN_BUDGET_NOTE, ADMIN_BUDGET_RULES, ADMIN_BUDGET_RULES_INTRO, ADMIN_BUDGET_RULES_LIMIT, ADMIN_NO_SERVICE,
   ADMIN_SERVICE_ABILITIES, ADMIN_SERVICE_ABILITIES_NOTE } from "./admin-service-notes.ts";
@@ -12,17 +12,19 @@ const page = readFileSync(new URL("src/app/(workspace)/admin/page.tsx", web), "u
 const notes = readFileSync(new URL("src/lib/m8/admin-service-notes.ts", web), "utf8");
 
 test("every named route is registered in the merged API source", () => {
-  const source = api("member-routes.ts") + api("project-grant-routes.ts") + api("browser-sessions.ts");
+  const source = api("member-routes.ts") + api("project-grant-routes.ts") + api("browser-sessions.ts") + api("access-changes.ts") + api("access-elevations.ts") + api("access-review.ts");
   const named = ADMIN_SERVICE_ABILITIES.flatMap((row) => row.routes);
   assert.equal(new Set(named).size, named.length);
-  assert.equal(named.length, 10);
+  assert.equal(named.length, 18);
   for (const route of named) {
     const [method, path] = route.split(" ");
     const registered = `app.${method.toLowerCase()}("${path.replace(/\{(\w+)\}/g, ":$1")}"`;
     assert.ok(source.includes(registered), `${route}: ${registered} is in the API source`);
   }
   assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /owner or an admin/);
-  assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /This page calls none of them yet/);
+  assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /This page sends none of them/);
+  for (const { action, page: linked } of ADMIN_SERVICE_ABILITIES) assert.ok(existsSync(new URL(`src/app/(services)${linked.href}/page.tsx`, web)) || existsSync(new URL(`src/app/(workspace)${linked.href}/page.tsx`, web)), `${action}: ${linked.href} is a page`);
+  assert.match(page, /href=\{row\.page\.href\}/);
   // Without a signed-in principal the member routes answer 409 and the grant routes 503 (member-routes.ts, project-grant-routes.ts).
   assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /only where it runs with signed-in identities\. A demo service without sign-in refuses them/);
   assert.match(api("member-routes.ts"), /if \(!principal\) return c\.json\(\{ error: "authenticated_mode_required" \}, 409\)/);
@@ -55,8 +57,8 @@ test("the budget note has no currency amount, no figure, no control and names no
   assert.doesNotMatch(words, /[$€£¥]|\b(USD|EUR|GBP|CHF)\b|\d+(\.\d+)?\s?%|\/v1\/|\bbilling\.ts\b/);
   // The only digits are the date of the decision.
   assert.deepEqual(words.match(/\d+/g), ["25", "2026"]);
-  assert.match(ADMIN_BUDGET_NOTE[0], /not available\. No budget is stored, no service route reads one/);
-  assert.match(ADMIN_BUDGET_NOTE[1], /invented prices only\. Nothing in the running platform calls it, and it charges nobody/);
+  assert.match(ADMIN_BUDGET_NOTE[0], /not available on this page\. The service can store a spending limit .* no page sets one and no job uses it yet/);
+  assert.match(ADMIN_BUDGET_NOTE[1], /invented prices only\. The service refuses every quote until a price list is configured, and it charges nobody/);
   assert.match(ADMIN_BUDGET_RULES_INTRO, /GeFi calculates neither of them today, and counsel has not reviewed them/);
   assert.equal(ADMIN_BUDGET_RULES.length, 2);
   assert.match(ADMIN_BUDGET_RULES_LIMIT, /What a customer pays after a cancellation is a separate decision that is still open/);
@@ -66,9 +68,11 @@ test("the budget note has no currency amount, no figure, no control and names no
   assert.ok(block.length > 100, "the page has the budget block");
   assert.doesNotMatch(block, /<(button|input|select|meter|progress|form|Form)\b/);
   assert.doesNotMatch(block, /[$€£]\s?\d/);
-  // docs/spend-cap.md is the source for "nothing calls it" and "no stored budget".
+  // docs/spend-cap.md is the source for what the service does and what does not use it yet.
   const doc = readFileSync(new URL("../../docs/spend-cap.md", web), "utf8");
-  assert.match(doc, /stored budget or budget-owner role/);
+  assert.match(doc, /every quote answers `rate_card_unavailable`/);
+  assert.match(doc, /and a job service that uses the stored budget/);
+  assert.match(api("spend-routes.ts"), /app\.put\("\/v1\/spending-budgets\/:currency"/);
 });
 
 test("the new /admin readers are mounted above the sample sections", () => {

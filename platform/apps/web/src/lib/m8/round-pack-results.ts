@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { canonical, Id, Status } from "@gefi/schemas/domain/common";
 import { cashCall, formatMinor } from "./authorized-cash.ts";
+import { sameModel, type PackModel } from "./round-pack-identity.ts";
+import { NO_NET_BURN } from "./runway-outcome-text.ts";
 import { currentAccess, readArtifact, readRunRecord, runModel, type RunRecordState } from "./run-record.ts";
 import { output as runwayOutput, reconciles, runwayVersionId } from "./runway-run.ts";
 import { vcRefusal } from "./vc-valuation-refusals.ts";
@@ -33,7 +35,7 @@ const OUTPUTS = { [vcVersionId]: VcOutput, [planVersionId]: PlanOutput, [runwayV
 type OutputOf = { [vcVersionId]: VcOutput; [planVersionId]: PlanOutput; [runwayVersionId]: RunwayOutput };
 
 export type StoredRun<V extends PackVersion = PackVersion> = { runId: string; versionId: V; createdAt: string; status: z.infer<typeof Status>; reason: string;
-  input: Record<string, unknown>; model: { modelId: string; modelVersion: number }; output: OutputOf[V] | null };
+  input: Record<string, unknown>; model: PackModel; output: OutputOf[V] | null };
 export type Opened<V extends PackVersion> = { ok: true; run: StoredRun<V> } | { ok: false; state: Exclude<RunRecordState, { kind: "record" }> };
 
 const outcome = z.object({ wire: z.object({ runId: Id, status: Status, reason: z.string().default("no_reason_recorded") }) });
@@ -87,6 +89,7 @@ export async function calculate<V extends PackVersion>({ projectId, tenantId, mo
   try {
     const { runId } = await requestPackRun({ tenantId, projectId }, versionId, body, key, signal);
     const opened = await openStoredRun(projectId, runId, versionId, signal);
+    if (opened.ok && !sameModel(opened.run.model, { modelId: model.id, modelVersion: model.version })) return failed("run_of_another_saved_model");
     if (opened.ok) keys.delete(request);
     return opened;
   } catch (error) {
@@ -117,7 +120,7 @@ export function printMoneyFraction(fraction: Fraction, digits: number, currency:
 const oneDecimal = (fraction: Fraction, scale: bigint) => minus(formatMinor(String(rounded(fraction, scale * 10n).value), 1, "").trim());
 export const printShare = (share: Fraction) => `${oneDecimal(share, 100n)}% (${share.numerator}/${share.denominator})`;
 export const printMonths = (runway: RunwayOutput["projection"]["staticRunway"]) =>
-  runway.status === "finite" ? `${oneDecimal(runway, 1n)} months` : "No monthly loss, so no limit";
+  runway.status === "finite" ? `${oneDecimal(runway, 1n)} months` : NO_NET_BURN;
 
 // ---- Refusals ------------------------------------------------------------------------------------------------------
 

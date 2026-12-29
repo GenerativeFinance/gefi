@@ -1,0 +1,338 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M09",
+  "version": "v1",
+  "title": "Vendor risk scores from dated reports and incidents, on made-up vendors",
+  "registeredAt": "2026-12-28T02:30:24Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "From made-up vendors with dated reports, incidents, incident feeds and earlier scores, are the scores, bounds, tasks, changed scores and possible duplicates those of a separate calculation in whole numbers?",
+    "rationale": "A vendor without any list of incidents must not look as safe as one with a complete and clean list."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, score-mismatch-count, bound-mismatch-count, evidence-mismatch-count, task-mismatch-count, change-mismatch-count, duplicate-mismatch-count, total-mismatch-count, list-order-mismatch-count, later-record-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one score, bound, date rule, task, changed score, duplicate or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic vendor lists.",
+    "prohibited": [
+      "Approving or ending the work with a vendor without a person",
+      "Reading a score as the chance of an incident or a failure",
+      "Claims about real vendors"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "vendor-risk-120-2026-12-28",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed vendors, reports and incidents; no real vendor or customer data",
+        "snapshotSha256": "c688ecd7c16b78402800a917f83b4e8272dd69c550d34ad702b0ae0c7b615f0e"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 120 checks of the reference study were known to pass. The engine had been read, and its running time had been measured on 2000 vendors. The refusal codes had been looked up. The incident replay of vendor-risk-1.0.0 is inconclusive and its reviewer case failed (35 of 36). Both stay as they are, and this plan measures another version and does not repeat them. While this plan was prepared, version 1.1.0 was found to miss equal names that were typed with other signs. Version 1.2.0 corrects this, and it is the version measured here."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison with an independent recomputation: nothing is fitted or chosen, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen vendor-risk-120-2026-12-28 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions of the study and grid that return no result, or whose date, currency, rules or vendors do not belong to the input",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "score-mismatch-count",
+      "unit": "fields",
+      "description": "Scores, states, weights and shares of a part, or total scores, that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "bound-mismatch-count",
+      "unit": "fields",
+      "description": "Lower bounds, upper bounds, known incident scores or known weights that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "evidence-mismatch-count",
+      "unit": "fields",
+      "description": "Selected reports, ages, incident counts, states of the feeds or counts of withheld records that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "task-mismatch-count",
+      "unit": "fields",
+      "description": "Tasks, missing parts or places in the review list that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "change-mismatch-count",
+      "unit": "fields",
+      "description": "Published scores, earlier scores, states or opened cases that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "duplicate-mismatch-count",
+      "unit": "fields",
+      "description": "Possible duplicates, their conflicts or their shares that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "total-mismatch-count",
+      "unit": "fields",
+      "description": "Total spend, concentration or lists of vendors that differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which the lists in reverse order change the answer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "later-record-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which a report and an incident from after the day change more than the counts of withheld records",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scored-vendor-count",
+      "unit": "vendors",
+      "description": "vendors scored over all executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "withheld-score-count",
+      "unit": "vendors",
+      "description": "vendors whose total score is not published because known incidents are above it, or because no part with weight is current",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "opened-case-count",
+      "unit": "cases",
+      "description": "cases opened for a changed score",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "incident-prediction-quality",
+      "unit": "ratio",
+      "description": "unavailable: the study holds no real incidents, and the score is not a forecast",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m09.py from the declared rules: days as whole numbers, scores in whole parts of one common number, possible duplicates found by comparing every pair of vendors; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 120,
+      "description": "Every hand-derived check of the frozen vendor-risk-120-2026-12-28 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions of the study and grid that return no result, or whose date, currency, rules or vendors do not belong to the input",
+      "basis": "exact_invariant",
+      "rationale": "The answer must belong to the question."
+    },
+    {
+      "id": "score-mismatch-count",
+      "metricId": "score-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Scores, states, weights and shares of a part, or total scores, that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The score decides which vendor is looked at first."
+    },
+    {
+      "id": "bound-mismatch-count",
+      "metricId": "bound-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Lower bounds, upper bounds, known incident scores or known weights that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The bounds say how much is unknown."
+    },
+    {
+      "id": "evidence-mismatch-count",
+      "metricId": "evidence-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selected reports, ages, incident counts, states of the feeds or counts of withheld records that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "Only what was known on the day may count."
+    },
+    {
+      "id": "task-mismatch-count",
+      "metricId": "task-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Tasks, missing parts or places in the review list that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "A gap must lead to a task."
+    },
+    {
+      "id": "change-mismatch-count",
+      "metricId": "change-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Published scores, earlier scores, states or opened cases that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "A large change must wait for a person."
+    },
+    {
+      "id": "duplicate-mismatch-count",
+      "metricId": "duplicate-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Possible duplicates, their conflicts or their shares that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "Two entries of one company hide its real share."
+    },
+    {
+      "id": "total-mismatch-count",
+      "metricId": "total-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Total spend, concentration or lists of vendors that differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The shares rest on the total."
+    },
+    {
+      "id": "list-order-mismatch-count",
+      "metricId": "list-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the lists in reverse order change the answer",
+      "basis": "exact_invariant",
+      "rationale": "The order of a file has no meaning."
+    },
+    {
+      "id": "later-record-mismatch-count",
+      "metricId": "later-record-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a report and an incident from after the day change more than the counts of withheld records",
+      "basis": "exact_invariant",
+      "rationale": "A score may not use the future."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Terms that are missing or contradict each other must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M09@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic vendors only: a passed criterion says nothing about a real vendor",
+    "Weights, limits and ages are typed in, not chosen from results",
+    "Nobody checks that a declared feed is complete",
+    "A result above 4 MiB, reached near 2000 vendors, is refused by the project API",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M09.json",
+    "sha256": "5722826654c3d13264f28b84e41c4c075b69d557ae3224884b360b682116d0fc"
+  }
+}

@@ -689,6 +689,24 @@
         "change"
       ],
       "additionalProperties": false
+    },
+    "cataloguePlan": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^evaluation\\/gfm_protocols\\/plans\\/GF-M\\d+\\.json$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -4,6 +4,9 @@
 // classification fails the inventory check, so it cannot ship without an authorization decision.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -36,13 +39,13 @@ const PERSONAL = ["GET /v1/personal/workspace", "POST /v1/personal/workspace", "
   "POST /v1/personal/sessions", "POST /v1/personal/sessions/current/revocations",
   "POST /v1/personal/reports", "GET /v1/personal/reports", "GET /v1/personal/reports/:reportId", "POST /v1/personal/reports/:reportId/versions",
   "POST /v1/personal/reports/:reportId/versions/:version/self-check", "GET /v1/personal/reports/:reportId/versions/:version/export",
-  "POST /v1/personal/runs/:runId/erasure"];
+  "POST /v1/personal/runs/:runId/erasure", "GET /v1/personal/activity"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
   "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "GET /v1/browser-sessions/current", "POST /v1/browser-sessions/current/acknowledgements", "POST /v1/users/:userId/browser-sessions/revocations",
   "GET /v1/auth/me", "POST /v1/organizations", "POST /v1/models", "GET /v1/models",
   "POST /v1/models/:modelId/scenarios", "POST /v1/models/:modelId/calculations", "GET /v1/calculations/:calculationId",
-  "POST /v1/models/:modelId/validations", "GET /v1/models/:modelId/privacy-budget", "GET /v1/audit",
+  "POST /v1/models/:modelId/validations", "GET /v1/models/:modelId/privacy-budget", "GET /v1/usage/tokens", "GET /v1/audit",
   "GET /v1/billing/products", "POST /v1/billing/checkout", "GET /v1/entitlements", "GET /v1/billing/summary",
   "POST /v1/billing/reconcile", "GET /v1/billing/operations/:operationId/receipts",
   "POST /v1/governance/reviews", "GET /v1/governance/reviews/:id", "GET /v1/governance/reviews/:id/artifacts/:artifactId",
@@ -69,7 +72,7 @@ const TENANT = [
   "GET /v1/audit-exports", "POST /v1/audit-exports", "POST /v1/audit-exports/grants", "POST /v1/audit-exports/grants/:grantId/revocation", "POST /v1/audit-exports/protections", "POST /v1/audit-exports/:exportId/pages",
   "GET /v1/projects/:projectId/dataset-uploads", "GET /v1/projects/:projectId/dataset-uploads/:uploadId/rows", "POST /v1/projects/:projectId/dataset-uploads", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/parts/:number", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/completion", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/checks", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/reviews", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/withdrawal", "POST /v1/projects/:projectId/dataset-uploads/expirations",
   "GET /v1/projects/:projectId/control-register", "GET /v1/projects/:projectId/control-register/audit", "POST /v1/projects/:projectId/control-register/obligations", "POST /v1/projects/:projectId/control-register/controls", "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence", "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence-withdrawals", "POST /v1/projects/:projectId/control-register/controls/:controlId/tests", "POST /v1/projects/:projectId/control-register/controls/:controlId/exceptions", "POST /v1/projects/:projectId/control-register/controls/:controlId/case-steps", "POST /v1/projects/:projectId/control-register/readers/:userId",
-  "GET /v1/projects/:projectId/funding/shortlist", "GET /v1/projects/:projectId/funding/applications/:applicationId", "GET /v1/projects/:projectId/funding/applications/:applicationId/audit", "GET /v1/projects/:projectId/funding/applications/:applicationId/review-copy", "POST /v1/projects/:projectId/funding/applications", "POST /v1/projects/:projectId/funding/applications/:applicationId/notices", "POST /v1/projects/:projectId/funding/applications/:applicationId/reviews", "POST /v1/projects/:projectId/funding/applications/:applicationId/exports", "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal", "POST /v1/projects/:projectId/funding/applications/:applicationId/submissions", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligations", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events",
+  "GET /v1/projects/:projectId/funding/shortlist", "GET /v1/projects/:projectId/funding/applications/:applicationId", "GET /v1/projects/:projectId/funding/applications/:applicationId/audit", "GET /v1/projects/:projectId/funding/applications/:applicationId/review-copy", "GET /v1/projects/:projectId/funding/applications/:applicationId/working-copy", "POST /v1/projects/:projectId/funding/applications", "POST /v1/projects/:projectId/funding/applications/:applicationId/notices", "POST /v1/projects/:projectId/funding/applications/:applicationId/reviews", "POST /v1/projects/:projectId/funding/applications/:applicationId/exports", "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal", "POST /v1/projects/:projectId/funding/applications/:applicationId/submissions", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligations", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events",
   "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies", "GET /v1/report-copies", "POST /v1/report-copies/:copyId/openings", "POST /v1/report-copies/:copyId/acknowledgment",
   "GET /v1/financial/cash-runs/:id/historical", "POST /v1/financial/cash-runs/:id/replays",
   "GET /v1/financial/cash-runs/:id/replays/:replayId",
@@ -89,14 +92,20 @@ const TENANT = [
   "GET /v1/projects/:projectId/evidence-exports/:kind/:subjectId",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
   "GET /v1/projects/:projectId/jobs", "GET /v1/projects/:projectId/jobs/:jobId", "POST /v1/projects/:projectId/jobs/:jobId/cancellation",
+  "GET /v1/spending-budgets", "PUT /v1/spending-budgets/:currency", "GET /v1/projects/:projectId/jobs/:jobId/spending",
+  ...["quotes", "approvals", "costs", "settlement", "invoice-comparisons"].map(part => `POST /v1/projects/:projectId/jobs/:jobId/spending/${part}`),
   "GET /v1/members", "PUT /v1/members/:userId", "POST /v1/members/:userId/removal",
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
   "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations", "POST /v1/access-reviews",
-  "GET /v1/access-changes", "POST /v1/access-changes", "POST /v1/access-changes/trials", "GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/:elevationId/decisions", "POST /v1/access-elevations/:elevationId/end",
-  "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
+  "GET /v1/open-work", "GET /v1/access-changes", "POST /v1/access-changes", "POST /v1/access-changes/trials", "GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/:elevationId/decisions", "POST /v1/access-elevations/:elevationId/end",
+  "POST /v1/mcp", "GET /v1/agent/receipts", "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",
+  "GET /v1/projects/:projectId/model-uses", "POST /v1/projects/:projectId/model-uses", "POST /v1/projects/:projectId/model-uses/thresholds",
+  "GET /v1/projects/:projectId/model-uses/:id", "POST /v1/projects/:projectId/model-uses/releases/:id/issue",
+  ...["observations", "releases", "validations", "reinstatements", "suspensions", "remediations", "dissents", "presentations"]
+    .map(action => `POST /v1/projects/:projectId/model-uses/:id/${action}`),
 ];
 
 const orgA = randomUUID(), orgB = randomUUID(), userA = randomUUID(), userB = randomUUID();
@@ -229,6 +238,67 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     } finally {
       await admin`update memberships set role='analyst' where user_id=${userA}`;
     }
+  });
+
+  it("keeps serving the institution while one member's request body is still arriving", async () => {
+    let finish!: () => void;
+    const body = new ReadableStream<Uint8Array>({ start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"organizationId":'));
+      finish = () => { controller.enqueue(new TextEncoder().encode(`"${orgB}"}`)); controller.close(); };
+    } });
+    const headers = { authorization: "Bearer gho_A", "content-type": "application/json" };
+    const slow = Promise.resolve(app.request("/v1/models", { method: "POST", headers: { ...headers, "idempotency-key": randomUUID() }, body, duplex: "half" } as RequestInit));
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const read = Promise.resolve(app.request("/v1/auth/me", { headers })).then(response => response.status);
+    const answer = await Promise.race([read, new Promise(resolve => setTimeout(resolve, 3_000, "waited for the body"))]);
+    finish();
+    // The slow request is then answered as usual.
+    expect((await slow).status).toBe(404);
+    await read;
+    expect(answer).toBe(200);
+  }, 15_000);
+
+  it("keeps serving the institution while the proof verifier is slow, and still checks who may ask", async () => {
+    let asked!: () => void, answer!: () => void;
+    const reached = new Promise<void>(resolve => { asked = resolve; }), held = new Promise<void>(resolve => { answer = resolve; });
+    const verifier = createServer((_request, response) => { asked(); void held.then(() => response.end("{}")); }).listen(0, "127.0.0.1");
+    await once(verifier, "listening");
+    const configured = process.env.ZK_VERIFIER_URL, headers = { authorization: "Bearer gho_A", "content-type": "application/json" };
+    const verify = (roundId: string, authorization = headers.authorization) => app.request(`/v1/federation/rounds/${roundId}/proofs/verify`, { method: "POST", headers: { ...headers, authorization },
+      body: JSON.stringify({ kind: "client_update", publicInputsHash: "a".repeat(64), proofUri: "r2://gefi-proofs/synthetic/proof" }) });
+    process.env.ZK_VERIFIER_URL = `http://127.0.0.1:${(verifier.address() as AddressInfo).port}`;
+    try {
+      const refused = [await verify(roundA), await verify(roundA, "Bearer gho_B"), await verify(roundA, "")].map(response => response.status);
+      await admin`update memberships set role='owner' where user_id=${userA}`;
+      expect([...refused, (await verify(roundB)).status]).toEqual([403, 403, 401, 404]);
+      const waiting = Promise.resolve(verify(roundA));
+      await reached;
+      const read = Promise.resolve(app.request("/v1/auth/me", { headers })).then(response => response.status);
+      const served = await Promise.race([read, new Promise(resolve => setTimeout(resolve, 3_000, "waited for the verifier"))]);
+      answer();
+      expect((await waiting).status).toBe(503);
+      await read;
+      expect(served).toBe(200);
+    } finally {
+      answer();
+      if (configured === undefined) delete process.env.ZK_VERIFIER_URL; else process.env.ZK_VERIFIER_URL = configured;
+      await admin`update memberships set role='analyst' where user_id=${userA}`;
+      await new Promise(resolve => { verifier.close(resolve); verifier.closeAllConnections(); });
+    }
+  }, 15_000);
+
+  it("refuses a body over one megabyte on every kind of route, before it reaches the database", async () => {
+    const before = await admin`select count(*)::int as n from audit_events`, authorization = "Bearer gho_A", large = JSON.stringify({ filler: "x".repeat(1024 * 1024) });
+    const chunked = () => new ReadableStream<Uint8Array>({ start(controller) { for (let n = 0; n < 32; n++) controller.enqueue(new Uint8Array(64 * 1024)); controller.close(); } });
+    for (const path of ["/v1/models", `/v1/models/${modelA}/scenarios`, "/v1/projects/project-alpha/jobs/job/observations", "/v1/browser-sessions"]) {
+      for (const body of [large, chunked()]) {
+        const response = await app.request(path, { method: "POST", headers: { authorization, "content-type": "application/json", "idempotency-key": randomUUID() }, body, duplex: "half" } as RequestInit);
+        expect([path, response.status, await response.json()]).toEqual([path, 413, { error: "request_too_large" }]);
+      }
+      // Who is asking comes first.
+      expect((await app.request(path, { method: "POST", headers: { "content-type": "application/json" }, body: large })).status).toBe(401);
+    }
+    expect(await admin`select count(*)::int as n from audit_events`).toEqual(before);
   });
 
   async function assertRepositoryRole(role: string, bypass: boolean) {

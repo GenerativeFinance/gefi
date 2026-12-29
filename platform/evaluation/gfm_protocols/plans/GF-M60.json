@@ -1,0 +1,949 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed bonds, yields, funding terms and costs; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Dates, accrued coupons, lots and labels are compared exactly. Binary numbers are compared within the tolerances listed in the grid, which were chosen from the size of rounding errors before any comparison. The number of results by label is descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M60",
+  "issue": 172,
+  "modelDefinitionId": "model-fixed-income-arbitrage-engine",
+  "engine": "gefi_quant.fixed_income_arb_101",
+  "population": {
+    "study": "fixed-income-arb-101-2026-12-27",
+    "inputSha256": "9a47d011b3465d808845ca21f3927f4ce96ac1f4eea0cefd84f5e8b4778fee9f",
+    "caseIds": [
+      "entry_accrual_and_paths",
+      "par_on_coupon_date",
+      "equal_move_keeps_the_spread",
+      "target_met_exactly",
+      "zero_coupon_one_year",
+      "unsupported_day_count_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "entry_accrual_and_paths",
+      "tolerances": {
+        "pricePer100": "0.0000000001",
+        "moneyShareOfGrossFace": "0.000000000001",
+        "hedgeFaceRelative": "0.000000001",
+        "spreadBps": "0"
+      },
+      "settlements": [
+        "2026-03-02",
+        "2026-06-30"
+      ],
+      "pairs": [
+        {
+          "id": "half-yearly",
+          "note": "Two half-yearly bonds with different day counts.",
+          "long": {
+            "couponRate": "0.045",
+            "frequency": 2,
+            "maturity": "2036-02-15",
+            "dayCount": "30/360"
+          },
+          "short": {
+            "couponRate": "0.0425",
+            "frequency": 2,
+            "maturity": "2035-11-15",
+            "dayCount": "ACT/ACT_ICMA"
+          }
+        },
+        {
+          "id": "yearly-and-quarterly",
+          "note": "One coupon a year against four.",
+          "long": {
+            "couponRate": "0.02",
+            "frequency": 1,
+            "maturity": "2031-07-31",
+            "dayCount": "30/360"
+          },
+          "short": {
+            "couponRate": "0.06",
+            "frequency": 4,
+            "maturity": "2029-03-31",
+            "dayCount": "ACT/ACT_ICMA"
+          }
+        },
+        {
+          "id": "month-ends",
+          "note": "Maturities on 31 August and 29 February, so coupon days are cut to shorter months.",
+          "long": {
+            "couponRate": "0.0375",
+            "frequency": 2,
+            "maturity": "2033-08-31",
+            "dayCount": "30/360"
+          },
+          "short": {
+            "couponRate": "0.0333",
+            "frequency": 2,
+            "maturity": "2032-02-29",
+            "dayCount": "ACT/ACT_ICMA"
+          }
+        },
+        {
+          "id": "last-coupons",
+          "note": "Bonds with one or two payments left.",
+          "long": {
+            "couponRate": "0.05",
+            "frequency": 2,
+            "maturity": "2026-12-31",
+            "dayCount": "ACT/ACT_ICMA"
+          },
+          "short": {
+            "couponRate": "0.04",
+            "frequency": 1,
+            "maturity": "2027-01-20",
+            "dayCount": "30/360"
+          }
+        },
+        {
+          "id": "no-coupon",
+          "note": "A bond without coupons against the highest coupon that is accepted.",
+          "long": {
+            "couponRate": "0",
+            "frequency": 1,
+            "maturity": "2030-05-01",
+            "dayCount": "ACT/ACT_ICMA"
+          },
+          "short": {
+            "couponRate": "0.25",
+            "frequency": 4,
+            "maturity": "2028-05-15",
+            "dayCount": "30/360"
+          }
+        },
+        {
+          "id": "same-bond",
+          "note": "The same bond on both sides.",
+          "long": {
+            "couponRate": "0.03",
+            "frequency": 4,
+            "maturity": "2034-04-01",
+            "dayCount": "30/360"
+          },
+          "short": {
+            "couponRate": "0.03",
+            "frequency": 4,
+            "maturity": "2034-04-01",
+            "dayCount": "30/360"
+          }
+        },
+        {
+          "id": "coupon-on-settlement",
+          "note": "A coupon paid on a settlement date, which belongs to the earlier holder.",
+          "long": {
+            "couponRate": "0.0475",
+            "frequency": 2,
+            "maturity": "2030-03-02",
+            "dayCount": "ACT/ACT_ICMA"
+          },
+          "short": {
+            "couponRate": "0.041",
+            "frequency": 2,
+            "maturity": "2030-06-30",
+            "dayCount": "30/360"
+          }
+        }
+      ],
+      "markets": [
+        {
+          "id": "usual",
+          "longYield": "0.046",
+          "shortYield": "0.045",
+          "targetSpreadBps": "2",
+          "funding": {
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "longHaircut": "0.02",
+            "shortHaircut": "0.02"
+          },
+          "costs": {
+            "entryBpsOfPrice": "1",
+            "exitBpsOfPrice": "1"
+          },
+          "longFace": "10000000",
+          "hedgeLotFace": "100000"
+        },
+        {
+          "id": "below-zero",
+          "longYield": "-0.0021",
+          "shortYield": "-0.0043",
+          "targetSpreadBps": "15",
+          "funding": {
+            "repoRate": "-0.0065",
+            "reverseRepoRate": "-0.007",
+            "longHaircut": "0",
+            "shortHaircut": "0.05"
+          },
+          "costs": {
+            "entryBpsOfPrice": "0",
+            "exitBpsOfPrice": "0"
+          },
+          "longFace": "1234567.89",
+          "hedgeLotFace": "1000"
+        },
+        {
+          "id": "high-rates-large-lots",
+          "longYield": "0.1825",
+          "shortYield": "0.1675",
+          "targetSpreadBps": "-20",
+          "funding": {
+            "repoRate": "0.17",
+            "reverseRepoRate": "0.12",
+            "longHaircut": "0.25",
+            "shortHaircut": "0.3"
+          },
+          "costs": {
+            "entryBpsOfPrice": "6.5",
+            "exitBpsOfPrice": "14"
+          },
+          "longFace": "2500000",
+          "hedgeLotFace": "10000000"
+        }
+      ],
+      "paths": [
+        {
+          "id": "unchanged",
+          "note": "Nothing moves.",
+          "marks": [
+            {
+              "days": 1,
+              "longBps": "0",
+              "shortBps": "0"
+            },
+            {
+              "days": 150,
+              "longBps": "0",
+              "shortBps": "0"
+            }
+          ]
+        },
+        {
+          "id": "both-move",
+          "note": "Both yields move by the same amount.",
+          "marks": [
+            {
+              "days": 31,
+              "longBps": "-45",
+              "shortBps": "-45"
+            },
+            {
+              "days": 92,
+              "longBps": "30",
+              "shortBps": "30"
+            },
+            {
+              "days": 150,
+              "longBps": "-100",
+              "shortBps": "-100"
+            }
+          ]
+        },
+        {
+          "id": "converge",
+          "note": "The spread falls to the target or below in steps.",
+          "marks": [
+            {
+              "days": 45,
+              "longBps": "-4",
+              "shortBps": "1"
+            },
+            {
+              "days": 100,
+              "longBps": "-8",
+              "shortBps": "3"
+            },
+            {
+              "days": 150,
+              "longBps": "-30",
+              "shortBps": "6"
+            }
+          ]
+        },
+        {
+          "id": "widen",
+          "note": "The spread rises.",
+          "marks": [
+            {
+              "days": 29,
+              "longBps": "12.5",
+              "shortBps": "-3"
+            },
+            {
+              "days": 76,
+              "longBps": "40",
+              "shortBps": "-10"
+            },
+            {
+              "days": 120,
+              "longBps": "95.25",
+              "shortBps": "-12.75"
+            }
+          ]
+        },
+        {
+          "id": "funding-spike",
+          "note": "The loan becomes dear and the haircuts rise while yields stand still.",
+          "marks": [
+            {
+              "days": 10,
+              "longBps": "0",
+              "shortBps": "0",
+              "funding": {
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.005",
+                "longHaircut": "0.15",
+                "shortHaircut": "0.1"
+              }
+            },
+            {
+              "days": 80,
+              "longBps": "0",
+              "shortBps": "0",
+              "funding": {
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.005",
+                "longHaircut": "0.15",
+                "shortHaircut": "0.1"
+              }
+            },
+            {
+              "days": 149,
+              "longBps": "0",
+              "shortBps": "0"
+            }
+          ]
+        },
+        {
+          "id": "funding-below-zero",
+          "note": "Interest rates of both loans below zero, with no haircut.",
+          "marks": [
+            {
+              "days": 60,
+              "longBps": "-10",
+              "shortBps": "-20",
+              "funding": {
+                "repoRate": "-0.005",
+                "reverseRepoRate": "-0.0075",
+                "longHaircut": "0",
+                "shortHaircut": "0"
+              }
+            },
+            {
+              "days": 130,
+              "longBps": "-5",
+              "shortBps": "-25",
+              "funding": {
+                "repoRate": "-0.005",
+                "reverseRepoRate": "-0.0075",
+                "longHaircut": "0",
+                "shortHaircut": "0"
+              }
+            }
+          ]
+        },
+        {
+          "id": "every-quarter-day",
+          "note": "Marks on and next to coupon days.",
+          "marks": [
+            {
+              "days": 1,
+              "longBps": "1",
+              "shortBps": "0"
+            },
+            {
+              "days": 2,
+              "longBps": "2",
+              "shortBps": "0"
+            },
+            {
+              "days": 30,
+              "longBps": "1",
+              "shortBps": "1"
+            },
+            {
+              "days": 31,
+              "longBps": "0",
+              "shortBps": "2"
+            },
+            {
+              "days": 46,
+              "longBps": "-1",
+              "shortBps": "0"
+            },
+            {
+              "days": 47,
+              "longBps": "1",
+              "shortBps": "-1"
+            },
+            {
+              "days": 92,
+              "longBps": "3",
+              "shortBps": "3"
+            },
+            {
+              "days": 93,
+              "longBps": "0",
+              "shortBps": "0"
+            },
+            {
+              "days": 121,
+              "longBps": "2",
+              "shortBps": "1"
+            },
+            {
+              "days": 122,
+              "longBps": "1",
+              "shortBps": "2"
+            }
+          ]
+        }
+      ],
+      "refusals": [
+        {
+          "id": "unknown-day-count",
+          "set": [
+            [
+              [
+                "short",
+                "dayCount"
+              ],
+              "ACT/360"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DAY_COUNT"
+        },
+        {
+          "id": "monthly-coupons",
+          "set": [
+            [
+              [
+                "long",
+                "frequency"
+              ],
+              12
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FREQUENCY"
+        },
+        {
+          "id": "coupon-below-zero",
+          "set": [
+            [
+              [
+                "long",
+                "couponRate"
+              ],
+              "-0.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COUPON_RANGE"
+        },
+        {
+          "id": "coupon-above-limit",
+          "set": [
+            [
+              [
+                "short",
+                "couponRate"
+              ],
+              "0.2501"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COUPON_RANGE"
+        },
+        {
+          "id": "bond-without-name",
+          "set": [
+            [
+              [
+                "long",
+                "id"
+              ],
+              ""
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_ID"
+        },
+        {
+          "id": "maturity-not-real",
+          "set": [
+            [
+              [
+                "long",
+                "maturity"
+              ],
+              "2035-02-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "settlement-at-maturity",
+          "set": [
+            [
+              [
+                "settlement"
+              ],
+              "2035-11-15"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SETTLEMENT_AFTER_MATURITY"
+        },
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "hedgeLotFace"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field-in-bond",
+          "set": [
+            [
+              [
+                "long",
+                "firstCouponDate"
+              ],
+              "2026-05-01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "face-as-a-number",
+          "set": [
+            [
+              [
+                "entry",
+                "longFace"
+              ],
+              10000000
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_AMOUNT"
+        },
+        {
+          "id": "no-face",
+          "set": [
+            [
+              [
+                "entry",
+                "longFace"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "AMOUNT_RANGE"
+        },
+        {
+          "id": "no-lot",
+          "set": [
+            [
+              [
+                "hedgeLotFace"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "AMOUNT_RANGE"
+        },
+        {
+          "id": "yield-above-limit",
+          "set": [
+            [
+              [
+                "entry",
+                "longYield"
+              ],
+              "0.51"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "yield-as-a-percentage",
+          "set": [
+            [
+              [
+                "entry",
+                "shortYield"
+              ],
+              "4.5%"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "whole-price-as-haircut",
+          "set": [
+            [
+              [
+                "entry",
+                "longHaircut"
+              ],
+              "1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "HAIRCUT_RANGE"
+        },
+        {
+          "id": "cost-below-zero",
+          "set": [
+            [
+              [
+                "costs",
+                "exitBpsOfPrice"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "no-value-of-a-basis-point",
+          "set": [
+            [
+              [
+                "long",
+                "maturity"
+              ],
+              "2026-08-31"
+            ],
+            [
+              [
+                "long",
+                "frequency"
+              ],
+              1
+            ],
+            [
+              [
+                "settlement"
+              ],
+              "2026-08-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DV01"
+        },
+        {
+          "id": "no-path",
+          "set": [
+            [
+              [
+                "paths"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PATH_COUNT"
+        },
+        {
+          "id": "path-without-marks",
+          "set": [
+            [
+              [
+                "paths",
+                0,
+                "marks"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MARK_COUNT"
+        },
+        {
+          "id": "path-without-name",
+          "set": [
+            [
+              [
+                "paths",
+                0,
+                "id"
+              ],
+              ""
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_ID"
+        },
+        {
+          "id": "mark-on-settlement",
+          "set": [
+            [
+              [
+                "paths",
+                0,
+                "marks",
+                0,
+                "date"
+              ],
+              "2026-03-02"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MARK_DATES"
+        },
+        {
+          "id": "marks-out-of-order",
+          "set": [
+            [
+              [
+                "paths",
+                0,
+                "marks",
+                0,
+                "date"
+              ],
+              "2026-06-02"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MARK_DATES"
+        },
+        {
+          "id": "mark-at-maturity",
+          "set": [
+            [
+              [
+                "paths",
+                0,
+                "marks",
+                1,
+                "date"
+              ],
+              "2035-11-15"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MARK_DATES"
+        },
+        {
+          "id": "mark-haircut-below-zero",
+          "set": [
+            [
+              [
+                "paths",
+                0,
+                "marks",
+                0,
+                "shortHaircut"
+              ],
+              "-0.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "HAIRCUT_RANGE"
+        },
+        {
+          "id": "mark-without-funding-rate",
+          "set": [],
+          "remove": [
+            [
+              "paths",
+              0,
+              "marks",
+              0,
+              "repoRate"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "gross cash ledger in gfm_measures/gf_m60.py from the declared conventions of fixed-income-arb-1.0.1, in 50-digit decimals and exact fractions: coupon dates by whole months back from maturity; prices from the closed sum of an annuity and a discounted repayment; the hedge from prices one basis point either side, rounded half to even; then every payment of the position from the purchase to the unwinding, with the loan and the short cash repaid at the end; the net outcome is the sum of all payments; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen fixed-income-arb-101-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "accrual-mismatch-count",
+      "metricId": "accrual-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Accrued coupons, accrued fractions or next coupon dates of either bond that differ from the exact fraction, or a case of the grid outside the refusal list that returns an error"
+    },
+    {
+      "id": "price-mismatch-count",
+      "metricId": "price-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Dirty or clean prices or one-basis-point values of either bond, at entry or at a mark, outside the price tolerance"
+    },
+    {
+      "id": "hedge-mismatch-count",
+      "metricId": "hedge-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Hedge lots or faces, residual one-basis-point values, entry cost or initial margin that differ from the ledger"
+    },
+    {
+      "id": "cash-flow-mismatch-count",
+      "metricId": "cash-flow-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed paths whose list of coupon payments differs in date, bond, sign or amount"
+    },
+    {
+      "id": "path-result-mismatch-count",
+      "metricId": "path-result-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Values, coupon and financing totals or profit at any mark, or the net outcome, its parts or the largest decline, outside the money tolerance"
+    },
+    {
+      "id": "margin-mismatch-count",
+      "metricId": "margin-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Margin demands, margin changes or the peak demand that differ from the haircuts of that mark"
+    },
+    {
+      "id": "label-mismatch-count",
+      "metricId": "label-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Spreads or convergence labels that differ from the exact supplied yields"
+    },
+    {
+      "id": "scale-mismatch-count",
+      "metricId": "scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which twice the face and twice the lot do not give twice every amount and the same prices, lots and labels"
+    },
+    {
+      "id": "split-interval-mismatch-count",
+      "metricId": "split-interval-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which an extra mark inside each interval, at the funding rates in force there, changes a result at the original marks"
+    },
+    {
+      "id": "path-order-dependence-count",
+      "metricId": "path-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the paths in reverse order changes anything but their order"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "converged-count",
+      "unit": "paths",
+      "method": "computed paths that end at or below the target spread"
+    },
+    {
+      "metricId": "widened-count",
+      "unit": "paths",
+      "method": "computed paths that end above the entry spread"
+    },
+    {
+      "metricId": "coupon-payment-count",
+      "unit": "payments",
+      "method": "coupon payments in computed paths"
+    },
+    {
+      "metricId": "observed-convergence-rate",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of market prices is part of this study"
+    },
+    {
+      "metricId": "executable-net-return",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted quotes, repo terms or fills are part of this study"
+    }
+  ]
+}

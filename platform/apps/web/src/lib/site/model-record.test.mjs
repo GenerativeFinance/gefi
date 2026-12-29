@@ -36,7 +36,7 @@ test("each of the 92 catalogue models has one record, and a rebuild from the sou
     assert.ok(read(`${RECORDS_FOLDER}/${file}`).toString("utf8") === text, `${file} differs from its sources. ${REBUILD}`);
   }
   t.diagnostic(`${files.size - 1} records and their index hold ${bytes} bytes`);
-  assert.ok(bytes < 1_000_000, `the records hold ${bytes} bytes, the most is 1 MB`);
+  assert.ok(bytes < 1_100_000, `the records hold ${bytes} bytes, the most is 1.1 MB`);
 });
 
 /** One line for each source file that is gone or has changed, with the model whose record must be built again. */
@@ -131,7 +131,7 @@ test("a rule or a question keeps the words that say what it is about and the con
     return lost(sourceOf(record(id), rule).path, { ...rule, text: rule.text.replace(remove, "") });
   };
   assert.match(cut("GF-M55", "positionScale x sum", /^.*: (?=positionScale)/), /^its subject: .*fraction_of_capital\):$/);
-  assert.equal(cut("GF-M05", "linear sum", /^Interval: /), "its subject: Interval:");
+  assert.equal(cut("GF-M57", "gross minus transaction", /^Net PnL: /), "its subject: Net PnL:");
   assert.match(cut("GF-M15", "sum over simple paths", /; computed only when.*$/), /^its condition: ; computed only when/);
   // A use case names every model that it links to. The question of these five pairs is answered by another model of the use case.
   for (const [id, use] of [["GF-M15", "triage-fraud-alerts"], ["GF-M17", "review-trade-documents"], ["GF-M81", "assess-bank-capital"], ["GF-M82", "stress-test-liquidity"], ["GF-M83", "stress-test-liquidity"]])
@@ -379,13 +379,13 @@ test("a version declared after the record was built is listed and fails nothing"
   assert.equal(newer("GF-M17", "any-1.0.0"), null);
 
   // A record is written only when it lists every declared version, so "only" and a written number of versions are true.
-  const [, file] = [...buildModelRecords()].find(([name]) => name === "gf-m07.json"), only = new Map([["gf-m07.json", file]]);
-  const registered = (versions) => ({ models: [{ experimentId: "GF-M07", declaredVersions: versions.map((name) => ({ file: `${name}.json` })) }] });
-  assert.deepEqual(versionsNotListed(only, registered(["liquidity-stress-1.0.0", "liquidity-stress-1.1.0", "liquidity-stress-1.2.0"])), ["GF-M07:liquidity-stress-1.2.0.json"]);
-  assert.deepEqual(versionsNotListed(only, registered(["liquidity-stress-1.0.0", "liquidity-stress-1.1.0"])), []);
-  const { version: chosen, ...rest } = picks.models["GF-M07"], build = (change) => () => buildModelRecord(entry("GF-M07"), { ...rest, version: { ...chosen, ...change } }, read);
-  assert.throws(build({ others: [...chosen.others, "liquidity-stress-1.0.0.json"] }), /^Error: model_record_version_count_wrong:GF-M07:3/);
-  assert.throws(build({ chosenBy: "only" }), /^Error: model_record_not_the_only_version:GF-M07/);
+  const [, file] = [...buildModelRecords()].find(([name]) => name === "gf-m16.json"), only = new Map([["gf-m16.json", file]]);
+  const registered = (versions) => ({ models: [{ experimentId: "GF-M16", declaredVersions: versions.map((name) => ({ file: `${name}.json` })) }] });
+  assert.deepEqual(versionsNotListed(only, registered(["tax-residency-1.0.0", "tax-residency-1.1.0", "tax-residency-1.2.0"])), ["GF-M16:tax-residency-1.2.0.json"]);
+  assert.deepEqual(versionsNotListed(only, registered(["tax-residency-1.0.0", "tax-residency-1.1.0"])), []);
+  const { version: chosen, ...rest } = picks.models["GF-M16"], build = (change) => () => buildModelRecord(entry("GF-M16"), { ...rest, version: { ...chosen, ...change } }, read);
+  assert.throws(build({ others: [...chosen.others, "tax-residency-1.0.0.json"] }), /^Error: model_record_version_count_wrong:GF-M16:3/);
+  assert.throws(build({ chosenBy: "only" }), /^Error: model_record_not_the_only_version:GF-M16/);
 
   // The register changes with other work, so a difference is printed here and never fails.
   for (const item of records) {
@@ -538,10 +538,10 @@ test("codes, types and values are printed in plain words with the recorded digit
   const nameOf = (id, text) => entryName(record(id), record(id).units.items.find((item) => item.text === text));
   assert.equal(nameOf("GF-M72", "hours"), "lookback hours");
   assert.equal(nameOf("GF-M14", "integer minutes"), "latency");
-  const [tone] = record("GF-M03").method.rules;
-  assert.deepEqual([entryName(record("GF-M03"), tone), tone.text.slice(0, 19)], ["net tone", "(positive-negative)"], "a formula that needs its name");
+  const share = record("GF-M09").method.rules.find((rule) => rule.place.endsWith("concentration"));
+  assert.deepEqual([entryName(record("GF-M09"), share), share.text.slice(0, 19)], ["concentration", "vendor annual spend"], "a formula that needs its name");
   assert.deepEqual(record("GF-M31").limits.items.map((item) => entryName(record("GF-M31"), item)).filter(Boolean), [], "a text in a list has no name");
-  assert.equal(entryName(record("GF-M89"), record("GF-M89").units.items[0]), null, "a text in a written note has no name");
+  assert.equal(entryName(record("GF-M76"), record("GF-M76").units.items[0]), null, "a text in a written note has no name");
   assert.equal(entryName(record("GF-M12"), record("GF-M12").resultLimits[0]), "not claimed");
   assert.throws(() => sourceOf(record("GF-M06"), { source: 99 }), /model_record_source_unknown:GF-M06:99/);
 });

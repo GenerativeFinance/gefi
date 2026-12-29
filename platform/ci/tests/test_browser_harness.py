@@ -133,11 +133,26 @@ const rows = [["a", "one"], ["b", "two"], ["c", "one"], ["d", null]].map(([scrip
 const refused = (names) => { try { batchRows(names, rows); return null; } catch (error) { return error.message; } };
 const batches = { one: [...batchRows(["one"], rows).keys()], both: [...batchRows(["two", "one"], rows).keys()], unknown: refused(["one", "three"]) };
 console.log(JSON.stringify({ cases, batches, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
+  collected: firstFailure('table\\n{\\n  "combinations": 78,\\n  "failures": [\\n    "100%% /a skip-link: first stop is \\\\"X\\\\"",\\n    "400%% /b order: y"\\n  ]\\n}'),
+  faults: firstFailure('{\\n "result": "failed",\\n "faults": [\\n  { "name": "keeps the model", "actual": "USD 5,098,000.00", "expected": 0 }\\n ]\\n}\\nAssertionError [ERR_ASSERTION]: 1 faults\\n'),
+  placed: firstFailure("AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\\n+ 'USD 5,098,000.00'\\n- ''\\n    at file:///w/scripts/zoom-focus-browser-check.mjs:128:12 {\\n  code: 'X'\\n}"),
+  punctuation: firstFailure('walked 3 pages\\n{\\n  "failures": []\\n}'), onlyPunctuation: firstFailure("{\\n}\\n"), nothing: firstFailure(""),
   event: firstFailure("a\\nbrowserContext.waitForEvent: Timeout 30000ms exceeded\\nNode.js v24.0.0") }));
 """
 
 
 class JourneyRunnerTests(unittest.TestCase):
+    def test_a_check_gets_tsx_when_a_script_it_imports_loads_typescript(self):
+        files = {"/s/plain.mjs": 'import { x } from "./helper.mjs";', "/s/helper.mjs": 'import { y } from "./plain.mjs";',
+                 "/s/direct.mjs": 'import { z } from "@gefi/schemas";', "/s/page.mjs": 'import { p } from "./people.mjs";',
+                 "/s/people.mjs": 'import { f } from "./fixture.mjs";', "/s/fixture.mjs": 'const app = await load("apps/api/src/index.ts");'}
+        script = (f"import {{ importsTypeScript }} from {json.dumps((BROWSER / 'run-journeys.mjs').as_uri())};"
+                  f"const files = {json.dumps(files)};"
+                  "console.log(JSON.stringify(Object.keys(files).filter((path) => importsTypeScript(path, (file) => files[file]))));")
+        done = subprocess.run([NODE, "--input-type=module", "-e", script], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), ["/s/direct.mjs", "/s/page.mjs", "/s/people.mjs", "/s/fixture.mjs"])
+
     def test_verdicts_and_evidence_scan(self):
         with tempfile.TemporaryDirectory() as tmp:
             evidence = Path(tmp) / "evidence"
@@ -184,6 +199,11 @@ class JourneyRunnerTests(unittest.TestCase):
         self.assertTrue(all("gho_" not in json.dumps(leak) and "fixture-private" not in json.dumps(leak) for leak in result["leaks"]))
         self.assertEqual(result["journeys"], ["runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"])
         self.assertEqual(result["first"], "locator.click: Timeout 5000ms exceeded")
+        self.assertEqual(result["collected"], '2 failures, first: 100% /a skip-link: first stop is "X"')
+        # Compared values can be page content, so they stay in the log.
+        self.assertEqual(result["faults"], "1 failure, first: keeps the model")
+        self.assertEqual(result["placed"], "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: at zoom-focus-browser-check.mjs:128")
+        self.assertEqual([result[k] for k in ("punctuation", "onlyPunctuation", "nothing")], ['"failures": []', "failed without a message", "no output"])
         self.assertEqual(result["event"], "browserContext.waitForEvent: Timeout 30000ms exceeded")
 
     def test_forcing_an_excluded_journey_is_refused_before_anything_runs(self):
@@ -254,6 +274,15 @@ class ShapeTests(unittest.TestCase):
                 for word in ("secrets.", "GITHUB_TOKEN", "github.token", "pull_request_target", "playwright install", "continue-on-error"):
                     self.assertNotIn(word, text)
                 self.assertIn("persist-credentials: false", text)
+
+    def test_the_nightly_workflow_prepares_what_its_checks_need(self):
+        """The first hosted run lacked both, so three checks could not start (#1230)."""
+        text = (ROOT / ".github" / "workflows" / "browser-nightly.yml").read_text()
+        needs = {"pdftotext": "poppler-utils", '".pages"': "build:pages"}
+        for word, step in needs.items():
+            users = [path.name for path in (ROOT / "platform" / "apps" / "web" / "scripts").glob("*-browser-check.mjs") if word in path.read_text()]
+            self.assertTrue(users, word)
+            self.assertRegex(text, r"(?m)^\s+(?:run: .*|pnpm .*)" + step)
 
     def test_the_nightly_workflow_runs_every_batch_exactly_once(self):
         text = (ROOT / ".github" / "workflows" / "browser-nightly.yml").read_text()

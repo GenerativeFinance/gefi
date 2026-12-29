@@ -1,6 +1,7 @@
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { ValuationProducers } from "./valuation-producer.js";
+import { createCalculationJobs, registerCalculationRoutes, type CalculationOptions } from "./calculation-jobs.js";
 import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
 import { registerTransportDispatchRoutes, type TransportDispatchRouteOptions } from "./transport-dispatch-routes.js";
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
@@ -16,7 +17,16 @@ import { releaseExecutorFromEnvironment } from "./node-release-executor.js";
 import { createReadiness } from "./readiness.js";
 import { createRequestQuota } from "./request-quota.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
+import type { SpendingOptions } from "./spend-routes.js";
 import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
+
+/** The agent interface stays off until an operator sets GEFI_AGENT_INTERFACE to exactly `enabled`. */
+function agentsEnabled(env: NodeJS.ProcessEnv) {
+  if (![undefined, "", "disabled", "enabled"].includes(env.GEFI_AGENT_INTERFACE)) throw new Error("GEFI_AGENT_INTERFACE must be enabled or disabled");
+  return env.GEFI_AGENT_INTERFACE === "enabled";
+}
+
+const workerTokens = (jobs: JobWorkerOptions) => jobs.credentials.flatMap(worker => [worker.token, ...(worker.supervisor ? [worker.supervisor.token] : [])]);
 
 export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
@@ -30,9 +40,12 @@ export function createRuntime(
   transport?: TransportDispatchRouteOptions,
   bundles?: AdmissionBundleOptions,
   valuations?: ValuationProducers,
+  spending?: SpendingOptions,
+  calculations?: CalculationOptions,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
+  if (security?.mode === "authenticated") security = { ...security, agents: security.agents ?? agentsEnabled(env) };
   const tenantId = env.GEFI_ORGANIZATION_ID?.toLowerCase() ?? null;
   if (tenantId !== null && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(tenantId)) {
     throw new Error("GEFI_ORGANIZATION_ID must be a provisioned organization UUID");
@@ -74,23 +87,31 @@ export function createRuntime(
     }
     governanceAdapter = { ...governanceAdapter, deploy: releaseExecutor };
   }
+  let calculationJobs: ReturnType<typeof createCalculationJobs> | undefined;
   const grounded = groundedOptionsFromEnvironment(env, repository);
   const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota() } : security;
-  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode);
+  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode, spending);
+  if (calculations) {
+    if (!tenantId || !config.databaseUrl) throw new Error("Calculation jobs require authenticated PostgreSQL");
+    if (jobs) throw new Error("job_workers_configured_twice");
+    calculationJobs = createCalculationJobs(calculations, config.databaseUrl, tenantId);
+    registerCalculationRoutes(app, repository, calculationJobs.services);
+    jobs = calculationJobs.worker;
+  }
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
-    if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||
-      worker.token === numericVerifier.admissionToken)) throw new Error("job_worker_verifier_credentials_must_be_distinct");
+    if (numericVerifier && workerTokens(jobs).some(token => token === numericVerifier.serviceToken ||
+      token === numericVerifier.admissionToken)) throw new Error("job_worker_verifier_credentials_must_be_distinct");
     registerJobWorkerRoutes(app, repository, tenantId, jobs);
   }
   if (transport) {
     if (!tenantId) throw new Error("Transport dispatch requires authenticated PostgreSQL");
-    const reserved = new Set([...(jobs?.credentials.map(worker => worker.token) ?? []),
+    const reserved = new Set([...(jobs ? workerTokens(jobs) : []),
       ...(numericVerifier ? [numericVerifier.serviceToken, numericVerifier.admissionToken] : [])]);
     if (transport.credentials.some(entry => reserved.has(entry.token))) throw new Error("transport_dispatch_credentials_must_be_distinct");
     registerTransportDispatchRoutes(app, repository, tenantId, transport);
   }
   const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
   if (verifier) registerVerifierAdmissionBroker(app, verifier);
-  return { config, repository, tenantId, readiness, app, verifier };
+  return { config, repository, tenantId, readiness, app, verifier, calculationJobs };
 }

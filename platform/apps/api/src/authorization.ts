@@ -12,6 +12,12 @@ export type ApiSecurity = { mode: "demo" } | {
   checkAvailability?: () => Promise<void>;
   /** Limits changes by each verified person and institution. The runtime always sets it. */
   quota?: RequestQuota;
+  /** Serves the Model Context Protocol for agents that act as a signed-in person. Off unless an operator turns it on. */
+  agents?: boolean;
+  /** Daily tool calls and changes that agents may make for each person. Unset uses DEFAULT_AGENT_BUDGET. */
+  agentBudget?: { calls: number; changes: number };
+  /** The clock for that budget's UTC day. Tests only. */
+  agentClock?: () => number;
   /** Entry of `identity-issuers.json` (dev, staging or prod). Unset accepts only issuers common to every environment. */
   identityEnvironment?: string;
 };
@@ -97,7 +103,7 @@ export function isReportRoute(method: string, path: string) {
 /** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
 export function isFundingRoute(method: string, path: string) {
   const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
-  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy)?)$`).test(path) ||
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
     method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/gaps|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
 }
 
@@ -150,6 +156,11 @@ export function isValuationRunRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
 }
 
+/** The history of one model's stored valuation runs. It needs only the caller's own access rows (#2307). */
+export function isValuationHistoryRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
+}
+
 /** #1265: replay of one stored valuation run, and the read of that replay. Project replay grants decide the rest. */
 export function isValuationReplayRoute(method: string, path: string) {
   const replays = /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs\/[^/]+\/replays/;
@@ -165,10 +176,20 @@ export function isJobObservationRoute(method: string, path: string) {
 /** Who may stop a job, besides needing `jobs:write` on its project. */
 export const JOB_CANCELLER_ROLES: readonly Principal["role"][] = ["owner", "admin", "analyst", "developer"];
 
-/** The jobs of one project: members read them, and those who may submit work may stop it (#1522). */
+/** The jobs of one project: members read them and their results, and those who may submit work may stop it (#1522). */
 export function isJobRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+)?$/.test(path) ||
-    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/cancellation$/.test(path);
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+(?:\/result)?)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+\/cancellation)?$/.test(path);
+}
+
+/** Quote, cap, cost and settlement of one job, and the organisation's spending budgets (#1523). Null for any other route. */
+export function spendRouteRoles(method: string, path: string): readonly Principal["role"][] | null {
+  const change = method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending\/(quotes|approvals|costs|settlement|invoice-comparisons)$/.exec(path)?.[1];
+  if (change === "quotes") return JOB_CANCELLER_ROLES;
+  if (change && change !== "approvals") return ["owner", "admin", "developer"];
+  if (change || method === "GET" && path === "/v1/spending-budgets" || method === "PUT" && /^\/v1\/spending-budgets\/[^/]+$/.test(path)) return ["owner", "admin"];
+  if (method === "GET" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending$/.test(path)) return ["owner", "admin", "analyst", "developer", "viewer", "regulator"];
+  return null;
 }
 
 export function isProjectEvidenceRoute(method: string, path: string) {
@@ -182,6 +203,15 @@ export function isProjectEvidenceRoute(method: string, path: string) {
 /** Opening a browser session (#1273): the one route an identity token may call without a session id. */
 export function isBrowserSessionCreateRoute(method: string, path: string) {
   return method === "POST" && path === "/v1/browser-sessions";
+}
+
+/** #1543: the model-use register. Project permissions decide the rest inside each transaction. */
+export function isModelUseRoute(method: string, path: string) {
+  const under = /^\/v1\/projects\/[^/]+\/model-uses(\/.*)?$/.exec(path);
+  if (!under) return false;
+  const rest = under[1] ?? "";
+  return method === "GET" ? /^(?:|\/[^/]+)$/.test(rest)
+    : method === "POST" && /^(?:|\/thresholds|\/releases\/[^/]+\/issue|\/[^/]+\/(?:observations|releases|validations|reinstatements|suspensions|remediations|dissents|presentations))$/.test(rest);
 }
 
 /** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
@@ -212,10 +242,16 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isBrowserSessionCreateRoute(method, path) || method === "POST" && path === "/v1/browser-sessions/current/revocations") return;
   // #1293: every member reads their own session and accepts the synthetic-data notice on it.
   if (method === "GET" && path === "/v1/browser-sessions/current" || method === "POST" && path === "/v1/browser-sessions/current/acknowledgements") return;
+  // #1529: every member reads which decisions wait for them. Only what their role and grants let them decide now is listed.
+  if (method === "GET" && path === "/v1/open-work") return;
   if (method === "POST" && /^\/v1\/users\/[^/]+\/browser-sessions\/revocations$/.test(path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  // Every member may connect an agent. Each tool call is authorized again as the route it stands for.
+  if (method === "POST" && path === "/v1/mcp") return;
+  // Every member reads their own agent receipts; the route returns no one else's.
+  if (method === "GET" && path === "/v1/agent/receipts") return;
   if (path === "/v1/access-reviews") {
     if (method === "POST" && ["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
@@ -232,6 +268,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     const decision = method === "POST" && path.endsWith("/decisions");
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isModelUseRoute(method, path)) {
+    const anyReader = method === "GET" || /\/(?:presentations|dissents)$/.test(path), decides = /\/(?:validations|reinstatements)$/.test(path);
+    if (principal.role !== "support" && (anyReader || ["owner", "admin", "analyst", "developer"].includes(principal.role) || decides && principal.role === "reviewer")) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {
@@ -252,6 +293,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isJobRoute(method, path)) {
     if (["reviewer", "support"].includes(principal.role)) throw new AccessError(403, "permission_denied");
     if (method === "GET" || JOB_CANCELLER_ROLES.includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  const spenders = spendRouteRoles(method, path);
+  if (spenders) {
+    if (spenders.includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isJobObservationRoute(method, path)) {
@@ -279,6 +325,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if(method==='GET'&&path==='/v1/entitlements')return;
   if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
+  // Who used how many AI tokens names people, so it is for the administrators.
+  if (method === "GET" && path === "/v1/usage/tokens" && ["owner", "admin"].includes(principal.role)) return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;

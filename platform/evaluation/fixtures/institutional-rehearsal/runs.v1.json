@@ -1,0 +1,213 @@
+{
+ "asSupplied": {
+  "cashRun": {
+   "closingMinor": "1049900",
+   "currency": "USD",
+   "disbursementsMinor": "-300100",
+   "inputSha256": "7b2b5e2d2b14409a0f28d382c8b1fae2e20068b68f72f4ce281a8b76b8703f08",
+   "model": "ledger-cash-reference-1",
+   "openingMinor": "100000",
+   "receiptsMinor": "1250000",
+   "rowsSha256": "b3a91ac020f24deb1f35c2bc74726b1d7d854326d4fa1b26b4cdd35a6727d5da",
+   "runSha256": "8a2292ef86085b2abfeffdc4477040044926fff1df3fa9788778a51d2504fac4"
+  },
+  "fundingGap": {
+   "base": {
+    "closingMinor": "-50100",
+    "eventReconciliation": [
+     {
+      "amountMinor": "1100000",
+      "cashDeltaMinor": "-1100000",
+      "closingMinor": "-50100",
+      "date": "2027-02-26",
+      "id": "payroll",
+      "instrument": "operating",
+      "kind": "payment",
+      "order": 1,
+      "restriction": "unrestricted",
+      "sourceRef": "fictional-payroll",
+      "state": "due"
+     }
+    ],
+    "firstReserveBreach": {
+     "date": "2027-02-26",
+     "eventId": "payroll",
+     "order": 1,
+     "shortfallMinor": "150100"
+    },
+    "minimum": {
+     "balanceMinor": "-50100",
+     "date": "2027-02-26",
+     "eventId": "payroll",
+     "order": 1
+    },
+    "minimumTimelyContributionMinor": "150100"
+   },
+   "calculationSha256": "09157d811b5ba066d6cbb9cb9844f1a46beeee230e2338f3efcf7c1da757d4f0",
+   "endExclusive": "2027-05-03",
+   "hypotheticalScenarios": {},
+   "monthlyOverlap": [
+    {
+     "endExclusive": "2027-03-01",
+     "netMinor": "-1100000",
+     "paymentsMinor": "1100000",
+     "receiptsMinor": "0",
+     "start": "2027-02-01"
+    },
+    {
+     "endExclusive": "2027-04-01",
+     "netMinor": "0",
+     "paymentsMinor": "0",
+     "receiptsMinor": "0",
+     "start": "2027-03-01"
+    },
+    {
+     "endExclusive": "2027-05-01",
+     "netMinor": "0",
+     "paymentsMinor": "0",
+     "receiptsMinor": "0",
+     "start": "2027-04-01"
+    },
+    {
+     "endExclusive": "2027-05-03",
+     "netMinor": "0",
+     "paymentsMinor": "0",
+     "receiptsMinor": "0",
+     "start": "2027-05-01"
+    }
+   ],
+   "openingSpendableMinor": "1049900",
+   "reserveMinor": "100000",
+   "sources": {
+    "dated": {
+     "artifactSha256": "8a2292ef86085b2abfeffdc4477040044926fff1df3fa9788778a51d2504fac4",
+     "currency": "USD",
+     "cutoff": "2027-01-31",
+     "entityId": "entity-1",
+     "minorDigits": 2,
+     "projectId": "project-1",
+     "runId": "cash-13-week",
+     "scenarioId": "base"
+    },
+    "monthly": {
+     "artifactSha256": "998f395886da65fc659246283703c03853d93b6d1ef308da8c2a18a6491ef2c3",
+     "currency": "USD",
+     "cutoff": "2027-01-31",
+     "entityId": "entity-1",
+     "minorDigits": 2,
+     "projectId": "project-1",
+     "runId": "plan-24-month",
+     "scenarioId": "base"
+    }
+   },
+   "start": "2027-02-01",
+   "version": "project-funding-gap-reference-1.0.0"
+  }
+ },
+ "corrected": {
+  "cashRun": {
+   "closingMinor": "194990",
+   "currency": "USD",
+   "disbursementsMinor": "-30010",
+   "inputSha256": "65630b70ced6ae66cbf80535652b7b5ce1906f7a84b7d9a335cc444a5c5786cc",
+   "model": "ledger-cash-reference-1",
+   "openingMinor": "100000",
+   "receiptsMinor": "125000",
+   "rowsSha256": "ac84bda3d2ea9de701829aee1da976c0b59ec6269cba756d58652b0c7ab18911",
+   "runSha256": "53fd247d315e06404a871589d20bfc566f31659b6085a7719b63a8176fd14317"
+  },
+  "fundingGap": {
+   "base": {
+    "closingMinor": "-905010",
+    "eventReconciliation": [
+     {
+      "amountMinor": "1100000",
+      "cashDeltaMinor": "-1100000",
+      "closingMinor": "-905010",
+      "date": "2027-02-26",
+      "id": "payroll",
+      "instrument": "operating",
+      "kind": "payment",
+      "order": 1,
+      "restriction": "unrestricted",
+      "sourceRef": "fictional-payroll",
+      "state": "due"
+     }
+    ],
+    "firstReserveBreach": {
+     "date": "2027-02-26",
+     "eventId": "payroll",
+     "order": 1,
+     "shortfallMinor": "1005010"
+    },
+    "minimum": {
+     "balanceMinor": "-905010",
+     "date": "2027-02-26",
+     "eventId": "payroll",
+     "order": 1
+    },
+    "minimumTimelyContributionMinor": "1005010"
+   },
+   "calculationSha256": "5e2d0d08882d6b21320d0964c7edb536c7955eab73da5442da3a2fcfef09132d",
+   "endExclusive": "2027-05-03",
+   "hypotheticalScenarios": {},
+   "monthlyOverlap": [
+    {
+     "endExclusive": "2027-03-01",
+     "netMinor": "-1100000",
+     "paymentsMinor": "1100000",
+     "receiptsMinor": "0",
+     "start": "2027-02-01"
+    },
+    {
+     "endExclusive": "2027-04-01",
+     "netMinor": "0",
+     "paymentsMinor": "0",
+     "receiptsMinor": "0",
+     "start": "2027-03-01"
+    },
+    {
+     "endExclusive": "2027-05-01",
+     "netMinor": "0",
+     "paymentsMinor": "0",
+     "receiptsMinor": "0",
+     "start": "2027-04-01"
+    },
+    {
+     "endExclusive": "2027-05-03",
+     "netMinor": "0",
+     "paymentsMinor": "0",
+     "receiptsMinor": "0",
+     "start": "2027-05-01"
+    }
+   ],
+   "openingSpendableMinor": "194990",
+   "reserveMinor": "100000",
+   "sources": {
+    "dated": {
+     "artifactSha256": "53fd247d315e06404a871589d20bfc566f31659b6085a7719b63a8176fd14317",
+     "currency": "USD",
+     "cutoff": "2027-01-31",
+     "entityId": "entity-1",
+     "minorDigits": 2,
+     "projectId": "project-1",
+     "runId": "cash-13-week",
+     "scenarioId": "base"
+    },
+    "monthly": {
+     "artifactSha256": "998f395886da65fc659246283703c03853d93b6d1ef308da8c2a18a6491ef2c3",
+     "currency": "USD",
+     "cutoff": "2027-01-31",
+     "entityId": "entity-1",
+     "minorDigits": 2,
+     "projectId": "project-1",
+     "runId": "plan-24-month",
+     "scenarioId": "base"
+    }
+   },
+   "start": "2027-02-01",
+   "version": "project-funding-gap-reference-1.0.0"
+  }
+ },
+ "description": "Fictional output of institutional_rehearsal_runs.py. Do not edit."
+}

@@ -5,17 +5,17 @@
  "name": "Mortgage Default & Prepay",
  "version": {
   "state": "described",
-  "version": "mortgage-hazard-1.0.0",
-  "file": "mortgage-hazard-1.0.0.json",
+  "version": "mortgage-hazard-1.1.0",
+  "file": "mortgage-hazard-1.1.0.json",
   "source": 2,
-  "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded study of made-up mortgages measured this one, and that study failed. The newer version takes one market rate and one house price index for each month. Its file says that it was not studied.",
-  "others": [{"file":"mortgage-hazard-1.1.0.json","example":"mortgage-hazard-1.1.0-example.json"}],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/mortgage_hazard.py","entry":"gefi_quant.mortgage_hazard.project_mortgage"}
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"mortgage-hazard-1.0.0.json","example":"mortgage-hazard-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/mortgage_dated_path.py","entry":"gefi_quant.mortgage_dated_path.project_mortgage_path"}
  },
  "question": {
   "state": "recorded",
-  "main": {"kind":"study","text":"Projected from a loan's start month, how well do the fitted competing hazards predict cumulative default and cumulative prepayment, and the investor cash that follows, for later vintages, held-out servicers and a later calendar period, compared with constant hazards?","source":0,"place":"question"},
+  "main": {"kind":"study","text":"With supplied coefficients and one market rate and house-price level for each month, are the monthly chances, the expected cash and the expected losses those of a separate sum over every way in which the loan can end?","source":0,"place":"researchQuestion.question"},
   "others": [{"kind":"use_case","text":"How could borrower defaults change portfolio loss estimates?","source":1,"place":"use case estimate-credit-losses"}]
  },
  "outputs": {
@@ -33,10 +33,10 @@
   "state": "declared",
   "main": [
    {"path":"loan.balanceMinor","label":"Loan balance","kind":"minor_units","unit":{"text":"Exact minor-unit strings in one currency.","place":"units.money"}},
-   {"path":"loan.noteRatePercent","label":"Interest rate of the loan","kind":"percent","unit":{"text":"Annual rates expressed in percentage units (6.5 means 6.5%)","place":"units.scenario"}},
+   {"path":"loan.noteRatePercent","label":"Interest rate of the loan","kind":"percent","unit":{"text":"Market rates are annual percentages (6.5 means 6.5%).","place":"units.scenario"}},
    {"path":"loan.propertyValueMinor","label":"Value of the property","kind":"minor_units","unit":{"text":"Exact minor-unit strings in one currency.","place":"units.money"}},
-   {"path":"scenario.marketRatePercent","label":"Market interest rate","kind":"percent","unit":{"text":"Annual rates expressed in percentage units (6.5 means 6.5%)","place":"units.scenario"}},
-   {"path":"scenario.lossSeverity","label":"Share of the balance lost in a default","kind":"number","unit":{"text":"loss severity in [0,1]","place":"units.scenario"}}
+   {"path":"scenario.months","label":"Market rate and house-price level of each month","kind":"rows","unit":null},
+   {"path":"scenario.lossSeverity","label":"Share of the balance lost in a default","kind":"number","unit":{"text":"Loss severity is in [0,1].","place":"units.scenario"}}
   ],
   "all": {"loan":"object","scenario":"object","horizonMonths":"integer"},
   "housekeeping": ["model","requestedAssurance"],
@@ -46,49 +46,52 @@
   "state": "recorded",
   "items": [
    {"text":"Exact minor-unit strings in one currency.","source":2,"place":"units.money"},
-   {"text":"Annual rates expressed in percentage units (6.5 means 6.5%); rate shock in integer bp, HPI shock and monthly drift in percentage units, loss severity in [0,1].","source":2,"place":"units.scenario"}
+   {"text":"Market rates are annual percentages (6.5 means 6.5%). House prices are index levels; the property value in a month is the loan's property value times index / baseHousePriceIndex. Loss severity is in [0,1].","source":2,"place":"units.scenario"}
   ]
  },
  "method": {
   "state": "recorded",
-  "give": "You give one loan, the value of the property, a model with its coefficients, and a scenario for interest rates and house prices.",
-  "does": "Each month the calculation splits the remaining chance into three parts: the loan defaults, is paid off early, or goes on. The split depends on the age of the loan, the balance against the property value, and the gap between the loan rate and the market rate.",
+  "give": "You give one loan, the value of the property, the coefficients for default and early repayment, and a market rate and a house-price level for each month.",
+  "does": "Each month the calculation splits the remaining chance into three parts: the loan defaults, is paid off early, or goes on. The split depends on the age of the loan, the balance against the property value of that month, and the gap between the loan rate and the market rate of that month.",
   "get": "You get the monthly chances, the expected interest, principal, recovery and loss, and the totals over all months.",
   "rules": [
-   {"text":"Hazard model: a monthly multinomial-logit competing-risk model (default, prepay). The inputs are loan age, LTV (scheduled balance over the shocked property value, posted per month) and rate incentive.","source":5,"place":"GF-M08 mortgage hazard"},
-   {"text":"Mass conservation: period event masses sit on a 1e-40 grid, so S + CIF_d + CIF_p = 1 holds exactly.","source":5,"place":"GF-M08 mortgage hazard"},
-   {"text":"Default flows: a defaulting loan pays nothing that month. Its loss is lossSeverity × the opening balance, with same-month recovery and no lag.","source":5,"place":"GF-M08 mortgage hazard"}
+   {"text":"the property value in a month is the loan's property value times index / baseHousePriceIndex.","source":2,"place":"units.scenario"},
+   {"text":"No month is interpolated or carried forward.","source":2,"place":"missingValues.path"},
+   {"text":"The hazard form is that of 1.0.0, whose registered synthetic final study failed.","source":2,"place":"limitations[0]"}
   ]
  },
  "example": {
   "state": "recorded",
   "source": 3,
-  "inputPlace": "input",
+  "inputPlace": "cases[a_third_defaults_a_third_repays].input",
   "inputs": [
-   {"field":0,"place":"loan.balanceMinor","value":"120000"},
-   {"field":1,"place":"loan.noteRatePercent","value":"12"},
-   {"field":2,"place":"loan.propertyValueMinor","value":"200000"},
-   {"field":3,"place":"scenario.marketRatePercent","value":"6"},
-   {"field":4,"place":"scenario.lossSeverity","value":"0.25"},
-   {"label":"Months left on the loan","kind":"duration","unit":{"text":"Months","place":"inputSchema.properties.loan.required[7]"},"place":"loan.remainingTermMonths","value":"3"}
+   {"field":0,"place":"loan.balanceMinor","value":"81000"},
+   {"field":1,"place":"loan.noteRatePercent","value":"0"},
+   {"field":2,"place":"loan.propertyValueMinor","value":"100000"},
+   {"field":3,"place":"scenario.months","rows":3},
+   {"field":4,"place":"scenario.lossSeverity","value":"0.4"},
+   {"label":"Loan in the example","kind":"minor_units","place":"loan.balanceMinor","value":"81000"},
+   {"label":"Part of a defaulted loan that is lost","kind":"number","place":"scenario.lossSeverity","value":"0.4"}
   ],
-  "outputPlace": "output",
+  "outputPlace": "cases[a_third_defaults_a_third_repays].observed",
   "outputs": [
    {"field":0,"place":"terminal.cumulativeDefault","value":"0.481481481481"},
    {"field":1,"place":"terminal.cumulativePrepay","value":"0.481481481481"},
-   {"field":2,"place":"totalsMinor.loss","value":"12607"},
-   {"label":"Chance that the loan ran to the end","kind":"probability","place":"terminal.survival","value":"0.037037037037"},
-   {"label":"Regular monthly payment","kind":"minor_units","place":"scheduledPaymentMinor","value":"40803"},
-   {"label":"Expected interest over all months","kind":"minor_units","place":"totalsMinor.interest","value":"1009"}
+   {"field":2,"place":"totalsMinor.loss","value":"13600"},
+   {"label":"Expected balance that defaults","kind":"minor_units","place":"totalsMinor.defaultedBalance","value":"34000"},
+   {"label":"Expected money recovered after default","kind":"minor_units","place":"totalsMinor.recovery","value":"20400"},
+   {"label":"Chance that the loan ran to the end","kind":"probability","place":"terminal.survival","value":"0.037037037037"}
   ],
-  "version": {"state":"recorded","text":"mortgage-hazard-1.0.0","source":3,"place":"output.modelVersion"},
-  "origin": {"state":"absent","sentence":"The record does not state the origin of the numbers in this example."},
-  "working": []
+  "version": {"state":"recorded","text":"mortgage-hazard-1.1.0","source":3,"place":"cases[a_third_defaults_a_third_repays].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":3,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Both odds are 1, so each month one third defaults and one third repays early. Without interest 27,000 is due each month. 1/3, 1/9 and 1/27 of the loans default on 81,000, 54,000 and 27,000: 27,000 + 6,000 + 1,000. 40% of it is lost.","source":3,"place":"cases[a_third_defaults_a_third_repays].reference"}
+  ]
  },
  "period": {
   "state": "recorded",
   "items": [
-   {"text":"Positive bounded count, at most the loan remaining term and 480. The study evaluated synthetic cohorts at 12, 24 and 36 months.","source":2,"place":"horizon.months"}
+   {"text":"Positive bounded count, at most the loan remaining term and 480. One path row per projected month, starting in the calendar month after asOfDate.","source":2,"place":"horizon.months"}
   ]
  },
  "rounding": {
@@ -101,44 +104,48 @@
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"Require all listed fields and full coefficients. Null or missing inputs are rejected; no implicit scenario, default model or empirical calibration.","source":2,"place":"missingValues.fields"}
+   {"text":"Require all listed fields and full coefficients. Null or missing inputs are rejected; no implicit scenario, default model or empirical calibration.","source":2,"place":"missingValues.fields"},
+   {"text":"A missing, repeated, reordered or already elapsed month is refused. No month is interpolated or carried forward.","source":2,"place":"missingValues.path"}
   ]
  },
  "allowedUse": {
   "state": "recorded",
   "items": [{"text":"Scenario analysis under supplied assumptions and review; synthetic integration examples.","source":2,"place":"permittedUse[0]"}]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
- "otherProhibitedUse": [
-  {
-   "versions": ["mortgage-hazard-1.1.0"],
-   "items": [
-    {"text":"Underwriting, pricing, servicing or foreclosure decisions about a real borrower.","source":4,"place":"prohibitedUses[0]"},
-    {"text":"Presenting the supplied path as a forecast, or the result as a validated default or prepayment prediction.","source":4,"place":"prohibitedUses[1]"},
-    {"text":"Any production or automated use without separate authorization.","source":4,"place":"prohibitedUses[2]"}
-   ]
-  }
- ],
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Underwriting, pricing, servicing or foreclosure decisions about a real borrower.","source":2,"place":"prohibitedUses[0]"},
+   {"text":"Presenting the supplied path as a forecast, or the result as a validated default or prepayment prediction.","source":2,"place":"prohibitedUses[1]"},
+   {"text":"Any production or automated use without separate authorization.","source":2,"place":"prohibitedUses[2]"}
+  ]
+ },
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"No recovery lag, cure, modification or automated servicing action.","source":2,"place":"limitations[0]"},
-   {"text":"Surviving, prepaid and defaulted accounts are mutually exclusive; the result is conditional on the assumed coefficients and matched scenario.","source":2,"place":"limitations[1]"},
-   {"text":"The synthetic final study failed.","source":2,"place":"limitations[2]"}
+   {"text":"The hazard form is that of 1.0.0, whose registered synthetic final study failed. This version was not studied and does not change that outcome.","source":2,"place":"limitations[0]"},
+   {"text":"The scenario path and its source are caller-declared and are not checked against a published series.","source":2,"place":"limitations[1]"},
+   {"text":"No recovery lag, cure, modification or automated servicing action.","source":2,"place":"limitations[2]"},
+   {"text":"Surviving, prepaid and defaulted accounts are mutually exclusive; the result is conditional on the assumed coefficients and matched scenario.","source":2,"place":"limitations[3]"},
+   {"text":"The +/-1000 refusal rejects some extreme inputs that 1.0.0 accepts. Whether to cap the hazard instead is an owner decision.","source":2,"place":"limitations[4]"}
   ]
  },
  "resultLimits": [
-  {"text":"hazard coefficients are caller-supplied, not estimated here","source":3,"place":"output.limitations[0]"},
-  {"text":"no recovery lag, modification or cure states","source":3,"place":"output.limitations[1]"},
-  {"text":"per-period minor-unit rounding is presentation only; identities are checked on exact values","source":3,"place":"output.limitations[2]"}
+  {"text":"hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here","source":3,"place":"cases[a_third_defaults_a_third_repays].observed.limitations[0]"},
+  {"text":"no recovery lag, modification or cure states","source":3,"place":"cases[a_third_defaults_a_third_repays].observed.limitations[1]"},
+  {"text":"per-period minor-unit rounding is presentation only; identities are checked on exact values","source":3,"place":"cases[a_third_defaults_a_third_repays].observed.limitations[2]"}
  ],
- "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"The schema checks shape. The producer also checks month order, path length against horizonMonths, positive index levels, coefficient range +/-50 and market rates from -15 to 40.","source":2,"place":"runtimeValidation[0]"},
+   {"text":"A hazard exponent outside +/-1000 returns LINEAR_PREDICTOR_RANGE. The hazard is never capped.","source":2,"place":"runtimeValidation[1]"}
+  ]
+ },
  "sources": [
-  {"path":"platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json","sha256":"6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M08.json","sha256":"e5b65cea88bcdac44d218ca9135b19843ab00fb6e8def88ee33a7b03010ea9f0"},
   {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
-  {"path":"platform/services/quant-engine/declarations/mortgage-hazard-1.0.0.json","sha256":"178350489ac1dd30bda0051db717a73afc13a17f1ef64b350275b79bbbae6caf"},
-  {"path":"platform/services/quant-engine/declarations/mortgage-hazard-1.0.0-example.json","sha256":"0b9b12671a9878d1ee5dac62166af95210802abffd0178b0a52b79537299d828"},
   {"path":"platform/services/quant-engine/declarations/mortgage-hazard-1.1.0.json","sha256":"82c5e998a833861e8b0ec3ed7e96d50f17ab9860eb9a03ea052a0fe22e9896b7"},
-  {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"fd4a88bbdc877b47e9afed362a07a058efea3e35c02512143f5f3aa478059a83"}
+  {"path":"platform/services/quant-engine/tests/reference_studies/mortgage-path-hand-2026-12-27-observed.json","sha256":"de1149f03efb45e428b2db2c96aa55e90188bc961e7e65f3d99d168359174cce"}
  ]
 }

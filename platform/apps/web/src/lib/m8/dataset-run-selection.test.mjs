@@ -377,7 +377,7 @@ test("has plain wording for every refusal this page can receive from the run rou
   const scenarioOnly = ["valuation_scenario_binding_unavailable", "valuation_scenario_input_mismatch"];
   // Copied from valuationAvailability in platform/apps/api/src/valuation-runs.ts (lines 129-138): a blocked execution read.
   const blockedExecution = ["valuation_version_unsupported", "valuation_runtime_unavailable", "valuation_version_binding_mismatch",
-    "valuation_activation_unavailable"];
+    "valuation_activation_unavailable", "model_version_suspended", "model_use_not_current"];
   for (const code of [...Object.values(runRoute).flat(), ...blockedExecution]) {
     assert.ok(DATASET_RUN_MESSAGES[code], code);
     assert.doesNotMatch(datasetRunMessage(code), /refused this request \(/, code);
@@ -386,7 +386,7 @@ test("has plain wording for every refusal this page can receive from the run rou
   for (const code of [...scenarioOnly, "a_code_added_later"]) {
     assert.equal(datasetRunMessage(code), `The owner service refused this request (${code}).`);
   }
-  // The four execution reasons are the registry page's own sentences, not a second version.
+  // The execution reasons are the registry page's own sentences, not a second version.
   for (const reason of blockedExecution) {
     assert.equal(datasetRunMessage(reason), executionSummary({ status: "blocked", reason }).detail);
   }

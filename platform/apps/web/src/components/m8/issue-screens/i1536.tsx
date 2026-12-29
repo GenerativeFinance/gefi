@@ -2165,7 +2165,7 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            Data classes and first sources belong to #1257, storage place to #1520, keeping time to #1253.
+                            The owner answered data classes, first sources and keeping time on 23 and 25 Dec 2026 (#1257). Counsel has not reviewed them. The storage place is open (#1520).
                           </span>
                         </li>
                       </ul>

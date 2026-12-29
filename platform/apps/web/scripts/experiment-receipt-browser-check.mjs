@@ -10,6 +10,112 @@ const fixtures = JSON.parse(
   ),
 );
 const evaluation = JSON.parse(readFileSync(new URL("../src/lib/m8/evaluation-evidence.json", import.meta.url), "utf8"));
+// #2313: the stored history of one experiment, answered by this check in place of the service.
+const historyScope = { tenantId: "org-1", projectId: "PRJ-014" }, stored = "2026-12-29T01:00:00.000Z";
+const historyResult = (name, extra = {}) => {
+  const { status = "failed", ...rest } = extra;
+  return { ...fixtures.baseline.result, id: `result-${name}`, experimentId: "exp-1", experimentVersion: "v1", scope: historyScope,
+    wire: { schemaVersion: "gefi.contracts.v1", runId: `run-${name}`, status, reason: `fixture_${status}`, sourceRevision: "b".repeat(40) },
+    attemptId: `attempt-${name}`, parentAttemptId: null, suite: null, artifacts: [], processExitCode: 0, startedAt: stored, completedAt: stored,
+    metrics: [{ id: "error", value: 2, unit: "EUR", denominator: 10, interval: null }],
+    states: { computation: status, proof: "not_run", privacy: "not_run", review: "unreviewed" }, limitations: ["Synthetic fixture."], ...rest };
+};
+const newest = [historyResult("same", { metrics: [{ id: "error", value: 1.7, unit: "EUR", denominator: 10, interval: null }] }),
+  historyResult("version", { experimentVersion: "v2" }), historyResult("label", { criteriaDigest: "f".repeat(64) }),
+  historyResult("currency", { metrics: [{ id: "error", value: 1, unit: "USD", denominator: 10, interval: null }] }),
+  historyResult("horizon", { configurationDigest: "f".repeat(64) }), historyResult("blocked", { status: "blocked", metrics: [] }),
+  historyResult("unsettled", { status: "inconclusive", metrics: [{ id: "error", value: null, unit: "EUR", denominator: 10, interval: null }] })];
+const opened = historyResult("opened"), oldest = historyResult("oldest");
+
+/** Answers the three reads. `mode.closed` ends the reader's access, and `mode.forged` puts another project's row in the list. */
+async function answerHistory(page, mode) {
+  await page.route("**/api/control/**", async (route) => {
+    const url = new URL(route.request().url()), path = url.pathname.replace("/api/control/v1/projects", "");
+    assert.equal(route.request().method(), "GET");
+    const json = (body, status = 200) => route.fulfill({ status, json: body }).catch(() => {});
+    if (path === "") return json({ organizationId: "org-1", projectIds: ["PRJ-014"] });
+    if (mode.closed) return json({ error: "not_found" }, 404);
+    const byId = [...newest, opened, oldest].find((row) => path === `/PRJ-014/evidence/${row.id}`);
+    if (byId) return json(byId);
+    if (path !== "/PRJ-014/experiments/exp-1") return json({ error: "not_found" }, 404);
+    if (mode.hold) await mode.hold;
+    if (url.searchParams.get("after")) return json({ results: [oldest], next: null });
+    const rows = [...newest, opened];
+    if (mode.forged) rows[0] = { ...rows[0], scope: { ...historyScope, projectId: "PRJ-001" } };
+    return json({ results: rows, next: opened.id });
+  });
+}
+
+async function checkHistory(browser, width, zoom = 1) {
+  const page = await browser.newPage({ viewport: { width: Math.round(width / zoom), height: Math.round(900 / zoom) } });
+  const errors = [], mode = {}, view = page.getByTestId("experiment-history"), section = page.locator("#experiment-history");
+  page.on("pageerror", (error) => errors.push(error.message));
+  await answerHistory(page, mode);
+  const link = (id) => `${base}/evidence/experiment?project=PRJ-014&result=${id}`;
+  await page.goto(link("result-opened"));
+  await view.waitFor();
+  const names = () => view.getByRole("table").first().locator("tbody th").allInnerTexts();
+  assert.deepEqual(await names(), [...newest, opened].map((row) => row.attemptId));
+  assert.match(await view.innerText(), /Older ones exist/);
+  assert.doesNotMatch(await section.innerText(), /\bbest\b/i);
+  // The offline receipt reader is still below it.
+  assert.ok(await page.getByRole("button", { name: "Inspect evidence" }).isVisible());
+  const comparison = page.getByTestId("history-comparison");
+  const choose = async (name) => {
+    const button = view.getByRole("button", { name: `Compare attempt attempt-${name} with the opened one` });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await comparison.getByRole("heading", { name: `Opened attempt and attempt-${name}` }).waitFor();
+    assert.match(await page.evaluate(() => document.activeElement?.textContent ?? ""), new RegExp(`attempt-${name}`));
+  };
+  await choose("same");
+  assert.deepEqual(await comparison.locator("tbody tr").allInnerTexts(), ["error (EUR, n=10)\t2\t1.7\t-0.3"]);
+  for (const [name, reason] of [["version", /versions differ/], ["label", /although the version has the same name/], ["currency", /different units/],
+    ["horizon", /Currency, horizon/], ["blocked", /no measurements/], ["unsettled", /no value/]]) {
+    await choose(name);
+    assert.match(await comparison.innerText(), reason);
+    assert.equal(await comparison.getByRole("table").count(), 0, `${name}: a difference is shown`);
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${width}: the page scrolls sideways`);
+  if (process.env.WEB_TEST_EVIDENCE) await page.screenshot({ path: `${process.env.WEB_TEST_EVIDENCE}/experiment-history-${width}-${zoom}.png`, fullPage: false });
+  const older = view.getByRole("button", { name: "Show older results" });
+  await older.focus();
+  await page.keyboard.press("Enter");
+  await view.getByText("All 9 stored results are listed, newest first.").waitFor();
+  assert.equal((await names()).at(-1), "attempt-oldest");
+  // A row opens its own attempt.
+  await view.getByRole("link", { name: "Open attempt attempt-oldest" }).click();
+  await page.getByTestId("opened-result").getByText("run-oldest").waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("result"), "result-oldest");
+  // Access ends while the page waits for the list, and while the tab is in the background.
+  let release;
+  mode.hold = new Promise((resolve) => { release = resolve; });
+  await page.goto(link("result-opened"));
+  await section.getByText("Loading the experiment history…").waitFor();
+  assert.equal(await view.count(), 0);
+  mode.closed = true;
+  release();
+  mode.hold = null;
+  await page.reload();
+  await section.getByText("Not found or not shared with you.").waitFor();
+  mode.closed = false;
+  await page.goto(link("result-opened"));
+  await view.waitFor();
+  mode.closed = true;
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await section.getByText("Not found or not shared with you.").waitFor();
+  assert.equal(await view.count(), 0);
+  mode.closed = false;
+  mode.forged = true;
+  await page.goto(link("result-opened"));
+  await section.getByText("history_identity_mismatch").waitFor();
+  assert.equal(await view.count(), 0);
+  await page.goto(`${base}/evidence/experiment?project=PRJ-014`);
+  await section.getByRole("alert").waitFor();
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 const metricCases = [
   ["GF-M50-SC", "stress-exercised", "94.6% of deals · n=240"],
   ["GF-M50-SC", "completeness", "0 model and stress calls · n=720"],
@@ -171,6 +277,10 @@ try {
     assert.deepEqual(apiRequests, []);
     await page.close();
     console.log("Experiment receipt evidence verified at " + width + "px");
+  }
+  for (const [width, zoom] of [[1440, 1], [1440, 2], [1024, 1], [390, 1], [320, 1]]) {
+    await checkHistory(browser, width, zoom);
+    console.log(`Experiment history verified at ${width}px, ${zoom * 100}%`);
   }
 } finally {
   await browser.close();
