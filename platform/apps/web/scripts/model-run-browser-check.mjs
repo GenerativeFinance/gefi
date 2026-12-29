@@ -320,6 +320,8 @@ try {
       }
       await run.click();
       await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
+      // The first result of a fresh page takes the focus too.
+      await page.waitForFunction(() => document.activeElement?.id === "model-run-result", null, { timeout: 5000 });
       const kept = page.waitForEvent("download");
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
       const { output } = JSON.parse(await readFile(await (await kept).path()));
