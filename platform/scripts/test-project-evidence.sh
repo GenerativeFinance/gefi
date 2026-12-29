@@ -27,7 +27,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Six suites accept only 127.0.0.1, so the server listens there, with a password made for this run.
+# Seven suites accept only 127.0.0.1, so the server listens there, with a password made for this run.
 password=$("$TEST_PROJECT_EVIDENCE_PYTHON" -c 'import secrets; print(secrets.token_hex(16))')
 (umask 077; printf '%s\n' "$password" > "$fixture/password")
 "$pg_bin/initdb" -D "$fixture/data" -U gefi --auth-local=trust --auth-host=scram-sha-256 --pwfile="$fixture/password" >/dev/null
@@ -54,6 +54,8 @@ url=$(database gefi_debt_runtime_boundary_test)
 TEST_DEBT_DATABASE_URL=$url run_suite postgres-debt-runtime-boundary tests/debt-runtime-boundary.test.ts || failed=1
 url=$(database gefi_ecl_project_readback_test)
 TEST_ECL_PROJECT_READBACK_URL=$url run_suite postgres-ecl-project-readback tests/ecl-project-readback.test.ts || failed=1
+url=$(database gefi_experiment_history_test)
+TEST_EXPERIMENT_HISTORY_URL=$url run_suite postgres-experiment-history tests/experiment-history.test.ts || failed=1
 url=$(database gefi_fund_cash_runs_test)
 TEST_FUND_DATABASE_URL=$url run_suite postgres-fund-cash tests/fund-cash-runs.test.ts || failed=1
 url=$(database gefi_liquidity_project_execution_test)

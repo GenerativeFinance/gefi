@@ -36,7 +36,8 @@ database role.
 | `GET /attempts/:attemptId` | Attempt, receipts and the observed evidence ID and status when authorized |
 | `GET /receipts/:receiptId` | Immutable receipt metadata |
 | `GET /receipts/:receiptId/artifact` | Authorized exact bytes with digest and size verification |
-| `GET /experiments/:experimentId` | Versioned outcomes across attempts |
+| `GET /experiments/:experimentId` | Versioned outcomes across attempts, oldest first |
+| `GET /experiments/:experimentId?limit=&after=` | The same outcomes in pages of 1 to 100, newest first. `after` is the `next` of the page before; a result of another experiment or project is not found |
 | `GET /evidence/:resultId` | Scoped stored evidence |
 | `GET /evidence/:resultId/publication` | Approved publication projection |
 
