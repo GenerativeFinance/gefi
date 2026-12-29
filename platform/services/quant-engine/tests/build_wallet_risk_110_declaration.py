@@ -20,6 +20,8 @@ STUDY = 'services/quant-engine/tests/reference_studies/wallet-risk-110-2026-12-2
 
 LABEL = {'type': 'string', 'pattern': '^[A-Za-z0-9_.:-]{1,128}$'}
 ADDRESS = {'type': 'string', 'pattern': '^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$'}
+# Mixed letter case passes here, because the producer then says why it refuses the address.
+SUPPLIED = {**ADDRESS, 'pattern': ADDRESS['pattern'].replace('0-9a-f', '0-9a-fA-F')}
 AMOUNT = {'type': 'string', 'pattern': '^(0|[1-9][0-9]{0,77})$'}
 TOTAL = {'type': 'string', 'pattern': '^(0|[1-9][0-9]{0,99})$'}
 DIGEST = {'type': 'string', 'pattern': '^[a-f0-9]{64}$'}
@@ -41,18 +43,18 @@ def rows(items, low, high):
 
 
 BLOCK, PPM, DAYS = whole(0, 10 ** 12), whole(0, 1_000_000), whole(-4_000_000, 4_000_000)
-TRANSFER = {'id': LABEL, 'from': ADDRESS, 'to': ADDRESS, 'amountBaseUnits': AMOUNT, 'blockNumber': BLOCK, 'blockHash': DIGEST}
+TRANSFER = {'id': LABEL, 'from': SUPPLIED, 'to': SUPPLIED, 'amountBaseUnits': AMOUNT, 'blockNumber': BLOCK, 'blockHash': DIGEST}
 MARK = {'labelId': LABEL, 'chain': CHAIN, 'category': CATEGORY, 'sourceId': LABEL, 'observedOn': DATE}
 ASSET = record({'symbol': {'type': 'string', 'pattern': '^[A-Z0-9]{2,11}$'}, 'decimals': whole(0, 36)})
 INPUT = record({
-    'chain': CHAIN, 'subjectAddress': ADDRESS, 'asset': ASSET, 'asOfDate': DATE,
+    'chain': CHAIN, 'subjectAddress': SUPPLIED, 'asset': ASSET, 'asOfDate': DATE,
     'blockRange': record({'fromBlock': BLOCK, 'toBlock': BLOCK}), 'finality': record({'headBlock': BLOCK, 'confirmations': whole(1, 10_000)}),
     'canonicalBlocks': {'type': 'object', 'additionalProperties': False, 'maxProperties': 5000, 'patternProperties': {'^(0|[1-9][0-9]{0,11})$': DIGEST}},
     'transfers': rows(either(record({**TRANSFER, 'kind': {'const': 'transfer'}, 'counterpartChain': NULL}), record({**TRANSFER, 'kind': {'enum': ['bridge_in', 'bridge_out']}, 'counterpartChain': CHAIN})), 0, 2000),
     'labels': rows(either(
-        record({**MARK, 'target': record({'type': {'const': 'address'}, 'value': ADDRESS}), 'basis': {'enum': ['verified_identity', 'observed_attribution']}}),
+        record({**MARK, 'target': record({'type': {'const': 'address'}, 'value': SUPPLIED}), 'basis': {'enum': ['verified_identity', 'observed_attribution']}}),
         record({**MARK, 'target': record({'type': {'const': 'cluster'}, 'value': LABEL}), 'basis': {'const': 'inferred_cluster'}})), 0, 500),
-    'clusters': rows(record({'clusterId': LABEL, 'chain': CHAIN, 'members': {**rows(ADDRESS, 1, 500), 'uniqueItems': True}, 'heuristic': HEURISTIC, 'confidencePpm': PPM, 'sourceId': LABEL, 'observedOn': DATE}), 0, 200),
+    'clusters': rows(record({'clusterId': LABEL, 'chain': CHAIN, 'members': {**rows(SUPPLIED, 1, 500), 'uniqueItems': True}, 'heuristic': HEURISTIC, 'confidencePpm': PPM, 'sourceId': LABEL, 'observedOn': DATE}), 0, 200),
     'retractions': rows(record({'labelId': LABEL, 'retractedOn': DATE, 'sourceId': LABEL, 'rationale': {'type': 'string', 'minLength': 1, 'maxLength': 2048}}), 0, 500),
     'policy': record({'maxHops': whole(1, 4), 'dustThresholdBaseUnits': AMOUNT, 'maxLabelAgeDays': whole(0, 3650), 'minClusterConfidencePpm': PPM}),
     'requestedAssurance': {'enum': ['none', 'proof_required']}})
@@ -127,6 +129,7 @@ def build():
             'A short distance to a labelled address does not show intent or who owns a wallet.',
             'The labels are supplied. The model has no list of its own, and it does not check that a label is right or that the list is complete.',
             'Transfers outside the supplied blocks, on other chains or more than four steps away are not seen.',
+            'On Bitcoin one payment can have many senders. The supplied sender is taken as it is.',
             'A transfer of 0 is no open point, because anyone can send one. A label that its source withdrew is none either.',
             'What counts as an open point is a rule of this version.', NOT_ACTIVATED],
         'proof': 'unsupported_complete_workload',

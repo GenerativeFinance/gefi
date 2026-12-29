@@ -3733,11 +3733,13 @@
    }
   },
   "GF-M85": {
+   "version": {"file":"wallet-risk-1.1.0.json","chosenBy":"only"},
    "outputs": [
-    {"path":"dimensions[1].exposureState","label":"Contact with each risk group: direct, indirect or none","kind":"status","exampleLabel":"Contact with mixing services"},
-    {"path":"dimensions[1].inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution","label":"Amount received directly from a risk group","kind":"number","exampleLabel":"Amount received directly from a mixing service"},
+    {"path":"dimensions[0].exposureState","label":"Contact with each risk group: direct, indirect or none","kind":"status","exampleLabel":"Contact with sanctioned addresses"},
+    {"path":"dimensions[0].inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution","label":"Amount received directly from a risk group","kind":"number","exampleLabel":"Amount received directly from a sanctioned address"},
     {"path":"dimensions[0].inbound.indirectLargestSinglePathUpperBoundBaseUnits","label":"Most that one path can have brought from a risk group","kind":"number","exampleLabel":"Most that one path can have brought from a sanctioned address"},
-    {"path":"manualReviewRequired","label":"Must a person look at the wallet?","kind":"yes_no"}
+    {"path":"manualReviewRequired","label":"Must a person look at the wallet?","kind":"yes_no"},
+    {"path":"openPoints","label":"Contacts that a rule left out","kind":"rows"}
    ],
    "inputs": [
     {"path":"subjectAddress","label":"Address of the wallet","kind":"text","example":false},
@@ -3750,38 +3752,24 @@
    ],
    "method": {
     "give": "You give one wallet address, a list of transfers on one chain, what is known about other addresses with its source and date, and how many transfers to follow back.",
-    "does": "The calculation follows the transfers in time order. It adds up what came directly from marked addresses. For longer paths it gives only the most that one path can have carried, and it never adds such paths together.",
+    "does": "The calculation follows the transfers in time order. It adds up what came directly from marked addresses. For longer paths it gives only the most that one path can have carried, and it never adds such paths together. Contacts that a rule leaves out, such as an old mark or a small transfer, are listed apart.",
     "get": "You get the contact with each risk group, the amounts, the path that shows it, and the reasons why a person must look at it. There is no overall score. Contact with an address does not prove who owns it or what they meant.",
     "rules": [
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Direct (one-hop) amounts are exact uint256 base-unit strings, split by attribution basis."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Indirect exposure is only the largest single-path bottleneck upper bound. It is not a traced amount, and overlapping paths are never summed."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Graph walks are simple, time-ordered paths with non-decreasing block numbers, of at most maxHops (1–4) hops."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"The inbound reconciliation is finalized inbound = attributed + unattributed, with dust reported separately."}
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"An amount over several steps is the smallest payment on one path. It is an upper bound of what one path could carry, and paths are never added up.","at":"units.indirect"},
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"No finding means that no applied label was reached. It never means that the wallet is safe, and resultMeaning says so.","at":"missingValues.findings"},
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"A hit that only an old label, a small payment, a payment that is not final or a weak cluster link shows is an open point. It enters no amount and no reason code.","at":"missingValues.leftOut"},
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"Money from or to another chain is not followed. The bridge is listed, and a review is required.","at":"missingValues.bridges"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json",
-    "input": "cases[reference-graph].input",
-    "output": "cases[reference-graph].observed",
-    "working": ["cases[reference-graph].reference"],
+    "file": "platform/services/quant-engine/declarations/wallet-risk-1.1.0-example.json",
     "outputs": [
      {"path":"inboundReconciliation.finalizedInboundBaseUnits","label":"All amounts received","kind":"number"},
-     {"path":"inboundReconciliation.attributedCounterpartyBaseUnits","label":"Part from known addresses","kind":"number"},
-     {"path":"inboundReconciliation.unattributedCounterpartyBaseUnits","label":"Part from unknown addresses","kind":"number"}
+     {"path":"inboundReconciliation.unattributedCounterpartyBaseUnits","label":"Part from unknown addresses","kind":"number"},
+     {"path":"openPoints[0].cause","label":"Why the first contact was left out","kind":"status"}
     ],
     "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"compositeScore is null, because no reviewed aggregation policy exists."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Intent, identity and travel-rule readiness are not assessed."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Label precision/recall and review volume are not_run, pending permitted ground truth."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Each transfer is a caller-supplied address-level edge. UTXO input attribution remains the caller's responsibility."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Bridge edges stop at unresolved_cross_chain_boundary_not_traced."}
-   ],
-   "missingValues": [{"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"A missing canonical hash for an in-range block is an error."}],
-   "units": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Direct (one-hop) amounts are exact uint256 base-unit strings, split by attribution basis."}
-   ]
+   }
   },
   "GF-M86": {
    "version": {"file":"depeg-monitor-1.0.0.json","chosenBy":"admitted"},

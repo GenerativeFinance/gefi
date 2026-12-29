@@ -85,6 +85,7 @@
     "A short distance to a labelled address does not show intent or who owns a wallet.",
     "The labels are supplied. The model has no list of its own, and it does not check that a label is right or that the list is complete.",
     "Transfers outside the supplied blocks, on other chains or more than four steps away are not seen.",
+    "On Bitcoin one payment can have many senders. The supplied sender is taken as it is.",
     "A transfer of 0 is no open point, because anyone can send one. A label that its source withdrew is none either.",
     "What counts as an open point is a rule of this version.",
     "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
@@ -163,7 +164,7 @@
       },
       "subjectAddress": {
         "type": "string",
-        "pattern": "^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
+        "pattern": "^(0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
       },
       "asset": {
         "type": "object",
@@ -266,11 +267,11 @@
                 },
                 "from": {
                   "type": "string",
-                  "pattern": "^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
+                  "pattern": "^(0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
                 },
                 "to": {
                   "type": "string",
-                  "pattern": "^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
+                  "pattern": "^(0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
                 },
                 "amountBaseUnits": {
                   "type": "string",
@@ -313,11 +314,11 @@
                 },
                 "from": {
                   "type": "string",
-                  "pattern": "^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
+                  "pattern": "^(0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
                 },
                 "to": {
                   "type": "string",
-                  "pattern": "^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
+                  "pattern": "^(0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
                 },
                 "amountBaseUnits": {
                   "type": "string",
@@ -414,7 +415,7 @@
                     },
                     "value": {
                       "type": "string",
-                      "pattern": "^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
+                      "pattern": "^(0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
                     }
                   }
                 },
@@ -530,7 +531,7 @@
               "maxItems": 500,
               "items": {
                 "type": "string",
-                "pattern": "^(0x[0-9a-f]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
+                "pattern": "^(0x[0-9a-fA-F]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[02-9ac-hj-np-z]{8,87})$"
               },
               "uniqueItems": true
             },
