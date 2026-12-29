@@ -1,0 +1,2452 @@
+{
+ "profile": "trend-following-130-2026-12-29",
+ "scope": "public_synthetic_numerical_reference",
+ "status": "passed",
+ "sourceRevision": "5584bb3821935a8cd982420b476e524a3cfb4ca0",
+ "sourceTreeSha256": "7d757a8e6d960bdee4519614618b93f41fcb2a38925baebbba70d9c33908d0a9",
+ "experimentStatus": "not_run",
+ "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+ "os": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "inputSha256": "b67849043fb5d9827c3a8f3ed351324de1c2febaf85528e609e9e1a28b8a0278",
+ "moduleSha256": "e33bcade607c6fa85d88a9c0369f2dc78df5b18302de6a09aba18f567884ee60",
+ "command": [
+  "/tmp/claude-0/s/554534159807/scratchpad/venv/ci/bin/python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "/home/user/wt-stale/platform/services/quant-engine/tests",
+  "-p",
+  "test_trend_following_130.py",
+  "-v"
+ ],
+ "exitCode": 0,
+ "collectedMethods": 9,
+ "logSha256": "cb4094c4844364a2392229769b8955eee46b25a752468079ebdbadc697a1302a",
+ "cases": [
+  {
+   "id": "long_after_a_rise",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "110",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "121",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "108.9",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-05",
+    "maxAgeDays": 3
+   },
+   "reference": "Price against the day before: none, up, up, down. The first position is taken at 110. 110 to 121 gives +10% and 121 to 108.9 gives -10%: 1.1 x 0.9 = 0.99. The peak is 1.1, so the largest fall is 0.11/1.1 = 0.1. One trade of size 1; the holding of 1.1 then equals the equity of 1.1. Holding throughout: 108.9/100.",
+   "checks": [
+    {
+     "path": "bars.0.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.1.signal",
+     "expected": 1
+    },
+    {
+     "path": "bars.2.signal",
+     "expected": 1
+    },
+    {
+     "path": "bars.3.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.0.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.1.exposureOverNextInterval",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.2.exposureOverNextInterval",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.3.exposureOverNextInterval",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "bars.0.researchEquity",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.1.researchEquity",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.2.researchEquity",
+     "expected": "1.100000000000"
+    },
+    {
+     "path": "bars.3.researchEquity",
+     "expected": "0.990000000000"
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "-0.010000000000"
+    },
+    {
+     "path": "strategy.grossReturn",
+     "expected": "-0.010000000000"
+    },
+    {
+     "path": "strategy.maxDrawdown",
+     "expected": "0.100000000000"
+    },
+    {
+     "path": "strategy.turnover",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "strategy.averageAbsoluteExposure",
+     "expected": "0.666666666667"
+    },
+    {
+     "path": "strategy.intervals",
+     "expected": 3
+    },
+    {
+     "path": "baseline.netReturn",
+     "expected": "0.089000000000"
+    },
+    {
+     "path": "costTotal",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "dataFreshness.status",
+     "expected": "fresh"
+    },
+    {
+     "path": "dataFreshness.ageDays",
+     "expected": 0
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "9b12692ac136b0c4e072127c85d23222eb1abc73b5f303095747a9bb7f14fcff",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.100000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.990000000000"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "-0.010000000000",
+     "netReturn": "-0.010000000000",
+     "maxDrawdown": "0.100000000000",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "0.666666666667",
+     "averageNetExposure": "0.666666666667",
+     "intervals": 3
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "0.089000000000",
+     "netReturn": "0.089000000000",
+     "maxDrawdown": "0.100000000000",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 3
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-05",
+     "decisionDate": "2026-03-05",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_short_position_is_cut_back",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "80",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "40",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "40",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 100,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-05",
+    "maxAgeDays": 3
+   },
+   "reference": "Short from 80. Sell 1, cost 0.01. The price halves, so the gain is 0.5 and equity 1.49. The short amount is now 0.5 and must be 1.49: sell 0.99, cost 0.0099, equity 1.4801. Size of trades: 1 + 0.99/1.49 = 1.664429530201. Cost as shares of equity: 0.01 + 0.0099/1.49 = 0.016644295302. Fall from the peak: 0.0099/1.49. The target changed once, by 1.",
+   "checks": [
+    {
+     "path": "bars.0.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.1.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.2.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.3.signal",
+     "expected": 0
+    },
+    {
+     "path": "bars.0.researchEquity",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.1.researchEquity",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.2.researchEquity",
+     "expected": "1.490000000000"
+    },
+    {
+     "path": "bars.3.researchEquity",
+     "expected": "1.480100000000"
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "0.480100000000"
+    },
+    {
+     "path": "strategy.grossReturn",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "strategy.turnover",
+     "expected": "1.664429530201"
+    },
+    {
+     "path": "strategy.targetChangeTurnover",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "strategy.maxDrawdown",
+     "expected": "0.006644295302"
+    },
+    {
+     "path": "costTotal",
+     "expected": "0.016644295302"
+    },
+    {
+     "path": "strategy.averageNetExposure",
+     "expected": "-0.666666666667"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "3c1f23a67939d501d7196af631ae96a9c741e8656163578fd46c06f38d85a3cb",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "1.490000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": 0,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.480100000000"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "0.500000000000",
+     "netReturn": "0.480100000000",
+     "maxDrawdown": "0.006644295302",
+     "turnover": "1.664429530201",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "0.666666666667",
+     "averageNetExposure": "-0.666666666667",
+     "intervals": 3
+    },
+    "costTotal": "0.016644295302",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "-0.600000000000",
+     "netReturn": "-0.605101000000",
+     "maxDrawdown": "0.605101000000",
+     "turnover": "1.012911456514",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 3
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-05",
+     "decisionDate": "2026-03-05",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "long_only_stays_out_of_a_fall",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "80",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "40",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "40",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_only_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 100,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-05",
+    "maxAgeDays": 3
+   },
+   "reference": "The same prices without short positions: nothing is held or traded. The signals stay.",
+   "checks": [
+    {
+     "path": "bars.0.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.1.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.2.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.3.signal",
+     "expected": 0
+    },
+    {
+     "path": "bars.0.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.1.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.2.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.3.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "strategy.turnover",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "costTotal",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "strategy.averageAbsoluteExposure",
+     "expected": "0.000000000000"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "9ad15da4d8f4d82c999c3a2f813e6f5e1122282f87f12c32c5288424cdcad539",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": -1,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": -1,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": 0,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "0.000000000000",
+     "netReturn": "0.000000000000",
+     "maxDrawdown": "0.000000000000",
+     "turnover": "0.000000000000",
+     "targetChangeTurnover": "0.000000000000",
+     "averageAbsoluteExposure": "0.000000000000",
+     "averageNetExposure": "0.000000000000",
+     "intervals": 3
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "-0.600000000000",
+     "netReturn": "-0.605101000000",
+     "maxDrawdown": "0.605101000000",
+     "turnover": "1.012911456514",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 3
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-05",
+     "decisionDate": "2026-03-05",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_change_of_contract_trades_twice",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "A",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "A",
+      "close": "110",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "B",
+      "close": "55",
+      "rollFromClose": "121"
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "B",
+      "close": "66",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 100,
+    "regimes": [
+     {
+      "id": "after",
+      "startDate": "2026-03-05",
+      "endDate": "2026-03-31"
+     },
+     {
+      "id": "none",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-02"
+     }
+    ],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-05",
+    "maxAgeDays": 3
+   },
+   "reference": "A goes 100, 110, 121 and B 55, 66; the step from 121 to 55 is no loss. Buy 1 of A, cost 0.01, gain 0.1: equity 1.09. Sell the 1.1 of A and buy 1.09 of B: 2.19, cost 0.0219; gain 20% of 1.09 = 0.218: equity 1.2861. Size 1 + 2.19/1.09 = 3.009174311927, cost 0.01 + 0.0219/1.09 = 0.030091743119. The last day alone: 1.2861/1.09 - 1 = 0.179908256881. Always long: 1.09, then 0.01 bought for 0.0001 and 10% of 1.09: 1.1989, then 1.199 sold and 1.1989 bought for 0.023979 and 20%: 1.414701; its last day 1.414701/1.1989 - 1 = 0.179999165902.",
+   "checks": [
+    {
+     "path": "bars.0.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.1.signal",
+     "expected": 1
+    },
+    {
+     "path": "bars.2.signal",
+     "expected": 1
+    },
+    {
+     "path": "bars.3.signal",
+     "expected": 1
+    },
+    {
+     "path": "bars.0.researchEquity",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.1.researchEquity",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.2.researchEquity",
+     "expected": "1.090000000000"
+    },
+    {
+     "path": "bars.3.researchEquity",
+     "expected": "1.286100000000"
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "0.286100000000"
+    },
+    {
+     "path": "strategy.grossReturn",
+     "expected": "0.320000000000"
+    },
+    {
+     "path": "strategy.turnover",
+     "expected": "3.009174311927"
+    },
+    {
+     "path": "strategy.targetChangeTurnover",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "costTotal",
+     "expected": "0.030091743119"
+    },
+    {
+     "path": "baseline.netReturn",
+     "expected": "0.414701000000"
+    },
+    {
+     "path": "regimes.0.netReturn",
+     "expected": "0.179908256881"
+    },
+    {
+     "path": "regimes.0.buyAndHoldNetReturn",
+     "expected": "0.179999165902"
+    },
+    {
+     "path": "regimes.0.intervals",
+     "expected": 1
+    },
+    {
+     "path": "regimes.1.netReturn",
+     "expected": null
+    },
+    {
+     "path": "regimes.1.intervals",
+     "expected": 0
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "2d37c7313400d6c18ded37ff36820e7415e1899c4af9d9b0249f62aa38d96a7d",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.090000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.286100000000"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "0.320000000000",
+     "netReturn": "0.286100000000",
+     "maxDrawdown": "0.000000000000",
+     "turnover": "3.009174311927",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "0.666666666667",
+     "averageNetExposure": "0.666666666667",
+     "intervals": 3
+    },
+    "costTotal": "0.030091743119",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "0.452000000000",
+     "netReturn": "0.414701000000",
+     "maxDrawdown": "0.000000000000",
+     "turnover": "3.009257721719",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 3
+    },
+    "regimes": [
+     {
+      "id": "after",
+      "intervals": 1,
+      "netReturn": "0.179908256881",
+      "buyAndHoldNetReturn": "0.179999165902"
+     },
+     {
+      "id": "none",
+      "intervals": 0,
+      "netReturn": null,
+      "buyAndHoldNetReturn": null
+     }
+    ],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-05",
+     "decisionDate": "2026-03-05",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "average_prices_and_a_delay_of_two_days",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "10",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "20",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "30",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "10",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-06",
+      "contractId": "M1",
+      "close": "5",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-07",
+      "contractId": "M1",
+      "close": "5",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "moving_average_crossover",
+     "fastBars": 2,
+     "slowBars": 3
+    },
+    "executionLagBars": 2,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-07",
+    "maxAgeDays": 3
+   },
+   "reference": "Average of two against three prices: 25 > 20, 20 = 20, 7.5 < 15, 5 < 6.67. A signal acts two days later, so the only holding is from 10 to 5: half is lost.",
+   "checks": [
+    {
+     "path": "bars.0.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.1.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.2.signal",
+     "expected": 1
+    },
+    {
+     "path": "bars.3.signal",
+     "expected": 0
+    },
+    {
+     "path": "bars.4.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.5.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.0.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.1.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.2.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.3.exposureOverNextInterval",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "bars.4.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.5.exposureOverNextInterval",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "-0.500000000000"
+    },
+    {
+     "path": "strategy.maxDrawdown",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "strategy.averageAbsoluteExposure",
+     "expected": "0.200000000000"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "3952dde9810095dd2323fd0363b215843e8ac8dd087da1c5b85145b8f2261992",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 2,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": 1,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": 0,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-06",
+      "signal": -1,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "0.500000000000"
+     },
+     {
+      "date": "2026-03-07",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.500000000000"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "-0.500000000000",
+     "netReturn": "-0.500000000000",
+     "maxDrawdown": "0.500000000000",
+     "turnover": "2.000000000000",
+     "targetChangeTurnover": "2.000000000000",
+     "averageAbsoluteExposure": "0.200000000000",
+     "averageNetExposure": "0.200000000000",
+     "intervals": 5
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "-0.500000000000",
+     "netReturn": "-0.500000000000",
+     "maxDrawdown": "0.833333333333",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 5
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-07",
+     "decisionDate": "2026-03-07",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_breakout_for_one_day",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "10",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "12",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "11",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "9",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-06",
+      "contractId": "M1",
+      "close": "10",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-07",
+      "contractId": "M1",
+      "close": "8",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "channel_breakout",
+     "fastBars": 1,
+     "slowBars": 2
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-07",
+    "maxAgeDays": 3
+   },
+   "reference": "Against the two days before: 11 lies between 10 and 12; 9 is below 11 and 12; 10 lies between 9 and 11; 8 is below 9 and 10. Short from 9 to 10 loses 1/9.",
+   "checks": [
+    {
+     "path": "bars.0.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.1.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.2.signal",
+     "expected": 0
+    },
+    {
+     "path": "bars.3.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.4.signal",
+     "expected": 0
+    },
+    {
+     "path": "bars.5.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.0.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.1.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.2.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.3.exposureOverNextInterval",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "bars.4.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.5.exposureOverNextInterval",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "-0.111111111111"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "74b7cc99cdc671496b97653922a69f965a342413e443658a2f5130dae9af9868",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": 0,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-06",
+      "signal": 0,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "0.888888888889"
+     },
+     {
+      "date": "2026-03-07",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.888888888889"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "-0.111111111111",
+     "netReturn": "-0.111111111111",
+     "maxDrawdown": "0.111111111111",
+     "turnover": "2.250000000000",
+     "targetChangeTurnover": "2.000000000000",
+     "averageAbsoluteExposure": "0.200000000000",
+     "averageNetExposure": "-0.200000000000",
+     "intervals": 5
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "-0.200000000000",
+     "netReturn": "-0.200000000000",
+     "maxDrawdown": "0.333333333333",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 5
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-07",
+     "decisionDate": "2026-03-07",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_breakout_that_is_kept",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "10",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "12",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "11",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "9",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-06",
+      "contractId": "M1",
+      "close": "10",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-07",
+      "contractId": "M1",
+      "close": "8",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "channel_breakout",
+     "fastBars": 1,
+     "slowBars": 2
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "hold_until_opposite",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-07",
+    "maxAgeDays": 3
+   },
+   "reference": "The same signals, but the short position stays from 10 to 8 and gains 20%: 8/9 x 1.2 = 16/15.",
+   "checks": [
+    {
+     "path": "bars.0.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.1.signal",
+     "expected": null
+    },
+    {
+     "path": "bars.2.signal",
+     "expected": 0
+    },
+    {
+     "path": "bars.3.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.4.signal",
+     "expected": 0
+    },
+    {
+     "path": "bars.5.signal",
+     "expected": -1
+    },
+    {
+     "path": "bars.0.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.1.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.2.exposureOverNextInterval",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "bars.3.exposureOverNextInterval",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "bars.4.exposureOverNextInterval",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "bars.5.exposureOverNextInterval",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "0.066666666667"
+    },
+    {
+     "path": "bars.4.researchEquity",
+     "expected": "0.888888888889"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "5a0fe83c5d34f66c3be2114e72a25ba6808c2dd3dad312870a9bc4009f8eb38d",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": 0,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-06",
+      "signal": 0,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.888888888889"
+     },
+     {
+      "date": "2026-03-07",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "1.066666666667"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "0.066666666667",
+     "netReturn": "0.066666666667",
+     "maxDrawdown": "0.111111111111",
+     "turnover": "1.250000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "0.400000000000",
+     "averageNetExposure": "-0.400000000000",
+     "intervals": 5
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "-0.200000000000",
+     "netReturn": "-0.200000000000",
+     "maxDrawdown": "0.333333333333",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 5
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-07",
+     "decisionDate": "2026-03-07",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "rules_are_chosen_on_earlier_days",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "110",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "121",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "133.1",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-06",
+      "contractId": "M1",
+      "close": "119.79",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-07",
+      "contractId": "M1",
+      "close": "131.769",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [
+     {
+      "rule": "time_series_momentum",
+      "fastBars": 1,
+      "slowBars": 2
+     }
+    ],
+    "walkForward": {
+     "selectionCriterion": "train_net_return_then_grid_order",
+     "candidates": [
+      {
+       "rule": "time_series_momentum",
+       "fastBars": 1,
+       "slowBars": 1
+      },
+      {
+       "rule": "time_series_momentum",
+       "fastBars": 1,
+       "slowBars": 2
+      }
+     ],
+     "folds": [
+      {
+       "id": "one",
+       "trainStart": "2026-03-03",
+       "trainEnd": "2026-03-05",
+       "testStart": "2026-03-06",
+       "testEnd": "2026-03-07"
+      },
+      {
+       "id": "tie",
+       "trainStart": "2026-03-06",
+       "trainEnd": "2026-03-06",
+       "testStart": "2026-03-07",
+       "testEnd": "2026-03-07"
+      },
+      {
+       "id": "later",
+       "trainStart": "2026-03-04",
+       "trainEnd": "2026-03-05",
+       "testStart": "2026-04-01",
+       "testEnd": "2026-04-02"
+      }
+     ]
+    },
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-07",
+    "maxAgeDays": 3
+   },
+   "reference": "Days: +10%, +10%, +10%, -10%, +10%. One day back: long on days 2 to 4, short on day 5: 1.1, 1.1, 0.9, 0.9. Two days back: long on days 3 and 4, short on day 5: 1.1, 0.9, 0.9 = 0.891. Days 1 to 3: 1.21 against 1.1, so the first rule is taken, and loses 1 - 0.81 on days 4 and 5. Day 4 alone is equal for both, so the first in the list is taken; it loses 10% on day 5. A test period without days has no result.",
+   "checks": [
+    {
+     "path": "walkForward.folds.0.selected.slowBars",
+     "expected": 1
+    },
+    {
+     "path": "walkForward.folds.0.trainNetReturn",
+     "expected": "0.210000000000"
+    },
+    {
+     "path": "walkForward.folds.0.testNetReturn",
+     "expected": "-0.190000000000"
+    },
+    {
+     "path": "walkForward.folds.0.testIntervals",
+     "expected": 2
+    },
+    {
+     "path": "walkForward.folds.0.testOutcome",
+     "expected": "loss"
+    },
+    {
+     "path": "walkForward.folds.1.selected.slowBars",
+     "expected": 1
+    },
+    {
+     "path": "walkForward.folds.1.trainNetReturn",
+     "expected": "-0.100000000000"
+    },
+    {
+     "path": "walkForward.folds.1.testNetReturn",
+     "expected": "-0.100000000000"
+    },
+    {
+     "path": "walkForward.folds.2.testNetReturn",
+     "expected": null
+    },
+    {
+     "path": "walkForward.folds.2.testOutcome",
+     "expected": null
+    },
+    {
+     "path": "walkForward.foldsRetainedIncludingLosses",
+     "expected": 3
+    },
+    {
+     "path": "sensitivity.rows.0.netReturn",
+     "expected": "-0.109000000000"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "4b0e90ad42f5845518f518986e1ca18d91e22a8937ee4d7008edb77fcbca869b",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.100000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.210000000000"
+     },
+     {
+      "date": "2026-03-06",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "1.089000000000"
+     },
+     {
+      "date": "2026-03-07",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "0.980100000000"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "-0.019900000000",
+     "netReturn": "-0.019900000000",
+     "maxDrawdown": "0.190000000000",
+     "turnover": "3.000000000000",
+     "targetChangeTurnover": "3.000000000000",
+     "averageAbsoluteExposure": "0.800000000000",
+     "averageNetExposure": "0.400000000000",
+     "intervals": 5
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "0.317690000000",
+     "netReturn": "0.317690000000",
+     "maxDrawdown": "0.100000000000",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 5
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": [
+      {
+       "parameters": {
+        "rule": "time_series_momentum",
+        "fastBars": 1,
+        "slowBars": 2
+       },
+       "grossReturn": "-0.109000000000",
+       "netReturn": "-0.109000000000",
+       "maxDrawdown": "0.190000000000",
+       "turnover": "3.000000000000",
+       "targetChangeTurnover": "3.000000000000",
+       "averageAbsoluteExposure": "0.600000000000",
+       "averageNetExposure": "0.200000000000",
+       "intervals": 5
+      }
+     ]
+    },
+    "walkForward": {
+     "status": "computed",
+     "selectionTolerance": "0.000000000001",
+     "foldsRetainedIncludingLosses": 3,
+     "folds": [
+      {
+       "id": "one",
+       "selected": {
+        "rule": "time_series_momentum",
+        "fastBars": 1,
+        "slowBars": 1
+       },
+       "trainNetReturn": "0.210000000000",
+       "testNetReturn": "-0.190000000000",
+       "testIntervals": 2,
+       "testOutcome": "loss"
+      },
+      {
+       "id": "tie",
+       "selected": {
+        "rule": "time_series_momentum",
+        "fastBars": 1,
+        "slowBars": 1
+       },
+       "trainNetReturn": "-0.100000000000",
+       "testNetReturn": "-0.100000000000",
+       "testIntervals": 1,
+       "testOutcome": "loss"
+      },
+      {
+       "id": "later",
+       "selected": {
+        "rule": "time_series_momentum",
+        "fastBars": 1,
+        "slowBars": 1
+       },
+       "trainNetReturn": "0.210000000000",
+       "testNetReturn": null,
+       "testIntervals": 0,
+       "testOutcome": null
+      }
+     ]
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-07",
+     "decisionDate": "2026-03-07",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "equal_rules_take_the_first_in_the_list",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "18",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "27",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "17",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "18",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-06",
+      "contractId": "M1",
+      "close": "23",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-07",
+      "contractId": "M1",
+      "close": "15",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-08",
+      "contractId": "M1",
+      "close": "28",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-09",
+      "contractId": "M1",
+      "close": "9",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": {
+     "selectionCriterion": "train_net_return_then_grid_order",
+     "candidates": [
+      {
+       "rule": "time_series_momentum",
+       "fastBars": 1,
+       "slowBars": 1
+      },
+      {
+       "rule": "time_series_momentum",
+       "fastBars": 1,
+       "slowBars": 2
+      }
+     ],
+     "folds": [
+      {
+       "id": "equal",
+       "trainStart": "2026-03-07",
+       "trainEnd": "2026-03-08",
+       "testStart": "2026-03-09",
+       "testEnd": "2026-03-09"
+      }
+     ]
+    },
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-09",
+    "maxAgeDays": 3
+   },
+   "reference": "On 6 March the price of 23 is above 18 (one day back) and above 17 (two days back): both rules are long and get 15/23. On 7 March 15 is below 23 and below 18: both are short and get 1 - 13/15 = 2/15. Both make 15/23 x 2/15 = 2/23, so the first is taken. On 8 March 28 is above 15 and above 23: long, 9/28.",
+   "checks": [
+    {
+     "path": "walkForward.folds.0.selected.slowBars",
+     "expected": 1
+    },
+    {
+     "path": "walkForward.folds.0.trainNetReturn",
+     "expected": "-0.913043478261"
+    },
+    {
+     "path": "walkForward.folds.0.testNetReturn",
+     "expected": "-0.678571428571"
+    },
+    {
+     "path": "walkForward.selectionTolerance",
+     "expected": "0.000000000001"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "8bc1e047b4e8900f1e262dc21433bdd3a3ef0043fb92a9c90f55ead688af8f78",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.629629629630"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "0.592592592593"
+     },
+     {
+      "date": "2026-03-06",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "0.757201646091"
+     },
+     {
+      "date": "2026-03-07",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.493827160494"
+     },
+     {
+      "date": "2026-03-08",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "0.065843621399"
+     },
+     {
+      "date": "2026-03-09",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.021164021164"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "-0.978835978836",
+     "netReturn": "-0.978835978836",
+     "maxDrawdown": "0.978835978836",
+     "turnover": "22.125000000000",
+     "targetChangeTurnover": "9.000000000000",
+     "averageAbsoluteExposure": "0.857142857143",
+     "averageNetExposure": "0.285714285714",
+     "intervals": 7
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "-0.500000000000",
+     "netReturn": "-0.500000000000",
+     "maxDrawdown": "0.678571428571",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 7
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "computed",
+     "selectionTolerance": "0.000000000001",
+     "foldsRetainedIncludingLosses": 1,
+     "folds": [
+      {
+       "id": "equal",
+       "selected": {
+        "rule": "time_series_momentum",
+        "fastBars": 1,
+        "slowBars": 1
+       },
+       "trainNetReturn": "-0.913043478261",
+       "testNetReturn": "-0.678571428571",
+       "testIntervals": 1,
+       "testOutcome": "loss"
+      }
+     ]
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "fresh",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-09",
+     "decisionDate": "2026-03-09",
+     "ageDays": 0,
+     "maxAgeDays": 3
+    },
+    "warnings": []
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "an_old_price_is_marked",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "110",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "121",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "108.9",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-09",
+    "maxAgeDays": 3
+   },
+   "reference": "The last price is of 5 March and the decision of 9 March: four days, one more than allowed. The result is that of the first case.",
+   "checks": [
+    {
+     "path": "dataFreshness.status",
+     "expected": "stale"
+    },
+    {
+     "path": "dataFreshness.ageDays",
+     "expected": 4
+    },
+    {
+     "path": "dataFreshness.newestBar",
+     "expected": "2026-03-05"
+    },
+    {
+     "path": "warnings",
+     "expected": [
+      "stale_source_observation"
+     ]
+    },
+    {
+     "path": "strategy.netReturn",
+     "expected": "-0.010000000000"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "0080dd7a72f3d768d68fe213ab3fd03d962e1a4825daf95edb70f9429ea20d1f",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "output": "research_simulation_no_orders",
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "costRule": "every_trade_including_drift_and_both_sides_of_a_roll",
+    "executionLagBars": 1,
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "signal": null,
+      "exposureOverNextInterval": "0.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-03",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.000000000000"
+     },
+     {
+      "date": "2026-03-04",
+      "signal": 1,
+      "exposureOverNextInterval": "1.000000000000",
+      "researchEquity": "1.100000000000"
+     },
+     {
+      "date": "2026-03-05",
+      "signal": -1,
+      "exposureOverNextInterval": "-1.000000000000",
+      "researchEquity": "0.990000000000"
+     }
+    ],
+    "strategy": {
+     "grossReturn": "-0.010000000000",
+     "netReturn": "-0.010000000000",
+     "maxDrawdown": "0.100000000000",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "0.666666666667",
+     "averageNetExposure": "0.666666666667",
+     "intervals": 3
+    },
+    "costTotal": "0.000000000000",
+    "baseline": {
+     "id": "buy_and_hold_unit",
+     "grossReturn": "0.089000000000",
+     "netReturn": "0.089000000000",
+     "maxDrawdown": "0.100000000000",
+     "turnover": "1.000000000000",
+     "targetChangeTurnover": "1.000000000000",
+     "averageAbsoluteExposure": "1.000000000000",
+     "averageNetExposure": "1.000000000000",
+     "intervals": 3
+    },
+    "regimes": [],
+    "sensitivity": {
+     "scope": "in_sample_full_series_descriptive_only",
+     "rows": []
+    },
+    "walkForward": {
+     "status": "not_requested"
+    },
+    "limitations": [
+     "Historical research simulation; not evidence of future returns or a trading instruction.",
+     "No orders are placed. Cost is linear in the amount traded; market impact and slippage that varies with size are not modelled.",
+     "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "dataFreshness": {
+     "status": "stale",
+     "measuredFrom": "date_of_newest_bar",
+     "newestBar": "2026-03-05",
+     "decisionDate": "2026-03-09",
+     "ageDays": 4,
+     "maxAgeDays": 3
+    },
+    "warnings": [
+     "stale_source_observation"
+    ]
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "everything_is_lost",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "90",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "200",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "200",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-05",
+    "maxAgeDays": 3
+   },
+   "reference": "Short from 90 to 200 loses 110/90 of the equity, more than all of it.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "RESEARCH_EQUITY_EXHAUSTED"
+    }
+   ],
+   "observed": {
+    "errorCode": "RESEARCH_EQUITY_EXHAUSTED",
+    "field": "bars[2]"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_price_from_after_the_decision",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "110",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "121",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "108.9",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-04",
+    "maxAgeDays": 3
+   },
+   "reference": "The last price is of the day after the decision.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "BAR_AFTER_DECISION"
+    }
+   ],
+   "observed": {
+    "errorCode": "BAR_AFTER_DECISION",
+    "field": "decisionDate"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_change_of_contract_without_its_price",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "A",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "A",
+      "close": "110",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "B",
+      "close": "55",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "B",
+      "close": "66",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "none",
+    "decisionDate": "2026-03-05",
+    "maxAgeDays": 3
+   },
+   "reference": "The last price of the old contract is needed.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "ROLL_CLOSE_REQUIRED"
+    }
+   ],
+   "observed": {
+    "errorCode": "ROLL_CLOSE_REQUIRED",
+    "field": "bars[2]"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "bars": [
+     {
+      "date": "2026-03-02",
+      "contractId": "M1",
+      "close": "100",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-03",
+      "contractId": "M1",
+      "close": "110",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-04",
+      "contractId": "M1",
+      "close": "121",
+      "rollFromClose": null
+     },
+     {
+      "date": "2026-03-05",
+      "contractId": "M1",
+      "close": "108.9",
+      "rollFromClose": null
+     }
+    ],
+    "parameters": {
+     "rule": "time_series_momentum",
+     "fastBars": 1,
+     "slowBars": 1
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 0,
+    "regimes": [],
+    "sensitivityGrid": [],
+    "walkForward": null,
+    "requestedAssurance": "proof_required",
+    "decisionDate": "2026-03-05",
+    "maxAgeDays": 3
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ],
+   "observed": {
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.3.0",
+    "configurationSha256": "33deaca3641d244897b6f45195c441af5ae8d7b354327813b2454df1d4295fe9",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "blocked",
+    "code": "UNSUPPORTED_CAPABILITY"
+   },
+   "inputUnchanged": true
+  }
+ ],
+ "limitations": [
+  "Numerical reference only; full GF-M experiment not_run",
+  "No regulatory, API availability or complete-workload proof acceptance"
+ ]
+}
