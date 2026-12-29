@@ -3,6 +3,7 @@
  "model": "GF-M85",
  "slug": "wallet-risk-scorer",
  "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/wallet-risk-110-2026-12-29-observed.json","sha256":"fca3f324dd14da4801e4e3c014f79503a5cd9202a3ef6162e76acc9320927bf1"},
   {"path":"platform/evaluation/GFM-EXPERIMENTS.md","sha256":"f2158a5e17b207e2471f70e0cf58a52812f848385efbbfe4434258e32e047648"},
   {"path":"platform/evaluation/gfm_protocols/GF-M85.json","sha256":"31fdd5309fab3da59e772a1a19e8818e0897719d6b2a1adf0795b94822cfdcc2"}
  ],
@@ -13,17 +14,17 @@
    "title": "Labels given to made-up wallets",
    "meaning": "Two shares: how many of the labels that the model gave were right, and how many of the right labels it gave.",
    "better": {"side":"higher","because":"1 would mean that every label was right, or that no right label was missed."},
-   "test": {"id":"GF-M85","name":"Fixed checks on made-up wallets","protocol":"v1","outcome":{"text":"passed","source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed"},"otherAttempts":[],"note":null},
+   "test": {"id":"GF-M85","name":"Fixed checks on made-up wallets","protocol":"v1","outcome":{"text":"passed","source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed"},"otherAttempts":[],"note":null},
    "data": {
     "label": "Made-up (synthetic) data",
-    "stated": {"text":"public synthetic hand-constructed cases with constructed (not real-world) attribution labels; no customer, market, on-chain or personal data","source":1,"place":"dataRights"}
+    "stated": {"text":"public synthetic hand-constructed cases with constructed (not real-world) attribution labels; no customer, market, on-chain or personal data","source":2,"place":"dataRights"}
    },
    "units": [
     {
      "label": "share, from 0 to 1",
      "stated": [
-      {"text":"ratio","source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision"},
-      {"text":"ratio","source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-recall"}
+      {"text":"ratio","source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision"},
+      {"text":"ratio","source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-recall"}
      ]
     }
    ],
@@ -31,20 +32,20 @@
     {
      "label": "Right labels among the labels given",
      "figures": [
-      {"role":"model","label":"Model","value":"1","unit":"share, from 0 to 1","range":null,"source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision","missing":null},
-      {"role":"limit","label":"Value required to pass","value":"1","unit":"share, from 0 to 1","range":null,"source":1,"place":"criteria[4].threshold","missing":null}
+      {"role":"model","label":"Model","value":"1","unit":"share, from 0 to 1","range":null,"source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision","missing":null},
+      {"role":"limit","label":"Value required to pass","value":"1","unit":"share, from 0 to 1","range":null,"source":2,"place":"criteria[4].threshold","missing":null}
      ],
-     "about": [{"label":"Labels counted","text":"79","source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision"}],
+     "about": [{"label":"Labels counted","text":"79","source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision"}],
      "outcome": null,
      "note": null
     },
     {
      "label": "Labels given among the right labels",
      "figures": [
-      {"role":"model","label":"Model","value":"1","unit":"share, from 0 to 1","range":null,"source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-recall","missing":null},
-      {"role":"limit","label":"Value required to pass","value":"1","unit":"share, from 0 to 1","range":null,"source":1,"place":"criteria[5].threshold","missing":null}
+      {"role":"model","label":"Model","value":"1","unit":"share, from 0 to 1","range":null,"source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-recall","missing":null},
+      {"role":"limit","label":"Value required to pass","value":"1","unit":"share, from 0 to 1","range":null,"source":2,"place":"criteria[5].threshold","missing":null}
      ],
-     "about": [{"label":"Labels counted","text":"79","source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-recall"}],
+     "about": [{"label":"Labels counted","text":"79","source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-recall"}],
      "outcome": null,
      "note": null
     }
@@ -53,30 +54,30 @@
     "state": "recorded",
     "text": "Lists of right labels that were written with the made-up cases.",
     "facts": [
-     {"label":"In the test plan","text":"reference text and checks of wallet-risk-2026-12-04-inputs.json; constructed label truth sets and address expectations declared in this protocol from the documented attribution rules (chain scope, cutoff, retraction, maxLabelAgeDays, cluster confidence floor), BIP173/BIP350 and Base58Check; transfer eligibility, reconciliation and path checks recomputed outside the engine with exact integers","source":1,"place":"baseline.source"}
+     {"label":"In the test plan","text":"reference text and checks of wallet-risk-2026-12-04-inputs.json; constructed label truth sets and address expectations declared in this protocol from the documented attribution rules (chain scope, cutoff, retraction, maxLabelAgeDays, cluster confidence floor), BIP173/BIP350 and Base58Check; transfer eligibility, reconciliation and path checks recomputed outside the engine with exact integers","source":2,"place":"baseline.source"}
     ]
    },
    "sample": {
     "state": "recorded",
     "text": null,
     "facts": [
-     {"label":"Cases and runs","text":"10 frozen reference cases","source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed"},
-     {"label":"Labels counted","text":"79","source":0,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision"}
+     {"label":"Cases and runs","text":"10 frozen reference cases","source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed"},
+     {"label":"Labels counted","text":"79","source":1,"place":"GF-M85 Wallet Risk Scorer (#197): passed, constructed-label-precision"}
     ]
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
-   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":1,"place":"registeredAt"}]},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":2,"place":"registeredAt"}]},
    "notes": ["The right labels were made with the same written rules that the model follows. A full score shows that the rules were followed, not that the labels fit real wallets."],
    "limits": [
-    {"text":"unavailable: no permitted real-world attribution ground truth or adjudicated wallet outcomes in this public synthetic population","source":1,"place":"descriptiveMetrics[7].availability"},
-    {"text":"They are not real-world precision, recall, calibration or detection.","source":0,"place":"What these results do not show"}
+    {"text":"unavailable: no permitted real-world attribution ground truth or adjudicated wallet outcomes in this public synthetic population","source":2,"place":"descriptiveMetrics[7].availability"},
+    {"text":"They are not real-world precision, recall, calibration or detection.","source":1,"place":"What these results do not show"}
    ],
    "notMeasured": []
   }
  ],
  "unread": [],
  "attempts": [],
- "testFiles": [],
+ "testFiles": [{"id":"wallet-risk-110-2026-12-29","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null}],
  "explained": [],
  "leftOut": []
 }

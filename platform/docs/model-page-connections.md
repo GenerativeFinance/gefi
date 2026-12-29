@@ -8,7 +8,7 @@ Of 92 catalogue models:
 - Each of those versions has a page that starts and saves a run. 49 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs.
 - 3 have a guide that matches the declared version.
-- 87 declare their inputs with types or units, and 4 give names only.
+- 88 declare their inputs with types or units, and 3 give names only.
 - 91 show recorded results as charts.
 
 No API is hosted, so nothing here can be used by a visitor today. The public calculator at `/explore/models/cash-flow-runway` is another calculation, and it runs in the browser.
@@ -101,7 +101,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M82 | IRRBB / ALM Modeler (`/models/irrbb-alm-modeler`) | `irrbb-1_0_0` | `/workspace/models` | none | declared | 3 |
 | GF-M83 | Deposit Behavior Model (`/models/deposit-behavior-model`) | `deposit-behavior-1_0_0` | `/workspace/models` | none | declared | 4 |
 | GF-M84 | Basel RWA & Capital Calculator (`/models/basel-rwa-capital-calculator`) | none | none | none | declared | 3 |
-| GF-M85 | Wallet Risk Scorer (`/models/wallet-risk-scorer`) | none | none | none | names only | 4 |
+| GF-M85 | Wallet Risk Scorer (`/models/wallet-risk-scorer`) | none | none | none | declared | 4 |
 | GF-M86 | Stablecoin Depeg Monitor (`/models/stablecoin-depeg-monitor`) | `depeg-monitor-1_0_0` | `/workspace/models` | none | declared | 3 |
 | GF-M87 | DeFi Protocol Risk Scorer (`/models/defi-protocol-risk-scorer`) | none | none | none | declared | 3 |
 | GF-M88 | Monte Carlo Simulation Service (`/models/monte-carlo-simulation-service`) | none | none | none | declared | 3 |
