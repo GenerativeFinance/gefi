@@ -4,6 +4,7 @@ import { z } from "zod";
 import { canonical, Id, Status } from "@gefi/schemas/domain/common";
 import { cashCall, formatMinor } from "./authorized-cash.ts";
 import { sameModel, type PackModel } from "./round-pack-identity.ts";
+import { NO_NET_BURN } from "./runway-outcome-text.ts";
 import { currentAccess, readArtifact, readRunRecord, runModel, type RunRecordState } from "./run-record.ts";
 import { output as runwayOutput, reconciles, runwayVersionId } from "./runway-run.ts";
 import { vcRefusal } from "./vc-valuation-refusals.ts";
@@ -119,7 +120,7 @@ export function printMoneyFraction(fraction: Fraction, digits: number, currency:
 const oneDecimal = (fraction: Fraction, scale: bigint) => minus(formatMinor(String(rounded(fraction, scale * 10n).value), 1, "").trim());
 export const printShare = (share: Fraction) => `${oneDecimal(share, 100n)}% (${share.numerator}/${share.denominator})`;
 export const printMonths = (runway: RunwayOutput["projection"]["staticRunway"]) =>
-  runway.status === "finite" ? `${oneDecimal(runway, 1n)} months` : "No monthly loss, so no limit";
+  runway.status === "finite" ? `${oneDecimal(runway, 1n)} months` : NO_NET_BURN;
 
 // ---- Refusals ------------------------------------------------------------------------------------------------------
 

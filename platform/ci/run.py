@@ -840,7 +840,15 @@ def postgres_counts(phases):
     return counts(len(phases[0]), passed, failed, skipped)
 
 
+# Runs beside the other database scripts: it takes about as long as all of them together. On a slow hosted runner it needed
+# 9 min 53 s of the usual 10 minutes, so it has 15. The lane's own limit in the workflow is unchanged.
+POSTGRES_LONGEST = "test-persistence.sh"
+
+
 def postgres_checks():
+    """Run every database script, the longest beside the rest, and report the checks in the registry's order.
+
+    Each script starts its own server and database, and only the longest uses fixed API ports, so two never share state."""
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
@@ -851,9 +859,10 @@ def postgres_checks():
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
         env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
-        checks = []
-        for script, suites in POSTGRES_FIXTURES.items():
-            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+
+        def fixture(script):
+            checks, suites = [], POSTGRES_FIXTURES[script]
+            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=900 if script == POSTGRES_LONGEST else 600)
             # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
             # first error once, and tell a suite that passed its own tests from one that never ran.
             shared = failures.from_output(output) if code != 0 else None
@@ -889,7 +898,13 @@ def postgres_checks():
                     else:
                         explain(check)
                 checks.append(check)
-        return checks
+            return checks
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            longest = pool.submit(fixture, POSTGRES_LONGEST)
+            found = {script: fixture(script) for script in POSTGRES_FIXTURES if script != POSTGRES_LONGEST}
+            found[POSTGRES_LONGEST] = longest.result()
+        return [check for script in POSTGRES_FIXTURES for check in found[script]]
 
 
 def typescript():

@@ -71,7 +71,7 @@ export function runwayText(runway: Runway | undefined): string {
   if (!runway) return "Not in this artifact";
   return runway.status === "finite"
     ? `${ratioText(runway.numerator, runway.denominator)} months`
-    : "Not limited: current net burn is zero or negative";
+    : "No current net burn, so no number of months";
 }
 
 export function growthText(growthPpm: number): string {
@@ -140,7 +140,7 @@ export function figureSources(result: ReportResult, thresholdMinor?: string): Fi
         ? "Not in this artifact"
         : runway.status === "finite"
           ? `${runway.numerator} ÷ ${runway.denominator}`
-          : "Unbounded: current net burn is zero or negative",
+          : "No current net burn: monthly payments are not above monthly receipts",
     },
     {
       figure: "Threshold crossing",
