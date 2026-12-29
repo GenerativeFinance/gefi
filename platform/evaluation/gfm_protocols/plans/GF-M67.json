@@ -1,0 +1,839 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-29",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned for this study, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed company figures, publication dates and returns; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Texts that are no numbers, whole numbers and missing values are compared for equality. Numbers with 12 decimal places and the rank correlation may differ by 0.000000000001. The other numbers are descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M67",
+  "issue": 179,
+  "modelDefinitionId": "model-multifactor-ranking-engine",
+  "engine": "gefi_quant.multifactor_ranking_120",
+  "population": {
+    "study": "multifactor-ranking-120-2026-12-29",
+    "inputSha256": "27ed31d6c585d9e39b21706bfd7b57cdd7c7973b08386229758c065ada40ce0a",
+    "caseIds": [
+      "equal_scores_from_different_values",
+      "a_late_correction_of_an_old_period",
+      "the_last_publication_of_the_last_period",
+      "a_last_period_that_is_too_old",
+      "two_reports_with_equal_dates_after_a_newer_one",
+      "later_reports_with_equal_dates_are_not_seen",
+      "equal_scores_across_the_buckets",
+      "equal_scores_inside_a_bucket",
+      "a_company_without_an_outcome",
+      "an_outlier_is_cut",
+      "values_that_are_equal_after_the_cut",
+      "inside_sectors_with_a_missing_factor",
+      "companies_that_cannot_be_ranked",
+      "a_negative_cost",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "equal_scores_inside_a_bucket",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "sectors": {
+        "A": "one",
+        "B": "one",
+        "C": "one",
+        "D": "one",
+        "E": "one",
+        "F": "two",
+        "G": "two",
+        "H": "two"
+      },
+      "factorOrder": [
+        "value",
+        "debt",
+        "growth"
+      ],
+      "directions": {
+        "value": "higher_better",
+        "debt": "lower_better",
+        "growth": "higher_better"
+      },
+      "reportNote": "Every value is a report for the period that ended on 2026-12-31, published on 2027-02-15. The ranking is made on 2027-03-01. A text holds the values of the names in their order.",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "values": [
+        {
+          "id": "often-equal",
+          "value": "0 1 4 4 1 0 0 4",
+          "debt": "1 0 4 0 4 1 4 1",
+          "growth": "4 4 0 1 1 0 0 0"
+        },
+        {
+          "id": "uneven",
+          "value": "0.12 -0.031 0.4 0.077 0.093 -0.2 0.31 0.008",
+          "debt": "1.7 0.35 2.4 0.9 1.12 3.6 0.05 1.3",
+          "growth": "-0.4 0.02 0.11 0.36 -0.07 0.05 0.19 0.6"
+        },
+        {
+          "id": "one-far-away",
+          "value": "10 11 9 10.5 9.5 12 8 900",
+          "debt": "0.5 0.6 0.4 0.55 45 0.45 0.7 0.35",
+          "growth": "3 -80 2 1 2.5 1.5 0.5 3.5"
+        },
+        {
+          "id": "no-difference",
+          "value": "0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.05",
+          "debt": "0.1 0.1 0.1 0.1 0.1 0.3 0.3 0.7",
+          "growth": "2 1 2 1 2 1 2 1"
+        }
+      ],
+      "reports": [
+        {
+          "id": "one-each",
+          "note": "One report for each name and factor.",
+          "leaveOut": [],
+          "extra": []
+        },
+        {
+          "id": "corrections",
+          "note": "Old periods are corrected late, and two values of the last period are corrected.",
+          "leaveOut": [],
+          "extra": [
+            {
+              "securityId": "A",
+              "factor": "value",
+              "value": "-50",
+              "periodEnd": "2026-09-30",
+              "publishedDate": "2027-02-26",
+              "sourceId": "old-A"
+            },
+            {
+              "securityId": "G",
+              "factor": "growth",
+              "value": "60",
+              "periodEnd": "2025-12-31",
+              "publishedDate": "2027-03-01",
+              "sourceId": "old-G"
+            },
+            {
+              "securityId": "B",
+              "factor": "debt",
+              "value": "2",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-27",
+              "sourceId": "new-B"
+            },
+            {
+              "securityId": "H",
+              "factor": "value",
+              "value": "3",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-01-20",
+              "sourceId": "first-H"
+            }
+          ]
+        },
+        {
+          "id": "gaps",
+          "note": "Some names have no report for one or two factors.",
+          "leaveOut": [
+            [
+              "A",
+              "value"
+            ],
+            [
+              "C",
+              "debt"
+            ],
+            [
+              "C",
+              "growth"
+            ],
+            [
+              "F",
+              "growth"
+            ],
+            [
+              "H",
+              "debt"
+            ]
+          ],
+          "extra": []
+        },
+        {
+          "id": "too-old",
+          "note": "The last period of three names was published too long ago. An older period was corrected in February.",
+          "leaveOut": [
+            [
+              "B",
+              "value"
+            ],
+            [
+              "E",
+              "growth"
+            ],
+            [
+              "F",
+              "debt"
+            ]
+          ],
+          "extra": [
+            {
+              "securityId": "B",
+              "factor": "value",
+              "value": "2",
+              "periodEnd": "2026-06-30",
+              "publishedDate": "2026-07-31",
+              "sourceId": "aged-B"
+            },
+            {
+              "securityId": "B",
+              "factor": "value",
+              "value": "5",
+              "periodEnd": "2026-03-31",
+              "publishedDate": "2027-02-10",
+              "sourceId": "late-B"
+            },
+            {
+              "securityId": "E",
+              "factor": "growth",
+              "value": "1",
+              "periodEnd": "2026-06-30",
+              "publishedDate": "2026-08-15",
+              "sourceId": "aged-E"
+            },
+            {
+              "securityId": "F",
+              "factor": "debt",
+              "value": "1",
+              "periodEnd": "2026-07-31",
+              "publishedDate": "2026-12-31",
+              "sourceId": "edge-F"
+            }
+          ]
+        },
+        {
+          "id": "known-later",
+          "note": "Reports that came out after the date of the ranking.",
+          "leaveOut": [
+            [
+              "D",
+              "debt"
+            ]
+          ],
+          "extra": [
+            {
+              "securityId": "D",
+              "factor": "debt",
+              "value": "9",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-03-02",
+              "sourceId": "later-D"
+            },
+            {
+              "securityId": "A",
+              "factor": "value",
+              "value": "70",
+              "periodEnd": "2027-02-28",
+              "publishedDate": "2027-03-15",
+              "sourceId": "later-A1"
+            },
+            {
+              "securityId": "A",
+              "factor": "value",
+              "value": "80",
+              "periodEnd": "2027-02-28",
+              "publishedDate": "2027-03-15",
+              "sourceId": "later-A2"
+            }
+          ]
+        }
+      ],
+      "weights": [
+        [
+          "0.5",
+          "0.3",
+          "0.2"
+        ],
+        [
+          "0.1",
+          "0.1",
+          "0.8"
+        ],
+        [
+          "0.4",
+          "0.6",
+          "0"
+        ]
+      ],
+      "cuts": [
+        [
+          "0",
+          "1"
+        ],
+        [
+          "0.1",
+          "0.9"
+        ],
+        [
+          "0.25",
+          "0.8"
+        ]
+      ],
+      "sectorNeutral": [
+        false,
+        true
+      ],
+      "coverage": [
+        {
+          "missingPolicy": "renormalize_available_weights",
+          "minimumFactorCoverage": 1
+        },
+        {
+          "missingPolicy": "renormalize_available_weights",
+          "minimumFactorCoverage": 2
+        },
+        {
+          "missingPolicy": "exclude_security",
+          "minimumFactorCoverage": 1
+        }
+      ],
+      "maxObservationAgeDays": 60,
+      "evaluation": {
+        "forwardReturns": {
+          "A": "0.04",
+          "B": "-0.12",
+          "C": "0.04",
+          "D": "0.2",
+          "E": "-0.03",
+          "F": "0.09",
+          "G": "0"
+        },
+        "buckets": 3,
+        "roundTripCost": "0.015",
+        "outcomeStartDate": "2027-03-02"
+      },
+      "laterKnowledge": {
+        "value": "999",
+        "forwardReturn": "0.5",
+        "note": "Every report that was published after the date of the ranking gets this value, and every later return this one."
+      },
+      "otherUnit": {
+        "factor": "7",
+        "shift": "3",
+        "note": "Every reported value is multiplied and shifted, as when a figure is given in another unit."
+      },
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "factors"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "portfolioValue"
+              ],
+              "1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "no-such-day",
+          "set": [
+            [
+              [
+                "asOfDate"
+              ],
+              "2027-02-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "no-approver",
+          "set": [
+            [
+              [
+                "weightsApprovedBy"
+              ],
+              ""
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_ID"
+        },
+        {
+          "id": "cuts-that-meet",
+          "set": [
+            [
+              [
+                "policy",
+                "winsorizeLowerQuantile"
+              ],
+              "1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "POLICY_DOMAIN"
+        },
+        {
+          "id": "another-scale",
+          "set": [
+            [
+              [
+                "policy",
+                "standardization"
+              ],
+              "percentile"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "POLICY_DOMAIN"
+        },
+        {
+          "id": "zeros-for-gaps",
+          "set": [
+            [
+              [
+                "policy",
+                "missingPolicy"
+              ],
+              "zero"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "POLICY_DOMAIN"
+        },
+        {
+          "id": "no-age",
+          "set": [
+            [
+              [
+                "policy",
+                "maxObservationAgeDays"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "more-factors-than-given",
+          "set": [
+            [
+              [
+                "policy",
+                "minimumFactorCoverage"
+              ],
+              2
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-factor",
+          "set": [
+            [
+              [
+                "factors"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FACTOR_LIMIT"
+        },
+        {
+          "id": "unknown-direction",
+          "set": [
+            [
+              [
+                "factors",
+                0,
+                "direction"
+              ],
+              "neutral"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FACTOR_DOMAIN"
+        },
+        {
+          "id": "weights-below-one",
+          "set": [
+            [
+              [
+                "factors",
+                0,
+                "weight"
+              ],
+              "0.99"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "WEIGHTS_NOT_NORMALISED"
+        },
+        {
+          "id": "one-company",
+          "set": [
+            [
+              [
+                "universe"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNIVERSE_LIMIT"
+        },
+        {
+          "id": "company-twice",
+          "set": [
+            [
+              [
+                "universe",
+                1,
+                "id"
+              ],
+              "A"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_ID"
+        },
+        {
+          "id": "unknown-factor",
+          "set": [
+            [
+              [
+                "observations",
+                0,
+                "factor"
+              ],
+              "size"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNKNOWN_FACTOR"
+        },
+        {
+          "id": "published-too-early",
+          "set": [
+            [
+              [
+                "observations",
+                0,
+                "publishedDate"
+              ],
+              "2026-12-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PUBLISHED_BEFORE_PERIOD_END"
+        },
+        {
+          "id": "number-instead-of-text",
+          "set": [
+            [
+              [
+                "observations",
+                0,
+                "value"
+              ],
+              0.1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "equal-dates",
+          "set": [
+            [
+              [
+                "observations",
+                1,
+                "securityId"
+              ],
+              "A"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "AMBIGUOUS_OBSERVATION"
+        },
+        {
+          "id": "nothing-reported",
+          "set": [
+            [
+              [
+                "observations"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INSUFFICIENT_RANKED_SECURITIES"
+        },
+        {
+          "id": "returns-from-before",
+          "set": [
+            [
+              [
+                "evaluation",
+                "outcomeStartDate"
+              ],
+              "2027-03-01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "OUTCOME_NOT_AFTER_AS_OF"
+        },
+        {
+          "id": "negative-cost",
+          "set": [
+            [
+              [
+                "evaluation",
+                "roundTripCost"
+              ],
+              "-0.001"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COST_DOMAIN"
+        },
+        {
+          "id": "more-buckets-than-companies",
+          "set": [
+            [
+              [
+                "evaluation",
+                "buckets"
+              ],
+              5
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "QUANTILE_SAMPLE"
+        },
+        {
+          "id": "two-returns",
+          "set": [
+            [
+              [
+                "evaluation",
+                "forwardReturns"
+              ],
+              {
+                "A": "0.1",
+                "B": "0"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "RANK_SAMPLE"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m67.py from the declared rules of multifactor-ranking-1.2.0: spreads from the mean of the squares with 50 digits, ranks by counting the companies with a higher score, and the report of each company and factor by a search through all reports; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 68,
+      "description": "Every hand-derived check of the frozen multifactor-ranking-120-2026-12-29 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status or refusal code differs from the recomputation"
+    },
+    {
+      "id": "score-mismatch-count",
+      "metricId": "score-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Scores, shares of the factors in a score, weights, sources or numbers of factors of a company that differ"
+    },
+    {
+      "id": "rank-mismatch-count",
+      "metricId": "rank-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Ranks, the order of the companies or the groups with equal ranks that differ"
+    },
+    {
+      "id": "spread-mismatch-count",
+      "metricId": "spread-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Cuts, means, spreads, numbers of cut values or flags of a factor in a group that differ"
+    },
+    {
+      "id": "exclusion-mismatch-count",
+      "metricId": "exclusion-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Companies that are left out, their reason, or the counts of later and old reports that differ"
+    },
+    {
+      "id": "average-mismatch-count",
+      "metricId": "average-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Mean shares of the factors or mean scores of the sectors that differ"
+    },
+    {
+      "id": "comparison-mismatch-count",
+      "metricId": "comparison-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Rank correlation, buckets, their means and difference, the withheld status or the companies without a return that differ"
+    },
+    {
+      "id": "sum-violation-count",
+      "metricId": "sum-violation-count",
+      "unit": "companies",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Companies whose score differs from the sum of its reported shares by more than 0.000000000002"
+    },
+    {
+      "id": "look-ahead-count",
+      "metricId": "look-ahead-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other later reports and other later returns change anything but the comparison with returns"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the reverse order of the companies, factors and reports changes a result"
+    },
+    {
+      "id": "unit-dependence-count",
+      "metricId": "unit-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which another unit of the reported values changes a score, a rank or the comparison"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "refused-executions",
+      "unit": "executions",
+      "method": "grid executions that are refused because fewer than two companies can be ranked or fewer than three have a return"
+    },
+    {
+      "metricId": "equal-rank-count",
+      "unit": "companies",
+      "method": "companies that share a rank with another one, in compared executions"
+    },
+    {
+      "metricId": "withheld-comparison-count",
+      "unit": "executions",
+      "method": "compared executions in which equal scores stand on both sides of a bucket"
+    },
+    {
+      "metricId": "market-rank-correlation",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of company reports and later returns is part of this study"
+    },
+    {
+      "metricId": "turnover-between-dates",
+      "unit": "ratio",
+      "availability": "unavailable: one date is ranked at a time, so there is no turnover"
+    },
+    {
+      "metricId": "walk-forward-result",
+      "unit": "ratio",
+      "availability": "unavailable: a study over several dates needs permitted dated data"
+    }
+  ]
+}
