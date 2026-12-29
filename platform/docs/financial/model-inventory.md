@@ -1,16 +1,16 @@
 # Model inventory
 
-A snapshot at `b0a9eda6c`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `c3e3ffcee`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
 ## Summary
 
-- 92 models, 219 declared versions. 9 models have no declared version.
-- Evidence: 74 models have a passed registered experiment, 1 a failed one, 3 have reference studies only and 14 have none admitted. The experiments use synthetic inputs.
-- 57 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
+- 92 models, 220 declared versions. 8 models have no declared version.
+- Evidence: 75 models have a passed registered experiment, 1 a failed one, 3 have reference studies only and 13 have none admitted. The experiments use synthetic inputs.
+- 58 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
 - 7 more have a passed experiment on a declared version and no API version: GF-M62, GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
-- 196 of 219 versions have a named test that recalculates their published result.
+- 197 of 220 versions have a named test that recalculates their published result.
 - The evidence register names an owner for 2 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
 
 ## Models
@@ -87,7 +87,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M66 | HFT Signal Research Engine (Trading / Microstructure) | #178 | 1 | experiment passed | 2 | none | recorded results only | 3 | 0 | the passed experiment measured another calculation of this model; no API version |
 | GF-M67 | Multifactor Ranking Engine (Trading / Factor) | #179 | 3 | experiment passed | 3 | `multifactor-ranking-1_2_0` | `/workspace/models` | 15 | 61 | none |
 | GF-M68 | Momentum Factor Screener (Trading / Factor) | #180 | 2 | reference studies only | 2 | none | recorded results only | 9 | 40 | no registered experiment; no API version |
-| GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
+| GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | #181 | 1 | experiment passed | 1 | `value-low-vol-1_2_0` | `/workspace/models` | 3 | 36 | none |
 | GF-M70 | Risk Parity Allocator (Trading / Factor) | #182 | 1 | experiment passed | 1 | `risk-parity-1_0_1` | `/workspace/models` | 2 | 0 | none |
 | GF-M71 | Gradient-Boosted Alpha Engine (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M72 | Transformer Sentiment Alpha (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
@@ -312,6 +312,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M67 | `multifactor-ranking-1.2.0` | multifactor ranking 1.2.0: exact scores, the newest period, and no result that depends on the order of a list (#179) | `multifactor_ranking_120` | asOfDate, evaluation, factors, observations, policy, requestedAssurance, universe, weightsApprovedBy (8 of 8 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M68 | `momentum-pit-availability-1.0.0` | Publication/availability preparation for the unchanged GF-M68 date profile | `momentum_point_in_time` | collections, cutoff, engine (3 of 3 typed) | 0 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M68 | `momentum-screener-1.0.0` | Price momentum versus earnings-surprise momentum screen (GF-M68) | `momentum_screener` | announcementLagDays, asOfDate, corporateActions, earnings, evaluation, expectations, lookbackDays, market and 8 more (16 of 16 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
+| GF-M69 | `value-low-vol-1.2.0` | value and low-volatility screens 1.2.0: the newest accounts, and no selection by name (#181) | `value_low_vol_120` | annualisationPeriods, asOf, currency, impliedVolatility, lookbackReturns, maxFilingAgeDays, maxPriceAgeDays, priceBasis and 5 more (13 of 13 typed) | 2 | none | A company with too few prices, with gaps, or without a fitting quote has no place in the second screen and a reason in lowVolStatus. | units, horizon, missing values, example, replay test |
 | GF-M70 | `risk-parity-1.0.1` | risk-budget proposals, with explicit budget/target/borrowing conflicts | `risk_parity` | capitalMinor, limits, market, maxLeverage, requestedAssurance, riskBudgets, solver, targetVolatility (8 of 8 typed) | 7 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M73 | `execution-completion-policy-1.0.0` | Tabular execution policy with the same completion objective in fitting and replay | `execution_completion_policy` | completionPenaltyBps, forecastVolumes, learning, order, participationCap, requestedAssurance, testScenarios, trainScenarios and 1 more (9 of 9 typed) | 2 | not declared | The separate displayed-liquidity paper book is outside this training environment. | units, horizon, missing values, example, replay test |
 | GF-M73 | `paper-book-execution-1.0.0` | Deterministic top-of-book paper replay for GF-M73 schedules | `paper_book_execution` | book, bucketDurationMs, completionPenaltyBps, feeBps, forecastVolumes, latencyBuckets, order, participationCap and 4 more (12 of 12 typed) | 2 | not declared | No training, empirical performance or investment-use evidence. | units, horizon, missing values, example, replay test |
