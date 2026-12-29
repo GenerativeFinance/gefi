@@ -1,3 +1,4 @@
+import { AddressNotice } from "@/components/m8/address-notice";
 import Link from "next/link";
 import { FocusOnMount } from "@/components/m8/focus-on-mount";
 import { Shell } from "@/components/m8/shell";
@@ -26,6 +27,7 @@ export default async function ProviderProposalPage({ searchParams }: { searchPar
   const chosen = params.revision !== undefined;
 
   return <Shell project={own ? "Atlas Runway Plan" : "SME Credit Pilot"} active="data" crumbs={["Data", "Provider proposal"]} role="Data custodian">
+    <AddressNotice values={[{ what: "proposal", asked: params.proposal, known: [OWN_PROPOSAL], shown: "the worked example, DS-0102," }]} />
     <div className="ph"><div>
       <h1>Provider proposal review fixture</h1>
       <p>{providerProposalFixtureId} · synthetic submission history. The policy checks below use the recorded dataset terms at the fixture dates.</p>

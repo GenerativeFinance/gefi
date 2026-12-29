@@ -74,6 +74,11 @@ try {
     assert.ok((await page.getByTestId("read-result").innerText()).includes(run.receipt.artifact.sha256), model);
     if (width === 1440) shown.push({ model, run: run.runId, manifest: run.receipt.manifestId, receipt: run.receipt.id,
       bundle: /Bundle digest\s*([0-9a-f]{64})/.exec(text)?.[1], recorded: values.filter((value) => !value.includes("Not recorded for this run")).length });
+    if (width === 1440) {
+      await page.getByRole("button", { name: "Read stored evidence", exact: true }).click();
+      await state(page, "G11-S14.match").waitFor();
+      assert.ok((await page.getByTestId("read-result").innerText()).includes(run.receipt.artifact.sha256), `${model}: the stored bytes are not the receipt's`);
+    }
     await page.context().close();
   }
   assert.ok(shown.every((run) => run.bundle), "a bundle digest is not shown");
