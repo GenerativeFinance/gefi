@@ -1,19 +1,30 @@
 import postgres from "postgres";
 import { CONNECTION_LIMITS, connectionLimits, type ConnectionLimits } from "./connection-limits";
+import { QUEUE_LIMITS, tenantTurns, type Admission, type AdmissionCounts, type QueueLimits } from "./admission";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
+import { tenantReads, type ReadAs } from "./tenant-reads";
 
-/** A request-scoped unit of work. No live state is cached between requests. */
+/** A request-scoped unit of work. No live state is cached between requests. `admission` belongs to the first one of a request only:
+ * later ones store what was already done, so a caller who leaves must not stop them. */
 export interface Repository {
   readonly kind: "postgres" | "memory";
-  transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, also allowed to write projects and grants (#1276). Only administration routes use it. */
-  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, also allowed to write memberships, invitations and grants (#1276). Only the member routes use it. */
-  administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
+  administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>, admission?: Admission): Promise<T>;
+  /** The same unit of work, also allowed to write which data a cash model may use (#1536). Only the cash data service uses it. */
+  administerCashData?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
+  /** The same unit of work, also allowed to write who may send an institution's own files (#1536). Only the dataset setup service uses it. */
+  administerDataSenders?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>, admission?: Admission): Promise<T>;
   /** The same unit of work, with the bytes of uploaded files (#1536). They commit or roll back with the upload's history. */
   withUploadObjects?<T>(tenantId: string | null, work: (state: MemoryStore, objects: UploadObjects) => Promise<T>): Promise<T>;
+  /** A read-only unit of work with one caller's access rows and named, bounded reads (#2307). PostgreSQL only. */
+  readAs?: ReadAs;
   personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
+  /** How many units of work wait and were refused in this process. PostgreSQL only. */
+  queueCounts?(): AdmissionCounts;
   close(): Promise<void>;
 }
 
@@ -75,8 +86,8 @@ const tables = {
   cashReplays: "domain_cash_replays", valuationReplays: "domain_valuation_replays",
   evidenceReviews: "domain_evidence_reviews", evidenceReviewDecisions: "domain_evidence_review_decisions",
   fundingRecords: "domain_funding_records", reportRecords: "domain_report_records",
-  controlRecords: "domain_control_records", datasetUploadRecords: "domain_dataset_upload_records", auditExportRecords: "domain_audit_export_records", fundingGaps: "domain_funding_gaps", datedViews: "domain_dated_views",
-  accessElevations: "domain_access_elevations", accessChangeReceipts: "domain_access_change_receipts",
+  controlRecords: "domain_control_records", datasetUploadRecords: "domain_dataset_upload_records", auditExportRecords: "domain_audit_export_records", fundingGaps: "domain_funding_gaps", financingComparisons: "domain_financing_comparisons", grantRecords: "domain_grant_records", awardRecords: "domain_award_records", sponsoredRecords: "domain_sponsored_records", projectQuestions: "domain_project_questions", datedViews: "domain_dated_views",
+  accessElevations: "domain_access_elevations", cashDataChanges: "domain_cash_data_changes", accessChangeReceipts: "domain_access_change_receipts",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
   projectNames: "domain_project_names",
   datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",
@@ -90,47 +101,24 @@ const administered = new Set<Key>(["domainProjects", "projectGrants"]);
 /** Who belongs to an organisation. Only `administerMembers` writes these; users are never written from request state. */
 const memberAuthority = new Set<Key>(["memberships", "invitations"]);
 const memberAdministered = new Set<Key>([...memberAuthority, "projectGrants"]);
+const cashDataAdministered = new Set<Key>(["cashPolicies"]), dataSendersAdministered = new Set<Key>(["datasetProviderGrants"]);
 type Row = Record<string, unknown> & { id: string };
+/** Administering access may also end the right to send data that rests on it (#1517). It never gives, reopens or alters one. */
+const onlyEnds = (before: MemoryStore["datasetProviderGrants"], after: MemoryStore["datasetProviderGrants"]) => before.length === after.length && before.every((row, at) =>
+  JSON.stringify(row) === JSON.stringify(row.revokedAt === null && after[at]!.revokedAt ? { ...after[at], revokedAt: null } : after[at]));
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources",
-  "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes", "fundingRecords", "reportRecords", "controlRecords", "datasetUploadRecords", "auditExportRecords", "fundingGaps", "datedViews", "accessElevations", "accessChangeReceipts"]);
+  "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes", "fundingRecords", "reportRecords", "controlRecords", "datasetUploadRecords", "auditExportRecords", "fundingGaps", "financingComparisons", "grantRecords", "awardRecords", "sponsoredRecords", "projectQuestions", "datedViews", "accessElevations", "accessChangeReceipts", "cashDataChanges"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 /** The table map and write rules, for a conformance check of another store (#1519). */
 export const repositoryRules = { tables, appendOnly,
   operatorOnly: new Set<Key>([...projectAuthority, "users", ...memberAuthority, "billingProducts", "modelPrivacyPolicies"]) } as const;
 
-/** One turn at a time for each tenant, in the order asked. PostgreSQL lets one transaction of a tenant run at a time anyway, so a
- * second one would only hold a connection while it waits for the lock, and enough of them would leave none for other tenants.
- * Waiting here ends after the same time as waiting for the lock, and with the same error, so the caller hears "try again". */
-export function tenantTurns(waitMs = CONNECTION_LIMITS.waitForLock) {
-  const last = new Map<string, Promise<void>>();
-  return async <T>(tenantId: string, work: () => Promise<T>): Promise<T> => {
-    const tenant = tenantId.toLowerCase(), before = last.get(tenant);
-    let done!: () => void;
-    const mine = new Promise<void>(resolve => { done = resolve; });
-    last.set(tenant, mine);
-    try {
-      if (before) await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(Object.assign(new Error("tenant_turn_timeout"), { code: "55P03" })), waitMs);
-        void before.then(() => { clearTimeout(timer); resolve(); });
-      });
-      return await work();
-    } finally {
-      // One that stopped waiting passes the turn on only when it would have had it, so nobody overtakes the one at work.
-      void Promise.resolve(before).then(() => {
-        done();
-        if (last.get(tenant) === mine) last.delete(tenant);
-      });
-    }
-  };
-}
-export type TenantTurns = ReturnType<typeof tenantTurns>;
-
-export function postgresRepository(connectionString: string, limits: ConnectionLimits = CONNECTION_LIMITS): Repository {
+export function postgresRepository(connectionString: string, limits: ConnectionLimits = CONNECTION_LIMITS, queue: QueueLimits = QUEUE_LIMITS): Repository {
   const client = postgres(connectionString, { max: 10, connection: connectionLimits(limits), transform: { column: postgres.camel.column } });
-  const turn = tenantTurns(limits.waitForLock);
+  const turn = tenantTurns(limits.waitForLock, queue);
   const unitOfWork = (writable: ReadonlySet<Key>) =>
-    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
+    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>, admission?: Admission): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
       const result = await turn(tenantId, () => client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
@@ -174,7 +162,8 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
           },
         });
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
-          if (projectAuthority.has(key) && !writable.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+          if (projectAuthority.has(key) && !writable.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key]) &&
+              !(key === "datasetProviderGrants" && writable.has("projectGrants") && onlyEnds(before[key], state[key]))) {
             throw new Error("project_authority_requires_operator_repository");
           }
           if ((key === "users" || memberAuthority.has(key) && !writable.has(key) || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
@@ -187,7 +176,7 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : key === "projectNames" ? "project_name_append_only" : key === "datasetArtifactHandling" ? "dataset_artifact_handling_append_only" : key === "datasetSnapshotSources" ? "dataset_snapshot_source_append_only" : key.startsWith("modelUse") ? "model_use_append_only" : key === "fundingRecords" ? "funding_record_append_only" : key === "reportRecords" ? "report_record_append_only" : key === "controlRecords" ? "control_record_append_only" : key === "datasetUploadRecords" ? "dataset_upload_append_only" : key === "auditExportRecords" ? "audit_export_append_only" : key === "fundingGaps" ? "funding_gap_append_only" : key === "datedViews" ? "dated_view_append_only" : key === "accessElevations" ? "access_elevation_append_only" : key === "accessChangeReceipts" ? "access_change_append_only" : "transport_dispatch_append_only");
+              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : key === "projectNames" ? "project_name_append_only" : key === "datasetArtifactHandling" ? "dataset_artifact_handling_append_only" : key === "datasetSnapshotSources" ? "dataset_snapshot_source_append_only" : key.startsWith("modelUse") ? "model_use_append_only" : key === "fundingRecords" ? "funding_record_append_only" : key === "reportRecords" ? "report_record_append_only" : key === "controlRecords" ? "control_record_append_only" : key === "datasetUploadRecords" ? "dataset_upload_append_only" : key === "auditExportRecords" ? "audit_export_append_only" : key === "fundingGaps" ? "funding_gap_append_only" : key === "grantRecords" ? "grant_record_append_only" : key === "awardRecords" ? "award_record_append_only" : key === "sponsoredRecords" ? "sponsored_record_append_only" : key === "projectQuestions" ? "project_question_append_only" : key === "datedViews" ? "dated_view_append_only" : key === "accessElevations" ? "access_elevation_append_only" : key === "accessChangeReceipts" ? "access_change_append_only" : key === "cashDataChanges" ? "cash_data_change_append_only" : "transport_dispatch_append_only");
               if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;
@@ -214,7 +203,7 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
           }
         }
         return value;
-      }));
+      }), admission);
       return result as T;
     };
   return {
@@ -222,8 +211,12 @@ export function postgresRepository(connectionString: string, limits: ConnectionL
     transaction: unitOfWork(new Set()),
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
+    administerCashData: unitOfWork(cashDataAdministered),
+    administerDataSenders: unitOfWork(dataSendersAdministered),
     withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
+    readAs: tenantReads(client, turn),
     personal: personalUnitOfWork(client, turn),
+    queueCounts: turn.counts,
     async close() { await client.end(); },
   };
 }

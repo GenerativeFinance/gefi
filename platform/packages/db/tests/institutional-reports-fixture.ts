@@ -36,7 +36,7 @@ export async function openApp(repository: Repository, with_: { tenant?: string; 
   if (!cash) throw new Error("report_fixture_python_required");
   const options = with_.produce ? { ...cash, producer: { ...cash.producer, produce: with_.produce } } : cash;
   const app = createApp(repository, with_.tenant ?? ORG, with_.quota ? { ...security, quota: with_.quota } : security, undefined, undefined, undefined, undefined, with_.cashOff ? undefined : options);
-  const call = async (person: Person, method: "GET" | "POST", path: string, body?: unknown, key: string = crypto.randomUUID()) => {
+  const call = async (person: Person, method: "GET" | "POST" | "PUT", path: string, body?: unknown, key: string = crypto.randomUUID()) => {
     const response = await app.request(path, { method, headers: { authorization: `Bearer gho_${person}`, "content-type": body instanceof Uint8Array ? "application/octet-stream" : "application/json", "Idempotency-Key": key }, ...(body === undefined ? {} : { body: body instanceof Uint8Array ? Buffer.from(body) : JSON.stringify(body) }) });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a test reads arbitrary response fields
     return { status: response.status, body: await response.json() as any };
@@ -49,7 +49,7 @@ export type Call = Awaited<ReturnType<typeof openApp>>["call"];
 export function fundingOver(api: Call, person: Person) {
   const at = (projectId: string, applicationId?: string) => `/v1/projects/${projectId}/funding${applicationId === undefined ? "" : `/applications/${applicationId}`}`;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a test reads arbitrary response fields
-  const send = async (method: "GET" | "POST", path: string, body?: unknown, key?: string): Promise<any> => {
+  const send = async (method: "GET" | "POST" | "PUT", path: string, body?: unknown, key?: string): Promise<any> => {
     const got = await api(person, method, path, body, key);
     if (got.status >= 300) throw new Error(got.body.error);
     return got.body;

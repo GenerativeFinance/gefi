@@ -63,6 +63,22 @@ def explain_failure(compose: list[str], run, say=print) -> None:
         say(f"--- {name}\n{answer.strip()[-6000:]}", flush=True)
 
 
+def start_again(service: str, compose: list[str], run, wait=time.sleep, clock=time.monotonic, limit: float = 15) -> int:
+    """Start a stopped service and return how many starts were skipped. `docker compose start` succeeds and prints nothing when it
+    takes the container for a running one, so only a new start time shows that the container started again."""
+    container = run(f"container-{service}", compose + ["ps", "--all", "--quiet", service]).strip()
+    look = ["docker", "inspect", "--format", "{{.State.StartedAt}}", container]
+    before, deadline, skipped = run(f"stopped-{service}", look), clock() + limit, 0
+    while True:
+        run(f"recover-{service}" + (f"-{skipped + 1}" if skipped else ""), compose + ["start", service])
+        if run(f"started-{service}", look) != before:
+            return skipped
+        skipped += 1
+        if clock() >= deadline:
+            raise RuntimeError(f"{service} was not started again: docker compose skipped {skipped} starts in {limit:.0f} seconds")
+        wait(0.5)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default=str(PLATFORM / "infra/docker/reports"))
@@ -193,17 +209,17 @@ def main() -> int:
             assert unavailable["dependencies"][service] == "unavailable"
             assert http(api, "/live")["ok"] is True
             wait_ready(web, expected=503)
-            command(f"recover-{service}", compose + ["start", service])
+            skipped = start_again(service, compose, command)
             wait_ready(api)
             wait_ready(web)
-            record["steps"].append({"name": f"{service}-outage-and-recovery", "status": "passed"})
+            record["steps"].append({"name": f"{service}-outage-and-recovery", "status": "passed", "skippedStarts": skipped})
         command("stop-api", compose + ["stop", "--timeout", "2", "api"])
         wait_ready(web, expected=503)
         assert http(web, "/api/control/v1/models", expected=503)["error"] == "control_api_unavailable"
-        command("recover-api", compose + ["start", "api"])
+        skipped = start_again("api", compose, command)
         wait_ready(api)
         wait_ready(web)
-        record["steps"].append({"name": "api-outage-and-recovery", "status": "passed"})
+        record["steps"].append({"name": "api-outage-and-recovery", "status": "passed", "skippedStarts": skipped})
         command("final-state", compose + ["ps", "--format", "json"])
         record["status"] = "passed"
         return 0

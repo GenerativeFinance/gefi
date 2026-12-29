@@ -54,6 +54,11 @@
           "id": "final",
           "path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json",
           "sha256": "55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/strategy-joint-lots-1.0.0.json",
+          "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184"
         }
       ],
       "lists": [
@@ -116,8 +121,19 @@
         "outcome": "passed",
         "source": "final",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used another version of the model, which looks at each asset alone.",
+        "because": [
+          {
+            "text": "strategy-nonlinear-costs-1.0.0",
+            "source": "final",
+            "place": "observations[0].output.modelVersion"
+          },
+          {
+            "text": "strategy-joint-lots-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -317,6 +333,11 @@
           "id": "final",
           "path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json",
           "sha256": "55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/strategy-joint-lots-1.0.0.json",
+          "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184"
         }
       ],
       "lists": [
@@ -360,8 +381,19 @@
         "outcome": "passed",
         "source": "final",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used another version of the model, which looks at each asset alone.",
+        "because": [
+          {
+            "text": "strategy-nonlinear-costs-1.0.0",
+            "source": "final",
+            "place": "observations[0].output.modelVersion"
+          },
+          {
+            "text": "strategy-joint-lots-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -442,6 +474,11 @@
           "id": "final",
           "path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json",
           "sha256": "55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/strategy-joint-lots-1.0.0.json",
+          "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184"
         }
       ],
       "lists": [
@@ -494,8 +531,19 @@
         "outcome": "passed",
         "source": "final",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used another version of the model, which looks at each asset alone.",
+        "because": [
+          {
+            "text": "strategy-nonlinear-costs-1.0.0",
+            "source": "final",
+            "place": "observations[0].output.modelVersion"
+          },
+          {
+            "text": "strategy-joint-lots-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

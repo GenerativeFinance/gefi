@@ -1,6 +1,7 @@
 "use client";
 
 import { CashPolicyTerms } from "./cash-policy-terms";
+import { ProjectQuestions, QuestionInbox } from "./project-questions";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { z } from "zod";
@@ -51,6 +52,7 @@ import { ModelActivationPanel } from "./model-activation-panel";
 import { StatePanel } from "./state-panel";
 import { AuthorizedCashEditor } from "./authorized-cash-editor";
 import { CashReplayPanel } from "./cash-replay-panel";
+import { useProjectLabels } from "./use-project-names";
 
 type Context = z.infer<typeof contextsResponse>["contexts"][number];
 type Version = z.infer<typeof registryResponse>["versions"][number];
@@ -123,6 +125,7 @@ async function readProjectAccess(projectId: string, init?: RequestInit) {
 
 export function AuthorizedCashReview() {
   const [projects, setProjects] = useState<string[] | null>(null);
+  const labels = useProjectLabels(projects);
   const [projectId, setProjectId] = useState("");
   const [versions, setVersions] = useState<Version[]>([]);
   const [versionId, setVersionId] = useState("");
@@ -836,6 +839,7 @@ export function AuthorizedCashReview() {
           }}>{recovery.action}</button>
         </section>
       )}
+      <QuestionInbox />
       <section className="card col">
         <h2 className="b">1 · Authorized project and returned model version</h2>
         {projects === null && !recovery && <p className="sm mu" role="status">Reading your authorized cash projects…</p>}
@@ -852,7 +856,7 @@ export function AuthorizedCashReview() {
               ask(id ? `open project ${id}` : "close this project", event.target, () => { pending.current = null; void chooseProject(id); });
             }}>
               <option value="">Choose a project</option>
-              {projects.map((id) => <option key={id} value={id}>{id}</option>)}
+              {projects.map((id) => <option key={id} value={id}>{labels.label(id)}</option>)}
             </select>
           </label>
         )}
@@ -1048,6 +1052,7 @@ export function AuthorizedCashReview() {
           )}
         </section>
       )}
+      {run && !loadingRun && <ProjectQuestions key={`${projectId}:${run.runId}:questions`} projectId={projectId} type="cash_result" id={run.runId} />}
       {run && !loadingRun && <CashReplayPanel runId={run.runId} receiptSha={run.receiptSha} />}
       {message && <p role="status" className="sm">{message}</p>}
       </div>

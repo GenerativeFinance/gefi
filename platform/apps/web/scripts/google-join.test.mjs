@@ -104,6 +104,12 @@ test("only this site's own form starts it, with a whole invitation", async () =>
   for (const value of [undefined, "", "short", `${invitation}A`]) assert.equal((await startInvitedGoogle(form(value), env)).headers.get("location"), "/join?error=not_found");
   assert.equal((await startInvitedGoogle(form(invitation), {})).status, 503);
 });
+test("a member returns to the page they came from, and an invited person has no such page", async (t) => {
+  const next = "?next=/workspace/models", state = services(t, join, { member: true });
+  assert.deepEqual(await signIn(state, await startGoogle(new Request(`${origin}/api/auth/google/start${next}`), env)), { ...IN, to: "/workspace/models" });
+  const asked = new Request(`${origin}/api/auth/google/start${next}`, form(invitation));
+  assert.deepEqual(await signIn(state, await startInvitedGoogle(asked, env)), IN);
+});
 test("ordinary sign-in accepts no invitation, whatever its address says", async (t) => {
   const state = services(t, join, { member: true });
   assert.deepEqual(await signIn(state, await startGoogle(new Request(`${origin}/api/auth/google/start?invitation=x`), env)), IN);

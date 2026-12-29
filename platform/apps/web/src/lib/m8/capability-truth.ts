@@ -25,24 +25,28 @@ export type CapabilityRow = Readonly<{
 /** Routes that read the owner API, each with the component that does it and the call it makes. */
 export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string; reader: string; call: string }>[] = [
   { route: "/workspace", page: "apps/web/src/app/(services)/workspace/page.tsx", reader: "CalculationReader", call: "GET /v1/calculations/{id}" },
-  { route: "/workspace/access", page: "apps/web/src/app/(services)/workspace/access/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/workspace/access", page: "apps/web/src/app/(services)/workspace/access/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects, /v1/projects/{id}/name" },
   { route: "/workspace/models", page: "apps/web/src/app/(services)/workspace/models/page.tsx", reader: "ProjectModelRegistry", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/workspace/access/project", page: "apps/web/src/app/(services)/workspace/access/project/page.tsx", reader: "ProjectPeople", call: "GET /v1/members, /v1/projects/{id}/grants; PUT grants/{user}; POST grants/{user}/revocations" },
   { route: "/workspace/access/people", page: "apps/web/src/app/(services)/workspace/access/people/page.tsx", reader: "OrganisationPeople", call: "GET /v1/members, /v1/invitations; PUT members/{user}; POST members/{user}/removal, invitations, invitations/{id}/revocations" },
   { route: "/workspace/model-uses", page: "apps/web/src/app/(services)/workspace/model-uses/page.tsx", reader: "ProjectModelUses", call: "GET /v1/auth/me, /v1/projects; /v1/projects/{id}/model-uses/**" },
   { route: "/workspace/runs", page: "apps/web/src/app/(services)/workspace/runs/page.tsx", reader: "RunRecordView", call: "GET /v1/projects/{id}/runs/{id}, attempts, receipts, evidence-reviews; POST model-registry runs and replays" },
   { route: "/workspace/backtests", page: "apps/web/src/app/(services)/workspace/backtests/page.tsx", reader: "ProjectBacktests", call: "GET /v1/auth/me, /v1/projects" },
-  { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects, /v1/projects/{id}/name" },
   { route: "/venture-round-pack", page: "apps/web/src/app/(workspace)/venture-round-pack/page.tsx", reader: "RoundPackView", call: "POST /v1/projects/{id}/model-registry/{version}/runs; GET /v1/projects/{id}/runs, attempts, evidence, receipts" },
   { route: "/reviews/bundle", page: "apps/web/src/app/(workspace)/reviews/bundle/page.tsx", reader: "BundleReviewView", call: "GET, POST /v1/projects/{id}/evidence-reviews; GET /v1/projects/{id}/evidence-exports/{kind}/{id}" },
   { route: "/reviews/cash", page: "apps/web/src/app/(workspace)/reviews/cash/page.tsx", reader: "AuthorizedCashReview", call: "GET /v1/financial/cash-runs/{id}/artifact" },
   { route: "/reviews/record", page: "apps/web/src/app/(workspace)/reviews/record/page.tsx", reader: "GovernanceReviewReader", call: "GET /v1/governance/reviews/{id}" },
   { route: "/reports/documents", page: "apps/web/src/app/(workspace)/reports/documents/page.tsx", reader: "GroundedDocumentWorkflow", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (document routes)" },
   { route: "/data/uploads", page: "apps/web/src/app/(workspace)/data/uploads/page.tsx", reader: "DatasetUploads", call: "/v1/projects/{id}/dataset-uploads/**, /v1/projects/{id}/dated-views/**" },
+  { route: "/data/setup", page: "apps/web/src/app/(workspace)/data/setup/page.tsx", reader: "DatasetSetup", call: "/v1/projects/{id}/dataset-setup/**" },
+  { route: "/data/cash-plan", page: "apps/web/src/app/(workspace)/data/cash-plan/page.tsx", reader: "CashPlan", call: "/v1/projects/{id}/cash-data/**; POST /v1/financial/cash-runs" },
   { route: "/reports/institutional", page: "apps/web/src/app/(workspace)/reports/institutional/page.tsx", reader: "InstitutionalReports", call: "/v1/projects/{id}/reports/**, /v1/report-copies/**" },
   { route: "/reports/scenario-narratives", page: "apps/web/src/app/(workspace)/reports/scenario-narratives/page.tsx", reader: "ScenarioNarrativeReader", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (scenario narrative routes)" },
   { route: "/admin/access", page: "apps/web/src/app/(workspace)/admin/access/page.tsx", reader: "AccessControl", call: "/v1/access-changes/**, /v1/access-elevations/**, /v1/access-reviews" },
   { route: "/funding/applications", page: "apps/web/src/app/(workspace)/funding/applications/page.tsx", reader: "FundingRecords", call: "/v1/projects/:projectId/funding/**" },
+  { route: "/funding/sponsored", page: "apps/web/src/app/(workspace)/funding/sponsored/page.tsx", reader: "SponsoredWork", call: "/v1/projects/:projectId/funding/sponsored/**" },
+  { route: "/funding/awards", page: "apps/web/src/app/(workspace)/funding/awards/page.tsx", reader: "AwardAccounts", call: "/v1/projects/:projectId/funding/awards/**" },
   { route: "/governance/controls", page: "apps/web/src/app/(workspace)/governance/controls/page.tsx", reader: "ControlRegister", call: "/v1/projects/:projectId/control-register/**" },
   { route: "/admin/activity/exports", page: "apps/web/src/app/(workspace)/admin/activity/exports/page.tsx", reader: "AuditExports", call: "/v1/audit-exports/**" },
   { route: "/admin/activity", page: "apps/web/src/app/(workspace)/admin/activity/page.tsx", reader: "AuditActivityReader", call: "GET /v1/audit" },
@@ -50,18 +54,16 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/workspace/datasets", page: "apps/web/src/app/(services)/workspace/datasets/page.tsx", reader: "DatasetRunSelector", call: "/v1/projects/{id}/** (dataset snapshot and valuation routes)" },
   { route: "/workspace/personal", page: "apps/web/src/app/(services)/workspace/personal/page.tsx", reader: "PersonalWorkspace", call: "/v1/personal/** (proposed personal workspace routes; no deployment switches them on)" },
   { route: "/workspace/access/settings", page: "apps/web/src/app/(services)/workspace/access/settings/page.tsx", reader: "ProjectSettings", call: "GET /v1/auth/me, /v1/projects; /v1/projects/{id}/name and /archive (project name and archive routes)" },
-  { route: "/workspace/jobs", page: "apps/web/src/app/(services)/workspace/jobs/page.tsx", reader: "ProjectJobs", call: "GET /v1/projects/{id}/jobs; POST /v1/projects/{id}/jobs/{jobId}/cancellation" },
+  { route: "/workspace/jobs", page: "apps/web/src/app/(services)/workspace/jobs/page.tsx", reader: "ProjectJobs", call: "GET /v1/projects/{id}/jobs; GET /v1/projects/{id}/jobs/{jobId}/result; POST /v1/projects/{id}/jobs/{jobId}/cancellation" },
 ];
 
 /**
  * Routes in OWNER_API_READERS with no owner-endpoint row in CAPABILITIES, each with its reason.
  * The capability-truth test fails on any other listed route that the register does not hold.
  */
-export const OWNER_API_READER_EXCEPTIONS: Readonly<Record<string, string>> = {
-  "/admin": "Mounts the /workspace/access panel (WorkspaceAccessPanel); the register records that reader once, under /workspace/access.",
-};
+export const OWNER_API_READER_EXCEPTIONS: Readonly<Record<string, string>> = {};
 
-const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four"];
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five", "Twenty-six", "Twenty-seven", "Twenty-eight", "Twenty-nine", "Thirty", "Thirty-one", "Thirty-two", "Thirty-three", "Thirty-four", "Thirty-five", "Thirty-six", "Thirty-seven", "Thirty-eight", "Thirty-nine", "Forty"];
 const routeCount = (n: number) => `${COUNT_WORDS[n] ?? String(n)} routes`;
 const viaProxy = OWNER_API_READERS.filter((r) => r.route !== "/workspace").length;
 

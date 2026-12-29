@@ -1,5 +1,5 @@
 import { serve } from "@hono/node-server";
-import { assertPostgresMigrations } from "@gefi/db";
+import { assertPostgresMigrations, refusalLine } from "@gefi/db";
 import { createNodeIdentity, IdentityVerifierNotConfigured } from "./node-identity.js";
 import { cashOptionsFromEnvironment } from "./project-admission.js";
 import { admissionBundleOptionsFromEnvironment } from "./admission-bundle-runtime.js";
@@ -46,6 +46,13 @@ const hostname = bindHostname(config, repository.kind);
 const server = serve({ fetch: app.fetch, hostname, port: config.port }, () => {
   console.log(`gefi-api listening on port ${config.port}; mode=${config.mode} storage=${repository.kind}`);
 });
+// Says once a minute how many units of work were refused, and why. It names no organisation.
+let seen = repository.queueCounts?.();
+if (seen) setInterval(() => {
+  const now = repository.queueCounts!(), line = refusalLine(seen!, now);
+  seen = now;
+  if (line) console.warn(line);
+}, 60_000).unref();
 let closing = false;
 function shutdown() {
   if (closing) return;

@@ -62,10 +62,49 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
     expect((await trial("finance", { kind: "removal", userId: id("risk") })).body.plan.ends.approvals.map((row: { kind: string }) => row.kind)).toEqual(["cash_run", "report", "report_copy"]);
     expect(chair.body.plan.ends.projects.map((row: { projectId: string }) => row.projectId)).toEqual([PROJECT, INTERNAL].sort());
     const board = await trial("audit", { kind: "removal", userId: id("board") });
-    expect(board.body.plan.ends).toEqual({ projects: [], reportCopies: [{ copyId, reportId: released, projectId: PROJECT }], schedules: [{ scheduleId, projectId: PROJECT, as: ["recipient"] }], approvals: [], waiting: [], jobs: [] });
+    expect(board.body.plan.ends).toEqual({ projects: [], reportCopies: [{ copyId, reportId: released, projectId: PROJECT }], schedules: [{ scheduleId, projectId: PROJECT, as: ["recipient"] }], approvals: [], waiting: [], jobs: [], sending: [] });
     expect((await trial("finance", { kind: "removal", userId: id("chair") })).body.planSha256).toBe(chair.body.planSha256);
     expect(await stored()).toEqual(before);
     expect((await call("chair", "GET", `${reports}/${waiting}`)).status).toBe(200);
+  });
+
+  it("shows each person their own open decisions, by what they may decide now", async () => {
+    const before = await stored(), open = async (person: Person) => (await call(person, "GET", "/v1/open-work"));
+    const mine = { status: 200, body: { decisions: [{ kind: "report", id: waiting, projectId: PROJECT, reportId: waiting }], unfinished: [] } };
+    expect(await open("chair")).toEqual(mine);
+    expect(await open("risk")).toEqual(mine);
+    // Somebody who decides nothing gets an empty list, also when they ask for another person.
+    for (const person of ["finance", "board", "reader"] as const) expect(await open(person), person).toEqual({ status: 200, body: { decisions: [], unfinished: [] } });
+    expect((await call("board", "GET", `/v1/open-work?userId=${id("chair")}`)).body).toEqual({ decisions: [], unfinished: [] });
+    expect((await elsewhere("chair", "GET", "/v1/open-work")).status).toBe(403);
+    // Without the grant the decision is no longer theirs, and it is back when the grant is.
+    const grant = admin`select permissions from domain_project_grants where project_id = ${PROJECT} and user_id = ${id("chair")}`, [{ permissions }] = await grant as unknown as [{ permissions: string[] }];
+    await admin`update domain_project_grants set permissions = ${["models:read"]} where project_id = ${PROJECT} and user_id = ${id("chair")}`;
+    expect((await open("chair")).body).toEqual({ decisions: [], unfinished: [] });
+    await admin`update domain_project_grants set permissions = ${permissions}, expires_at = now() - interval '1 minute' where project_id = ${PROJECT} and user_id = ${id("chair")}`;
+    expect((await open("chair")).body).toEqual({ decisions: [], unfinished: [] });
+    await admin`update domain_project_grants set expires_at = null where project_id = ${PROJECT} and user_id = ${id("chair")}`;
+    expect(await open("chair")).toEqual(mine);
+    expect(await stored()).toEqual(before);
+  });
+
+  it("gives a report that was sent back to its author, until they revise it or lose the right to", async () => {
+    const mine = async () => (await call("finance", "GET", "/v1/open-work")).body.unfinished, made = (await call("finance", "POST", reports, request())).body;
+    const decide = (decision: string, subjectDigest: string) => call("risk", "POST", `${reports}/${made.reportId}/decisions`, { kind: "decide", subjectDigest, decision, rationale: "Checked", conditions: [] });
+    expect(await mine()).toEqual([]);
+    expect((await decide("request_changes", made.subjectDigest)).status).toBe(200);
+    expect(await mine()).toEqual([{ kind: "report", id: made.reportId, projectId: PROJECT, reason: "sent_back" }]);
+    expect((await call("risk", "GET", "/v1/open-work")).body.unfinished).toEqual([]);
+    // Without the permission to prepare a report it is not theirs to finish.
+    const [{ permissions }] = await admin`select permissions from domain_project_grants where project_id = ${PROJECT} and user_id = ${id("finance")}` as unknown as [{ permissions: string[] }];
+    const grant = (next: string[]) => admin`update domain_project_grants set permissions = ${next} where project_id = ${PROJECT} and user_id = ${id("finance")}`;
+    await grant(permissions.filter(permission => permission !== "evidence:write")); expect(await mine()).toEqual([]); await grant(permissions);
+    expect(await mine()).toHaveLength(1);
+    // The reviewer changes their mind, asks again, and the author takes the report back.
+    expect((await decide("approve", made.subjectDigest)).status).toBe(200); expect(await mine()).toEqual([]);
+    expect((await decide("reject", made.subjectDigest)).status).toBe(200); expect(await mine()).toHaveLength(1);
+    expect((await call("finance", "POST", `${reports}/${made.reportId}/withdrawal`, { reason: "Not needed" })).status).toBeLessThan(300);
+    expect(await mine()).toEqual([]);
   });
 
   it("makes the confirmed change once, keeps the receipt, and closes everything it named", async () => {

@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { canonical } from "@gefi/schemas/domain/common";
 import { cashCall, sha256Hex } from "@/lib/m8/authorized-cash";
 import { changeLabel, ELEVATION_STATUS, elevationResponse, elevationsResponse, endings, endsAccessPage, explainAccess, findingLabel, membersResponse, permissionLabel, PERMISSIONS, receiptResponse, receiptsResponse, reviewResponse, roleLabel, ROLES, trialResponse,
   type AccessChange, type AccessReview, type Elevation, type Member, type Plan, type Receipt, type Trial } from "@/lib/m8/access-control";
 import { listProjects, type ProjectRow } from "@/lib/m8/projects";
+import { ServiceProblem } from "./service-problem";
 import { StatePanel } from "./state-panel";
 import { usePost } from "./use-report-post";
 
@@ -36,7 +37,7 @@ export function AccessControl() {
   };
   const names: Names = { person: id => { const found = loaded?.members.find(row => row.userId === id); return found ? found.displayName || found.email : `former member ${id.slice(0, 8)}`; }, project: id => loaded?.projects.find(row => row.id === id)?.name ?? id };
   return <div className="col" style={{ gap: 16, minWidth: 0 }}>
-    <div role="alert">{error && <StatePanel title="Not done" tone="error">{explainAccess(error)}</StatePanel>}</div>
+    <div role="alert">{error && <Suspense fallback={null}><ServiceProblem code={error} explain={explainAccess} onRetry={loaded ? undefined : () => { setError(""); void read(); }} /></Suspense>}</div>
     <p role="status" className="sm">{message || (loaded || error ? "" : "Reading who has access…")}</p>
     {loaded && <>
       <ChangeAccess loaded={loaded} names={names} busy={busy} run={run} />

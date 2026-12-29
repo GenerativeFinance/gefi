@@ -1,0 +1,518 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M83",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-deposit-behavior-model",
+    "modelVersionId": "deposit-behavior-1_0_0",
+    "module": "gefi_quant.deposit_behavior",
+    "path": "services/quant-engine/gefi_quant/deposit_behavior.py",
+    "version": "deposit-behavior-1.0.0",
+    "entry": "gefi_quant.deposit_behavior.deposit_behavior",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-deposit_behavior",
+      "sha256": "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
+      "mediaType": "text/x-python",
+      "bytes": 10546
+    }
+  },
+  "source": {
+    "revision": "9852b9d0712803873605c687ff1799e256aee528",
+    "digest": "800622526619fccb8150449854ce42641aac54771642786426a02d88fb580f6f"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "5171b918350cf16fe8b7c0bf255c39448de7d92ad66adbbbfa0bc66a88f923bd",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-deposit-behavior-model",
+      "modelVersionId": "deposit-behavior-1_0_0",
+      "sourceRevision": "9852b9d0712803873605c687ff1799e256aee528",
+      "sourceDigest": "800622526619fccb8150449854ce42641aac54771642786426a02d88fb580f6f",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-deposit_behavior",
+        "sha256": "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
+        "mediaType": "text/x-python",
+        "bytes": 10546
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M83",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M83",
+        "experimentVersion": "v1",
+        "protocolSha256": "cc6cd8939f93f13aef0f0adcf95ba4728bba3f3f1f15e9db58f0005c55488782",
+        "populationInputSha256": "ccf4aaf7fd7c861c592cce8b8705929212fad6edc9f4d053a2c4f3c09454398a",
+        "population": [
+          "reference-beta-km-balances",
+          "future-data-no-leakage",
+          "migration-recorded-as-closure",
+          "earlier-information-cutoff",
+          "surge-flag-removed",
+          "reference-date-after-cutoff",
+          "proof-required-blocked"
+        ],
+        "referencePlanId": "deposit-behavior-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.deposit_behavior",
+          "path": "services/quant-engine/gefi_quant/deposit_behavior.py",
+          "version": "deposit-behavior-1.0.0",
+          "entry": "gefi_quant.deposit_behavior.deposit_behavior",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_banking.py",
+          "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M83",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "5171b918350cf16fe8b7c0bf255c39448de7d92ad66adbbbfa0bc66a88f923bd",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 23,
+        "description": "Every hand-derived check of the frozen deposit-behavior reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cutoff-exclusion-mismatch-count",
+        "metricId": "cutoff-exclusion-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed executions (reference cases and grid points) whose excludedAfterCutoff differs from counts recomputed from the input: rate observations dated after informationCutoff; accounts opened after it; among accounts opened on or before it, exits dated after it and snapshots dated after it"
+      },
+      {
+        "id": "cohort-denominator-violation-count",
+        "metricId": "cohort-denominator-violation-count",
+        "unit": "segments",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "segments of computed executions where any count or definedness differs from the input recomputation: cohort = accounts of the segment opened on or before the cutoff, surge-flagged accounts included; inCohort and balances.denominatorAccounts = cohort size; customerClosures, internalMigrations and openAtCutoff = cohort accounts by exit kind with exit on or before the cutoff (else open); reference and cutoff balance totals (all and excluding surge) as integers; atRisk and estimated/beyond_follow_up status at each retention horizon; pricing-beta status (estimated iff at least 3 consecutive changes and non-zero policy-change variance); cumulativeBeta and growth null exactly when their denominator is 0"
+      },
+      {
+        "id": "estimate-recomputation-residual-max",
+        "metricId": "estimate-recomputation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over segments of computed executions of |reported - recomputed| for pricing beta (OLS with intercept of deposit-rate change on policy-rate change over consecutive observations on or before the cutoff), cumulativeBeta (sum of deposit changes / sum of policy changes), Kaplan-Meier survival at every horizon with customer closures as events and migrations censored and with any exit as event (retentionMigrationAsExit), and balance growth cutoff/reference - 1 for all balances and excluding surge, where an account's balance at a date is 0 once exited and otherwise its last snapshot on or before that date; exact rationals, compared only where both values are defined (definedness is counted by cohort-denominator-violation-count); the float betaStandardError is not included"
+      },
+      {
+        "id": "future-leakage-violation-count",
+        "metricId": "future-leakage-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "futureAppend executions whose segments output (canonical JSON) differs from that of their source case: data dated after the information cutoff, including future account statuses, must leave every estimate unchanged"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "baa572592e3e2ef62b641402f7c381a13e087df1add25cc2955136e2720686eb",
+  "attempt": {
+    "id": "GF-M83-attempt-1",
+    "runId": "GF-M83",
+    "manifestId": "5171b918350cf16fe8b7c0bf255c39448de7d92ad66adbbbfa0bc66a88f923bd",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T10:58:31.894Z"
+  },
+  "receipt": {
+    "id": "GF-M83-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M83",
+    "attemptId": "GF-M83-attempt-1",
+    "manifestId": "5171b918350cf16fe8b7c0bf255c39448de7d92ad66adbbbfa0bc66a88f923bd",
+    "modelVersionId": "deposit-behavior-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M83",
+      "sha256": "efacb83e3a2d584300027129d95312a18e500696c12687083e3ddb2e8752cc76",
+      "mediaType": "application/json",
+      "bytes": 7287
+    },
+    "createdAt": "2026-12-27T10:58:41.000Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M83-result-1",
+    "experimentId": "GF-M83",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M83",
+      "status": "passed",
+      "sourceRevision": "9852b9d0712803873605c687ff1799e256aee528"
+    },
+    "attemptId": "GF-M83-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "5171b918350cf16fe8b7c0bf255c39448de7d92ad66adbbbfa0bc66a88f923bd",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "60178ce9fcb337dc7a38a1c20273528052e5f7b0027217763322cc9ba484d8dd",
+    "criteriaDigest": "baa572592e3e2ef62b641402f7c381a13e087df1add25cc2955136e2720686eb",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 23,
+        "unit": "checks",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "cutoff-exclusion-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "cohort-denominator-violation-count",
+        "value": 0,
+        "unit": "segments",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "estimate-recomputation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "future-leakage-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "pricing-beta-retail",
+        "value": 0.3,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "cumulative-beta-cutoff-shift",
+        "value": -0.03333333333333333,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "retention-180-retail",
+        "value": 0.8,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "migration-exit-sensitivity",
+        "value": 0.2,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "surge-exclusion-sensitivity",
+        "value": 0.375,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "surge-definition-sensitivity",
+        "value": 0.5714285714285714,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M83-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T10:58:31.894Z",
+    "completedAt": "2026-12-27T10:58:41.000Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M83",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M83-attempt-1",
+    "status": "passed",
+    "sourceRevision": "9852b9d0712803873605c687ff1799e256aee528",
+    "manifestId": "5171b918350cf16fe8b7c0bf255c39448de7d92ad66adbbbfa0bc66a88f923bd",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "60178ce9fcb337dc7a38a1c20273528052e5f7b0027217763322cc9ba484d8dd",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 23,
+        "description": "Every hand-derived check of the frozen deposit-behavior reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cutoff-exclusion-mismatch-count",
+        "metricId": "cutoff-exclusion-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed executions (reference cases and grid points) whose excludedAfterCutoff differs from counts recomputed from the input: rate observations dated after informationCutoff; accounts opened after it; among accounts opened on or before it, exits dated after it and snapshots dated after it"
+      },
+      {
+        "id": "cohort-denominator-violation-count",
+        "metricId": "cohort-denominator-violation-count",
+        "unit": "segments",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "segments of computed executions where any count or definedness differs from the input recomputation: cohort = accounts of the segment opened on or before the cutoff, surge-flagged accounts included; inCohort and balances.denominatorAccounts = cohort size; customerClosures, internalMigrations and openAtCutoff = cohort accounts by exit kind with exit on or before the cutoff (else open); reference and cutoff balance totals (all and excluding surge) as integers; atRisk and estimated/beyond_follow_up status at each retention horizon; pricing-beta status (estimated iff at least 3 consecutive changes and non-zero policy-change variance); cumulativeBeta and growth null exactly when their denominator is 0"
+      },
+      {
+        "id": "estimate-recomputation-residual-max",
+        "metricId": "estimate-recomputation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over segments of computed executions of |reported - recomputed| for pricing beta (OLS with intercept of deposit-rate change on policy-rate change over consecutive observations on or before the cutoff), cumulativeBeta (sum of deposit changes / sum of policy changes), Kaplan-Meier survival at every horizon with customer closures as events and migrations censored and with any exit as event (retentionMigrationAsExit), and balance growth cutoff/reference - 1 for all balances and excluding surge, where an account's balance at a date is 0 once exited and otherwise its last snapshot on or before that date; exact rationals, compared only where both values are defined (definedness is counted by cohort-denominator-violation-count); the float betaStandardError is not included"
+      },
+      {
+        "id": "future-leakage-violation-count",
+        "metricId": "future-leakage-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "futureAppend executions whose segments output (canonical JSON) differs from that of their source case: data dated after the information cutoff, including future account statuses, must leave every estimate unchanged"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 23,
+        "unit": "checks",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "cutoff-exclusion-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "cohort-denominator-violation-count",
+        "value": 0,
+        "unit": "segments",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "estimate-recomputation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "future-leakage-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "pricing-beta-retail",
+        "value": 0.3,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "cumulative-beta-cutoff-shift",
+        "value": -0.03333333333333333,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "retention-180-retail",
+        "value": 0.8,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "migration-exit-sensitivity",
+        "value": 0.2,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "surge-exclusion-sensitivity",
+        "value": 0.375,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "surge-definition-sensitivity",
+        "value": 0.5714285714285714,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "efacb83e3a2d584300027129d95312a18e500696c12687083e3ddb2e8752cc76"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M83.json",
+    "sha256": "efacb83e3a2d584300027129d95312a18e500696c12687083e3ddb2e8752cc76",
+    "bytes": 7287,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M83\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 195,\n  \"modelDefinitionId\": \"model-deposit-behavior-model\",\n  \"protocolSha256\": \"cc6cd8939f93f13aef0f0adcf95ba4728bba3f3f1f15e9db58f0005c55488782\",\n  \"population\": {\n    \"study\": \"deposit-behavior-2026-12-04\",\n    \"inputSha256\": \"ccf4aaf7fd7c861c592cce8b8705929212fad6edc9f4d053a2c4f3c09454398a\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 12\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of deposit-behavior-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 23,\n      \"description\": \"Every hand-derived check of the frozen deposit-behavior reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"cutoff-exclusion-mismatch-count\",\n      \"metricId\": \"cutoff-exclusion-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"computed executions (reference cases and grid points) whose excludedAfterCutoff differs from counts recomputed from the input: rate observations dated after informationCutoff; accounts opened after it; among accounts opened on or before it, exits dated after it and snapshots dated after it\"\n    },\n    {\n      \"id\": \"cohort-denominator-violation-count\",\n      \"metricId\": \"cohort-denominator-violation-count\",\n      \"unit\": \"segments\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"segments of computed executions where any count or definedness differs from the input recomputation: cohort = accounts of the segment opened on or before the cutoff, surge-flagged accounts included; inCohort and balances.denominatorAccounts = cohort size; customerClosures, internalMigrations and openAtCutoff = cohort accounts by exit kind with exit on or before the cutoff (else open); reference and cutoff balance totals (all and excluding surge) as integers; atRisk and estimated/beyond_follow_up status at each retention horizon; pricing-beta status (estimated iff at least 3 consecutive changes and non-zero policy-change variance); cumulativeBeta and growth null exactly when their denominator is 0\"\n    },\n    {\n      \"id\": \"estimate-recomputation-residual-max\",\n      \"metricId\": \"estimate-recomputation-residual-max\",\n      \"unit\": \"ratio\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over segments of computed executions of |reported - recomputed| for pricing beta (OLS with intercept of deposit-rate change on policy-rate change over consecutive observations on or before the cutoff), cumulativeBeta (sum of deposit changes / sum of policy changes), Kaplan-Meier survival at every horizon with customer closures as events and migrations censored and with any exit as event (retentionMigrationAsExit), and balance growth cutoff/reference - 1 for all balances and excluding surge, where an account's balance at a date is 0 once exited and otherwise its last snapshot on or before that date; exact rationals, compared only where both values are defined (definedness is counted by cohort-denominator-violation-count); the float betaStandardError is not included\"\n    },\n    {\n      \"id\": \"future-leakage-violation-count\",\n      \"metricId\": \"future-leakage-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"futureAppend executions whose segments output (canonical JSON) differs from that of their source case: data dated after the information cutoff, including future account statuses, must leave every estimate unchanged\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"cutoff-exclusion-mismatch-count\": \"passed\",\n    \"cohort-denominator-violation-count\": \"passed\",\n    \"estimate-recomputation-residual-max\": \"passed\",\n    \"future-leakage-violation-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_banking.py\",\n    \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 23.0,\n      \"unit\": \"checks\",\n      \"denominator\": 23,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cutoff-exclusion-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 10,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cohort-denominator-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"segments\",\n      \"denominator\": 20,\n      \"interval\": null\n    },\n    {\n      \"id\": \"estimate-recomputation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": 20,\n      \"interval\": null\n    },\n    {\n      \"id\": \"future-leakage-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 5,\n      \"interval\": null\n    },\n    {\n      \"id\": \"pricing-beta-retail\",\n      \"value\": 0.3,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cumulative-beta-cutoff-shift\",\n      \"value\": -0.03333333333333333,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"retention-180-retail\",\n      \"value\": 0.8,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"migration-exit-sensitivity\",\n      \"value\": 0.2,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"surge-exclusion-sensitivity\",\n      \"value\": 0.375,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"surge-definition-sensitivity\",\n      \"value\": 0.5714285714285714,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 12,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

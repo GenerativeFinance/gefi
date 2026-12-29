@@ -33,16 +33,21 @@ export const WRITE_PATHS: readonly Group[] = [
   { title: "Uploaded files", checks: "Permission to write datasets, authority for the provider, a source right for the stated purpose, and the declared size and SHA-256. A second person admits the file. Nothing asks for the notice or checks that the file is synthetic.", rows: [
     [`POST ${upload}`, "text", "fixture"], [`POST ${upload}/:uploadId/parts/:number`, "file", "fixture"], [`POST ${upload}/:uploadId/completion`, "choice", "fixture"], [`POST ${upload}/:uploadId/checks`, "amounts", "fixture"],
     [`POST ${upload}/:uploadId/reviews`, "text", "notice"], [`POST ${upload}/:uploadId/withdrawal`, "text", "open"], [`POST ${upload}/expirations`, "choice", "open"], [`POST ${project}/dated-views`, "text", "off"]] },
+  { title: "Data sets and their use in a cash model", checks: "Permission to write datasets or model versions. A second person allows a file for a cash model, and the decision names the digest that they read.", rows: [
+    [`POST ${project}/dataset-setup/datasets`, "text", "notice"], [`POST ${project}/dataset-setup/datasets/:datasetId/terms`, "choice", "notice"], [`POST ${project}/dataset-setup/senders`, "choice", "notice"],
+    [`POST ${project}/cash-data/requests`, "text", "notice"], [`POST ${project}/cash-data/requests/:changeId/decisions`, "text", "notice"], [`POST ${project}/cash-data/policies/:policyId/end`, "text", "open"]] },
   { title: "Reviews of a result", checks: "The reviewer is another person, and the decision names the digest that they read.", rows: [
-    [`POST ${project}/evidence-reviews`, "text", "notice"], [`POST ${project}/evidence-reviews/:reviewId/decisions`, "text", "notice"], [`POST ${cash}/:id/reviews`, "text", "notice"], [`POST ${cash}/:id/reviews/:reviewId/decisions`, "text", "notice"]] },
+    [`POST ${project}/evidence-reviews`, "text", "notice"], [`POST ${project}/evidence-reviews/:reviewId/decisions`, "text", "notice"], [`POST ${cash}/:id/reviews`, "text", "notice"], [`POST ${cash}/:id/reviews/:reviewId/decisions`, "text", "notice"],
+    [`POST ${project}/questions/:kind/:subjectId`, "text", "notice"]] },
   { title: "Model versions and their evidence", checks: "Owner or administrator with the needed project permission. A bundle is accepted only if every identity in it can be derived again from its bytes and from the code of this deployment.", rows: [
     [`POST ${registry}`, "choice", "notice"], [`POST ${registry}/activations`, "text", "notice"], [`POST ${registry}/activations/:activationId/revocations`, "text", "open"], [`POST ${project}/model-evidence/admission-bundles`, "file", "notice"]] },
   { title: "Approved uses of a model", checks: "Project permission. The validator is another person than the developer, and an issued result names the use it was approved for. Only a validation asks for the notice, because of its name.", rows: [
     [`POST ${uses}`, "text", "off"], [`POST ${uses}/thresholds`, "amounts", "off"], [`POST ${uses}/:id/observations`, "amounts", "off"], [`POST ${uses}/:id/validations`, "text", "off"], [`POST ${uses}/:id/suspensions`, "text", "open"],
     [`POST ${uses}/:id/remediations`, "text", "off"], [`POST ${uses}/:id/reinstatements`, "text", "off"], [`POST ${uses}/:id/dissents`, "text", "off"], [`POST ${uses}/:id/releases`, "text", "off"], [`POST ${uses}/releases/:id/issue`, "choice", "off"],
     [`POST ${uses}/:id/presentations`, "text", "off"]] },
-  { title: "Tool requests", checks: "Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not. An agent uses one address, which asks for no notice itself. Each of its tools calls one of the other routes, and that route's checks apply.", rows: [
-    ["POST /v1/ai/tools/:tool", "amounts", "off"], ["POST /v1/ai/tools/project_cash", "amounts", "off"], ["POST /v1/ai/changes/:changeId/:action", "text", "off"], ["POST /v1/mcp", "amounts", "off"]] },
+  { title: "Tool requests", checks: "Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not. An agent's call runs the tool's own route as the signed-in person, so that route asks for the notice.", rows: [
+    ["POST /v1/mcp", "amounts", "off"],
+    ["POST /v1/ai/tools/:tool", "amounts", "off"], ["POST /v1/ai/tools/project_cash", "amounts", "off"], ["POST /v1/ai/changes/:changeId/:action", "text", "off"]] },
   { title: "Backtests", checks: "Project permission. Another person reviews a study version. A preview stores nothing.", rows: [
     [`POST ${project}/backtests/previews`, "amounts", "off"], [`POST ${project}/backtests/comparisons`, "choice", "off"], [`POST ${project}/backtests/studies/:studyId/versions`, "amounts", "off"],
     [`POST ${project}/backtests/studies/:studyId/versions/:version/reviews`, "text", "off"], [`POST ${project}/backtests/studies/:studyId/versions/:version/runs`, "choice", "off"]] },
@@ -56,10 +61,15 @@ export const WRITE_PATHS: readonly Group[] = [
     ["POST /v1/report-copies/:copyId/openings", "choice", "off"], ["POST /v1/report-copies/:copyId/acknowledgment", "choice", "off"]] },
   { title: "Funding records", checks: "Project permission. Amounts, notices, awards and obligations are typed in, and nothing asks for the notice.", rows: [
     [`POST ${funding}/gaps`, "amounts", "off"], [`POST ${funding}/applications`, "amounts", "off"], [`POST ${application}/notices`, "amounts", "off"], [`POST ${application}/reviews`, "text", "off"], [`POST ${application}/exports`, "choice", "off"],
-    [`POST ${application}/withdrawal`, "text", "open"], [`POST ${application}/submissions`, "amounts", "off"], [`POST ${application}/obligations`, "amounts", "off"], [`POST ${application}/obligation-events`, "amounts", "off"]] },
+    [`POST ${application}/withdrawal`, "text", "open"], [`POST ${application}/submissions`, "amounts", "off"], [`POST ${application}/obligations`, "amounts", "off"], [`POST ${application}/obligation-events`, "amounts", "off"],
+    [`POST ${funding}/gaps/:gapId/comparisons`, "amounts", "off"], [`POST ${funding}/grants/facts`, "text", "off"], [`POST ${funding}/grants/calls`, "text", "off"], [`POST ${funding}/grants/decisions`, "text", "off"], [`POST ${funding}/grants/searches`, "text", "off"],
+    [`POST ${funding}/awards/terms`, "amounts", "off"], [`POST ${funding}/awards/receipts`, "amounts", "off"], [`POST ${funding}/awards/expenses`, "amounts", "off"], [`POST ${funding}/awards/charges`, "amounts", "off"],
+    [`POST ${funding}/awards/reports`, "text", "off"], [`POST ${funding}/awards/reviews`, "text", "off"], [`POST ${funding}/awards/copies`, "people", "off"],
+    [`POST ${funding}/sponsored/offers`, "amounts", "off"], [`POST ${funding}/sponsored/work`, "text", "off"], [`POST ${funding}/sponsored/amounts`, "amounts", "off"]] },
   { title: "Control register", checks: "Project permission and a named scope of entities. Another person tests a control.", rows: [
     [`POST ${controls}/obligations`, "text", "off"], [`POST ${controls}/controls`, "text", "off"], [`POST ${controls}/controls/:controlId/evidence`, "text", "off"], [`POST ${controls}/controls/:controlId/evidence-withdrawals`, "text", "open"],
-    [`POST ${controls}/controls/:controlId/tests`, "text", "off"], [`POST ${controls}/controls/:controlId/exceptions`, "text", "off"], [`POST ${controls}/controls/:controlId/case-steps`, "text", "off"], [`POST ${controls}/readers/:userId`, "choice", "off"]] },
+    [`POST ${controls}/controls/:controlId/tests`, "text", "off"], [`POST ${controls}/controls/:controlId/exceptions`, "text", "off"], [`POST ${controls}/controls/:controlId/case-steps`, "text", "off"], [`POST ${controls}/readers/:userId`, "choice", "off"],
+    [`POST ${controls}/controls/:controlId/requests`, "text", "off"], [`POST ${controls}/controls/:controlId/request-withdrawals`, "text", "open"], [`POST ${controls}/files`, "choice", "off"]] },
   { title: "Audit exports", checks: "An auditor needs a grant from an administrator, with a period and subjects.", rows: [
     [`POST ${audit}`, "choice", "off"], [`POST ${audit}/grants`, "text", "off"], [`POST ${audit}/grants/:grantId/revocation`, "text", "open"], [`POST ${audit}/protections`, "text", "off"], [`POST ${audit}/:exportId/pages`, "choice", "off"]] },
   { title: "Jobs", checks: "Project permission. A cancellation is final.", rows: [[`POST ${project}/jobs/:jobId/cancellation`, "choice", "open"], [`POST ${project}/jobs/:jobId/observations`, "machine", "off"]] },

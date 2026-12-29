@@ -22,6 +22,7 @@ export function registerReportRoutes(app: Hono<AppEnv>, repo: Repository, tenant
       if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
       if (error instanceof z.ZodError || error instanceof SyntaxError) return c.json({ error: "invalid_report_request" }, 400);
       const reason = error instanceof Error ? error.message : "";
+      if (reason === "organization_frozen") return c.json({ error: reason }, 409); // #1518: raised by the database
       if (reason === "idempotency_key_required") return c.json({ error: reason }, 400);
       if (reason === "report_history_changed") return c.json({ error: reason }, 503);
       if (reason === "report_content_deleted") return c.json({ error: reason }, 410);

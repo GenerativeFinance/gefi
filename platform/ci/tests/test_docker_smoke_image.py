@@ -105,5 +105,43 @@ class FailureTests(unittest.TestCase):
         self.assertEqual(len([row for row in rows if "error" in row]), 1)
 
 
+class StartAgainTests(unittest.TestCase):
+    def start(self, skips):
+        """A Docker whose Compose skips the first `skips` starts: it succeeds and prints nothing."""
+        self.names, self.now, starts = [], 0.0, 0
+
+        def run(name, arguments):
+            nonlocal starts
+            self.names.append(name)
+            if "start" in arguments:
+                starts += 1
+                return "" if starts <= skips else " Container verifier Started\n"
+            return "abc\n" if "ps" in arguments else ("later\n" if starts > skips else "earlier\n")
+
+        def wait(seconds):
+            self.now += seconds
+
+        return smoke.start_again("verifier", ["compose"], run, wait, lambda: self.now)
+
+    def test_one_start_is_enough_when_the_container_starts(self):
+        self.assertEqual(self.start(0), 0)
+        self.assertEqual(self.names, ["container-verifier", "stopped-verifier", "recover-verifier", "started-verifier"])
+
+    def test_a_skipped_start_is_repeated_and_counted(self):
+        self.assertEqual(self.start(2), 2)
+        self.assertEqual([name for name in self.names if name.startswith("recover")], ["recover-verifier", "recover-verifier-2", "recover-verifier-3"])
+
+    def test_a_container_that_never_starts_fails_and_says_so(self):
+        with self.assertRaisesRegex(RuntimeError, "verifier was not started again"):
+            self.start(10_000)
+        self.assertEqual(self.now, 15)
+
+    def test_every_recovery_checks_the_start_and_then_still_waits_for_readiness(self):
+        text = (PLATFORM / "scripts/docker-smoke.py").read_text()
+        self.assertEqual(text.count('["start", '), 1)
+        for call in ("start_again(service, compose, command)", 'start_again("api", compose, command)'):
+            self.assertIn("wait_ready(api)", text.split(call)[1].splitlines()[1])
+
+
 if __name__ == "__main__":
     unittest.main()

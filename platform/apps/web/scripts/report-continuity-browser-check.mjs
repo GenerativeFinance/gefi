@@ -50,6 +50,7 @@ try {
     await page.goBack();
     await page.waitForURL(/\/reports$/);
     const notice = page.getByTestId("report-continuity");
+    await notice.getByTestId("where-to-store").getByRole("link", { name: "Venture round pack" }).waitFor();
     await notice.waitFor();
     const text = await notice.innerText();
     assert.match(text, /demo baseline RUN-2291, not your latest run/);

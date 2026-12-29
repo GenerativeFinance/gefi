@@ -66,7 +66,7 @@ try {
       assert.equal(sha(historicalBytes), stored.artifact.sha256);
       await page.goto(url.href);
       await submit("zeroBurn");
-      await snapshot.getByText("Unbounded at zero or negative current net burn", { exact: false }).waitFor();
+      await snapshot.getByText("No current net burn. Uses base recurring inputs.", { exact: false }).waitFor();
       assert.equal(await snapshot.getByText("Not reached within the horizon", { exact: true }).count(), 2);
       await submit("firstExactZero");
       await snapshot.getByText("2026-01-31", { exact: true }).first().waitFor();

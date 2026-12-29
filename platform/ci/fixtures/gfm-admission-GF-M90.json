@@ -1,0 +1,686 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M90",
+  "experimentVersion": "v2",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-lp-treasury-cash-management",
+    "modelVersionId": "lp-treasury-1_0_0",
+    "module": "gefi_quant.lp_treasury",
+    "path": "services/quant-engine/gefi_quant/lp_treasury.py",
+    "version": "lp-treasury-1.0.0",
+    "entry": "gefi_quant.lp_treasury.lp_treasury",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-lp_treasury",
+      "sha256": "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
+      "mediaType": "text/x-python",
+      "bytes": 27168
+    }
+  },
+  "source": {
+    "revision": "9852b9d0712803873605c687ff1799e256aee528",
+    "digest": "800622526619fccb8150449854ce42641aac54771642786426a02d88fb580f6f"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "ee8ddf97d3b2afe90e1fd5dababd80f933a214cae1fd2104404bbafadc8ee31d",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-lp-treasury-cash-management",
+      "modelVersionId": "lp-treasury-1_0_0",
+      "sourceRevision": "9852b9d0712803873605c687ff1799e256aee528",
+      "sourceDigest": "800622526619fccb8150449854ce42641aac54771642786426a02d88fb580f6f",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-lp_treasury",
+        "sha256": "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
+        "mediaType": "text/x-python",
+        "bytes": 27168
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M90",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M90",
+        "experimentVersion": "v2",
+        "protocolSha256": "a81a32b4631b6305032e0209110f73c5ef51c0492514868e63f3d4c3b2b27212",
+        "populationInputSha256": "73d81992a3c160c95f8974b4fa9ba78e3b0367952b7f6c8c1a067e727a0b7554",
+        "population": [
+          "feasible-leap-sweep",
+          "floor-rejects-sweep",
+          "reserved-before-settlement",
+          "no-double-allocation",
+          "delayed-distribution",
+          "bank-outage-preserves-liability",
+          "locked-before-maturity",
+          "same-day-receipts-first",
+          "same-day-calls-first",
+          "reserve-unscheduled-commitment",
+          "counterparty-cap-rejects",
+          "ineligible-instrument",
+          "restricted-is-not-cash",
+          "proposal-forecast-truncated",
+          "zero-cash-no-obligation",
+          "invalid-overcalled-commitment",
+          "invalid-calendar-date",
+          "aggregate-money-overflow",
+          "proof-required-blocked"
+        ],
+        "referencePlanId": "treasury-2026-12-03",
+        "producer": {
+          "module": "gefi_quant.lp_treasury",
+          "path": "services/quant-engine/gefi_quant/lp_treasury.py",
+          "version": "lp-treasury-1.0.0",
+          "entry": "gefi_quant.lp_treasury.lp_treasury",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m90.py",
+          "sha256": "6f18c50e7f9cb3ed4b2a79485f21ca874b3fe09580fe226d69e3fbd1dedf15cd",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "a018fd8876d0d8435e051253bb9cd7954fe7d985fdf3b3fcaa8a0d2ae3bda99c"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M90",
+    "version": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "ee8ddf97d3b2afe90e1fd5dababd80f933a214cae1fd2104404bbafadc8ee31d",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 54,
+        "description": "Every hand-derived check of the frozen treasury reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "maturity-availability-violation-count",
+        "metricId": "maturity-availability-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed run, baseline and final scenarios: maturity events dated before the instrument maturityDate or on a date when the instrument or account counterparty is in a scenario outage; positions credited more than once; maturity proceeds differing from half-even(principal x maturityMultiplier) recomputed from input; positions maturing before horizonEndExclusive with neither a maturity event nor a matured_receivable_unavailable entry; and changes of any account restrictedMinor across periods (restricted cash is never available)"
+      },
+      {
+        "id": "balance-conservation-residual-max",
+        "metricId": "balance-conservation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every period of every scenario of every computed run of |opening(t) - closing(t-1)| (day 0: sum of input openingFree+openingRestricted+position principal) and |opening + sum distribution events + sum over positions maturing on t of (half-even(principal x multiplier) - principal) - sum call_paid events - closing|, with positions taken from input and subscription_settled events; engine residual and yield fields are not read"
+      },
+      {
+        "id": "commitment-rollforward-residual-max",
+        "metricId": "commitment-rollforward-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every commitment row of every scenario of every computed run of |input uncalled - remaining - called|, |called - paid - payable|, |called - sum of input calls (after scenario date overrides) due before horizonEndExclusive| and |paid - sum of call_paid events of its calls|"
+      },
+      {
+        "id": "limit-breach-count",
+        "metricId": "limit-breach-count",
+        "unit": "breaches",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "accepted proposals whose input instrument is ineligible, whose amount is outside [minSubscription, maxSubscription] or zero, or that violate tradeDate <= settlement < maturityDate < horizonEndExclusive; plus, in runs with at least one accepted proposal, daily closes of any final scenario where the recomputed available-after-reserves (free balances of accounts not in outage - (total input uncalled - calls due in horizon) - unpaid due calls) is below the applicable input cash floor, or where recomputed counterparty exposure (account balances, held principal from settlement to maturity, matured proceeds until credited) exceeds maxExposureMinor"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "18152de676943fafbfd7a05279190b11809df46fb787b9b99e1c0254b16d6e51",
+  "attempt": {
+    "id": "GF-M90-attempt-1",
+    "runId": "GF-M90",
+    "manifestId": "ee8ddf97d3b2afe90e1fd5dababd80f933a214cae1fd2104404bbafadc8ee31d",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T10:58:32.135Z"
+  },
+  "receipt": {
+    "id": "GF-M90-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M90",
+    "attemptId": "GF-M90-attempt-1",
+    "manifestId": "ee8ddf97d3b2afe90e1fd5dababd80f933a214cae1fd2104404bbafadc8ee31d",
+    "modelVersionId": "lp-treasury-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M90",
+      "sha256": "748e958ef6c0bf64ae2c01a85b3a8e95483cadeec26882271ac7592cdea49e3c",
+      "mediaType": "application/json",
+      "bytes": 10705
+    },
+    "createdAt": "2026-12-27T10:58:41.001Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M90-result-1",
+    "experimentId": "GF-M90",
+    "experimentVersion": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M90",
+      "status": "passed",
+      "sourceRevision": "9852b9d0712803873605c687ff1799e256aee528"
+    },
+    "attemptId": "GF-M90-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "ee8ddf97d3b2afe90e1fd5dababd80f933a214cae1fd2104404bbafadc8ee31d",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "06d037e81e0d268ad12c49c1bb91632ca84379a906a01e848b8241726253027a",
+    "criteriaDigest": "18152de676943fafbfd7a05279190b11809df46fb787b9b99e1c0254b16d6e51",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 54,
+        "unit": "checks",
+        "denominator": 54,
+        "interval": null
+      },
+      {
+        "id": "maturity-availability-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 626,
+        "interval": null
+      },
+      {
+        "id": "balance-conservation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 550,
+        "interval": null
+      },
+      {
+        "id": "commitment-rollforward-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 108,
+        "interval": null
+      },
+      {
+        "id": "limit-breach-count",
+        "value": 0,
+        "unit": "breaches",
+        "denominator": 48,
+        "interval": null
+      },
+      {
+        "id": "liquidity-gap-max",
+        "value": 60,
+        "unit": "USD minor units",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "shortfall-severity-max",
+        "value": 80,
+        "unit": "USD minor units",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "missed-call-run-count",
+        "value": 30,
+        "unit": "runs",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "shortfall-probability",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "forecast-coverage-min",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 14,
+        "interval": null
+      },
+      {
+        "id": "opportunity-cost",
+        "value": null,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "constraint-forgone-payoff",
+        "value": 8.5,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "call-correlation-sensitivity",
+        "value": null,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "call-clustering-sensitivity",
+        "value": 50,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "distribution-delay-sensitivity",
+        "value": 40,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "lockup-sensitivity",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "outage-infeasibility-count",
+        "value": 9,
+        "unit": "cases",
+        "denominator": 14,
+        "interval": null
+      },
+      {
+        "id": "simulation-error",
+        "value": null,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "model-uncertainty-gap-range",
+        "value": 60,
+        "unit": "USD minor units",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 59,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M90-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T10:58:32.135Z",
+    "completedAt": "2026-12-27T10:58:41.001Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric call-correlation-sensitivity has no value (protocol): unavailable: the engine has no joint stochastic call model and the population has no calibrated call correlation; call-clustering-sensitivity is the deterministic timing stress",
+      "metric opportunity-cost has no value (protocol): unavailable: no market rate or comparable reinvestment benchmark exists in the population (no market data)",
+      "metric shortfall-probability has no value (protocol): unavailable: scenario weights are supplied by the caller and not calibrated to observed call/distribution outcomes; the public synthetic population has no outcome history",
+      "metric simulation-error has no value (protocol): unavailable: not applicable; the engine enumerates the supplied scenarios deterministically with no random sampling, so there is no simulation error; replay identity is the reexecution-mismatch-count criterion"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M90",
+    "experimentVersion": "v2",
+    "attemptId": "GF-M90-attempt-1",
+    "status": "passed",
+    "sourceRevision": "9852b9d0712803873605c687ff1799e256aee528",
+    "manifestId": "ee8ddf97d3b2afe90e1fd5dababd80f933a214cae1fd2104404bbafadc8ee31d",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "06d037e81e0d268ad12c49c1bb91632ca84379a906a01e848b8241726253027a",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 54,
+        "description": "Every hand-derived check of the frozen treasury reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "maturity-availability-violation-count",
+        "metricId": "maturity-availability-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed run, baseline and final scenarios: maturity events dated before the instrument maturityDate or on a date when the instrument or account counterparty is in a scenario outage; positions credited more than once; maturity proceeds differing from half-even(principal x maturityMultiplier) recomputed from input; positions maturing before horizonEndExclusive with neither a maturity event nor a matured_receivable_unavailable entry; and changes of any account restrictedMinor across periods (restricted cash is never available)"
+      },
+      {
+        "id": "balance-conservation-residual-max",
+        "metricId": "balance-conservation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every period of every scenario of every computed run of |opening(t) - closing(t-1)| (day 0: sum of input openingFree+openingRestricted+position principal) and |opening + sum distribution events + sum over positions maturing on t of (half-even(principal x multiplier) - principal) - sum call_paid events - closing|, with positions taken from input and subscription_settled events; engine residual and yield fields are not read"
+      },
+      {
+        "id": "commitment-rollforward-residual-max",
+        "metricId": "commitment-rollforward-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every commitment row of every scenario of every computed run of |input uncalled - remaining - called|, |called - paid - payable|, |called - sum of input calls (after scenario date overrides) due before horizonEndExclusive| and |paid - sum of call_paid events of its calls|"
+      },
+      {
+        "id": "limit-breach-count",
+        "metricId": "limit-breach-count",
+        "unit": "breaches",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "accepted proposals whose input instrument is ineligible, whose amount is outside [minSubscription, maxSubscription] or zero, or that violate tradeDate <= settlement < maturityDate < horizonEndExclusive; plus, in runs with at least one accepted proposal, daily closes of any final scenario where the recomputed available-after-reserves (free balances of accounts not in outage - (total input uncalled - calls due in horizon) - unpaid due calls) is below the applicable input cash floor, or where recomputed counterparty exposure (account balances, held principal from settlement to maturity, matured proceeds until credited) exceeds maxExposureMinor"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 54,
+        "unit": "checks",
+        "denominator": 54,
+        "interval": null
+      },
+      {
+        "id": "maturity-availability-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 626,
+        "interval": null
+      },
+      {
+        "id": "balance-conservation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 550,
+        "interval": null
+      },
+      {
+        "id": "commitment-rollforward-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 108,
+        "interval": null
+      },
+      {
+        "id": "limit-breach-count",
+        "value": 0,
+        "unit": "breaches",
+        "denominator": 48,
+        "interval": null
+      },
+      {
+        "id": "liquidity-gap-max",
+        "value": 60,
+        "unit": "USD minor units",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "shortfall-severity-max",
+        "value": 80,
+        "unit": "USD minor units",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "missed-call-run-count",
+        "value": 30,
+        "unit": "runs",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "shortfall-probability",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "forecast-coverage-min",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 14,
+        "interval": null
+      },
+      {
+        "id": "opportunity-cost",
+        "value": null,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "constraint-forgone-payoff",
+        "value": 8.5,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "call-correlation-sensitivity",
+        "value": null,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "call-clustering-sensitivity",
+        "value": 50,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "distribution-delay-sensitivity",
+        "value": 40,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "lockup-sensitivity",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "outage-infeasibility-count",
+        "value": 9,
+        "unit": "cases",
+        "denominator": 14,
+        "interval": null
+      },
+      {
+        "id": "simulation-error",
+        "value": null,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "model-uncertainty-gap-range",
+        "value": 60,
+        "unit": "USD minor units",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 59,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric call-correlation-sensitivity has no value (protocol): unavailable: the engine has no joint stochastic call model and the population has no calibrated call correlation; call-clustering-sensitivity is the deterministic timing stress",
+      "metric opportunity-cost has no value (protocol): unavailable: no market rate or comparable reinvestment benchmark exists in the population (no market data)",
+      "metric shortfall-probability has no value (protocol): unavailable: scenario weights are supplied by the caller and not calibrated to observed call/distribution outcomes; the public synthetic population has no outcome history",
+      "metric simulation-error has no value (protocol): unavailable: not applicable; the engine enumerates the supplied scenarios deterministically with no random sampling, so there is no simulation error; replay identity is the reexecution-mismatch-count criterion"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "748e958ef6c0bf64ae2c01a85b3a8e95483cadeec26882271ac7592cdea49e3c"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M90.json",
+    "sha256": "748e958ef6c0bf64ae2c01a85b3a8e95483cadeec26882271ac7592cdea49e3c",
+    "bytes": 10705,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M90\",\n  \"experimentVersion\": \"v2\",\n  \"issue\": 202,\n  \"modelDefinitionId\": \"model-lp-treasury-cash-management\",\n  \"protocolSha256\": \"a81a32b4631b6305032e0209110f73c5ef51c0492514868e63f3d4c3b2b27212\",\n  \"population\": {\n    \"study\": \"treasury-2026-12-03\",\n    \"inputSha256\": \"73d81992a3c160c95f8974b4fa9ba78e3b0367952b7f6c8c1a067e727a0b7554\",\n    \"referenceCases\": 19,\n    \"modelExecutions\": 59\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation and independent recomputation\",\n    \"source\": \"reference text and checks of treasury-2026-12-03-inputs.json, written before the engine was run on them; invariants are recomputed outside the engine from inputs, daily account balances and event lists with exact integers and half-even rounding\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 54,\n      \"description\": \"Every hand-derived check of the frozen treasury reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"maturity-availability-violation-count\",\n      \"metricId\": \"maturity-availability-violation-count\",\n      \"unit\": \"events\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed run, baseline and final scenarios: maturity events dated before the instrument maturityDate or on a date when the instrument or account counterparty is in a scenario outage; positions credited more than once; maturity proceeds differing from half-even(principal x maturityMultiplier) recomputed from input; positions maturing before horizonEndExclusive with neither a maturity event nor a matured_receivable_unavailable entry; and changes of any account restrictedMinor across periods (restricted cash is never available)\"\n    },\n    {\n      \"id\": \"balance-conservation-residual-max\",\n      \"metricId\": \"balance-conservation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every period of every scenario of every computed run of |opening(t) - closing(t-1)| (day 0: sum of input openingFree+openingRestricted+position principal) and |opening + sum distribution events + sum over positions maturing on t of (half-even(principal x multiplier) - principal) - sum call_paid events - closing|, with positions taken from input and subscription_settled events; engine residual and yield fields are not read\"\n    },\n    {\n      \"id\": \"commitment-rollforward-residual-max\",\n      \"metricId\": \"commitment-rollforward-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every commitment row of every scenario of every computed run of |input uncalled - remaining - called|, |called - paid - payable|, |called - sum of input calls (after scenario date overrides) due before horizonEndExclusive| and |paid - sum of call_paid events of its calls|\"\n    },\n    {\n      \"id\": \"limit-breach-count\",\n      \"metricId\": \"limit-breach-count\",\n      \"unit\": \"breaches\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"accepted proposals whose input instrument is ineligible, whose amount is outside [minSubscription, maxSubscription] or zero, or that violate tradeDate <= settlement < maturityDate < horizonEndExclusive; plus, in runs with at least one accepted proposal, daily closes of any final scenario where the recomputed available-after-reserves (free balances of accounts not in outage - (total input uncalled - calls due in horizon) - unpaid due calls) is below the applicable input cash floor, or where recomputed counterparty exposure (account balances, held principal from settlement to maturity, matured proceeds until credited) exceeds maxExposureMinor\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"maturity-availability-violation-count\": \"passed\",\n    \"balance-conservation-residual-max\": \"passed\",\n    \"commitment-rollforward-residual-max\": \"passed\",\n    \"limit-breach-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m90.py\",\n    \"sha256\": \"6f18c50e7f9cb3ed4b2a79485f21ca874b3fe09580fe226d69e3fbd1dedf15cd\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 54.0,\n      \"unit\": \"checks\",\n      \"denominator\": 54,\n      \"interval\": null\n    },\n    {\n      \"id\": \"maturity-availability-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"events\",\n      \"denominator\": 626,\n      \"interval\": null\n    },\n    {\n      \"id\": \"balance-conservation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 550,\n      \"interval\": null\n    },\n    {\n      \"id\": \"commitment-rollforward-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 108,\n      \"interval\": null\n    },\n    {\n      \"id\": \"limit-breach-count\",\n      \"value\": 0.0,\n      \"unit\": \"breaches\",\n      \"denominator\": 48,\n      \"interval\": null\n    },\n    {\n      \"id\": \"liquidity-gap-max\",\n      \"value\": 60.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 55,\n      \"interval\": null\n    },\n    {\n      \"id\": \"shortfall-severity-max\",\n      \"value\": 80.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 55,\n      \"interval\": null\n    },\n    {\n      \"id\": \"missed-call-run-count\",\n      \"value\": 30.0,\n      \"unit\": \"runs\",\n      \"denominator\": 55,\n      \"interval\": null\n    },\n    {\n      \"id\": \"shortfall-probability\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"forecast-coverage-min\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": 14,\n      \"interval\": null\n    },\n    {\n      \"id\": \"opportunity-cost\",\n      \"value\": null,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"constraint-forgone-payoff\",\n      \"value\": 8.5,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"call-correlation-sensitivity\",\n      \"value\": null,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"call-clustering-sensitivity\",\n      \"value\": 50.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"distribution-delay-sensitivity\",\n      \"value\": 40.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"lockup-sensitivity\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"outage-infeasibility-count\",\n      \"value\": 9.0,\n      \"unit\": \"cases\",\n      \"denominator\": 14,\n      \"interval\": null\n    },\n    {\n      \"id\": \"simulation-error\",\n      \"value\": null,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"model-uncertainty-gap-range\",\n      \"value\": 60.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 59,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"call-correlation-sensitivity\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the engine has no joint stochastic call model and the population has no calibrated call correlation; call-clustering-sensitivity is the deterministic timing stress\"\n    },\n    \"opportunity-cost\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no market rate or comparable reinvestment benchmark exists in the population (no market data)\"\n    },\n    \"shortfall-probability\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: scenario weights are supplied by the caller and not calibrated to observed call/distribution outcomes; the public synthetic population has no outcome history\"\n    },\n    \"simulation-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: not applicable; the engine enumerates the supplied scenarios deterministically with no random sampling, so there is no simulation error; replay identity is the reexecution-mismatch-count criterion\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

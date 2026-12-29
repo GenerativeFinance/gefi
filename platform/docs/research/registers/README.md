@@ -33,3 +33,24 @@ Keep the older revision beside the current one, as `studies.1.json`. Run the com
 `evaluation/learning_follow_up.py` counts enrolments, attempts, outcomes and seven-day returns from records kept outside this repository. Someone who does not return stays in the follow-up denominator. Where a second scorer disagrees, the reconciled score counts and the difference is reported by part.
 
 The follow-up is due seven days after a person's last attempt. That starting point is a proposal: #1532 does not say whether to count from enrolment or from an attempt.
+
+## Research proposals (#1541)
+
+**The owner's file of 308 proposals has not been received.** `packages/schemas/src/domain/research-register.ts` defines the register it will be read into. It does not stand in for the file.
+
+1. `importProposals` reads the supplied `gefi-research-proposals-v1` file and checks its digest and count. Each proposal keeps its original ID.
+2. A register revision (`gefi-research-register-v1`) gives every proposal:
+   - its source locator in that file;
+   - its relationship to the catalogue: alias, extension, distinct proposal or unresolved collision, with evidence, evidence owner and reviewer;
+   - the rights to use it;
+   - an owner;
+   - an evaluation state;
+   - whether it is active or withdrawn.
+3. `checkResearchRegister` separates what is wrong (`invalid`) from what the owner has not yet supplied (`missing`). It reports these as missing and never fills them in:
+   - rights not stated;
+   - no owner;
+   - an unresolved collision;
+   - a short file.
+4. Revisions form a chain: each names the digest of the one before. Entries are withdrawn, never removed, and a withdrawn proposal cannot become active again.
+
+The register has no version, route or run field, and no evaluation state meaning "admitted". `researchView` always says a proposal cannot run, even when it is an alias of a catalogue model. The frozen GF-M01–GF-M92 catalogue is checked separately by `checkFreeze`.

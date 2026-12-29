@@ -1,9 +1,11 @@
 export * from "./schema";
 export * from "./repository";
+export type { ReadAs, TenantReads } from "./tenant-reads";
 export * from "./output-objects";
 export * from "./operator-report";
 export * from "./tenant-client";
 export { databaseBusy } from "./connection-limits";
+export { refusalLine, type Admission, type AdmissionCounts } from "./admission";
 export * from "./migration-state";
 export { verifyAuditChains } from "./audit-chain";
 export * from "./personal-store";
@@ -150,8 +152,14 @@ export type MemoryStore = {
   datasetUploadRecords: DatasetUploadRecordRow[];
   auditExportRecords: AuditExportRecordRow[];
   fundingGaps: FundingGapRow[];
+  financingComparisons: FinancingComparisonRow[];
+  grantRecords: GrantRecordRow[];
+  awardRecords: AwardRecordRow[];
+  sponsoredRecords: SponsoredRecordRow[];
+  projectQuestions: ProjectQuestionRow[];
   datedViews: DatedViewRow[];
   accessElevations: AccessElevationRow[];
+  cashDataChanges: CashDataChangeRow[];
   accessChangeReceipts: AccessChangeReceiptRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
@@ -247,8 +255,14 @@ export function createMemoryStore(): MemoryStore {
   datasetUploadRecords: [],
   auditExportRecords: [],
   fundingGaps: [],
+  financingComparisons: [],
+  grantRecords: [],
+  awardRecords: [],
+  sponsoredRecords: [],
+  projectQuestions: [],
   datedViews: [],
   accessElevations: [],
+  cashDataChanges: [],
   accessChangeReceipts: [],
   modelActivations: [],
   modelActivationRevocations: [],
@@ -462,6 +476,12 @@ export type AccessChangeReceiptRow = {
   sessionsEnded: number; idempotencyKey: string; inputHash: string; createdAt: Date;
 };
 
+/** Asking for, deciding on and ending the use of accepted files by a cash model (#1536). */
+export type CashDataChangeRow = {
+  id: string; organizationId: string; projectId: string; changeId: string; kind: "requested" | "approved" | "declined" | "ended"; actorId: string;
+  record: unknown; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+
 /** One event of a request for temporary access (#1517). */
 export type AccessElevationRow = {
   id: string; organizationId: string; elevationId: string; kind: "requested" | "approved" | "declined" | "ended";
@@ -478,6 +498,25 @@ export type FundingGapRow = {
   id: string; organizationId: string; projectId: string; calculationSha256: string; datedRunId: string; planRunId: string;
   request: unknown; result: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
 };
+/** Ways to close one stored funding gap, compared by the API (#1568). The content is null only after retention deleted it. */
+export type FinancingComparisonRow = {
+  id: string; organizationId: string; projectId: string; gapId: string; comparisonSha256: string;
+  request: unknown; result: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One version of a project's facts, of a call, of a shortlist entry or of a saved search (#1569). */
+export type GrantRecordRow = {
+  id: string; organizationId: string; projectId: string; kind: "profile" | "call" | "entry" | "search"; subjectId: string; sequence: number;
+  record: unknown; recordDigest: string; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One version of an award's terms, of a receipt, a cost, a charge or a report, or one review or copy of a report (#1573). */
+export type AwardRecordRow = Omit<GrantRecordRow, "kind"> & { kind: "terms" | "receipt" | "expense" | "charge" | "report" | "review" | "copy" };
+/** One step of a question about a cash result or a funding application (#1558). The content is null only after retention deleted it. */
+export type ProjectQuestionRow = {
+  id: string; organizationId: string; projectId: string; subjectType: "cash_result" | "funding_application"; subjectId: string; sequence: number;
+  record: unknown; previousDigest: string | null; recordDigest: string; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One version of an offer's terms or of a documented amount, or one step of the work (#1570). */
+export type SponsoredRecordRow = Omit<GrantRecordRow, "kind"> & { kind: "offer" | "work" | "amount" };
 /** One application's funding history (#1569-#1573). `record` is null only after retention deleted the content. */
 export type FundingRecordRow = {
   id: string; organizationId: string; projectId: string; applicationId: string; sequence: number;
@@ -496,7 +535,7 @@ export type ReportRecordRow = {
 /** One project's obligations and controls history (#1555). `record` is null only after retention deleted the content. */
 export type ControlRecordRow = {
   id: string; organizationId: string; projectId: string; sequence: number;
-  kind: "obligation" | "control" | "evidence" | "evidence_withdrawal" | "test" | "exception" | "case_step" | "grant";
+  kind: "obligation" | "control" | "evidence" | "evidence_withdrawal" | "test" | "exception" | "case_step" | "grant" | "request";
   /** The obligation, control or reader. For a control, `outcome` is its owner. */
   subjectId: string; outcome: string | null; actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
   idempotencyKey: string; inputHash: string; createdAt: Date;

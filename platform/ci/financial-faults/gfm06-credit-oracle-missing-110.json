@@ -1,0 +1,36 @@
+{
+  "model": "GF-M06",
+  "module": "gefi_quant/credit_oracle_missing_110.py",
+  "producerVersion": "credit-oracle-missing-1.1.0",
+  "note": "Rules that this version adds. The calculation is in the version it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "credit_oracle_missing_110.py",
+      "old": "except Overflow as error",
+      "new": "except Overflow as error",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "overflow-uncaught",
+      "rule": "an overflow is a typed refusal",
+      "file": "credit_oracle_missing_110.py",
+      "old": "except Overflow as error",
+      "new": "except ZeroDivisionError as error",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.MissingValueOverflow.test_overflow_is_a_typed_refusal"
+      ]
+    },
+    {
+      "id": "old-stamp",
+      "rule": "the result names this version",
+      "file": "credit_oracle_missing_110.py",
+      "old": "{**result, **metadata(c, 'GF-M06', VERSION)}",
+      "new": "{**metadata(c, 'GF-M06', VERSION), **result}",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.MissingValueOverflow.test_every_other_answer_is_1_0_0"
+      ]
+    }
+  ]
+}
