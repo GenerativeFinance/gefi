@@ -694,3 +694,47 @@ describe("output rule of commodity-flow-interface-1.1.0 (#118)", () => {
     expect(() => check(usual, { priceImpact: { status: "available" } })).toThrow();
   });
 });
+
+describe("output rule of reversal-detector-1.2.0 (#166)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/reversal-detector-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("reversal-detector-1_2_0", "reversal-detector-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "turns_of_exactly_ten_percent", { labels, partitions, evaluation, resolvedWindow } = recorded(usual).observed, { trades, overall, leadLag } = evaluation;
+  const scores = (change: Record<string, unknown>) => ({ evaluation: { ...evaluation, ...change } });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_false_alarm_and_a_missed_turn", "passed", "valuation_output_recorded"],
+    ["a_later_entry", "passed", "valuation_output_recorded"],
+    ["no_training_day_with_an_outcome", "passed", "valuation_output_recorded"],
+    ["no_signal_in_the_test_period", "inconclusive", "abstained_insufficient_data"],
+    ["no_test_day_with_an_outcome", "inconclusive", "unavailable_no_resolved_bars"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "reversal-detector-1.1.0" }],
+    ["another definition of a turn", { eventDefinition: { minimumMove: 0.05, priorBars: 2, horizonBars: 2 } }],
+    ["days without a full window", { resolvedWindow: { ...resolvedWindow, lastBar: 15 } }],
+    ["a period that is left out", { partitions: partitions.slice(1) }],
+    ["a day that is counted nowhere", { scoredBars: 3 }],
+    ["a turn that is known on its own day", { labels: [{ ...labels[0], confirmationBar: labels[0].bar }, ...labels.slice(1)] }],
+    ["a turn of the test period that is left out", { labels: labels.slice(0, -1) }],
+    ["a trade that is left out", scores({ trades: trades.slice(1) })],
+    ["a trade against its signal", scores({ trades: [{ ...trades[0], direction: "bottom" }, ...trades.slice(1)] })],
+    ["a trade for a signal below the threshold", scores({ trades: [...trades.slice(0, 2), { ...trades[2], signalBar: 12 }] })],
+    ["trades out of order", scores({ trades: [...trades].reverse() })],
+    ["an unfinished trade that counts as finished", scores({ overall: { ...overall, incompleteTrades: 1 } })],
+    ["a match beyond the allowed distance", scores({ leadLag: { ...leadLag, values: [-2, 0, 0] } })],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses scores without a scored day, and training days that see the test", () => {
+    expect(() => check(usual, { scoredBars: 0 })).toThrow();
+    expect(() => check("no_signal_in_the_test_period", { evaluation })).toThrow();
+    expect(() => check(usual, { separation: { featureLeakageBars: [], overlappingTargetWindows: 1, labelFeatureSeparation: "failed" } })).toThrow();
+  });
+});

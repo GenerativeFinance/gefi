@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "reversal-detector-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-reversal-detector", module: "reversal_detector_120", entry: "reversal_detector", tag: "reversal-detector-1.2.0",
+    declarationDigest: "94175e4021308c58d0a360c6c68a7d3225b903671b88a4de22b1a24c3122b46f",
+    dependencies: ["reference_common", "reversal_detector", "reversal_detector_110", "strategy_common"],
+  },
   "commodity-flow-interface-1_1_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-commodities-flow-nowcast", module: "commodity_flow_110", entry: "estimate_observed_flows", tag: "commodity-flow-interface-1.1.0",
@@ -453,6 +459,9 @@ const moduleHashes: Record<string, string> = {
   commodity_flow_interface: "8f19d58f3fab6b2e76a7a9b4adc5d38188b7eef235c1da082f67c6820276d418",
   commodity_flows: "5ade9d9e1a30eeb0a183dbc69d6cc000d83081a5af4fd70e65b2c524aa52ebe6",
   commodity_flow_110: "c29f1e64ce2841df3be6f0f8f42ffd05ca7c3d49a131e2261c73e01e4a827863",
+  reversal_detector: "6882f4a9965dbee116714638ecfba1b84da5250349318a66c7c629510afc672a",
+  reversal_detector_110: "08807ccbf462a52dc95ed5a6a97b2431fbe4c4473d7a7884604fc6a622df7bed",
+  reversal_detector_120: "535fe81bbbfd211fe74a3375de8c4d11e251e712d5a558e7fdcebca75c603f14",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

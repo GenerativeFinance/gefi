@@ -12418,5 +12418,275 @@
         }
       }
     }
+  },
+  {
+    "id": "reversal-detector-120-2026-12-29",
+    "modelDefinitionId": "model-reversal-detector",
+    "producer": "gefi_quant.reversal_detector_120.reversal_detector",
+    "fixtureSha256": "df4d70089a6201a79ed2e08875376d5e9baf7c13c6338ad9feef93a8c9543b8f",
+    "protocolDigest": "ff2617cbe1afc18aa20e5d233e1a0fd9947842357191ab87d71e110c4d6bfbf7",
+    "population": [
+      "a_false_alarm_and_a_missed_turn",
+      "a_later_entry",
+      "middle_of_two_values",
+      "no_signal_in_the_test_period",
+      "no_test_day_with_an_outcome",
+      "no_training_day_with_an_outcome",
+      "one_signal_too_few",
+      "proof_required_blocked",
+      "training_and_test_share_a_day",
+      "turns_of_exactly_ten_percent"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 4
+      },
+      "abstainedBars": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "evaluation.baselines.noSignal.missedReversals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.byRegime.busy.signals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.byRegime.calm.signals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.byRegime.calm.turningPoints": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.calibration.0.count": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.calibration.1.count": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.leadLag.early": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.leadLag.onTime": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.overall.completeTrades": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.overall.incompleteTrades": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.overall.missedReversals": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "evaluation.overall.signals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.overall.turningPoints": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "scoredBars": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "trainingBaseRate.bars": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "evaluation.trades.0.matched": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "evaluation.trades.1.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "labels.0.direction": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "labels.1.direction": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "labels.3.direction": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "trainingBaseRate": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "evaluation.baselines.trainingBaseRateBrier": {
+        "unit": "squared error of a probability",
+        "denominator": 3
+      },
+      "evaluation.brierScore": {
+        "unit": "squared error of a probability",
+        "denominator": 3
+      },
+      "evaluation.byRegime.busy.recall": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.calibration.0.meanProbability": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.calibration.1.meanProbability": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.calibration.1.observedFrequency": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.overall.precision": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 3
+      },
+      "evaluation.overall.recall": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 3
+      },
+      "trainingBaseRate.bottom": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "trainingBaseRate.top": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "evaluation.byRegime.calm.netReturn.mean": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.overall.cumulativeNetReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.overall.maxDrawdown": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.overall.netReturn.standardError": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.trades.0.grossReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.trades.0.netReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 3
+      },
+      "evaluation.trades.1.netReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.trades.2.netReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.leadLag.median": {
+        "unit": "days, signal minus turning point",
+        "denominator": 2
+      },
+      "evaluation.leadLag.values.0": {
+        "unit": "days, signal minus turning point",
+        "denominator": 1
+      },
+      "evaluation.trades.0.entryBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "evaluation.trades.0.exitBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.0.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.0.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.1.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.1.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.2.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.2.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.3.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.3.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "resolvedWindow.firstBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "resolvedWindow.lastBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "b856fc3a4e715d50edebaf64dddeeaef04e113e2d3e3cdc08a39203395a7fb38",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M54",
+      "algorithmVersion": "reversal-detector-1.2.0",
+      "unitlessOutcomes": {
+        "training_and_test_share_a_day": {
+          "errorCode": "PARTITION_OVERLAP",
+          "field": "partitions"
+        },
+        "one_signal_too_few": {
+          "errorCode": "SIGNAL_DIMENSION",
+          "field": "signals"
+        }
+      }
+    }
   }
 ]

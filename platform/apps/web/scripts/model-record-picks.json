@@ -2450,7 +2450,7 @@
    ]
   },
   "GF-M54": {
-   "version": {"file":"reversal-detector-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"reversal-detector-1.2.0.json","chosenBy":"admitted","others":["reversal-detector-1.0.0.json"]},
    "question": [
     {"kind":"research","file":"platform/docs/financial/reversal-detector-research.md","quote":"A reversal detector tries to identify when an established price move is likely to stop and turn."}
    ],
@@ -2474,11 +2474,13 @@
     "rules": [
      {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"A top is a strict new high over priorBars. A later close at or below (1-minimumMove) within horizonBars confirms it, provided no higher close comes first. Bottoms are the mirror case."},
      {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"A training bar is purged when its target window meets any test bar's window, and a post-test embargo applies."},
-     {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"This module does not predict."}
+     {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"This module does not predict."},
+     {"file":"platform/services/quant-engine/declarations/reversal-detector-1.2.0.json","quote":"The baseline of a signal is the rate of its direction.","at":"units.scores"},
+     {"file":"platform/services/quant-engine/declarations/reversal-detector-1.2.0.json","quote":"Several signals near one turn each count as right, so precision can be high with few turns found.","at":"limitations[4]"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/reversal-detector-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/reversal-detector-1.2.0-example.json",
     "inputs": [{"path":"evaluation.threshold","label":"Probability from which a signal counts","kind":"number"}],
     "outputs": [
      {"path":"labels[0].confirmationBar","label":"Place at which the first turning point was confirmed, counted from 0","kind":"number","unit":"units.bars","words":"All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based)"},
