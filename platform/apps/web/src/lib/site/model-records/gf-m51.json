@@ -9,8 +9,12 @@
   "file": "trend-following-1.0.0.json",
   "source": 3,
   "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The two recorded studies of this model measured this one. The newer version has the same signals and charges a cost on every trade, as a recorded decision of 24 December 2026 asks. No recorded study of the newer version was found.",
-  "others": [{"file":"trend-following-1.1.0.json","example":"trend-following-1.1.0-example.json"}],
+  "reason": "Four versions were declared when this record was built. The two recorded studies of this model measured this one. Version 1.1.0 has the same signals and charges a cost on every trade, and version 1.2.0 also says when the newest price is too old, as recorded decisions of 24 December 2026 ask. Version 1.3.0 no longer lets rounding choose between rules with equal results. No recorded study of real or simulated markets with the three newer versions was found.",
+  "others": [
+   {"file":"trend-following-1.1.0.json","example":"trend-following-1.1.0-example.json"},
+   {"file":"trend-following-1.2.0.json","example":"trend-following-1.2.0-example.json"},
+   {"file":"trend-following-1.3.0.json","example":"trend-following-1.3.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/trend_following.py","entry":"gefi_quant.trend_following.trend_following"}
  },
  "decision": {"text":"Charge trades caused by drift and contract rolls","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"trend-following-1.1.0"},
@@ -63,9 +67,9 @@
   "does": "After each close the rule says up, down or nothing, from past prices only. The position starts after the delay. Costs are taken off each time the position changes.",
   "get": "You get the direction and position for every day, the result after costs next to buying once and holding, the largest fall, and the results in periods that were not used to choose the rule.",
   "rules": [
-   {"text":"moving_average_crossover (fast < slow), time_series_momentum (index_t vs index_{t-slow}) and channel_breakout (close vs extremes of the *prior* slow bars, optionally held until the opposite break).","source":6,"place":"GF-M51 numerical handoff — trend-following-1.0.0"},
-   {"text":"Exposure over (t, t+1] is the signal closed at t − lag + 1, with executionLagBars ≥ 1.","source":6,"place":"GF-M51 numerical handoff — trend-following-1.0.0"},
-   {"text":"Cost = declared bps × |Δexposure|.","source":6,"place":"GF-M51 numerical handoff — trend-following-1.0.0"}
+   {"text":"moving_average_crossover (fast < slow), time_series_momentum (index_t vs index_{t-slow}) and channel_breakout (close vs extremes of the *prior* slow bars, optionally held until the opposite break).","source":8,"place":"GF-M51 numerical handoff — trend-following-1.0.0"},
+   {"text":"Exposure over (t, t+1] is the signal closed at t − lag + 1, with executionLagBars ≥ 1.","source":8,"place":"GF-M51 numerical handoff — trend-following-1.0.0"},
+   {"text":"Cost = declared bps × |Δexposure|.","source":8,"place":"GF-M51 numerical handoff — trend-following-1.0.0"}
   ]
  },
  "example": {
@@ -128,7 +132,7 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "versions": ["trend-following-1.1.0"],
+   "versions": ["trend-following-1.1.0","trend-following-1.2.0","trend-following-1.3.0"],
    "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":5,"place":"prohibitedUses[0]"}]
   }
  ],
@@ -162,6 +166,8 @@
   {"path":"platform/services/quant-engine/declarations/trend-following-1.0.0.json","sha256":"04baf31441915e62805e3b525d469303cb3e003359f90dc6e28baa447f2ef468"},
   {"path":"platform/services/quant-engine/declarations/trend-following-1.0.0-example.json","sha256":"c6fd4a7a9b33ae103cae6f0a635ae56cacad2bf12933c384d9ba1b73430ec77d"},
   {"path":"platform/services/quant-engine/declarations/trend-following-1.1.0.json","sha256":"79137ca1c82cf4f5c56bf6a03ba72b2373209ff3d2833727d7d12aa092298818"},
+  {"path":"platform/services/quant-engine/declarations/trend-following-1.2.0.json","sha256":"5cd9f72d4581377e37b8ddcbb19462b738874defacf18dcbe196215751b43d17"},
+  {"path":"platform/services/quant-engine/declarations/trend-following-1.3.0.json","sha256":"5fb3b90376361869cede9c8c81142d84e93b1a1d16f65a370d9a55a514278065"},
   {"path":"platform/services/quant-engine/TREND-FOLLOWING-HANDOFF.md","sha256":"15e1b25e48f5375f601b104b85deb6e60eac23dd6020380f4e9d21f9a0b9f37b"}
  ]
 }

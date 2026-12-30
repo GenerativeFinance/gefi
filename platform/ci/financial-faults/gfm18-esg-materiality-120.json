@@ -1,0 +1,208 @@
+{
+  "model": "GF-M18",
+  "module": "gefi_quant/esg_materiality_120.py",
+  "producerVersion": "esg-materiality-1.2.0",
+  "note": "Rules of this version.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "esg_materiality_120.py",
+      "old": "VERSION = 'esg-materiality-1.2.0'",
+      "new": "VERSION = 'esg-materiality-1.2.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "not-below",
+      "rule": "equal scores share a rank",
+      "file": "esg_materiality_120.py",
+      "old": "sum(other > score",
+      "new": "sum(other >= score",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_in_earlier_versions_a_name_decided"
+      ]
+    },
+    {
+      "id": "lowest-first",
+      "rule": "the highest score is first",
+      "file": "esg_materiality_120.py",
+      "old": "sum(other > score",
+      "new": "sum(other < score",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_the_largest_move_can_be_upwards"
+      ]
+    },
+    {
+      "id": "weights-swapped",
+      "rule": "the financial weight belongs to the financial side",
+      "file": "esg_materiality_120.py",
+      "old": "weight * score['financial'] + (1 - weight) * score['impact']",
+      "new": "weight * score['impact'] + (1 - weight) * score['financial']",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_the_largest_move_can_be_upwards"
+      ]
+    },
+    {
+      "id": "change-reversed",
+      "rule": "a change is the new rank minus the old one",
+      "file": "esg_materiality_120.py",
+      "old": "other[topic] - ranks[topic]",
+      "new": "ranks[topic] - other[topic]",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_the_largest_move_can_be_upwards"
+      ]
+    },
+    {
+      "id": "ranks-by-name-kept",
+      "rule": "equal scores share a rank",
+      "file": "esg_materiality_120.py",
+      "old": "{**composite, 'ranks': ranks,",
+      "new": "{**composite, 'ranks': composite['ranks'],",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_in_earlier_versions_a_name_decided"
+      ]
+    },
+    {
+      "id": "old-sensitivity-kept",
+      "rule": "equal scores share a rank for other weights",
+      "file": "esg_materiality_120.py",
+      "old": "'sensitivity': variants}",
+      "new": "'sensitivity': composite['sensitivity']}",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "largest-shift-signed",
+      "rule": "the largest move counts in both directions",
+      "file": "esg_materiality_120.py",
+      "old": "max(map(abs, moved.values()), default=0)",
+      "new": "max(moved.values(), default=0)",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_the_largest_move_can_be_upwards"
+      ]
+    },
+    {
+      "id": "own-conflict-dropped",
+      "rule": "a source can contradict itself",
+      "file": "esg_materiality_120.py",
+      "old": " for flag in own]",
+      "new": " for flag in []]",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_flags_are_in_the_order_of_their_evidence"
+      ]
+    },
+    {
+      "id": "own-conflict-of-any-source",
+      "rule": "only values of one source",
+      "file": "esg_materiality_120.py",
+      "old": "seen[row['metric'], row['date'], row['sourceId']].append",
+      "new": "seen.setdefault((row['metric'], row['date'], 'survey'), []).append",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_flags_are_in_the_order_of_their_evidence"
+      ]
+    },
+    {
+      "id": "equal-values-conflict",
+      "rule": "equal values are no conflict",
+      "file": "esg_materiality_120.py",
+      "old": "if before != value:",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "unit-ignored",
+      "rule": "values are compared in one unit",
+      "file": "esg_materiality_120.py",
+      "old": "(1 if row['unit'] == unit else conversions[row['unit'], unit])",
+      "new": "1",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "day-ignored",
+      "rule": "values are compared for one day",
+      "file": "esg_materiality_120.py",
+      "old": "seen.setdefault((row['metric'], row['date'], row['sourceId']), [])",
+      "new": "seen.setdefault((row['metric'], '', row['sourceId']), seen.setdefault((row['metric'], row['date'], row['sourceId']), []))",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "left-out-counts",
+      "rule": "left-out evidence is no conflict",
+      "file": "esg_materiality_120.py",
+      "old": " - left_out)",
+      "new": ")",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_a_value_that_is_left_out_is_no_conflict",
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_everything_else_is_the_earlier_version",
+        "test_esg_materiality_120.EsgMateriality120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "source-not-said",
+      "rule": "a flag says whether it is about one source",
+      "file": "esg_materiality_120.py",
+      "old": "{**flag, 'sameSource': False}",
+      "new": "{**flag, 'sameSource': True}",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_flags_are_in_the_order_of_their_evidence"
+      ]
+    },
+    {
+      "id": "flags-in-list-order",
+      "rule": "the order of a list has no meaning",
+      "file": "esg_materiality_120.py",
+      "old": "    flags.sort(key=lambda flag: (flag['kind'], flag['evidenceIds']))\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_flags_are_in_the_order_of_their_evidence"
+      ]
+    },
+    {
+      "id": "evidence-in-list-order",
+      "rule": "the order of a list has no meaning",
+      "file": "esg_materiality_120.py",
+      "old": "return sorted(rows, key=lambda row: [row[key] for key in keys])",
+      "new": "return rows",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_every_hand_check_holds",
+        "test_esg_materiality_120.EsgMateriality120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "malformed-rows",
+      "rule": "rows without an id are refused",
+      "file": "esg_materiality_120.py",
+      "old": "if not isinstance(rows, list) or not all(",
+      "new": "if False and not all(",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_refusals"
+      ]
+    },
+    {
+      "id": "digest-of-sorted-input",
+      "rule": "the digest is that of the request",
+      "file": "esg_materiality_120.py",
+      "old": "{**version_110(c), **meta}",
+      "new": "{**version_110(c), 'modelVersion': VERSION}",
+      "expectedFailingTests": [
+        "test_esg_materiality_120.EsgMateriality120.test_everything_else_is_the_earlier_version"
+      ]
+    }
+  ]
+}

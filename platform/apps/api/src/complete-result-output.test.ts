@@ -694,3 +694,198 @@ describe("output rule of commodity-flow-interface-1.1.0 (#118)", () => {
     expect(() => check(usual, { priceImpact: { status: "available" } })).toThrow();
   });
 });
+
+describe("output rule of reversal-detector-1.2.0 (#166)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/reversal-detector-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("reversal-detector-1_2_0", "reversal-detector-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "turns_of_exactly_ten_percent", { labels, partitions, evaluation, resolvedWindow } = recorded(usual).observed, { trades, overall, leadLag } = evaluation;
+  const scores = (change: Record<string, unknown>) => ({ evaluation: { ...evaluation, ...change } });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_false_alarm_and_a_missed_turn", "passed", "valuation_output_recorded"],
+    ["a_later_entry", "passed", "valuation_output_recorded"],
+    ["no_training_day_with_an_outcome", "passed", "valuation_output_recorded"],
+    ["no_signal_in_the_test_period", "inconclusive", "abstained_insufficient_data"],
+    ["no_test_day_with_an_outcome", "inconclusive", "unavailable_no_resolved_bars"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "reversal-detector-1.1.0" }],
+    ["another definition of a turn", { eventDefinition: { minimumMove: 0.05, priorBars: 2, horizonBars: 2 } }],
+    ["days without a full window", { resolvedWindow: { ...resolvedWindow, lastBar: 15 } }],
+    ["a period that is left out", { partitions: partitions.slice(1) }],
+    ["a day that is counted nowhere", { scoredBars: 3 }],
+    ["a turn that is known on its own day", { labels: [{ ...labels[0], confirmationBar: labels[0].bar }, ...labels.slice(1)] }],
+    ["a turn of the test period that is left out", { labels: labels.slice(0, -1) }],
+    ["a trade that is left out", scores({ trades: trades.slice(1) })],
+    ["a trade against its signal", scores({ trades: [{ ...trades[0], direction: "bottom" }, ...trades.slice(1)] })],
+    ["a trade for a signal below the threshold", scores({ trades: [...trades.slice(0, 2), { ...trades[2], signalBar: 12 }] })],
+    ["trades out of order", scores({ trades: [...trades].reverse() })],
+    ["an unfinished trade that counts as finished", scores({ overall: { ...overall, incompleteTrades: 1 } })],
+    ["a match beyond the allowed distance", scores({ leadLag: { ...leadLag, values: [-2, 0, 0] } })],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses scores without a scored day, and training days that see the test", () => {
+    expect(() => check(usual, { scoredBars: 0 })).toThrow();
+    expect(() => check("no_signal_in_the_test_period", { evaluation })).toThrow();
+    expect(() => check(usual, { separation: { featureLeakageBars: [], overlappingTargetWindows: 1, labelFeatureSeparation: "failed" } })).toThrow();
+  });
+});
+
+describe("output rule of cross-sectional-reversion-1.2.0 (#164)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/cross-sectional-reversion-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("cross-sectional-reversion-1_2_0", "cross-sectional-reversion-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "not_borrowable_on_the_trade_date", { dated, rebalances, strategy } = recorded(usual).observed, chosen = "training_without_impossible_shorts", { walkForward } = recorded(chosen).observed;
+  const day = (index: number, change: Record<string, unknown>) => ({ dated: dated.map((row: Record<string, unknown>, at: number) => at === index ? { ...row, ...change } : row) });
+  const weights = (change: Record<string, string>) => ({ rebalances: [{ ...rebalances[0], weights: change }] });
+  const fold = (change: Record<string, unknown>) => ({ walkForward: { ...walkForward, folds: [{ ...walkForward.folds[0], ...change }] } });
+
+  it.each([
+    ["always_borrowable", "passed", "valuation_output_recorded"],
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_long_is_sold_and_not_turned_into_a_short", "passed", "valuation_output_recorded"],
+    ["a_name_without_trading_is_named_once", "passed", "valuation_output_recorded"],
+    [chosen, "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it("does not pass a result without a portfolio", () => {
+    expect(check(usual, weights({}))).toEqual({ status: "inconclusive", reason: "no_portfolio_was_formed" });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "cross-sectional-reversion-1.1.0" }],
+    ["a day that is left out", { dated: dated.slice(1) }],
+    ["a portfolio that is left out", { rebalances: [] }],
+    ["a trade on the day of the ranking", { rebalances: [{ ...rebalances[0], tradeDate: rebalances[0].formationDate }] }],
+    ["sides that are not equal", weights({ A: "-0.400000000000", C: "0.600000000000" })],
+    ["a portfolio that is too large", weights({ A: "-1.000000000000", C: "1.000000000000" })],
+    ["a borrowed name that could be borrowed", day(0, { notBorrowable: ["A"] })],
+    ["a name that traded and is called closed", day(2, { notTraded: ["A"] })],
+    ["a value that does not follow from the result of the day", day(3, { netReturn: "0.500000000000" })],
+    ["another total result", { strategy: { ...strategy, netReturn: "0.500000000000" } }],
+    ["a half-life that nobody asked for", { halfLife: { status: "estimated_conditional_on_declared_threshold" } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a short in a name that could not be borrowed when the portfolio was formed", () => {
+    const { panel } = recorded(usual).input;
+    const nothing = panel.map((snap: { assets: object[] }) => ({ ...snap, assets: snap.assets.map(asset => ({ ...asset, borrowable: false })) }));
+    expect(() => check(usual, {}, { panel: nothing })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it.each([
+    ["a rule that was not offered", fold({ selected: { lookbackDates: 3, holdingDates: 10 } })],
+    ["training that ends on another day", fold({ trainEnd: "2026-01-05" })],
+    ["a fold that is left out", { walkForward: { status: "not_requested" } }],
+  ])("refuses %s in the selection", (_label, change) => {
+    expect(() => check(chosen, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});
+
+describe("output rule of multifactor-ranking-1.2.0 (#179)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/multifactor-ranking-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("multifactor-ranking-1_2_0", "multifactor-ranking-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "inside_sectors_with_a_missing_factor", { ranking, rankedOrder } = recorded(usual).observed, compared = "equal_scores_inside_a_bucket", { evaluation } = recorded(compared).observed;
+  const first = (change: Record<string, unknown>) => ({ ranking: [{ ...ranking[0], ...change }, ...ranking.slice(1)] });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["equal_scores_from_different_values", "passed", "valuation_output_recorded"],
+    ["companies_that_cannot_be_ranked", "passed", "valuation_output_recorded"],
+    ["equal_scores_across_the_buckets", "passed", "valuation_output_recorded"],
+    ["a_company_without_an_outcome", "passed", "valuation_output_recorded"],
+    [compared, "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "multifactor-ranking-1.1.0" }],
+    ["another date", { asOfDate: "2027-03-02" }],
+    ["a company that is left out without a word", { ranking: ranking.slice(0, 3), rankedOrder: rankedOrder.slice(0, 3), coverage: { ranked: 3 } }],
+    ["another order", { rankedOrder: [...rankedOrder].reverse() }],
+    ["a wrong place", first({ rank: 2 })],
+    ["a score that is not the sum of its parts", first({ score: "0.600000000000" })],
+    ["a report of another company", first({ sources: { value: "report-A-value", debt: "report-C-debt" } })],
+    ["a part without a report", first({ sources: { value: "report-C-value" } })],
+    ["a comparison that nobody asked for", { evaluation }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a report that was published after the date of the ranking", () => {
+    const { observations } = recorded(usual).input;
+    expect(() => check(usual, {}, { observations: observations.map((report: object) => ({ ...report, publishedDate: "2027-03-02" })) })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses different places for equal scores", () => {
+    const tied = recorded(compared).observed.ranking;
+    expect(() => check(compared, { ranking: tied.map((row: object, index: number) => ({ ...row, rank: index + 1 })) })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it.each([
+    ["a return that is missing without a word", { evaluation: { ...evaluation, outcomeCoverage: 3 } }],
+    ["another number of buckets", { evaluation: { ...evaluation, quantiles: { ...evaluation.quantiles, bucketSizes: [2, 1, 1] } } }],
+    ["no comparison at all", { evaluation: null }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(compared, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});
+
+describe("output rule of value-low-vol-1.2.0 (#181)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/value-low-vol-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("value-low-vol-1_2_0", "value-low-vol-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "equal_values_at_the_edge", { securities, screens } = recorded(usual).observed;
+  const first = (change: Record<string, unknown>) => ({ securities: [{ ...securities[0], ...change }, ...securities.slice(1)] });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["four_kinds_of_agreement", "passed", "valuation_output_recorded"],
+    ["companies_without_a_value", "passed", "valuation_output_recorded"],
+    ["an_old_price_is_used_and_marked", "passed", "valuation_output_recorded"],
+    ["movements_implied_by_options", "passed", "valuation_output_recorded"],
+    ["prices_with_gaps", "passed", "valuation_output_recorded"],
+    ["nobody_can_be_ranked", "inconclusive", "no_company_could_be_ranked"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "value-low-vol-1.1.0" }],
+    ["another date", { asOf: "2027-03-02" }],
+    ["another currency", { currency: "EUR" }],
+    ["another order of the companies", { securities: [...securities].reverse() }],
+    ["a stale company that is not named", { securities: securities.map((row: object) => ({ ...row, priceFreshness: { status: "stale" } })) }],
+    ["different places for equal companies", first({ valueRank: 3, valueSelected: false, agreement: "neither" })],
+    ["a wrong place by movement", first({ lowVolRank: 1, lowVolSelected: true, agreement: "both" })],
+    ["an equal company that is not selected", first({ valueSelected: false, agreement: "neither" })],
+    ["a place without a value", first({ bookToPrice: null })],
+    ["a wrong word for the agreement", first({ agreement: "both" })],
+    ["accounts that nobody supplied", first({ filing: { publishedOn: "2027-02-11", periodEnd: "2026-12-31" } })],
+    ["a wrong number of selected companies", { screens: { ...screens, value: { ...screens.value, selected: 2 } } }],
+    ["nothing wanted", { screens: { ...screens, value: { ...screens.value, wanted: 0 } } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses accounts that were published after the date of the screen", () => {
+    const later = recorded(usual).input.securities.map((row: { filings: object[] }) => ({ ...row, filings: row.filings.map(filing => ({ ...filing, publishedOn: "2027-03-02" })) }));
+    expect(() => check(usual, first({ filing: { ...securities[0].filing, publishedOn: "2027-03-02" } }), { securities: later })).toThrow("valuation_output_identity_mismatch");
+  });
+});

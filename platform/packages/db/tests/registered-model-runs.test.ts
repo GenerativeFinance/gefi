@@ -19,7 +19,7 @@ const read = (path: string) => readFileSync(join(root, path));
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 type Input = Record<string, unknown>;
 /** What a recorded study kept, with the fields that name how a run ended. */
-type Observed = Record<string, unknown> & { computationStatus?: string; search?: { searchExhaustive?: boolean }; cells?: { estimate: string | null }[] };
+type Observed = Record<string, unknown> & { computationStatus?: string; search?: { searchExhaustive?: boolean }; cells?: { estimate: string | null }[]; screens?: Record<"value" | "lowVolatility", { eligible: number }> };
 type Case = { id: string; input: Input; observed: Observed };
 type Model = { experiment: string; versionId: string; tag: string; declaration?: string; study: string; passes?: string;
   entry?: (recorded: Case) => Case;
@@ -107,6 +107,10 @@ const MODELS: Model[] = [
   { experiment: "GF-M13", versionId: "trade-doc-recon-1_2_0", tag: "trade-doc-recon-1.2.0", study: "trade-doc-recon-120-2026-12-28", passes: "computed_provisional" },
   { experiment: "GF-M03", versionId: "filing-sentiment-1_1_0", tag: "filing-sentiment-1.1.0", study: "filing-language-110-2026-12-28", passes: "completed" },
   { experiment: "GF-M05", versionId: "commodity-flow-interface-1_1_0", tag: "commodity-flow-interface-1.1.0", study: "commodity-flow-110-2026-12-28", passes: "completed" },
+  { experiment: "GF-M54", versionId: "reversal-detector-1_2_0", tag: "reversal-detector-1.2.0", study: "reversal-detector-120-2026-12-29", passes: "computed_provisional" },
+  { experiment: "GF-M52", versionId: "cross-sectional-reversion-1_2_0", tag: "cross-sectional-reversion-1.2.0", study: "cross-sectional-reversion-120-2026-12-29", passes: "computed" },
+  { experiment: "GF-M67", versionId: "multifactor-ranking-1_2_0", tag: "multifactor-ranking-1.2.0", study: "multifactor-ranking-120-2026-12-29", passes: "computed_provisional" },
+  { experiment: "GF-M69", versionId: "value-low-vol-1_2_0", tag: "value-low-vol-1.2.0", study: "value-low-vol-120-2026-12-29", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -210,8 +214,8 @@ if (!database) {
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
         // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself. GF-M14 says whether its search stopped early, GF-M13 whether a person must read a text first, and GF-M03 whether any section could be read.
-        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.bundleStatus === "review_required" ? "documents_need_review" : observed.measurementStatus === "abstained" ? "no_section_could_be_read" : observed.model === "GF-M05" && observed.cells?.every((cell: { estimate: string | null }) => cell.estimate === null) ? "no_week_with_enough_coverage" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review", "no_section_could_be_read", "no_week_with_enough_coverage"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
+        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.bundleStatus === "review_required" ? "documents_need_review" : observed.measurementStatus === "abstained" ? "no_section_could_be_read" : observed.model === "GF-M05" && observed.cells?.every((cell: { estimate: string | null }) => cell.estimate === null) ? "no_week_with_enough_coverage" : observed.model === "GF-M69" && observed.screens?.value.eligible === 0 && observed.screens.lowVolatility.eligible === 0 ? "no_company_could_be_ranked" : observed.computationStatus ?? "computed";
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review", "no_section_could_be_read", "no_week_with_enough_coverage", "abstained_insufficient_data", "unavailable_no_resolved_bars", "no_company_could_be_ranked"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -353,6 +357,18 @@ if (!database) {
     }, 120_000);
     it("GF-M05 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[42]!)).toEqual({ passed: 19, blocked: 2, refused: 4 });
+    }, 120_000);
+    it("GF-M54 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[43]!)).toEqual({ passed: 5, blocked: 3, refused: 2 });
+    }, 120_000);
+    it("GF-M52 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[44]!)).toEqual({ passed: 8, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M67 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[45]!)).toEqual({ passed: 12, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M69 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[46]!)).toEqual({ passed: 12, blocked: 2, refused: 1 });
     }, 120_000);
   });
 }

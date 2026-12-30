@@ -66,6 +66,13 @@
    "test": "evaluation/tests/test_breakout_freshness.py::BreakoutFreshness.test_declaration_example_pins_and_hidden_mark"
   },
   {
+   "version": "calendar-spread-1.2.0",
+   "entry": "gefi_quant.calendar_spread_120.calendar_spread",
+   "evidence": "services/quant-engine/declarations/calendar-spread-1.2.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
    "version": "cap-table-1.0.0",
    "entry": "gefi_quant.cap_table.cap_table",
    "evidence": "services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json",
@@ -234,6 +241,13 @@
    "test": "evaluation/tests/test_credit_missing_declaration.py::CreditMissingDeclarationTests.test_independent_complete_grid_conforms_and_retains_observations"
   },
   {
+   "version": "credit-oracle-missing-1.1.0",
+   "entry": "gefi_quant.credit_oracle_missing_110.score_borrower_consistent_missing",
+   "evidence": "services/quant-engine/declarations/credit-oracle-missing-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
    "version": "cross-sectional-reversion-1.0.0",
    "entry": "gefi_quant.cross_sectional_reversion.cross_sectional_reversion",
    "evidence": "evaluation/results/gfm52-exposure-check/output.json",
@@ -248,11 +262,25 @@
    "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "cross-sectional-reversion-1.2.0",
+   "entry": "gefi_quant.cross_sectional_reversion_120.cross_sectional_reversion",
+   "evidence": "services/quant-engine/tests/reference_studies/cross-sectional-reversion-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_cross_sectional_reversion_120_declaration.py::CrossSectionalReversion120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "debt-1.0.0",
    "entry": "gefi_quant.debt.debt_schedule",
    "evidence": "services/quant-engine/tests/reference_studies/debt-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_debt.py::DebtTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "defi-protocol-risk-1.2.0",
+   "entry": "gefi_quant.defi_protocol_risk_120.defi_protocol_risk",
+   "evidence": "services/quant-engine/tests/reference_studies/defi-protocol-risk-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_defi_protocol_risk_120_declaration.py::DefiProtocolRisk120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "depeg-monitor-1.0.0",
@@ -288,6 +316,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_ecl.py::EclTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "esg-materiality-1.2.0",
+   "entry": "gefi_quant.esg_materiality_120.esg_materiality",
+   "evidence": "services/quant-engine/tests/reference_studies/esg-materiality-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_esg_materiality_120_declaration.py::EsgMateriality120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "execution-completion-policy-1.0.0",
@@ -787,6 +822,13 @@
    "test": "evaluation/tests/test_multifactor_ranking_equal_values.py::DeclarationTests.test_pins_and_example"
   },
   {
+   "version": "multifactor-ranking-1.2.0",
+   "entry": "gefi_quant.multifactor_ranking_120.multifactor_ranking",
+   "evidence": "services/quant-engine/tests/reference_studies/multifactor-ranking-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_multifactor_ranking_120_declaration.py::MultifactorRanking120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "pairs-financing-ledger-1.0.0",
    "entry": "gefi_quant.pairs_financing.pairs_financing",
    "evidence": "services/quant-engine/declarations/pairs-financing-ledger-1.0.0-example.json",
@@ -1011,6 +1053,13 @@
    "test": "evaluation/tests/test_recapitalization_rate_sweep_declaration.py::RecapitalizationRateSweepDeclaration.test_the_example_replays_and_conforms"
   },
   {
+   "version": "regulatory-change-1.2.0",
+   "entry": "gefi_quant.regulatory_change_120.regulatory_change",
+   "evidence": "services/quant-engine/tests/reference_studies/regulatory-change-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_regulatory_change_120_declaration.py::RegulatoryChange120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "renewable-1.1.0",
    "entry": "gefi_quant.renewable.renewable_v1_1",
    "evidence": "services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json",
@@ -1044,6 +1093,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_reversal_detector.py::ReversalDetectorTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "reversal-detector-1.2.0",
+   "entry": "gefi_quant.reversal_detector_120.reversal_detector",
+   "evidence": "services/quant-engine/tests/reference_studies/reversal-detector-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_reversal_detector_120_declaration.py::ReversalDetector120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "risk-parity-1.0.1",
@@ -1362,11 +1418,32 @@
    "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "trend-following-1.2.0",
+   "entry": "gefi_quant.trend_following_120.trend_following",
+   "evidence": "services/quant-engine/declarations/trend-following-1.2.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
+   "version": "trend-following-1.3.0",
+   "entry": "gefi_quant.trend_following_130.trend_following",
+   "evidence": "services/quant-engine/tests/reference_studies/trend-following-130-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_trend_following_130_declaration.py::TrendFollowing130Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "underwriting-pricing-1.0.0",
    "entry": "gefi_quant.underwriting_pricing.underwriting_pricing",
    "evidence": "services/quant-engine/tests/reference_studies/underwriting-pricing-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_underwriting_pricing.py::UnderwritingPricingTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "value-low-vol-1.2.0",
+   "entry": "gefi_quant.value_low_vol_120.value_low_vol_screen",
+   "evidence": "services/quant-engine/tests/reference_studies/value-low-vol-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_value_low_vol_120_declaration.py::ValueLowVol120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "vc-portfolio-1.0.0",
@@ -1451,6 +1528,13 @@
    "evidence": "services/quant-engine/declarations/vol-arb-black76-residual-1.1.0-example.json",
    "kind": "worked-example",
    "test": "services/quant-engine/declaration-tests/test_vol_arb_width_declaration.py::VolArbWidthDeclaration.test_schemas_and_worked_example"
+  },
+  {
+   "version": "wallet-risk-1.1.0",
+   "entry": "gefi_quant.wallet_risk_110.wallet_risk",
+   "evidence": "services/quant-engine/tests/reference_studies/wallet-risk-110-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_wallet_risk_110_declaration.py::WalletRisk110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "waterfall-1.0.0",

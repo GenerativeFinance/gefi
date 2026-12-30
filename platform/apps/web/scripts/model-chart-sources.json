@@ -2038,10 +2038,16 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/regulatory-change-1.2.0.json", "names": "experimentId"}
       },
       "units": {"days": ["reference:cases[id=retroactive-effective-date].reference"]},
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {
+        "name": "Small cases with known answers",
+        "outcome": "reference:status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": ["reference:cases[id=reference-consultation-to-final].observed.modelVersion", "declared:producer.version"]
+      },
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
@@ -2107,14 +2113,20 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/esg-materiality-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/esg-materiality-1.2.0.json", "names": "experimentId"}
       },
       "units": {
         "points out of five": ["reference:cases[0].observed.framework.scaleMax"],
         "agreement, where 1 is full agreement": [],
         "share of the topics, from 0 to 1": []
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {
+        "name": "Small cases with known answers",
+        "outcome": "reference:status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": ["reference:cases[id=reference-double-materiality].observed.modelVersion", "declared:producer.version"]
+      },
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
@@ -5659,7 +5671,7 @@
         "markets": {"path": "platform/evaluation/results/gfm51-trend-following/provenance-retrieval.json"},
         "rolls": {"path": "platform/evaluation/results/gfm51-roll-development/summary.json"},
         "rollRun": {"path": "platform/evaluation/results/gfm51-roll-development/development-1.json"},
-        "declared": {"path": "platform/services/quant-engine/declarations/trend-following-1.1.0.json", "names": "experimentId"}
+        "declared": {"path": "platform/services/quant-engine/declarations/trend-following-1.3.0.json", "names": "experimentId"}
       },
       "units": {
         "gain per year divided by the size of its yearly ups and downs": ["final:metrics[\"sharpe-difference\"].unit"],
@@ -5682,7 +5694,7 @@
           "id": "rule-and-holding",
           "title": "Following the trend compared with simply holding",
           "shows": "The average result of the trend rule and of simply holding, for made-up markets with trends and for made-up markets without any trend.",
-          "doesNotShow": "It does not show real markets, where trends are weaker and change over time, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show real markets, where trends are weaker and change over time, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {"label": "Kind of market", "kind": "name", "names": {"trend": "Markets built with trends", "null": "Markets without any trend"}},
@@ -5701,7 +5713,7 @@
           "id": "difference-by-market",
           "title": "Trend rule minus simply holding, for each made-up market with trends",
           "shows": "For each made-up market with trends in the first run, which had chosen another trend rule than the final run, how much better or worse that rule did than simply holding, where a bar below zero means worse.",
-          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {"label": "Made-up market", "kind": "step"},
@@ -5727,7 +5739,7 @@
           "id": "difference-by-market-without-trend",
           "title": "Trend rule minus simply holding, for each made-up market without any trend",
           "shows": "For each made-up market without any trend in the first run, which had chosen another trend rule than the final run, how much better or worse that rule did than simply holding, where a bar below zero means worse.",
-          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show the markets of the final run, because its single results were not kept, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {"label": "Made-up market", "kind": "step"},
@@ -5755,7 +5767,7 @@
           "id": "rules-tried",
           "title": "Trend rules that were tried before one was chosen",
           "shows": "The average result of each trend rule on the made-up markets that were kept for choosing, where the rule with the highest result was taken.",
-          "doesNotShow": "It does not show how the other rules would have done in the final test, and it does not show the newer version of the model that is declared today.",
+          "doesNotShow": "It does not show how the other rules would have done in the final test, and it does not show the newer versions of the model that are declared today.",
           "form": "bars",
           "unit": "gain per year divided by the size of its yearly ups and downs",
           "order": {
@@ -5826,7 +5838,7 @@
       "files": {
         "result": {"path": "platform/evaluation/results/gfm52-nested-replay/attempt-1.json", "names": "experimentId"},
         "windows": {"path": "platform/evaluation/results/gfm52-nested-replay/window-readback.json"},
-        "declared": {"path": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.1.0.json", "names": "experimentId"}
+        "declared": {"path": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.2.0.json", "names": "experimentId"}
       },
       "units": {"value of one unit put in": []},
       "test": {
@@ -6131,7 +6143,7 @@
           "id": "warnings-by-method",
           "title": "Warnings that a price move will turn, and how many were false, by method",
           "shows": "How many warnings each method gave on made-up prices, and how many of them matched no turning point close by.",
-          "doesNotShow": "It does not show how the methods would do on real prices.",
+          "doesNotShow": "It does not show how the methods would do on real prices, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "warnings",
           "order": {
@@ -6153,7 +6165,7 @@
           "id": "paper-result-by-method",
           "title": "Sum of the paper trade results after all warnings, by method",
           "shows": "The results of one paper trade after each warning, added up before costs, after the lower and after the higher of the tested trading costs.",
-          "doesNotShow": "It does not show the result of a portfolio, because the trades may overlap and every one counts alone.",
+          "doesNotShow": "It does not show the result of a portfolio, because the trades may overlap and every one counts alone, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "share of the amount traded, added up over all warnings",
           "order": {
@@ -6176,7 +6188,7 @@
           "id": "input-prices",
           "title": "Input prices of the made-up markets, by time step",
           "shows": "The made-up prices that the model was given for each market.",
-          "doesNotShow": "It does not show results of the model or prices of a real market.",
+          "doesNotShow": "It does not show results of the model or prices of a real market, and it does not show the newer version of the model that is declared today.",
           "form": "line",
           "unit": "price units, currency not recorded",
           "order": {"label": "Time step", "kind": "step", "unit": "step"},
@@ -7509,7 +7521,8 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/value-low-vol-analysis-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/value-low-vol-1.2.0.json", "names": "experimentId"}
       },
       "units": {
         "book value divided by market value": ["reference:cases[id=stale_name_removed_exposures].observed.base.units.bookToPrice"],
@@ -7517,7 +7530,12 @@
         "companies": [],
         "days": ["reference:cases[id=stale_name_removed_exposures].observed.units.priceAgeDays"]
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {
+        "name": "Small cases with known answers",
+        "outcome": "reference:status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": ["reference:cases[id=stale_name_removed_exposures].observed.base.modelVersion", "declared:producer.version"]
+      },
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:cases[id=stale_name_removed_exposures].observed.characteristicsSource.sourceId"},
       "views": [
         {
@@ -9428,10 +9446,16 @@
     },
     "GF-M85": {
       "files": {
-        "reference": {"path": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json", "names": "cases[0].observed.model"}
+        "reference": {"path": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json", "names": "cases[0].observed.model"},
+        "declared": {"path": "platform/services/quant-engine/declarations/wallet-risk-1.1.0.json", "names": "experimentId"}
       },
       "units": {"smallest units of the token": ["reference:cases[id=reference-graph].observed.amountUnit"], "days": []},
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {
+        "name": "Small cases with known answers",
+        "outcome": "reference:status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": ["reference:cases[id=reference-graph].observed.modelVersion", "declared:producer.version"]
+      },
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
@@ -9699,7 +9723,8 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json", "names": "experimentId"}
       },
       "units": {
         "risk points, from 0 to 100": [],
@@ -9708,7 +9733,12 @@
           "reference:cases[id=reference-protocol].observed.dimensions.economic.minorDigits"
         ]
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {
+        "name": "Small cases with known answers",
+        "outcome": "reference:status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": ["reference:cases[id=reference-protocol].observed.modelVersion", "declared:producer.version"]
+      },
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {

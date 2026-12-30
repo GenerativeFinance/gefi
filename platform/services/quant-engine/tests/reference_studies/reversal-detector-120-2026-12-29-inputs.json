@@ -1,0 +1,1394 @@
+{
+ "profile": "reversal-detector-120-2026-12-29",
+ "module": "reversal_detector_120",
+ "entry": "reversal_detector",
+ "cases": [
+  {
+   "id": "turns_of_exactly_ten_percent",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Turns: 110 on day 3 is below 112 and 111 and rises to 121 = 110 x 1.1. 121 on day 4 is above 111 and 110 and falls to 108.9 = 121 x 0.9 on day 6. 120 on day 11 falls to 108 = 120 x 0.9 on day 13. 108 on day 13 rises to 118.8 = 108 x 1.1 on day 15. Training ends before day 6. Days 2 and 3 have two earlier days and an outcome before the end: no top and one bottom in two days. Scores: signals 0.6, 0.9, 0.5 and 0.7 against no, yes, no and yes: (0.36 + 0.01 + 0.25 + 0.09) / 4 = 0.1775. With the rates 0 for a top and 0.5 for a bottom: (0 + 1 + 0.25 + 0.25) / 4 = 0.375. Three signals reach 0.6. Day 10 is one day before the top of day 11. Trades: 112 to 110 down gives 1/56, 120 to 108 down 0.1, 108 to 118.8 up 0.1; each costs 0.02.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "labels.0.bar",
+     "expected": 3
+    },
+    {
+     "path": "labels.0.direction",
+     "expected": "bottom"
+    },
+    {
+     "path": "labels.0.confirmationBar",
+     "expected": 4
+    },
+    {
+     "path": "labels.1.bar",
+     "expected": 4
+    },
+    {
+     "path": "labels.1.direction",
+     "expected": "top"
+    },
+    {
+     "path": "labels.1.confirmationBar",
+     "expected": 6
+    },
+    {
+     "path": "labels.2.bar",
+     "expected": 11
+    },
+    {
+     "path": "labels.2.confirmationBar",
+     "expected": 13
+    },
+    {
+     "path": "labels.3.bar",
+     "expected": 13
+    },
+    {
+     "path": "labels.3.direction",
+     "expected": "bottom"
+    },
+    {
+     "path": "labels.3.confirmationBar",
+     "expected": 15
+    },
+    {
+     "path": "trainingBaseRate.bars",
+     "expected": 2
+    },
+    {
+     "path": "trainingBaseRate.top",
+     "expected": 0.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "trainingBaseRate.bottom",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "scoredBars",
+     "expected": 4
+    },
+    {
+     "path": "abstainedBars",
+     "expected": 0
+    },
+    {
+     "path": "resolvedWindow.firstBar",
+     "expected": 2
+    },
+    {
+     "path": "resolvedWindow.lastBar",
+     "expected": 13
+    },
+    {
+     "path": "evaluation.brierScore",
+     "expected": 0.1775,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.baselines.trainingBaseRateBrier",
+     "expected": 0.375,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.signals",
+     "expected": 3
+    },
+    {
+     "path": "evaluation.overall.turningPoints",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.missedReversals",
+     "expected": 0
+    },
+    {
+     "path": "evaluation.leadLag.median",
+     "expected": 0
+    },
+    {
+     "path": "evaluation.leadLag.early",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.leadLag.onTime",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.trades.0.grossReturn",
+     "expected": 0.017857142857142856,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.0.netReturn",
+     "expected": -0.0021428571428571443,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.1.netReturn",
+     "expected": 0.08,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.2.netReturn",
+     "expected": 0.08,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.cumulativeNetReturn",
+     "expected": 0.15785714285714286,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.maxDrawdown",
+     "expected": 0.0021428571428571443,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.calibration.0.count",
+     "expected": 0
+    },
+    {
+     "path": "evaluation.calibration.0.meanProbability",
+     "expected": null
+    },
+    {
+     "path": "evaluation.calibration.1.count",
+     "expected": 4
+    },
+    {
+     "path": "evaluation.calibration.1.meanProbability",
+     "expected": 0.675,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.calibration.1.observedFrequency",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.byRegime.calm.signals",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.byRegime.calm.turningPoints",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.byRegime.calm.netReturn.mean",
+     "expected": 0.038928571428571423,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.byRegime.busy.signals",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.byRegime.busy.recall",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    }
+   ]
+  },
+  {
+   "id": "middle_of_two_values",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     null,
+     null,
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Two signals match: one day early and on time. The middle of -1 and 0 is -0.5. The bottom of day 13 has no signal.",
+   "checks": [
+    {
+     "path": "evaluation.leadLag.median",
+     "expected": -0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.leadLag.early",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.leadLag.onTime",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.missedReversals",
+     "expected": 1
+    },
+    {
+     "path": "abstainedBars",
+     "expected": 2
+    },
+    {
+     "path": "scoredBars",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_false_alarm_and_a_missed_turn",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "bottom",
+      "probability": "0.8"
+     },
+     null,
+     null,
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The bottom of day 13 is three days after the first signal and only one day is allowed. 112 to 110 up loses 1/56, and costs 0.02. The top of day 11 is missed. Scores: 0.64 and 0.09. Baseline: 0.25 twice.",
+   "checks": [
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.missedReversals",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.trades.0.matched",
+     "expected": false
+    },
+    {
+     "path": "evaluation.trades.0.netReturn",
+     "expected": -0.03785714285714285,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.brierScore",
+     "expected": 0.365,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.baselines.trainingBaseRateBrier",
+     "expected": 0.25,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.baselines.noSignal.missedReversals",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.leadLag.values.0",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "a_later_entry",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     null,
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 1,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "One day later: 110 to 112 down loses 2/110 and costs 0.02. The trade of day 13 would end on day 16, after the last price.",
+   "checks": [
+    {
+     "path": "evaluation.trades.0.entryBar",
+     "expected": 12
+    },
+    {
+     "path": "evaluation.trades.0.exitBar",
+     "expected": 14
+    },
+    {
+     "path": "evaluation.trades.0.netReturn",
+     "expected": -0.03818181818181818,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.1.status",
+     "expected": "incomplete_beyond_series"
+    },
+    {
+     "path": "evaluation.overall.completeTrades",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.overall.incompleteTrades",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.overall.netReturn.standardError",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "no_signal_in_the_test_period",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing can be scored. The rates of the training period stay.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "abstained_insufficient_data"
+    },
+    {
+     "path": "abstainedBars",
+     "expected": 4
+    },
+    {
+     "path": "evaluation",
+     "expected": null
+    },
+    {
+     "path": "trainingBaseRate.bars",
+     "expected": 2
+    },
+    {
+     "path": "trainingBaseRate.top",
+     "expected": 0.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "trainingBaseRate.bottom",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    }
+   ]
+  },
+  {
+   "id": "no_training_day_with_an_outcome",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 3
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Only day 2 has two earlier days, and its outcome is known on day 4, after training. There is no rate and no baseline.",
+   "checks": [
+    {
+     "path": "trainingBaseRate",
+     "expected": null
+    },
+    {
+     "path": "evaluation.baselines.trainingBaseRateBrier",
+     "expected": null
+    },
+    {
+     "path": "evaluation.brierScore",
+     "expected": 0.1775,
+     "absoluteTolerance": 1e-12
+    }
+   ]
+  },
+  {
+   "id": "no_test_day_with_an_outcome",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 14,
+      "end": 16
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The outcome of day 14 is known on day 16, after the last price.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable_no_resolved_bars"
+    },
+    {
+     "path": "trainingBaseRate",
+     "expected": null
+    },
+    {
+     "path": "evaluation",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "training_and_test_share_a_day",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 11
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Day 10 is in both.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "PARTITION_OVERLAP"
+    }
+   ]
+  },
+  {
+   "id": "one_signal_too_few",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "There are 16 prices and 15 signals.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "SIGNAL_DIMENSION"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

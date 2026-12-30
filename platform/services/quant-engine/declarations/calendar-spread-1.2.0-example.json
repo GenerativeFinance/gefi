@@ -1,0 +1,231 @@
+{
+  "scope": "Observed calendar-spread-1.2.0 output on an authored synthetic futures spread with one old price. Not an independent oracle.",
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "contractType": "futures",
+    "underlyingId": "crude",
+    "valuationDate": "2027-01-01",
+    "rollDaysBeforeDelivery": 5,
+    "near": {
+      "contractId": "CLH7",
+      "expiryDate": "2027-03-15",
+      "deliveryStart": "2027-03-15",
+      "deliveryEnd": "2027-03-31",
+      "multiplier": "1000",
+      "quantity": -1,
+      "price": "70",
+      "priceBasis": "tradable_contract_price",
+      "sourceId": "settle-CLH7"
+    },
+    "far": {
+      "contractId": "CLK7",
+      "expiryDate": "2027-05-27",
+      "deliveryStart": "2027-05-27",
+      "deliveryEnd": "2027-06-10",
+      "multiplier": "1000",
+      "quantity": 1,
+      "price": "71",
+      "priceBasis": "tradable_contract_price",
+      "sourceId": "settle-CLK7"
+    },
+    "carry": {
+      "spotPrice": "69",
+      "financingRate": "0.05",
+      "storageCostRate": "0.02",
+      "convenienceYield": "0.01",
+      "seasonalAdjustments": {
+        "near": "0",
+        "far": "0"
+      },
+      "sourceId": "carry-assumptions-v1"
+    },
+    "scenarios": [
+      {
+        "id": "steepen",
+        "nearPriceChange": "1",
+        "farPriceChange": "3"
+      }
+    ],
+    "requestedAssurance": "none",
+    "priceDates": {
+      "near": "2027-01-01",
+      "far": "2026-12-24"
+    },
+    "maxPriceAgeDays": 5
+  },
+  "output": {
+    "model": "GF-M63",
+    "modelVersion": "calendar-spread-1.2.0",
+    "configurationSha256": "6ef3d5b048d3519ff779f81d368858a6aa589193bc1323cae9f46061b2eb3dcd",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "calendar_spread",
+    "artifactVersion": 1,
+    "contractType": "futures",
+    "currency": "USD",
+    "priceUnit": "currency_per_underlying_unit",
+    "positionUnit": "currency_per_spread_position",
+    "dayCount": "ACT/365F",
+    "priceBasis": "tradable_contract_price_only",
+    "computationStatus": "computed_provisional",
+    "spreadPerUnit": {
+      "exact": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "value": 1.0
+    },
+    "spreadUnits": {
+      "exact": {
+        "numerator": "1000",
+        "denominator": "1"
+      },
+      "value": 1000.0
+    },
+    "positionValue": {
+      "exact": {
+        "numerator": "1000",
+        "denominator": "1"
+      },
+      "value": 1000.0
+    },
+    "contracts": {
+      "near": -1,
+      "far": 1
+    },
+    "rollSchedule": {
+      "rollDate": "2027-03-10",
+      "anchor": "near_delivery_start",
+      "status": "scheduled",
+      "daysUntilRoll": 68
+    },
+    "permittedUse": "research_analysis_only_no_execution",
+    "limitations": [
+      "carry and volatility inputs are supplied assumptions, not calibrated forecasts",
+      "near/far price difference is reported as an observed spread, not a universal roll-yield estimate",
+      "no delivery, margin, financing of variation margin or early exercise modelling",
+      "scenario P&L is deterministic revaluation under supplied shocks, not a probability-weighted forecast"
+    ],
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "contractType": "futures",
+      "underlyingId": "crude",
+      "valuationDate": "2027-01-01",
+      "rollDaysBeforeDelivery": 5,
+      "near": {
+        "contractId": "CLH7",
+        "expiryDate": "2027-03-15",
+        "deliveryStart": "2027-03-15",
+        "deliveryEnd": "2027-03-31",
+        "multiplier": "1000",
+        "quantity": -1,
+        "price": "70",
+        "priceBasis": "tradable_contract_price",
+        "sourceId": "settle-CLH7"
+      },
+      "far": {
+        "contractId": "CLK7",
+        "expiryDate": "2027-05-27",
+        "deliveryStart": "2027-05-27",
+        "deliveryEnd": "2027-06-10",
+        "multiplier": "1000",
+        "quantity": 1,
+        "price": "71",
+        "priceBasis": "tradable_contract_price",
+        "sourceId": "settle-CLK7"
+      },
+      "carry": {
+        "spotPrice": "69",
+        "financingRate": "0.05",
+        "storageCostRate": "0.02",
+        "convenienceYield": "0.01",
+        "seasonalAdjustments": {
+          "near": "0",
+          "far": "0"
+        },
+        "sourceId": "carry-assumptions-v1"
+      },
+      "scenarios": [
+        {
+          "id": "steepen",
+          "nearPriceChange": "1",
+          "farPriceChange": "3"
+        }
+      ],
+      "requestedAssurance": "none"
+    },
+    "pricingModel": "cost_of_carry_continuous",
+    "carry": {
+      "netCarryRate": {
+        "exact": {
+          "numerator": "3",
+          "denominator": "50"
+        },
+        "value": 0.06
+      },
+      "fairNearPrice": 69.83298793175936,
+      "fairFarPrice": 70.67603193445288,
+      "fairSpreadPerUnit": 0.8430440026935173,
+      "observedMinusFairSpreadPerUnit": 0.1569559973064827,
+      "impliedCarryRateBetweenExpiries": 0.0709231749597819,
+      "seasonalAdjustmentSpread": {
+        "exact": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "value": 0.0
+      }
+    },
+    "sensitivities": {
+      "spotDeltaCurrencyPerSpotUnit": 12.218029024543853,
+      "carryRateDeltaCurrencyPerUnitRate": 14303.815187429282
+    },
+    "scenarios": [
+      {
+        "id": "steepen",
+        "pnl": {
+          "exact": {
+            "numerator": "2000",
+            "denominator": "1"
+          },
+          "value": 2000.0
+        },
+        "spreadChangePerUnit": {
+          "exact": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "value": 2.0
+        }
+      }
+    ],
+    "varianceOrder": {
+      "status": "not_applicable",
+      "reason": "futures_have_no_volatility",
+      "forwardVariance": null
+    },
+    "priceFreshness": {
+      "status": "stale",
+      "maxPriceAgeDays": 5,
+      "legs": {
+        "near": {
+          "status": "fresh",
+          "priceDate": "2027-01-01",
+          "ageDays": 0
+        },
+        "far": {
+          "status": "stale",
+          "priceDate": "2026-12-24",
+          "ageDays": 8
+        }
+      },
+      "notMeasured": "age_of_carry_forward_discount_and_volatility_assumptions"
+    },
+    "warnings": [
+      "stale_source_observation"
+    ]
+  }
+}

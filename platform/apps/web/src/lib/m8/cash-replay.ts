@@ -3,6 +3,7 @@
 // exact match AND the returned output digest equals the digest this browser verified for the run's receipt.
 import { z } from "zod";
 import { API_BASE } from "../utils.ts";
+import { RESULT_REASONS } from "./run-reasons.ts";
 import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -84,10 +85,7 @@ const REASON: Record<string, string> = {
   exact_output_digest_match: "The new output's digest equals the original receipt's digest.",
   output_digest_mismatch: "The new output's digest differs from the original receipt's digest.",
   new_attempt_no_exact_reproduction_claim: "A new attempt ran. A re-run makes no claim that it reproduces the original.",
-  no_week_with_enough_coverage: "The sources saw too few ships in every requested week, or their share is not known. The result shows what was seen, without an estimate.",
-  no_section_could_be_read: "No section of the filing could be read. The result gives the reason for each section.",
-  documents_need_review: "No difference was found, but some texts could not be used. A person must read them first.",
-  route_search_stopped_early: "The search stopped at its largest number of routes, so a better route may exist.",
+  ...RESULT_REASONS,
   execution_in_progress: "The owner is still executing the replay.",
   original_input_or_context_mismatch: "The stored input no longer matches the digest recorded for the original run.",
   replay_feature_snapshot_binding_unavailable: "This run uses more than one dataset snapshot, which replay cannot bind yet.",

@@ -1,0 +1,326 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M52",
+  "version": "v1",
+  "title": "Portfolios of names behind and ahead of their group, with borrowing, costs and rule selection, against a separate recomputation",
+  "registeredAt": "2026-12-29T15:02:20Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the calculation form exactly the declared portfolios, sell short only what can be borrowed, charge every trade, and select rules without looking at the test days?",
+    "rationale": "A short that could not be borrowed, a trade without cost or a rule that is selected with later returns would make a strategy look better than it could have been."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, formation-mismatch-count, correlation-mismatch-count, day-mismatch-count, summary-mismatch-count, half-life-mismatch-count, selection-mismatch-count, look-ahead-count, name-order-dependence-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one status, portfolio, day, summary, correlation, half-life, fold or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic returns.",
+    "prohibited": [
+      "Judging whether the strategy earns money",
+      "Placing or sizing a real position"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "cross-sectional-reversion-120-2026-12-29",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed returns, listings and borrowing marks; no market or customer data",
+        "snapshotSha256": "d9a6479f0633d36b4f155db42f412b7466d3b21972ae0c12a7c3186f950ffc68"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 53 checks of the reference study were known to pass and the source of the engine had been read. Two faults of versions 1.0.0 and 1.1.0 had been found with small examples outside this grid, and version 1.2.0 was written for them. The refusal codes had been looked up, and the grid inputs had been checked against the declared input schema without running the engine. The plan is deterministic and all its returns are written out. An earlier synthetic study of version 1.0.0 was known."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned for this study, so there is no training or validation data and no holdout reuse. The fold inside the grid is part of the calculation that is checked.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen cross-sectional-reversion-120-2026-12-29 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose status or refusal code differs from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "formation-mismatch-count",
+      "unit": "fields",
+      "description": "Dates, number of names, weights, deviations, ranks, exposures, missing factor numbers, short numbers or flags of a portfolio that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "correlation-mismatch-count",
+      "unit": "fields",
+      "description": "Rank correlations of a portfolio, their mean or their number that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "day-mismatch-count",
+      "unit": "fields",
+      "description": "Result, fee, cost, turnover, exposure or equity of a day, or its lists of delisted, untraded or not borrowable names, that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "summary-mismatch-count",
+      "unit": "fields",
+      "description": "Total result, largest fall, turnover or changed targets that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "half-life-mismatch-count",
+      "unit": "fields",
+      "description": "Status, number of observations, excluded names, coefficient, test value or half-life that differs",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "selection-mismatch-count",
+      "unit": "fields",
+      "description": "Selected rule, training result, test result or dates of a fold that differ. Of the rules within 0.000000000001 of the best exact training result, the first is expected",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "look-ahead-count",
+      "unit": "executions",
+      "description": "Grid executions in which other returns on the last three days change a portfolio that was formed before them (its rank correlation aside, which looks at the days after the trade), a day that ends before them, or the fold",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "name-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which the reverse order of the names changes a text or a whole number, or another number by more than its stated distance",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "refused-executions",
+      "unit": "executions",
+      "description": "grid executions that are refused because a name that is really held has no return",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "withheld-short-count",
+      "unit": "days",
+      "description": "days on which a wanted short could not be borrowed, one for each name, in compared executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "selected-rule-count",
+      "unit": "rules",
+      "description": "different rules that are selected in the grid",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-net-return",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of market returns, borrowing or listings is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "rank-correlation-of-a-market",
+      "unit": "ratio",
+      "description": "unavailable: made-up returns say nothing about a real market",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m52.py from the declared rules of cross-sectional-reversion-1.2.0, in exact fractions: every name is followed through the days with its own amount, the size after cost is solved from the signs of the trades, and logarithms have 40 digits; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 53,
+      "description": "Every hand-derived check of the frozen cross-sectional-reversion-120-2026-12-29 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status or refusal code differs from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "An exact invariant of the declared rules, so any difference is a fault."
+    },
+    {
+      "id": "formation-mismatch-count",
+      "metricId": "formation-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Dates, number of names, weights, deviations, ranks, exposures, missing factor numbers, short numbers or flags of a portfolio that differ",
+      "basis": "exact_invariant",
+      "rationale": "The engine keeps amounts to 30 decimal places and reports 12, so a difference above 0.000000000001 is a fault and not rounding."
+    },
+    {
+      "id": "correlation-mismatch-count",
+      "metricId": "correlation-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Rank correlations of a portfolio, their mean or their number that differ",
+      "basis": "exact_invariant",
+      "rationale": "The engine keeps amounts to 30 decimal places and reports 12, so a difference above 0.000000000001 is a fault and not rounding."
+    },
+    {
+      "id": "day-mismatch-count",
+      "metricId": "day-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Result, fee, cost, turnover, exposure or equity of a day, or its lists of delisted, untraded or not borrowable names, that differ",
+      "basis": "exact_invariant",
+      "rationale": "The engine keeps amounts to 30 decimal places and reports 12, so a difference above 0.000000000001 is a fault and not rounding."
+    },
+    {
+      "id": "summary-mismatch-count",
+      "metricId": "summary-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Total result, largest fall, turnover or changed targets that differ",
+      "basis": "exact_invariant",
+      "rationale": "The engine keeps amounts to 30 decimal places and reports 12, so a difference above 0.000000000001 is a fault and not rounding."
+    },
+    {
+      "id": "half-life-mismatch-count",
+      "metricId": "half-life-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Status, number of observations, excluded names, coefficient, test value or half-life that differs",
+      "basis": "exact_invariant",
+      "rationale": "A recomputation with 40 digits. The stated distances are far above the last digits of binary numbers."
+    },
+    {
+      "id": "selection-mismatch-count",
+      "metricId": "selection-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selected rule, training result, test result or dates of a fold that differ. Of the rules within 0.000000000001 of the best exact training result, the first is expected",
+      "basis": "exact_invariant",
+      "rationale": "The engine keeps amounts to 30 decimal places and reports 12, so a difference above 0.000000000001 is a fault and not rounding."
+    },
+    {
+      "id": "look-ahead-count",
+      "metricId": "look-ahead-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other returns on the last three days change a portfolio that was formed before them (its rank correlation aside, which looks at the days after the trade), a day that ends before them, or the fold",
+      "basis": "exact_invariant",
+      "rationale": "A portfolio may use only what was known when it was formed."
+    },
+    {
+      "id": "name-order-dependence-count",
+      "metricId": "name-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the reverse order of the names changes a text or a whole number, or another number by more than its stated distance",
+      "basis": "exact_invariant",
+      "rationale": "The order of the list has no meaning. Sums of binary numbers may differ in their last digits."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Each code is part of the declared interface."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M52@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic returns only: a passed criterion says nothing about whether the strategy earns money",
+    "Six names in two groups over twenty days, and one fold; larger inputs are declared but not measured here",
+    "No forced return of borrowed names, market impact or interest on cash is part of the calculation",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M52.json",
+    "sha256": "2002c16cc91ab1801146bbb5c4ec8ce98b88603101e3e3f880b13196f93bf4c6"
+  }
+}

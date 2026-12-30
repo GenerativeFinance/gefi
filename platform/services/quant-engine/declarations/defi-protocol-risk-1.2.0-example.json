@@ -1,0 +1,460 @@
+{
+  "scope": "Observed defi-protocol-risk-1.2.0 output on a synthetic case of its reference study. Not an independent oracle.",
+  "input": {
+    "protocolId": "lending-x",
+    "chain": "ethereum",
+    "asOfDate": "2026-12-01",
+    "contracts": [
+      {
+        "address": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "role": "pool",
+        "codeHash": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      {
+        "address": "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+        "role": "oracle_adapter",
+        "codeHash": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ],
+    "assessments": [
+      {
+        "assessmentId": "BOTH",
+        "kind": "external_audit",
+        "reviewerId": "reviewer-1",
+        "completedOn": "2026-07-01",
+        "scope": [
+          {
+            "address": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "codeHash": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          {
+            "address": "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+            "codeHash": "3333333333333333333333333333333333333333333333333333333333333333"
+          }
+        ],
+        "openFindings": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0
+        },
+        "sourceId": "report-BOTH"
+      },
+      {
+        "assessmentId": "NEW",
+        "kind": "external_audit",
+        "reviewerId": "reviewer-1",
+        "completedOn": "2026-10-01",
+        "scope": [
+          {
+            "address": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "codeHash": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          {
+            "address": "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+            "codeHash": "3333333333333333333333333333333333333333333333333333333333333333"
+          }
+        ],
+        "openFindings": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0
+        },
+        "sourceId": "report-NEW"
+      }
+    ],
+    "upgrades": [
+      {
+        "address": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "fromCodeHash": "2222222222222222222222222222222222222222222222222222222222222222",
+        "toCodeHash": "4444444444444444444444444444444444444444444444444444444444444444",
+        "executedOn": "2026-09-01",
+        "sourceId": "log-2-4"
+      }
+    ],
+    "governance": {
+      "upgradeability": "timelock_multisig",
+      "timelockSeconds": 172800,
+      "multisigThreshold": 3,
+      "multisigSigners": 5,
+      "pauseAuthority": true,
+      "sourceId": "gov-docs"
+    },
+    "oracle": {
+      "design": "decentralized_feed",
+      "twapSeconds": 0,
+      "independentSources": 3,
+      "stalenessGuard": true,
+      "sourceId": "oracle-docs"
+    },
+    "incidents": [],
+    "dependencies": [
+      {
+        "dependencyId": "d01",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d02",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d03",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d04",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d05",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d06",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d07",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d08",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d09",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      },
+      {
+        "dependencyId": "d10",
+        "kind": "oracle",
+        "exposureMinor": "10"
+      }
+    ],
+    "stress": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "tvlMinor": "1000000",
+      "positions": [
+        {
+          "positionId": "P1",
+          "collateralUnits": "10",
+          "collateralPriceMinor": "2000",
+          "debtMinor": "8000",
+          "liquidationThresholdPpm": 800000
+        }
+      ],
+      "scenarios": [
+        {
+          "scenarioId": "drop50",
+          "priceShockPpm": 500000
+        }
+      ]
+    },
+    "policy": {
+      "weightsPpm": {
+        "smart_contract": 250000,
+        "governance": 150000,
+        "oracle": 150000,
+        "incidents": 150000,
+        "dependencies": 100000,
+        "economic": 200000
+      },
+      "maxAssessmentAgeDays": 365,
+      "incidentLookbackDays": 365,
+      "dependencyHhiHighPpm": 250000,
+      "badDebtHighPpm": 5000,
+      "badDebtCriticalPpm": 50000,
+      "minTimelockSeconds": 86400,
+      "minMultisigThreshold": 3,
+      "minTwapSeconds": 1800,
+      "minOracleSources": 3
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M87",
+    "modelVersion": "defi-protocol-risk-1.2.0",
+    "configurationSha256": "3b1fb18a13209e2495154b4ade4ad0e69f6668d3bf3ee2d07dba29a0332ba79b",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "protocolId": "lending-x",
+    "chain": "ethereum",
+    "asOfDate": "2026-12-01",
+    "codeIdentity": {
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1": "4444444444444444444444444444444444444444444444444444444444444444",
+      "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "computationStatus": "computed_provisional",
+    "dimensions": {
+      "smart_contract": {
+        "tier": "critical",
+        "rule": "worst_open_finding_over_assessments_of_code_that_still_runs",
+        "knownFindingTier": "critical",
+        "uncoveredAddresses": [],
+        "assessmentCoverage": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "assessments": [
+          {
+            "assessmentId": "BOTH",
+            "kind": "external_audit",
+            "completedOn": "2026-07-01",
+            "status": "invalidated_code_changed_requires_review",
+            "ageDays": 153,
+            "changedAddresses": [
+              "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+            ],
+            "openFindings": {
+              "critical": 1,
+              "high": 0,
+              "medium": 0
+            },
+            "findingsCount": true
+          },
+          {
+            "assessmentId": "NEW",
+            "kind": "external_audit",
+            "completedOn": "2026-10-01",
+            "status": "current",
+            "ageDays": 61,
+            "changedAddresses": [],
+            "openFindings": {
+              "critical": 0,
+              "high": 0,
+              "medium": 0
+            },
+            "findingsCount": true
+          }
+        ]
+      },
+      "governance": {
+        "tier": "low",
+        "rule": "upgrade_authority_timelock_and_signer_majority",
+        "upgradeability": "timelock_multisig",
+        "timelockSeconds": 172800,
+        "multisig": "3-of-5",
+        "pauseAuthority": true,
+        "upgradeRightsPresent": true
+      },
+      "oracle": {
+        "tier": "low",
+        "rule": "oracle_design_manipulation_resistance_table",
+        "design": "decentralized_feed",
+        "twapSeconds": 0,
+        "independentSources": 3,
+        "stalenessGuard": true
+      },
+      "incidents": {
+        "tier": "low",
+        "rule": "worst_incident_in_lookback_or_with_unfixed_cause",
+        "lookbackDays": 365,
+        "countedIncidents": []
+      },
+      "dependencies": {
+        "tier": "low",
+        "rule": "herfindahl_hirschman_index_of_declared_exposure",
+        "hhi": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "totalExposureMinor": "100",
+        "largestDependencies": {
+          "dependencyIds": [
+            "d01",
+            "d02",
+            "d03",
+            "d04",
+            "d05",
+            "d06",
+            "d07",
+            "d08",
+            "d09",
+            "d10"
+          ],
+          "shareOfEach": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        }
+      },
+      "economic": {
+        "tier": "low",
+        "rule": "instantaneous_gap_bad_debt_no_liquidation_before_shock",
+        "currency": "USD",
+        "minorDigits": 2,
+        "tvlMinor": "1000000",
+        "scenarios": [
+          {
+            "scenarioId": "drop50",
+            "priceShockPpm": 500000,
+            "rawBadDebtMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "badDebtMinor": "0",
+            "badDebtShareOfTvl": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "liquidatablePositions": []
+          }
+        ],
+        "worstBadDebtShareOfTvl": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    "unresolvedDimensions": [],
+    "ignoredLaterRecords": {
+      "upgrades": 0,
+      "assessments": 0,
+      "incidents": 0
+    },
+    "sourceCoverage": {
+      "resolvedDimensions": 6,
+      "totalDimensions": 6,
+      "resolvedWeightShare": {
+        "numerator": "1",
+        "denominator": "1"
+      }
+    },
+    "composite": {
+      "policy": "weighted_tier_points_over_resolved_dimensions_with_worst_known_tier_floor",
+      "score0To100": {
+        "numerator": "25",
+        "denominator": "1"
+      },
+      "score0To100Posted": "25",
+      "tier": "critical",
+      "tierMeaning": "worst_of_all_dimensions",
+      "isSecurityAssurance": false
+    },
+    "scoreSensitivity": [
+      {
+        "dimension": "smart_contract",
+        "oneTierBetter": {
+          "score": {
+            "numerator": "50",
+            "denominator": "3"
+          },
+          "delta": {
+            "numerator": "-25",
+            "denominator": "3"
+          }
+        },
+        "oneTierWorse": null
+      },
+      {
+        "dimension": "governance",
+        "oneTierBetter": null,
+        "oneTierWorse": {
+          "score": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "delta": {
+            "numerator": "5",
+            "denominator": "1"
+          }
+        }
+      },
+      {
+        "dimension": "oracle",
+        "oneTierBetter": null,
+        "oneTierWorse": {
+          "score": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "delta": {
+            "numerator": "5",
+            "denominator": "1"
+          }
+        }
+      },
+      {
+        "dimension": "incidents",
+        "oneTierBetter": null,
+        "oneTierWorse": {
+          "score": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "delta": {
+            "numerator": "5",
+            "denominator": "1"
+          }
+        }
+      },
+      {
+        "dimension": "dependencies",
+        "oneTierBetter": null,
+        "oneTierWorse": {
+          "score": {
+            "numerator": "85",
+            "denominator": "3"
+          },
+          "delta": {
+            "numerator": "10",
+            "denominator": "3"
+          }
+        }
+      },
+      {
+        "dimension": "economic",
+        "oneTierBetter": null,
+        "oneTierWorse": {
+          "score": {
+            "numerator": "95",
+            "denominator": "3"
+          },
+          "delta": {
+            "numerator": "20",
+            "denominator": "3"
+          }
+        }
+      }
+    ],
+    "timeline": [
+      {
+        "date": "2026-07-01",
+        "event": "assessment",
+        "assessmentId": "BOTH",
+        "status": "invalidated_code_changed_requires_review"
+      },
+      {
+        "date": "2026-09-01",
+        "event": "upgrade",
+        "address": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "toCodeHash": "4444444444444444444444444444444444444444444444444444444444444444",
+        "sourceId": "log-2-4"
+      },
+      {
+        "date": "2026-10-01",
+        "event": "assessment",
+        "assessmentId": "NEW",
+        "status": "current"
+      }
+    ],
+    "units": {
+      "score": "points from 0 (every dimension low) to 100 (every dimension critical), as an exact fraction",
+      "amounts": "smallest unit of the declared currency",
+      "shares": "exact fraction of the total",
+      "ages": "days"
+    },
+    "specialistReview": "required_for_all_security_findings",
+    "historicalEvaluation": "not_run_permitted_incident_data_required"
+  }
+}

@@ -1,0 +1,2661 @@
+{
+ "profile": "reversal-detector-120-2026-12-29",
+ "scope": "public_synthetic_numerical_reference",
+ "status": "passed",
+ "sourceRevision": "21f7e7a4a705838565fbbcf2c155e12e44fb18d8",
+ "sourceTreeSha256": "af1d00de2cc01e7dbe420a15c9b6974b69b836fd403788fde86d9977e8540002",
+ "experimentStatus": "not_run",
+ "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+ "os": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "inputSha256": "df4d70089a6201a79ed2e08875376d5e9baf7c13c6338ad9feef93a8c9543b8f",
+ "moduleSha256": "535fe81bbbfd211fe74a3375de8c4d11e251e712d5a558e7fdcebca75c603f14",
+ "command": [
+  "/tmp/claude-0/s/554534159807/scratchpad/venv/ci/bin/python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "/home/user/wt-r54/platform/services/quant-engine/tests",
+  "-p",
+  "test_reversal_detector_120.py",
+  "-v"
+ ],
+ "exitCode": 0,
+ "collectedMethods": 10,
+ "logSha256": "ad7f768a0ab03168cae8a4c81a36f37187e1ae3dd2cc5d8b5f8b5eca636ad795",
+ "cases": [
+  {
+   "id": "turns_of_exactly_ten_percent",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Turns: 110 on day 3 is below 112 and 111 and rises to 121 = 110 x 1.1. 121 on day 4 is above 111 and 110 and falls to 108.9 = 121 x 0.9 on day 6. 120 on day 11 falls to 108 = 120 x 0.9 on day 13. 108 on day 13 rises to 118.8 = 108 x 1.1 on day 15. Training ends before day 6. Days 2 and 3 have two earlier days and an outcome before the end: no top and one bottom in two days. Scores: signals 0.6, 0.9, 0.5 and 0.7 against no, yes, no and yes: (0.36 + 0.01 + 0.25 + 0.09) / 4 = 0.1775. With the rates 0 for a top and 0.5 for a bottom: (0 + 1 + 0.25 + 0.25) / 4 = 0.375. Three signals reach 0.6. Day 10 is one day before the top of day 11. Trades: 112 to 110 down gives 1/56, 120 to 108 down 0.1, 108 to 118.8 up 0.1; each costs 0.02.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "labels.0.bar",
+     "expected": 3
+    },
+    {
+     "path": "labels.0.direction",
+     "expected": "bottom"
+    },
+    {
+     "path": "labels.0.confirmationBar",
+     "expected": 4
+    },
+    {
+     "path": "labels.1.bar",
+     "expected": 4
+    },
+    {
+     "path": "labels.1.direction",
+     "expected": "top"
+    },
+    {
+     "path": "labels.1.confirmationBar",
+     "expected": 6
+    },
+    {
+     "path": "labels.2.bar",
+     "expected": 11
+    },
+    {
+     "path": "labels.2.confirmationBar",
+     "expected": 13
+    },
+    {
+     "path": "labels.3.bar",
+     "expected": 13
+    },
+    {
+     "path": "labels.3.direction",
+     "expected": "bottom"
+    },
+    {
+     "path": "labels.3.confirmationBar",
+     "expected": 15
+    },
+    {
+     "path": "trainingBaseRate.bars",
+     "expected": 2
+    },
+    {
+     "path": "trainingBaseRate.top",
+     "expected": 0.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "trainingBaseRate.bottom",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "scoredBars",
+     "expected": 4
+    },
+    {
+     "path": "abstainedBars",
+     "expected": 0
+    },
+    {
+     "path": "resolvedWindow.firstBar",
+     "expected": 2
+    },
+    {
+     "path": "resolvedWindow.lastBar",
+     "expected": 13
+    },
+    {
+     "path": "evaluation.brierScore",
+     "expected": 0.1775,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.baselines.trainingBaseRateBrier",
+     "expected": 0.375,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.signals",
+     "expected": 3
+    },
+    {
+     "path": "evaluation.overall.turningPoints",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.missedReversals",
+     "expected": 0
+    },
+    {
+     "path": "evaluation.leadLag.median",
+     "expected": 0
+    },
+    {
+     "path": "evaluation.leadLag.early",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.leadLag.onTime",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.trades.0.grossReturn",
+     "expected": 0.017857142857142856,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.0.netReturn",
+     "expected": -0.0021428571428571443,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.1.netReturn",
+     "expected": 0.08,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.2.netReturn",
+     "expected": 0.08,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.cumulativeNetReturn",
+     "expected": 0.15785714285714286,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.maxDrawdown",
+     "expected": 0.0021428571428571443,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.calibration.0.count",
+     "expected": 0
+    },
+    {
+     "path": "evaluation.calibration.0.meanProbability",
+     "expected": null
+    },
+    {
+     "path": "evaluation.calibration.1.count",
+     "expected": 4
+    },
+    {
+     "path": "evaluation.calibration.1.meanProbability",
+     "expected": 0.675,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.calibration.1.observedFrequency",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.byRegime.calm.signals",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.byRegime.calm.turningPoints",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.byRegime.calm.netReturn.mean",
+     "expected": 0.038928571428571423,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.byRegime.busy.signals",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.byRegime.busy.recall",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "686260cb834fb6c2aac82aa1bf7f236e3ddf8c5c48577c2dc9556d321c73af17",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+     "prices": "caller_declared_price_units",
+     "bars": "index",
+     "returns": "fraction",
+     "probability": "unitless_0_1",
+     "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+     "minimumMove": 0.1,
+     "priorBars": 2,
+     "horizonBars": 2,
+     "labelUsableFrom": "confirmationBar",
+     "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+     "featureLeakageBars": [],
+     "overlappingTargetWindows": 0,
+     "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "computed_provisional",
+    "labels": [
+     {
+      "bar": 3,
+      "direction": "bottom",
+      "confirmationBar": 4,
+      "targetWindow": [
+       1,
+       5
+      ]
+     },
+     {
+      "bar": 4,
+      "direction": "top",
+      "confirmationBar": 6,
+      "targetWindow": [
+       2,
+       6
+      ]
+     },
+     {
+      "bar": 11,
+      "direction": "top",
+      "confirmationBar": 13,
+      "targetWindow": [
+       9,
+       13
+      ]
+     },
+     {
+      "bar": 13,
+      "direction": "bottom",
+      "confirmationBar": 15,
+      "targetWindow": [
+       11,
+       15
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 2
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 0
+     }
+    ],
+    "trainingBaseRate": {
+     "bars": 2,
+     "top": 0.0,
+     "bottom": 0.5
+    },
+    "abstainedBars": 0,
+    "scoredBars": 4,
+    "evaluation": {
+     "threshold": 0.6,
+     "overall": {
+      "signals": 3,
+      "turningPoints": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "missedReversals": 0,
+      "completeTrades": 3,
+      "incompleteTrades": 0,
+      "netReturn": {
+       "count": 3,
+       "mean": 0.05261904761904762,
+       "standardError": 0.02738095238095238
+      },
+      "cumulativeNetReturn": 0.15785714285714286,
+      "maxDrawdown": 0.002142857142857143
+     },
+     "byRegime": {
+      "busy": {
+       "signals": 1,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 1,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 1,
+        "mean": 0.08,
+        "standardError": null
+       },
+       "cumulativeNetReturn": 0.08,
+       "maxDrawdown": 0.0
+      },
+      "calm": {
+       "signals": 2,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 2,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 2,
+        "mean": 0.03892857142857143,
+        "standardError": 0.04107142857142857
+       },
+       "cumulativeNetReturn": 0.07785714285714286,
+       "maxDrawdown": 0.002142857142857143
+      }
+     },
+     "brierScore": 0.1775,
+     "baselines": {
+      "trainingBaseRateBrier": 0.375,
+      "noSignal": {
+       "signals": 0,
+       "recall": 0,
+       "missedReversals": 2,
+       "netReturn": 0
+      }
+     },
+     "calibration": [
+      {
+       "lower": 0.0,
+       "upper": 0.5,
+       "count": 0,
+       "meanProbability": null,
+       "observedFrequency": null
+      },
+      {
+       "lower": 0.5,
+       "upper": 1.0,
+       "count": 4,
+       "meanProbability": 0.675,
+       "observedFrequency": 0.5
+      }
+     ],
+     "leadLag": {
+      "values": [
+       -1,
+       0,
+       0
+      ],
+      "median": 0,
+      "early": 1,
+      "onTime": 2,
+      "late": 0
+     },
+     "trades": [
+      {
+       "signalBar": 10,
+       "direction": "top",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 10,
+       "exitBar": 12,
+       "matched": true,
+       "grossReturn": 0.017857142857142856,
+       "netReturn": -0.002142857142857143
+      },
+      {
+       "signalBar": 11,
+       "direction": "top",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 11,
+       "exitBar": 13,
+       "matched": true,
+       "grossReturn": 0.1,
+       "netReturn": 0.08
+      },
+      {
+       "signalBar": 13,
+       "direction": "bottom",
+       "status": "complete",
+       "regime": "busy",
+       "entryBar": 13,
+       "exitBar": 15,
+       "matched": true,
+       "grossReturn": 0.1,
+       "netReturn": 0.08
+      }
+     ]
+    },
+    "limitations": [
+     "Evaluates supplied probabilities; no predictive model or market utility is claimed",
+     "Synthetic/caller data only; regime labels are caller-declared",
+     "Full GF-M54 experiment not_run; complete-workload proof unsupported"
+    ],
+    "resolvedWindow": {
+     "firstBar": 2,
+     "lastBar": 13,
+     "unresolvedBarsByPartition": {
+      "train": 2,
+      "test": 0
+     }
+    }
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "middle_of_two_values",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     null,
+     null,
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Two signals match: one day early and on time. The middle of -1 and 0 is -0.5. The bottom of day 13 has no signal.",
+   "checks": [
+    {
+     "path": "evaluation.leadLag.median",
+     "expected": -0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.leadLag.early",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.leadLag.onTime",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 1.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.missedReversals",
+     "expected": 1
+    },
+    {
+     "path": "abstainedBars",
+     "expected": 2
+    },
+    {
+     "path": "scoredBars",
+     "expected": 2
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "11e497c4d8d753ef63d617476db4f959ee68d1770dfe5ab52bf58d057a3a09d5",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+     "prices": "caller_declared_price_units",
+     "bars": "index",
+     "returns": "fraction",
+     "probability": "unitless_0_1",
+     "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+     "minimumMove": 0.1,
+     "priorBars": 2,
+     "horizonBars": 2,
+     "labelUsableFrom": "confirmationBar",
+     "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+     "featureLeakageBars": [],
+     "overlappingTargetWindows": 0,
+     "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "computed_provisional",
+    "labels": [
+     {
+      "bar": 3,
+      "direction": "bottom",
+      "confirmationBar": 4,
+      "targetWindow": [
+       1,
+       5
+      ]
+     },
+     {
+      "bar": 4,
+      "direction": "top",
+      "confirmationBar": 6,
+      "targetWindow": [
+       2,
+       6
+      ]
+     },
+     {
+      "bar": 11,
+      "direction": "top",
+      "confirmationBar": 13,
+      "targetWindow": [
+       9,
+       13
+      ]
+     },
+     {
+      "bar": 13,
+      "direction": "bottom",
+      "confirmationBar": 15,
+      "targetWindow": [
+       11,
+       15
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 2
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 0
+     }
+    ],
+    "trainingBaseRate": {
+     "bars": 2,
+     "top": 0.0,
+     "bottom": 0.5
+    },
+    "abstainedBars": 2,
+    "scoredBars": 2,
+    "evaluation": {
+     "threshold": 0.6,
+     "overall": {
+      "signals": 2,
+      "turningPoints": 2,
+      "precision": 1.0,
+      "recall": 0.5,
+      "missedReversals": 1,
+      "completeTrades": 2,
+      "incompleteTrades": 0,
+      "netReturn": {
+       "count": 2,
+       "mean": 0.03892857142857143,
+       "standardError": 0.04107142857142857
+      },
+      "cumulativeNetReturn": 0.07785714285714286,
+      "maxDrawdown": 0.002142857142857143
+     },
+     "byRegime": {
+      "busy": {
+       "signals": 0,
+       "turningPoints": 1,
+       "precision": null,
+       "recall": 0.0,
+       "missedReversals": 1,
+       "completeTrades": 0,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 0,
+        "mean": null,
+        "standardError": null
+       },
+       "cumulativeNetReturn": 0,
+       "maxDrawdown": 0.0
+      },
+      "calm": {
+       "signals": 2,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 2,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 2,
+        "mean": 0.03892857142857143,
+        "standardError": 0.04107142857142857
+       },
+       "cumulativeNetReturn": 0.07785714285714286,
+       "maxDrawdown": 0.002142857142857143
+      }
+     },
+     "brierScore": 0.185,
+     "baselines": {
+      "trainingBaseRateBrier": 0.5,
+      "noSignal": {
+       "signals": 0,
+       "recall": 0,
+       "missedReversals": 2,
+       "netReturn": 0
+      }
+     },
+     "calibration": [
+      {
+       "lower": 0.0,
+       "upper": 0.5,
+       "count": 0,
+       "meanProbability": null,
+       "observedFrequency": null
+      },
+      {
+       "lower": 0.5,
+       "upper": 1.0,
+       "count": 2,
+       "meanProbability": 0.75,
+       "observedFrequency": 0.5
+      }
+     ],
+     "leadLag": {
+      "values": [
+       -1,
+       0
+      ],
+      "median": -0.5,
+      "early": 1,
+      "onTime": 1,
+      "late": 0
+     },
+     "trades": [
+      {
+       "signalBar": 10,
+       "direction": "top",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 10,
+       "exitBar": 12,
+       "matched": true,
+       "grossReturn": 0.017857142857142856,
+       "netReturn": -0.002142857142857143
+      },
+      {
+       "signalBar": 11,
+       "direction": "top",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 11,
+       "exitBar": 13,
+       "matched": true,
+       "grossReturn": 0.1,
+       "netReturn": 0.08
+      }
+     ]
+    },
+    "limitations": [
+     "Evaluates supplied probabilities; no predictive model or market utility is claimed",
+     "Synthetic/caller data only; regime labels are caller-declared",
+     "Full GF-M54 experiment not_run; complete-workload proof unsupported"
+    ],
+    "resolvedWindow": {
+     "firstBar": 2,
+     "lastBar": 13,
+     "unresolvedBarsByPartition": {
+      "train": 2,
+      "test": 0
+     }
+    }
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_false_alarm_and_a_missed_turn",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "bottom",
+      "probability": "0.8"
+     },
+     null,
+     null,
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The bottom of day 13 is three days after the first signal and only one day is allowed. 112 to 110 up loses 1/56, and costs 0.02. The top of day 11 is missed. Scores: 0.64 and 0.09. Baseline: 0.25 twice.",
+   "checks": [
+    {
+     "path": "evaluation.overall.precision",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.recall",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.overall.missedReversals",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.trades.0.matched",
+     "expected": false
+    },
+    {
+     "path": "evaluation.trades.0.netReturn",
+     "expected": -0.03785714285714285,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.brierScore",
+     "expected": 0.365,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.baselines.trainingBaseRateBrier",
+     "expected": 0.25,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.baselines.noSignal.missedReversals",
+     "expected": 2
+    },
+    {
+     "path": "evaluation.leadLag.values.0",
+     "expected": 0
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "a7ee9c8eb5a7d01cd8a1f4e036691dee504dc5b725755bce1a9e60f2fc5cbb09",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+     "prices": "caller_declared_price_units",
+     "bars": "index",
+     "returns": "fraction",
+     "probability": "unitless_0_1",
+     "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+     "minimumMove": 0.1,
+     "priorBars": 2,
+     "horizonBars": 2,
+     "labelUsableFrom": "confirmationBar",
+     "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+     "featureLeakageBars": [],
+     "overlappingTargetWindows": 0,
+     "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "computed_provisional",
+    "labels": [
+     {
+      "bar": 3,
+      "direction": "bottom",
+      "confirmationBar": 4,
+      "targetWindow": [
+       1,
+       5
+      ]
+     },
+     {
+      "bar": 4,
+      "direction": "top",
+      "confirmationBar": 6,
+      "targetWindow": [
+       2,
+       6
+      ]
+     },
+     {
+      "bar": 11,
+      "direction": "top",
+      "confirmationBar": 13,
+      "targetWindow": [
+       9,
+       13
+      ]
+     },
+     {
+      "bar": 13,
+      "direction": "bottom",
+      "confirmationBar": 15,
+      "targetWindow": [
+       11,
+       15
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 2
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 0
+     }
+    ],
+    "trainingBaseRate": {
+     "bars": 2,
+     "top": 0.0,
+     "bottom": 0.5
+    },
+    "abstainedBars": 2,
+    "scoredBars": 2,
+    "evaluation": {
+     "threshold": 0.6,
+     "overall": {
+      "signals": 2,
+      "turningPoints": 2,
+      "precision": 0.5,
+      "recall": 0.5,
+      "missedReversals": 1,
+      "completeTrades": 2,
+      "incompleteTrades": 0,
+      "netReturn": {
+       "count": 2,
+       "mean": 0.02107142857142857,
+       "standardError": 0.05892857142857143
+      },
+      "cumulativeNetReturn": 0.04214285714285714,
+      "maxDrawdown": 0.03785714285714286
+     },
+     "byRegime": {
+      "busy": {
+       "signals": 1,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 1,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 1,
+        "mean": 0.08,
+        "standardError": null
+       },
+       "cumulativeNetReturn": 0.08,
+       "maxDrawdown": 0.0
+      },
+      "calm": {
+       "signals": 1,
+       "turningPoints": 1,
+       "precision": 0.0,
+       "recall": 0.0,
+       "missedReversals": 1,
+       "completeTrades": 1,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 1,
+        "mean": -0.03785714285714286,
+        "standardError": null
+       },
+       "cumulativeNetReturn": -0.03785714285714286,
+       "maxDrawdown": 0.03785714285714286
+      }
+     },
+     "brierScore": 0.365,
+     "baselines": {
+      "trainingBaseRateBrier": 0.25,
+      "noSignal": {
+       "signals": 0,
+       "recall": 0,
+       "missedReversals": 2,
+       "netReturn": 0
+      }
+     },
+     "calibration": [
+      {
+       "lower": 0.0,
+       "upper": 0.5,
+       "count": 0,
+       "meanProbability": null,
+       "observedFrequency": null
+      },
+      {
+       "lower": 0.5,
+       "upper": 1.0,
+       "count": 2,
+       "meanProbability": 0.75,
+       "observedFrequency": 0.5
+      }
+     ],
+     "leadLag": {
+      "values": [
+       0
+      ],
+      "median": 0,
+      "early": 0,
+      "onTime": 1,
+      "late": 0
+     },
+     "trades": [
+      {
+       "signalBar": 10,
+       "direction": "bottom",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 10,
+       "exitBar": 12,
+       "matched": false,
+       "grossReturn": -0.017857142857142856,
+       "netReturn": -0.03785714285714286
+      },
+      {
+       "signalBar": 13,
+       "direction": "bottom",
+       "status": "complete",
+       "regime": "busy",
+       "entryBar": 13,
+       "exitBar": 15,
+       "matched": true,
+       "grossReturn": 0.1,
+       "netReturn": 0.08
+      }
+     ]
+    },
+    "limitations": [
+     "Evaluates supplied probabilities; no predictive model or market utility is claimed",
+     "Synthetic/caller data only; regime labels are caller-declared",
+     "Full GF-M54 experiment not_run; complete-workload proof unsupported"
+    ],
+    "resolvedWindow": {
+     "firstBar": 2,
+     "lastBar": 13,
+     "unresolvedBarsByPartition": {
+      "train": 2,
+      "test": 0
+     }
+    }
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_later_entry",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     null,
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 1,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "One day later: 110 to 112 down loses 2/110 and costs 0.02. The trade of day 13 would end on day 16, after the last price.",
+   "checks": [
+    {
+     "path": "evaluation.trades.0.entryBar",
+     "expected": 12
+    },
+    {
+     "path": "evaluation.trades.0.exitBar",
+     "expected": 14
+    },
+    {
+     "path": "evaluation.trades.0.netReturn",
+     "expected": -0.03818181818181818,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "evaluation.trades.1.status",
+     "expected": "incomplete_beyond_series"
+    },
+    {
+     "path": "evaluation.overall.completeTrades",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.overall.incompleteTrades",
+     "expected": 1
+    },
+    {
+     "path": "evaluation.overall.netReturn.standardError",
+     "expected": null
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "e3ca96000696c6e6d1df53f7cb56d1ec188abd532ed32dc82b4d9ab9f540d868",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+     "prices": "caller_declared_price_units",
+     "bars": "index",
+     "returns": "fraction",
+     "probability": "unitless_0_1",
+     "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+     "minimumMove": 0.1,
+     "priorBars": 2,
+     "horizonBars": 2,
+     "labelUsableFrom": "confirmationBar",
+     "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+     "featureLeakageBars": [],
+     "overlappingTargetWindows": 0,
+     "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "computed_provisional",
+    "labels": [
+     {
+      "bar": 3,
+      "direction": "bottom",
+      "confirmationBar": 4,
+      "targetWindow": [
+       1,
+       5
+      ]
+     },
+     {
+      "bar": 4,
+      "direction": "top",
+      "confirmationBar": 6,
+      "targetWindow": [
+       2,
+       6
+      ]
+     },
+     {
+      "bar": 11,
+      "direction": "top",
+      "confirmationBar": 13,
+      "targetWindow": [
+       9,
+       13
+      ]
+     },
+     {
+      "bar": 13,
+      "direction": "bottom",
+      "confirmationBar": 15,
+      "targetWindow": [
+       11,
+       15
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 2
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 0
+     }
+    ],
+    "trainingBaseRate": {
+     "bars": 2,
+     "top": 0.0,
+     "bottom": 0.5
+    },
+    "abstainedBars": 2,
+    "scoredBars": 2,
+    "evaluation": {
+     "threshold": 0.6,
+     "overall": {
+      "signals": 2,
+      "turningPoints": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "missedReversals": 0,
+      "completeTrades": 1,
+      "incompleteTrades": 1,
+      "netReturn": {
+       "count": 1,
+       "mean": -0.038181818181818185,
+       "standardError": null
+      },
+      "cumulativeNetReturn": -0.038181818181818185,
+      "maxDrawdown": 0.038181818181818185
+     },
+     "byRegime": {
+      "busy": {
+       "signals": 1,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 0,
+       "incompleteTrades": 1,
+       "netReturn": {
+        "count": 0,
+        "mean": null,
+        "standardError": null
+       },
+       "cumulativeNetReturn": 0,
+       "maxDrawdown": 0.0
+      },
+      "calm": {
+       "signals": 1,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 1,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 1,
+        "mean": -0.038181818181818185,
+        "standardError": null
+       },
+       "cumulativeNetReturn": -0.038181818181818185,
+       "maxDrawdown": 0.038181818181818185
+      }
+     },
+     "brierScore": 0.05,
+     "baselines": {
+      "trainingBaseRateBrier": 0.625,
+      "noSignal": {
+       "signals": 0,
+       "recall": 0,
+       "missedReversals": 2,
+       "netReturn": 0
+      }
+     },
+     "calibration": [
+      {
+       "lower": 0.0,
+       "upper": 0.5,
+       "count": 0,
+       "meanProbability": null,
+       "observedFrequency": null
+      },
+      {
+       "lower": 0.5,
+       "upper": 1.0,
+       "count": 2,
+       "meanProbability": 0.8,
+       "observedFrequency": 1.0
+      }
+     ],
+     "leadLag": {
+      "values": [
+       0,
+       0
+      ],
+      "median": 0.0,
+      "early": 0,
+      "onTime": 2,
+      "late": 0
+     },
+     "trades": [
+      {
+       "signalBar": 11,
+       "direction": "top",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 12,
+       "exitBar": 14,
+       "matched": true,
+       "grossReturn": -0.01818181818181818,
+       "netReturn": -0.038181818181818185
+      },
+      {
+       "signalBar": 13,
+       "direction": "bottom",
+       "status": "incomplete_beyond_series",
+       "regime": "busy"
+      }
+     ]
+    },
+    "limitations": [
+     "Evaluates supplied probabilities; no predictive model or market utility is claimed",
+     "Synthetic/caller data only; regime labels are caller-declared",
+     "Full GF-M54 experiment not_run; complete-workload proof unsupported"
+    ],
+    "resolvedWindow": {
+     "firstBar": 2,
+     "lastBar": 13,
+     "unresolvedBarsByPartition": {
+      "train": 2,
+      "test": 0
+     }
+    }
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "no_signal_in_the_test_period",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing can be scored. The rates of the training period stay.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "abstained_insufficient_data"
+    },
+    {
+     "path": "abstainedBars",
+     "expected": 4
+    },
+    {
+     "path": "evaluation",
+     "expected": null
+    },
+    {
+     "path": "trainingBaseRate.bars",
+     "expected": 2
+    },
+    {
+     "path": "trainingBaseRate.top",
+     "expected": 0.0,
+     "absoluteTolerance": 1e-12
+    },
+    {
+     "path": "trainingBaseRate.bottom",
+     "expected": 0.5,
+     "absoluteTolerance": 1e-12
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "0b73364b1f3144e955a61d43c123b8cde3b832236db5be81334e0dfabb69dae6",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+     "prices": "caller_declared_price_units",
+     "bars": "index",
+     "returns": "fraction",
+     "probability": "unitless_0_1",
+     "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+     "minimumMove": 0.1,
+     "priorBars": 2,
+     "horizonBars": 2,
+     "labelUsableFrom": "confirmationBar",
+     "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+     "featureLeakageBars": [],
+     "overlappingTargetWindows": 0,
+     "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "abstained_insufficient_data",
+    "abstainedBars": 4,
+    "trainingBaseRate": {
+     "bars": 2,
+     "top": 0.0,
+     "bottom": 0.5
+    },
+    "evaluation": null,
+    "resolvedWindow": {
+     "firstBar": 2,
+     "lastBar": 13,
+     "unresolvedBarsByPartition": {
+      "train": 2,
+      "test": 0
+     }
+    }
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "no_training_day_with_an_outcome",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 3
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Only day 2 has two earlier days, and its outcome is known on day 4, after training. There is no rate and no baseline.",
+   "checks": [
+    {
+     "path": "trainingBaseRate",
+     "expected": null
+    },
+    {
+     "path": "evaluation.baselines.trainingBaseRateBrier",
+     "expected": null
+    },
+    {
+     "path": "evaluation.brierScore",
+     "expected": 0.1775,
+     "absoluteTolerance": 1e-12
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "6529353bfd48eb0c472f9037849fb542fbd2f456e8ed06213abde270c0377182",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+     "prices": "caller_declared_price_units",
+     "bars": "index",
+     "returns": "fraction",
+     "probability": "unitless_0_1",
+     "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+     "minimumMove": 0.1,
+     "priorBars": 2,
+     "horizonBars": 2,
+     "labelUsableFrom": "confirmationBar",
+     "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+     "featureLeakageBars": [],
+     "overlappingTargetWindows": 0,
+     "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "computed_provisional",
+    "labels": [
+     {
+      "bar": 3,
+      "direction": "bottom",
+      "confirmationBar": 4,
+      "targetWindow": [
+       1,
+       5
+      ]
+     },
+     {
+      "bar": 4,
+      "direction": "top",
+      "confirmationBar": 6,
+      "targetWindow": [
+       2,
+       6
+      ]
+     },
+     {
+      "bar": 11,
+      "direction": "top",
+      "confirmationBar": 13,
+      "targetWindow": [
+       9,
+       13
+      ]
+     },
+     {
+      "bar": 13,
+      "direction": "bottom",
+      "confirmationBar": 15,
+      "targetWindow": [
+       11,
+       15
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 3,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 1,
+      "unresolvedBars": 2
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14,
+      "purgedBars": 0,
+      "embargoedBars": 0,
+      "usableBars": 4,
+      "unresolvedBars": 0
+     }
+    ],
+    "trainingBaseRate": null,
+    "abstainedBars": 0,
+    "scoredBars": 4,
+    "evaluation": {
+     "threshold": 0.6,
+     "overall": {
+      "signals": 3,
+      "turningPoints": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "missedReversals": 0,
+      "completeTrades": 3,
+      "incompleteTrades": 0,
+      "netReturn": {
+       "count": 3,
+       "mean": 0.05261904761904762,
+       "standardError": 0.02738095238095238
+      },
+      "cumulativeNetReturn": 0.15785714285714286,
+      "maxDrawdown": 0.002142857142857143
+     },
+     "byRegime": {
+      "busy": {
+       "signals": 1,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 1,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 1,
+        "mean": 0.08,
+        "standardError": null
+       },
+       "cumulativeNetReturn": 0.08,
+       "maxDrawdown": 0.0
+      },
+      "calm": {
+       "signals": 2,
+       "turningPoints": 1,
+       "precision": 1.0,
+       "recall": 1.0,
+       "missedReversals": 0,
+       "completeTrades": 2,
+       "incompleteTrades": 0,
+       "netReturn": {
+        "count": 2,
+        "mean": 0.03892857142857143,
+        "standardError": 0.04107142857142857
+       },
+       "cumulativeNetReturn": 0.07785714285714286,
+       "maxDrawdown": 0.002142857142857143
+      }
+     },
+     "brierScore": 0.1775,
+     "baselines": {
+      "trainingBaseRateBrier": null,
+      "noSignal": {
+       "signals": 0,
+       "recall": 0,
+       "missedReversals": 2,
+       "netReturn": 0
+      }
+     },
+     "calibration": [
+      {
+       "lower": 0.0,
+       "upper": 0.5,
+       "count": 0,
+       "meanProbability": null,
+       "observedFrequency": null
+      },
+      {
+       "lower": 0.5,
+       "upper": 1.0,
+       "count": 4,
+       "meanProbability": 0.675,
+       "observedFrequency": 0.5
+      }
+     ],
+     "leadLag": {
+      "values": [
+       -1,
+       0,
+       0
+      ],
+      "median": 0,
+      "early": 1,
+      "onTime": 2,
+      "late": 0
+     },
+     "trades": [
+      {
+       "signalBar": 10,
+       "direction": "top",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 10,
+       "exitBar": 12,
+       "matched": true,
+       "grossReturn": 0.017857142857142856,
+       "netReturn": -0.002142857142857143
+      },
+      {
+       "signalBar": 11,
+       "direction": "top",
+       "status": "complete",
+       "regime": "calm",
+       "entryBar": 11,
+       "exitBar": 13,
+       "matched": true,
+       "grossReturn": 0.1,
+       "netReturn": 0.08
+      },
+      {
+       "signalBar": 13,
+       "direction": "bottom",
+       "status": "complete",
+       "regime": "busy",
+       "entryBar": 13,
+       "exitBar": 15,
+       "matched": true,
+       "grossReturn": 0.1,
+       "netReturn": 0.08
+      }
+     ]
+    },
+    "limitations": [
+     "Evaluates supplied probabilities; no predictive model or market utility is claimed",
+     "Synthetic/caller data only; regime labels are caller-declared",
+     "Full GF-M54 experiment not_run; complete-workload proof unsupported"
+    ],
+    "resolvedWindow": {
+     "firstBar": 2,
+     "lastBar": 13,
+     "unresolvedBarsByPartition": {
+      "train": 2,
+      "test": 0
+     }
+    }
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "no_test_day_with_an_outcome",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 14,
+      "end": 16
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "The outcome of day 14 is known on day 16, after the last price.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable_no_resolved_bars"
+    },
+    {
+     "path": "trainingBaseRate",
+     "expected": null
+    },
+    {
+     "path": "evaluation",
+     "expected": null
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "6f9197cbade4d0c033974e741c227c0c840f8a69e047ccd58de466640d8b8867",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+     "prices": "caller_declared_price_units",
+     "bars": "index",
+     "returns": "fraction",
+     "probability": "unitless_0_1",
+     "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+     "minimumMove": 0.1,
+     "priorBars": 2,
+     "horizonBars": 2,
+     "labelUsableFrom": "confirmationBar",
+     "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+     "featureLeakageBars": [],
+     "overlappingTargetWindows": 0,
+     "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "unavailable_no_resolved_bars",
+    "trainingBaseRate": null,
+    "evaluation": null,
+    "resolvedWindow": {
+     "firstBar": 2,
+     "lastBar": 13,
+     "unresolvedBarsByPartition": {
+      "train": 2,
+      "test": 2
+     }
+    }
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "training_and_test_share_a_day",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 11
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Day 10 is in both.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "PARTITION_OVERLAP"
+    }
+   ],
+   "observed": {
+    "errorCode": "PARTITION_OVERLAP",
+    "field": "partitions"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "one_signal_too_few",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "There are 16 prices and 15 signals.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "SIGNAL_DIMENSION"
+    }
+   ],
+   "observed": {
+    "errorCode": "SIGNAL_DIMENSION",
+    "field": "signals"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "prices": [
+     "113",
+     "112",
+     "111",
+     "110",
+     "121",
+     "120",
+     "108.9",
+     "109",
+     "110",
+     "111",
+     "112",
+     "120",
+     "110",
+     "108",
+     "112",
+     "118.8"
+    ],
+    "regimes": [
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "calm",
+     "busy",
+     "busy",
+     "busy",
+     "busy"
+    ],
+    "event": {
+     "minimumMove": "0.1",
+     "priorBars": 2,
+     "horizonBars": 2
+    },
+    "features": {
+     "lookbackBars": 2
+    },
+    "partitions": [
+     {
+      "id": "train",
+      "role": "train",
+      "start": 0,
+      "end": 6
+     },
+     {
+      "id": "test",
+      "role": "test",
+      "start": 10,
+      "end": 14
+     }
+    ],
+    "embargoBars": 0,
+    "signals": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "direction": "top",
+      "probability": "0.6"
+     },
+     {
+      "direction": "top",
+      "probability": "0.9"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.5"
+     },
+     {
+      "direction": "bottom",
+      "probability": "0.7"
+     },
+     null,
+     null
+    ],
+    "evaluation": {
+     "threshold": "0.6",
+     "matchToleranceBars": 1,
+     "signalDelayBars": 0,
+     "costPerTrade": "0.01",
+     "calibrationBins": 2
+    },
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ],
+   "observed": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "7f30bc7779735c94782ded4cc41c7a8549801e69876ac0a2ca5d4ec67e0a966d",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "blocked",
+    "code": "UNSUPPORTED_CAPABILITY"
+   },
+   "inputUnchanged": true
+  }
+ ],
+ "limitations": [
+  "Numerical reference only; full GF-M experiment not_run",
+  "No regulatory, API availability or complete-workload proof acceptance"
+ ]
+}

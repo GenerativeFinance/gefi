@@ -1,0 +1,1345 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-value-low-vol-screener",
+  "experimentId": "GF-M69",
+  "issue": 181,
+  "owner": "Unassigned, pending #1255",
+  "prohibitedUses": [
+    "Investment advice, order placement, live trading or a claim of future returns."
+  ],
+  "dataRequirement": "none",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/value_low_vol_120.py",
+    "sha256": "e1a2444794e4d5172d22061d18a7ffbaf149b04397687e5bd2390148398939e6",
+    "version": "value-low-vol-1.2.0",
+    "modelVersionId": "value-low-vol-1_2_0",
+    "module": "gefi_quant.value_low_vol_120",
+    "entry": "gefi_quant.value_low_vol_120.value_low_vol_screen",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/directional_common.py",
+        "sha256": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/value_low_vol.py",
+        "sha256": "d160bed7f965b6b24b6690eef640c1ab7b7624b1423659f46413f07f69b6f481"
+      }
+    ]
+  },
+  "evidence": {
+    "revised": {
+      "experimentStatus": "not_run",
+      "scope": "Two rankings of supplied companies on one date: by book value against market value, and by how much the price moved. The accounts are the newest that were published by then, equal values share a place, and no result depends on a name.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_value_low_vol_120.py",
+          "sha256": "6f8047f817dce001b9bbe5a43256f9022949a3d0729cc82dff9ad6c80a4e3b63"
+        }
+      ],
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version."
+    },
+    "independentInputs": {
+      "path": "services/quant-engine/tests/reference_studies/value-low-vol-120-2026-12-29-inputs.json",
+      "sha256": "2b444aa47850249cc93846f5507c197f47e1d72ab55d0eb32b327eea41a60972"
+    },
+    "productAvailability": "planned"
+  },
+  "capability": "deterministic",
+  "operationScope": "one_date_two_screens_no_forecast_no_portfolio_no_orders",
+  "units": {
+    "money": "Book value and market value are whole or exact numbers of currency minor units. A price is a decimal number of minor units for one share.",
+    "bookToPrice": "Book value divided by market value, as an exact fraction and with 12 decimal places. 0.5 means that the books show half of what the market pays.",
+    "volatility": "Yearly price movement, as a decimal (0.2) and in percent (20), both with 12 decimal places.",
+    "splitRatio": "New shares for one old share: 2 is a split of one share into two, 0.1 a consolidation of ten shares into one.",
+    "places": "A place is 1 plus the number of better companies, so equal values share a place."
+  },
+  "horizon": {
+    "accounts": "Accounts count if they were published by asOf. The last period that ended is used, in its last publication. If it ended more than maxFilingAgeDays before, there is no value, and no older period stands in for it.",
+    "prices": "Closes up to asOf count. Each is divided by the splits that took effect after it and by asOf. The last one is used however old it is. If it is older than maxPriceAgeDays, the company is marked stale.",
+    "movement": "The last lookbackReturns price changes by asOf. Days between closes must fit the frequency: 1 to 5 daily, 5 to 10 weekly, 26 to 35 monthly.",
+    "impliedMovement": "One quote for each company, observed by asOf and at most maxQuoteAgeDays before, with a tenor within tenorToleranceDays of targetTenorDays."
+  },
+  "rounding": {
+    "exact": "Shares, prices, market values and book-to-price are exact fractions, and companies are compared by value without rounding.",
+    "movement": "Logarithms and the square root have 40 digits. The movement is reported with 12 decimal places, rounded half to even, and compared as reported.",
+    "selection": "The wanted number is selectionFraction times the eligible companies, rounded up. Every place up to that number is selected, so equal companies are selected together and selected can be larger than wanted."
+  },
+  "missingValues": {
+    "value": "A company without published accounts, with old accounts, accounts in another currency, no price, or a book value of zero or less has no value, no place and a reason in valueStatus. It is never shown as cheap.",
+    "movement": "A company with too few prices, with gaps, or without a fitting quote has no place in the second screen and a reason in lowVolStatus. Realised movement never stands in for a missing quote.",
+    "agreement": "A company that misses either screen is not_comparable.",
+    "inputs": "Two filings with the same period and publication date, two splits on one day, closes out of order and missing fields are errors, never filled. What is dated after asOf cannot cause the first two."
+  },
+  "permittedUse": [
+    "Compare two simple screens of supplied companies on one date, for research and review."
+  ],
+  "limitations": [
+    "Two rankings of supplied companies on one date: by book value against market value, and by how much the price moved. The accounts are the newest that were published by then, equal values share a place, and no result depends on a name.",
+    "Selecting equal companies together is a rule of this version, not a decision of the owner. Earlier versions let the name decide.",
+    "A low movement can come from a price that hardly ever trades. A price that never changes has the movement 0 and the best place.",
+    "A split is the only corporate action. Dividends, spin-offs and share issues after the shares were counted are not adjusted for.",
+    "Accounts, prices, splits and quotes are supplied, and nobody checked their source. The model reads no market.",
+    "The comparison of screens over time and the exposure analysis belong to earlier versions and are not covered.",
+    "Neither screen says that a company will earn more than another one.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "proof": "unsupported_complete_workload",
+  "runtimeValidation": [
+    "Closed schemas define shapes. The producer enforces real dates, that nothing is published before its period ends or its shares are counted, matching frequency and periods, one currency for prices, unique names and closes in date order."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "ASSURANCE_POLICY",
+      "DECIMAL_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_DECIMAL",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT"
+    ],
+    "screenCodes": [
+      "AMBIGUOUS_FILING",
+      "ANNUALISATION_MISMATCH",
+      "CURRENCY_MISMATCH",
+      "DUPLICATE_CORPORATE_ACTION",
+      "DUPLICATE_ID",
+      "FILING_DATES",
+      "INVALID_FREQUENCY",
+      "INVALID_LIST",
+      "INVALID_SPLIT_RATIO",
+      "INVALID_VOLATILITY",
+      "NONPOSITIVE_PRICE",
+      "NONPOSITIVE_SHARES",
+      "PRICE_BASIS",
+      "PRICE_DATES_ORDER",
+      "SECURITIES",
+      "SELECTION_FRACTION",
+      "VOLATILITY_SOURCE"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "asOf",
+      "currency",
+      "priceBasis",
+      "maxFilingAgeDays",
+      "maxPriceAgeDays",
+      "returnFrequency",
+      "annualisationPeriods",
+      "lookbackReturns",
+      "volatilitySource",
+      "impliedVolatility",
+      "selectionFraction",
+      "securities",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "asOf": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "priceBasis": {
+        "const": "as_traded"
+      },
+      "maxFilingAgeDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3650
+      },
+      "maxPriceAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3660
+      },
+      "returnFrequency": {
+        "enum": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      "annualisationPeriods": {
+        "enum": [
+          12,
+          52,
+          252,
+          260,
+          365
+        ]
+      },
+      "lookbackReturns": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 2000
+      },
+      "volatilitySource": {
+        "enum": [
+          "realised",
+          "implied_if_available_else_unavailable"
+        ]
+      },
+      "impliedVolatility": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "targetTenorDays",
+          "tenorToleranceDays",
+          "maxQuoteAgeDays"
+        ],
+        "properties": {
+          "targetTenorDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "tenorToleranceDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "maxQuoteAgeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          }
+        }
+      },
+      "selectionFraction": {
+        "type": "string",
+        "pattern": "^(?!0(\\.0+)?$)(0(\\.[0-9]{1,12})?|1(\\.0{1,12})?)$"
+      },
+      "securities": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "currency",
+            "filings",
+            "corporateActions",
+            "closes",
+            "impliedVolatility"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "filings": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 5000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "publishedOn",
+                  "periodEnd",
+                  "currency",
+                  "bookEquityMinor",
+                  "sharesOutstanding",
+                  "sharesAsOf"
+                ],
+                "properties": {
+                  "publishedOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "periodEnd": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "bookEquityMinor": {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                  },
+                  "sharesOutstanding": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "sharesAsOf": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  }
+                }
+              }
+            },
+            "corporateActions": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 5000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "effectiveDate",
+                  "splitRatio"
+                ],
+                "properties": {
+                  "effectiveDate": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "splitRatio": {
+                    "type": "string",
+                    "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+                  }
+                }
+              }
+            },
+            "closes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 5000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "priceMinor"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "priceMinor": {
+                    "type": "string",
+                    "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+                  }
+                }
+              }
+            },
+            "impliedVolatility": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "observedOn",
+                    "tenorDays",
+                    "annualisedVol"
+                  ],
+                  "properties": {
+                    "observedOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "tenorDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3650
+                    },
+                    "annualisedVol": {
+                      "type": "string",
+                      "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M69"
+          },
+          "modelVersion": {
+            "const": "value-low-vol-1.2.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "asOf",
+          "currency",
+          "policy",
+          "units",
+          "screens",
+          "comparable",
+          "securities",
+          "staleSecurities",
+          "warnings"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M69"
+          },
+          "modelVersion": {
+            "const": "value-low-vol-1.2.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "filingSelection",
+              "filingAgeBasis",
+              "shareAdjustment",
+              "priceAdjustment",
+              "bookToPrice",
+              "realisedVolatility",
+              "ranking",
+              "selection",
+              "volatilitySource",
+              "returnFrequency",
+              "annualisationPeriods",
+              "lookbackReturns",
+              "selectionFraction",
+              "maxFilingAgeDays",
+              "maxPriceAgeDays"
+            ],
+            "properties": {
+              "filingSelection": {
+                "const": "last_periodEnd_then_last_publishedOn_among_filings_published_by_asOf"
+              },
+              "filingAgeBasis": {
+                "const": "asOf_minus_periodEnd_days"
+              },
+              "shareAdjustment": {
+                "const": "multiply_by_splitRatio_for_effectiveDate_in_(sharesAsOf,asOf]"
+              },
+              "priceAdjustment": {
+                "const": "as_traded_close_divided_by_splitRatio_for_effectiveDate_in_(closeDate,asOf]"
+              },
+              "bookToPrice": {
+                "const": "bookEquityMinor/(adjustedShares*adjustedPriceMinor); nonpositive book excluded, never ranked"
+              },
+              "realisedVolatility": {
+                "const": "sample_stdev_n_minus_1_of_log_returns_times_sqrt_annualisationPeriods"
+              },
+              "ranking": {
+                "const": "value: highest_bookToPrice_first; lowVolatility: lowest_first; equal values share a place, 1 plus the number of better ones"
+              },
+              "selection": {
+                "const": "every place up to ceil(selectionFraction*eligible), so equal values are selected together"
+              },
+              "volatilitySource": {
+                "enum": [
+                  "realised",
+                  "implied_if_available_else_unavailable"
+                ]
+              },
+              "returnFrequency": {
+                "enum": [
+                  "daily",
+                  "weekly",
+                  "monthly"
+                ]
+              },
+              "annualisationPeriods": {
+                "enum": [
+                  12,
+                  52,
+                  252,
+                  260,
+                  365
+                ]
+              },
+              "lookbackReturns": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 2000
+              },
+              "selectionFraction": {
+                "type": "string",
+                "pattern": "^(?!0(\\.0+)?$)(0(\\.[0-9]{1,12})?|1(\\.0{1,12})?)$"
+              },
+              "maxFilingAgeDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3650
+              },
+              "maxPriceAgeDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3660
+              }
+            }
+          },
+          "units": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bookToPrice",
+              "adjustedShares",
+              "adjustedPriceMinor",
+              "marketCapMinor",
+              "volatility"
+            ],
+            "properties": {
+              "bookToPrice": {
+                "const": "dimensionless exact ratio"
+              },
+              "adjustedShares": {
+                "const": "shares on asOf basis"
+              },
+              "adjustedPriceMinor": {
+                "const": "currency minor units per asOf-basis share"
+              },
+              "marketCapMinor": {
+                "const": "currency minor units"
+              },
+              "volatility": {
+                "const": "annualised decimal and percent"
+              }
+            }
+          },
+          "screens": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "lowVolatility"
+            ],
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "eligible",
+                  "wanted",
+                  "selected",
+                  "tieGroups",
+                  "excluded",
+                  "exclusionReasons"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "ranked",
+                      "unavailable_no_eligible_securities"
+                    ]
+                  },
+                  "eligible": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "wanted": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "selected": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "tieGroups": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 500,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 1000,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      }
+                    }
+                  },
+                  "excluded": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "exclusionReasons": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "no_published_filing": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "stale_filing": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "fx_required": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "missing_price": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "nonpositive_book_equity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      }
+                    }
+                  }
+                }
+              },
+              "lowVolatility": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "eligible",
+                  "wanted",
+                  "selected",
+                  "tieGroups",
+                  "excluded",
+                  "exclusionReasons"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "ranked",
+                      "unavailable_no_eligible_securities"
+                    ]
+                  },
+                  "eligible": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "wanted": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "selected": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "tieGroups": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 500,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 1000,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      }
+                    }
+                  },
+                  "excluded": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "exclusionReasons": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "insufficient_price_history": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "price_spacing_inconsistent_with_frequency": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "missing_implied_volatility": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "implied_quote_after_as_of": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "stale_implied_volatility": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "implied_tenor_mismatch": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "comparable": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "securities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "filing",
+                "shareAdjustmentFactor",
+                "adjustedShares",
+                "marketCapMinor",
+                "bookEquityMinor",
+                "bookToPrice",
+                "bookToPriceDecimal",
+                "valueStatus",
+                "filingsIgnoredPublishedAfterAsOf",
+                "adjustedPriceMinor",
+                "priceFreshness",
+                "realisedVolatility",
+                "impliedVolatility",
+                "screenVolatility",
+                "lowVolStatus",
+                "valueRank",
+                "valueSelected",
+                "lowVolRank",
+                "lowVolSelected",
+                "agreement"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "filing": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "publishedOn",
+                        "periodEnd",
+                        "sharesAsOf",
+                        "ageDays"
+                      ],
+                      "properties": {
+                        "publishedOn": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        "periodEnd": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        "sharesAsOf": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        "ageDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4000000
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "shareAdjustmentFactor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "adjustedShares": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "marketCapMinor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bookEquityMinor": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bookToPrice": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bookToPriceDecimal": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]+\\.[0-9]{12}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "valueStatus": {
+                  "enum": [
+                    "eligible",
+                    "no_published_filing",
+                    "stale_filing",
+                    "fx_required",
+                    "missing_price",
+                    "nonpositive_book_equity"
+                  ]
+                },
+                "filingsIgnoredPublishedAfterAsOf": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5000
+                },
+                "adjustedPriceMinor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceFreshness": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "newestPrice",
+                        "ageDays"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "fresh",
+                            "stale"
+                          ]
+                        },
+                        "newestPrice": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        "ageDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4000000
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "newestPrice",
+                        "ageDays"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "no_price"
+                        },
+                        "newestPrice": {
+                          "type": "null"
+                        },
+                        "ageDays": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "realisedVolatility": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "decimal",
+                        "percent",
+                        "returns",
+                        "windowStart"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "decimal": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{12}$"
+                        },
+                        "percent": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{12}$"
+                        },
+                        "returns": {
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 2000
+                        },
+                        "windowStart": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "decimal",
+                        "percent",
+                        "returns",
+                        "windowStart"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "insufficient_price_history",
+                            "price_spacing_inconsistent_with_frequency"
+                          ]
+                        },
+                        "decimal": {
+                          "type": "null"
+                        },
+                        "percent": {
+                          "type": "null"
+                        },
+                        "returns": {
+                          "type": "null"
+                        },
+                        "windowStart": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "impliedVolatility": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "decimal",
+                        "percent",
+                        "observedOn",
+                        "tenorDays"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "decimal": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{12}$"
+                        },
+                        "percent": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{12}$"
+                        },
+                        "observedOn": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        "tenorDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3650
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "decimal",
+                        "percent",
+                        "observedOn",
+                        "tenorDays"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "missing_implied_volatility",
+                            "implied_quote_after_as_of",
+                            "stale_implied_volatility",
+                            "implied_tenor_mismatch"
+                          ]
+                        },
+                        "decimal": {
+                          "type": "null"
+                        },
+                        "percent": {
+                          "type": "null"
+                        },
+                        "observedOn": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "tenorDays": {
+                          "oneOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 3650
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "screenVolatility": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "decimal",
+                        "percent"
+                      ],
+                      "properties": {
+                        "decimal": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{12}$"
+                        },
+                        "percent": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{12}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lowVolStatus": {
+                  "enum": [
+                    "eligible",
+                    "insufficient_price_history",
+                    "price_spacing_inconsistent_with_frequency",
+                    "missing_implied_volatility",
+                    "implied_quote_after_as_of",
+                    "stale_implied_volatility",
+                    "implied_tenor_mismatch"
+                  ]
+                },
+                "valueRank": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "valueSelected": {
+                  "type": "boolean"
+                },
+                "lowVolRank": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lowVolSelected": {
+                  "type": "boolean"
+                },
+                "agreement": {
+                  "enum": [
+                    "both",
+                    "value_only",
+                    "low_vol_only",
+                    "neither",
+                    "not_comparable"
+                  ]
+                }
+              }
+            }
+          },
+          "staleSecurities": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1,
+            "items": {
+              "const": "stale_source_observation"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

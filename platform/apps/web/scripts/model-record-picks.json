@@ -285,9 +285,9 @@
    "version": {
     "file": "credit-oracle-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Three versions were declared when this record was built. The recorded credit studies measured this one. The version credit-oracle-missing-1.0.0 changes only how an empty optional answer is treated, and credit-oracle-bounded-1.0.0 refuses inputs that are too large to calculate.",
+    "reason": "Four versions were declared when this record was built. The recorded credit studies measured this one. The version credit-oracle-missing-1.0.0 changes only how an empty optional answer is treated. The versions credit-oracle-bounded-1.0.0 and credit-oracle-missing-1.1.0 refuse inputs that are too large to calculate.",
     "measuredIn": ["platform/evaluation/protocols/gfm06-credit-calibration-v1.json", "platform/evaluation/protocols/gfm06-policy-threshold-sensitivity-v1.json"],
-    "others": ["credit-oracle-bounded-1.0.0.json", "credit-oracle-missing-1.0.0.json"]
+    "others": ["credit-oracle-bounded-1.0.0.json", "credit-oracle-missing-1.0.0.json", "credit-oracle-missing-1.1.0.json"]
    },
    "question": [
     {"kind":"readers"},
@@ -836,6 +836,7 @@
    }
   },
   "GF-M17": {
+   "version": {"file":"regulatory-change-1.2.0.json","chosenBy":"only"},
    "outputs": [
     {"path":"events","label":"Changes found, with the text before and after","kind":"rows"},
     {"path":"reviewTasks","label":"Review tasks for the owner of each policy","kind":"rows"},
@@ -850,39 +851,31 @@
    ],
    "method": {
     "give": "You give two versions of one document, passage by passage, with their dates and state, and a list that links passages to internal policies.",
-    "does": "The calculation compares the two versions passage by passage. It records what was added, removed, changed or only renumbered. Every date stays apart, and a change that was already reported is not reported again.",
+    "does": "The calculation compares the two versions passage by passage. It records what was added, removed, changed or only renumbered. A draft that becomes final, a rule that ends and a new date also ask for a review. A change that was already reported is not reported again.",
     "get": "You get the changes with the text before and after, the days until they take effect, and review tasks for the owner of each policy. A person must confirm that a change applies.",
     "rules": [
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"The engine compares a source snapshot with its predecessor passage by passage. It reports passage_added, passage_removed and passage_modified with the exact before/after text"},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Identical text under a new identifier is passage_renumbered (non-substantive)."},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Keys that were already emitted are suppressed, so re-capturing the same content yields no new events or tasks."}
+     {"file":"platform/services/quant-engine/declarations/regulatory-change-1.2.0.json","quote":"Without a predecessor every passage counts as added, and no status or date counts as changed.","at":"missingValues.predecessor"},
+     {"file":"platform/services/quant-engine/declarations/regulatory-change-1.2.0.json","quote":"Calendar days from asOfDate to the effective date. A negative number means that the date has passed.","at":"units.daysUntilEffective"},
+     {"file":"platform/services/quant-engine/declarations/regulatory-change-1.2.0.json","quote":"It compares letters and not meaning. A new comma counts as a change, and it does not say whether a change matters.","at":"limitations[2]"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json",
-    "input": "cases[reference-consultation-to-final].input",
-    "output": "cases[reference-consultation-to-final].observed",
-    "working": ["cases[reference-consultation-to-final].reference"],
+    "file": "platform/services/quant-engine/declarations/regulatory-change-1.2.0-example.json",
     "inputs": [{"path":"current.effectiveDate","label":"Day the newer version takes effect","kind":"date"}],
     "outputs": [
      {"path":"events[0].beforeText","label":"First changed passage, before","kind":"text"},
      {"path":"events[0].afterText","label":"First changed passage, after","kind":"text"},
-     {"path":"reviewTasks[0].kind","label":"First review task","kind":"status"}
+     {"path":"reviewTasks[0].kind","label":"First review task","kind":"status"},
+     {"path":"reviewTasks[1].reason","label":"Reason for the second review task","kind":"status"}
     ],
     "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Neither generates text or extracts from documents, and neither makes a legal applicability or sustainability certification claim."},
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Reviewer acceptance by topic still needs reviewer records."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/gefi_quant/regulatory_change.py","quote":"Changed passages map through a versioned obligation catalogue to review tasks whose applicability stays unconfirmed until a human confirms it."}
-   ]
+   }
   },
   "GF-M18": {
+   "version": {"file":"esg-materiality-1.2.0.json","chosenBy":"only"},
    "outputs": [
     {"path":"topics","label":"Topics, each with its result","kind":"rows"},
-    {"path":"topics[0].determination","label":"Does the topic matter?","kind":"status","exampleLabel":"Does climate matter?"},
+    {"path":"topics[0].determination","label":"Does the topic matter?","kind":"status","exampleLabel":"Does clean air matter?"},
     {"path":"sourceCoverage.financial","label":"Share of topics with evidence on the financial side","kind":"number"}
    ],
    "inputs": [
@@ -894,36 +887,24 @@
    ],
    "method": {
     "give": "You give a list of topics and measures, the rules of a framework, the company and period, pieces of evidence, and scores from reviewers.",
-    "does": "The calculation keeps the topics that apply to the industry and the evidence that lies inside the period. It takes the middle score of the reviewers on the financial side and on the impact side, and combines the two sides by the rule of the framework.",
+    "does": "The calculation keeps the topics that apply to the industry and the evidence that lies inside the period. It takes the middle score of the reviewers on the financial side and on the impact side, and combines the two sides by the rule of the framework. Topics with equal scores share a place.",
     "get": "You get a result for each topic, how much of the scope has evidence, how far the reviewers agree, and flags where sources conflict.",
     "rules": [
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Financial and impact materiality stay separate. They are combined by the framework rule (either_axis, both_axes, financial_only, impact_only) with three-valued logic."},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"A score must cite in-scope evidence of the same topic and axis. The consensus is the median."},
-     {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Inter-reviewer agreement is reported as the exact share and Cohen's kappa per reviewer pair, alongside source coverage per axis."}
+     {"file":"platform/services/quant-engine/declarations/esg-materiality-1.2.0.json","quote":"The score of a side is the median of its reviewers, as an exact fraction.","at":"units.score"},
+     {"file":"platform/services/quant-engine/declarations/esg-materiality-1.2.0.json","quote":"1 plus the number of topics with a higher weighted score, so equal topics share a rank.","at":"units.rank"},
+     {"file":"platform/services/quant-engine/declarations/esg-materiality-1.2.0.json","quote":"A claim is compared with the first and the last measured day of the period, also when the claim was made in between.","at":"horizon.trend"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/esg-materiality-2026-12-04-observed.json",
-    "input": "cases[reference-double-materiality].input",
-    "output": "cases[reference-double-materiality].observed",
-    "working": ["cases[reference-double-materiality].reference"],
+    "file": "platform/services/quant-engine/declarations/esg-materiality-1.2.0-example.json",
     "outputs": [
-     {"path":"topics[0].financial.score","label":"Climate, middle score on the financial side","kind":"number"},
-     {"path":"topics[0].impact.score","label":"Climate, middle score on the impact side","kind":"number"},
-     {"path":"flags","label":"Flags raised","kind":"rows"}
+     {"path":"topics[0].financial.score","label":"Clean air, middle score on the financial side","kind":"number"},
+     {"path":"topics[0].impact.score","label":"Clean air, middle score on the impact side","kind":"number"},
+     {"path":"compositeScore.ranks.air","label":"Place of clean air among the topics","kind":"number"},
+     {"path":"compositeScore.ranks.pay","label":"Place of pay among the topics","kind":"number"}
     ],
     "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/gefi_quant/esg_materiality.py","quote":"No score is objective truth independent of the selected framework, and no certification follows."},
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Every flag is labelled not conclusive."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"A topic with no evidence is insufficient_evidence and undetermined, never immaterial."}
-   ],
-   "units": [
-    {"file":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","quote":"Measurements are checked against the taxonomy's canonical unit, using supplied conversion factors only. A unit mismatch is a recorded error, and the measurement is excluded."}
-   ]
+   }
   },
   "GF-M19": {
    "version": {"file":"liquidation-1.0.0.json","chosenBy":"admitted"},
@@ -2238,9 +2219,9 @@
    "version": {
     "file": "trend-following-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The two recorded studies of this model measured this one. The newer version has the same signals and charges a cost on every trade, as a recorded decision of 24 December 2026 asks. No recorded study of the newer version was found.",
+    "reason": "Four versions were declared when this record was built. The two recorded studies of this model measured this one. Version 1.1.0 has the same signals and charges a cost on every trade, and version 1.2.0 also says when the newest price is too old, as recorded decisions of 24 December 2026 ask. Version 1.3.0 no longer lets rounding choose between rules with equal results. No recorded study of real or simulated markets with the three newer versions was found.",
     "measuredIn": ["platform/evaluation/protocols/gfm51-trend-following-v1.json","platform/evaluation/protocols/gfm51-roll-development-v1.json"],
-    "others": ["trend-following-1.1.0.json"]
+    "others": ["trend-following-1.1.0.json", "trend-following-1.2.0.json", "trend-following-1.3.0.json"]
    },
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Charge trades caused by drift and contract rolls"},
    "question": [
@@ -2281,13 +2262,7 @@
    }
   },
   "GF-M52": {
-   "version": {
-    "file": "cross-sectional-reversion-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version also charges a cost on the daily trades that undo price changes, as a recorded decision of 24 December 2026 asks. It leaves out trades in an asset that is not active on that day. No recorded study of the newer version was found.",
-    "measuredIn": ["platform/evaluation/protocols/gfm52-nested-replay-v1.json"],
-    "others": ["cross-sectional-reversion-1.1.0.json"]
-   },
+   "version": {"file":"cross-sectional-reversion-1.2.0.json","chosenBy":"admitted","others":["cross-sectional-reversion-1.0.0.json","cross-sectional-reversion-1.1.0.json"]},
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Charge trades caused by drift"},
    "outputs": [
     {"path":"rebalances[0].weights{A}","label":"Position in each asset at each trade date (below zero means sold short)","kind":"ratio","unit":"units.exposures","words":"fractions of unit research equity","exampleLabel":"Position in asset A (below zero means sold short)"},
@@ -2299,8 +2274,8 @@
     {"path":"panel","label":"Dated returns of all assets","kind":"rows"},
     {"path":"lookbackDates","label":"Days of returns used for the ranking","kind":"duration","unit":"horizon.signalTiming","words":"Formation at date t reads returns of dates t-lookbackDates+1..t only"},
     {"path":"holdingDates","label":"Days a position is held","kind":"duration","unit":"horizon.rebalancing","words":"A new formation happens holdingDates after the previous one"},
-    {"path":"costBpsPerUnitTurnover","label":"Cost of trading","kind":"basis_points","unit":"units.costs","words":"costBpsPerUnitTurnover is charged on summed |weight change| at the trade date"},
-    {"path":"borrowFeeBpsPerDate","label":"Cost of borrowing assets sold short","kind":"basis_points","unit":"units.costs","words":"borrowFeeBpsPerDate is charged per date on gross short weight."}
+    {"path":"costBpsPerUnitTurnover","label":"Cost of trading","kind":"basis_points","unit":"units.costs","words":"costBpsPerUnitTurnover is charged on every date on the amount traded to return to target weights"},
+    {"path":"borrowFeeBpsPerDate","label":"Cost of borrowing assets sold short","kind":"basis_points","unit":"units.costs","words":"borrowFeeBpsPerDate is charged per date on the short amount held."}
    ],
    "method": {
     "give": "You give dated returns of many assets with their groups, which of them can be borrowed, the number of days to look back and to hold, and the costs.",
@@ -2308,12 +2283,12 @@
     "get": "You get the ranking and the position of each asset, the result after costs, the largest fall, and the assets that could not be sold short.",
     "rules": [
      {"file":"platform/services/quant-engine/CROSS-SECTIONAL-REVERSION-HANDOFF.md","quote":"Deviation = asset return − its group mean"},
-     {"file":"platform/services/quant-engine/declarations/cross-sectional-reversion-1.0.0.json","quote":"Group-relative deviation = compounded lookback return minus the group mean; target weight is minus that deviation, scaled so each group is dollar neutral and total gross exposure is 1.","at":"units.signal"},
+     {"file":"platform/services/quant-engine/declarations/cross-sectional-reversion-1.2.0.json","quote":"Group-relative deviation = compounded lookback return minus the group mean; target weight is minus that deviation, scaled so each group is dollar neutral and total gross exposure is 1.","at":"units.signal"},
      {"file":"platform/services/quant-engine/CROSS-SECTIONAL-REVERSION-HANDOFF.md","quote":"Trades occur signalToTradeLagDates (≥1) after formation, are held constant for holdingDates, pay turnover cost at the trade and a borrow fee on short gross per date."}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.2.0-example.json",
     "inputs": [
      {"path":"panel[1].assets[0].returnSincePrior","label":"Return of asset A on the second day","kind":"ratio"},
      {"path":"panel[1].assets[1].returnSincePrior","label":"Return of asset B on the second day","kind":"ratio"}
@@ -2450,7 +2425,7 @@
    ]
   },
   "GF-M54": {
-   "version": {"file":"reversal-detector-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"reversal-detector-1.2.0.json","chosenBy":"admitted","others":["reversal-detector-1.0.0.json"]},
    "question": [
     {"kind":"research","file":"platform/docs/financial/reversal-detector-research.md","quote":"A reversal detector tries to identify when an established price move is likely to stop and turn."}
    ],
@@ -2474,11 +2449,13 @@
     "rules": [
      {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"A top is a strict new high over priorBars. A later close at or below (1-minimumMove) within horizonBars confirms it, provided no higher close comes first. Bottoms are the mirror case."},
      {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"A training bar is purged when its target window meets any test bar's window, and a post-test embargo applies."},
-     {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"This module does not predict."}
+     {"file":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","quote":"This module does not predict."},
+     {"file":"platform/services/quant-engine/declarations/reversal-detector-1.2.0.json","quote":"The baseline of a signal is the rate of its direction.","at":"units.scores"},
+     {"file":"platform/services/quant-engine/declarations/reversal-detector-1.2.0.json","quote":"Several signals near one turn each count as right, so precision can be high with few turns found.","at":"limitations[4]"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/reversal-detector-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/reversal-detector-1.2.0-example.json",
     "inputs": [{"path":"evaluation.threshold","label":"Probability from which a signal counts","kind":"number"}],
     "outputs": [
      {"path":"labels[0].confirmationBar","label":"Place at which the first turning point was confirmed, counted from 0","kind":"number","unit":"units.bars","words":"All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based)"},
@@ -2890,7 +2867,7 @@
    }
   },
   "GF-M63": {
-   "version": {"file":"futures-calendar-marks-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"futures-calendar-marks-1.0.0.json","chosenBy":"hand","reason":"Two versions were declared when this record was built, and they calculate different things. This one works out the gain or loss of a futures spread between two dates. The version calendar-spread-1.2.0 compares supplied prices of a futures or option spread with prices from supplied assumptions. The recorded replay on made-up prices measured this one, and no recorded study of the other version was found.","measuredIn":["platform/evaluation/protocols/gfm63-fixed-calendar-replay-v1.json"],"others":["calendar-spread-1.2.0.json"]},
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Refuse total variance that falls with expiry"},
    "question": [
     {"kind":"research","file":"platform/docs/financial/calendar-spread-optimizer-evaluation.md","quote":"Can a strictly time-valid, execution-aware model predict changes in the far-minus-near price of a specified pair of listed commodity futures, net of transaction costs, better than simple calendar/seasonality and carry-based baselines while respecting real contractual and margin constraints?"}
@@ -3041,13 +3018,7 @@
    }
   },
   "GF-M67": {
-   "version": {
-    "file": "multifactor-ranking-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded test over time measured this one. The newer version changes only how equal values are treated. Its file says that it was not studied.",
-    "measuredIn": ["platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"],
-    "others": ["multifactor-ranking-1.1.0.json"]
-   },
+   "version": {"file":"multifactor-ranking-1.2.0.json","chosenBy":"admitted","others":["multifactor-ranking-1.0.0.json","multifactor-ranking-1.1.0.json"]},
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"}],
    "outputs": [
     {"path":"ranking[0].rank","label":"Place in the ranking","kind":"number","unit":"units.ranks","words":"rank is an ordinal competition rank, 1 for the highest score","exampleLabel":"Place of the first security"},
@@ -3062,16 +3033,16 @@
    ],
    "method": {
     "give": "You give a list of securities, published values for each factor with their dates, the weight of each factor, and the date of the ranking.",
-    "does": "The calculation uses only values that were published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
+    "does": "The calculation uses the last period that was published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
     "get": "You get the place and the score of each security, the part of the score from each factor, and the securities that were left out with the reason. A place is not a probability.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.","at":"units.scores"},
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values","at":"rounding.normalisation"},
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"An observation is visible only if publishedDate <= asOfDate and asOfDate - publishedDate <= maxObservationAgeDays","at":"horizon.visibility"}
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.","at":"units.scores"},
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values","at":"rounding.normalisation"},
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"The last period that ended is used for each security and factor, in its last publication.","at":"horizon.visibility"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/multifactor-ranking-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/multifactor-ranking-1.2.0-example.json",
     "inputs": [{"path":"policy.missingPolicy","label":"What happens when a value is missing","kind":"status"}],
     "outputs": [{"path":"ranking[0].id","label":"First security","kind":"text"}],
     "origin": {"at":"scope"}
@@ -3121,13 +3092,14 @@
    }
   },
   "GF-M69": {
+   "version": {"file":"value-low-vol-1.2.0.json","chosenBy":"admitted"},
    "question": [
     {"kind":"research","file":"research/value-low-vol-screener/README.md","quote":"The central research question is whether a security is both inexpensive on a defensible accounting basis and comparatively stable on a clearly specified risk measure."}
    ],
    "outputs": [
-    {"path":"securities[0].bookToPrice","label":"Book value of the company divided by its market value","kind":"number","exampleLabel":"Book value of X divided by its market value"},
-    {"path":"securities[0].screenVolatility.percent","label":"Yearly price movement, in percent","kind":"number","exampleLabel":"Yearly price movement of X, in percent"},
-    {"path":"securities[0].agreement","label":"Which screens select the security?","kind":"status","exampleLabel":"Which screens select X?"}
+    {"path":"securities[0].bookToPrice","label":"Book value of the company divided by its market value","kind":"number","exampleLabel":"Book value of A divided by its market value"},
+    {"path":"securities[0].screenVolatility.percent","label":"Yearly price movement, in percent","kind":"number","exampleLabel":"Yearly price movement of A, in percent"},
+    {"path":"securities[0].agreement","label":"Which screens select the security?","kind":"status","exampleLabel":"Which screens select A?"}
    ],
    "inputs": [
     {"path":"securities","label":"Securities with their accounts, prices and share splits","kind":"rows"},
@@ -3136,46 +3108,8 @@
     {"path":"selectionFraction","label":"Part of the list that is kept","kind":"number"},
     {"path":"maxFilingAgeDays","label":"Oldest accounts that are accepted, in days","kind":"number"}
    ],
-   "method": {
-    "give": "You give a list of securities with their published accounts, closing prices and share splits, the date of the screen, and the part of the list that you want to keep.",
-    "does": "The calculation uses only accounts that were published by that date. It divides the book value of each company by its market value, and it measures how much the price moved. It makes one ranking for each.",
-    "get": "You get both rankings, the securities that each one selects, the securities that pass both, and the reason for each security that was left out. A place says nothing about future gains.",
-    "rules": [
-     {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Book-to-price: bookEquityMinor / (adjustedShares * latestAdjustedCloseMinor), as an exact Fraction."},
-     {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Realised volatility: close-to-close log returns over the last lookbackReturns (2–2000) intervals ending at or before asOf. Sample standard deviation (n-1), multiplied by sqrt(annualisationPeriods), reported as a decimal and a percent."},
-     {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"The top ceil(selectionFraction * eligible) are selected per screen."}
-    ]
-   },
-   "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/value-low-vol-2026-12-04-observed.json",
-    "input": "cases[base_three_names].input",
-    "output": "cases[base_three_names].observed",
-    "working": ["cases[base_three_names].reference"],
-    "inputs": [
-     {"path":"securities[0].filings[0].bookEquityMinor","label":"Book value of X, in cents","kind":"number"},
-     {"path":"securities[0].filings[0].sharesOutstanding","label":"Shares of X","kind":"number"},
-     {"path":"securities[0].closes[4].priceMinor","label":"Last price of X, in cents","kind":"number"}
-    ],
-    "outputs": [
-     {"path":"securities[0].valueRank","label":"Place of X in the value ranking","kind":"number"},
-     {"path":"securities[0].lowVolRank","label":"Place of X in the ranking for small price movement","kind":"number"},
-     {"path":"screens.value.selected","label":"Securities kept by the value screen","kind":"number"},
-     {"path":"screens.lowVolatility.selected","label":"Securities kept by the screen for small price movement","kind":"number"}
-    ],
-    "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"No predictive, risk-adjusted or investment utility. The intersection is not claimed superior to either screen."},
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Dividends and other non-split actions are not modelled."},
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Price staleness is reported (priceDate) but not gated."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Book equity <= 0 gives nonpositive_book_equity: B/P is null and the security has no rank."},
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Too few closes gives insufficient_price_history."}
-   ],
-   "units": [
-    {"file":"platform/services/quant-engine/VALUE-LOW-VOL-HANDOFF.md","quote":"Money, B/P, returns, turnover and rank stability are exact {numerator, denominator} values. Volatility is a float in decimal and percent."}
-   ]
+   "method": {"give":"You give a list of securities with their published accounts, closing prices and share splits, the date of the screen, and the part of the list that you want to keep.","does":"The calculation uses the newest accounts that were published by that date. It divides the book value of each company by its market value, and it measures how much the price moved. It makes one ranking for each. Equal companies share a place.","get":"You get both rankings, the securities that each one selects, the securities that pass both, and the reason for each security that was left out. A place says nothing about future gains.","rules":[{"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0.json","quote":"The last period that ended is used, in its last publication.","at":"horizon.accounts"},{"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0.json","quote":"Book value divided by market value, as an exact fraction and with 12 decimal places.","at":"units.bookToPrice"},{"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0.json","quote":"Every place up to that number is selected, so equal companies are selected together and selected can be larger than wanted.","at":"rounding.selection"}]},
+   "example": {"file":"platform/services/quant-engine/declarations/value-low-vol-1.2.0-example.json","inputs":[{"path":"securities[0].filings[0].bookEquityMinor","label":"Book value of A, in cents","kind":"number"},{"path":"securities[0].filings[0].sharesOutstanding","label":"Shares of A","kind":"number"},{"path":"securities[0].closes[2].priceMinor","label":"Last price of A, in cents","kind":"number"}],"outputs":[{"path":"securities[0].valueRank","label":"Place of A in the value ranking","kind":"number"},{"path":"securities[0].lowVolRank","label":"Place of A in the ranking for small price movement","kind":"number"},{"path":"screens.value.selected","label":"Securities kept by the value screen","kind":"number"},{"path":"screens.lowVolatility.selected","label":"Securities kept by the screen for small price movement","kind":"number"}],"origin":{"at":"scope"}}
   },
   "GF-M70": {
    "version": {"file":"risk-parity-1.0.1.json","chosenBy":"admitted"},
@@ -3799,11 +3733,13 @@
    }
   },
   "GF-M85": {
+   "version": {"file":"wallet-risk-1.1.0.json","chosenBy":"only"},
    "outputs": [
-    {"path":"dimensions[1].exposureState","label":"Contact with each risk group: direct, indirect or none","kind":"status","exampleLabel":"Contact with mixing services"},
-    {"path":"dimensions[1].inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution","label":"Amount received directly from a risk group","kind":"number","exampleLabel":"Amount received directly from a mixing service"},
+    {"path":"dimensions[0].exposureState","label":"Contact with each risk group: direct, indirect or none","kind":"status","exampleLabel":"Contact with sanctioned addresses"},
+    {"path":"dimensions[0].inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution","label":"Amount received directly from a risk group","kind":"number","exampleLabel":"Amount received directly from a sanctioned address"},
     {"path":"dimensions[0].inbound.indirectLargestSinglePathUpperBoundBaseUnits","label":"Most that one path can have brought from a risk group","kind":"number","exampleLabel":"Most that one path can have brought from a sanctioned address"},
-    {"path":"manualReviewRequired","label":"Must a person look at the wallet?","kind":"yes_no"}
+    {"path":"manualReviewRequired","label":"Must a person look at the wallet?","kind":"yes_no"},
+    {"path":"openPoints","label":"Contacts that a rule left out","kind":"rows"}
    ],
    "inputs": [
     {"path":"subjectAddress","label":"Address of the wallet","kind":"text","example":false},
@@ -3816,38 +3752,24 @@
    ],
    "method": {
     "give": "You give one wallet address, a list of transfers on one chain, what is known about other addresses with its source and date, and how many transfers to follow back.",
-    "does": "The calculation follows the transfers in time order. It adds up what came directly from marked addresses. For longer paths it gives only the most that one path can have carried, and it never adds such paths together.",
+    "does": "The calculation follows the transfers in time order. It adds up what came directly from marked addresses. For longer paths it gives only the most that one path can have carried, and it never adds such paths together. Contacts that a rule leaves out, such as an old mark or a small transfer, are listed apart.",
     "get": "You get the contact with each risk group, the amounts, the path that shows it, and the reasons why a person must look at it. There is no overall score. Contact with an address does not prove who owns it or what they meant.",
     "rules": [
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Direct (one-hop) amounts are exact uint256 base-unit strings, split by attribution basis."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Indirect exposure is only the largest single-path bottleneck upper bound. It is not a traced amount, and overlapping paths are never summed."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Graph walks are simple, time-ordered paths with non-decreasing block numbers, of at most maxHops (1–4) hops."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"The inbound reconciliation is finalized inbound = attributed + unattributed, with dust reported separately."}
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"An amount over several steps is the smallest payment on one path. It is an upper bound of what one path could carry, and paths are never added up.","at":"units.indirect"},
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"No finding means that no applied label was reached. It never means that the wallet is safe, and resultMeaning says so.","at":"missingValues.findings"},
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"A hit that only an old label, a small payment, a payment that is not final or a weak cluster link shows is an open point. It enters no amount and no reason code.","at":"missingValues.leftOut"},
+     {"file":"platform/services/quant-engine/declarations/wallet-risk-1.1.0.json","quote":"Money from or to another chain is not followed. The bridge is listed, and a review is required.","at":"missingValues.bridges"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json",
-    "input": "cases[reference-graph].input",
-    "output": "cases[reference-graph].observed",
-    "working": ["cases[reference-graph].reference"],
+    "file": "platform/services/quant-engine/declarations/wallet-risk-1.1.0-example.json",
     "outputs": [
      {"path":"inboundReconciliation.finalizedInboundBaseUnits","label":"All amounts received","kind":"number"},
-     {"path":"inboundReconciliation.attributedCounterpartyBaseUnits","label":"Part from known addresses","kind":"number"},
-     {"path":"inboundReconciliation.unattributedCounterpartyBaseUnits","label":"Part from unknown addresses","kind":"number"}
+     {"path":"inboundReconciliation.unattributedCounterpartyBaseUnits","label":"Part from unknown addresses","kind":"number"},
+     {"path":"openPoints[0].cause","label":"Why the first contact was left out","kind":"status"}
     ],
     "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"compositeScore is null, because no reviewed aggregation policy exists."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Intent, identity and travel-rule readiness are not assessed."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Label precision/recall and review volume are not_run, pending permitted ground truth."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Each transfer is a caller-supplied address-level edge. UTXO input attribution remains the caller's responsibility."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Bridge edges stop at unresolved_cross_chain_boundary_not_traced."}
-   ],
-   "missingValues": [{"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"A missing canonical hash for an in-range block is an error."}],
-   "units": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Direct (one-hop) amounts are exact uint256 base-unit strings, split by attribution basis."}
-   ]
+   }
   },
   "GF-M86": {
    "version": {"file":"depeg-monitor-1.0.0.json","chosenBy":"admitted"},
@@ -3911,6 +3833,7 @@
    ]
   },
   "GF-M87": {
+   "version": {"file":"defi-protocol-risk-1.2.0.json","chosenBy":"only"},
    "outputs": [
     {"path":"composite.tier","label":"Worst level of all parts","kind":"status"},
     {"path":"dimensions.smart_contract.tier","label":"Level for the program code","kind":"status"},
@@ -3928,42 +3851,8 @@
     {"path":"stress.scenarios","label":"Price falls to test","kind":"rows"},
     {"path":"asOfDate","label":"Date of the check","kind":"date"}
    ],
-   "method": {
-    "give": "You give the programs of a protocol with their code, the reviews of that code, who may change it, its price source, past incidents, the services it depends on, and price falls to test.",
-    "does": "The calculation checks that each review belongs to the code that runs today. It gives each of six parts a level by a fixed rule. For losses it lets prices fall at once and adds up the loans that are no longer covered.",
-    "get": "You get a level for each part, the worst level of all, and the reasons. A part without evidence is marked as open. This is no promise of safety, and a specialist must review it.",
-    "rules": [
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"An assessment is current only if every scoped (address, codeHash) matches the deployed code. A changed hash marks it invalidated_code_changed_requires_review."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Instantaneous-gap bad debt max(0, debt − collateral·(1−shock)), with no liquidation before the shock, posted half-even per scenario."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"The composite is weighted tier points (0/1/2/3, scaled to 0–100) over resolved dimensions only, with the resolved weight share reported."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Its tier is the worst resolved tier, so a critical dimension cannot be averaged away."},
-     {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Exact HHI of declared exposures: at least the threshold is high, at least half the threshold is elevated."}
-    ]
-   },
-   "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
-    "input": "cases[reference-protocol].input",
-    "output": "cases[reference-protocol].observed",
-    "working": ["cases[reference-protocol].reference"],
-    "outputs": [
-     {"path":"dimensions.governance.tier","label":"Level for who may change the protocol","kind":"status"},
-     {"path":"dimensions.smart_contract.assessments[0].status","label":"State of the first review","kind":"status"},
-     {"path":"dimensions.economic.scenarios[0].badDebtMinor","label":"Loans not covered after the first price fall","kind":"number"},
-     {"path":"dimensions.dependencies.hhi","label":"How much depends on few services","kind":"number"}
-    ],
-    "origin": {"at":"scope"}
-   },
-   "limits": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"isSecurityAssurance: false. Specialist review is required."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Incident recall, false assurances and historical scenario losses are not_run."}
-   ],
-   "rounding": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Instantaneous-gap bad debt max(0, debt − collateral·(1−shock)), with no liquidation before the shock, posted half-even per scenario."}
-   ],
-   "missingValues": [
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"Any deployed contract with no current or stale assessment leaves the smart-contract dimension unresolved."},
-    {"file":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","quote":"A null evidence block is unresolved."}
-   ]
+   "method": {"give":"You give the programs of a protocol with their code, the reviews of that code, who may change it, its price source, past incidents, the services it depends on, and price falls to test.","does":"The calculation checks that each review belongs to the code that runs today. A serious finding counts as long as part of the reviewed code still runs. It gives each of six parts a level by a fixed rule. For losses it lets prices fall at once and adds up the loans that are no longer covered.","get":"You get a level for each part, the worst level of all, and the reasons. A part without evidence is marked as open. This is no promise of safety, and a specialist must review it.","rules":[{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"An assessment is stale after maxAssessmentAgeDays. It still counts, but the dimension is then at least elevated.","at":"horizon.assessments"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"Incidents within incidentLookbackDays count, and older ones as long as their root cause is not fixed.","at":"horizon.incidents"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"One sudden price fall. Nothing is liquidated before or during it.","at":"horizon.stress"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"While a dimension is unresolved, the overall tier is the worst that is known, and tierMeaning says that the truth can be worse.","at":"missingValues.overall"},{"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json","quote":"Points from 0, every dimension low, to 100, every dimension critical.","at":"units.score"}]},
+   "example": {"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0-example.json","outputs":[{"path":"dimensions.governance.tier","label":"Level for who may change the protocol","kind":"status"},{"path":"dimensions.smart_contract.assessments[0].status","label":"State of the first review","kind":"status"},{"path":"dimensions.economic.scenarios[0].badDebtMinor","label":"Loans not covered after the first price fall","kind":"number"},{"path":"dimensions.dependencies.hhi","label":"How much depends on few services","kind":"number"}],"origin":{"at":"scope"}}
   },
   "GF-M88": {
    "version": {"file":"monte-carlo-run-1.0.0.json","chosenBy":"only"},
