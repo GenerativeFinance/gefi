@@ -1,0 +1,607 @@
+{
+  "model": "GF-M89",
+  "module": "gefi_quant/black_variance_curve.py",
+  "producerVersion": "black-term-variance-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "black_variance_curve.py",
+      "old": "            raise NumericalError(\"QUOTE_ARTIFACT_DIGEST\", \"quoteArtifact\")",
+      "new": "            raise NumericalError(\"QUOTE_ARTIFACT_DIGEST\", \"quoteArtifact\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "digest",
+      "rule": "changed quotes are refused",
+      "file": "black_variance_curve.py",
+      "old": "            raise NumericalError(\"QUOTE_ARTIFACT_DIGEST\", \"quoteArtifact\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_artifact_integrity_semantic_replay_and_cross_runtime_tolerance"
+      ]
+    },
+    {
+      "id": "replay",
+      "rule": "quotes are calculated again",
+      "file": "black_variance_curve.py",
+      "old": "    compare(body,{key:value for key,value in replay.items() if key != \"artifactSha256\"},\"quoteArtifact\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_artifact_integrity_semantic_replay_and_cross_runtime_tolerance",
+        "test_variance_curve_limits.VarianceCurveLimits.test_changed_text_in_a_quote_result"
+      ]
+    },
+    {
+      "id": "replay-price",
+      "rule": "a replayed price is close to the first",
+      "file": "black_variance_curve.py",
+      "old": "            if abs(actual-expected) > tolerance:\n                raise NumericalError(\"QUOTE_ARTIFACT_REPLAY_MISMATCH\", path)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_artifact_integrity_semantic_replay_and_cross_runtime_tolerance"
+      ]
+    },
+    {
+      "id": "replay-text",
+      "rule": "replayed text is the same",
+      "file": "black_variance_curve.py",
+      "old": "        elif actual != expected:\n            raise NumericalError(\"QUOTE_ARTIFACT_REPLAY_MISMATCH\", path)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_changed_text_in_a_quote_result"
+      ]
+    },
+    {
+      "id": "unweighted",
+      "rule": "a merged tenor uses the weights",
+      "file": "black_variance_curve.py",
+      "old": "\"weightedTarget\":weight*target}",
+      "new": "\"weightedTarget\":target}",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_pava_against_independent_enumeration_of_all_contiguous_partitions",
+        "test_black_variance_curve.BlackVarianceTests.test_weighted_pool_and_actual_parameter_response",
+        "test_variance_curve_limits.VarianceCurveLimits.test_variance_does_not_go_below_zero",
+        "test_variance_curve_limits.VarianceCurveLimits.test_weighted_errors"
+      ]
+    },
+    {
+      "id": "merge-equal",
+      "rule": "equal tenors are not merged",
+      "file": "black_variance_curve.py",
+      "old": "value(blocks[-2]) > value(blocks[-1])",
+      "new": "value(blocks[-2]) >= value(blocks[-1])",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_merging"
+      ]
+    },
+    {
+      "id": "merge-limit",
+      "rule": "the number of merges is limited",
+      "file": "black_variance_curve.py",
+      "old": "if merges >= maximum_merges:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_required_failures_keep_candidate_separate",
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_small_change_that_needs_another_merge"
+      ]
+    },
+    {
+      "id": "merge-boundary",
+      "rule": "the last allowed merge is used",
+      "file": "black_variance_curve.py",
+      "old": "if merges >= maximum_merges:",
+      "new": "if merges + 1 >= maximum_merges:",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_merging"
+      ]
+    },
+    {
+      "id": "cap",
+      "rule": "variance has an upper limit",
+      "file": "black_variance_curve.py",
+      "old": "min(cap,max(F(0),block[\"weightedTarget\"]/block[\"weight\"]))",
+      "new": "max(F(0),block[\"weightedTarget\"]/block[\"weight\"])",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_pava_against_independent_enumeration_of_all_contiguous_partitions",
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_price_that_is_too_low"
+      ]
+    },
+    {
+      "id": "extrapolate",
+      "rule": "nothing is estimated after the last date",
+      "file": "black_variance_curve.py",
+      "old": "    if t < 0 or t > times[-1]:\n        return None\n",
+      "new": "    if t > times[-1]:\n        return values[-1]\n",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_heldout_splits_and_no_extrapolation_are_explicit",
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes"
+      ]
+    },
+    {
+      "id": "last-date",
+      "rule": "the last date has a value",
+      "file": "black_variance_curve.py",
+      "old": "t > times[-1]:\n",
+      "new": "t >= times[-1]:\n",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_zero_volatility_and_expiry_query",
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_price_that_is_too_low",
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes",
+        "test_variance_curve_limits.VarianceCurveLimits.test_weighted_errors"
+      ]
+    },
+    {
+      "id": "nearest",
+      "rule": "dates in between are interpolated",
+      "file": "black_variance_curve.py",
+      "old": "left_w+(right_w-left_w)*(t-left_t)/(right_t-left_t)",
+      "new": "right_w",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "anchor",
+      "rule": "variance starts at zero",
+      "file": "black_variance_curve.py",
+      "old": "left_t,left_w = F(0),F(0)",
+      "new": "left_t,left_w = F(0),values[0]",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "grid-bounds",
+      "rule": "call prices stay in their limits",
+      "file": "black_variance_curve.py",
+      "old": "bounds = all(max(1-m,0)-tolerance <= price <= 1+tolerance for m,price in points)",
+      "new": "bounds = True",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_call_price_checks"
+      ]
+    },
+    {
+      "id": "grid-monotone",
+      "rule": "call prices fall with the strike",
+      "file": "black_variance_curve.py",
+      "old": "monotone = all(s <= tolerance for s in slopes)",
+      "new": "monotone = True",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_call_price_checks"
+      ]
+    },
+    {
+      "id": "grid-vertical",
+      "rule": "call prices do not fall too fast",
+      "file": "black_variance_curve.py",
+      "old": "vertical = all(-1-tolerance <= s <= tolerance for s in slopes)",
+      "new": "vertical = monotone",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_call_price_checks"
+      ]
+    },
+    {
+      "id": "grid-convex",
+      "rule": "call prices are convex",
+      "file": "black_variance_curve.py",
+      "old": "convex = all(right-left >= -tolerance for left,right in zip(slopes,slopes[1:]))",
+      "new": "convex = True",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "fit-limits",
+      "rule": "the fit limits are valid",
+      "file": "black_variance_curve.py",
+      "old": "        raise NumericalError(\"FIT_CONFIGURATION\",\"bounds/tolerances\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_invalid_configuration_and_queries"
+      ]
+    },
+    {
+      "id": "grid-order",
+      "rule": "the strikes increase",
+      "file": "black_variance_curve.py",
+      "old": "if grid[0] <= 0 or any(a>=b for a,b in zip(grid,grid[1:])):",
+      "new": "if grid[0] <= 0:",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_refused_settings"
+      ]
+    },
+    {
+      "id": "excluded-used",
+      "rule": "an excluded quote stops the fit",
+      "file": "black_variance_curve.py",
+      "old": "    if excluded:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "weight-context",
+      "rule": "every quote has one weight",
+      "file": "black_variance_curve.py",
+      "old": "        if key not in quotes or key in specifications or weight <= 0 or",
+      "new": "        if key not in quotes or",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_invalid_configuration_and_queries"
+      ]
+    },
+    {
+      "id": "role-unknown",
+      "rule": "a quote has a known role",
+      "file": "black_variance_curve.py",
+      "old": " or entry[\"role\"] not in (\"calibration\",\"holdout\"):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_refused_settings"
+      ]
+    },
+    {
+      "id": "minimum-quotes",
+      "rule": "enough quotes are needed",
+      "file": "black_variance_curve.py",
+      "old": "    if len(calibration) < minimum:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "minimum-boundary",
+      "rule": "the lowest number is enough",
+      "file": "black_variance_curve.py",
+      "old": "if len(calibration) < minimum:",
+      "new": "if len(calibration) <= minimum:",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_zero_volatility_and_expiry_query",
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_price_that_is_too_low",
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes",
+        "test_variance_curve_limits.VarianceCurveLimits.test_puts",
+        "test_variance_curve_limits.VarianceCurveLimits.test_variance_does_not_go_below_zero"
+      ]
+    },
+    {
+      "id": "expired-quote",
+      "rule": "an expired quote cannot be used",
+      "file": "black_variance_curve.py",
+      "old": "        raise NumericalError(\"NONPOSITIVE_CALIBRATION_TIME\",\"quoteArtifact\")",
+      "new": "        pass",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the quote model never accepts a quote that expires on the valuation date, and any quote not accepted stops the fit earlier. Acceptance is the owner's decision"
+    },
+    {
+      "id": "market-outside",
+      "rule": "the grid covers every quote",
+      "file": "black_variance_curve.py",
+      "old": "            raise NumericalError(\"GRID_DOES_NOT_COVER_MARKET\",\"diagnosticMoneyness\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_invalid_configuration_and_queries"
+      ]
+    },
+    {
+      "id": "variance-time",
+      "rule": "variance grows with time",
+      "file": "black_variance_curve.py",
+      "old": "targets_by_quote[key] = F(str(q[\"impliedVolatility\"]))**2*t",
+      "new": "targets_by_quote[key] = F(str(q[\"impliedVolatility\"]))**2",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_artifact_integrity_semantic_replay_and_cross_runtime_tolerance",
+        "test_black_variance_curve.BlackVarianceTests.test_heldout_splits_and_no_extrapolation_are_explicit",
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_invalid_configuration_and_queries",
+        "test_black_variance_curve.BlackVarianceTests.test_tenor_bound_and_timed_execution_separate_from_immutable_definition",
+        "test_black_variance_curve.BlackVarianceTests.test_weighted_pool_and_actual_parameter_response",
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_small_change_that_needs_another_merge",
+        "test_variance_curve_limits.VarianceCurveLimits.test_weighted_errors"
+      ]
+    },
+    {
+      "id": "holdout-leak",
+      "rule": "held-out quotes are not used to fit",
+      "file": "black_variance_curve.py",
+      "old": "        if specifications[key][\"role\"] == \"calibration\":\n            i,weight",
+      "new": "        if q[\"expiryDate\"] in tenor_index:\n            i,weight",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes"
+      ]
+    },
+    {
+      "id": "rmse-count",
+      "rule": "the error is weighted",
+      "file": "black_variance_curve.py",
+      "old": "math.sqrt(float(objective/total_weight))",
+      "new": "math.sqrt(float(objective/len(calibration)))",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_weighted_errors"
+      ]
+    },
+    {
+      "id": "upper-hidden",
+      "rule": "a value at the limit is shown",
+      "file": "black_variance_curve.py",
+      "old": "\"upperBoundActive\":w==cap",
+      "new": "\"upperBoundActive\":False",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "lower-hidden",
+      "rule": "a value at zero is shown",
+      "file": "black_variance_curve.py",
+      "old": "\"lowerBoundActive\":w==0",
+      "new": "\"lowerBoundActive\":False",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_variance_does_not_go_below_zero"
+      ]
+    },
+    {
+      "id": "held-as-fit",
+      "rule": "held-out errors stay apart",
+      "file": "black_variance_curve.py",
+      "old": "(price_errors if row[\"role\"]==\"calibration\" else held_errors).append",
+      "new": "price_errors.append",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes"
+      ]
+    },
+    {
+      "id": "held-partial",
+      "rule": "every held-out quote is compared",
+      "file": "black_variance_curve.py",
+      "old": "if len(held_errors)==len(holdout) else \"inconclusive",
+      "new": "if held_errors else \"inconclusive",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes"
+      ]
+    },
+    {
+      "id": "held-error",
+      "rule": "held-out errors count in the largest",
+      "file": "black_variance_curve.py",
+      "old": "[*price_errors,*held_errors]",
+      "new": "price_errors",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes"
+      ]
+    },
+    {
+      "id": "error-sign",
+      "rule": "the largest error ignores its sign",
+      "file": "black_variance_curve.py",
+      "old": "max((abs(error) for _,error",
+      "new": "max((error for _,error",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_price_that_is_too_low",
+        "test_variance_curve_limits.VarianceCurveLimits.test_held_out_quotes"
+      ]
+    },
+    {
+      "id": "weighted-price",
+      "rule": "the price error is weighted",
+      "file": "black_variance_curve.py",
+      "old": "math.sqrt(sum(float(weight)*error*error for",
+      "new": "math.sqrt(sum(error*error for",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_weighted_errors"
+      ]
+    },
+    {
+      "id": "calendar",
+      "rule": "later calls are worth at least as much",
+      "file": "black_variance_curve.py",
+      "old": "calendar = all(later-earlier>=-tolerance for",
+      "new": "calendar = all(True for",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the fitted variances never fall over time, and the model price of a call never falls when variance rises. Acceptance is the owner's decision"
+    },
+    {
+      "id": "parity-put",
+      "rule": "a put is turned into a call",
+      "file": "black_variance_curve.py",
+      "old": "else q[\"mid\"]+q[\"discountFactor\"]*(q[\"forward\"]-q[\"strike\"] ))",
+      "new": "else q[\"mid\"])",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_puts"
+      ]
+    },
+    {
+      "id": "call-first",
+      "rule": "a call is used before a put",
+      "file": "black_variance_curve.py",
+      "old": "key=lambda q:(q[\"optionType\"]!=\"call\",q[\"id\"])",
+      "new": "key=lambda q:(q[\"optionType\"]==\"call\",q[\"id\"])",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_call_is_used_before_a_put"
+      ]
+    },
+    {
+      "id": "input-grid",
+      "rule": "quotes are checked too",
+      "file": "black_variance_curve.py",
+      "old": "\"inputMidpointStrikeGrids\":all(g[\"passed\"] for g in input_grids)",
+      "new": "\"inputMidpointStrikeGrids\":True",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_distinct_exact_strikes_cannot_silently_collapse_in_market_grid",
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "bump-floor",
+      "rule": "a lowered variance stays above zero",
+      "file": "black_variance_curve.py",
+      "old": "new_target = max(F(0),targets_by_quote[q[\"id\"]]+sign*bump)",
+      "new": "new_target = targets_by_quote[q[\"id\"]]+sign*bump",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_variance_does_not_go_below_zero"
+      ]
+    },
+    {
+      "id": "bump-weight",
+      "rule": "a change counts by its weight",
+      "file": "black_variance_curve.py",
+      "old": "*(new_target-targets_by_quote[q[\"id\"]])/weights[index]",
+      "new": "*(new_target-targets_by_quote[q[\"id\"]])",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_weighted_pool_and_actual_parameter_response",
+        "test_variance_curve_limits.VarianceCurveLimits.test_variance_does_not_go_below_zero"
+      ]
+    },
+    {
+      "id": "rmse-check",
+      "rule": "a poor variance fit is refused",
+      "file": "black_variance_curve.py",
+      "old": "\"weightedVarianceRMSE\":variance_rmse<=float(max_rmse)",
+      "new": "\"weightedVarianceRMSE\":True",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_price_that_is_too_low"
+      ]
+    },
+    {
+      "id": "price-check",
+      "rule": "a poor price fit is refused",
+      "file": "black_variance_curve.py",
+      "old": "\"absolutePriceResidual\":maximum_error<=float(max_price)",
+      "new": "\"absolutePriceResidual\":True",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "sensitivity-check",
+      "rule": "a failed sensitivity is refused",
+      "file": "black_variance_curve.py",
+      "old": "\"parameterSensitivity\":all(s[\"status\"]==\"computed\" for s in sensitivity)",
+      "new": "\"parameterSensitivity\":True",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_small_change_that_needs_another_merge"
+      ]
+    },
+    {
+      "id": "holdout-check",
+      "rule": "a required holdout is compared",
+      "file": "black_variance_curve.py",
+      "old": "not c[\"requireHoldout\"] or bool(holdout) and len(held_errors)==len(holdout)",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_heldout_splits_and_no_extrapolation_are_explicit",
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "holdout-empty",
+      "rule": "a required holdout is present",
+      "file": "black_variance_curve.py",
+      "old": "bool(holdout) and len(held_errors)",
+      "new": "len(held_errors)",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "rejected-curve",
+      "rule": "a refused curve is not given",
+      "file": "black_variance_curve.py",
+      "old": "curve=curve if accepted else None",
+      "new": "curve=curve",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_distinct_exact_strikes_cannot_silently_collapse_in_market_grid",
+        "test_black_variance_curve.BlackVarianceTests.test_heldout_splits_and_no_extrapolation_are_explicit",
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_required_failures_keep_candidate_separate",
+        "test_black_variance_curve.BlackVarianceTests.test_weighted_pool_and_actual_parameter_response"
+      ]
+    },
+    {
+      "id": "query-twice",
+      "rule": "a question appears once",
+      "file": "black_variance_curve.py",
+      "old": "                raise NumericalError(\"DUPLICATE_QUERY_ID\",\"queries\")",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_invalid_configuration_and_queries"
+      ]
+    },
+    {
+      "id": "query-context",
+      "rule": "a question matches its dates",
+      "file": "black_variance_curve.py",
+      "old": " or abs(t-supplied)>F(1,10**12)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_variance_curve_limits.VarianceCurveLimits.test_a_question_with_the_wrong_time"
+      ]
+    },
+    {
+      "id": "query-outside",
+      "rule": "strikes outside the grid have no answer",
+      "file": "black_variance_curve.py",
+      "old": " or not float(grid[0])<=k/f<=float(grid[-1])",
+      "new": "",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_heldout_splits_and_no_extrapolation_are_explicit",
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "query-candidate",
+      "rule": "answers from a refused curve are marked",
+      "file": "black_variance_curve.py",
+      "old": "\"status\":\"computed\" if accepted else \"candidate_only_not_accepted\"",
+      "new": "\"status\":\"computed\"",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_required_failures_keep_candidate_separate"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "replay-text",
+      "merge-equal",
+      "merge-boundary",
+      "grid-bounds",
+      "grid-monotone",
+      "grid-vertical",
+      "grid-order",
+      "role-unknown",
+      "expired-quote",
+      "holdout-leak",
+      "rmse-count",
+      "lower-hidden",
+      "held-partial",
+      "held-error",
+      "error-sign",
+      "weighted-price",
+      "calendar",
+      "parity-put",
+      "call-first",
+      "bump-floor",
+      "rmse-check",
+      "sensitivity-check",
+      "query-context"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_variance_curve_limits",
+      "test_black_variance_curve"
+    ]
+  }
+}

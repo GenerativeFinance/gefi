@@ -1455,7 +1455,8 @@ def financial():
     blocking = next((check for check in checks if check["status"] != "passed"), None)
     if blocking is None:
         env = {**os.environ, "GEFI_PYTHON": os.environ.get("GEFI_PYTHON", sys.executable)}
-        code, _ = execute([*tsx, "../../ci/financial-conformance.mts"], env=env)
+        # It executes every registered experiment twice: 4 minutes on a usual hosted runner, 2.6 times that on a slow one.
+        code, _ = execute([*tsx, "../../ci/financial-conformance.mts"], timeout=780, env=env)
         bound, observed = financial_report(evidence / "summary.json", revision)
         absent = financial_absence(evidence, code)
     else:
