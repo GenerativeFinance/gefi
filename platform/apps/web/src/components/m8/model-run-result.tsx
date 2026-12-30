@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { humanize, inputChanges } from "@/lib/m8/model-run-form";
 import { factDifferences, moneyOfRun, readable, reasonText, resultFacts, tableCsv, tableRows, unitName, type Money, type ShownRun } from "@/lib/m8/model-run";
 import { firstField, mainFields, mainResults, mainText, orderedTables, type RunSummary } from "@/lib/m8/model-run-summary";
+import { runCautions } from "@/lib/m8/run-cautions";
 import { MAX_LINES, ModelRunChart, type ChartLine } from "./model-run-chart";
 
 export const runButton = "min-h-11 rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-60";
@@ -90,10 +91,15 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
   </section>;
 }
 
-export function ModelRunResult({ run, other, tables, summary }: { run: ShownRun; other: ShownRun | null; tables: ResultTable[]; summary: RunSummary | null }) {
+export function ModelRunResult({ experimentId, run, other, tables, summary }: { experimentId: string; run: ShownRun; other: ShownRun | null; tables: ResultTable[]; summary: RunSummary | null }) {
   if (!run.output) return null;
   const money = moneyOfRun(run), facts = resultFacts(run.output), main = mainResults(summary, run.output), shown = orderedTables(summary, tables, run.output);
+  const cautions = runCautions(experimentId, run.output);
   return <div className="min-w-0 space-y-4">
+    {cautions.length > 0 && <section className="min-w-0 rounded-md border border-amber-400 p-3" aria-labelledby="model-run-cautions">
+      <h5 id="model-run-cautions" className="font-semibold">Before you use this result</h5>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm" data-testid="model-run-cautions">{cautions.map(text => <li key={text} className="break-words">{text}</li>)}</ul>
+    </section>}
     {main.length > 0 && <section className="min-w-0 space-y-3" aria-labelledby="model-run-main">
       <h5 id="model-run-main" className="font-semibold">Main results</h5>
       <dl className="grid min-w-0 gap-3 sm:grid-cols-2" data-testid="model-run-main">
