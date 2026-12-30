@@ -13054,5 +13054,292 @@
         }
       }
     }
+  },
+  {
+    "id": "value-low-vol-120-2026-12-29",
+    "modelDefinitionId": "model-value-low-vol-screener",
+    "producer": "gefi_quant.value_low_vol_120.value_low_vol_screen",
+    "fixtureSha256": "2b444aa47850249cc93846f5507c197f47e1d72ab55d0eb32b327eea41a60972",
+    "protocolDigest": "26baba91e6c82d55c2ac82606a28074267dc47720b80d1c76ddb4712553f31eb",
+    "population": [
+      "a_late_correction_of_an_old_period",
+      "a_monthly_series",
+      "an_old_price_is_used_and_marked",
+      "companies_without_a_value",
+      "equal_values_at_the_edge",
+      "four_kinds_of_agreement",
+      "movements_implied_by_options",
+      "nobody_can_be_ranked",
+      "nothing_after_the_date_is_seen",
+      "prices_with_gaps",
+      "proof_required_blocked",
+      "splits_change_shares_and_prices",
+      "the_last_period_is_too_old",
+      "the_last_publication_of_the_last_period",
+      "two_filings_with_equal_dates"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "comparable": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "screens.lowVolatility.exclusionReasons": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.lowVolatility.selected": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "screens.lowVolatility.wanted": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.eligible": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.excluded": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.exclusionReasons": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.selected": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "screens.value.wanted": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "securities.0.filingsIgnoredPublishedAfterAsOf": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "securities.0.realisedVolatility.returns": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.lowVolatility.tieGroups": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "screens.value.tieGroups": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "staleSecurities": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "screens.value": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "securities.0.lowVolStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.valueSelected": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "securities.1.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.1.lowVolStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.1.valueSelected": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.1.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.2.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.2.valueSelected": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.2.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.3.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.3.lowVolStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.3.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.4.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "warnings": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.adjustedShares": {
+        "unit": "shares on the day of the screen",
+        "denominator": 1
+      },
+      "securities.1.adjustedShares": {
+        "unit": "shares on the day of the screen",
+        "denominator": 1
+      },
+      "securities.0.bookToPrice": {
+        "unit": "book value divided by market value",
+        "denominator": 6
+      },
+      "securities.1.bookToPrice": {
+        "unit": "book value divided by market value",
+        "denominator": 2
+      },
+      "securities.1.bookToPriceDecimal": {
+        "unit": "book value divided by market value",
+        "denominator": 1
+      },
+      "securities.0.filing.ageDays": {
+        "unit": "days",
+        "denominator": 2
+      },
+      "securities.0.filing.periodEnd": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "securities.0.filing.publishedOn": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "securities.0.realisedVolatility.windowStart": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "securities.0.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.0.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 5
+      },
+      "securities.1.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.1.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.2.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 2
+      },
+      "securities.2.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.3.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.5.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.5.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.0.priceFreshness": {
+        "unit": "state, date and days of the last price",
+        "denominator": 2
+      },
+      "securities.3.priceFreshness": {
+        "unit": "state, date and days of the last price",
+        "denominator": 1
+      },
+      "securities.0.screenVolatility": {
+        "unit": "movement in a year, as a decimal and in percent",
+        "denominator": 1
+      },
+      "securities.2.screenVolatility": {
+        "unit": "movement in a year, as a decimal and in percent",
+        "denominator": 1
+      },
+      "securities.5.screenVolatility": {
+        "unit": "movement in a year, as a decimal and in percent",
+        "denominator": 1
+      },
+      "securities.0.screenVolatility.decimal": {
+        "unit": "movement in a year as a decimal",
+        "denominator": 3
+      },
+      "securities.1.screenVolatility.decimal": {
+        "unit": "movement in a year as a decimal",
+        "denominator": 1
+      },
+      "securities.4.realisedVolatility.decimal": {
+        "unit": "movement in a year as a decimal",
+        "denominator": 1
+      },
+      "securities.0.shareAdjustmentFactor": {
+        "unit": "new shares for one old share",
+        "denominator": 1
+      },
+      "securities.1.shareAdjustmentFactor": {
+        "unit": "new shares for one old share",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "4f2eb59ba001e8d8c097a25a406ec32d1d9d22a06854044c46ba8dbe12fe1195",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M69",
+      "algorithmVersion": "value-low-vol-1.2.0",
+      "unitlessOutcomes": {
+        "two_filings_with_equal_dates": {
+          "errorCode": "AMBIGUOUS_FILING",
+          "field": "A"
+        }
+      }
+    }
   }
 ]

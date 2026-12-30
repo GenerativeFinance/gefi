@@ -59,10 +59,12 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
   const [problems, setProblems] = useState<Problem[]>([]), [message, setMessage] = useState<Message | null>(null), [busy, setBusy] = useState("");
   const [runs, setRuns] = useState<ShownRun[]>([]), [openId, setOpenId] = useState(""), [otherId, setOtherId] = useState("");
   const sent = useRef<{ body: string; key: string } | null>(null), work = useRef<AbortController | null>(null);
-  const status = useRef<HTMLParagraphElement>(null), result = useRef<HTMLHeadingElement>(null);
+  const status = useRef<HTMLParagraphElement>(null), result = useRef<HTMLHeadingElement>(null), toFocus = useRef("");
   useEffect(() => () => work.current?.abort(), []);
   const money = useMemo(() => moneyOf(valueOf(form, draft).value), [form, draft]);
   const open = runs.find(run => run.runId === openId) ?? null, other = runs.find(run => run.runId === otherId && run.runId !== openId) ?? null;
+  // Only after the result is on the page can its heading take the focus. The next frame can come before that.
+  useEffect(() => { if (open && toFocus.current === open.runId) { toFocus.current = ""; result.current?.focus(); } }, [open]);
   const needsDataset = contract.dataRequirement === "snapshot", runnable = canRun && served.execution.status === "available" && !needsDataset;
 
   const edit = (next: Draft) => { onHeld({ modelId: held.modelId, draft: next }); setProblems([]); };
@@ -71,7 +73,7 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
     setRuns(kept => [run, ...kept.filter(item => item.runId !== run.runId)]);
     setOtherId(previous => openId && openId !== run.runId ? openId : previous);
     setOpenId(run.runId);
-    if (focus) requestAnimationFrame(() => result.current?.focus());
+    if (focus) toFocus.current = run.runId;
   };
   /** The checked input of a set of entries, or null after its problems are shown and the first one has the focus. */
   const checked = (entries: Draft): Record<string, Json> | null => {
@@ -192,7 +194,7 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
           <option value="">No comparison</option>{runs.filter(run => run.runId !== open.runId).map(run => <option key={run.runId} value={run.runId}>{runTitle(run)} · {run.status}</option>)}
         </select></label>}
       {other && <ModelRunComparison run={open} other={other} />}
-      <ModelRunResult run={open} other={other} tables={contract.result.tables} summary={summary} />
+      <ModelRunResult experimentId={contract.experimentId} run={open} other={other} tables={contract.result.tables} summary={summary} />
       {open.receipt && <p className="flex flex-wrap items-center gap-x-4 gap-y-1 break-words text-sm">
         <Link className={runLink} href={recordHref(scope.projectId, open.runId)}>Open the full record and its evidence</Link>
         <Link className={runLink} href={reviewHref(scope.projectId, "valuation_run", open.runId)}>Ask for a review of this run</Link>

@@ -39,17 +39,19 @@ export type CashProducer = {
   produce(input: z.infer<typeof CashInputV1>, bindings: Binding): Promise<CashProduction>;
 };
 
-export function runProducerCommand(program: string, args: string[], limitBytes: number, input?: string, signal?: AbortSignal) {
-  return new Promise<{ stdout: string; stderr: string; exitCode: number | null }>(resolve => {
+/** `stopped` says that this service ended the process, and at which limit. A cancelled request is not one of them. */
+export function runProducerCommand(program: string, args: string[], limitBytes: number, input?: string, signal?: AbortSignal, limitMs = 10_000) {
+  return new Promise<{ stdout: string; stderr: string; exitCode: number | null; stopped: "time" | "size" | null }>(resolve => {
     const child = execFile(program, args, {
       cwd: fileURLToPath(new URL(".", import.meta.url)),
       env: { PATH: process.env.PATH, LANG: "C.UTF-8" },
-      timeout: 10_000,
+      timeout: limitMs,
       killSignal: "SIGKILL",
       maxBuffer: limitBytes,
     }, (error, stdout, stderr) => {
       signal?.removeEventListener("abort", abort);
-      resolve({ stdout, stderr, exitCode: error ? typeof error.code === "number" ? error.code : null : 0 });
+      const stopped = !error || signal?.aborted ? null : error.code as unknown === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" ? "size" : error.killed ? "time" : null;
+      resolve({ stdout, stderr, stopped, exitCode: error ? typeof error.code === "number" ? error.code : null : 0 });
     });
     // Terminate the direct worker and let execFile wait for close before callers clean up its files.
     const abort = () => { child.kill("SIGKILL"); };

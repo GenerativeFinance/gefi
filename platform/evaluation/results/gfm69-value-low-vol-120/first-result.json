@@ -1,0 +1,386 @@
+{
+  "experimentId": "GF-M69",
+  "experimentVersion": "v1",
+  "issue": 181,
+  "modelDefinitionId": "model-value-low-vol-screener",
+  "protocolSha256": "3195d2cf38c503dc2c1421115d862c7c6148d7dd9fc7eded520ef3c9227095ed",
+  "population": {
+    "study": "value-low-vol-120-2026-12-29",
+    "inputSha256": "2b444aa47850249cc93846f5507c197f47e1d72ab55d0eb32b327eea41a60972",
+    "referenceCases": 15,
+    "modelExecutions": 3640
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m69.py from the declared rules of value-low-vol-1.2.0: the accounts by a search through all filings, every price divided by the product of the later splits, the variance from the sums of the logarithmic prices and their squares with 50 digits, places by counting the better companies; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 83,
+      "description": "Every hand-derived check of the frozen value-low-vol-120-2026-12-29 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status or refusal code differs from the recomputation"
+    },
+    {
+      "id": "accounts-mismatch-count",
+      "metricId": "accounts-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Accounts that were used, their age, the share count, the adjustment for splits, or the reason for no value that differ"
+    },
+    {
+      "id": "price-mismatch-count",
+      "metricId": "price-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Restated last prices, market values, ages of prices or companies with a stale price that differ"
+    },
+    {
+      "id": "value-mismatch-count",
+      "metricId": "value-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Book values divided by market values that differ"
+    },
+    {
+      "id": "movement-mismatch-count",
+      "metricId": "movement-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Realised, implied or used movements, their windows or the reason for no movement that differ"
+    },
+    {
+      "id": "place-mismatch-count",
+      "metricId": "place-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Places in both screens or groups of equal companies that differ"
+    },
+    {
+      "id": "selection-mismatch-count",
+      "metricId": "selection-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selected companies, agreement of the screens, or the counts and reasons of a screen that differ"
+    },
+    {
+      "id": "unequal-treatment-count",
+      "metricId": "unequal-treatment-count",
+      "unit": "pairs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Pairs of companies with equal values in a screen of which only one is selected or whose places differ"
+    },
+    {
+      "id": "look-ahead-count",
+      "metricId": "look-ahead-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other values of later accounts, prices, splits and quotes change anything"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the reverse order of the companies, accounts and splits changes a result"
+    },
+    {
+      "id": "name-dependence-count",
+      "metricId": "name-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other names of the companies change anything but the names"
+    },
+    {
+      "id": "unit-dependence-count",
+      "metricId": "unit-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which another unit of all amounts changes a value, a movement, a place or the selection"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "criterionOutcomes": {
+    "reference-check-agreement": "passed",
+    "status-mismatch-count": "passed",
+    "accounts-mismatch-count": "passed",
+    "price-mismatch-count": "passed",
+    "value-mismatch-count": "passed",
+    "movement-mismatch-count": "passed",
+    "place-mismatch-count": "passed",
+    "selection-mismatch-count": "passed",
+    "unequal-treatment-count": "passed",
+    "look-ahead-count": "passed",
+    "list-order-dependence-count": "passed",
+    "name-dependence-count": "passed",
+    "unit-dependence-count": "failed",
+    "controlled-refusal-mismatch-count": "passed",
+    "reexecution-mismatch-count": "passed"
+  },
+  "measurement": {
+    "module": "gfm_measures/gf_m69.py",
+    "sha256": "b21e57af886f460acf4fe28c9eacc72b4739678d3e4d292e4f6ff342a0eb78e3",
+    "dependencies": [
+      {
+        "module": "gfm_experiments.py",
+        "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+      },
+      {
+        "module": "gfm_measures/__init__.py",
+        "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+      },
+      {
+        "module": "gfm_s03.py",
+        "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+      },
+      {
+        "module": "gfm_s03_banking.py",
+        "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+      },
+      {
+        "module": "gfm_s03_common.py",
+        "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+      },
+      {
+        "module": "gfm_s03_grounding.py",
+        "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+      },
+      {
+        "module": "gfm_s03_project.py",
+        "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+      },
+      {
+        "module": "gfm_s03_transactions.py",
+        "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+      },
+      {
+        "module": "gfm_s03_venture.py",
+        "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 83.0,
+      "unit": "checks",
+      "denominator": 83,
+      "interval": null
+    },
+    {
+      "id": "status-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 733,
+      "interval": null
+    },
+    {
+      "id": "accounts-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 62295,
+      "interval": null
+    },
+    {
+      "id": "price-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 42098,
+      "interval": null
+    },
+    {
+      "id": "value-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 16298,
+      "interval": null
+    },
+    {
+      "id": "movement-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 73347,
+      "interval": null
+    },
+    {
+      "id": "place-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 13973,
+      "interval": null
+    },
+    {
+      "id": "selection-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 28523,
+      "interval": null
+    },
+    {
+      "id": "unequal-treatment-count",
+      "value": 0.0,
+      "unit": "pairs",
+      "denominator": 1119,
+      "interval": null
+    },
+    {
+      "id": "look-ahead-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 720,
+      "interval": null
+    },
+    {
+      "id": "list-order-dependence-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 720,
+      "interval": null
+    },
+    {
+      "id": "name-dependence-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 720,
+      "interval": null
+    },
+    {
+      "id": "unit-dependence-count",
+      "value": 720.0,
+      "unit": "executions",
+      "denominator": 720,
+      "interval": null
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 25,
+      "interval": null
+    },
+    {
+      "id": "computed-executions",
+      "value": 733.0,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "refused-executions",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "equal-company-count",
+      "value": 1407.0,
+      "unit": "companies",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "extra-selected-count",
+      "value": 195.0,
+      "unit": "companies",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "company-without-value-count",
+      "value": 1087.0,
+      "unit": "companies",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "company-without-movement-count",
+      "value": 1988.0,
+      "unit": "companies",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "later-return-of-selected",
+      "value": null,
+      "unit": "ratio",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "turnover-between-dates",
+      "value": null,
+      "unit": "ratio",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 3640,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": {
+    "later-return-of-selected": {
+      "source": "protocol",
+      "reason": "unavailable: no permitted record of company accounts, prices and later returns is part of this study"
+    },
+    "turnover-between-dates": {
+      "source": "protocol",
+      "reason": "unavailable: one date is screened at a time, so there is no turnover"
+    }
+  },
+  "status": "failed",
+  "computation": "failed",
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "environment": {
+    "python": "3.12.3",
+    "implementation": "CPython"
+  },
+  "limitations": [
+    "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+    "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+    "Passing invariants is not evidence of predictive accuracy or investment utility."
+  ]
+}

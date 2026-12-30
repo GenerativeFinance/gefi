@@ -1,0 +1,389 @@
+{
+  "model": "GF-M69",
+  "module": "gefi_quant/value_low_vol_120.py",
+  "producerVersion": "value-low-vol-1.2.0",
+  "note": "Rules of this version.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "value_low_vol_120.py",
+      "old": "VERSION = 'value-low-vol-1.2.0'",
+      "new": "VERSION = 'value-low-vol-1.2.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "publication-first",
+      "rule": "the last period counts",
+      "file": "value_low_vol_120.py",
+      "old": "filings[period, published] = row",
+      "new": "filings[published, period] = row",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_last_day_that_is_allowed",
+        "test_value_low_vol_120.ValueLowVol120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "first-publication",
+      "rule": "the last publication of a period counts",
+      "file": "value_low_vol_120.py",
+      "old": "period, _ = newest = max(filings)",
+      "new": "period, _ = newest = max(filings, key=lambda k: (k[0], -k[1].toordinal()))",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_accounts_that_come_out_on_the_date_count",
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "older-period-stands-in",
+      "rule": "an old last period is not replaced",
+      "file": "value_low_vol_120.py",
+      "old": "('stale_filing' if age > p['maxFilingAge'] else",
+      "new": "('stale_filing' if age > 9999 else",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "ambiguous-taken",
+      "rule": "two filings with equal dates are refused",
+      "file": "value_low_vol_120.py",
+      "old": "raise NumericalError('AMBIGUOUS_FILING', name)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "later-filings-seen",
+      "rule": "later filings have no effect",
+      "file": "value_low_vol_120.py",
+      "old": "if published > as_of:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "later-filing-on-the-day",
+      "rule": "accounts of the day itself count",
+      "file": "value_low_vol_120.py",
+      "old": "if published > as_of:",
+      "new": "if published >= as_of:",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_accounts_that_come_out_on_the_date_count"
+      ]
+    },
+    {
+      "id": "later-splits-seen",
+      "rule": "later splits have no effect",
+      "file": "value_low_vol_120.py",
+      "old": "if effective <= as_of:",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "split-of-the-day",
+      "rule": "a split on the day itself counts",
+      "file": "value_low_vol_120.py",
+      "old": "if effective <= as_of:",
+      "new": "if effective < as_of:",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "later-closes-seen",
+      "rule": "later closes have no effect",
+      "file": "value_low_vol_120.py",
+      "old": "if close[0] <= as_of], later",
+      "new": "if True], later",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "split-on-count-day",
+      "rule": "shares counted on the day of a split are not split again",
+      "file": "value_low_vol_120.py",
+      "old": "if date > filing['sharesAsOf'])",
+      "new": "if date >= filing['sharesAsOf'])",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_shares_that_were_counted_on_the_day_of_a_split"
+      ]
+    },
+    {
+      "id": "price-of-split-day",
+      "rule": "the close on the day of a split is already split",
+      "file": "value_low_vol_120.py",
+      "old": "left[-1][0] > date",
+      "new": "left[-1][0] >= date",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "price-not-restated",
+      "rule": "closes are restated",
+      "file": "value_low_vol_120.py",
+      "old": "out.append((date, price / factor))",
+      "new": "out.append((date, price))",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "population-variance",
+      "rule": "the sample variance is used",
+      "file": "value_low_vol_120.py",
+      "old": "(len(logs) - 1) * periods",
+      "new": "len(logs) * periods",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "no-mean",
+      "rule": "the mean is taken away",
+      "file": "value_low_vol_120.py",
+      "old": "(x - mean) ** 2",
+      "new": "x ** 2",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_equal_movements_are_equal_when_the_price_also_grows"
+      ]
+    },
+    {
+      "id": "no-year",
+      "rule": "the movement is for a year",
+      "file": "value_low_vol_120.py",
+      "old": "(len(logs) - 1) * periods",
+      "new": "(len(logs) - 1)",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "few-digits",
+      "rule": "the logarithms have 40 digits",
+      "file": "value_low_vol_120.py",
+      "old": "context.prec = 40",
+      "new": "context.prec = 8",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_equal_movements_are_equal_when_the_price_also_grows",
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "compared-with-all-digits",
+      "rule": "movements are compared as reported",
+      "file": "value_low_vol_120.py",
+      "old": "-Fraction(dec(used))",
+      "new": "-used",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_equal_movements_are_equal_when_the_price_also_grows"
+      ]
+    },
+    {
+      "id": "value-rounded",
+      "rule": "book values are compared exactly",
+      "file": "value_low_vol_120.py",
+      "old": "return {**row, 'valueStatus': status, 'bookToPrice': ratio(found), 'bookToPriceDecimal': dec(found)}, found",
+      "new": "return {**row, 'valueStatus': status, 'bookToPrice': ratio(found), 'bookToPriceDecimal': dec(found)}, Fraction(dec(found))",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_book_values_that_differ_after_the_last_place"
+      ]
+    },
+    {
+      "id": "negative-book-ranked",
+      "rule": "a book value of zero or less has no place",
+      "file": "value_low_vol_120.py",
+      "old": "if filing['book'] <= 0",
+      "new": "if filing['book'] < 0",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "other-currency",
+      "rule": "accounts in another currency have no value",
+      "file": "value_low_vol_120.py",
+      "old": "'fx_required' if filing['currency'] != p['currency']",
+      "new": "'fx_required' if False",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "high-movement-first",
+      "rule": "a low movement is better",
+      "file": "value_low_vol_120.py",
+      "old": "-Fraction(dec(used))",
+      "new": "Fraction(dec(used))",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "dense-places",
+      "rule": "a place counts the better companies",
+      "file": "value_low_vol_120.py",
+      "old": "for place, score in enumerate(ordered, 1):",
+      "new": "for place, score in enumerate(sorted(set(ordered), reverse=True), 1):",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "last-place",
+      "rule": "equal values share the best place",
+      "file": "value_low_vol_120.py",
+      "old": "places.setdefault(score, place)",
+      "new": "places[score] = place",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_in_earlier_versions_a_name_decided"
+      ]
+    },
+    {
+      "id": "rounded-down",
+      "rule": "the wanted number is rounded up",
+      "file": "value_low_vol_120.py",
+      "old": "math.ceil(fraction * len(found))",
+      "new": "max(1, math.floor(fraction * len(found)))",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_part_that_is_kept_is_rounded_up"
+      ]
+    },
+    {
+      "id": "of-all",
+      "rule": "the share is that of the companies with a value",
+      "file": "value_low_vol_120.py",
+      "old": "math.ceil(fraction * len(found))",
+      "new": "math.ceil(fraction * len(rows))",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "price-age",
+      "rule": "the last allowed day of a price",
+      "file": "value_low_vol_120.py",
+      "old": "age > p['maxPriceAge']",
+      "new": "age >= p['maxPriceAge']",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "filing-age",
+      "rule": "the last allowed day of accounts",
+      "file": "value_low_vol_120.py",
+      "old": "age > p['maxFilingAge']",
+      "new": "age >= p['maxFilingAge']",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "quote-age",
+      "rule": "the last allowed day of a quote",
+      "file": "value_low_vol_120.py",
+      "old": "(as_of - observed).days > p['quoteAge']",
+      "new": "(as_of - observed).days >= p['quoteAge']",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "tenor",
+      "rule": "the last allowed tenor",
+      "file": "value_low_vol_120.py",
+      "old": "abs(tenor - p['tenor']) > p['tolerance']",
+      "new": "abs(tenor - p['tenor']) >= p['tolerance']",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "later-quote",
+      "rule": "a later quote is not used",
+      "file": "value_low_vol_120.py",
+      "old": "'implied_quote_after_as_of' if observed > as_of else ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "quote-replaced",
+      "rule": "realised movement never stands in for a quote",
+      "file": "value_low_vol_120.py",
+      "old": "if p['source'] == 'realised' else (i_status, implied)",
+      "new": "if p['source'] == 'realised' or implied is None else (i_status, implied)",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "gap",
+      "rule": "the longest allowed gap",
+      "file": "value_low_vol_120.py",
+      "old": "low <= (b[0] - a[0]).days <= high",
+      "new": "low <= (b[0] - a[0]).days < high",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_the_longest_gap_that_is_allowed"
+      ]
+    },
+    {
+      "id": "one-price-too-few",
+      "rule": "a window needs one price more than changes",
+      "file": "value_low_vol_120.py",
+      "old": "if len(window) <= p['lookback']:",
+      "new": "if len(window) < p['lookback']:",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds",
+        "test_value_low_vol_120.ValueLowVol120.test_the_longest_gap_that_is_allowed",
+        "test_value_low_vol_120.ValueLowVol120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "whole-history",
+      "rule": "only the last changes count",
+      "file": "value_low_vol_120.py",
+      "old": "closes[-(p['lookback'] + 1):]",
+      "new": "closes",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "missing-is-neither",
+      "rule": "a company that misses a screen is not compared",
+      "file": "value_low_vol_120.py",
+      "old": "'not_comparable' if None in (row['valueRank'], row['lowVolRank'])",
+      "new": "'not_comparable' if row['valueRank'] is None and row['lowVolRank'] is None",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "stale-not-named",
+      "rule": "stale companies are named",
+      "file": "value_low_vol_120.py",
+      "old": "stale = sorted(row['id'] for row in rows if row['priceFreshness']['status'] == 'stale')",
+      "new": "stale = []",
+      "expectedFailingTests": [
+        "test_value_low_vol_120.ValueLowVol120.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}

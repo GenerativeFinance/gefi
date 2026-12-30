@@ -1,0 +1,3370 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-defi-protocol-risk-scorer",
+  "experimentId": "GF-M87",
+  "issue": 199,
+  "owner": "Unassigned, pending #1255",
+  "prohibitedUses": [
+    "Investment advice, order placement, live trading or a claim of future returns."
+  ],
+  "dataRequirement": "none",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/defi_protocol_risk_120.py",
+    "sha256": "da144b8aa7e482a89d56761f274b28129a4cf1cfa7c37ceb3cd4cf1afea58105",
+    "version": "defi-protocol-risk-1.2.0",
+    "modelVersionId": "defi-protocol-risk-1_2_0",
+    "module": "gefi_quant.defi_protocol_risk_120",
+    "entry": "gefi_quant.defi_protocol_risk_120.defi_protocol_risk",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/defi_protocol_risk.py",
+        "sha256": "11faed29d5a3d932a1a271bbd7a911c6a4e4b89364e3391a636bc40359e0a362"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "revised": {
+      "experimentStatus": "not_run",
+      "scope": "Six kinds of risk of one DeFi protocol on one date, from supplied records: audits of the deployed code, upgrade rights, price source, incidents, dependencies and a price fall. A weakness that is known is never lost, and missing evidence is shown as missing.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_defi_protocol_risk_120.py",
+          "sha256": "e8044290678e3c494468b9f1d2b4c5a78b1b9d4b51864fd43f11a6d35769b58a"
+        }
+      ],
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version."
+    },
+    "independentInputs": {
+      "path": "services/quant-engine/tests/reference_studies/defi-protocol-risk-120-2026-12-29-inputs.json",
+      "sha256": "0987b1705b023baf4cae48db180e7af5e0e593dfa2b0301c8fae88d8ee40bc0c"
+    },
+    "productAvailability": "planned"
+  },
+  "capability": "deterministic",
+  "operationScope": "one_protocol_one_date_supplied_records_no_chain_access_no_orders",
+  "units": {
+    "tier": "low, elevated, high or critical, from best to worst. unresolved means that evidence is missing.",
+    "score": "Points from 0, every dimension low, to 100, every dimension critical. An exact fraction, and a whole number.",
+    "money": "Whole numbers of minor units of the stress currency. rawBadDebtMinor is an exact fraction. Losses of incidents have no currency, and only whether they are above zero counts.",
+    "shares": "Exact fractions of the total: assessmentCoverage, hhi, shareOfEach, badDebtShareOfTvl. Limits are given in parts per million.",
+    "time": "timelockSeconds and twapSeconds in seconds. Ages and the lookback in days."
+  },
+  "horizon": {
+    "date": "What is known on asOfDate. Records of the date itself count. Later upgrades, assessments and incidents are left out and counted.",
+    "assessments": "An assessment is stale after maxAssessmentAgeDays. It still counts, but the dimension is then at least elevated.",
+    "incidents": "Incidents within incidentLookbackDays count, and older ones as long as their root cause is not fixed.",
+    "stress": "One sudden price fall. Nothing is liquidated before or during it."
+  },
+  "rounding": {
+    "exact": "Every comparison and share uses exact fractions.",
+    "posted": "badDebtMinor and score0To100Posted are rounded once to a whole number, half to even."
+  },
+  "missingValues": {
+    "dimension": "A dimension without evidence, or with deployed code that no assessment covers, is unresolved. It has no points and is left out of the score.",
+    "overall": "While a dimension is unresolved, the overall tier is the worst that is known, and tierMeaning says that the truth can be worse.",
+    "inputs": "null means that nothing is known. An empty list means that there is none. Missing fields, ids given twice and an upgrade history with gaps are errors, never filled."
+  },
+  "permittedUse": [
+    "Order and compare supplied evidence about one protocol, for research and for the preparation of a specialist review."
+  ],
+  "limitations": [
+    "Six kinds of risk of one DeFi protocol on one date, from supplied records: audits of the deployed code, upgrade rights, price source, incidents, dependencies and a price fall. A weakness that is known is never lost, and missing evidence is shown as missing.",
+    "This is no audit and no opinion on security. The tier low says only that the supplied records show no problem.",
+    "The limits, weights and tier rules are choices of the caller and of this version, not measured probabilities. Nothing was compared with real incidents.",
+    "An audit does not say which contract a finding is about. As long as one contract in its scope runs the audited code, all its findings count.",
+    "That an open root cause counts whatever its age, and that a multisig with one signature is rated like a single key, are rules of this version, not decisions of the owner.",
+    "The price fall hits all collateral equally. Rising debt prices, liquidation costs and market depth are not covered.",
+    "All records are supplied, and nobody checked their source. The model reads no blockchain.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "proof": "unsupported_complete_workload",
+  "runtimeValidation": [
+    "Closed schemas define shapes. The producer enforces real dates, weights that add up to 1,000,000, unique ids, scopes of known contracts, an upgrade history without gaps, and recoveries that do not exceed losses."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "ASSURANCE_POLICY",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_DECIMAL",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT",
+      "NEGATIVE_DOMAIN"
+    ],
+    "protocolCodes": [
+      "AMBIGUOUS_UPGRADE_ORDER",
+      "ASSESSMENT_KIND",
+      "ASSESSMENT_LIMIT",
+      "ASSESSMENT_SCOPE",
+      "BAD_DEBT_POLICY",
+      "CONTRACT_LIMIT",
+      "DEPENDENCY_CONTEXT",
+      "DEPENDENCY_LIMIT",
+      "DUPLICATE_CONTRACT",
+      "DUPLICATE_ID",
+      "GOVERNANCE_POLICY",
+      "INCIDENT_AMOUNTS",
+      "INCIDENT_LIMIT",
+      "INCIDENT_POLICY",
+      "INVALID_ADDRESS",
+      "INVALID_HEX_IDENTITY",
+      "ORACLE_POLICY",
+      "STRESS_LIMIT",
+      "TVL_DOMAIN",
+      "UNSUPPORTED_CHAIN",
+      "UPGRADE_HISTORY_MISMATCH",
+      "UPGRADE_LIMIT",
+      "WEIGHT_POLICY"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "protocolId",
+      "chain",
+      "asOfDate",
+      "contracts",
+      "assessments",
+      "upgrades",
+      "governance",
+      "oracle",
+      "incidents",
+      "dependencies",
+      "stress",
+      "policy",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "protocolId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "chain": {
+        "enum": [
+          "ethereum",
+          "polygon",
+          "arbitrum"
+        ]
+      },
+      "asOfDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "contracts": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "role",
+            "codeHash"
+          ],
+          "properties": {
+            "address": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{40}$"
+            },
+            "role": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "codeHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      },
+      "assessments": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assessmentId",
+            "kind",
+            "reviewerId",
+            "completedOn",
+            "scope",
+            "openFindings",
+            "sourceId"
+          ],
+          "properties": {
+            "assessmentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "kind": {
+              "enum": [
+                "external_audit",
+                "internal_review"
+              ]
+            },
+            "reviewerId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "completedOn": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "scope": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "address",
+                  "codeHash"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-f]{40}$"
+                  },
+                  "codeHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            },
+            "openFindings": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "critical",
+                "high",
+                "medium"
+              ],
+              "properties": {
+                "critical": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "high": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "medium": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              }
+            },
+            "sourceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            }
+          }
+        }
+      },
+      "upgrades": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "fromCodeHash",
+            "toCodeHash",
+            "executedOn",
+            "sourceId"
+          ],
+          "properties": {
+            "address": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{40}$"
+            },
+            "fromCodeHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "toCodeHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "executedOn": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "sourceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            }
+          }
+        }
+      },
+      "governance": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "upgradeability",
+              "timelockSeconds",
+              "multisigThreshold",
+              "multisigSigners",
+              "pauseAuthority",
+              "sourceId"
+            ],
+            "properties": {
+              "upgradeability": {
+                "enum": [
+                  "immutable",
+                  "timelock_multisig",
+                  "multisig",
+                  "single_key"
+                ]
+              },
+              "timelockSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 31536000
+              },
+              "multisigThreshold": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "multisigSigners": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "pauseAuthority": {
+                "type": "boolean"
+              },
+              "sourceId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "oracle": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "design",
+              "twapSeconds",
+              "independentSources",
+              "stalenessGuard",
+              "sourceId"
+            ],
+            "properties": {
+              "design": {
+                "enum": [
+                  "none",
+                  "decentralized_feed",
+                  "twap",
+                  "single_dex_spot",
+                  "centralized_signer"
+                ]
+              },
+              "twapSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 604800
+              },
+              "independentSources": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "stalenessGuard": {
+                "type": "boolean"
+              },
+              "sourceId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "incidents": {
+        "oneOf": [
+          {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "incidentId",
+                "date",
+                "kind",
+                "lossMinor",
+                "recoveredMinor",
+                "rootCauseFixed",
+                "sourceId"
+              ],
+              "properties": {
+                "incidentId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "kind": {
+                  "enum": [
+                    "exploit",
+                    "oracle_manipulation",
+                    "governance_attack",
+                    "depeg",
+                    "outage"
+                  ]
+                },
+                "lossMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "recoveredMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "rootCauseFixed": {
+                  "type": "boolean"
+                },
+                "sourceId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dependencies": {
+        "oneOf": [
+          {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dependencyId",
+                "kind",
+                "exposureMinor"
+              ],
+              "properties": {
+                "dependencyId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "kind": {
+                  "enum": [
+                    "oracle",
+                    "bridge",
+                    "stablecoin",
+                    "protocol",
+                    "custodian"
+                  ]
+                },
+                "exposureMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "stress": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency",
+              "minorDigits",
+              "tvlMinor",
+              "positions",
+              "scenarios"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minorDigits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "tvlMinor": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$"
+              },
+              "positions": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "positionId",
+                    "collateralUnits",
+                    "collateralPriceMinor",
+                    "debtMinor",
+                    "liquidationThresholdPpm"
+                  ],
+                  "properties": {
+                    "positionId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "collateralUnits": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,18})?$"
+                    },
+                    "collateralPriceMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "debtMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "liquidationThresholdPpm": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000
+                    }
+                  }
+                }
+              },
+              "scenarios": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "scenarioId",
+                    "priceShockPpm"
+                  ],
+                  "properties": {
+                    "scenarioId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "priceShockPpm": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "policy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "weightsPpm",
+          "maxAssessmentAgeDays",
+          "incidentLookbackDays",
+          "dependencyHhiHighPpm",
+          "badDebtHighPpm",
+          "badDebtCriticalPpm",
+          "minTimelockSeconds",
+          "minMultisigThreshold",
+          "minTwapSeconds",
+          "minOracleSources"
+        ],
+        "properties": {
+          "weightsPpm": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "smart_contract",
+              "governance",
+              "oracle",
+              "incidents",
+              "dependencies",
+              "economic"
+            ],
+            "properties": {
+              "smart_contract": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "governance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "oracle": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "incidents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "dependencies": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "economic": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            }
+          },
+          "maxAssessmentAgeDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "incidentLookbackDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "dependencyHhiHighPpm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "badDebtHighPpm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "badDebtCriticalPpm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "minTimelockSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "minMultisigThreshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "minTwapSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800
+          },
+          "minOracleSources": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M87"
+          },
+          "modelVersion": {
+            "const": "defi-protocol-risk-1.2.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "protocolId",
+          "chain",
+          "asOfDate",
+          "codeIdentity",
+          "computationStatus",
+          "dimensions",
+          "unresolvedDimensions",
+          "ignoredLaterRecords",
+          "sourceCoverage",
+          "composite",
+          "scoreSensitivity",
+          "timeline",
+          "units",
+          "specialistReview",
+          "historicalEvaluation"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M87"
+          },
+          "modelVersion": {
+            "const": "defi-protocol-risk-1.2.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "protocolId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "chain": {
+            "enum": [
+              "ethereum",
+              "polygon",
+              "arbitrum"
+            ]
+          },
+          "asOfDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "codeIdentity": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "additionalProperties": false,
+            "patternProperties": {
+              "^0x[0-9a-f]{40}$": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "dimensions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "smart_contract",
+              "governance",
+              "oracle",
+              "incidents",
+              "dependencies",
+              "economic"
+            ],
+            "properties": {
+              "smart_contract": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "knownFindingTier",
+                      "assessmentCoverage",
+                      "assessments",
+                      "uncoveredAddresses"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "worst_open_finding_over_assessments_of_code_that_still_runs"
+                      },
+                      "knownFindingTier": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "elevated",
+                              "high",
+                              "critical"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "assessmentCoverage": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "assessments": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "assessmentId",
+                            "kind",
+                            "completedOn",
+                            "status",
+                            "ageDays",
+                            "changedAddresses",
+                            "openFindings",
+                            "findingsCount"
+                          ],
+                          "properties": {
+                            "assessmentId": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            "kind": {
+                              "enum": [
+                                "external_audit",
+                                "internal_review"
+                              ]
+                            },
+                            "completedOn": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                            },
+                            "status": {
+                              "enum": [
+                                "current",
+                                "stale",
+                                "invalidated_code_changed_requires_review"
+                              ]
+                            },
+                            "ageDays": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 4000000
+                            },
+                            "changedAddresses": {
+                              "type": "array",
+                              "minItems": 0,
+                              "maxItems": 50,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^0x[0-9a-f]{40}$"
+                              }
+                            },
+                            "openFindings": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "critical",
+                                "high",
+                                "medium"
+                              ],
+                              "properties": {
+                                "critical": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "high": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "medium": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                }
+                              }
+                            },
+                            "findingsCount": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "uncoveredAddresses": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 0,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^0x[0-9a-f]{40}$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "knownFindingTier",
+                      "assessmentCoverage",
+                      "assessments",
+                      "uncoveredAddresses"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "deployed_code_without_current_assessment"
+                      },
+                      "knownFindingTier": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "elevated",
+                              "high",
+                              "critical"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "assessmentCoverage": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "assessments": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "assessmentId",
+                            "kind",
+                            "completedOn",
+                            "status",
+                            "ageDays",
+                            "changedAddresses",
+                            "openFindings",
+                            "findingsCount"
+                          ],
+                          "properties": {
+                            "assessmentId": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            "kind": {
+                              "enum": [
+                                "external_audit",
+                                "internal_review"
+                              ]
+                            },
+                            "completedOn": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                            },
+                            "status": {
+                              "enum": [
+                                "current",
+                                "stale",
+                                "invalidated_code_changed_requires_review"
+                              ]
+                            },
+                            "ageDays": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 4000000
+                            },
+                            "changedAddresses": {
+                              "type": "array",
+                              "minItems": 0,
+                              "maxItems": 50,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^0x[0-9a-f]{40}$"
+                              }
+                            },
+                            "openFindings": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "critical",
+                                "high",
+                                "medium"
+                              ],
+                              "properties": {
+                                "critical": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "high": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "medium": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                }
+                              }
+                            },
+                            "findingsCount": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "uncoveredAddresses": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^0x[0-9a-f]{40}$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "governance": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "governance_evidence_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "upgradeability",
+                      "timelockSeconds",
+                      "multisig",
+                      "pauseAuthority",
+                      "upgradeRightsPresent"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "upgrade_authority_timelock_and_signer_majority"
+                      },
+                      "upgradeability": {
+                        "enum": [
+                          "immutable",
+                          "timelock_multisig",
+                          "multisig",
+                          "single_key"
+                        ]
+                      },
+                      "timelockSeconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 31536000
+                      },
+                      "multisig": {
+                        "type": "string",
+                        "pattern": "^[0-9]{1,3}-of-[0-9]{1,3}$"
+                      },
+                      "pauseAuthority": {
+                        "type": "boolean"
+                      },
+                      "upgradeRightsPresent": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "oracle": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "oracle_evidence_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "design",
+                      "twapSeconds",
+                      "independentSources",
+                      "stalenessGuard"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "oracle_design_manipulation_resistance_table"
+                      },
+                      "design": {
+                        "enum": [
+                          "none",
+                          "decentralized_feed",
+                          "twap",
+                          "single_dex_spot",
+                          "centralized_signer"
+                        ]
+                      },
+                      "twapSeconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 604800
+                      },
+                      "independentSources": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "stalenessGuard": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "incidents": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "incident_history_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "lookbackDays",
+                      "countedIncidents"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "worst_incident_in_lookback_or_with_unfixed_cause"
+                      },
+                      "lookbackDays": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3650
+                      },
+                      "countedIncidents": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 200,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "dependencies": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "dependency_evidence_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "hhi",
+                      "totalExposureMinor",
+                      "largestDependencies"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "herfindahl_hirschman_index_of_declared_exposure"
+                      },
+                      "hhi": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "totalExposureMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,20})$"
+                      },
+                      "largestDependencies": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "dependencyIds",
+                              "shareOfEach"
+                            ],
+                            "properties": {
+                              "dependencyIds": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 100,
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                                }
+                              },
+                              "shareOfEach": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "economic": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "economic_stress_inputs_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "currency",
+                      "minorDigits",
+                      "tvlMinor",
+                      "worstBadDebtShareOfTvl",
+                      "scenarios"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "instantaneous_gap_bad_debt_no_liquidation_before_shock"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "minorDigits": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 6
+                      },
+                      "tvlMinor": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
+                      "worstBadDebtShareOfTvl": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "scenarios": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "scenarioId",
+                            "priceShockPpm",
+                            "rawBadDebtMinor",
+                            "badDebtMinor",
+                            "badDebtShareOfTvl",
+                            "liquidatablePositions"
+                          ],
+                          "properties": {
+                            "scenarioId": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            "priceShockPpm": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "rawBadDebtMinor": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "numerator",
+                                "denominator"
+                              ],
+                              "properties": {
+                                "numerator": {
+                                  "type": "string",
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                },
+                                "denominator": {
+                                  "type": "string",
+                                  "pattern": "^[1-9][0-9]*$"
+                                }
+                              }
+                            },
+                            "badDebtMinor": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,18})$"
+                            },
+                            "badDebtShareOfTvl": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "numerator",
+                                "denominator"
+                              ],
+                              "properties": {
+                                "numerator": {
+                                  "type": "string",
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                },
+                                "denominator": {
+                                  "type": "string",
+                                  "pattern": "^[1-9][0-9]*$"
+                                }
+                              }
+                            },
+                            "liquidatablePositions": {
+                              "type": "array",
+                              "minItems": 0,
+                              "maxItems": 1000,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "unresolvedDimensions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "enum": [
+                "smart_contract",
+                "governance",
+                "oracle",
+                "incidents",
+                "dependencies",
+                "economic"
+              ]
+            }
+          },
+          "ignoredLaterRecords": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "upgrades",
+              "assessments",
+              "incidents"
+            ],
+            "properties": {
+              "upgrades": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "assessments": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "incidents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              }
+            }
+          },
+          "sourceCoverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resolvedDimensions",
+              "totalDimensions",
+              "resolvedWeightShare"
+            ],
+            "properties": {
+              "resolvedDimensions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "totalDimensions": {
+                "const": 6
+              },
+              "resolvedWeightShare": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                }
+              }
+            }
+          },
+          "composite": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy",
+              "score0To100",
+              "score0To100Posted",
+              "tier",
+              "tierMeaning",
+              "isSecurityAssurance"
+            ],
+            "properties": {
+              "policy": {
+                "const": "weighted_tier_points_over_resolved_dimensions_with_worst_known_tier_floor"
+              },
+              "score0To100": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "score0To100Posted": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]?|100)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tier": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "low",
+                      "elevated",
+                      "high",
+                      "critical"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tierMeaning": {
+                "const": "worst_of_all_dimensions"
+              },
+              "isSecurityAssurance": {
+                "const": false
+              }
+            }
+          },
+          "scoreSensitivity": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "oneTierBetter",
+                "oneTierWorse"
+              ],
+              "properties": {
+                "dimension": {
+                  "enum": [
+                    "smart_contract",
+                    "governance",
+                    "oracle",
+                    "incidents",
+                    "dependencies",
+                    "economic"
+                  ]
+                },
+                "oneTierBetter": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "score",
+                        "delta"
+                      ],
+                      "properties": {
+                        "score": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "delta": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "oneTierWorse": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "score",
+                        "delta"
+                      ],
+                      "properties": {
+                        "score": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "delta": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "event",
+                    "address",
+                    "toCodeHash",
+                    "sourceId"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "event": {
+                      "const": "upgrade"
+                    },
+                    "address": {
+                      "type": "string",
+                      "pattern": "^0x[0-9a-f]{40}$"
+                    },
+                    "toCodeHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "event",
+                    "assessmentId",
+                    "status"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "event": {
+                      "const": "assessment"
+                    },
+                    "assessmentId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "status": {
+                      "enum": [
+                        "current",
+                        "stale",
+                        "invalidated_code_changed_requires_review"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "event",
+                    "incidentId",
+                    "kind",
+                    "lossMinor",
+                    "recoveredMinor",
+                    "netLossMinor",
+                    "rootCauseFixed"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "event": {
+                      "const": "incident"
+                    },
+                    "incidentId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "kind": {
+                      "enum": [
+                        "exploit",
+                        "oracle_manipulation",
+                        "governance_attack",
+                        "depeg",
+                        "outage"
+                      ]
+                    },
+                    "lossMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "recoveredMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "netLossMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "rootCauseFixed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "units": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "score",
+              "amounts",
+              "shares",
+              "ages"
+            ],
+            "properties": {
+              "score": {
+                "const": "points from 0 (every dimension low) to 100 (every dimension critical), as an exact fraction"
+              },
+              "amounts": {
+                "const": "smallest unit of the declared currency"
+              },
+              "shares": {
+                "const": "exact fraction of the total"
+              },
+              "ages": {
+                "const": "days"
+              }
+            }
+          },
+          "specialistReview": {
+            "const": "required_for_all_security_findings"
+          },
+          "historicalEvaluation": {
+            "const": "not_run_permitted_incident_data_required"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "protocolId",
+          "chain",
+          "asOfDate",
+          "codeIdentity",
+          "computationStatus",
+          "dimensions",
+          "unresolvedDimensions",
+          "ignoredLaterRecords",
+          "sourceCoverage",
+          "composite",
+          "scoreSensitivity",
+          "timeline",
+          "units",
+          "specialistReview",
+          "historicalEvaluation"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M87"
+          },
+          "modelVersion": {
+            "const": "defi-protocol-risk-1.2.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "protocolId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "chain": {
+            "enum": [
+              "ethereum",
+              "polygon",
+              "arbitrum"
+            ]
+          },
+          "asOfDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "codeIdentity": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "additionalProperties": false,
+            "patternProperties": {
+              "^0x[0-9a-f]{40}$": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "computationStatus": {
+            "const": "computed_partial_unresolved_evidence"
+          },
+          "dimensions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "smart_contract",
+              "governance",
+              "oracle",
+              "incidents",
+              "dependencies",
+              "economic"
+            ],
+            "properties": {
+              "smart_contract": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "knownFindingTier",
+                      "assessmentCoverage",
+                      "assessments",
+                      "uncoveredAddresses"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "worst_open_finding_over_assessments_of_code_that_still_runs"
+                      },
+                      "knownFindingTier": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "elevated",
+                              "high",
+                              "critical"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "assessmentCoverage": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "assessments": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "assessmentId",
+                            "kind",
+                            "completedOn",
+                            "status",
+                            "ageDays",
+                            "changedAddresses",
+                            "openFindings",
+                            "findingsCount"
+                          ],
+                          "properties": {
+                            "assessmentId": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            "kind": {
+                              "enum": [
+                                "external_audit",
+                                "internal_review"
+                              ]
+                            },
+                            "completedOn": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                            },
+                            "status": {
+                              "enum": [
+                                "current",
+                                "stale",
+                                "invalidated_code_changed_requires_review"
+                              ]
+                            },
+                            "ageDays": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 4000000
+                            },
+                            "changedAddresses": {
+                              "type": "array",
+                              "minItems": 0,
+                              "maxItems": 50,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^0x[0-9a-f]{40}$"
+                              }
+                            },
+                            "openFindings": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "critical",
+                                "high",
+                                "medium"
+                              ],
+                              "properties": {
+                                "critical": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "high": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "medium": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                }
+                              }
+                            },
+                            "findingsCount": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "uncoveredAddresses": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 0,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^0x[0-9a-f]{40}$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "knownFindingTier",
+                      "assessmentCoverage",
+                      "assessments",
+                      "uncoveredAddresses"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "deployed_code_without_current_assessment"
+                      },
+                      "knownFindingTier": {
+                        "oneOf": [
+                          {
+                            "enum": [
+                              "elevated",
+                              "high",
+                              "critical"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "assessmentCoverage": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "assessments": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "assessmentId",
+                            "kind",
+                            "completedOn",
+                            "status",
+                            "ageDays",
+                            "changedAddresses",
+                            "openFindings",
+                            "findingsCount"
+                          ],
+                          "properties": {
+                            "assessmentId": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            "kind": {
+                              "enum": [
+                                "external_audit",
+                                "internal_review"
+                              ]
+                            },
+                            "completedOn": {
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                            },
+                            "status": {
+                              "enum": [
+                                "current",
+                                "stale",
+                                "invalidated_code_changed_requires_review"
+                              ]
+                            },
+                            "ageDays": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 4000000
+                            },
+                            "changedAddresses": {
+                              "type": "array",
+                              "minItems": 0,
+                              "maxItems": 50,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^0x[0-9a-f]{40}$"
+                              }
+                            },
+                            "openFindings": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "critical",
+                                "high",
+                                "medium"
+                              ],
+                              "properties": {
+                                "critical": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "high": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                },
+                                "medium": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 10000
+                                }
+                              }
+                            },
+                            "findingsCount": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "uncoveredAddresses": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^0x[0-9a-f]{40}$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "governance": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "governance_evidence_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "upgradeability",
+                      "timelockSeconds",
+                      "multisig",
+                      "pauseAuthority",
+                      "upgradeRightsPresent"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "upgrade_authority_timelock_and_signer_majority"
+                      },
+                      "upgradeability": {
+                        "enum": [
+                          "immutable",
+                          "timelock_multisig",
+                          "multisig",
+                          "single_key"
+                        ]
+                      },
+                      "timelockSeconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 31536000
+                      },
+                      "multisig": {
+                        "type": "string",
+                        "pattern": "^[0-9]{1,3}-of-[0-9]{1,3}$"
+                      },
+                      "pauseAuthority": {
+                        "type": "boolean"
+                      },
+                      "upgradeRightsPresent": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "oracle": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "oracle_evidence_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "design",
+                      "twapSeconds",
+                      "independentSources",
+                      "stalenessGuard"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "oracle_design_manipulation_resistance_table"
+                      },
+                      "design": {
+                        "enum": [
+                          "none",
+                          "decentralized_feed",
+                          "twap",
+                          "single_dex_spot",
+                          "centralized_signer"
+                        ]
+                      },
+                      "twapSeconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 604800
+                      },
+                      "independentSources": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "stalenessGuard": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "incidents": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "incident_history_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "lookbackDays",
+                      "countedIncidents"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "worst_incident_in_lookback_or_with_unfixed_cause"
+                      },
+                      "lookbackDays": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3650
+                      },
+                      "countedIncidents": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 200,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "dependencies": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "dependency_evidence_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "hhi",
+                      "totalExposureMinor",
+                      "largestDependencies"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "herfindahl_hirschman_index_of_declared_exposure"
+                      },
+                      "hhi": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "totalExposureMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,20})$"
+                      },
+                      "largestDependencies": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "dependencyIds",
+                              "shareOfEach"
+                            ],
+                            "properties": {
+                              "dependencyIds": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 100,
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                                }
+                              },
+                              "shareOfEach": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "economic": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "const": "unresolved"
+                      },
+                      "rule": {
+                        "const": "economic_stress_inputs_missing"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tier",
+                      "rule",
+                      "currency",
+                      "minorDigits",
+                      "tvlMinor",
+                      "worstBadDebtShareOfTvl",
+                      "scenarios"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "low",
+                          "elevated",
+                          "high",
+                          "critical"
+                        ]
+                      },
+                      "rule": {
+                        "const": "instantaneous_gap_bad_debt_no_liquidation_before_shock"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "minorDigits": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 6
+                      },
+                      "tvlMinor": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
+                      "worstBadDebtShareOfTvl": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      },
+                      "scenarios": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "scenarioId",
+                            "priceShockPpm",
+                            "rawBadDebtMinor",
+                            "badDebtMinor",
+                            "badDebtShareOfTvl",
+                            "liquidatablePositions"
+                          ],
+                          "properties": {
+                            "scenarioId": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            "priceShockPpm": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "rawBadDebtMinor": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "numerator",
+                                "denominator"
+                              ],
+                              "properties": {
+                                "numerator": {
+                                  "type": "string",
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                },
+                                "denominator": {
+                                  "type": "string",
+                                  "pattern": "^[1-9][0-9]*$"
+                                }
+                              }
+                            },
+                            "badDebtMinor": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]{0,18})$"
+                            },
+                            "badDebtShareOfTvl": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "numerator",
+                                "denominator"
+                              ],
+                              "properties": {
+                                "numerator": {
+                                  "type": "string",
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                },
+                                "denominator": {
+                                  "type": "string",
+                                  "pattern": "^[1-9][0-9]*$"
+                                }
+                              }
+                            },
+                            "liquidatablePositions": {
+                              "type": "array",
+                              "minItems": 0,
+                              "maxItems": 1000,
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "unresolvedDimensions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "enum": [
+                "smart_contract",
+                "governance",
+                "oracle",
+                "incidents",
+                "dependencies",
+                "economic"
+              ]
+            }
+          },
+          "ignoredLaterRecords": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "upgrades",
+              "assessments",
+              "incidents"
+            ],
+            "properties": {
+              "upgrades": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "assessments": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "incidents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              }
+            }
+          },
+          "sourceCoverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resolvedDimensions",
+              "totalDimensions",
+              "resolvedWeightShare"
+            ],
+            "properties": {
+              "resolvedDimensions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "totalDimensions": {
+                "const": 6
+              },
+              "resolvedWeightShare": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                }
+              }
+            }
+          },
+          "composite": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy",
+              "score0To100",
+              "score0To100Posted",
+              "tier",
+              "tierMeaning",
+              "isSecurityAssurance"
+            ],
+            "properties": {
+              "policy": {
+                "const": "weighted_tier_points_over_resolved_dimensions_with_worst_known_tier_floor"
+              },
+              "score0To100": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "score0To100Posted": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]?|100)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tier": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "low",
+                      "elevated",
+                      "high",
+                      "critical"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tierMeaning": {
+                "const": "worst_known_true_tier_can_be_worse"
+              },
+              "isSecurityAssurance": {
+                "const": false
+              }
+            }
+          },
+          "scoreSensitivity": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "oneTierBetter",
+                "oneTierWorse"
+              ],
+              "properties": {
+                "dimension": {
+                  "enum": [
+                    "smart_contract",
+                    "governance",
+                    "oracle",
+                    "incidents",
+                    "dependencies",
+                    "economic"
+                  ]
+                },
+                "oneTierBetter": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "score",
+                        "delta"
+                      ],
+                      "properties": {
+                        "score": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "delta": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "oneTierWorse": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "score",
+                        "delta"
+                      ],
+                      "properties": {
+                        "score": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "delta": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "event",
+                    "address",
+                    "toCodeHash",
+                    "sourceId"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "event": {
+                      "const": "upgrade"
+                    },
+                    "address": {
+                      "type": "string",
+                      "pattern": "^0x[0-9a-f]{40}$"
+                    },
+                    "toCodeHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "event",
+                    "assessmentId",
+                    "status"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "event": {
+                      "const": "assessment"
+                    },
+                    "assessmentId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "status": {
+                      "enum": [
+                        "current",
+                        "stale",
+                        "invalidated_code_changed_requires_review"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "event",
+                    "incidentId",
+                    "kind",
+                    "lossMinor",
+                    "recoveredMinor",
+                    "netLossMinor",
+                    "rootCauseFixed"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "event": {
+                      "const": "incident"
+                    },
+                    "incidentId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "kind": {
+                      "enum": [
+                        "exploit",
+                        "oracle_manipulation",
+                        "governance_attack",
+                        "depeg",
+                        "outage"
+                      ]
+                    },
+                    "lossMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "recoveredMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "netLossMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "rootCauseFixed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "units": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "score",
+              "amounts",
+              "shares",
+              "ages"
+            ],
+            "properties": {
+              "score": {
+                "const": "points from 0 (every dimension low) to 100 (every dimension critical), as an exact fraction"
+              },
+              "amounts": {
+                "const": "smallest unit of the declared currency"
+              },
+              "shares": {
+                "const": "exact fraction of the total"
+              },
+              "ages": {
+                "const": "days"
+              }
+            }
+          },
+          "specialistReview": {
+            "const": "required_for_all_security_findings"
+          },
+          "historicalEvaluation": {
+            "const": "not_run_permitted_incident_data_required"
+          }
+        }
+      }
+    ]
+  }
+}
