@@ -11,10 +11,6 @@ end
 
 gem "webrick", "~> 1.8"
 
-# Optional link and markup check for the legacy Jekyll site:
-#   bundle exec htmlproofer ./_site --disable-external --allow-hash-href
-gem "html-proofer", "~> 5.0"
-
 platforms :mingw, :x64_mingw, :mswin, :jruby do
   gem "tzinfo", ">= 1", "< 3"
   gem "tzinfo-data"
