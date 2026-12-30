@@ -19,6 +19,8 @@ type CatalogueSpec = {
   module: string;
   entry?: string;
   tag: string;
+  /** The declaration file without `.json`, when it is not named after the version. */
+  declaration?: string;
   declarationDigest: string;
   dependencies: readonly string[];
   sourceRevision: string;
@@ -100,6 +102,85 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
     dependencies: ["debt", "discounting"],
   },
+  "merger-1_0_0": {
+    // GF-M21 to GF-M23: deal arithmetic on supplied terms. None of them forecasts a synergy or an exit value.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-merger-model", module: "merger", tag: "merger-1.0.0",
+    declarationDigest: "9979b05fcad8e85fec5757a17af4155f7a37947250c76a47e56c221313c43efa",
+    dependencies: ["cap_table", "debt", "discounting", "purchase_allocation"],
+  },
+  "accretion-dilution-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-accretion-dilution", module: "accretion_dilution", tag: "accretion-dilution-1.0.0",
+    declarationDigest: "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37",
+    dependencies: ["cap_table", "debt", "discounting", "merger", "purchase_allocation"],
+  },
+  "lbo-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-lbo-model", module: "lbo", tag: "lbo-1.0.0",
+    declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
+  },
+  "merger-arbitrage-spread-1_0_0": {
+    // GF-M61 and GF-M65: research on supplied prices and events. Neither sends an order or reads a market.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-merger-arbitrage-tracker", module: "merger_arbitrage", tag: "merger-arbitrage-spread-1.0.0",
+    declarationDigest: "f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89",
+    dependencies: ["reference_common"],
+  },
+  "avellaneda-stoikov-replay-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-market-making-engine", module: "market_making", tag: "avellaneda-stoikov-replay-1.0.0",
+    declarationDigest: "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
+    dependencies: ["reference_common"],
+  },
+  "conversion-1_0_0": {
+    // GF-M36 converts supplied SAFE and note terms in one round. It reads no contract and issues no share.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-safe-note-conversion", module: "conversion", entry: "convert_instruments", tag: "conversion-1.0.0",
+    declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
+    dependencies: ["cap_table", "debt", "discounting"],
+  },
+  "depeg-monitor-1_0_0": {
+    // GF-M86 compares supplied quotes with a reference value. It reads no market and sends no alert.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-stablecoin-depeg-monitor", module: "depeg_monitor", tag: "depeg-monitor-1.0.0",
+    declarationDigest: "deaace1267d7575dcea45987671ce9f737bd42afbc50aed8ffc3852fffb91cec",
+    dependencies: ["reference_common"],
+  },
+  "quote-iv-black76-1_0_0": {
+    // GF-M89's volatility of each supplied option price. The term curve that builds on it is a separate program.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-volatility-surface-service", module: "quote_iv", tag: "quote-iv-black76-1.0.0",
+    declarationDigest: "b7916f7e4788f3f2d22da3ce19ca84adbed987ae3f334bebe3e865d107435818",
+    dependencies: ["reference_common"],
+  },
+  "purchase-allocation-1_0_0": {
+    // GF-M28's admitted entry: arithmetic on supplied fair values, not a valuation or an accounting opinion.
+    sourceRevision: "a17360c4b0017d91920bdf19b9e520b1fbfd33b1",
+    definitionId: "model-purchase-price-allocation", module: "purchase_allocation", tag: "purchase-allocation-1.0.0",
+    declarationDigest: "db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5",
+    dependencies: ["cap_table", "debt", "discounting"],
+  },
+  "working-capital-1_0_0": {
+    // GF-M49's admitted producer. Its declaration file has another name than its version.
+    sourceRevision: "8748ada93b714926e79918034471a72357bf792f",
+    definitionId: "model-working-capital-forecaster", module: "working_capital", entry: "forecast_working_capital", tag: "working-capital-1.0.0", declaration: "working-capital-accounting-1.0.0",
+    declarationDigest: "73c4afc7375e14f3d0a634a4a0de84f4a904532e12515854c64285752034af12",
+    dependencies: [],
+  },
+  "deposit-behavior-1_0_0": {
+    sourceRevision: "a2099594aa887a027e8d5e550eb5868dbd42806c",
+    definitionId: "model-deposit-behavior-model", module: "deposit_behavior", tag: "deposit-behavior-1.0.0",
+    declarationDigest: "e9e5728c48da2dc8f45527802372236372b4f8f7614299090428d174cd72fcde",
+    dependencies: ["grounding", "reference_common"],
+  },
+  "lp-treasury-1_0_0": {
+    sourceRevision: "c6c03d8b8ad3d03aba486ebe7b4d9b95e0ce56a9",
+    definitionId: "model-lp-treasury-cash-management", module: "lp_treasury", tag: "lp-treasury-1.0.0",
+    declarationDigest: "f635e7b420dfefa462d5a4eae06a8051284d786c7cc486b520e43056588d9da0",
+    dependencies: ["reference_common"],
+  },
   "runway-1_0_0": {
     sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
     definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",
@@ -165,6 +246,17 @@ const moduleHashes: Record<string, string> = {
   infrastructure: "e9a8d39eee9c7e0ffad508731b26402cfc9763a1c1de40d4d86c3b40a6310294",
   re_development: "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1",
   real_estate: "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
+  purchase_allocation: "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b",
+  merger: "3dc3abac120f0c3438d919f1721586d2af5765a9466daf1886cdea79eaa1a7c4",
+  accretion_dilution: "225488b0ff69298bc472c569849ce058cf42d8f23805405adf7c74f1ec48b408",
+  lbo: "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba",
+  merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
+  market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+  conversion: "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b",
+  depeg_monitor: "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
+  quote_iv: "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+  deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
+  lp_treasury: "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
   lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 };
@@ -240,7 +332,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     python: runtime.stdout.trim(), executableDigest, arch: process.arch, platform: process.platform,
   });
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
-    const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
+    const declaration = await readFile(new URL(`declarations/${spec.declaration ?? spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
     const contract = spec.contract === "fund" ? fundCashContract(JSON.parse(declaration.toString("utf8"))) : undefined;
     // GF-M32 declares closed JSON input and output schemas in its pinned declaration.

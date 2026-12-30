@@ -124,6 +124,15 @@ describe("model contract", () => {
     expect(series!.points.slice(0, 5).every(point => point.plot === null)).toBe(true);
   });
 
+  it("reads a ratio that is sent with its rounded number, and a value inside a group of a row", () => {
+    const merger = modelContract(declaration("merger-arbitrage-spread-1.0.0"));
+    expect(table(merger, "scenarios[]").fields.find(field => field.name === "breakevenCompletionLevel")?.kind).toBe("fraction");
+    const rows = { path: "rows[]", axis: { field: "date", kind: "date" as const }, fields: [{ name: "pnl.total", kind: "fraction" as const, unit: null }] };
+    const half = { exact: { numerator: "1", denominator: "2" }, value: 0.5 };
+    expect(resultSeries(rows, { rows: [{ date: "2026-01-01", pnl: { total: half } }, { date: "2026-01-02", pnl: null }] })[0]!.points)
+      .toEqual([{ x: "2026-01-01", exact: "1/2", plot: 0.5 }, { x: "2026-01-02", exact: null, plot: null }]);
+  });
+
   it("refuses something that is not a declaration", () => {
     for (const bad of [null, [], {}, { inputSchema: {}, outputSchema: {} }]) expect(() => modelContract(bad)).toThrow("model_declaration_invalid");
   });
