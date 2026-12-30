@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({
   assertMigrations: vi.fn(), transaction: vi.fn(), closeRepository: vi.fn(),
-  closeReadiness: vi.fn(), serve: vi.fn(), identity: vi.fn(), kind: "postgres",
+  closeReadiness: vi.fn(), closeBacktests: vi.fn(), serve: vi.fn(), identity: vi.fn(), kind: "postgres",
 }));
 vi.mock("@gefi/db", () => ({ assertPostgresMigrations: fixture.assertMigrations }));
 vi.mock("./node-identity.js", () => ({ createNodeIdentity: () => ({ checkAvailability: fixture.identity }) }));
@@ -10,7 +10,7 @@ vi.mock("./runtime.js", () => ({ createRuntime: () => ({
   app: { fetch: vi.fn() }, config: { mode: "demo", port: 8787, databaseUrl: "postgres://fixture.invalid/isolated_test" },
   tenantId: "00000000-0000-4000-8000-000000000001",
   repository: { kind: fixture.kind, transaction: fixture.transaction, close: fixture.closeRepository },
-  readiness: { close: fixture.closeReadiness },
+  readiness: { close: fixture.closeReadiness }, closeBacktests: fixture.closeBacktests,
 }) }));
 vi.mock("@hono/node-server", () => ({ serve: fixture.serve }));
 
@@ -42,6 +42,7 @@ describe("durable Node startup prerequisites", () => {
     expect(fixture.serve).not.toHaveBeenCalled();
     expect(fixture.closeRepository).toHaveBeenCalledOnce();
     expect(fixture.closeReadiness).toHaveBeenCalledOnce();
+    expect(fixture.closeBacktests).toHaveBeenCalledOnce();
   });
   it("still rejects a valid migration history with an unavailable tenant", async () => {
     fixture.transaction.mockRejectedValueOnce(new Error("tenant_not_provisioned"));

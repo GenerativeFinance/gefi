@@ -9,7 +9,8 @@ describe("pilot notice (#1293)", () => {
   });
 
   it("covers routes that start a run and leaves reads, reviews and sign-out open", () => {
-    for (const path of ["/v1/projects/p/model-registry/v/runs", "/v1/financial/cash-runs", "/v1/projects/p/runs/r/replays", "/v1/ai/tools/anything"]) {
+    for (const path of ["/v1/projects/p/model-registry/v/runs", "/v1/financial/cash-runs", "/v1/projects/p/runs/r/replays", "/v1/ai/tools/anything",
+      "/v1/projects/p/backtests/previews", "/v1/projects/p/backtests/comparisons", "/v1/projects/p/backtests/studies/s/versions/1/runs"]) {
       expect(createsRun("POST", path), path).toBe(true);
       expect(createsRun("GET", path), path).toBe(false);
     }

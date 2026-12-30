@@ -162,7 +162,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
       await sql`insert into memberships(id, organization_id, user_id, role) values (${id(1, 3)}, ${LEAVING}, ${user}, 'owner') on conflict (id) do update set role = excluded.role`;
       await project(STAYING, "allowed");
       const guarded = await sql`select tgrelid::regclass::text as name from pg_trigger where tgname = 'gefi_refuse_new_work' order by 1`;
-      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_assisted_events", "domain_assisted_revisions", "domain_award_records", "domain_cash_data_changes", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_dataset_upload_records", "domain_dated_views", "domain_financing_comparisons", "domain_funding_gaps", "domain_funding_records", "domain_grant_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "domain_sponsored_records", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
+      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_approved_runs", "domain_assisted_events", "domain_assisted_revisions", "domain_award_records", "domain_backtest_inputs", "domain_cash_data_changes", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_dataset_upload_records", "domain_dated_views", "domain_financing_comparisons", "domain_funding_gaps", "domain_funding_records", "domain_grant_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "domain_sponsored_records", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
       // Access that ended cannot be given back or widened, and can still be narrowed and taken away.
       await sql`set session_replication_role = replica`; // It was given before the cutoff.
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions, expires_at) values (${LEAVING}, 'before', ${user}, array['runs:read','jobs:read'], '2027-06-01')`;
@@ -270,7 +270,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     expect(missing).toEqual(declared);
     expect(manifest.openAtCutoff.map(row => row.item)).toEqual(["unfinished job", "unfinished federation operation", "unfinished federation effect",
       "unfinished payment operation", "subscription not cancelled", "proposed or approved change", "unfinished upload", "cash review without a decision", "evidence review without a decision",
-      "governance review without a decision", "model release not settled", "holdout evaluation not closed", "privacy budget still reserved", "privacy release still reserved or possible", "member",
+      "governance review without a decision", "model release not settled", "holdout evaluation not closed", "saved run without an outcome", "privacy budget still reserved", "privacy release still reserved or possible", "member",
       "project grant in force", "data provider grant in force", "transport grant in force", "verifier admission in force", "browser session in force"]);
     for (const { ids } of manifest.openAtCutoff) for (const found of ids) if (!/^\d+$/.test(found)) expect(found).toContain(id(1, 1).slice(0, 14));
 
@@ -297,6 +297,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
         update governance_events set kind = 'decision.recorded', review_id = (select id from governance_reviews r where r.organization_id = governance_events.organization_id);
         update domain_model_use_release_outcomes set release_id = (select id from domain_model_use_releases r where r.organization_id = domain_model_use_release_outcomes.organization_id);
         update domain_holdout_events set event = 'retired';
+        update domain_approved_run_outcomes set run_id = (select id from domain_approved_runs r where r.organization_id = domain_approved_run_outcomes.organization_id);
         update domain_dataset_upload_records set kind = 'withdrawn'; update budget_reservations set status = 'released'; update privacy_releases set state = 'cancelled';
         update domain_project_grants set revoked_at = now(); update domain_dataset_provider_grants set expires_at = now() - interval '1 second';
         update transport_dispatch_grants set expires_at = now() - interval '1 second'; update browser_sessions set revoked_at = now();

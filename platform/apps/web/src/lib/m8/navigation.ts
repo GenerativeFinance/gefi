@@ -16,6 +16,7 @@ export const NAV: NavGroup[] = [
     { key: "model-uses", icon: "eye", label: "Models in use", href: "/workspace/model-uses", aliases: ["approval", "suspend", "monitoring", "fallback", "objection", "risk", "register", "validation", "expired"] },
     { key: "dataset-uploads", icon: "db", label: "Files for a dataset", href: "/data/uploads", aliases: ["upload", "import", "csv", "ledger", "reconcile"] },
     { key: "dataset-runs", icon: "flask", label: "Run with a dataset", href: "/workspace/datasets", aliases: ["snapshot", "correction", "rerun"] },
+    { key: "project-backtests", icon: "flask", label: "Project backtests", href: "/workspace/backtests", aliases: ["backtest", "strategy", "study", "compare", "benchmark"] },
     { key: "run-record", icon: "doc", label: "Run record", href: "/workspace/runs", aliases: ["run", "record", "evidence", "reproduce", "replay"] },
     { key: "round-pack", icon: "wave", label: "Venture round pack", href: "/venture-round-pack", aliases: ["venture", "valuation", "pre-money", "runway", "round"] },
     { key: "authorized-cash", icon: "eye", label: "Authorized cash review", href: "/reviews/cash", aliases: ["cash", "runs", "review", "permitted"] },

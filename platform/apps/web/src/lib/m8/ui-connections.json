@@ -50,6 +50,13 @@
    "error": "unavailable"
   },
   {
+   "route": "/workspace/backtests",
+   "signIn": "organization session",
+   "loading": "Loading studies…",
+   "empty": "No backtests yet.",
+   "error": "unavailable"
+  },
+  {
    "route": "/workspace/runs",
    "signIn": "organization session",
    "loading": "Loading the run record…",
@@ -510,6 +517,78 @@
    "permission": "models:read + runs:read + runs:write + datasets:read",
    "source": "domain_run_manifests, domain_dataset_snapshots",
    "test": "dataset-run-selection-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "List projects",
+   "call": "WEB GET /api/workspace/access",
+   "permission": "any member",
+   "source": "memberships, domain_project_grants",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "List studies",
+   "call": "GET /v1/projects/:projectId/backtests",
+   "permission": "models:read",
+   "source": "domain_model_definition_versions, domain_backtest_inputs",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Open a version of a study",
+   "call": "GET /v1/projects/:projectId/backtests/studies/:studyId/versions/:version",
+   "permission": "models:read; runs:read for its runs",
+   "source": "domain_model_definition_versions, domain_backtest_inputs",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Preview a study without saving it",
+   "call": "POST /v1/projects/:projectId/backtests/previews",
+   "permission": "models:write",
+   "source": "none",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Save a study or a new version",
+   "call": "POST /v1/projects/:projectId/backtests/studies/:studyId/versions",
+   "permission": "models:write",
+   "source": "domain_model_definition_versions, domain_backtest_inputs",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Approve, reject or withdraw a version",
+   "call": "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/reviews",
+   "permission": "results:review; not by the person who saved it",
+   "source": "domain_model_definition_reviews",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Run an approved version",
+   "call": "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/runs",
+   "permission": "runs:write",
+   "source": "domain_approved_runs, domain_approved_run_outcomes",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Open a run",
+   "call": "GET /v1/projects/:projectId/backtests/runs/:key",
+   "permission": "runs:read",
+   "source": "domain_approved_runs, domain_approved_run_outcomes",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Compare runs",
+   "call": "POST /v1/projects/:projectId/backtests/comparisons",
+   "permission": "runs:read",
+   "source": "domain_approved_run_outcomes",
+   "test": "project-backtests-browser-check.mjs"
   },
   {
    "route": "/workspace/runs",
@@ -2076,12 +2155,7 @@
   {
    "need": "Run a saved, approved model definition",
    "api": null,
-   "state": "Built in #1972 and #2051, both open."
-  },
-  {
-   "need": "Backtest a project strategy",
-   "api": null,
-   "state": "API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only."
+   "state": "Backtests only, on /workspace/backtests. No route runs another kind of saved definition."
   },
   {
    "need": "Save scenarios and assumptions for any model",
@@ -2250,9 +2324,8 @@
     "/evaluation",
     "/evaluation/evidence"
    ],
-   "missing": "Backtests of a project. A stored result opens on /evidence/experiment, but no service route lists all of a project's results.",
-   "waitsFor": "an open pull request",
-   "detail": "#2051, #2237"
+   "missing": "A stored result opens on /evidence/experiment, but no service route lists all of a project's results.",
+   "waitsFor": "a service route"
   },
   {
    "issue": 106,

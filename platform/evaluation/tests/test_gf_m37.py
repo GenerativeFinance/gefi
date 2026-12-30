@@ -4,7 +4,7 @@ import unittest
 
 from gfm_measures import gf_m37
 import gfm_protocol_versions as versions
-from wrong_engine import ANSWERS, WrongEngineCase, changed, fraction, refused_as_other, report_with
+from wrong_engine import WrongEngineCase, changed, fraction, kept_answers, refused_as_other, report_with
 
 
 def every_option(out):
@@ -40,7 +40,7 @@ class GfM37Tests(WrongEngineCase):
     def test_the_shown_return_is_the_one_in_its_interval(self):
         """The study checks the interval. The rate on the screen is a rounded number and may differ by no more than the interval is wide."""
         report_with('GF-M37', lambda _, out: out)
-        shown = [r['incrementalIrr'] for (experiment, _), out in ANSWERS.items() if experiment == 'GF-M37' and 'errorCode' not in out for r in every_result(out)]
+        shown = [r['incrementalIrr'] for out in kept_answers('GF-M37') if 'errorCode' not in out for r in every_result(out)]
         shown = [r for r in shown if r['status'] == 'unique']
         self.assertGreater(len(shown), 1000)
         for r in shown:

@@ -1,7 +1,7 @@
 <!-- Written by apps/web/scripts/build-ui-connections.mjs. Change src/lib/m8/ui-connections.json and run it again. -->
 # Which page calls which service
 
-35 of 217 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
+36 of 218 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
 calculates in the browser tab. A button on such a page saves nothing in a service. The public pages also ask whether someone is
 signed in, so that the header can say so.
 
@@ -48,6 +48,15 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/models` | Run GF-M39 on typed assumptions and download the result | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_attempts, domain_run_outputs | `fund-cash-reconciliation-browser-check.mjs` | connected |
 | `/workspace/datasets` | List datasets and snapshots | `GET /v1/projects/:projectId/datasets/:datasetId?` | datasets:read | domain_datasets, domain_dataset_snapshots, domain_dataset_policies | `dataset-run-selection-browser-check.mjs` | connected |
 | `/workspace/datasets` | Run a valuation on an exact snapshot | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write + datasets:read | domain_run_manifests, domain_dataset_snapshots | `dataset-run-selection-browser-check.mjs` | connected |
+| `/workspace/backtests` | List projects | `WEB GET /api/workspace/access` | any member | memberships, domain_project_grants | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | List studies | `GET /v1/projects/:projectId/backtests` | models:read | domain_model_definition_versions, domain_backtest_inputs | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | Open a version of a study | `GET /v1/projects/:projectId/backtests/studies/:studyId/versions/:version` | models:read; runs:read for its runs | domain_model_definition_versions, domain_backtest_inputs | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | Preview a study without saving it | `POST /v1/projects/:projectId/backtests/previews` | models:write | none | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | Save a study or a new version | `POST /v1/projects/:projectId/backtests/studies/:studyId/versions` | models:write | domain_model_definition_versions, domain_backtest_inputs | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | Approve, reject or withdraw a version | `POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/reviews` | results:review; not by the person who saved it | domain_model_definition_reviews | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | Run an approved version | `POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/runs` | runs:write | domain_approved_runs, domain_approved_run_outcomes | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | Open a run | `GET /v1/projects/:projectId/backtests/runs/:key` | runs:read | domain_approved_runs, domain_approved_run_outcomes | `project-backtests-browser-check.mjs` | connected |
+| `/workspace/backtests` | Compare runs | `POST /v1/projects/:projectId/backtests/comparisons` | runs:read | domain_approved_run_outcomes | `project-backtests-browser-check.mjs` | connected |
 | `/workspace/runs` | Open a run, its attempts, receipts and evidence | `GET /v1/projects/:projectId/:resource/:resourceId/:view?` | models:read + runs:read + evidence:read | domain_run_manifests, domain_run_outputs, domain_experiment_results | `run-record-browser-check.mjs` | connected |
 | `/workspace/runs` | List a model's runs to compare two | `GET /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read | domain_run_manifests | `run-record-browser-check.mjs` | connected |
 | `/workspace/runs` | Ask for a new run | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests | `run-record-browser-check.mjs` | connected |
@@ -257,6 +266,7 @@ These are the words on the page, or the start of them.
 | `/workspace/access/settings` | organization session | Checking workspace access… | There are no earlier names. | could not be read |
 | `/workspace/models` | organization session | Loading the exact version… | has no model versions yet | unavailable. Try checking again. |
 | `/workspace/datasets` | organization session | Reading from the service… | No snapshots are available on this page. | unavailable |
+| `/workspace/backtests` | organization session | Loading studies… | No backtests yet. | unavailable |
 | `/workspace/runs` | organization session | Loading the run record… | No output is stored for this run. | could not be read, so no item is shown. |
 | `/evidence/experiment` | organization session; the receipt reader below works without one, on the reader's device | Loading the experiment history… | This is the only stored result of this experiment in this project. | Try again |
 | `/workspace/jobs` | organization session | Reading jobs… | This project has no jobs. | The job service did not answer. |
@@ -290,8 +300,7 @@ These are the words on the page, or the start of them.
 
 | Need | Service route today | State |
 | --- | --- | --- |
-| Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
-| Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
+| Run a saved, approved model definition | none | Backtests only, on /workspace/backtests. No route runs another kind of saved definition. |
 | Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. On /workspace/models the inputs of any version can be changed and up to four named scenarios compared, but only their runs are stored, not the scenarios. /scenarios is a recorded example. |
 | Resume work that the person left unfinished themselves | none | Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529). |
 | Submit a durable job | `POST /v1/projects/:projectId/jobs` | No page calls it. The service offers it only where an operator has configured calculations (#1521), and has no list of the calculations a project may use. /workspace/jobs lists, reopens and stops jobs, and opens their results. |
@@ -319,7 +328,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #100 | `/data/uploads` | Register a provider, connect it, renew its credentials, share and measure use. | a service route |
 | #101 | `/workspace/runs` | /evidence calls no service. Proof receipts and the privacy budget are not shown. | an owner decision: federation and privacy claims are deferred |
 | #102 | `/federations` | Setup, readiness, rounds and recovery. | an owner decision: deferred until a consortium exists |
-| #103 | `/evaluation`, `/evaluation/evidence` | Backtests of a project. A stored result opens on /evidence/experiment, but no service route lists all of a project's results. | an open pull request: #2051, #2237 |
+| #103 | `/evaluation`, `/evaluation/evidence` | A stored result opens on /evidence/experiment, but no service route lists all of a project's results. | a service route |
 | #106 | `/marketplace` | Listings, licences, entitlements and publishing. | an owner decision: the marketplace is closed for now |
 | #108 | `/reports/institutional`, `/reports/documents` | Nothing was found missing. Documents exist only where an operator has set up a language provider, and the builder on /reports works in the browser tab only. | an owner decision: a language provider, and the narrower reading of the issue |
 | #112 | `/admin`, `/admin/access`, `/admin/activity`, `/admin/activity/exports` | Moderation, appeals, support and security cases. | a service route |
