@@ -1,6 +1,6 @@
 # Model inventory
 
-A snapshot at `735b4eaef`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `a5c798723`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
@@ -41,7 +41,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M20 | Real Options Valuation (Valuation) | #133 | 1 | experiment passed | 1 | `real-options-1_0_0` | `/workspace/models`, `/workspace/datasets` | 3 | 34 | none |
 | GF-M21 | Merger Model (M&A) | #134 | 1 | experiment passed | 3 | `merger-1_0_0` | `/workspace/models` | 4 | 38 | none |
 | GF-M22 | Accretion / Dilution (M&A) | #135 | 1 | experiment passed | 5 | `accretion-dilution-1_0_0` | `/workspace/models` | 4 | 8 | none |
-| GF-M23 | LBO Model (M&A) | #136 | 1 | experiment passed | 1 | `lbo-1_0_0` | `/workspace/models` | 4 | 29 | none |
+| GF-M23 | LBO Model (M&A) | #136 | 1 | experiment passed | 1 | `lbo-1_0_0` | `/workspace/models` | 5 | 29 | none |
 | GF-M24 | MBO Model (M&A) | #137 | 1 | experiment passed | 1 | none | recorded results only | 5 | 13 | the passed experiment measured an earlier version; no API version |
 | GF-M25 | Spin-Off Model (M&A) | #138 | 4 | experiment passed | 2 | `spin-off-1_0_0` | `/workspace/models` | 13 | 26 | none |
 | GF-M26 | Carve-Out Model (M&A) | #139 | 4 | experiment passed | 1 | `carve-out-1_0_0` | `/workspace/models` | 12 | 38 | none |
@@ -77,8 +77,8 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M56 | Carry Trade Optimizer (Trading / Directional) | #168 | 2 | reference studies only | 2 | none | recorded results only | 10 | 59 | no registered experiment; no API version |
 | GF-M57 | Statistical Arbitrage Engine (Trading / Arbitrage) | #169 | 1 | experiment passed | 4 | `stat-arb-causal-1_0_0` | `/workspace/models` | 6 | 44 | none |
 | GF-M58 | Pairs Trading Engine (Trading / Arbitrage) | #170 | 3 | experiment passed | 3 | `pairs-financing-ledger-1_1_0` | `/workspace/models` | 8 | 72 | none |
-| GF-M59 | Convertible Arbitrage Modeler (Trading / Arbitrage) | #171 | 1 | reference studies only | 2 | none | recorded results only | 3 | 0 | no registered experiment; no API version |
-| GF-M60 | Fixed Income Arbitrage Engine (Trading / Arbitrage) | #172 | 2 | experiment passed | 3 | `fixed-income-arb-1_0_1` | `/workspace/models` | 5 | 0 | none |
+| GF-M59 | Convertible Arbitrage Modeler (Trading / Arbitrage) | #171 | 1 | reference studies only | 2 | none | recorded results only | 4 | 39 | no registered experiment; no API version |
+| GF-M60 | Fixed Income Arbitrage Engine (Trading / Arbitrage) | #172 | 2 | experiment passed | 3 | `fixed-income-arb-1_0_1` | `/workspace/models` | 6 | 44 | none |
 | GF-M61 | Merger Arbitrage Tracker (Trading / Arbitrage) | #173 | 1 | experiment passed | 2 | `merger-arbitrage-spread-1_0_0` | `/workspace/models` | 4 | 47 | none |
 | GF-M62 | FX Triangular Arbitrage Scanner (Trading / Arbitrage) | #174 | 2 | experiment passed | 2 | none | recorded results only | 9 | 53 | no API version |
 | GF-M63 | Calendar Spread Optimizer (Trading / Arbitrage) | #175 | 2 | experiment passed | 2 | none | recorded results only | 5 | 6 | the passed experiment measured another calculation of this model; no API version |
@@ -88,7 +88,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M67 | Multifactor Ranking Engine (Trading / Factor) | #179 | 3 | experiment passed | 3 | `multifactor-ranking-1_2_0` | `/workspace/models` | 15 | 61 | none |
 | GF-M68 | Momentum Factor Screener (Trading / Factor) | #180 | 2 | reference studies only | 2 | none | recorded results only | 9 | 40 | no registered experiment; no API version |
 | GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | #181 | 1 | experiment passed | 1 | `value-low-vol-1_2_0` | `/workspace/models` | 3 | 36 | none |
-| GF-M70 | Risk Parity Allocator (Trading / Factor) | #182 | 1 | experiment passed | 1 | `risk-parity-1_0_1` | `/workspace/models` | 2 | 0 | none |
+| GF-M70 | Risk Parity Allocator (Trading / Factor) | #182 | 1 | experiment passed | 1 | `risk-parity-1_0_1` | `/workspace/models` | 3 | 28 | none |
 | GF-M71 | Gradient-Boosted Alpha Engine (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M72 | Transformer Sentiment Alpha (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M73 | RL Execution Agent (Trading / ML & Alt-Data) | #185 | 2 | experiment passed | 6 | `paper-book-execution-1_0_0` | `/workspace/models` | 8 | 37 | none |
@@ -107,7 +107,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M86 | Stablecoin Depeg Monitor (Crypto / Risk) | #198 | 1 | experiment passed | 1 | `depeg-monitor-1_0_0` | `/workspace/models` | 3 | 38 | none |
 | GF-M87 | DeFi Protocol Risk Scorer (Crypto / Risk) | #199 | 1 | experiment passed | 1 | none | recorded results only | 2 | 45 | the passed experiment measured another calculation of this model; no API version |
 | GF-M88 | Monte Carlo Simulation Service (Primitives / Simulation) | #200 | 1 | experiment passed | 1 | none | recorded results only | 1 | 0 | the passed experiment measured another calculation of this model; no API version |
-| GF-M89 | Volatility Surface Service (Primitives / Volatility) | #201 | 1 | experiment passed | 2 | `quote-iv-black76-1_0_0` | `/workspace/models` | 6 | 0 | none |
+| GF-M89 | Volatility Surface Service (Primitives / Volatility) | #201 | 1 | experiment passed | 2 | `quote-iv-black76-1_0_0` | `/workspace/models` | 8 | 43 | none |
 | GF-M90 | LP Treasury & Cash Management (Primitives / Treasury) | #202 | 1 | experiment passed | 1 | `lp-treasury-1_0_0` | `/workspace/models` | 3 | 53 | none |
 | GF-M91 | Underwriting Pricing Engine (Insurance / Pricing) | #203 | 1 | experiment passed | 1 | none | recorded results only | 3 | 44 | no API version |
 | GF-M92 | Reserving Engine (Insurance / Reserving) | #204 | 1 | experiment passed | 2 | none | recorded results only | 3 | 20 | the passed experiment measured another calculation of this model; no API version |
