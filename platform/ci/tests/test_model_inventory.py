@@ -23,6 +23,13 @@ class ModelInventory(unittest.TestCase):
                 self.assertTrue(version['method'], 'the engine file or its description was not found')
                 self.assertTrue(version['tests'], 'no test imports the engine file')
 
+    def test_every_module_of_one_import_line_counts(self):
+        tests = inventory.tests_by_module()
+        for module in ('claim_image_eval', 'claim_image_eval_110'):
+            with self.subTest(module):
+                self.assertIn('test_gfm12_decision_authority_110.py', tests[module])
+        self.assertNotIn('i110', tests)
+
     def test_only_a_model_with_an_api_version_has_a_page_that_runs_it(self):
         routed = {model['experimentId'] for model in self.register['models'] if model['routedApiVersions']}
         self.assertEqual({row['id'] for row in self.rows if row['page'] != 'recorded results only'}, routed)
