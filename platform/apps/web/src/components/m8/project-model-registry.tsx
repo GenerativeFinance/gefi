@@ -3,13 +3,14 @@
 // #82: the authorized model workspace entry. The project and version come from the URL, so reloading or sharing the
 // link reopens the same resources after the session is checked again. A project switch aborts the previous reads and
 // ignores any answer that arrives late. Registry reads create nothing; the fund, runway
-// and contract-driven runners below create runs only after an explicit user request.
+// and contract-driven runners below create runs, and an approval is withdrawn (#83), only after an explicit user request.
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ValuationHistory } from "./valuation-history";
 import { emptyRunwayDraft, RunwayRunPanel, type RunwayDraft } from "./runway-run-panel";
 import { emptyModelRunDraft, ModelRunPanel, type ModelRunDraft } from "./model-run-panel";
+import { emptyWithdrawalDraft, ModelApprovals, type WithdrawalDraft } from "./model-approvals";
 import { SelectedRunPanel, type RunGate } from "./selected-run-panel";
 import { usePublishServiceSession } from "./service-frame";
 import { useProjectLabels } from "./use-project-names";
@@ -78,6 +79,10 @@ export function ProjectModelRegistry() {
   const [heldRunway, setHeldRunway] = useState<{ owner: string; draft: RunwayDraft }>({ owner: "", draft: emptyRunwayDraft });
   // The same rule for the form that every other runnable version gets from its contract.
   const [heldRun, setHeldRun] = useState<{ owner: string; draft: ModelRunDraft }>({ owner: "", draft: emptyModelRunDraft });
+  // And for the reason of a withdrawal: it and its outcome survive the re-read that follows.
+  const [heldWithdrawal, setHeldWithdrawal] = useState<{ owner: string; draft: WithdrawalDraft }>({ owner: "", draft: emptyWithdrawalDraft });
+  const withdrawalFocus = useRef(false);
+  const withdrawalMessage = useRef<HTMLParagraphElement>(null);
   const [runsStored, setRunsStored] = useState(0);
   const runwayFocus = useRef(false);
   const sequence = useRef(0);
@@ -202,7 +207,9 @@ export function ProjectModelRegistry() {
       runClaimsFocus.current = false;
       return;
     }
-    const destination = problem.current ?? (access.kind === "ok" && registry.kind === "ok"
+    const outcome = withdrawalFocus.current ? withdrawalMessage.current : null;
+    withdrawalFocus.current = false;
+    const destination = problem.current ?? outcome ?? (access.kind === "ok" && registry.kind === "ok"
       ? (versionHeading.current ?? versionsHeading.current ?? accessStatus.current) : accessStatus.current);
     destination?.focus();
   }, [access, registry, version, readsSettled]);
@@ -257,6 +264,7 @@ export function ProjectModelRegistry() {
   // A change of organization, user, project or version drops the previous draft for good instead of keeping it out of sight.
   if (runwayOwner !== null && heldRunway.owner !== runwayOwner) setHeldRunway({ owner: runwayOwner, draft: emptyRunwayDraft });
   if (runwayOwner !== null && heldRun.owner !== runwayOwner) setHeldRun({ owner: runwayOwner, draft: emptyModelRunDraft });
+  if (runwayOwner !== null && heldWithdrawal.owner !== runwayOwner) setHeldWithdrawal({ owner: runwayOwner, draft: emptyWithdrawalDraft });
   const updateRunwayDraft = (change: (draft: RunwayDraft) => RunwayDraft) =>
     setHeldRunway((held) => held.owner === runwayOwner ? { ...held, draft: change(held.draft) } : held);
   const list = registry.kind === "ok" && loadedProject === projectId ? registry.data : null;
@@ -487,18 +495,11 @@ export function ProjectModelRegistry() {
                   {detail.exactCash.status === "available" ? `Available (${detail.exactCash.profile})` : `Blocked: ${detail.exactCash.reason.replaceAll("_", " ")}`}
                 </dd>
               </dl>
-              <h3 className="font-semibold">Capability activations</h3>
-              {detail.activations.length === 0 ? (
-                <p className="text-sm" data-testid="registry-activations-none">No capability has been activated for this version in this project.</p>
-              ) : (
-                <ul className="space-y-1 text-sm" data-testid="registry-activations">
-                  {detail.activations.map((item) => (
-                    <li key={item.activationId} className="break-words">
-                      <span className="font-semibold">{item.capability}</span>: {item.status}
-                      {item.reason ? ` (${item.reason.replaceAll("_", " ")})` : ""} · recorded {item.createdAt}
-                    </li>
-                  ))}
-                </ul>
+              {session && projectId && (
+                <ModelApprovals key={`approvals:${runwayOwner}`} projectId={projectId} versionId={detail.version.id} roles={session.roles}
+                  activations={detail.activations} draft={heldWithdrawal.draft} messageRef={withdrawalMessage}
+                  onDraft={(change) => setHeldWithdrawal((held) => held.owner === runwayOwner ? { ...held, draft: change(held.draft) } : held)}
+                  onChanged={(focus) => { withdrawalFocus.current = focus === "message"; retry(); }} />
               )}
               {session && (historyRequested || valuationVersion ?
                 <ValuationHistory key={`${session.userId}:${projectId}:${versionId}:${attempt}`} projectId={projectId}

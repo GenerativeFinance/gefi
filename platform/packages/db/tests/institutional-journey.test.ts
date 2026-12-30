@@ -310,7 +310,9 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     expect(await verifyExport(made.body.manifest, rows, made.body.manifestDigest)).toEqual({ ok: true, problems: [], coverage: "authorized_subset" });
     const stored = await admin`select kind from audit_events where organization_id = ${ORG} and subject_type in ${admin(types)}`;
     expect(rows.map(row => row.kind).sort()).toEqual(stored.map(row => row.kind as string).sort());
-    for (const hidden of [reportId, id("chair"), "140000", "overstated"]) expect(JSON.stringify(rows)).not.toContain(hidden);
+    for (const hidden of [reportId, id("chair"), "overstated"]) expect(JSON.stringify(rows)).not.toContain(hidden);
+    // A digest can hold these six digits by chance, so the amount is looked for outside the digests.
+    expect(JSON.stringify(rows).replace(/\b[0-9a-f]{64}\b/g, "")).not.toContain("140000");
     await call("finance", "POST", `/v1/audit-exports/grants/${grantId}/revocation`, { reason: "Review finished" });
     expect((await call("audit", "POST", `/v1/audit-exports/${made.body.id}/pages`, { after: 0, limit: 100 })).status).not.toBe(200);
   });

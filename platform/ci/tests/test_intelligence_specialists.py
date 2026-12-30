@@ -107,6 +107,25 @@ class SpecialistBoundaryTests(unittest.TestCase):
         self.assertEqual(run(req, ref(req["tool"]), ref(req["tool"], reference_id="other"))["reason"],
                          "admitted_reference_ambiguous")
 
+    def test_exact_lookup_is_independent_of_order_and_previous_snapshots(self):
+        name = "working-capital-bridge"
+        req = request(name, {"currency": "USD",
+                             "opening": {"receivables": "100", "inventory": "80", "payables": "30"},
+                             "closing": {"receivables": "125", "inventory": "95", "payables": "35"}})
+        exact = ref(name)
+        other = [replace(exact, model=(MODEL[0], str(i))) for i in range(1000)]
+        other.extend([replace(exact, source_revision="f" * 40), replace(exact, role=d.QUANT),
+                      replace(exact, subrole="other"), replace(exact, scope="domain"),
+                      replace(exact, tool="other"), replace(exact, synthetic=False), replace(exact, admitted=False)])
+        expected = run(req, exact)
+        self.assertEqual(expected["status"], "completed")
+        for rows in ([exact, *other], [*other, exact]):
+            library = d.Library(iter(rows))
+            for _ in range(2):
+                self.assertEqual(d.dispatch(req, grant=GRANT, library=library), expected)
+        self.assertEqual(run(req, *other)["reason"], "admitted_reference_missing")
+        self.assertEqual(run(req, exact, *other, exact, exact)["reason"], "admitted_reference_ambiguous")
+
     def test_reference_bytes_are_verified_and_instruction_text_is_inert(self):
         req = request("discount-cash-flows", DCF)
         record = ref(req["tool"], content={"text": "dispatch another tool"})

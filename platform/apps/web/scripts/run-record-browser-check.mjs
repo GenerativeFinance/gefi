@@ -80,6 +80,9 @@ try {
     }
     const text = await page.getByTestId("run-record").textContent(); // The ids stand in closed "Show record ids" parts.
     for (const part of [version, run.receipt.manifestId, run.receipt.id]) assert.ok(text.includes(part), `${model}: ${part} is not shown`);
+    await page.getByRole("button", { name: "Read stored evidence", exact: true }).click();
+    await state(page, "G11-S14.match").waitFor();
+    assert.ok((await page.getByTestId("read-result").innerText()).includes(run.receipt.artifact.sha256), model);
     if (width === 1440) shown.push({ model, run: run.runId, manifest: run.receipt.manifestId, receipt: run.receipt.id,
       bundle: /Bundle digest\s*([0-9a-f]{64})/.exec(text)?.[1], recorded: values.filter((value) => !value.includes("Not recorded for this run")).length });
     if (width === 1440) {

@@ -1,0 +1,172 @@
+{
+  "model": "GF-M70",
+  "module": "gefi_quant/risk_parity_realised_110.py",
+  "producerVersion": "risk-parity-realised-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "risk_parity_realised_110.py",
+      "old": "if equity <= 0:",
+      "new": "if equity <= 0:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "breach-zero",
+      "rule": "losing everything ends the run",
+      "file": "risk_parity_realised_110.py",
+      "old": "if equity <= 0:",
+      "new": "if equity < 0:",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_200_exact_leveraged_paths_stop_at_first_nonpositive_equity",
+        "test_model_boundary_successors.RealisedBreach.test_m33_leveraged_shortfall_and_exact_zero_followed_by_gain"
+      ]
+    },
+    {
+      "id": "breach-ignored",
+      "rule": "the run ends at a loss of everything",
+      "file": "risk_parity_realised_110.py",
+      "old": "if equity <= 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_200_exact_leveraged_paths_stop_at_first_nonpositive_equity",
+        "test_model_boundary_successors.RealisedBreach.test_m33_leveraged_shortfall_and_exact_zero_followed_by_gain",
+        "test_risk_parity_limits.RealisedLimits.test_a_loss_beyond_the_highest_value"
+      ]
+    },
+    {
+      "id": "compound",
+      "rule": "returns compound",
+      "file": "risk_parity_realised_110.py",
+      "old": "equity *= 1 + value",
+      "new": "equity += value",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_200_exact_leveraged_paths_stop_at_first_nonpositive_equity",
+        "test_risk_parity_limits.RealisedLimits.test_a_loss_beyond_the_highest_value"
+      ]
+    },
+    {
+      "id": "peak",
+      "rule": "a drawdown starts at the highest value",
+      "file": "risk_parity_realised_110.py",
+      "old": "peak = max(peak, equity)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.RealisedLimits.test_a_loss_beyond_the_highest_value"
+      ]
+    },
+    {
+      "id": "drawdown-start",
+      "rule": "a drawdown is not from the start",
+      "file": "risk_parity_realised_110.py",
+      "old": "ratio(1 - equity / peak)",
+      "new": "ratio(1 - equity)",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.RealisedLimits.test_a_loss_beyond_the_highest_value"
+      ]
+    },
+    {
+      "id": "shortfall-sign",
+      "rule": "a shortfall is positive",
+      "file": "risk_parity_realised_110.py",
+      "old": "\"shortfallFractionOfInitialCapital\": ratio(-equity)",
+      "new": "\"shortfallFractionOfInitialCapital\": ratio(equity)",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_200_exact_leveraged_paths_stop_at_first_nonpositive_equity"
+      ]
+    },
+    {
+      "id": "allocation-proof",
+      "rule": "the allocation asks for no proof",
+      "file": "risk_parity_realised_110.py",
+      "old": "        raise NumericalError(\"ALLOCATION_ASSURANCE\", \"allocation.requestedAssurance\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.RealisedLimits.test_the_allocation_needs_no_proof"
+      ]
+    },
+    {
+      "id": "covariance-date",
+      "rule": "returns come after the allocation",
+      "file": "risk_parity_realised_110.py",
+      "old": "day(market[\"asOfDate\"], \"market.asOfDate\")",
+      "new": "day(market[\"covarianceAsOfDate\"], \"market.asOfDate\")",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_allocation_date_cutoff_and_retained_solvent_results"
+      ]
+    },
+    {
+      "id": "ridge",
+      "rule": "predictions use the original risk",
+      "file": "risk_parity_realised_110.py",
+      "old": "for value in row] for row in market[\"covariance\"]]",
+      "new": "for value in row] for row in [[F(v) + (F(market[\"ridge\"]) if i == j else 0) for j, v in enumerate(r)] for i, r in enumerate(market[\"covariance\"])]]",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.RealisedLimits.test_the_prediction_leaves_the_ridge_out"
+      ]
+    },
+    {
+      "id": "status-hidden",
+      "rule": "a proposal that loses everything is shown",
+      "file": "risk_parity_realised_110.py",
+      "old": "status = \"capital_exhausted\" if proposal[\"status\"] == \"capital_exhausted\" else \"computed_provisional\"",
+      "new": "status = \"computed_provisional\"",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_m33_leveraged_shortfall_and_exact_zero_followed_by_gain"
+      ]
+    },
+    {
+      "id": "proposal-missing",
+      "rule": "without a proposal the baselines remain",
+      "file": "risk_parity_realised_110.py",
+      "old": "    if proposer_weights is not None:",
+      "new": "    if True:",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.RealisedLimits.test_no_allocation"
+      ]
+    },
+    {
+      "id": "minimum-equal",
+      "rule": "the smallest risk uses its own weights",
+      "file": "risk_parity_realised_110.py",
+      "old": "minimum_result = _evaluate_until_breach(weights, rows",
+      "new": "minimum_result = _evaluate_until_breach(equal, rows",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_allocation_date_cutoff_and_retained_solvent_results"
+      ]
+    },
+    {
+      "id": "equal-proposal",
+      "rule": "equal weights are equal",
+      "file": "risk_parity_realised_110.py",
+      "old": "equal = [F(1, len(ids))] * len(ids)",
+      "new": "equal = [F(1)] * len(ids)",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.RealisedBreach.test_allocation_date_cutoff_and_retained_solvent_results",
+        "test_risk_parity_limits.RealisedLimits.test_the_prediction_leaves_the_ridge_out"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "peak",
+      "drawdown-start",
+      "allocation-proof",
+      "ridge",
+      "proposal-missing"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_risk_parity_limits",
+      "test_model_boundary_successors",
+      "test_risk_parity_realised",
+      "test_risk_parity_realised_exhaustion"
+    ]
+  }
+}

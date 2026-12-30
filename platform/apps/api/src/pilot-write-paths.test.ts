@@ -114,6 +114,7 @@ describe("write paths of the venture pilot (#2331)", () => {
     const asked = await asksToday();
     expect([...asked].sort()).toEqual(["POST /v1/ai/tools/:tool", "POST /v1/ai/tools/project_cash", "POST /v1/federation/rounds", "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/financial/cash-runs",
       "POST /v1/financial/cash-runs/:id/replays", "POST /v1/generative/attempts", "POST /v1/models/:modelId/calculations", "POST /v1/models/:modelId/validations",
+      "POST /v1/projects/:projectId/backtests/comparisons", "POST /v1/projects/:projectId/backtests/previews", "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/runs",
       "POST /v1/projects/:projectId/model-registry/:versionId/runs", "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
       // Starts no run. The notice check goes by the last word of the path.
       "POST /v1/projects/:projectId/model-uses/:id/validations"]);

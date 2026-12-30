@@ -50,6 +50,13 @@
    "error": "unavailable"
   },
   {
+   "route": "/workspace/backtests",
+   "signIn": "organization session",
+   "loading": "Loading studies…",
+   "empty": "No backtests yet.",
+   "error": "unavailable"
+  },
+  {
    "route": "/workspace/runs",
    "signIn": "organization session",
    "loading": "Loading the run record…",
@@ -496,6 +503,14 @@
    "test": "fund-cash-reconciliation-browser-check.mjs"
   },
   {
+   "route": "/workspace/models",
+   "action": "Withdraw the approval of a model version, with a reason",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations",
+   "permission": "owner or admin; models:activate + evidence:read",
+   "source": "domain_model_activation_revocations",
+   "test": "model-approval-browser-check.mjs"
+  },
+  {
    "route": "/workspace/datasets",
    "action": "List datasets and snapshots",
    "call": "GET /v1/projects/:projectId/datasets/:datasetId?",
@@ -510,6 +525,78 @@
    "permission": "models:read + runs:read + runs:write + datasets:read",
    "source": "domain_run_manifests, domain_dataset_snapshots",
    "test": "dataset-run-selection-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "List projects",
+   "call": "WEB GET /api/workspace/access",
+   "permission": "any member",
+   "source": "memberships, domain_project_grants",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "List studies",
+   "call": "GET /v1/projects/:projectId/backtests",
+   "permission": "models:read",
+   "source": "domain_model_definition_versions, domain_backtest_inputs",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Open a version of a study",
+   "call": "GET /v1/projects/:projectId/backtests/studies/:studyId/versions/:version",
+   "permission": "models:read; runs:read for its runs",
+   "source": "domain_model_definition_versions, domain_backtest_inputs",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Preview a study without saving it",
+   "call": "POST /v1/projects/:projectId/backtests/previews",
+   "permission": "models:write",
+   "source": "none",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Save a study or a new version",
+   "call": "POST /v1/projects/:projectId/backtests/studies/:studyId/versions",
+   "permission": "models:write",
+   "source": "domain_model_definition_versions, domain_backtest_inputs",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Approve, reject or withdraw a version",
+   "call": "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/reviews",
+   "permission": "results:review; not by the person who saved it",
+   "source": "domain_model_definition_reviews",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Run an approved version",
+   "call": "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/runs",
+   "permission": "runs:write",
+   "source": "domain_approved_runs, domain_approved_run_outcomes",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Open a run",
+   "call": "GET /v1/projects/:projectId/backtests/runs/:key",
+   "permission": "runs:read",
+   "source": "domain_approved_runs, domain_approved_run_outcomes",
+   "test": "project-backtests-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/backtests",
+   "action": "Compare runs",
+   "call": "POST /v1/projects/:projectId/backtests/comparisons",
+   "permission": "runs:read",
+   "source": "domain_approved_run_outcomes",
+   "test": "project-backtests-browser-check.mjs"
   },
   {
    "route": "/workspace/runs",
@@ -2076,12 +2163,7 @@
   {
    "need": "Run a saved, approved model definition",
    "api": null,
-   "state": "Built in #1972 and #2051, both open."
-  },
-  {
-   "need": "Backtest a project strategy",
-   "api": null,
-   "state": "API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only."
+   "state": "Backtests only, on /workspace/backtests. No route runs another kind of saved definition."
   },
   {
    "need": "Save scenarios and assumptions for any model",
@@ -2134,21 +2216,24 @@
    "issue": 83,
    "pages": [
     "/reviews/record",
-    "/reviews/bundle"
+    "/reviews/bundle",
+    "/workspace/models"
    ],
-   "missing": "Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure.",
-   "waitsFor": "can be built now",
-   "detail": "after #2200, which changes the same page"
+   "missing": "The deployment pages show examples.",
+   "waitsFor": "infrastructure",
+   "detail": "a real deployment to approve, retire and roll back"
   },
   {
    "issue": 85,
    "pages": [
     "/data/uploads",
+    "/data/setup",
+    "/data/cash-plan",
     "/workspace/datasets"
    ],
-   "missing": "Allow an accepted file for a cash model. /data/rights is a preview in the browser.",
-   "waitsFor": "an open pull request",
-   "detail": "#2252. #2240 has the same work and shows as merged, but into another branch"
+   "missing": "Nothing was found missing for synthetic files. /data/rights is still a preview in the browser.",
+   "waitsFor": "a person or reviewer",
+   "detail": "a check of the four criteria of the issue"
   },
   {
    "issue": 90,
@@ -2250,9 +2335,8 @@
     "/evaluation",
     "/evaluation/evidence"
    ],
-   "missing": "Backtests of a project. A stored result opens on /evidence/experiment, but no service route lists all of a project's results.",
-   "waitsFor": "an open pull request",
-   "detail": "#2051, #2237"
+   "missing": "A stored result opens on /evidence/experiment, but no service route lists all of a project's results.",
+   "waitsFor": "a service route"
   },
   {
    "issue": 106,

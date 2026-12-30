@@ -48,6 +48,9 @@ export const WRITE_PATHS: readonly Group[] = [
   { title: "Tool requests", checks: "Project grant. A change to a model waits for another person. Asking a tool needs the notice, and deciding or applying a change does not. An agent's call runs the tool's own route as the signed-in person, so that route asks for the notice.", rows: [
     ["POST /v1/mcp", "amounts", "off"],
     ["POST /v1/ai/tools/:tool", "amounts", "off"], ["POST /v1/ai/tools/project_cash", "amounts", "off"], ["POST /v1/ai/changes/:changeId/:action", "text", "off"]] },
+  { title: "Backtests", checks: "Project permission. Another person reviews a study version. A preview stores nothing.", rows: [
+    [`POST ${project}/backtests/previews`, "amounts", "off"], [`POST ${project}/backtests/comparisons`, "choice", "off"], [`POST ${project}/backtests/studies/:studyId/versions`, "amounts", "off"],
+    [`POST ${project}/backtests/studies/:studyId/versions/:version/reviews`, "text", "off"], [`POST ${project}/backtests/studies/:studyId/versions/:version/runs`, "choice", "off"]] },
   { title: "Generated drafts", checks: "Project permission for each step. Starting a draft needs the notice, and revising, reviewing or exporting it does not.", rows: [
     ["POST /v1/generative/attempts", "text", "off"], [`POST ${drafts}/revisions`, "text", "off"], [`POST ${drafts}/reviews`, "text", "off"], [`POST ${drafts}/exports`, "people", "off"]] },
   { title: "Institutional reports", checks: "Project permission. Another person decides, and a copy names its recipient.", rows: [
