@@ -194,7 +194,7 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
           <option value="">No comparison</option>{runs.filter(run => run.runId !== open.runId).map(run => <option key={run.runId} value={run.runId}>{runTitle(run)} · {run.status}</option>)}
         </select></label>}
       {other && <ModelRunComparison run={open} other={other} />}
-      <ModelRunResult run={open} other={other} tables={contract.result.tables} summary={summary} />
+      <ModelRunResult experimentId={contract.experimentId} run={open} other={other} tables={contract.result.tables} summary={summary} />
       {open.receipt && <p className="flex flex-wrap items-center gap-x-4 gap-y-1 break-words text-sm">
         <Link className={runLink} href={recordHref(scope.projectId, open.runId)}>Open the full record and its evidence</Link>
         <Link className={runLink} href={reviewHref(scope.projectId, "valuation_run", open.runId)}>Ask for a review of this run</Link>
