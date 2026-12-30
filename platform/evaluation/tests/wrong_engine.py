@@ -67,20 +67,23 @@ def report_with(experiment, corrupt=None):
         return versions.run_experiment(experiment)
 
 
+# Faults that ask another question have their own cache, with a different value shape.
+KEPT_ANSWERS = {}
+
+
 def kept_answer(engine, data):
     """The engine's own answer to `data`, calculated once. For a fault that answers another question than the one it was asked:
     the study asks every question twice, and several faults ask the same other question. A refusal is raised each time."""
     key = engine, json.dumps(data, sort_keys=True)
-    if key not in ANSWERS:
+    if key not in KEPT_ANSWERS:
         try:
-            kept = engine(fresh(data)), None
+            KEPT_ANSWERS[key] = engine(fresh(data)), None
         except gfm.NumericalError as error:
-            kept = None, (error.code, error.field)
-        ANSWERS[key] = pickle.dumps(kept, pickle.HIGHEST_PROTOCOL)
-    answer, refusal = pickle.loads(ANSWERS[key])
+            KEPT_ANSWERS[key] = None, (error.code, error.field)
+    answer, refusal = KEPT_ANSWERS[key]
     if refusal:
         raise gfm.NumericalError(*refusal)
-    return answer
+    return fresh(answer)
 
 
 def changed(edit):

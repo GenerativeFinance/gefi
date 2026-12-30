@@ -384,6 +384,10 @@ export function recoveryFor(status: number, error: string, projectId?: string, o
     return { kind: "invalid", title: "Only an assigned reviewer can decide",
       detail: "You are not one of this review's assigned, independent reviewers with the results:review permission. No decision was recorded.",
       action: "Ask an assigned reviewer to decide" };
+  if (error === "cash_question_open")
+    return { kind: "invalid", title: "A question about this result is still open",
+      detail: "Someone asked an important question about this result. It has to be answered before anyone approves. No decision was recorded.",
+      action: "Read the questions below" };
   if (error === "independent_current_reviewers_required")
     return { kind: "invalid", title: "Choose independent reviewers",
       detail: "Reviewers must be current project members with results:review, distinct from each other and from the run's creator. No review was requested.",

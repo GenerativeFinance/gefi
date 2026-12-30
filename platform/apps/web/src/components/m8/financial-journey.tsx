@@ -62,6 +62,7 @@ import {
   type Metric,
 } from "@/lib/m8/learning-context";
 import { useWorkspace } from "./workspace-provider";
+import { WhereToStore } from "./where-to-store";
 
 type View =
   "builder" | "scenarios" | "evaluation" | "reviews" | "reports" | "governance";
@@ -770,6 +771,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 ? `Against baseline RUN-2291: — withheld because C-01 does not reconcile. ${changes.length} of ${run.assumptions.length} inputs changed.`
                 : `Against baseline RUN-2291: ${signedUsd(summary.closing - summarizeRun(baselineRun).closing)} USD at ${run.periods.at(-1)!.label}. ${changes.length} of ${run.assumptions.length} inputs changed${changes.length ? `: ${changes.map((c) => c.id).join(", ")}` : ""}.`}
           </p>
+          {kind === "browser_local" && <WhereToStore />}
           <div
             className="col"
             onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {

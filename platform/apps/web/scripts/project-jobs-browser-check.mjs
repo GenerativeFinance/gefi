@@ -1,6 +1,8 @@
 // #1522: /workspace/jobs in a real browser: reopen after a lost answer, stop, stopped, finished first, revoked access.
 // The owner API's answers are synthetic. WEB_TEST_URL=http://127.0.0.1:3000 node scripts/project-jobs-browser-check.mjs
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = process.env.WEB_TEST_URL ?? "http://127.0.0.1:3000";
@@ -21,6 +23,10 @@ const attempt = (n, observations = [], peak = null, processes = {}) => ({ attemp
 const measurements = (...attempts) => ({ jobId: "northwind-gf-m38", authority: "evidence_only_no_acceptance_or_executionStopped_authority", attempts });
 const retried = measurements(attempt(2), attempt(1, [measured(1, 5, { event: "supervisor_shutdown" }), measured(1, 0), measured(1, 2, { event: "native_operation_observed", nativeOperationWallSeconds: 1.25, observedProcessPeakRssBytes: 13_107_200 })],
   13_107_200, { "7788:key": { residentLifetimeUserCpuSeconds: 2.5, residentLifetimeSystemCpuSeconds: null } }));
+
+// The stored result of a finished job: one short file and one that is too long to show whole.
+const small = '{"cost":"1200.10","note":"synthetic"}', large = JSON.stringify({ rows: Array.from({ length: 900 }, (_, n) => `row-${n}`) });
+const file = (body, digest = createHash("sha256").update(body).digest("hex")) => ({ body, contentType: "application/json", headers: { "x-content-sha256": digest } });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const evidence = [];
@@ -92,6 +98,51 @@ try {
     assert.equal(await second.getByText("receipt-1").count(), 0);
     await second.goto(`${base}/workspace/jobs?project=northwind&project=other`);
     await second.getByText("The project or job in this address is not valid.").waitFor();
+
+    // The result: nothing is asked for before it is opened, it is shown and saved as stored, and closing it drops it.
+    const fourth = await context.newPage(), reads = [];
+    fourth.on("pageerror", error => errors.push(error.message));
+    let stored = file(small);
+    await context.route("**/api/control/v1/projects/northwind/jobs/*/result", route => { reads.push(route.request().method()); return route.fulfill(stored); });
+    state.status = 200; state.now = job();
+    await fourth.goto(`${base}/workspace/jobs?project=northwind&job=northwind-gf-m38`);
+    await fourth.getByText("A worker holds this job.").waitFor();
+    assert.equal(await fourth.getByRole("region", { name: "Result", exact: true }).count(), 0, "a running job has no result to open");
+    state.now = completed;
+    await fourth.reload();
+    const result = fourth.getByRole("region", { name: "Result", exact: true }), shown = fourth.getByRole("region", { name: "Result as stored" });
+    const press4 = async name => { await result.getByRole("button", { name }).focus(); await fourth.keyboard.press("Enter"); };
+    await result.waitFor(); await fourth.waitForTimeout(300);
+    assert.deepEqual(reads, []);
+    await press4("Show the result");
+    await shown.waitFor();
+    assert.equal(await shown.textContent(), small);
+    const [download] = await Promise.all([fourth.waitForEvent("download"), press4("Save the result file")]);
+    assert.deepEqual([download.suggestedFilename(), readFileSync(await download.path(), "utf8")], ["northwind-gf-m38-result.json", small]);
+    await press4("Hide the result");
+    assert.equal(await fourth.getByText("1200.10").count(), 0);
+    stored = file(large);
+    await press4("Show the result");
+    await fourth.getByText("only its start is shown").waitFor();
+    assert.equal(await shown.textContent(), large.slice(0, 4_000));
+    const [across, room] = await fourth.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    assert.ok(across <= room, `result at ${width}/${zoom}: ${across} > ${room}`);
+    if (process.env.WEB_TEST_EVIDENCE) await fourth.screenshot({ path: `${process.env.WEB_TEST_EVIDENCE}/job-result-${width}-${zoom}.png`, fullPage: true });
+    await press4("Hide the result");
+    for (const [answer, says] of [[file(small, "0".repeat(64)), "does not match its checksum"], [{ status: 404, json: { error: "not_found" } }, "no longer have access"], [{ status: 503, json: { error: "x" } }, "did not answer"]]) {
+      stored = answer;
+      await press4("Show the result");
+      await result.getByRole("alert").filter({ hasText: says }).waitFor();
+      assert.equal(await shown.count(), 0);
+      if (answer.status === 503) { stored = file(small); await press4("Try again"); await shown.waitFor(); }
+      await press4("Hide the result");
+    }
+    assert.deepEqual([...new Set(reads)], ["GET"]);
+    state.now = { ...completed, result: { status: "withheld" } }; // Without permission to read runs there is nothing to open.
+    await fourth.reload();
+    await fourth.getByText("You need permission to read runs to see it.").waitFor();
+    assert.equal(await result.count(), 0);
+    await fourth.close();
 
     // Measurements: nothing is asked for before the section is opened, and closing it drops them.
     const third = await context.newPage(), asked = [], sent = posts.length;

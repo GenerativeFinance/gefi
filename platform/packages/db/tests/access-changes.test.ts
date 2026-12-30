@@ -62,7 +62,7 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
     expect((await trial("finance", { kind: "removal", userId: id("risk") })).body.plan.ends.approvals.map((row: { kind: string }) => row.kind)).toEqual(["cash_run", "report", "report_copy"]);
     expect(chair.body.plan.ends.projects.map((row: { projectId: string }) => row.projectId)).toEqual([PROJECT, INTERNAL].sort());
     const board = await trial("audit", { kind: "removal", userId: id("board") });
-    expect(board.body.plan.ends).toEqual({ projects: [], reportCopies: [{ copyId, reportId: released, projectId: PROJECT }], schedules: [{ scheduleId, projectId: PROJECT, as: ["recipient"] }], approvals: [], waiting: [], jobs: [] });
+    expect(board.body.plan.ends).toEqual({ projects: [], reportCopies: [{ copyId, reportId: released, projectId: PROJECT }], schedules: [{ scheduleId, projectId: PROJECT, as: ["recipient"] }], approvals: [], waiting: [], jobs: [], sending: [] });
     expect((await trial("finance", { kind: "removal", userId: id("chair") })).body.planSha256).toBe(chair.body.planSha256);
     expect(await stored()).toEqual(before);
     expect((await call("chair", "GET", `${reports}/${waiting}`)).status).toBe(200);

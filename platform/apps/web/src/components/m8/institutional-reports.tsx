@@ -4,8 +4,9 @@ import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent, typ
 import type { z } from "zod";
 import { cashCall, formatMinor, projectsResponse } from "@/lib/m8/authorized-cash";
 import { endsReading, acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
+import { CheckReportFiles, Fingerprint, OpenedFiles, ReportFiles } from "./report-files";
 import { ReportSchedules } from "./report-schedules";
-import { ReportFiles, RunUses } from "./institutional-report-reads";
+import { RunUses } from "./institutional-report-reads";
 import { ServiceProblem } from "./service-problem";
 import { StatePanel } from "./state-panel";
 import { addressedRecord, nameRecord, UnlistedProject, useProjectAddress } from "./use-project-address";
@@ -124,7 +125,7 @@ function Reports() {
         <Figures projection={report.projection} />
         <ul className="xs mu">{report.limitations.map(text => <li key={text}>{text}</li>)}</ul>
       </section>
-      <ReportFiles key={`${report.reportId} ${report.revision} ${report.status}`} base={base} reportId={report.reportId} revision={report.revision} released={report.status === "released"} />
+      <ReportFiles key={report.subjectDigest} report={report} onRefused={refuse} />
       <section className="card col" aria-labelledby="report-review">
         <h2 className="b" id="report-review">Review</h2>
         <p className="sm">{report.review.approvals.length} of {report.review.approvalsRequired} required approvals. {report.review.dissentRule === "blocks" ? "One disagreement stops the report." : "A disagreement is recorded and shown with the report."}</p>
@@ -178,7 +179,7 @@ function Reports() {
             {preview?.copyId === copy.copyId && copy.state === "awaiting_copy_approval" && <button type="button" className="btn s p" disabled={busy} onClick={() => void change(`${base}/${report.reportId}/copies/${copy.copyId}/decisions`, { copyDigest: preview.copyDigest, decision: "approve", rationale: "Read in full before approving" }, "Copy approved.")}>Approve this copy</button>}
             {copy.state !== "revoked" && <button type="button" className="btn s" disabled={busy} onClick={() => void change(`${base}/${report.reportId}/copies/${copy.copyId}/revocation`, { reason: "Revoked from the report page" }, "Copy revoked. Files already opened cannot be recalled.")}>Revoke</button>}
           </span>
-          {preview?.copyId === copy.copyId && <Figures projection={preview.projection} />}
+          {preview?.copyId === copy.copyId && <><Figures projection={preview.projection} /><Fingerprint digest={preview.manifestDigest}>SHA-256 of the files this reader gets:</Fingerprint></>}
         </li>)}</ul> : <p className="sm mu">No copies yet.</p>}
         {report.status === "released" && <details><summary className="sm b">Prepare a copy</summary>
           <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/copies`, { recipientId: field(form, "recipientId"), purpose: field(form, "purpose"), expiresAt: `${field(form, "expires")}T23:59:59Z`, allowedFigureIds: form.getAll("figure").map(String), minimumContributors: 2 }, "Copy prepared. A reviewer has to approve it."))}>
@@ -222,6 +223,7 @@ function Reports() {
           </form></details>
       </section>
     </article>}
+    <CheckReportFiles />
   </div>;
 }
 
@@ -308,7 +310,7 @@ function RecipientCopies() {
     {opened && <div className="col" data-testid="opened-copy">
       <h3 className="sm b">Your copy</h3>
       <iframe title="Your copy of the report" sandbox="" srcDoc={opened.files.find(f => f.path.endsWith(".html"))?.text ?? ""} style={{ width: "100%", minHeight: 480, border: "1px solid var(--line, #ccc)", background: "#fff" }} />
-      <p className="row wrap">{opened.files.map(file => <a key={file.path} className="btn s" download={file.path} href={`data:application/octet-stream;charset=utf-8,${encodeURIComponent(file.text)}`}>Save {file.path}</a>)}</p>
+      <OpenedFiles files={opened.files} />
     </div>}
   </section>;
 }

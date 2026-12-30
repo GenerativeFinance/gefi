@@ -162,8 +162,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
       await sql`insert into memberships(id, organization_id, user_id, role) values (${id(1, 3)}, ${LEAVING}, ${user}, 'owner') on conflict (id) do update set role = excluded.role`;
       await project(STAYING, "allowed");
       const guarded = await sql`select tgrelid::regclass::text as name from pg_trigger where tgname = 'gefi_refuse_new_work' order by 1`;
-      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots",
-        "domain_dataset_upload_records", "domain_dated_views", "domain_funding_gaps", "domain_funding_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
+      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_award_records", "domain_cash_data_changes", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_dataset_upload_records", "domain_dated_views", "domain_financing_comparisons", "domain_funding_gaps", "domain_funding_records", "domain_grant_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "domain_sponsored_records", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
       // Access that ended cannot be given back or widened, and can still be narrowed and taken away.
       await sql`set session_replication_role = replica`; // It was given before the cutoff.
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions, expires_at) values (${LEAVING}, 'before', ${user}, array['runs:read','jobs:read'], '2027-06-01')`;
@@ -312,9 +311,15 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     const paused = (value: boolean) => ({ kind: "schedule", record: { terms: { paused: value } } });
     const cases: [string, object[], object[]][] = [
       ["domain_access_elevations", [{ kind: "requested" }, { kind: "approved" }], [{ kind: "declined" }, { kind: "ended" }]],
-      ["domain_control_records", [{ kind: "grant", outcome: "granted" }], [{ kind: "grant", outcome: "revoked" }, { kind: "case_step", outcome: "close" }]],
+      ["domain_control_records", [{ kind: "grant", outcome: "granted" }, { kind: "request", outcome: "asked" }], [{ kind: "grant", outcome: "revoked" }, { kind: "request", outcome: "withdrawn" }, { kind: "case_step", outcome: "close" }]],
       ["domain_dataset_upload_records", [{ kind: "grant" }], [{ kind: "completed" }, { kind: "withdrawn" }]],
       ["domain_dated_views", [{}], []],
+      ["domain_cash_data_changes", [{ kind: "requested" }, { kind: "approved" }], [{ kind: "declined" }, { kind: "ended" }]],
+      ["domain_financing_comparisons", [{ comparison_sha256: "late" }], []],
+      ["domain_grant_records", [{ kind: "entry", record: { decision: "prepare" } }, { kind: "entry", record: {} }], [{ kind: "entry", record: { decision: "dropped" } }, { kind: "entry", record: { decision: "considering" } }, { kind: "profile" }, { kind: "call" }]],
+      ["domain_award_records", [{ kind: "copy" }], [{ kind: "receipt" }, { kind: "expense" }, { kind: "report" }, { kind: "review" }]],
+      ["domain_sponsored_records", [{ kind: "offer" }, { kind: "work", record: { event: { kind: "claim" } } }, { kind: "work", record: {} }, { kind: "amount", record: { kind: "commitment" } }],
+        [{ kind: "work", record: { event: { kind: "submit" } } }, { kind: "work", record: { event: { kind: "decide" } } }, { kind: "work", record: { event: { kind: "withdraw" } } }, { kind: "amount", record: { kind: "receipt" } }]],
       ["domain_funding_gaps", [{}], []],
       ["domain_funding_records", [{ kind: "package" }], [{ kind: "withdrawal" }, { kind: "obligation" }]],
       ["domain_report_records", [{ kind: "issue" }, { kind: "copy" }, { kind: "occurrence" }, { kind: "copy_review", outcome: "approve" }, paused(false), { kind: "schedule", record: null }],

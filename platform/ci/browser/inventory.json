@@ -171,6 +171,19 @@
       "last_true_pass": null
     },
     {
+      "script": "award-accounts-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "back-forward-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -189,6 +202,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-01",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "cash-data-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -544,6 +570,19 @@
       "last_true_pass": null
     },
     {
+      "script": "dataset-setup-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "dataset-uploads-browser-check.mjs",
       "package_script": [],
       "needs": [
@@ -650,6 +689,17 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "draft-correction-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -976,6 +1026,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": null,
       "skip_reason": "needs GEFI_GOVERNANCE_API_WORKTREE, GEFI_NEXT_COMMAND: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "grant-shortlist-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -1732,6 +1795,19 @@
       "last_true_pass": null
     },
     {
+      "script": "project-questions-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "project-settings-browser-check.mjs",
       "package_script": [],
       "needs": [
@@ -2332,6 +2408,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-09",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "sponsored-work-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },

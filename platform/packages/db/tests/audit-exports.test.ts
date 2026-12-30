@@ -9,6 +9,7 @@ import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createAuditExports } from "../../../apps/api/src/audit-exports.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { appendAuditEvent } from "../../audit-events/src/index.js";
+import { digest } from "../../schemas/src/domain/common.js";
 import { verifyExport } from "../../schemas/src/domain/audit-export.js";
 import { verifyAuditChains } from "../src/audit-chain.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
@@ -149,6 +150,33 @@ describe.skipIf(!url)("audit exports on PostgreSQL", () => {
     const swap = `update audit_events set sequence = -sequence where organization_id = '${ORG}' and sequence in (50, 51); update audit_events set sequence = 101 + sequence where organization_id = '${ORG}' and sequence in (-50, -51)`;
     await tampered("alter table audit_events drop constraint audit_events_chain; " + swap, swap, refused);
     expect((await page("auditor", made.id)).status).toBe(200);
+  });
+
+  it("limits an auditor to one project, and leaves out what names no project or another one", async () => {
+    await admin`insert into domain_projects(organization_id, id) values (${ORG}, 'audit-a'), (${ORG}, 'audit-b'), (${OTHER}, 'audit-other')`;
+    const model = (n: number) => `a0a0a0a0-0000-4000-8000-00000000000${n}`;
+    await admin`insert into models(id, organization_id, project_id, name) values (${model(1)}, ${ORG}, 'audit-a', 'Model A'), (${model(2)}, ${ORG}, 'audit-b', 'Model B')`;
+    const about: [string, string, object][] = [["project", "audit-a", {}], ["project", "audit-b", {}], ["model", model(1), {}], ["model", model(2), {}], ["dataset_upload", "file-1", { projectId: "audit-a" }], ["dataset_upload", "file-2", { projectId: "audit-b" }],
+      ["dataset_upload", "file-3", {}], ["member", "someone", {}], ["project", "audit-a", { projectId: "audit-b" }], ["dataset_upload", "file-4", { projectId: "audit-other" }]];
+    await repository.transaction(ORG, async state => { for (const [subjectType, subjectId, payload] of about) appendAuditEvent(state, { organizationId: ORG, actorId: personId("analyst"), kind: "synthetic.scoped", subjectType, subjectId, payload: { ...payload } }); });
+    const kinds = { subjectTypes: ["project", "model", "dataset_upload", "member"] }, only = { kinds: ["synthetic.scoped"] };
+    expect(await call("owner", "POST", `${base}/grants`, grantFor("auditor", { ...kinds, projectId: "audit-other" }))).toEqual({ status: 409, body: { error: "audit_export_project_unknown" } });
+    const grant = await allow("auditor", { ...kinds, projectId: "audit-a" }), whole = await freeze("auditor", await allow("auditor", kinds), only), limited = await freeze("auditor", grant, only);
+    expect(whole.manifest.rows).toBe(about.length); expect(whole.manifest).not.toHaveProperty("projectRef");
+    // One event each that is the project, that is stored with it, and that names it. One event that contradicts itself is left out.
+    expect(limited.manifest).toMatchObject({ rows: 3, coverage: "authorized_subset", exclusions: ["outside_grant"], source: null, projectRef: await digest("audit-subject", { exportId: limited.id, type: "project", id: "audit-a" }) });
+    const read = await page("auditor", limited.id);
+    expect(read.body.rows.map((row: { subjectType: string }) => row.subjectType)).toEqual(["project", "model", "dataset_upload"]); expect(read.body.rows[0].subjectRef).toBe(limited.manifest.projectRef);
+    expect(JSON.stringify(read.body)).not.toMatch(/audit-a|audit-b/);
+    expect(await verifyExport(limited.manifest, read.body.rows, limited.manifestDigest)).toMatchObject({ ok: true });
+    // What an event was about may be deleted later. The export stays what it was.
+    await admin`delete from models where id = ${model(1)}`;
+    expect(await page("auditor", limited.id)).toEqual(read);
+    expect((await freeze("auditor", grant, only)).manifest.rows).toBe(2);
+    // The grant is on the record with its project, and ending it closes the export.
+    expect((await call("auditor", "GET", base)).body.grants.find((row: { grantId: string }) => row.grantId === grant)).toMatchObject({ projectId: "audit-a" });
+    await call("owner", "POST", `${base}/grants/${grant}/revocation`, { reason: "Done" });
+    expect((await page("auditor", limited.id)).status).toBe(403);
   });
 
   it("lets only an owner or admin decide, never for themselves, and shows an auditor only their own", async () => {
