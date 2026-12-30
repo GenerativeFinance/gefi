@@ -46,9 +46,29 @@ TEST_SCHEDULE_DATABASE_URL=postgresql:///gefi_schedules \
 TEST_ACCESS_CHANGE_DATABASE_URL=postgresql:///gefi_access_changes \
   run_suite postgres-access-changes tests/access-changes.test.ts
 
+"$pg_bin/createdb" gefi_cash_data
+TEST_CASH_DATA_DATABASE_URL=postgresql:///gefi_cash_data \
+  run_suite postgres-cash-data tests/cash-data.test.ts
+
+"$pg_bin/createdb" gefi_dataset_setup
+TEST_DATASET_SETUP_DATABASE_URL=postgresql:///gefi_dataset_setup \
+  run_suite postgres-dataset-setup tests/dataset-setup.test.ts
+
+"$pg_bin/createdb" gefi_withheld
+TEST_WITHHELD_DATABASE_URL=postgresql:///gefi_withheld \
+  run_suite postgres-withheld-figures tests/withheld-figures.test.ts
+
 "$pg_bin/createdb" gefi_gaps
 TEST_GAP_DATABASE_URL=postgresql:///gefi_gaps \
   run_suite postgres-funding-gaps tests/funding-gaps.test.ts
+
+"$pg_bin/createdb" gefi_questions
+TEST_QUESTION_DATABASE_URL=postgresql:///gefi_questions \
+  run_suite postgres-project-questions tests/project-questions.test.ts
+
+"$pg_bin/createdb" gefi_grants
+TEST_GRANT_DATABASE_URL=postgresql:///gefi_grants \
+  run_suite postgres-grant-shortlist tests/grant-shortlist.test.ts
 
 "$pg_bin/createdb" gefi_journey
 export TEST_JOURNEY_DATABASE_URL=postgresql:///gefi_journey

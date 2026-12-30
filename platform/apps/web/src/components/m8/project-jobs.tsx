@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { bytesText, costText, MISSING, readJobMeasurements, secondsText, type AttemptMeasurements } from "@/lib/m8/job-observations";
+import { readJobResult, RESULT_FAILURES, resultStart, type JobResult } from "@/lib/m8/job-result";
 import { cancelJob, cancelOutcome, capacityText, eventText, isSettled, JOB_FAILURES, readJob, readJobs, STATUS_TEXT,
   type JobList, type JobRecord } from "@/lib/m8/project-jobs";
 import { isId, type Outcome } from "@/lib/m8/project-model-registry";
@@ -36,9 +37,9 @@ function useRead<T>(read: (signal: AbortSignal) => Promise<Outcome<T>>, key: str
   return { answer, setAnswer, refresh: () => setTurn(value => value + 1) };
 }
 
-function Problem({ kind, retry }: { kind: Exclude<Outcome<never>["kind"], "ok">; retry?: () => void }) {
+function Problem({ kind, retry, texts = JOB_FAILURES }: { kind: Exclude<Outcome<never>["kind"], "ok">; retry?: () => void; texts?: typeof JOB_FAILURES }) {
   return <div role="alert" className="space-y-2 rounded-md border border-amber-400/60 p-3">
-    <p>{JOB_FAILURES[kind]}</p>
+    <p>{texts[kind]}</p>
     {retry && (kind === "unavailable" || kind === "malformed") && <button type="button" className={button} onClick={retry}>Try again</button>}
   </div>;
 }
@@ -102,6 +103,39 @@ function Measurements({ projectId, job }: { projectId: string; job: JobRecord })
   </section>;
 }
 
+function save(name: string, bytes: BlobPart) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/json" })), anchor = document.createElement("a");
+  anchor.href = url; anchor.download = name; anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}
+
+/** Mounted only while it is open, so closing it drops the file. */
+function ResultFile({ projectId, jobId, receiptId }: { projectId: string; jobId: string; receiptId: string }) {
+  const { answer, refresh } = useRead<JobResult>(signal => readJobResult(projectId, jobId, signal), `${projectId} ${jobId} ${receiptId}`, () => false);
+  if (!answer) return <p role="status">Reading the result…</p>;
+  if (answer.kind !== "ok") return <Problem kind={answer.kind} retry={refresh} texts={RESULT_FAILURES} />;
+  const { bytes, sha256, text } = answer.data, start = resultStart(text);
+  return <div className="space-y-3">
+    <p role="status">The file matches its checksum, so it arrived as it was stored. That does not check the figures in it.</p>
+    <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+      <dt className="text-slate-400">Size</dt><dd>{bytesText(bytes.byteLength)}</dd>
+      <dt className="text-slate-400">SHA-256</dt><dd className="break-all font-mono text-sm">{sha256}</dd>
+    </dl>
+    <button type="button" className={button} onClick={() => save(`${jobId}-result.json`, bytes)}>Save the result file</button>
+    {!start.whole && <p>The file is long, so only its start is shown. The saved file is complete.</p>}
+    <pre tabIndex={0} role="region" aria-label="Result as stored" className={`max-h-96 overflow-y-auto whitespace-pre-wrap break-all rounded-md border border-slate-700 p-3 text-sm ${focus}`}>{start.text}</pre>
+  </div>;
+}
+
+function Result({ projectId, jobId, receiptId }: { projectId: string; jobId: string; receiptId: string }) {
+  const [open, setOpen] = useState(false);
+  return <section aria-labelledby="result-heading" className="space-y-3">
+    <h3 id="result-heading" className="text-lg font-semibold">Result</h3>
+    <button type="button" className={button} aria-expanded={open} aria-controls="result" onClick={() => setOpen(!open)}>{open ? "Hide the result" : "Show the result"}</button>
+    <div id="result">{open && <ResultFile projectId={projectId} jobId={jobId} receiptId={receiptId} />}</div>
+  </section>;
+}
+
 function JobDetail({ projectId, jobId }: { projectId: string; jobId: string }) {
   const { answer, setAnswer, refresh } = useRead<JobRecord>(signal => readJob(projectId, jobId, signal), `${projectId} ${jobId}`, job => !isSettled(job));
   const [step, setStep] = useState<"idle" | "asking" | "sending">("idle");
@@ -145,6 +179,7 @@ function JobDetail({ projectId, jobId }: { projectId: string; jobId: string }) {
         {step === "asking" && <button type="button" className={button} onClick={() => { setStep("idle"); requestAnimationFrame(() => ask.current?.focus()); }}>Keep it running</button>}
       </div>
     </div>}
+    {job.result.status === "accepted" && <Result key={job.result.receiptId} projectId={projectId} jobId={jobId} receiptId={job.result.receiptId} />}
     <section aria-labelledby="history-heading">
       <h3 id="history-heading" className="text-lg font-semibold">History</h3>
       <ol className="divide-y divide-slate-700">

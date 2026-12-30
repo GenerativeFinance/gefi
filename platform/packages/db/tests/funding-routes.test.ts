@@ -128,6 +128,15 @@ describe.skipIf(!url)("funding applications over HTTP on PostgreSQL", () => {
     expect(await reasons("dropped")).toEqual(["funding_application_withdrawn"]);
   });
 
+  it("names the reason when a leaving organization starts new work, and still lets it withdraw", async () => {
+    await prepared("before-cutoff");
+    await admin`update organizations set frozen_at = now() where id = ${ORG}`;
+    try {
+      expect(await call("preparer", "POST", `${base}/applications`, fundingPackage("after-cutoff"))).toMatchObject({ status: 409, body: { error: "organization_frozen" } });
+      expect((await call("finance", "POST", `${app$("before-cutoff")}/withdrawal`, { reason: "The organization is leaving" })).status).toBe(201);
+    } finally { await admin`update organizations set frozen_at = null where id = ${ORG}`; }
+  });
+
   it("stops a person whose access was revoked at the next request, and shows nothing to anyone outside", async () => {
     await prepared("revoked");
     await admin`delete from domain_project_grants where organization_id = ${ORG} and project_id = ${PROJECT} and user_id = ${personId(ORG, "finance")}`;

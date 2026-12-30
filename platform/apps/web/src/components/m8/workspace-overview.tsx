@@ -11,6 +11,7 @@ import { useBrowserOffline } from "@/components/site/use-browser-offline";
 import { useWorkspace } from "./workspace-provider";
 import { HomeAccessCard } from "./home-access-card";
 import { RunId } from "./run-label";
+import { WhereToStore } from "./where-to-store";
 
 const PLACES = [
   { href: "/models", name: "Models", text: "See the models and which one you can run" },
@@ -80,6 +81,7 @@ export function WorkspaceOverview() {
                 Kept in this browser tab only. It is lost on reload and is not
                 a saved project result.
               </p>
+              <WhereToStore />
               <Link className="btn p wrap" href={`/models/builder?model=MDL-0007&source=demo&run=${encodeURIComponent(resume.id)}`}>
                 Resume this run
               </Link>
@@ -88,6 +90,7 @@ export function WorkspaceOverview() {
             <>
               <h2 id="h-continue" className="b">Your local run was cleared by the reload</h2>
               <p>{reloadedText(cleared)}</p>
+              <WhereToStore />
               {offlineNote}
               <Link className="btn p" href="/models/builder?source=demo&model=MDL-0007">
                 Open the local sample

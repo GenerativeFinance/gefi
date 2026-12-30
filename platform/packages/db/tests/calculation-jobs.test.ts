@@ -2,6 +2,7 @@
 // and supervisor in Python. Synthetic input. Set TEST_CALCULATION_IMAGE (the image's content id) to run the container itself.
 //   TEST_CALCULATION_JOBS_DATABASE_URL=postgres://<superuser>@127.0.0.1:5432/<empty *_test database>
 import { execFile, execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -132,7 +133,10 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     const result = await call("viewer", `${path}/${name}/result`);
     expect(result.status).toBe(200);
     expect(result.headers.get("cache-control")).toBe("private, no-store");
-    expect(await result.json()).toEqual(expected);
+    const bytes = Buffer.from(await result.arrayBuffer());
+    // /workspace/jobs shows a result only when it matches this header.
+    expect(result.headers.get("x-content-sha256")).toBe(createHash("sha256").update(bytes).digest("hex"));
+    expect(JSON.parse(bytes.toString())).toEqual(expected);
     expect(await stops(name)).toEqual([{ actor_id: id(15), subject_id: `${PROJECT}:${run}-a1`, payload: { fence: 1, attempt: 1 } }]);
     // The same key again returns the first receipt; the queue is empty; nothing runs twice.
     expect(await submit("whole")).toEqual(first);

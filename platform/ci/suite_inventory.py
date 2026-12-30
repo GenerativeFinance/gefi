@@ -363,9 +363,9 @@ def financial_suites(text):
 
     Read with regular expressions over the source; a form that is not found is a note, not a guess."""
     found, notes = {}, []
-    package = re.search(r'"--filter",\s*"@gefi/([\w-]+)",\s*"exec",\s*"vitest",\s*"run"', text)
+    package = re.search(r'"--filter",\s*"@gefi/([\w-]+)",\s*"exec",\s*"vitest",\s*"run"([^\]]*)', text)
     if package:
-        found["financial-typescript"] = package.group(1)
+        found["financial-typescript"] = (package.group(1), re.findall(r'"--exclude",\s*"([^"]+)"', package.group(2)))
     else:
         notes.append("financial-conformance.mts: its Vitest package not read; financial-typescript is missing from this inventory")
     discover = re.search(r"discover\(sys\.argv\[1\](?:\s*,\s*pattern\s*=\s*['\"]([^'\"]+)['\"])?\)", text)
@@ -483,12 +483,13 @@ def collect(tree, runtime=False, vitest_lists=None, runner=None):
             financial, more = {}, ["financial-conformance.mts: run.py names it but the file is missing; financial groups are missing from this inventory"]
         notes += more
         if "financial-typescript" in financial:
-            package = financial["financial-typescript"]
+            package, excluded = financial["financial-typescript"]
             folder = package_folder(package)
             if folder is None:
                 notes.append(f"financial-typescript: no package folder found for @gefi/{package}")
             else:
-                add("financial-typescript", vitest_files(folder, ()), {"kind": "vitest", "package": package, "folder": folder, "exclude": []})
+                add("financial-typescript", vitest_files(folder, excluded),
+                    {"kind": "vitest", "package": package, "folder": folder, "exclude": excluded})
         if "financial-python" in financial:
             folder, pattern, import_root = financial["financial-python"]
             add("financial-python", python_files(folder, pattern, ()),

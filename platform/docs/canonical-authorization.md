@@ -333,6 +333,10 @@ organisation and one revoked project grant. The direct routes above and below st
   they could follow. A project whose access only shrank is listed as it was before.
 - **`approvals` needs the most care.** An approval counts only while its author can still review. These runs, reports, copies,
   funding packages and evidence can stop being usable until somebody else approves. `waiting` lists what still needs their decision.
+- `sending` lists the providers whose data the person can no longer send. That right rests on `datasets:write`: it ends when a
+  grant is revoked or narrowed, the person is removed, or temporary access is ended. If a grant ran out by itself, the right ends
+  when somebody gives access again. It never comes back by itself: the project's manager names the person again on `/data/setup`,
+  or an operator records the right again for another provider.
 - The trial runs the code of the change on a copy, so the two cannot differ. The change is refused if the plan has changed since.
 - The plan names records by id only, including records of projects the administrator cannot open.
 - **Jobs belong to the project.** The person can no longer see or cancel them, but the jobs keep running.

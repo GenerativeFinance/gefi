@@ -39,6 +39,7 @@ POSTGRES_FIXTURES = {
         "postgres-tenant-exit": "tests/tenant-exit.test.ts",
         "postgres-project-administration": "tests/project-administration.test.ts",
         "postgres-access-review": "tests/access-review.test.ts",
+        "postgres-agent-interface": "tests/agent-interface.test.ts",
         "postgres-access-elevations": "tests/access-elevations.test.ts",
         "postgres-member-administration": "tests/member-administration.test.ts",
         "postgres-personal-workspace": "tests/personal-workspace.test.ts",
@@ -106,6 +107,8 @@ POSTGRES_FIXTURES = {
         "postgres-funding-records": "tests/funding-records.test.ts",
         "postgres-funding-records-restart": "tests/funding-records-restart.test.ts",
         "postgres-funding-routes": "tests/funding-routes.test.ts",
+        "postgres-award-accounts": "tests/award-accounts.test.ts",
+        "postgres-sponsored-work": "tests/sponsored-work.test.ts",
     },
     # #1551-#1553, #1556: stored institutional reports from real cash runs, then a dump restored into a new database.
     "test-institutional-reports.sh": {
@@ -113,7 +116,12 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
         "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
         "postgres-access-changes": "tests/access-changes.test.ts",
+        "postgres-cash-data": "tests/cash-data.test.ts",
+        "postgres-dataset-setup": "tests/dataset-setup.test.ts",
+        "postgres-withheld-figures": "tests/withheld-figures.test.ts",
         "postgres-funding-gaps": "tests/funding-gaps.test.ts",
+        "postgres-project-questions": "tests/project-questions.test.ts",
+        "postgres-grant-shortlist": "tests/grant-shortlist.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
@@ -237,7 +245,39 @@ POSTGRES_LIVE_CASES = {
         "agrees with Python on generated schedules, and on which ones it refuses",
         "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
         "lets a funding package cite only a gap that GeFi calculated",
+        "compares ways to close a gap from its stored figures, and shows them only while the gap may be shown",
         "stops reading a gap when a review, the source bytes or the data right changes",
+    )),
+    "postgres-award-accounts": tuple("award accounts on PostgreSQL " + case for case in (
+        "gives the same bytes as the Python reference, and refuses the same records",
+        "shows what is outstanding and unspent for USD 100,000, with USD 40,000 received and USD 15,000 spent",
+        "splits one cost between awards but never charges it twice, and books one transfer once",
+        "keeps an approved report for its known recipient when an invoice is corrected, and asks for a new review",
+        "names what is left of each award before a day, for the opening balance of a funding need",
+        "stops counting a cost whose document may no longer be used, and names an overdue milestone",
+        "stops an award's books when the funder changes the terms, until the new terms are entered",
+        "keeps the books from others, and refuses writes that skip the service",
+        "stops when a stored version was altered",
+    )),
+    "postgres-sponsored-work": tuple("sponsored work on PostgreSQL " + case for case in (
+        "saves exactly the previewed terms in the chosen project, and one of two edits at the same time",
+        "shows an offer only to the people it names",
+        "gives an exclusive task to one of two claims at the same time, and a competition to both",
+        "keeps the deliverable, the conflict and every reason through rejection, dispute and acceptance",
+        "does not qualify a model, start one or pay anybody when work is accepted",
+        "keeps what was asked, promised and received apart, by currency",
+        "answers somebody who lost access with nothing, and lets the sponsor go on without them",
+        "refuses writes that skip the service, and keeps other institutions out",
+        "stops when a stored step was altered",
+    )),
+    "postgres-grant-shortlist": tuple("private grant shortlist on PostgreSQL " + case for case in (
+        "compares the calls a person read with the project's own facts, by deadline",
+        "agrees with the Python reference on the four conditions they share",
+        "lets a person prepare only for an open call without an unmet condition",
+        "marks a decision as outdated when the notice or the project's facts change",
+        "keeps the list from other projects and institutions, and refuses writes that skip the service",
+        "sets each call beside the stored gap, until the data behind the gap may not be used",
+        "stops when a stored version was altered",
     )),
     "postgres-audit-exports": tuple("audit exports on PostgreSQL " + case for case in (
         "exports 251 events once each while new ones arrive, and a saved copy verifies on its own",
@@ -245,6 +285,7 @@ POSTGRES_LIVE_CASES = {
         "asks for the grant again at every page and records each refused attempt",
         "keeps a protected record out, and closes an export that already contained it",
         "shows a changed, missing or reordered source event instead of serving a different page",
+        "limits an auditor to one project, and leaves out what names no project or another one",
         "lets only an owner or admin decide, never for themselves, and shows an auditor only their own",
         "keeps the other organization out, and the database refuses what the service would",
     )),
@@ -337,6 +378,41 @@ POSTGRES_LIVE_CASES = {
         "refuses the last owner, a stronger role, a stranger and an incomplete request",
         "is held to the same rules by the database, and a receipt cannot be changed",
     )),
+    "postgres-cash-data": tuple("files a cash model may use on PostgreSQL " + case for case in (
+        "calculates nothing until a second person has allowed the file, and one person cannot do both",
+        "keeps last month's report released when next month's file replaces the file, and calculates on the new one",
+        "ends the use at once, withholds every result, and does not bring back what ended when files are allowed again",
+        "refuses a request that no longer holds: a withdrawn file, a lapsed request, a requester who lost access, a wrong currency",
+        "lets only somebody other than the file's sender decide, whoever asked",
+        "tells nobody outside the project, or in another institution, that anything is here",
+        "is held to the same rules by the database, keeps its history, and names every step without its words",
+    )),
+    "postgres-project-questions": tuple("questions about results and applications on PostgreSQL " + case for case in (
+        "keeps an approval of a cash result back until somebody else answers the question about an assumption",
+        "stops an application until a question is answered, and asks it again of a corrected version with both amounts",
+        "lists open questions by due date without their text, and drops them when the person or the data loses access",
+        "answers only people with a part in the project, and takes only questions that can be answered",
+        "keeps the record: a changed row stops the approval, and nobody rewrites, skips or forges a step",
+    )),
+    "postgres-withheld-figures": tuple("every request that shows a figure of one result " + case for case in (
+        "answers every request while the permission holds, and names the ones that show a figure",
+        "withholds every figure while the model is recalled",
+        "withholds every figure once the permission has expired",
+        "answers a person whose access was revoked with nothing, and the others as before",
+        "answers a person whose access has expired with nothing, and the others as before",
+        "stops everything that leaves the project, or that rests on the review, when a reviewer leaves",
+        "withholds every figure for good when the provider withdraws the data",
+    )),
+    "postgres-dataset-setup": tuple("an institution's own dataset on PostgreSQL " + case for case in (
+        "lets the project's manager say who may send files, and nobody else",
+        "creates a dataset once, with terms no wider than the source allows",
+        "carries a file from that dataset to a calculated result without an operator",
+        "withholds earlier results as soon as the terms change, and stops new files when they end",
+        "stops a person from sending as soon as they are no longer named, or may no longer write",
+        "ends the right to send with the access it rests on, and does not bring it back",
+        "follows new terms and a withdrawn file at once when it says what may be done",
+        "answers nobody outside the project, writes nothing in another institution, and names every step",
+    )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
         "calculates on authorized data, and a report waits for its reviewers",
         "gives a second institution, where the same people work, a report of its own",
@@ -362,6 +438,8 @@ POSTGRES_LIVE_CASES = {
         "turns a failed test into a case that closes only after an independent retest",
         "reopens the case and the test when the policy changes, and still shows the earlier days",
         "shows a restricted auditor only the granted entities and stops when the grant ends",
+        "asks a person for evidence by a day, takes the answer from the file, and waits again when it is taken back",
+        "gives each reader a file of exactly what they may see, and records that it was made",
         "writes a retried request once across two processes and refuses a reused key",
         "refuses a direct writer who skips the rules, edits history or reaches another organization",
         "lets only the operator role delete content, and keeps every digest",
@@ -1330,7 +1408,8 @@ def financial():
     blocking = next((check for check in checks if check["status"] != "passed"), None)
     if blocking is None:
         env = {**os.environ, "GEFI_PYTHON": os.environ.get("GEFI_PYTHON", sys.executable)}
-        code, _ = execute([*tsx, "../../ci/financial-conformance.mts"], env=env)
+        # It executes every registered experiment twice: 4 minutes on a usual hosted runner, 2.6 times that on a slow one.
+        code, _ = execute([*tsx, "../../ci/financial-conformance.mts"], timeout=780, env=env)
         bound, observed = financial_report(evidence / "summary.json", revision)
         absent = financial_absence(evidence, code)
     else:

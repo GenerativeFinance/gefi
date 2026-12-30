@@ -54,6 +54,11 @@ export function controlMatrix(obligationInput: unknown, controlInput: unknown, t
     return { obligationId: o.id, entityId: o.entityId, framework: o.framework, version: o.version, status, controls: mapped };
   });
 }
+/** Someone is asked for one piece of evidence by a day. It is answered by evidence put on file later that is valid on that day. */
+export type EvidenceRequest = { id: string; controlId: string; evidenceId: string; assigneeId: string; dueOn: string; note: string; askedBy: string; at: string;
+  answer: { version: string; by: string; on: string } | null; /** Why nobody waits for it any more. */ ended: "withdrawn" | "not_needed" | "asked_again" | null; endReason: string | null };
+export const requestState = (request: Pick<EvidenceRequest, "answer" | "ended" | "dueOn">, today: string) =>
+  request.ended ?? (request.answer ? request.answer.on > request.dueOn ? "answered_late" as const : "answered" as const : today > request.dueOn ? "overdue" as const : "open" as const);
 /** Evidence in the order it was collected, for the same reader. */
 export const evidenceIndex = (obligations: unknown, controlInput: unknown, today: string, grant: ScopeGrant) => {
   const visible = new Set(controlMatrix(obligations, controlInput, today, grant).flatMap(r => r.controls.map(c => c.controlId)));
