@@ -71,6 +71,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_run_output_artifacts: { section: "runs" },
   domain_run_output_objects: { section: "runs", key: ["key"], batch: 1 },
   domain_cash_policies: { section: "runs" },
+  domain_cash_data_changes: { section: "runs" },
   domain_cash_runs: { section: "runs" },
   domain_cash_replays: { section: "runs" },
   domain_valuation_replays: { section: "runs" },
@@ -93,8 +94,13 @@ export const EXIT_TABLES: Record<string, Rule> = {
   release_executions: { section: "approvals" },
   domain_report_records: { section: "reports" },
   domain_control_records: { section: "reports" },
+  domain_project_questions: { section: "reports" },
   domain_funding_records: { section: "funding" },
   domain_funding_gaps: { section: "funding" },
+  domain_financing_comparisons: { section: "funding" },
+  domain_grant_records: { section: "funding" },
+  domain_award_records: { section: "funding" },
+  domain_sponsored_records: { section: "funding" },
   audit_events: { section: "audit" },
   domain_audit_export_records: { section: "audit" },
   domain_access_elevations: { section: "audit" },
@@ -217,7 +223,9 @@ type Sql = postgres.TransactionSql;
 const QUOTES_RUNS: [table: string, column: string, alternative: string][] = [
   ["domain_report_records", "record", "record_digest in the same row."],
   ["domain_funding_records", "record", "record_digest in the same row."],
+  ["domain_project_questions", "record", "record_digest in the same row."],
   ["domain_funding_gaps", "result", "calculation_sha256 in the same row."],
+  ["domain_financing_comparisons", "result", "comparison_sha256 in the same row."],
 ];
 
 async function checkCatalogue(sql: Sql) {

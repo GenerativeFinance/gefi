@@ -50,7 +50,7 @@ try {
   await auditor.getByText("Make an export", { exact: true }).click(); await form(auditor, "Make an export").getByRole("button", { name: "Fix the export now" }).click();
   await said(auditor, "The export is fixed.");
   const first = auditor.getByRole("article").first();
-  await first.getByText("A part of the history, not all of it. Left out: kinds of record you were not given.").waitFor();
+  await first.getByText("A part of the history, not all of it. Left out: records you were not given.").waitFor();
   assert.equal(await first.getByRole("button", { name: "Save the export as a file" }).count(), 0, "nothing is saved before it is checked");
 
   // The connection is lost in the middle. A second access, with small pages, shows that reading goes on where it stopped.
@@ -93,6 +93,18 @@ try {
   await protect.getByLabel("Identifier of the record").fill(run); await protect.getByRole("combobox", { name: "What to do" }).selectOption("release"); await protect.getByLabel("Reason").fill("Hold lifted"); await protect.getByRole("button", { name: "Record it" }).click();
   await protect.getByText("None.", { exact: true }).waitFor();
   await read.click(); await first.getByRole("table").waitFor();
+
+  // Access to one project only. Its export has fewer records than the same kinds of the whole organization, and says what it is limited to.
+  await who.getByText("Give someone access for a limited time").click(); if (!await give.isVisible()) await who.getByText("Give someone access for a limited time").click();
+  await give.getByRole("combobox", { name: "Person" }).selectOption(idOf("chair")); await give.getByRole("combobox", { name: "Which records" }).selectOption(project); for (const kind of ["Projects", "Members", "Reports"]) await give.getByRole("checkbox", { name: kind, exact: true }).check();
+  await give.getByText("A limit to one project leaves out members, sign-ins, billing").waitFor(); await give.screenshot({ path: `${output}/one-project.png` });
+  await give.getByLabel("Version of the policy that allows it").fill("policy-1"); await give.getByLabel("From, in UTC").fill(day(0)); await give.getByLabel("Until the end of, in UTC, at most 90 days").fill(day(5)); await give.getByLabel("Reason").fill("One project"); await give.getByRole("button", { name: "Give access" }).click();
+  await who.getByRole("listitem").filter({ hasText: "chair: Active" }).getByText(`Only project ${project}.`).waitFor();
+  const limited = await as("chair", 390), own = part(limited, "Your exports"); await own.getByText(`Only project ${project}.`).waitFor();
+  await limited.getByText("Make an export", { exact: true }).click(); await form(limited, "Make an export").getByRole("button", { name: "Fix the export now" }).click(); await said(limited, "The export is fixed.");
+  const one = limited.getByRole("article").first(); await one.getByText("It is limited to one project. Left out: records you were not given.").waitFor(); await one.getByRole("button", { name: "Read and check it" }).click(); await one.getByText(/^All \d+ records are here, in order and unchanged/).waitFor();
+  assert.equal(await one.getByRole("cell", { name: "Members", exact: true }).count(), 0); assert.ok(await limited.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "no sideways scrolling at 390 px");
+  await one.screenshot({ path: `${output}/one-project-export.png` });
 
   // The access ends. The export cannot be read again, and no new one can be made.
   await who.getByRole("listitem").filter({ hasText: "reader: Active" }).getByLabel("Reason").fill("Review finished");

@@ -14,7 +14,7 @@ const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev
   return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: SUBJECT, aud: "write-paths", iat, exp: iat + 60 } };
 } };
 /** Memory storage with the calls that only PostgreSQL offers, so that every route reaches the notice check. */
-function staging(noticeVersion: string | null) {
+function staging(noticeVersion: string | null, agents = false) {
   const store = createMemoryStore(), session = randomUUID();
   store.organizations.push({ id: ORG, name: "Synthetic", slug: "synthetic", createdAt: new Date() });
   store.users.push({ id: USER, email: "owner@example.test", displayName: "Owner", identitySubject: SUBJECT, disabledAt: null, createdAt: new Date() } as MemoryStore["users"][number]);
@@ -22,13 +22,13 @@ function staging(noticeVersion: string | null) {
   store.browserSessions.push({ id: session, organizationId: ORG, userId: USER, identitySubject: SUBJECT, signInDigest: "0".repeat(64), createdAt: new Date(), expiresAt: new Date(Date.now() + 60_000),
     revokedAt: null, revokedReason: null, revokedBy: null, noticeVersion, noticeAcknowledgedAt: null });
   const run = (_tenant: string | null, work: (state: MemoryStore) => Promise<unknown>) => work(store);
-  const app = createApp({ kind: "memory", transaction: run, administer: run, administerMembers: run } as unknown as Repository, ORG, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "staging");
+  const app = createApp({ kind: "memory", transaction: run, administer: run, administerMembers: run } as unknown as Repository, ORG, { ...security, agents } as ApiSecurity, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "staging");
   const ask = async (route: string) => {
     const [method, path] = route.split(" ") as [string, string];
     const response = await app.request(path.replace(/:[a-zA-Z]+/g, "x"), { method, headers: { authorization: "Bearer gho_synthetic", "x-gefi-session": session, "content-type": "application/json" }, body: "{}" });
     return { status: response.status, error: (await response.json().catch(() => ({})) as { error?: string }).error };
   };
-  return { app, ask };
+  return { app, ask, session };
 }
 
 const rows = WRITE_PATHS.flatMap(group => group.rows), routes = rows.map(([route]) => route);
@@ -118,6 +118,17 @@ describe("write paths of the venture pilot (#2331)", () => {
       // Starts no run. The notice check goes by the last word of the path.
       "POST /v1/projects/:projectId/model-uses/:id/validations"]);
     for (const route of asked) expect((await staging(PILOT_NOTICE_VERSION).ask(route)).error, route).not.toBe("pilot_notice_not_acknowledged");
+  });
+
+  it("does not let an agent start a run without the notice", async () => {
+    const run = async (noticeVersion: string | null) => {
+      const { app, session } = staging(noticeVersion, true);
+      const response = await app.request("/v1/mcp", { method: "POST", headers: { authorization: "Bearer gho_synthetic", "x-gefi-session": session, "content-type": "application/json", accept: "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "project_cash", arguments: { idempotencyKey: "agent-notice", request: {} } } }) });
+      return response.text();
+    };
+    expect(await run(null)).toContain("pilot_notice_not_acknowledged");
+    expect(await run(PILOT_NOTICE_VERSION)).not.toContain("pilot_notice_not_acknowledged");
   });
 
   it("answers an unknown route as not found, before and after the notice", async () => {

@@ -119,7 +119,7 @@ ${table(["Need", "Service route today", "State"], data.gaps.map((g) => [g.need, 
 
 ## Designs that are not complete
 
-One row for each design issue that was open on 27 December 2026. "Waits for" says what has to happen first. The script checks that each page
+One row for each design issue that was open on 29 December 2026. "Waits for" says what has to happen first. The script checks that each page
 exists. It does not check the rest of a row, so read the issue before you start.
 
 ${table(["Issue", "Pages", "Still missing", "Waits for"], data.designs.map((d) => [`#${d.issue}`, d.pages.map((page) => `\`${page}\``).join(", ") || "none", d.missing, d.detail ? `${d.waitsFor}: ${d.detail}` : d.waitsFor]))}

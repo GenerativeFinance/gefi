@@ -80,9 +80,18 @@ try {
   await look(finance, second, "Give another role", "admin");
   await trial(finance).getByRole("button", { name: "Make this change now" }).click();
   await said(finance, "Done, and recorded.");
+  // They may also send files for the project. The page says that this ends too.
+  const given = await fetch(`${fixture}/v1/projects/${project}/grants/${second}`, { method: "PUT", headers: { authorization: "Bearer gho_finance", "content-type": "application/json" }, body: JSON.stringify({ permissions: ["runs:read", "evidence:read", "datasets:read", "datasets:write"] }) });
+  assert.equal(given.status, 200);
+  const senders = async () => (await api("finance", `/v1/projects/${project}/dataset-setup`)).body.senders.map(row => row.userId);
+  assert.equal((await api("finance", `/v1/projects/${project}/dataset-setup/senders`, { userId: second, may: true, until: null })).status, 200);
+  assert.ok((await senders()).includes(second));
   await look(finance, second, "End access to one project", project);
+  await trial(finance).getByRole("list", { name: "Data they can no longer send" }).getByText(`Your organization's own files for ${project}`).waitFor();
+  await finance.screenshot({ path: `${output}/sending-ends.png`, fullPage: true });
   await trial(finance).getByRole("button", { name: "Make this change now" }).click();
   await receipts.getByText(`Access to ${project} ended`).waitFor();
+  assert.ok(!(await senders()).includes(second), "the right to send ended with the access");
   const audit = await as("audit", 390), asking = part(audit, "Temporary access to a project");
   const reports = () => api("audit", `/v1/projects/${project}/reports`);
   assert.notEqual((await reports()).status, 200);

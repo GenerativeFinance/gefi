@@ -12,6 +12,12 @@ export type ApiSecurity = { mode: "demo" } | {
   checkAvailability?: () => Promise<void>;
   /** Limits changes by each verified person and institution. The runtime always sets it. */
   quota?: RequestQuota;
+  /** Serves the Model Context Protocol for agents that act as a signed-in person. Off unless an operator turns it on. */
+  agents?: boolean;
+  /** Daily tool calls and changes that agents may make for each person. Unset uses DEFAULT_AGENT_BUDGET. */
+  agentBudget?: { calls: number; changes: number };
+  /** The clock for that budget's UTC day. Tests only. */
+  agentClock?: () => number;
   /** Entry of `identity-issuers.json` (dev, staging or prod). Unset accepts only issuers common to every environment. */
   identityEnvironment?: string;
 };
@@ -97,8 +103,13 @@ export function isReportRoute(method: string, path: string) {
 /** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
 export function isFundingRoute(method: string, path: string) {
   const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
-  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
-    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/gaps|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/awards(?:/unspent/[^/]+)?|${funding}/sponsored|${funding}/grants(?:/comparisons/[^/]+)?|${funding}/gaps(?:/[^/]+(?:/comparisons)?)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
+    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/awards/(?:terms|receipts|expenses|charges|reports|reviews|copies)|${funding}/sponsored/(?:offers|work|amounts)|${funding}/gaps(?:/[^/]+/comparisons)?|${funding}/grants/(?:facts|calls|decisions|searches)|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+}
+
+/** Questions about a cash result or a funding application (#1558). The service checks project grants; the route only keeps support staff out. */
+export function isQuestionRoute(method: string, path: string) {
+  return method === "GET" && path === "/v1/questions" || ["GET", "POST"].includes(method) && /^\/v1\/projects\/[^/]+\/questions\/[^/]+\/[^/]+$/.test(path);
 }
 
 /** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */
@@ -114,11 +125,23 @@ export function isDatasetUploadRoute(method: string, path: string) {
     method === "POST" && new RegExp(`${uploads}(?:/expirations|/[^/]+/(?:parts/[^/]+|completion|checks|reviews|withdrawal))?$|${views}$`).test(path);
 }
 
+/** An institution's own datasets, their terms and who may send files (#1536). The service checks project grants and who manages the project. */
+export function isDatasetSetupRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/dataset-setup(?:\/datasets\/[^/]+\/uses)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/dataset-setup\/(?:senders|datasets(?:\/[^/]+\/terms)?)$/.test(path);
+}
+
+/** Which accepted files a cash model may use (#1536). The service checks project grants; the route only keeps support staff out. */
+export function isCashDataRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/cash-data$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/cash-data\/(?:requests(?:\/[^/]+\/decisions)?|policies\/[^/]+\/end)$/.test(path);
+}
+
 /** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */
 export function isControlRoute(method: string, path: string) {
   const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
   return method === "GET" && new RegExp(`${register}(?:/audit)?$`).test(path) ||
-    method === "POST" && new RegExp(`${register}/(?:obligations|controls|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|tests|exceptions|case-steps))$`).test(path);
+    method === "POST" && new RegExp(`${register}/(?:obligations|controls|files|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|requests|request-withdrawals|tests|exceptions|case-steps))$`).test(path);
 }
 
 /** #1264: review of one evidence bundle. Project grants and the reviewer rules decide the rest. */
@@ -242,6 +265,10 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  // Every member may connect an agent. Each tool call is authorized again as the route it stands for.
+  if (method === "POST" && path === "/v1/mcp") return;
+  // Every member reads their own agent receipts; the route returns no one else's.
+  if (method === "GET" && path === "/v1/agent/receipts") return;
   if (path === "/v1/access-reviews") {
     if (method === "POST" && ["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
@@ -265,7 +292,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (principal.role !== "support" && (anyReader || ["owner", "admin", "analyst", "developer"].includes(principal.role) || decides && principal.role === "reviewer")) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {
+  if (isControlRoute(method, path) || isFundingRoute(method, path) || isQuestionRoute(method, path) || isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isDatasetSetupRoute(method, path) || isAuditExportRoute(method, path)) {
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     return;
   }
