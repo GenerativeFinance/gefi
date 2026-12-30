@@ -227,10 +227,10 @@ if (!database) {
       }
       // This engine stops with an error on a period without a date. The published schema says what is wrong, and where.
       if (experiment === "GF-M43") {
-        const { input } = cases[0]!, periods = (input.periods as Input[]).map(({ startDate, ...rest }, index) => index === 1 ? rest : { startDate, ...rest });
-        const wrong = await (await run({ ...input, periods })).json();
+        const { input } = cases[0]!, project = input.project as { periods: Input[] }, periods = project.periods.map(({ startDate, ...rest }, index) => index === 1 ? rest : { startDate, ...rest });
+        const wrong = await (await run({ ...input, project: { ...project, periods } })).json();
         expect(wrong).toMatchObject({ result: { wire: { status: "failed", reason: "valuation_input_invalid" } }, receipt: null });
-        expect(refusedPlace(wrong.result.limitations)).toBe("periods.1.startDate");
+        expect(refusedPlace(wrong.result.limitations)).toBe("project.periods.1.startDate");
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
       if (member.blocked) {
