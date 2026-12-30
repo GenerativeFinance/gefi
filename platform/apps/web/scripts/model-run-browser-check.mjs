@@ -221,6 +221,29 @@ try {
     assert.equal(writes.length, before + 1);
     assert.equal(await page.getByTestId("model-run-facts").count(), 0);
     assert.equal(await page.getByTestId("model-run-main").count(), 0, "a refused run names no result");
+    // This model names a part that is no input, so the page names none either.
+    assert.equal(await page.getByTestId("model-run-refused-at").count(), 0);
+
+    // An amount past the largest one: the page names that input, marks it in the form, and leads there.
+    const beyond = "9999999999999999999", refusedAt = page.getByTestId("model-run-refused-at"), toRefused = result.getByRole("button", { name: "Go to the refused input" });
+    await files.setInputFiles(asFile({ ...recorded.input, periods: recorded.input.periods.map((period, index) => index === 1 ? { ...period, revenueMinor: beyond } : period) }));
+    await run.click();
+    await refusedAt.getByText("Revenue", { exact: true }).waitFor();
+    await page.getByTestId("model-run-status").getByText(`${recorded.input.periods.length} of these inputs have that name`, { exact: false }).waitFor();
+    assert.equal(await toRefused.count(), 0, "no row is named, so none is marked");
+    await files.setInputFiles(asFile({ ...recorded.input, openingCashMinor: beyond }));
+    await run.click();
+    await refusedAt.getByText("Opening cash", { exact: true }).waitFor();
+    await noOverflow();
+    await shot("model-run-refused");
+    await toRefused.click();
+    await page.waitForFunction(() => document.activeElement?.id === "run-input-openingCashMinor", null, { timeout: 5000 });
+    await page.locator("#run-input-openingCashMinor-error").getByText("The model refused this: Amount range.", { exact: true }).waitFor();
+    // Opened again from the saved runs, it gives the same reason and place. A reload leaves nothing else to give them.
+    await page.reload();
+    await page.getByRole("list", { name: "Runs that can be opened here" }).getByRole("button").first().click();
+    await refusedAt.getByText("Opening cash", { exact: true }).waitFor();
+    await page.getByTestId("model-run-status").getByText("AMOUNT_RANGE").waitFor();
 
     await files.setInputFiles(asFile(recorded.input));
     const sensitivity = page.getByTestId("model-run-sensitivity");

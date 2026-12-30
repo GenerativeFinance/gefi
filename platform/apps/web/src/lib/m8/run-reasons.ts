@@ -12,6 +12,7 @@ export const RESULT_REASONS: Readonly<Record<string, string>> = {
   blocked_unresolved_valuations: "At least one asset or debt has no value, so goodwill cannot be calculated.",
   valuation_time_limit_reached: "The calculation was stopped because it took longer than a run may take. Smaller inputs need less time.",
   valuation_size_limit_reached: "The result was larger than a run may store, so nothing was stored. Smaller inputs give a smaller result.",
+  valuation_input_invalid: "The input does not have the form that this version takes, so nothing was calculated.",
   valuation_producer_execution_failed: "The calculation ended with an error, so there is no result.",
   valuation_producer_response_invalid: "The result did not have the form that this version promises, so it was not stored.",
 };

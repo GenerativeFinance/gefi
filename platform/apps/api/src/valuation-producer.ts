@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
-import { modelContract, type ModelContract } from "@gefi/schemas/domain/model-contract";
+import { inputPlace, modelContract, type ModelContract } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import type { ManifestBodyV2 } from "@gefi/schemas/domain/manifests";
 import { runProducerCommand } from "./cash-producer.js";
@@ -513,7 +513,7 @@ try:
     result = getattr(module, sys.argv[3])(json.load(sys.stdin))
     json.dump(result, sys.stdout, separators=(",", ":"), allow_nan=False)
 except NumericalError as error:
-    print(error.code, file=sys.stderr)
+    print(error.code, json.dumps(str(error.field)[:512]), sep="\\n", file=sys.stderr)
     sys.exit(2)
 `;
 
@@ -542,7 +542,7 @@ export type ValuationProducer = {
   dataRequirement: DataRequirement | undefined;
   /** What a screen needs to know about this version, read from the pinned declaration above. */
   contract: ModelContract;
-  produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
+  produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null; place?: string | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
 
@@ -562,6 +562,10 @@ async function dataRequirement(tag: string, declaration: Buffer, declarationDige
   if (record.declarationSha256 !== declarationDigest) throw new Error("valuation_accountability_mismatch");
   return record.dataRequirement;
 }
+
+/** The input schema as a check of shapes. Its conditions between fields are left out, because the reader does not know them: what this refuses, the schema refuses too. */
+const inputShape = (schema: unknown) => z.fromJSONSchema(JSON.parse(JSON.stringify(schema, (key, value: unknown) =>
+  ["if", "then", "else"].includes(key) ? undefined : value)) as Parameters<typeof z.fromJSONSchema>[0]);
 
 export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): Promise<ValuationProducers | undefined> {
   const python = env.GEFI_VALUATION_PYTHON;
@@ -598,6 +602,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     }));
     const requirement = await dataRequirement(spec.tag, declaration, spec.declarationDigest);
     const primary = entries.find(([name]) => name === spec.module)![1];
+    const shape = () => inputShape(producer.contract.inputSchema);
     const producer: ValuationProducer = {
       definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
       runtimeProfile: { interpreter: runtime.stdout.trim(), executableSha256: executableDigest, arch: process.arch, platform: process.platform, imageDigest: null },
@@ -626,9 +631,14 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
           if (result.stopped) return { reason: `valuation_${result.stopped}_limit_reached`, exitCode: result.exitCode };
           if (result.exitCode !== 0) {
-            const code = result.stderr.trim();
-            return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",
-              exitCode: result.exitCode };
+            const [code = "", named = "null"] = result.stderr.trim().split("\n");
+            if (result.exitCode !== 2 || !/^[A-Z_]{1,64}$/.test(code)) {
+              // Some engines stop with an error on a missing field or a wrong shape. The published schema can then say where.
+              const wrong = shape().safeParse(input).error?.issues[0];
+              return wrong ? { reason: "valuation_input_invalid", exitCode: result.exitCode, place: inputPlace(producer.contract.inputSchema, wrong.path.join(".")) }
+                : { reason: "valuation_producer_execution_failed", exitCode: result.exitCode };
+            }
+            return { reason: code, exitCode: result.exitCode, place: inputPlace(producer.contract.inputSchema, JSON.parse(named)) };
           }
           if (spec.module === "runway" && result.stderr !== "") {
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };

@@ -173,6 +173,39 @@ export function modelContract(declaration: unknown, companion?: "none" | "snapsh
   };
 }
 
+/** Every field name that the input schema of a version declares, at any depth. */
+function declaredNames(schema: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(schema)) schema.forEach(part => declaredNames(part, found));
+  else if (object(schema)) for (const [key, part] of Object.entries(schema)) {
+    if (["const", "enum", "default", "examples"].includes(key)) continue;
+    if (["properties", "$defs", "patternProperties"].includes(key) && object(part)) {
+      if (key === "properties") Object.keys(part).forEach(name => found.add(name));
+      Object.values(part).forEach(child => declaredNames(child, found));
+    } else declaredNames(part, found);
+  }
+  return found;
+}
+
+/**
+ * The place in the input that a model names when it refuses, such as "periods.2.revenueMinor", or null when it names none.
+ * A model can also name a record by the id that a person typed. So the place ends before the first part that is neither a
+ * field name of the published schema nor a row number, and no text from the input gets through. Some models name a row by
+ * its kind ("bar.close"): that first part is left out.
+ */
+export function inputPlace(inputSchema: unknown, named: unknown): string | null {
+  if (typeof named !== "string") return null;
+  const parts = named.replace(/\[(\d+)\]/g, ".$1").split("."), names = declaredNames(inputSchema);
+  if (!names.has(parts[0]!) && names.has(parts[1]!)) parts.shift();
+  const end = parts.findIndex((part, index) => !(names.has(part) || index > 0 && /^\d{1,6}$/.test(part)));
+  return parts.slice(0, end < 0 ? parts.length : end).join(".") || null;
+}
+
+const REFUSED = "The model refused the input at ";
+/** The line that a stored run keeps about that place, among its limitations. `refusedPlace` reads it back. */
+export const refusalNote = (place: string) => `${REFUSED}${place}.`;
+export const refusedPlace = (limitations: readonly string[]): string | null =>
+  limitations.find(line => line.startsWith(REFUSED) && line.endsWith("."))?.slice(REFUSED.length, -1) || null;
+
 /**
  * `exact` is the published value; `plot` is only for drawing and can lose digits. Both are null when the model gave no value.
  * `x` is null for a row that the model left open-ended, such as the last repricing bucket: show it apart, do not drop it.
