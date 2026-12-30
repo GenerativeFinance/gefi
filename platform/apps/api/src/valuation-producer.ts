@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "value-low-vol-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-value-low-vol-screener", module: "value_low_vol_120", entry: "value_low_vol_screen", tag: "value-low-vol-1.2.0",
+    declarationDigest: "2247ff1a3db6c18e7ed7ba122c805e2325ab26a5344e36e28866138cabb6bbe9",
+    dependencies: ["directional_common", "reference_common", "value_low_vol"],
+  },
   "multifactor-ranking-1_2_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-multifactor-ranking-engine", module: "multifactor_ranking_120", entry: "multifactor_ranking", tag: "multifactor-ranking-1.2.0",
@@ -481,6 +487,8 @@ const moduleHashes: Record<string, string> = {
   multifactor_ranking_110: "7790153251525f01a6d1a65d63e68835d1d0e32797a79e6598ea484014f0847d",
   ranking_eval: "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7",
   multifactor_ranking_120: "f81679c804deb860a4d8a2bbb9a71e02eb7cfcd985bb47cb2c3cab78bca00267",
+  value_low_vol: "d160bed7f965b6b24b6690eef640c1ab7b7624b1423659f46413f07f69b6f481",
+  value_low_vol_120: "e1a2444794e4d5172d22061d18a7ffbaf149b04397687e5bd2390148398939e6",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",
@@ -616,6 +624,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module, entry],
             valuationArtifactBytes, canonical(input), signal);
           if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
+          if (result.stopped) return { reason: `valuation_${result.stopped}_limit_reached`, exitCode: result.exitCode };
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",

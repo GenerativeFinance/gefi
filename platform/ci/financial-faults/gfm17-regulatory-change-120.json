@@ -1,0 +1,305 @@
+{
+  "model": "GF-M17",
+  "module": "gefi_quant/regulatory_change_120.py",
+  "producerVersion": "regulatory-change-1.2.0",
+  "note": "Rules of this version.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "regulatory_change_120.py",
+      "old": "VERSION = 'regulatory-change-1.2.0'",
+      "new": "VERSION = 'regulatory-change-1.2.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "final-ignored",
+      "rule": "a draft that becomes final asks for a review",
+      "file": "regulatory_change_120.py",
+      "old": "    if 'status_changed' in changed and status == 'final':\n        return 'became_final', changed['status_changed']\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_known_text_does_not_hide_that_the_rule_became_final",
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "date-ignored",
+      "rule": "a new effective date asks for a review",
+      "file": "regulatory_change_120.py",
+      "old": "    if 'effective_date_changed' in changed and status == 'final':\n        return 'effective_date_changed', changed['effective_date_changed']\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_known_text_does_not_hide_that_the_rule_became_final",
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "date-of-a-draft",
+      "rule": "a new date of a draft asks nobody",
+      "file": "regulatory_change_120.py",
+      "old": "'effective_date_changed' in changed and status == 'final'",
+      "new": "'effective_date_changed' in changed",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_new_date_of_a_draft_asks_nobody"
+      ]
+    },
+    {
+      "id": "withdrawn-ignored",
+      "rule": "a withdrawn rule asks for a review",
+      "file": "regulatory_change_120.py",
+      "old": "status in ('withdrawn', 'superseded')",
+      "new": "status == 'superseded'",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_removed_passage_ends_with_a_withdrawn_rule",
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "replaced-ignored",
+      "rule": "a replaced rule asks for a review",
+      "file": "regulatory_change_120.py",
+      "old": "status in ('withdrawn', 'superseded')",
+      "new": "status == 'withdrawn'",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "withdrawn-draft-asks",
+      "rule": "a withdrawn draft asks nobody",
+      "file": "regulatory_change_120.py",
+      "old": "changed and was == 'final' and status in",
+      "new": "changed and status in",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "no-action-kept",
+      "rule": "a withdrawn final rule needs action",
+      "file": "regulatory_change_120.py",
+      "old": "if status == 'withdrawn' and was == 'final':",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "no-action-dropped",
+      "rule": "a withdrawn draft needs no action",
+      "file": "regulatory_change_120.py",
+      "old": "if status == 'withdrawn' and was == 'final':",
+      "new": "if status == 'withdrawn':",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_events_are_those_of_the_earlier_version",
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "asked-twice",
+      "rule": "one task for an obligation",
+      "file": "regulatory_change_120.py",
+      "old": " and (passage, entry['obligationId'], entry['policyId']) not in done",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "new-number-not-followed",
+      "rule": "an obligation follows its passage",
+      "file": "regulatory_change_120.py",
+      "old": "        passage = moved.get(entry['passageId'], entry['passageId'])\n        if passage in present",
+      "new": "        passage = entry['passageId']\n        if passage in present",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "new-number-not-told",
+      "rule": "the catalogue owner is told of a new number",
+      "file": "regulatory_change_120.py",
+      "old": "        if event['kind'] == 'passage_renumbered' and any(",
+      "new": "        if False and any(",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "new-number-always-told",
+      "rule": "only if an obligation points to the old number",
+      "file": "regulatory_change_120.py",
+      "old": "any(entry['passageId'] == event['previousPassageId'] for entry in entries)",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "unmapped-not-told",
+      "rule": "a changed passage without an obligation is reported",
+      "file": "regulatory_change_120.py",
+      "old": "            if not mapped:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "draft-as-policy-review",
+      "rule": "a draft is watched",
+      "file": "regulatory_change_120.py",
+      "old": "'monitor_consultation' if status == 'consultation' else 'policy_review'",
+      "new": "'policy_review'",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "removed-passage-forgotten",
+      "rule": "all obligations of a rule that ends",
+      "file": "regulatory_change_120.py",
+      "old": "known if reason == 'rule_no_longer_applies' else now",
+      "new": "now",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_removed_passage_ends_with_a_withdrawn_rule"
+      ]
+    },
+    {
+      "id": "passages-in-list-order",
+      "rule": "the order of a list has no meaning",
+      "file": "regulatory_change_120.py",
+      "old": "'passages': _sorted(snapshot['passages'], 'id')",
+      "new": "'passages': snapshot['passages']",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "entries-in-list-order",
+      "rule": "the order of a list has no meaning",
+      "file": "regulatory_change_120.py",
+      "old": "entries = _sorted(catalogue['entries'], *OBLIGATION)",
+      "new": "entries = catalogue['entries']",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "known-events-again",
+      "rule": "a known event is not reported again",
+      "file": "regulatory_change_120.py",
+      "old": "events = [event for event in changes if event['eventKey'] not in emitted]",
+      "new": "events = changes",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_known_event_asks_nobody_again",
+        "test_regulatory_change_120.RegulatoryChange120.test_a_known_text_does_not_hide_that_the_rule_became_final",
+        "test_regulatory_change_120.RegulatoryChange120.test_a_removed_passage_ends_with_a_withdrawn_rule"
+      ]
+    },
+    {
+      "id": "suppressed-not-listed",
+      "rule": "suppressed keys are listed",
+      "file": "regulatory_change_120.py",
+      "old": "[event['eventKey'] for event in changes if event['eventKey'] in emitted]",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_known_event_asks_nobody_again"
+      ]
+    },
+    {
+      "id": "duplicate-obligation",
+      "rule": "an obligation is listed once",
+      "file": "regulatory_change_120.py",
+      "old": "if len({tuple(entry[key] for key in OBLIGATION) for entry in entries}) != len(entries):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds",
+        "test_regulatory_change_120.RegulatoryChange120.test_the_number_of_tasks"
+      ]
+    },
+    {
+      "id": "version-name-ignored",
+      "rule": "a change without a new version name is reported",
+      "file": "regulatory_change_120.py",
+      "old": "['changed_without_new_version'] if",
+      "new": "[] if",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "version-name-without-change",
+      "rule": "only a change counts",
+      "file": "regulatory_change_120.py",
+      "old": "if before and changes and before['documentVersion']",
+      "new": "if before and before['documentVersion']",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "gaps-by-old-number",
+      "rule": "a moved passage has its obligation",
+      "file": "regulatory_change_120.py",
+      "old": "places = {moved.get(entry['passageId'], entry['passageId']) for entry in entries}",
+      "new": "places = {entry['passageId'] for entry in entries}",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "gap-of-removed-passage",
+      "rule": "an obligation of a removed passage is no gap",
+      "file": "regulatory_change_120.py",
+      "old": "if entry['passageId'] not in known]",
+      "new": "if entry['passageId'] not in now]",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "date-before-status",
+      "rule": "the change to a final rule is the reason",
+      "file": "regulatory_change_120.py",
+      "old": "    if 'status_changed' in changed and status == 'final':",
+      "new": "    if 'status_changed' in changed and 'effective_date_changed' not in changed and status == 'final':",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_a_known_text_does_not_hide_that_the_rule_became_final",
+        "test_regulatory_change_120.RegulatoryChange120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "keys-not-checked",
+      "rule": "keys are texts",
+      "file": "regulatory_change_120.py",
+      "old": "not all(isinstance(key, str) for key in emitted) or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_refusals"
+      ]
+    },
+    {
+      "id": "entries-not-checked",
+      "rule": "the catalogue has a list",
+      "file": "regulatory_change_120.py",
+      "old": "if not isinstance(catalogue, dict) or not isinstance(catalogue.get('entries'), list):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_regulatory_change_120.RegulatoryChange120.test_refusals"
+      ]
+    }
+  ]
+}

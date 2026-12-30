@@ -36,6 +36,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json",
           "sha256": "a738a3201db41a42899ac294de1f90f50577c410435e3f45526bcb18248c67cf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/regulatory-change-1.2.0.json",
+          "sha256": "1d0984ca8f4b63ca2fee91a48bf07e1e82f5d96204dc30024bc8b66fc33e5fd1"
         }
       ],
       "lists": [
@@ -97,8 +102,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "regulatory-change-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "regulatory-change-1.2.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -141,6 +157,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json",
           "sha256": "a738a3201db41a42899ac294de1f90f50577c410435e3f45526bcb18248c67cf"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/regulatory-change-1.2.0.json",
+          "sha256": "1d0984ca8f4b63ca2fee91a48bf07e1e82f5d96204dc30024bc8b66fc33e5fd1"
         }
       ],
       "lists": [
@@ -191,8 +212,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "regulatory-change-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "regulatory-change-1.2.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

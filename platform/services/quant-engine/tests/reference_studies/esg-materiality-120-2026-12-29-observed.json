@@ -1,0 +1,7116 @@
+{
+ "profile": "esg-materiality-120-2026-12-29",
+ "scope": "public_synthetic_numerical_reference",
+ "status": "passed",
+ "sourceRevision": "fc97554a9dc5977277441107f30ab0edc1ca369a",
+ "sourceTreeSha256": "83934069256bdaa8ec7774c95555c088af89cb1eddd8db8b076432f51bbf45b2",
+ "experimentStatus": "not_run",
+ "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+ "os": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "inputSha256": "e74b1b013491b6e0cc556179ba08799bb26f0389f981b8212dbc9a77c91274c7",
+ "moduleSha256": "511a425eb013f33248eaadd1e8a6f0a2102c3867bcf73327a603d2e7dbca5837",
+ "command": [
+  "/tmp/claude-0/s/554534159807/scratchpad/venv/ci/bin/python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "/home/user/wt-r18/platform/services/quant-engine/tests",
+  "-p",
+  "test_esg_materiality_120.py",
+  "-v"
+ ],
+ "exitCode": 0,
+ "collectedMethods": 11,
+ "logSha256": "3df8e0ab36ceba5a79bdfedfe12df4bb27bc982451381c60f2b2c579f1319fd6",
+ "cases": [
+  {
+   "id": "two_topics_with_equal_scores",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "With half the weight on each side: air (4 + 2) / 2 = 3, pay (2 + 4) / 2 = 3, rules 5, water 1. Air and pay share place 2, and water has place 4. With a weight of 0.25 for money, air has 0.25 x 4 + 0.75 x 2 = 2.5 and pay 3.5, so only air falls by one place. With 0.75 it is the other way round.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "compositeScore.scores.air",
+     "expected": {
+      "numerator": "3",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "compositeScore.scores.pay",
+     "expected": {
+      "numerator": "3",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "compositeScore.ranks",
+     "expected": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     }
+    },
+    {
+     "path": "compositeScore.sensitivity",
+     "expected": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ]
+    },
+    {
+     "path": "flags",
+     "expected": []
+    },
+    {
+     "path": "topics.0.determination",
+     "expected": "material"
+    },
+    {
+     "path": "topics.3.determination",
+     "expected": "not_material"
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "d48f50518d7684dbcd7826daea72ddd0da7645c3392dbc11b53d524f23ae131a",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "equal_at_every_weight",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 3,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "Every score is 3, at every weight. All topics have place 1, and nothing moves.",
+   "checks": [
+    {
+     "path": "compositeScore.ranks",
+     "expected": {
+      "air": 1,
+      "pay": 1,
+      "rules": 1,
+      "water": 1
+     }
+    },
+    {
+     "path": "compositeScore.sensitivity.0.rankChanges",
+     "expected": {}
+    },
+    {
+     "path": "compositeScore.sensitivity.1.maxAbsoluteRankShift",
+     "expected": 0
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "81fdcbcf3be0d1a7d286392196e4da1c5367fcf921488f14ac72c90fe21572cd",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "air-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 3
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "3",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 1,
+      "pay": 1,
+      "rules": 1,
+      "water": 1
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {},
+       "maxAbsoluteRankShift": 0
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {},
+       "maxAbsoluteRankShift": 0
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "one_source_contradicts_itself",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "m1",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1200",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "m2",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1.1",
+      "unit": "kt",
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "The report gives 1,200 t and 1.1 kt = 1,100 t for the same day.",
+   "checks": [
+    {
+     "path": "flags",
+     "expected": [
+      {
+       "kind": "conflicting_measurements",
+       "metric": "smoke",
+       "evidenceIds": [
+        "m1",
+        "m2"
+       ],
+       "values": [
+        {
+         "numerator": "1200",
+         "denominator": "1"
+        },
+        {
+         "numerator": "1100",
+         "denominator": "1"
+        }
+       ],
+       "unit": "t",
+       "status": "evidence_backed_inconsistency_not_conclusive",
+       "sameSource": true
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "8ed8e27801e49647fb0f3a25808171c8bd18ce885874d71bb99be6a4ce7a85d4",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i",
+        "m1",
+        "m2"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [
+     {
+      "kind": "conflicting_measurements",
+      "metric": "smoke",
+      "evidenceIds": [
+       "m1",
+       "m2"
+      ],
+      "values": [
+       {
+        "numerator": "1200",
+        "denominator": "1"
+       },
+       {
+        "numerator": "1100",
+        "denominator": "1"
+       }
+      ],
+      "unit": "t",
+      "status": "evidence_backed_inconsistency_not_conclusive",
+      "sameSource": true
+     }
+    ],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "two_sources_contradict_each_other",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "m2",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "survey",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1.1",
+      "unit": "kt",
+      "claimDirection": null
+     },
+     {
+      "id": "m1",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1200",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "m3",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1100",
+      "unit": "t",
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "m1 and m3 are two values of the report. m1 and m2 differ between report and survey. m2 and m3 are equal: 1.1 kt = 1,100 t.",
+   "checks": [
+    {
+     "path": "flags",
+     "expected": [
+      {
+       "kind": "conflicting_measurements",
+       "metric": "smoke",
+       "evidenceIds": [
+        "m1",
+        "m2"
+       ],
+       "values": [
+        {
+         "numerator": "1200",
+         "denominator": "1"
+        },
+        {
+         "numerator": "1100",
+         "denominator": "1"
+        }
+       ],
+       "unit": "t",
+       "status": "evidence_backed_inconsistency_not_conclusive",
+       "sameSource": false
+      },
+      {
+       "kind": "conflicting_measurements",
+       "metric": "smoke",
+       "evidenceIds": [
+        "m1",
+        "m3"
+       ],
+       "values": [
+        {
+         "numerator": "1200",
+         "denominator": "1"
+        },
+        {
+         "numerator": "1100",
+         "denominator": "1"
+        }
+       ],
+       "unit": "t",
+       "status": "evidence_backed_inconsistency_not_conclusive",
+       "sameSource": true
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "92172cd1bfecb0e02109dbee2fc15793807558cb4c2bc8e65251022fff2a1e40",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i",
+        "m1",
+        "m2",
+        "m3"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [
+     {
+      "kind": "conflicting_measurements",
+      "metric": "smoke",
+      "evidenceIds": [
+       "m1",
+       "m2"
+      ],
+      "values": [
+       {
+        "numerator": "1200",
+        "denominator": "1"
+       },
+       {
+        "numerator": "1100",
+        "denominator": "1"
+       }
+      ],
+      "unit": "t",
+      "status": "evidence_backed_inconsistency_not_conclusive",
+      "sameSource": false
+     },
+     {
+      "kind": "conflicting_measurements",
+      "metric": "smoke",
+      "evidenceIds": [
+       "m1",
+       "m3"
+      ],
+      "values": [
+       {
+        "numerator": "1200",
+        "denominator": "1"
+       },
+       {
+        "numerator": "1100",
+        "denominator": "1"
+       }
+      ],
+      "unit": "t",
+      "status": "evidence_backed_inconsistency_not_conclusive",
+      "sameSource": true
+     }
+    ],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "equal_values_in_two_units",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "m1",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1500",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "m2",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1.5",
+      "unit": "kt",
+      "claimDirection": null
+     },
+     {
+      "id": "m3",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "survey",
+      "date": "2026-06-30",
+      "metric": "smoke",
+      "value": "1.5",
+      "unit": "kt",
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "1.5 kt = 1,500 t, and the third value is for another day.",
+   "checks": [
+    {
+     "path": "flags",
+     "expected": []
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "fa281740949883e54529d8724b448432a30247e6bf50795ffb00997e30aef031",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i",
+        "m1",
+        "m2",
+        "m3"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_claim_against_the_numbers",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "m1",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-01-31",
+      "metric": "smoke",
+      "value": "1000",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "m2",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1200",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "says",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "claim",
+      "sourceId": "press",
+      "date": "2026-06-01",
+      "metric": "smoke",
+      "value": null,
+      "unit": null,
+      "claimDirection": "decrease"
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "From 1,000 to 1,200 is an increase, and the press note says decrease.",
+   "checks": [
+    {
+     "path": "flags",
+     "expected": [
+      {
+       "kind": "claim_measurement_inconsistency",
+       "metric": "smoke",
+       "evidenceIds": [
+        "says",
+        "m1",
+        "m2"
+       ],
+       "claimed": "decrease",
+       "measured": "increase",
+       "status": "evidence_backed_inconsistency_not_conclusive"
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "c203140b5c2f4055675d77d7aa2069d245ace350d81ce24dce8fa196654212db",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i",
+        "m1",
+        "m2",
+        "says"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [
+     {
+      "kind": "claim_measurement_inconsistency",
+      "metric": "smoke",
+      "evidenceIds": [
+       "says",
+       "m1",
+       "m2"
+      ],
+      "claimed": "decrease",
+      "measured": "increase",
+      "status": "evidence_backed_inconsistency_not_conclusive"
+     }
+    ],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_claim_that_depends_on_the_value",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "m1",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-01-31",
+      "metric": "smoke",
+      "value": "1000",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "m2",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "1200",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "m3",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-12-31",
+      "metric": "smoke",
+      "value": "900",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "says",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "claim",
+      "sourceId": "press",
+      "date": "2026-06-01",
+      "metric": "smoke",
+      "value": null,
+      "unit": null,
+      "claimDirection": "decrease"
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "The report has two last values: 1,200 is an increase and 900 a decrease, so the claim can be neither confirmed nor refuted.",
+   "checks": [
+    {
+     "path": "flags",
+     "expected": [
+      {
+       "kind": "claim_trend_ambiguous_conflicting_measurements",
+       "metric": "smoke",
+       "evidenceIds": [
+        "says",
+        "m1",
+        "m2",
+        "m3"
+       ],
+       "claimed": "decrease",
+       "measured": [
+        "decrease",
+        "increase"
+       ],
+       "status": "evidence_backed_inconsistency_not_conclusive"
+      },
+      {
+       "kind": "conflicting_measurements",
+       "metric": "smoke",
+       "evidenceIds": [
+        "m2",
+        "m3"
+       ],
+       "values": [
+        {
+         "numerator": "1200",
+         "denominator": "1"
+        },
+        {
+         "numerator": "900",
+         "denominator": "1"
+        }
+       ],
+       "unit": "t",
+       "status": "evidence_backed_inconsistency_not_conclusive",
+       "sameSource": true
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "730fd7d506665c1a33ea78acec213512a96d0b57d44b93c7a77f65ab348bbb7c",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i",
+        "m1",
+        "m2",
+        "m3",
+        "says"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [
+     {
+      "kind": "claim_trend_ambiguous_conflicting_measurements",
+      "metric": "smoke",
+      "evidenceIds": [
+       "says",
+       "m1",
+       "m2",
+       "m3"
+      ],
+      "claimed": "decrease",
+      "measured": [
+       "decrease",
+       "increase"
+      ],
+      "status": "evidence_backed_inconsistency_not_conclusive"
+     },
+     {
+      "kind": "conflicting_measurements",
+      "metric": "smoke",
+      "evidenceIds": [
+       "m2",
+       "m3"
+      ],
+      "values": [
+       {
+        "numerator": "1200",
+        "denominator": "1"
+       },
+       {
+        "numerator": "900",
+        "denominator": "1"
+       }
+      ],
+      "unit": "t",
+      "status": "evidence_backed_inconsistency_not_conclusive",
+      "sameSource": true
+     }
+    ],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_claim_with_one_number",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "m1",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-01-31",
+      "metric": "smoke",
+      "value": "1000",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "says",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "claim",
+      "sourceId": "press",
+      "date": "2026-06-01",
+      "metric": "smoke",
+      "value": null,
+      "unit": null,
+      "claimDirection": "increase"
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "One value shows no change.",
+   "checks": [
+    {
+     "path": "flags",
+     "expected": [
+      {
+       "kind": "claim_without_measurement_trend",
+       "evidenceIds": [
+        "says"
+       ],
+       "metric": "smoke",
+       "status": "unverifiable_claim_not_conclusive"
+      }
+     ]
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "c1ad7f3ad547404eb2dc62159c979808beed9cefc79785d486db93a4ac1a1028",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i",
+        "m1",
+        "says"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [
+     {
+      "kind": "claim_without_measurement_trend",
+      "evidenceIds": [
+       "says"
+      ],
+      "metric": "smoke",
+      "status": "unverifiable_claim_not_conclusive"
+     }
+    ],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "evidence_that_is_left_out",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "mine",
+      "topic": "mines",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "late",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2027-01-01",
+      "metric": "smoke",
+      "value": "5",
+      "unit": "t",
+      "claimDirection": null
+     },
+     {
+      "id": "odd",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "measurement",
+      "sourceId": "report",
+      "date": "2026-05-01",
+      "metric": "smoke",
+      "value": "5",
+      "unit": "barrel",
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "The topic of mines does not apply to a utility, one value is a day after the period, and nothing converts barrels to tonnes.",
+   "checks": [
+    {
+     "path": "excludedEvidence",
+     "expected": [
+      {
+       "evidenceId": "late",
+       "reason": "outside_reporting_boundary"
+      },
+      {
+       "evidenceId": "mine",
+       "reason": "topic_not_applicable_to_industry"
+      },
+      {
+       "evidenceId": "odd",
+       "reason": "unit_inconsistent"
+      }
+     ]
+    },
+    {
+     "path": "unitErrors",
+     "expected": [
+      {
+       "evidenceId": "odd",
+       "unit": "barrel",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    {
+     "path": "applicableTopics",
+     "expected": [
+      "air",
+      "pay",
+      "rules",
+      "water"
+     ]
+    },
+    {
+     "path": "flags",
+     "expected": []
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "775f63fb2dc254ff0ad9f0b7609f085684ca33221bb772be41fbfd1949bdfd47",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [],
+    "unitErrors": [
+     {
+      "evidenceId": "odd",
+      "unit": "barrel",
+      "canonicalUnit": "t"
+     }
+    ],
+    "excludedEvidence": [
+     {
+      "evidenceId": "late",
+      "reason": "outside_reporting_boundary"
+     },
+     {
+      "evidenceId": "mine",
+      "reason": "topic_not_applicable_to_industry"
+     },
+     {
+      "evidenceId": "odd",
+      "reason": "unit_inconsistent"
+     }
+    ],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 2,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "air": 1
+       },
+       "maxAbsoluteRankShift": 1
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {
+        "pay": 1
+       },
+       "maxAbsoluteRankShift": 1
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "a_side_without_evidence",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "both_axes",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     }
+    ]
+   },
+   "reference": "Both sides must be high. Air has 4 and 2: not material. Pay has 2 for money: not material, whatever the other side says. Rules has 5 for money and no review of the other side: undetermined. Water has 1 for money: not material. Three topics lack a score, so only air has a rank. Two of four have evidence on impact.",
+   "checks": [
+    {
+     "path": "topics.0.determination",
+     "expected": "not_material"
+    },
+    {
+     "path": "topics.1.determination",
+     "expected": "not_material"
+    },
+    {
+     "path": "topics.1.impact.status",
+     "expected": "insufficient_evidence"
+    },
+    {
+     "path": "topics.2.determination",
+     "expected": "undetermined"
+    },
+    {
+     "path": "topics.2.impact.status",
+     "expected": "awaiting_review"
+    },
+    {
+     "path": "compositeScore.ranks",
+     "expected": {
+      "air": 1
+     }
+    },
+    {
+     "path": "compositeScore.excludedTopics",
+     "expected": [
+      "pay",
+      "rules",
+      "water"
+     ]
+    },
+    {
+     "path": "sourceCoverage",
+     "expected": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "1"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     }
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "0ffa89b09b5f60021af220bf52aaa37e461599408781a751f67d7614f5de2434",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "both_axes",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "insufficient_evidence",
+       "score": null,
+       "material": null,
+       "evidenceIds": []
+      },
+      "material": false,
+      "determination": "not_material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "awaiting_review",
+       "score": null,
+       "material": null,
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": null,
+      "determination": "undetermined"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "insufficient_evidence",
+       "score": null,
+       "material": null,
+       "evidenceIds": []
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "2"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "3",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 1
+     },
+     "excludedTopics": [
+      "pay",
+      "rules",
+      "water"
+     ],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {},
+       "maxAbsoluteRankShift": 0
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {},
+       "maxAbsoluteRankShift": 0
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "two_reviewers",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ben",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ben",
+      "score": 5,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ben",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     }
+    ]
+   },
+   "reference": "Ana and Ben share three scores: 4 and 4, 2 and 5, 2 and 2. Two of three are equal. By chance: Ana gives 4 once and 2 twice, Ben 4, 5 and 2 once each, so 1/9 + 2/9 = 1/3. Kappa is (2/3 - 1/3) / (2/3) = 1/2. The middle of 2 and 5 is 7/2, so the impact of air is material. Air then has (4 + 7/2) / 2 = 15/4 and place 2.",
+   "checks": [
+    {
+     "path": "interReviewerAgreement",
+     "expected": [
+      {
+       "reviewers": [
+        "ana",
+        "ben"
+       ],
+       "items": 3,
+       "exactAgreement": {
+        "numerator": "2",
+        "denominator": "3"
+       },
+       "cohenKappa": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      }
+     ]
+    },
+    {
+     "path": "topics.0.impact.score",
+     "expected": {
+      "numerator": "7",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "topics.0.impact.material",
+     "expected": true
+    },
+    {
+     "path": "compositeScore.scores.air",
+     "expected": {
+      "numerator": "15",
+      "denominator": "4"
+     }
+    },
+    {
+     "path": "compositeScore.ranks",
+     "expected": {
+      "air": 2,
+      "pay": 3,
+      "rules": 1,
+      "water": 4
+     }
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "2abf35fa5e768a9222d2a5141dad8bac72a8b05bd09e548a5e1bfcc2f04e35b6",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4,
+        "ben": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "7",
+        "denominator": "2"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 2,
+        "ben": 5
+       },
+       "evidenceIds": [
+        "air-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2,
+        "ben": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [
+     {
+      "reviewers": [
+       "ana",
+       "ben"
+      ],
+      "items": 3,
+      "exactAgreement": {
+       "numerator": "2",
+       "denominator": "3"
+      },
+      "cohenKappa": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     }
+    ],
+    "flags": [],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": {
+     "weights": {
+      "financial": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "impact": {
+       "numerator": "1",
+       "denominator": "2"
+      }
+     },
+     "scores": {
+      "air": {
+       "numerator": "15",
+       "denominator": "4"
+      },
+      "pay": {
+       "numerator": "3",
+       "denominator": "1"
+      },
+      "rules": {
+       "numerator": "5",
+       "denominator": "1"
+      },
+      "water": {
+       "numerator": "1",
+       "denominator": "1"
+      }
+     },
+     "ranks": {
+      "air": 2,
+      "pay": 3,
+      "rules": 1,
+      "water": 4
+     },
+     "excludedTopics": [],
+     "sensitivity": [
+      {
+       "financialWeight": {
+        "numerator": "1",
+        "denominator": "4"
+       },
+       "rankChanges": {},
+       "maxAbsoluteRankShift": 0
+      },
+      {
+       "financialWeight": {
+        "numerator": "3",
+        "denominator": "4"
+       },
+       "rankChanges": {},
+       "maxAbsoluteRankShift": 0
+      }
+     ],
+     "interpretation": "framework_dependent_not_objective"
+    },
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "without_weights",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": null,
+     "sensitivityDelta": null
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "The framework has no weights, so there is no combined score and no rank.",
+   "checks": [
+    {
+     "path": "compositeScore",
+     "expected": null
+    },
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "f97ab7b7f6f66d19655201e2ef1d1fd95e12b18db59afa5c955a6b6cbab7c079",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1"
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "combination": "either_axis",
+     "scaleMax": 5,
+     "materialityThreshold": 3
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "applicableTopics": [
+     "air",
+     "pay",
+     "rules",
+     "water"
+    ],
+    "topics": [
+     {
+      "topic": "air",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "air-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "air-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "pay",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "2",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 2
+       },
+       "evidenceIds": [
+        "pay-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "4",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 4
+       },
+       "evidenceIds": [
+        "pay-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "rules",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "5",
+        "denominator": "1"
+       },
+       "material": true,
+       "reviewerScores": {
+        "ana": 5
+       },
+       "evidenceIds": [
+        "rules-i"
+       ]
+      },
+      "material": true,
+      "determination": "material"
+     },
+     {
+      "topic": "water",
+      "financial": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-f"
+       ]
+      },
+      "impact": {
+       "status": "assessed",
+       "score": {
+        "numerator": "1",
+        "denominator": "1"
+       },
+       "material": false,
+       "reviewerScores": {
+        "ana": 1
+       },
+       "evidenceIds": [
+        "water-i"
+       ]
+      },
+      "material": false,
+      "determination": "not_material"
+     }
+    ],
+    "sourceCoverage": {
+     "financial": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "impact": {
+      "numerator": "1",
+      "denominator": "1"
+     }
+    },
+    "interReviewerAgreement": [],
+    "flags": [],
+    "unitErrors": [],
+    "excludedEvidence": [],
+    "compositeScore": null,
+    "certification": "not_established"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "two_factors_for_one_unit",
+   "input": {
+    "requestedAssurance": "none",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     },
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1016"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "Nothing says which factor counts.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "DUPLICATE_CONVERSION"
+    }
+   ],
+   "observed": {
+    "errorCode": "DUPLICATE_CONVERSION",
+    "field": "unitConversions"
+   },
+   "inputUnchanged": true
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "requestedAssurance": "proof_required",
+    "taxonomy": {
+     "id": "small-taxonomy",
+     "version": "1",
+     "topics": [
+      {
+       "id": "air",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "pay",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "rules",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "water",
+       "industries": [
+        "*"
+       ]
+      },
+      {
+       "id": "mines",
+       "industries": [
+        "mining"
+       ]
+      }
+     ],
+     "metrics": [
+      {
+       "id": "smoke",
+       "topic": "air",
+       "canonicalUnit": "t"
+      }
+     ]
+    },
+    "framework": {
+     "id": "small-framework",
+     "version": "1",
+     "scaleMax": 5,
+     "materialityThreshold": 3,
+     "combination": "either_axis",
+     "weights": {
+      "financial": "0.5",
+      "impact": "0.5"
+     },
+     "sensitivityDelta": "0.25"
+    },
+    "boundary": {
+     "entityId": "power-co",
+     "industry": "utilities",
+     "periodStart": "2026-01-01",
+     "periodEnd": "2026-12-31"
+    },
+    "unitConversions": [
+     {
+      "from": "kt",
+      "to": "t",
+      "factor": "1000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "air-f",
+      "topic": "air",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "air-i",
+      "topic": "air",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-f",
+      "topic": "pay",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "pay-i",
+      "topic": "pay",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-f",
+      "topic": "rules",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "rules-i",
+      "topic": "rules",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-f",
+      "topic": "water",
+      "axis": "financial",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     },
+     {
+      "id": "water-i",
+      "topic": "water",
+      "axis": "impact",
+      "kind": "statement",
+      "sourceId": "report",
+      "date": "2026-03-01",
+      "metric": null,
+      "value": null,
+      "unit": null,
+      "claimDirection": null
+     }
+    ],
+    "assessments": [
+     {
+      "topic": "air",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "air-f"
+      ]
+     },
+     {
+      "topic": "air",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "air-i"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 2,
+      "evidenceIds": [
+       "pay-f"
+      ]
+     },
+     {
+      "topic": "pay",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 4,
+      "evidenceIds": [
+       "pay-i"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-f"
+      ]
+     },
+     {
+      "topic": "rules",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 5,
+      "evidenceIds": [
+       "rules-i"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "financial",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-f"
+      ]
+     },
+     {
+      "topic": "water",
+      "axis": "impact",
+      "reviewer": "ana",
+      "score": 1,
+      "evidenceIds": [
+       "water-i"
+      ]
+     }
+    ]
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ],
+   "observed": {
+    "model": "GF-M18",
+    "modelVersion": "esg-materiality-1.2.0",
+    "configurationSha256": "84ca473e4298864c8aeb5d24fd849859d9dc330a19fd694221df0c31492fae6d",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "blocked",
+    "code": "UNSUPPORTED_CAPABILITY"
+   },
+   "inputUnchanged": true
+  }
+ ],
+ "limitations": [
+  "Numerical reference only; full GF-M experiment not_run",
+  "No regulatory, API availability or complete-workload proof acceptance"
+ ]
+}

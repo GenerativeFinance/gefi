@@ -1,0 +1,1465 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-regulatory-change-summariser",
+  "experimentId": "GF-M17",
+  "issue": 130,
+  "owner": "Unassigned, pending #1255",
+  "prohibitedUses": [
+    "Investment advice, order placement, live trading or a claim of future returns."
+  ],
+  "dataRequirement": "none",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/regulatory_change_120.py",
+    "sha256": "aa83a39b99342e29a054f724004d33450b502535389fd3571d2216e3d3338b6c",
+    "version": "regulatory-change-1.2.0",
+    "modelVersionId": "regulatory-change-1_2_0",
+    "module": "gefi_quant.regulatory_change_120",
+    "entry": "gefi_quant.regulatory_change_120.regulatory_change",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/regulatory_change.py",
+        "sha256": "866c6f7774a75b414ffd5736701f057d809bec73c712bf66f0008ca489d67c07"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/regulatory_change_110.py",
+        "sha256": "1349aef5b220402bdf034720fe45fa7daaceb21c64b30419ae465252c577e13e"
+      }
+    ]
+  },
+  "evidence": {
+    "revised": {
+      "experimentStatus": "not_run",
+      "scope": "Two versions of one supplied document compared passage by passage, with a review task for every listed obligation that a change can touch. A draft that becomes final, a final rule that ends and a new effective date also ask for a review.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_regulatory_change_120.py",
+          "sha256": "b7bb2630cec7b834372f3e1e544c68e490b5ccd7b1124dcf1b1f96653f35f450"
+        }
+      ],
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version."
+    },
+    "independentInputs": {
+      "path": "services/quant-engine/tests/reference_studies/regulatory-change-120-2026-12-29-inputs.json",
+      "sha256": "c27d0849a420e7c22ecfe1d3c7d0291bc714d1a88a2c8a4613cfeb0b717d8ed5"
+    },
+    "productAvailability": "planned"
+  },
+  "capability": "deterministic",
+  "operationScope": "one_document_two_versions_supplied_obligations_no_legal_advice",
+  "units": {
+    "daysUntilEffective": "Calendar days from asOfDate to the effective date. A negative number means that the date has passed.",
+    "before_after": "For the text of a passage, the SHA-256 digest of its UTF-8 bytes. For a status or a date, the value itself. For a new number, the two ids."
+  },
+  "horizon": {
+    "comparison": "The current version against the version that is supplied as its predecessor. Versions in between are not seen."
+  },
+  "rounding": {
+    "none": "Nothing is measured or rounded."
+  },
+  "missingValues": {
+    "predecessor": "Without a predecessor every passage counts as added, and no status or date counts as changed.",
+    "dates": "A date that is not known is null. A final rule without an effective date is named in dateFindings, and daysUntilEffective is null.",
+    "obligations": "A passage without an obligation is listed in passagesWithoutObligation, and an obligation that points to no passage in obligationsWithoutPassage. None is dropped in silence."
+  },
+  "permittedUse": [
+    "Find what changed between two versions of a rule and whom to ask, for internal preparation of a review."
+  ],
+  "limitations": [
+    "Two versions of one supplied document compared passage by passage, with a review task for every listed obligation that a change can touch. A draft that becomes final, a final rule that ends and a new effective date also ask for a review.",
+    "This is no legal advice. The model does not decide whether a rule applies, and a person must confirm every task.",
+    "It compares letters and not meaning. A new comma counts as a change, and it does not say whether a change matters.",
+    "It does not read or find documents. A change in a version that is not supplied is not seen.",
+    "A new effective date of a draft is recorded and creates no task.",
+    "A change that is made, undone and made again under one version name has the same key as the first and is suppressed. documentFindings reports a change without a new version name.",
+    "That a change of the whole document asks for a review of every obligation is a rule of this version.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "proof": "unsupported_complete_workload",
+  "runtimeValidation": [
+    "Closed schemas define shapes. The producer enforces real dates and their order, unique passages and obligations, and that a withdrawn or replaced document does not become a draft again."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "ASSURANCE_POLICY",
+      "INPUT_FIELDS",
+      "INVALID_DATE",
+      "INVALID_ID",
+      "INVALID_JSON_INPUT"
+    ],
+    "documentCodes": [
+      "ADOPTION_BEFORE_PUBLICATION",
+      "CONSULTATION_HAS_NO_ADOPTION",
+      "DOCUMENT_STATUS",
+      "DUPLICATE_OBLIGATION",
+      "EMITTED_KEYS",
+      "PASSAGE_LIMIT",
+      "PASSAGE_TERMS",
+      "PUBLICATION_AFTER_RETRIEVAL",
+      "SNAPSHOT_AFTER_ASOF",
+      "SNAPSHOT_ORDER",
+      "STATUS_REGRESSION"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "sourceId",
+      "jurisdiction",
+      "asOfDate",
+      "predecessor",
+      "current",
+      "obligationCatalogue",
+      "emittedEventKeys",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "sourceId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "jurisdiction": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "asOfDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "predecessor": {
+        "oneOf": [
+          {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "snapshotId",
+                  "documentVersion",
+                  "retrievedAt",
+                  "status",
+                  "publicationDate",
+                  "adoptionDate",
+                  "effectiveDate",
+                  "passages"
+                ],
+                "properties": {
+                  "snapshotId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "documentVersion": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "retrievedAt": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "status": {
+                    "const": "consultation"
+                  },
+                  "publicationDate": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "adoptionDate": {
+                    "type": "null"
+                  },
+                  "effectiveDate": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "passages": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "text"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20000
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "snapshotId",
+                  "documentVersion",
+                  "retrievedAt",
+                  "status",
+                  "publicationDate",
+                  "adoptionDate",
+                  "effectiveDate",
+                  "passages"
+                ],
+                "properties": {
+                  "snapshotId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "documentVersion": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "retrievedAt": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "status": {
+                    "enum": [
+                      "final",
+                      "withdrawn",
+                      "superseded"
+                    ]
+                  },
+                  "publicationDate": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "adoptionDate": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "effectiveDate": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "passages": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2000,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "text"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20000
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "current": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "snapshotId",
+              "documentVersion",
+              "retrievedAt",
+              "status",
+              "publicationDate",
+              "adoptionDate",
+              "effectiveDate",
+              "passages"
+            ],
+            "properties": {
+              "snapshotId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "documentVersion": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "retrievedAt": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "status": {
+                "const": "consultation"
+              },
+              "publicationDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "adoptionDate": {
+                "type": "null"
+              },
+              "effectiveDate": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "passages": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "snapshotId",
+              "documentVersion",
+              "retrievedAt",
+              "status",
+              "publicationDate",
+              "adoptionDate",
+              "effectiveDate",
+              "passages"
+            ],
+            "properties": {
+              "snapshotId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "documentVersion": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "retrievedAt": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "status": {
+                "enum": [
+                  "final",
+                  "withdrawn",
+                  "superseded"
+                ]
+              },
+              "publicationDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "adoptionDate": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "effectiveDate": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "passages": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "obligationCatalogue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "entries"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "entries": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "obligationId",
+                "passageId",
+                "policyId",
+                "policyOwner"
+              ],
+              "properties": {
+                "obligationId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "passageId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "policyId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "policyOwner": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "emittedEventKeys": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 50000,
+        "items": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "uniqueItems": true
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M17"
+          },
+          "modelVersion": {
+            "const": "regulatory-change-1.2.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "sourceId",
+          "jurisdiction",
+          "documentVersion",
+          "status",
+          "dates",
+          "dateFindings",
+          "daysUntilEffective",
+          "comparison",
+          "obligationCatalogueVersion",
+          "events",
+          "suppressedDuplicateEventKeys",
+          "reviewTasks",
+          "summaryText",
+          "legalApplicability",
+          "documentFindings",
+          "passagesWithoutObligation",
+          "obligationsWithoutPassage"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M17"
+          },
+          "modelVersion": {
+            "const": "regulatory-change-1.2.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "documentVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "status": {
+            "enum": [
+              "consultation",
+              "final",
+              "withdrawn",
+              "superseded"
+            ]
+          },
+          "dates": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "publicationDate",
+              "adoptionDate",
+              "effectiveDate"
+            ],
+            "properties": {
+              "publicationDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "adoptionDate": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "effectiveDate": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "dateFindings": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "effective_before_adoption",
+                "withdrawn_with_effective_date",
+                "adopted_without_effective_date"
+              ]
+            }
+          },
+          "daysUntilEffective": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": -4000000,
+                "maximum": 4000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparison": {
+            "enum": [
+              "initial_capture",
+              "predecessor_compared"
+            ]
+          },
+          "obligationCatalogueVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 4004,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "passageId",
+                    "afterText"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "passage_added"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "type": "null"
+                    },
+                    "after": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "afterText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "passageId",
+                    "beforeText"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "passage_removed"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "after": {
+                      "type": "null"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "beforeText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "passageId",
+                    "beforeText",
+                    "afterText"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "passage_modified"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "after": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "beforeText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    },
+                    "afterText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "passageId",
+                    "afterText",
+                    "policyAction"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "passage_added"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "type": "null"
+                    },
+                    "after": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "afterText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    },
+                    "policyAction": {
+                      "const": "no_policy_update_required_withdrawn"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "passageId",
+                    "beforeText",
+                    "policyAction"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "passage_removed"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "after": {
+                      "type": "null"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "beforeText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    },
+                    "policyAction": {
+                      "const": "no_policy_update_required_withdrawn"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "passageId",
+                    "beforeText",
+                    "afterText",
+                    "policyAction"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "passage_modified"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "after": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "beforeText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    },
+                    "afterText": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    },
+                    "policyAction": {
+                      "const": "no_policy_update_required_withdrawn"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "passageId",
+                    "previousPassageId",
+                    "substantive"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "passage_renumbered"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "after": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "previousPassageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "substantive": {
+                      "const": false
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "status_changed"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "enum": [
+                        "consultation",
+                        "final",
+                        "withdrawn",
+                        "superseded"
+                      ]
+                    },
+                    "after": {
+                      "enum": [
+                        "consultation",
+                        "final",
+                        "withdrawn",
+                        "superseded"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "critical"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "enum": [
+                        "publication_date_changed",
+                        "adoption_date_changed"
+                      ]
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "after": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "critical": {
+                      "const": false
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "eventKey",
+                    "kind",
+                    "subject",
+                    "before",
+                    "after",
+                    "critical"
+                  ],
+                  "properties": {
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kind": {
+                      "const": "effective_date_changed"
+                    },
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "before": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "after": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "critical": {
+                      "const": true
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "suppressedDuplicateEventKeys": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 4004,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "reviewTasks": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20000,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "reason",
+                    "assignee",
+                    "policyId",
+                    "obligationId",
+                    "eventKey",
+                    "passageId",
+                    "applicability"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "policy_review"
+                    },
+                    "reason": {
+                      "enum": [
+                        "text_changed",
+                        "became_final",
+                        "effective_date_changed",
+                        "rule_no_longer_applies"
+                      ]
+                    },
+                    "assignee": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "policyId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "obligationId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "applicability": {
+                      "const": "unconfirmed_human_review_required"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "reason",
+                    "assignee",
+                    "policyId",
+                    "obligationId",
+                    "eventKey",
+                    "passageId",
+                    "applicability"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "monitor_consultation"
+                    },
+                    "reason": {
+                      "const": "text_changed"
+                    },
+                    "assignee": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "policyId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "obligationId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "applicability": {
+                      "const": "unconfirmed_human_review_required"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "previousPassageId",
+                    "assignee",
+                    "eventKey",
+                    "passageId",
+                    "applicability"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "map_change_to_obligations"
+                    },
+                    "previousPassageId": {
+                      "type": "null"
+                    },
+                    "assignee": {
+                      "const": "obligation_catalogue_owner"
+                    },
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "applicability": {
+                      "const": "unassessed"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "previousPassageId",
+                    "assignee",
+                    "eventKey",
+                    "passageId",
+                    "applicability"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "update_obligation_passage"
+                    },
+                    "previousPassageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "assignee": {
+                      "const": "obligation_catalogue_owner"
+                    },
+                    "eventKey": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "passageId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "applicability": {
+                      "const": "unassessed"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "summaryText": {
+            "const": "not_generated"
+          },
+          "legalApplicability": {
+            "const": "human_confirmation_required"
+          },
+          "documentFindings": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1,
+            "items": {
+              "const": "changed_without_new_version"
+            }
+          },
+          "passagesWithoutObligation": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 2000,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          "obligationsWithoutPassage": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 5000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "obligationId",
+                "passageId",
+                "policyId"
+              ],
+              "properties": {
+                "obligationId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "passageId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "policyId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -12,23 +12,23 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 75,
-    "experimentPassed": 74,
+    "withExperiment": 76,
+    "experimentPassed": 75,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 3,
-    "noAdmittedEvidence": 14,
-    "declaredVersions": 219,
+    "noAdmittedEvidence": 13,
+    "declaredVersions": 224,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 57,
+    "modelsWithRoutedApiVersion": 58,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 214,
+    "versionsOwnerUnassigned": 219,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -1945,7 +1945,20 @@
       "referencePlans": [
         "regulatory-change-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "regulatory-change-1.2.0",
+          "file": "regulatory-change-1.2.0.json",
+          "sha256": "1d0984ca8f4b63ca2fee91a48bf07e1e82f5d96204dc30024bc8b66fc33e5fd1",
+          "relation": "separate_producer",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "regulatory-change-1.2.0.json"
+          ]
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
       "routedApiVersions": [],
@@ -1983,7 +1996,20 @@
       "referencePlans": [
         "esg-materiality-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "esg-materiality-1.2.0",
+          "file": "esg-materiality-1.2.0.json",
+          "sha256": "610cf48ace3e8297c2d7cee7e924d01acc5d0c544b622226673a44c3eb7fe951",
+          "relation": "separate_producer",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "esg-materiality-1.2.0.json"
+          ]
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
       "routedApiVersions": [],
@@ -5745,15 +5771,46 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "3195d2cf38c503dc2c1421115d862c7c6148d7dd9fc7eded520ef3c9227095ed",
+        "registeredAt": "2026-12-29",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "value-low-vol-120-2026-12-29",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "value-low-vol-120-2026-12-29"
+      ],
+      "declaredVersions": [
+        {
+          "version": "value-low-vol-1.2.0",
+          "file": "value-low-vol-1.2.0.json",
+          "sha256": "2247ff1a3db6c18e7ed7ba122c805e2325ab26a5344e36e28866138cabb6bbe9",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "value-low-vol-1.2.0.json"
+          ]
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "value-low-vol-1_2_0"
+      ],
+      "issue": 181,
       "owner": "unassigned"
     },
     {
@@ -6606,7 +6663,20 @@
       "referencePlans": [
         "wallet-risk-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "wallet-risk-1.1.0",
+          "file": "wallet-risk-1.1.0.json",
+          "sha256": "473b53b14fc40f070031623428938e3c1f085daca7ec29b51d4266b8078b6997",
+          "relation": "separate_producer",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "wallet-risk-1.1.0.json"
+          ]
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
       "routedApiVersions": [],
@@ -6697,7 +6767,20 @@
       "referencePlans": [
         "defi-protocol-risk-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "defi-protocol-risk-1.2.0",
+          "file": "defi-protocol-risk-1.2.0.json",
+          "sha256": "570c9935ee8a81a1569c84ae5544e6acb8962034b3fffb0fd8ad26ea643c0b22",
+          "relation": "separate_producer",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "defi-protocol-risk-1.2.0.json"
+          ]
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
       "routedApiVersions": [],

@@ -454,7 +454,7 @@ test("a record that breaks its shape fails with the model id and the reason", ()
   assert.throws(broken("GF-M06", (item) => { item.outputs.main[0].kind = "stars"; }), /^Error: model_record_invalid:GF-M06:outputs\.main\.0\.kind/);
   assert.throws(broken("GF-M06", (item) => { item.example.inputs[0].field = 40; }), /^Error: model_record_invalid:GF-M06:example\.inputs:no main field at position 40/);
   assert.throws(broken("GF-M06", (item) => { item.example.outputs[0].value = 0.1; }), /^Error: model_record_invalid:GF-M06:example\.outputs/);
-  assert.throws(broken("GF-M17", (item) => { item.outputs.main[0].unit = { text: "days", place: "units" }; }), /^Error: model_record_invalid:GF-M17:outputs:"[^"]+" has a unit and no declaration/);
+  assert.throws(broken("GF-M72", (item) => { item.outputs.main[0].unit = { text: "days", place: "units" }; }), /^Error: model_record_invalid:GF-M72:outputs:"[^"]+" has a unit and no declaration/);
   assert.throws(() => parseModelRecord(null), /^Error: model_record_invalid:unknown:/);
 });
 

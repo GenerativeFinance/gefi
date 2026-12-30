@@ -845,3 +845,47 @@ describe("output rule of multifactor-ranking-1.2.0 (#179)", () => {
     expect(() => check(compared, change)).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of value-low-vol-1.2.0 (#181)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/value-low-vol-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("value-low-vol-1_2_0", "value-low-vol-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "equal_values_at_the_edge", { securities, screens } = recorded(usual).observed;
+  const first = (change: Record<string, unknown>) => ({ securities: [{ ...securities[0], ...change }, ...securities.slice(1)] });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["four_kinds_of_agreement", "passed", "valuation_output_recorded"],
+    ["companies_without_a_value", "passed", "valuation_output_recorded"],
+    ["an_old_price_is_used_and_marked", "passed", "valuation_output_recorded"],
+    ["movements_implied_by_options", "passed", "valuation_output_recorded"],
+    ["prices_with_gaps", "passed", "valuation_output_recorded"],
+    ["nobody_can_be_ranked", "inconclusive", "no_company_could_be_ranked"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "value-low-vol-1.1.0" }],
+    ["another date", { asOf: "2027-03-02" }],
+    ["another currency", { currency: "EUR" }],
+    ["another order of the companies", { securities: [...securities].reverse() }],
+    ["a stale company that is not named", { securities: securities.map((row: object) => ({ ...row, priceFreshness: { status: "stale" } })) }],
+    ["different places for equal companies", first({ valueRank: 3, valueSelected: false, agreement: "neither" })],
+    ["a wrong place by movement", first({ lowVolRank: 1, lowVolSelected: true, agreement: "both" })],
+    ["an equal company that is not selected", first({ valueSelected: false, agreement: "neither" })],
+    ["a place without a value", first({ bookToPrice: null })],
+    ["a wrong word for the agreement", first({ agreement: "both" })],
+    ["accounts that nobody supplied", first({ filing: { publishedOn: "2027-02-11", periodEnd: "2026-12-31" } })],
+    ["a wrong number of selected companies", { screens: { ...screens, value: { ...screens.value, selected: 2 } } }],
+    ["nothing wanted", { screens: { ...screens, value: { ...screens.value, wanted: 0 } } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses accounts that were published after the date of the screen", () => {
+    const later = recorded(usual).input.securities.map((row: { filings: object[] }) => ({ ...row, filings: row.filings.map(filing => ({ ...filing, publishedOn: "2027-03-02" })) }));
+    expect(() => check(usual, first({ filing: { ...securities[0].filing, publishedOn: "2027-03-02" } }), { securities: later })).toThrow("valuation_output_identity_mismatch");
+  });
+});

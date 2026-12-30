@@ -30,6 +30,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
           "sha256": "8dbb9510961e0bf3dfe4d4c6a09221f69604cf0165462489ed767b48a3ec27e0"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json",
+          "sha256": "570c9935ee8a81a1569c84ae5544e6acb8962034b3fffb0fd8ad26ea643c0b22"
         }
       ],
       "lists": [
@@ -73,8 +78,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "defi-protocol-risk-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "defi-protocol-risk-1.2.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -120,6 +136,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
           "sha256": "8dbb9510961e0bf3dfe4d4c6a09221f69604cf0165462489ed767b48a3ec27e0"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json",
+          "sha256": "570c9935ee8a81a1569c84ae5544e6acb8962034b3fffb0fd8ad26ea643c0b22"
         }
       ],
       "lists": [
@@ -172,8 +193,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "defi-protocol-risk-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "defi-protocol-risk-1.2.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -230,6 +262,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
           "sha256": "8dbb9510961e0bf3dfe4d4c6a09221f69604cf0165462489ed767b48a3ec27e0"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0.json",
+          "sha256": "570c9935ee8a81a1569c84ae5544e6acb8962034b3fffb0fd8ad26ea643c0b22"
         }
       ],
       "lists": [
@@ -263,8 +300,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "defi-protocol-risk-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "defi-protocol-risk-1.2.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

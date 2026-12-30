@@ -36,6 +36,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/esg-materiality-2026-12-04-observed.json",
           "sha256": "35db8622e68a8dedfb722412800594be29d88e2de36d9370f2c76a0d2d9051fc"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/esg-materiality-1.2.0.json",
+          "sha256": "610cf48ace3e8297c2d7cee7e924d01acc5d0c544b622226673a44c3eb7fe951"
         }
       ],
       "lists": [
@@ -98,8 +103,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "esg-materiality-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "esg-materiality-1.2.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -147,6 +163,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/esg-materiality-2026-12-04-observed.json",
           "sha256": "35db8622e68a8dedfb722412800594be29d88e2de36d9370f2c76a0d2d9051fc"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/esg-materiality-1.2.0.json",
+          "sha256": "610cf48ace3e8297c2d7cee7e924d01acc5d0c544b622226673a44c3eb7fe951"
         }
       ],
       "lists": [
@@ -209,8 +230,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "esg-materiality-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "esg-materiality-1.2.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

@@ -72,6 +72,7 @@ const EXAMPLES = [
   { id: "reversal-detector-1_2_0", experiment: "GF-M54", declaration: "reversal-detector-1.2.0" },
   { id: "cross-sectional-reversion-1_2_0", experiment: "GF-M52", declaration: "cross-sectional-reversion-1.2.0" },
   { id: "multifactor-ranking-1_2_0", experiment: "GF-M67", declaration: "multifactor-ranking-1.2.0" },
+  { id: "value-low-vol-1_2_0", experiment: "GF-M69", declaration: "value-low-vol-1.2.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
@@ -319,6 +320,8 @@ try {
       }
       await run.click();
       await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
+      // The first result of a fresh page takes the focus too.
+      await page.waitForFunction(() => document.activeElement?.id === "model-run-result", null, { timeout: 5000 });
       const kept = page.waitForEvent("download");
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
       const { output } = JSON.parse(await readFile(await (await kept).path()));
@@ -330,6 +333,21 @@ try {
         assert.equal(await days.getByRole("columnheader", { name: "Restricted / Closing", exact: true }).count(), 1);
         assert.equal(await result.getByRole("combobox", { name: "Value to draw" }).first().inputValue(), "free.closingMinor");
         assert.ok(await days.getByRole("row").last().getByRole("cell", { name: "412,000.00 USD", exact: true }).count() >= 1);
+      }
+      if (id === "payment-router-1_0_0") {
+        // A late exchange rate was left out, and with a limit of one route the search stops early. The run says both.
+        const cautions = page.getByTestId("model-run-cautions").getByRole("listitem");
+        assert.deepEqual(await cautions.allInnerTexts(), ["Exchange rates that were quoted after the request, and so were not used: 1."]);
+        await files.setInputFiles(asFile({ ...example.input, search: { ...example.input.search, maxPaths: 1 } }));
+        await message.getByText("Nothing was run", { exact: false }).waitFor();
+        await run.click();
+        await page.getByTestId("model-run-status").getByText("The search stopped at its largest number of routes, so a better route may exist", { exact: false }).waitFor();
+        await noOverflow();
+        await shot("model-run-cautions");
+        await files.setInputFiles(asFile(example.input));
+        await message.getByText("Nothing was run", { exact: false }).waitFor();
+        await run.click();
+        await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
       }
       // The screen leaves the echoed inputs out, so it must not call their lists empty.
       assert.equal(await result.getByText(/^Input \//).count(), 0, id);

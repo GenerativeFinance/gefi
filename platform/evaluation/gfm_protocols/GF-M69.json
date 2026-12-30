@@ -1,0 +1,387 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M69",
+  "version": "v1",
+  "title": "Two screens of companies, by value and by movement, with corrections, splits, gaps and equal values, against a separate recomputation",
+  "registeredAt": "2026-12-29T15:30:11Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the calculation use the last period that was known on the date, restate prices and shares for splits, follow the declared rules, and treat equal companies equally?",
+    "rationale": "Accounts that were not yet known, an old period that replaces a new one, or a name that decides who is selected would give a list that its reader could not trust."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, status-mismatch-count, accounts-mismatch-count, price-mismatch-count, value-mismatch-count, movement-mismatch-count, place-mismatch-count, selection-mismatch-count, unequal-treatment-count, look-ahead-count, list-order-dependence-count, name-dependence-count, unit-dependence-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one status, account, price, value, movement, place, selection or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic company records.",
+    "prohibited": [
+      "Judging whether a selected company earns a higher return",
+      "Selecting or weighting real holdings"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "value-low-vol-120-2026-12-29",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed company accounts, prices, splits and option quotes; no market or customer data",
+        "snapshotSha256": "2b444aa47850249cc93846f5507c197f47e1d72ab55d0eb32b327eea41a60972"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before the measuring code existed and before any grid case was run. The 83 checks of the reference study were known to pass and the source of the engine had been read. The faults of versions 1.0.0 and 1.1.0 had been found with small examples outside this grid, and version 1.2.0 was written for them. The refusal codes had been looked up, and the grid inputs had been checked against the declared input schema without running the engine. The plan is deterministic and all its figures are written out. Earlier studies of version 1.0.0 were known."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned for this study, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen value-low-vol-120-2026-12-29 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "status-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose status or refusal code differs from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "accounts-mismatch-count",
+      "unit": "fields",
+      "description": "Accounts that were used, their age, the share count, the adjustment for splits, or the reason for no value that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "price-mismatch-count",
+      "unit": "fields",
+      "description": "Restated last prices, market values, ages of prices or companies with a stale price that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "value-mismatch-count",
+      "unit": "fields",
+      "description": "Book values divided by market values that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "movement-mismatch-count",
+      "unit": "fields",
+      "description": "Realised, implied or used movements, their windows or the reason for no movement that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "place-mismatch-count",
+      "unit": "fields",
+      "description": "Places in both screens or groups of equal companies that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "selection-mismatch-count",
+      "unit": "fields",
+      "description": "Selected companies, agreement of the screens, or the counts and reasons of a screen that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unequal-treatment-count",
+      "unit": "pairs",
+      "description": "Pairs of companies with equal values in a screen of which only one is selected or whose places differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "look-ahead-count",
+      "unit": "executions",
+      "description": "Grid executions in which other values of later accounts, prices, splits and quotes change anything",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which the reverse order of the companies, accounts and splits changes a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "name-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which other names of the companies change anything but the names",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unit-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which another unit of all amounts changes a value, a movement, a place or the selection",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "refused-executions",
+      "unit": "executions",
+      "description": "grid executions that are refused",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "equal-company-count",
+      "unit": "companies",
+      "description": "companies that share a place with another one, counted for each screen of the compared executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "extra-selected-count",
+      "unit": "companies",
+      "description": "companies selected above the wanted number because they equal the last one, counted for each screen",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "company-without-value-count",
+      "unit": "companies",
+      "description": "companies without a place in the value screen",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "company-without-movement-count",
+      "unit": "companies",
+      "description": "companies without a place in the screen by movement",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "later-return-of-selected",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of company accounts, prices and later returns is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "turnover-between-dates",
+      "unit": "ratio",
+      "description": "unavailable: one date is screened at a time, so there is no turnover",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m69.py from the declared rules of value-low-vol-1.2.0: the accounts by a search through all filings, every price divided by the product of the later splits, the variance from the sums of the logarithmic prices and their squares with 50 digits, places by counting the better companies; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 83,
+      "description": "Every hand-derived check of the frozen value-low-vol-120-2026-12-29 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status or refusal code differs from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "An exact invariant of the declared rules, so any difference is a fault."
+    },
+    {
+      "id": "accounts-mismatch-count",
+      "metricId": "accounts-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Accounts that were used, their age, the share count, the adjustment for splits, or the reason for no value that differ",
+      "basis": "exact_invariant",
+      "rationale": "An exact invariant of the declared rules, so any difference is a fault."
+    },
+    {
+      "id": "price-mismatch-count",
+      "metricId": "price-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Restated last prices, market values, ages of prices or companies with a stale price that differ",
+      "basis": "exact_invariant",
+      "rationale": "An exact invariant of the declared rules, so any difference is a fault."
+    },
+    {
+      "id": "value-mismatch-count",
+      "metricId": "value-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Book values divided by market values that differ",
+      "basis": "exact_invariant",
+      "rationale": "An exact invariant of the declared rules, so any difference is a fault."
+    },
+    {
+      "id": "movement-mismatch-count",
+      "metricId": "movement-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Realised, implied or used movements, their windows or the reason for no movement that differ",
+      "basis": "exact_invariant",
+      "rationale": "The logarithms and the root have 40 digits and results 12 decimal places, so a difference above 0.000000000001 is a fault and not rounding."
+    },
+    {
+      "id": "place-mismatch-count",
+      "metricId": "place-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Places in both screens or groups of equal companies that differ",
+      "basis": "exact_invariant",
+      "rationale": "An exact invariant of the declared rules, so any difference is a fault."
+    },
+    {
+      "id": "selection-mismatch-count",
+      "metricId": "selection-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selected companies, agreement of the screens, or the counts and reasons of a screen that differ",
+      "basis": "exact_invariant",
+      "rationale": "An exact invariant of the declared rules, so any difference is a fault."
+    },
+    {
+      "id": "unequal-treatment-count",
+      "metricId": "unequal-treatment-count",
+      "unit": "pairs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Pairs of companies with equal values in a screen of which only one is selected or whose places differ",
+      "basis": "exact_invariant",
+      "rationale": "Companies that a screen cannot tell apart must have the same result."
+    },
+    {
+      "id": "look-ahead-count",
+      "metricId": "look-ahead-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other values of later accounts, prices, splits and quotes change anything",
+      "basis": "exact_invariant",
+      "rationale": "A screen may use only what was known on its date."
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the reverse order of the companies, accounts and splits changes a result",
+      "basis": "exact_invariant",
+      "rationale": "The order of these lists has no meaning."
+    },
+    {
+      "id": "name-dependence-count",
+      "metricId": "name-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other names of the companies change anything but the names",
+      "basis": "exact_invariant",
+      "rationale": "A name is no reason to select a company."
+    },
+    {
+      "id": "unit-dependence-count",
+      "metricId": "unit-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which another unit of all amounts changes a value, a movement, a place or the selection",
+      "basis": "exact_invariant",
+      "rationale": "A ratio of two amounts and a relative change do not depend on the unit."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Each code is part of the declared interface."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M69@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic figures only: a passed criterion says nothing about whether a selected company earns a higher return",
+    "Eight companies, at most six closes for each and one date; larger inputs are declared but not measured here",
+    "The date on which accounts were published is taken as given",
+    "The comparison of screens over time is not part of this version",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M69.json",
+    "sha256": "523d20dbfc6323b0a99bb47c74feb93fb82856bfdddde163a159a47d4a369e2c"
+  }
+}

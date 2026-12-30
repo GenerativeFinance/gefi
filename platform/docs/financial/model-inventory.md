@@ -1,16 +1,16 @@
 # Model inventory
 
-A snapshot at `b0a9eda6c`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `735b4eaef`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
 ## Summary
 
-- 92 models, 219 declared versions. 9 models have no declared version.
-- Evidence: 74 models have a passed registered experiment, 1 a failed one, 3 have reference studies only and 14 have none admitted. The experiments use synthetic inputs.
-- 57 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
+- 92 models, 224 declared versions. 4 models have no declared version.
+- Evidence: 75 models have a passed registered experiment, 1 a failed one, 3 have reference studies only and 13 have none admitted. The experiments use synthetic inputs.
+- 58 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
 - 7 more have a passed experiment on a declared version and no API version: GF-M62, GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
-- 196 of 219 versions have a named test that recalculates their published result.
+- 201 of 224 versions have a named test that recalculates their published result.
 - The evidence register names an owner for 2 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
 
 ## Models
@@ -35,8 +35,8 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M14 | Cross-Border Payment Router (Payments) | #127 | 8 | experiment passed | 3 | `payment-router-1_0_0` | `/workspace/models` | 14 | 54 | none |
 | GF-M15 | KYB Graph (Compliance) | #128 | 9 | none admitted | 3 | none | recorded results only | 10 | 49 | no admitted evidence; no API version |
 | GF-M16 | Tax Residency Classifier (Compliance) | #129 | 2 | none admitted | 2 | none | recorded results only | 8 | 44 | no admitted evidence; no API version |
-| GF-M17 | Regulatory Change Summariser (Compliance / NLP) | #130 | 0 | experiment passed | 1 | none | recorded results only | 0 | 0 | no declared version |
-| GF-M18 | ESG Materiality Scorer (ESG) | #131 | 0 | experiment passed | 1 | none | recorded results only | 0 | 0 | no declared version |
+| GF-M17 | Regulatory Change Summariser (Compliance / NLP) | #130 | 1 | experiment passed | 1 | none | recorded results only | 2 | 27 | the passed experiment measured another calculation of this model; no API version |
+| GF-M18 | ESG Materiality Scorer (ESG) | #131 | 1 | experiment passed | 1 | none | recorded results only | 2 | 18 | the passed experiment measured another calculation of this model; no API version |
 | GF-M19 | Liquidation Valuation (Valuation) | #132 | 1 | experiment passed | 1 | `liquidation-1_0_0` | `/workspace/models`, `/workspace/datasets` | 4 | 13 | none |
 | GF-M20 | Real Options Valuation (Valuation) | #133 | 1 | experiment passed | 1 | `real-options-1_0_0` | `/workspace/models`, `/workspace/datasets` | 3 | 34 | none |
 | GF-M21 | Merger Model (M&A) | #134 | 1 | experiment passed | 3 | `merger-1_0_0` | `/workspace/models` | 4 | 38 | none |
@@ -87,7 +87,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M66 | HFT Signal Research Engine (Trading / Microstructure) | #178 | 1 | experiment passed | 2 | none | recorded results only | 3 | 0 | the passed experiment measured another calculation of this model; no API version |
 | GF-M67 | Multifactor Ranking Engine (Trading / Factor) | #179 | 3 | experiment passed | 3 | `multifactor-ranking-1_2_0` | `/workspace/models` | 15 | 61 | none |
 | GF-M68 | Momentum Factor Screener (Trading / Factor) | #180 | 2 | reference studies only | 2 | none | recorded results only | 9 | 40 | no registered experiment; no API version |
-| GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
+| GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | #181 | 1 | experiment passed | 1 | `value-low-vol-1_2_0` | `/workspace/models` | 3 | 36 | none |
 | GF-M70 | Risk Parity Allocator (Trading / Factor) | #182 | 1 | experiment passed | 1 | `risk-parity-1_0_1` | `/workspace/models` | 2 | 0 | none |
 | GF-M71 | Gradient-Boosted Alpha Engine (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M72 | Transformer Sentiment Alpha (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
@@ -103,9 +103,9 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M82 | IRRBB / ALM Modeler (Banking / ALM) | #194 | 2 | experiment passed | 3 | `irrbb-1_0_0` | `/workspace/models` | 9 | 60 | none |
 | GF-M83 | Deposit Behavior Model (Banking / ALM) | #195 | 2 | experiment passed | 1 | `deposit-behavior-1_0_0` | `/workspace/models` | 10 | 44 | none |
 | GF-M84 | Basel RWA & Capital Calculator (Banking / Capital) | #196 | 3 | experiment passed | 1 | none | recorded results only | 9 | 55 | no API version |
-| GF-M85 | Wallet Risk Scorer (Crypto / Compliance) | #197 | 0 | experiment passed | 1 | none | recorded results only | 0 | 0 | no declared version |
+| GF-M85 | Wallet Risk Scorer (Crypto / Compliance) | #197 | 1 | experiment passed | 1 | none | recorded results only | 2 | 24 | the passed experiment measured another calculation of this model; no API version |
 | GF-M86 | Stablecoin Depeg Monitor (Crypto / Risk) | #198 | 1 | experiment passed | 1 | `depeg-monitor-1_0_0` | `/workspace/models` | 3 | 38 | none |
-| GF-M87 | DeFi Protocol Risk Scorer (Crypto / Risk) | #199 | 0 | experiment passed | 1 | none | recorded results only | 0 | 0 | no declared version |
+| GF-M87 | DeFi Protocol Risk Scorer (Crypto / Risk) | #199 | 1 | experiment passed | 1 | none | recorded results only | 2 | 45 | the passed experiment measured another calculation of this model; no API version |
 | GF-M88 | Monte Carlo Simulation Service (Primitives / Simulation) | #200 | 1 | experiment passed | 1 | none | recorded results only | 1 | 0 | the passed experiment measured another calculation of this model; no API version |
 | GF-M89 | Volatility Surface Service (Primitives / Volatility) | #201 | 1 | experiment passed | 2 | `quote-iv-black76-1_0_0` | `/workspace/models` | 6 | 0 | none |
 | GF-M90 | LP Treasury & Cash Management (Primitives / Treasury) | #202 | 1 | experiment passed | 1 | `lp-treasury-1_0_0` | `/workspace/models` | 3 | 53 | none |
@@ -201,6 +201,8 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M15 | `kyb-source-freshness-1.1.0` | source freshness 1.1.0: a stale record that kept two records apart can no longer make coverage complete | `kyb_source_freshness_110` | cases, requestedAssurance (2 of 2 typed) | 2 | none | Match scores are declared token rules, not calibrated probabilities. | units, horizon, missing values, example |
 | GF-M16 | `tax-residency-1.0.0` | tax-residency indication from caller-declared, versioned and dated rule sets | `tax_residency` | asOfDate, facts, period, requestedAssurance, ruleSetRef, ruleSets (6 of 6 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M16 | `tax-residency-1.1.0` | tax-residency indication, with presence outside the declared jurisdictions made explicit | `tax_residency_110` | asOfDate, facts, period, requestedAssurance, ruleSetRef, ruleSets (6 of 6 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
+| GF-M17 | `regulatory-change-1.2.0` | regulatory change detection 1.2.0: 1.1.0, and a change of the whole document also asks for a review (#130) | `regulatory_change_120` | asOfDate, current, emittedEventKeys, jurisdiction, obligationCatalogue, predecessor, requestedAssurance, sourceId (8 of 8 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
+| GF-M18 | `esg-materiality-1.2.0` | ESG materiality assessment 1.2.0: 1.1.0, and neither a name nor the order of a list decides (#131) | `esg_materiality_120` | assessments, boundary, evidence, framework, requestedAssurance, taxonomy, unitConversions (7 of 7 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M19 | `liquidation-1.0.0` | supplied recovery scenarios and rank/contested-claim allocation | `liquidation` | assets, claims, currency, distributionDate, estateCostsMinor, minorDigits, openingCashMinor, priorityPolicy and 1 more (9 of 9 typed) | 19 | not declared | none stated | units, horizon, missing values, replay test |
 | GF-M20 | `real-options-1.0.0` | bounded deterministic CRR valuation under explicit pricing assumptions | `real_options` | action, annualRiskFreeRatePpm, annualVolatilityPpm, annualYieldPpm, assetValueMinor, currency, exerciseCostMinor, exercisePolicy and 7 more (15 of 15 typed) | 24 | not declared | Volatility is never estimated: it is a supplied assumption (calibrationStatus unavailable_volatility_and_spanning_assumed). Volatility, yield and the spanning assumption are supplied, not calibrated; | units, horizon, missing values, replay test |
 | GF-M21 | `merger-1.0.0` | 100% acquisition closing bridge and explicit stub-period economics | `merger` | afterTaxCashYieldPpmPerPeriod, afterTaxInterestRatePpmPerPeriod, allocation, buyer, cashAssetIds, closingDate, currency, debtLiabilityIds and 10 more (18 of 18 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
@@ -312,6 +314,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M67 | `multifactor-ranking-1.2.0` | multifactor ranking 1.2.0: exact scores, the newest period, and no result that depends on the order of a list (#179) | `multifactor_ranking_120` | asOfDate, evaluation, factors, observations, policy, requestedAssurance, universe, weightsApprovedBy (8 of 8 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M68 | `momentum-pit-availability-1.0.0` | Publication/availability preparation for the unchanged GF-M68 date profile | `momentum_point_in_time` | collections, cutoff, engine (3 of 3 typed) | 0 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M68 | `momentum-screener-1.0.0` | Price momentum versus earnings-surprise momentum screen (GF-M68) | `momentum_screener` | announcementLagDays, asOfDate, corporateActions, earnings, evaluation, expectations, lookbackDays, market and 8 more (16 of 16 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
+| GF-M69 | `value-low-vol-1.2.0` | value and low-volatility screens 1.2.0: the newest accounts, and no selection by name (#181) | `value_low_vol_120` | annualisationPeriods, asOf, currency, impliedVolatility, lookbackReturns, maxFilingAgeDays, maxPriceAgeDays, priceBasis and 5 more (13 of 13 typed) | 2 | none | A company with too few prices, with gaps, or without a fitting quote has no place in the second screen and a reason in lowVolStatus. | units, horizon, missing values, example, replay test |
 | GF-M70 | `risk-parity-1.0.1` | risk-budget proposals, with explicit budget/target/borrowing conflicts | `risk_parity` | capitalMinor, limits, market, maxLeverage, requestedAssurance, riskBudgets, solver, targetVolatility (8 of 8 typed) | 7 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M73 | `execution-completion-policy-1.0.0` | Tabular execution policy with the same completion objective in fitting and replay | `execution_completion_policy` | completionPenaltyBps, forecastVolumes, learning, order, participationCap, requestedAssurance, testScenarios, trainScenarios and 1 more (9 of 9 typed) | 2 | not declared | The separate displayed-liquidity paper book is outside this training environment. | units, horizon, missing values, example, replay test |
 | GF-M73 | `paper-book-execution-1.0.0` | Deterministic top-of-book paper replay for GF-M73 schedules | `paper_book_execution` | book, bucketDurationMs, completionPenaltyBps, feeBps, forecastVolumes, latencyBuckets, order, participationCap and 4 more (12 of 12 typed) | 2 | not declared | No training, empirical performance or investment-use evidence. | units, horizon, missing values, example, replay test |
@@ -331,7 +334,9 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M84 | `basel-rwa-1.0.0` | risk-weighted assets and capital ratios under a supplied rule pack | `basel_rwa` | approvals, capital, currency, exposures, minorDigits, reportingDate, requestedAssurance, rulePack (8 of 8 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M84 | `basel-rwa-1.0.1` | risk-weighted assets and capital ratios under a supplied rule pack | `basel_rwa_101` | approvals, capital, currency, exposures, minorDigits, reportingDate, requestedAssurance, rulePack (8 of 8 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M84 | `basel-rwa-controls-1.0.0` | Bounded arithmetic-input controls over the unchanged supplied-pack RWA kernel | `basel_rwa_controls` | approvals, capital, currency, exposures, minorDigits, reportingDate, requestedAssurance, rulePack (8 of 8 typed) | 29 | not declared | No projection, PD calibration or dated default/recovery cashflow model. | units, horizon, missing values, example, replay test |
+| GF-M85 | `wallet-risk-1.1.0` | wallet exposure assessment 1.1.0: 1.0.0, and what its rules leave out is never a silent pass (#197) | `wallet_risk_110` | asOfDate, asset, blockRange, canonicalBlocks, chain, clusters, finality, labels and 5 more (13 of 13 typed) | 2 | none | A trained reviewer must decide every case. | units, horizon, missing values, example, replay test |
 | GF-M86 | `depeg-monitor-1.0.0` | bounded stablecoin peg-deviation monitor over caller-supplied timestamped evidence | `depeg_monitor` | asOf, fxRates, pegHistory, policy, previousAlert, quotes, redemption, requestedAssurance and 2 more (10 of 10 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
+| GF-M87 | `defi-protocol-risk-1.2.0` | DeFi protocol risk dimensions 1.2.0: a known weakness does not disappear, and list order changes nothing (#199) | `defi_protocol_risk_120` | asOfDate, assessments, chain, contracts, dependencies, governance, incidents, oracle and 5 more (13 of 13 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M88 | `monte-carlo-run-1.0.0` | Bounded research execution adapter for the GF-M88 numerical producer | `monte_carlo_run` | configuration, requestedAssurance (2 of 2 typed) | 10 | not declared | No market calibration or realistic investment claim. | units, horizon, missing values, example, replay test |
 | GF-M89 | `quote-iv-black76-1.0.0` | European Black76 forward quotes and bounded annualized-volatility inversion | `quote_iv` | currency, dayCount, minorDigits, pricingConvention, quotes, requestedAssurance, solver, underlyingId and 2 more (10 of 10 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M90 | `lp-treasury-1.0.0` | Bounded deterministic LP treasury; proposed subscriptions never execute transfers | `lp_treasury` | accounts, asOfDate, calls, cashFloors, commitmentReservePolicy, commitments, counterparties, currency and 11 more (19 of 19 typed) | 2 | not declared | No global optimum, calibrated probability, transfer or investment instruction is produced. | units, horizon, missing values, replay test |
