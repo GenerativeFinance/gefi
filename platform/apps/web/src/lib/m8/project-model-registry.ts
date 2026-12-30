@@ -25,6 +25,8 @@ const activation = z.object({
   reason: z.string().nullable(),
   recordDigest: z.string().min(1),
   createdAt: z.string().min(1),
+  // The reason is left out for a reader without evidence access.
+  revocation: z.object({ createdAt: z.string().min(1), reason: z.string().optional() }).nullable().optional(),
 });
 
 // #510's execution decision is separate from both catalogue availability and activation.
