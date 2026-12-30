@@ -177,6 +177,9 @@ class GroupTests(unittest.TestCase):
         self.assertEqual(sorted(result["removed_groups"]), ["financial-python", "financial-typescript"])
         self.assertEqual(sorted(item["path"] for entry in result["groups"].values() for item in entry["uncollected_files"]),
                          ["packages/calc/src/cash.test.ts", "services/quant/tests/test_npv.py", "services/quant/tests/testing_rates.py"])
+        # A file that the script leaves out is not in its group.
+        without = inventory({**FILES, "ci/financial-conformance.mts": FINANCIAL.replace('"run", ', '"run", "--exclude", "src/cash.test.ts", ')})
+        self.assertNotIn("packages/calc/src/cash.test.ts", without["groups"].get("financial-typescript", {}))
         # A form the reader does not know is a note naming the group, not a guess.
         unread = inventory({**FILES, "ci/financial-conformance.mts": FINANCIAL.replace("discover(sys.argv[1])", "discover(folder)")})
         self.assertNotIn("financial-python", unread["groups"])

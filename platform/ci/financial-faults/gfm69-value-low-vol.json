@@ -1,0 +1,663 @@
+{
+  "model": "GF-M69",
+  "module": "gefi_quant/value_low_vol.py",
+  "producerVersion": "value-low-vol-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "value_low_vol.py",
+      "old": "or len(s[name]) > 5000:",
+      "new": "or len(s[name]) > 5000:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "list-limit",
+      "rule": "lists have a limit",
+      "file": "value_low_vol.py",
+      "old": "or len(s[name]) > 5000:",
+      "new": "or False:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "period-after",
+      "rule": "a period ends before its report",
+      "file": "value_low_vol.py",
+      "old": "if row['periodEnd'] > row['publishedOn'] or row['sharesAsOf'] > row['publishedOn']:",
+      "new": "if row['sharesAsOf'] > row['publishedOn']:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "shares-after",
+      "rule": "a share count is known when published",
+      "file": "value_low_vol.py",
+      "old": " or row['sharesAsOf'] > row['publishedOn']:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "same-day-report",
+      "rule": "a period can be reported on its last day",
+      "file": "value_low_vol.py",
+      "old": "row['periodEnd'] > row['publishedOn'] or",
+      "new": "row['periodEnd'] >= row['publishedOn'] or",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_report_dates_and_currency"
+      ]
+    },
+    {
+      "id": "no-shares",
+      "rule": "a company has shares",
+      "file": "value_low_vol.py",
+      "old": "            raise NumericalError('NONPOSITIVE_SHARES', sid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "report-twice",
+      "rule": "one report a day",
+      "file": "value_low_vol.py",
+      "old": "        raise NumericalError('DUPLICATE_FILING_PUBLICATION', sid)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "split-twice",
+      "rule": "one split a day",
+      "file": "value_low_vol.py",
+      "old": "        raise NumericalError('DUPLICATE_CORPORATE_ACTION', sid)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "price-twice",
+      "rule": "one price a day",
+      "file": "value_low_vol.py",
+      "old": "if any(a[0] >= b[0] for a, b in zip(closes, closes[1:])):",
+      "new": "if any(a[0] > b[0] for a, b in zip(closes, closes[1:])):",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "split-day-before",
+      "rule": "a split on the share count date is already counted",
+      "file": "value_low_vol.py",
+      "old": "if after < d <= through",
+      "new": "if after <= d <= through",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged",
+        "test_value_low_vol.ValueLowVolScreenTests.test_ranks_selection_tie_break_and_agreement",
+        "test_value_low_vol.ValueLowVolScreenTests.test_split_and_consolidation_adjust_shares_and_prices",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "split-today",
+      "rule": "a split on the screen date counts",
+      "file": "value_low_vol.py",
+      "old": "if after < d <= through",
+      "new": "if after < d < through",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_a_split_on_the_screen_date"
+      ]
+    },
+    {
+      "id": "report-today",
+      "rule": "a report of the screen date is known",
+      "file": "value_low_vol.py",
+      "old": "if f['publishedOn'] <= as_of]",
+      "new": "if f['publishedOn'] < as_of]",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_look_ahead_filing_alone_would_change_the_rank"
+      ]
+    },
+    {
+      "id": "report-future",
+      "rule": "a later report is not known",
+      "file": "value_low_vol.py",
+      "old": "known = [f for f in filings if f['publishedOn'] <= as_of]",
+      "new": "known = filings",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged",
+        "test_value_low_vol.ValueLowVolScreenTests.test_book_to_price_exact_with_point_in_time_filing",
+        "test_value_low_vol.ValueLowVolScreenTests.test_look_ahead_filing_alone_would_change_the_rank",
+        "test_value_low_vol.ValueLowVolScreenTests.test_negative_equity_and_stale_filing_are_excluded_not_extreme",
+        "test_value_low_vol.ValueLowVolScreenTests.test_ranks_selection_tie_break_and_agreement",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_screen_limits.ScreenLimits.test_share_of_securities_selected"
+      ]
+    },
+    {
+      "id": "report-first",
+      "rule": "the newest report is used",
+      "file": "value_low_vol.py",
+      "old": "max(known, key=lambda f: f['publishedOn'])",
+      "new": "min(known, key=lambda f: f['publishedOn'])",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_look_ahead_filing_alone_would_change_the_rank"
+      ]
+    },
+    {
+      "id": "price-today",
+      "rule": "the price of the screen date is used",
+      "file": "value_low_vol.py",
+      "old": "for d, price in closes if d <= as_of]",
+      "new": "for d, price in closes if d < as_of]",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged",
+        "test_value_low_vol.ValueLowVolScreenTests.test_annualisation_and_spacing_consistency",
+        "test_value_low_vol.ValueLowVolScreenTests.test_book_to_price_exact_with_point_in_time_filing",
+        "test_value_low_vol.ValueLowVolScreenTests.test_implied_source_flags_thin_option_markets_without_substitution",
+        "test_value_low_vol.ValueLowVolScreenTests.test_ranks_selection_tie_break_and_agreement",
+        "test_value_low_vol.ValueLowVolScreenTests.test_realised_vol_reference_and_post_as_of_close_ignored",
+        "test_value_low_vol.ValueLowVolScreenTests.test_split_and_consolidation_adjust_shares_and_prices",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_empty_selection_and_no_eligible_universe",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_low_vol_and_intersection_exposures_with_missing_not_imputed",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_staleness_gate_removes_and_reranks",
+        "test_value_screen_limits.ScreenLimits.test_price_window"
+      ]
+    },
+    {
+      "id": "price-split",
+      "rule": "older prices follow a split",
+      "file": "value_low_vol.py",
+      "old": "price / _factor(actions, d, as_of)",
+      "new": "price",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged",
+        "test_value_low_vol.ValueLowVolScreenTests.test_ranks_selection_tie_break_and_agreement",
+        "test_value_low_vol.ValueLowVolScreenTests.test_split_and_consolidation_adjust_shares_and_prices",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "shares-split",
+      "rule": "older share counts follow a split",
+      "file": "value_low_vol.py",
+      "old": "cap = filing['shares'] * factor * adjusted[-1][1]",
+      "new": "cap = filing['shares'] * adjusted[-1][1]",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged",
+        "test_value_low_vol.ValueLowVolScreenTests.test_implied_source_flags_thin_option_markets_without_substitution",
+        "test_value_low_vol.ValueLowVolScreenTests.test_look_ahead_filing_alone_would_change_the_rank",
+        "test_value_low_vol.ValueLowVolScreenTests.test_ranks_selection_tie_break_and_agreement",
+        "test_value_low_vol.ValueLowVolScreenTests.test_split_and_consolidation_adjust_shares_and_prices",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "age-published",
+      "rule": "a report is as old as its period",
+      "file": "value_low_vol.py",
+      "old": "age = (as_of - filing['periodEnd']).days",
+      "new": "age = (as_of - filing['publishedOn']).days",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_negative_equity_and_stale_filing_are_excluded_not_extreme",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute",
+        "test_value_screen_limits.ScreenLimits.test_report_dates_and_currency"
+      ]
+    },
+    {
+      "id": "age-boundary",
+      "rule": "a report at the age limit is used",
+      "file": "value_low_vol.py",
+      "old": "if age > p['maxAge']:",
+      "new": "if age >= p['maxAge']:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_report_dates_and_currency"
+      ]
+    },
+    {
+      "id": "report-currency",
+      "rule": "a report in another currency is not used",
+      "file": "value_low_vol.py",
+      "old": "        elif filing['currency'] != p['currency']:\n            row['valueStatus'] = 'fx_required'\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_report_dates_and_currency"
+      ]
+    },
+    {
+      "id": "no-price",
+      "rule": "a value needs a price",
+      "file": "value_low_vol.py",
+      "old": "        elif not adjusted:\n            row['valueStatus'] = 'missing_price'\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_no_close_on_or_before_as_of_is_reported_not_removed"
+      ]
+    },
+    {
+      "id": "book-zero",
+      "rule": "a company without book value is not ranked",
+      "file": "value_low_vol.py",
+      "old": "elif filing['book'] <= 0:",
+      "new": "elif filing['book'] < 0:",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_negative_equity_and_stale_filing_are_excluded_not_extreme"
+      ]
+    },
+    {
+      "id": "window",
+      "rule": "a window has one more price than returns",
+      "file": "value_low_vol.py",
+      "old": "if len(window) < p['lookback'] + 1:",
+      "new": "if len(window) < p['lookback']:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_price_window"
+      ]
+    },
+    {
+      "id": "window-old",
+      "rule": "the window ends at the screen date",
+      "file": "value_low_vol.py",
+      "old": "window = adjusted[-(p['lookback'] + 1):]",
+      "new": "window = adjusted[:p['lookback'] + 1]",
+      "expectedFailingTests": [
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "spacing-low",
+      "rule": "prices are not too close",
+      "file": "value_low_vol.py",
+      "old": "elif any(not low <= (b[0] - a[0]).days <= high",
+      "new": "elif any(not (b[0] - a[0]).days <= high",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_annualisation_and_spacing_consistency",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_both_selections_empty_overlap_is_null",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_lookback_sensitivity_spearman_overlap_and_turnover_names",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "spacing-boundary",
+      "rule": "the longest gap is allowed",
+      "file": "value_low_vol.py",
+      "old": "(b[0] - a[0]).days <= high for",
+      "new": "(b[0] - a[0]).days < high for",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_price_window"
+      ]
+    },
+    {
+      "id": "variance-n",
+      "rule": "a sample uses one less",
+      "file": "value_low_vol.py",
+      "old": "/ (len(rets) - 1)",
+      "new": "/ len(rets)",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_annualisation_and_spacing_consistency",
+        "test_value_low_vol.ValueLowVolScreenTests.test_realised_vol_reference_and_post_as_of_close_ignored",
+        "test_value_low_vol.ValueLowVolScreenTests.test_split_and_consolidation_adjust_shares_and_prices",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "quote-future",
+      "rule": "a later quote is not known",
+      "file": "value_low_vol.py",
+      "old": "    elif quote[0] > as_of:\n        i_status = 'implied_quote_after_as_of'\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_option_quotes"
+      ]
+    },
+    {
+      "id": "quote-age-boundary",
+      "rule": "a quote at the age limit is used",
+      "file": "value_low_vol.py",
+      "old": "(as_of - quote[0]).days > p['quoteAge']",
+      "new": "(as_of - quote[0]).days >= p['quoteAge']",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_implied_source_flags_thin_option_markets_without_substitution"
+      ]
+    },
+    {
+      "id": "tenor-boundary",
+      "rule": "a term at the limit is used",
+      "file": "value_low_vol.py",
+      "old": "abs(quote[1] - p['tenor']) > p['tolerance']",
+      "new": "abs(quote[1] - p['tenor']) >= p['tolerance']",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_option_quotes"
+      ]
+    },
+    {
+      "id": "tenor-short",
+      "rule": "a term can be too short",
+      "file": "value_low_vol.py",
+      "old": "abs(quote[1] - p['tenor']) > p['tolerance']",
+      "new": "quote[1] - p['tenor'] > p['tolerance']",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_option_quotes"
+      ]
+    },
+    {
+      "id": "select-down",
+      "rule": "the number selected is rounded up",
+      "file": "value_low_vol.py",
+      "old": "math.ceil(fraction * len(eligible))",
+      "new": "int(fraction * len(eligible))",
+      "expectedFailingTests": [
+        "test_value_low_vol.ValueLowVolScreenTests.test_implied_source_flags_thin_option_markets_without_substitution",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_gate_boundary_and_disabled_gate_matches_slice1",
+        "test_value_low_vol_analysis.ValueLowVolAnalysisTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "ties-order",
+      "rule": "equal values follow the name",
+      "file": "value_low_vol.py",
+      "old": "x[key_index], x[0]['id']))",
+      "new": "x[key_index]))",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_equal_values_follow_the_name"
+      ]
+    },
+    {
+      "id": "fraction-range",
+      "rule": "the share selected is at most all",
+      "file": "value_low_vol.py",
+      "old": "if not 0 < fraction <= 1:",
+      "new": "if not 0 < fraction:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_share_of_securities_selected"
+      ]
+    },
+    {
+      "id": "fraction-all",
+      "rule": "everything can be selected",
+      "file": "value_low_vol.py",
+      "old": "if not 0 < fraction <= 1:",
+      "new": "if not 0 < fraction < 1:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_share_of_securities_selected"
+      ]
+    },
+    {
+      "id": "id-twice",
+      "rule": "a security appears once",
+      "file": "value_low_vol.py",
+      "old": "        raise NumericalError('DUPLICATE_ID', 'securities')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_value_screen_limits.ScreenLimits.test_refused_securities"
+      ]
+    },
+    {
+      "id": "rho-two",
+      "rule": "a rank change needs two names",
+      "file": "value_low_vol.py",
+      "old": "if m < 2:",
+      "new": "if m < 3:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_rank_changes_among_common_names"
+      ]
+    },
+    {
+      "id": "rho-common",
+      "rule": "ranks are renumbered among the common names",
+      "file": "value_low_vol.py",
+      "old": "rp = {i: k for k, i in enumerate(sorted(common, key=prev.get), 1)}",
+      "new": "rp = {i: prev[i] for i in common}",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_rank_changes_among_common_names"
+      ]
+    },
+    {
+      "id": "intersection",
+      "rule": "both screens must select a name",
+      "file": "value_low_vol.py",
+      "old": "if r['valueSelected'] and r['lowVolSelected'])",
+      "new": "if r['valueSelected'] or r['lowVolSelected'])",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_empty_intersection_is_null_not_zero",
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged"
+      ]
+    },
+    {
+      "id": "cost-range",
+      "rule": "costs are below all of the money",
+      "file": "value_low_vol.py",
+      "old": "if not 0 <= cost < 1:",
+      "new": "if not 0 <= cost:",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "screen-kind",
+      "rule": "only finished screens are compared",
+      "file": "value_low_vol.py",
+      "old": "            raise NumericalError('SCREEN_RESULT', 'screens')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_look_ahead_and_ordering_are_rejected"
+      ]
+    },
+    {
+      "id": "screens-same-day",
+      "rule": "screens move forward",
+      "file": "value_low_vol.py",
+      "old": "if any(a >= b for a, b in zip(dates, dates[1:])):",
+      "new": "if any(a > b for a, b in zip(dates, dates[1:])):",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "return-date",
+      "rule": "returns belong to their screen",
+      "file": "value_low_vol.py",
+      "old": "        if day(fwd['screenAsOf'], 'screenAsOf') != as_of:\n            raise NumericalError('FORWARD_RETURN_ALIGNMENT', 'screenAsOf')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "look-ahead",
+      "rule": "returns start after the screen",
+      "file": "value_low_vol.py",
+      "old": "if start < as_of or end <= as_of:",
+      "new": "if end <= as_of:",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_look_ahead_and_ordering_are_rejected"
+      ]
+    },
+    {
+      "id": "start-today",
+      "rule": "returns can start on the screen date",
+      "file": "value_low_vol.py",
+      "old": "if start < as_of or end <= as_of:",
+      "new": "if start <= as_of or end <= as_of:",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_empty_intersection_is_null_not_zero",
+        "test_value_low_vol.ScreenHistoryTests.test_hand_computed_turnover_stability_and_cost_adjusted_returns",
+        "test_value_low_vol.ScreenHistoryTests.test_look_ahead_and_ordering_are_rejected",
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged",
+        "test_value_screen_limits.HistoryLimits.test_rank_changes_among_common_names",
+        "test_value_screen_limits.HistoryLimits.test_refusals",
+        "test_value_screen_limits.HistoryLimits.test_total_loss"
+      ]
+    },
+    {
+      "id": "zero-period",
+      "rule": "a return covers at least a day",
+      "file": "value_low_vol.py",
+      "old": "            raise NumericalError('INVALID_PERIOD', 'forwardReturns')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "overlap",
+      "rule": "periods do not overlap",
+      "file": "value_low_vol.py",
+      "old": "            raise NumericalError('OVERLAPPING_PERIODS', 'forwardReturns')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_look_ahead_and_ordering_are_rejected"
+      ]
+    },
+    {
+      "id": "touching",
+      "rule": "a period can end at the next screen",
+      "file": "value_low_vol.py",
+      "old": "end > dates[k + 1]",
+      "new": "end >= dates[k + 1]",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_empty_intersection_is_null_not_zero",
+        "test_value_low_vol.ScreenHistoryTests.test_hand_computed_turnover_stability_and_cost_adjusted_returns",
+        "test_value_low_vol.ScreenHistoryTests.test_look_ahead_and_ordering_are_rejected",
+        "test_value_low_vol.ScreenHistoryTests.test_real_screen_outputs_compose_and_inputs_unchanged",
+        "test_value_screen_limits.HistoryLimits.test_rank_changes_among_common_names",
+        "test_value_screen_limits.HistoryLimits.test_refusals",
+        "test_value_screen_limits.HistoryLimits.test_total_loss"
+      ]
+    },
+    {
+      "id": "below-total-loss",
+      "rule": "a loss is at most everything",
+      "file": "value_low_vol.py",
+      "old": "            raise NumericalError('RETURN_DOMAIN', 'returns')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "total-loss",
+      "rule": "losing everything is possible",
+      "file": "value_low_vol.py",
+      "old": "any(v < -1 for v in returns.values())",
+      "new": "any(v <= -1 for v in returns.values())",
+      "expectedFailingTests": [
+        "test_value_screen_limits.HistoryLimits.test_total_loss"
+      ]
+    },
+    {
+      "id": "turnover-two-way",
+      "rule": "turnover counts one side",
+      "file": "value_low_vol.py",
+      "old": "turnover, t_status = traded / 2, ",
+      "new": "turnover, t_status = traded, ",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_hand_computed_turnover_stability_and_cost_adjusted_returns"
+      ]
+    },
+    {
+      "id": "missing-zero",
+      "rule": "a missing return is not zero",
+      "file": "value_low_vol.py",
+      "old": "            elif missing:\n                gross, r_status = None, 'unavailable_missing_forward_return'\n            else:\n                gross, r_status = sum(returns[i] for i in chosen)",
+      "new": "            else:\n                gross, r_status = sum(returns.get(i, 0) for i in chosen)",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_empty_intersection_is_null_not_zero"
+      ]
+    },
+    {
+      "id": "cost-one-way",
+      "rule": "both sides cost something",
+      "file": "value_low_vol.py",
+      "old": "gross - cost * traded",
+      "new": "gross - cost * traded / 2",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_empty_intersection_is_null_not_zero",
+        "test_value_low_vol.ScreenHistoryTests.test_hand_computed_turnover_stability_and_cost_adjusted_returns"
+      ]
+    },
+    {
+      "id": "first-free",
+      "rule": "the first purchase costs something",
+      "file": "value_low_vol.py",
+      "old": "net = None if gross is None else gross - cost * traded",
+      "new": "net = None if gross is None else gross - (cost * traded if k else 0)",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_hand_computed_turnover_stability_and_cost_adjusted_returns"
+      ]
+    },
+    {
+      "id": "incomplete-total",
+      "rule": "a missing period gives no total",
+      "file": "value_low_vol.py",
+      "old": "complete = all(v[2] is not None for v in values)",
+      "new": "values = [v for v in values if v[2] is not None]; complete = bool(values)",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_empty_intersection_is_null_not_zero"
+      ]
+    },
+    {
+      "id": "net-as-gross",
+      "rule": "the total after costs uses returns after costs",
+      "file": "value_low_vol.py",
+      "old": "math.prod((1 + v[3] for v in values)",
+      "new": "math.prod((1 + v[2] - 0 for v in values)",
+      "expectedFailingTests": [
+        "test_value_low_vol.ScreenHistoryTests.test_hand_computed_turnover_stability_and_cost_adjusted_returns"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "list-limit",
+      "period-after",
+      "shares-after",
+      "same-day-report",
+      "no-shares",
+      "report-twice",
+      "split-twice",
+      "price-twice",
+      "split-today",
+      "age-boundary",
+      "report-currency",
+      "window",
+      "spacing-boundary",
+      "quote-future",
+      "tenor-boundary",
+      "tenor-short",
+      "ties-order",
+      "fraction-range",
+      "fraction-all",
+      "id-twice",
+      "rho-two",
+      "rho-common",
+      "cost-range",
+      "screens-same-day",
+      "return-date",
+      "zero-period",
+      "below-total-loss",
+      "total-loss"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_value_screen_limits",
+      "test_value_low_vol",
+      "test_value_low_vol_analysis"
+    ]
+  }
+}
