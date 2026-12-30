@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LEGEND_PATH, type ChipTone, type EvidenceChip } from "@/lib/site/model-evidence";
-import { NOT_CONNECTED, REGISTER_HREF, STUDY_SUMMARIES, UNRECORDED_FIELDS, runRecords, studyPageFor, type RegisterRecord } from "@/lib/m8/model-register-record";
+import { NOT_CONNECTED, REGISTER_HREF, STUDY_SUMMARIES, UNRECORDED_FIELDS, runPaths, runRecords, studyPageFor, type RegisterRecord } from "@/lib/m8/model-register-record";
 import reflow from "./g09-board.module.css";
 import styles from "./model-tables.module.css";
 
@@ -26,6 +26,10 @@ export function RegisterRunReason({ record }: { record: RegisterRecord }) {
       <p>{missing.length === 1 ? "One record is" : `${missing.length} records are`} also missing:</p>
       <ol style={{ margin: 0, paddingLeft: 20 }}>{missing.map((reason) => <li key={reason}>{reason}</li>)}</ol>
     </>}
+    {runPaths(record).map(({ versionId, page, guide }) => <p key={versionId} data-run-path={versionId}>
+      A project that is allowed to use <code>{versionId}</code> starts and saves its runs in the <Link href={page.href} style={TARGET}>{page.name}</Link>. That page checks your access first.
+      {guide && <> <Link href={guide} style={TARGET}>Read the guide to {versionId}</Link></>}
+    </p>)}
   </div>;
 }
 
@@ -39,7 +43,9 @@ export function ModelRegisterRecord({ record, showReason = false }: { record: Re
       <dt>Recorded evidence</dt>
       <dd><RegisterChip chip={evidence.headline} /><div className="sm" style={{ marginTop: 4 }}>{evidence.sentence.replace(`Recorded evidence: ${evidence.headline.label}. `, "")}</div></dd>
       {record.loaded && <>
-        <dt>Monitoring owner</dt><dd>{record.owner ?? "Nobody is assigned"}</dd>
+        <dt>Accountable owner</dt>
+        <dd>{record.owner ?? (record.ownedVersions.length ? record.ownedVersions.map(({ version, owner }) => <div key={version}>{owner}, for <code className="any">{version}</code> only</div>) : "Nobody is assigned")}
+          {(record.owner !== null || record.ownedVersions.length > 0) && <div className="sm">Answers for the version. This is not a review or an approval.</div>}</dd>
         <dt>Routed API version</dt>
         <dd>{record.routedApiVersions.length ? <>{record.routedApiVersions.map((version) => <code key={version} className="any">{version}</code>)}<div className="sm">Recorded as routed. This is not permission to use it.</div></> : "None recorded"}</dd>
       </>}

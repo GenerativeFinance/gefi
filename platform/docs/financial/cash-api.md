@@ -309,3 +309,17 @@ instances, the exact Python subprocess, unauthorized scope/currency requests,
 request replay and conflict, revocation, failed/substituted outputs, immutable
 bytes and proof blocking. It also tests the result review, independent decisions, permission loss and exact export. The second phase restores a database dump after
 restarting PostgreSQL and tests a fresh API instance, including reopening the approved review and exporting the same bytes.
+
+## Which files a cash model may use
+
+`GET /v1/projects/:projectId/cash-data` lists the project's cash models, their scenarios, the accepted files and every request. It needs `datasets:read` and `models:read`.
+
+| Step | Route | Who |
+|---|---|---|
+| Ask | `POST …/cash-data/requests` | `models:write` |
+| Decide | `POST …/cash-data/requests/:changeId/decisions` | `results:review`, not the person who asked or sent one of the files |
+| End | `POST …/cash-data/policies/:policyId/end` | `models:write` or `results:review` |
+
+Every step needs an `Idempotency-Key`. A decision names the `subjectDigest` that the page showed, and it is refused if a file, a permission or the current terms changed since. An undecided request lapses after 7 days. An approval writes the cash policy that every calculation, review, report and funding check already reads.
+
+A run names the policy it was made under. If a later approval only replaced the files, the run is checked against its own earlier terms, and its files must still be permitted now. New runs use the current terms only. An ended policy withholds every run made before the end, also after a new approval.

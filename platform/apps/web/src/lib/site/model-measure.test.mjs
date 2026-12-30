@@ -13,7 +13,7 @@ import { INVENTORY } from "./inventory.ts";
 import {
   ABSENT_MEASURE, FIGURE_ROLES, MADE_UP_DATA, MADE_UP_PRICES, MEASURE_KINDS, MODELS_WITH_A_FILE, NONE_RECORDED, NOT_A_SERVICE_TIME, NOT_A_ZERO, NO_CONTRIBUTORS,
   MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER, NO_RANGE, NO_TEST, OLDER_VERSION_NOTE, REGISTER_OWNER_UNREAD, UNDECLARED_VERSION_NOTE, ORIGIN_NOT_STATED, PASSED_MEANS, countOutcomes, disagreementsOf, isGapPlace, isOneCalculationTime, isRecordedNumber,
-  loadModelMeasures, measureGlance, measureProblems, measureRow, measureSet, measureSourceHref, measuredModel, modelPeople, modelStatistics, outcomeLabel,
+  loadModelMeasures, measureGlance, measureProblems, measureRow, measureSet, measureSourceHref, measuredModel, modelPeople, modelStatistics, registerOwnerSentence, outcomeLabel,
   outcomeWord, parseModelMeasures, shortFormNote, testsOnRecord, unreadStudies,
 } from "./model-measure.ts";
 import { MEASURE_FILES, OWNER_ROLES, RECORDED_REASONS, TEST_DATES } from "./model-measures/index.ts";
@@ -659,6 +659,9 @@ const EXPLAINS = [
   ["The model does not find turning points by itself. It checks warnings that a user supplies.", /Evaluates supplied probabilities; no predictive model/],
   ["The made-up prices come from the same kind of curve that the model fits. This makes the test easier", /Same-family SVI-generated truth favors raw-SVI fitting/],
   ["The user supplies the signals.", /same supplied signals and limits/],
+  ["The test used the earlier version of the model.", /"positions":\s*"pairs-trading-1\.0\.0"/],
+  ["The learned rule is another version of the model.", /"learnedPolicy": \{"learning"/],
+  ["The test used another version of the model, which looks at each asset alone.", /unchanged `strategy-nonlinear-costs-1\.0\.0` producer\.|existing separable nonlinear-cost constructor/],
   ["The right labels were made with the same written rules", /declared in this protocol from the documented attribution rules/],
   ["The incidents were made from a rule that the model follows.", /Labels are constructed from the issue rule/],
   ["The made-up data had a gap at the moment of the alarm.", /the declared outage covers 12:20 and 12:21/],
@@ -909,7 +912,10 @@ test("a model without a figure says whether it was not measured or does not appl
   // The models of one family work on different things, so the sentence of the family names all of them.
   assert.match(measureSet("portfolio", "GF-M47", null, rowOf("GF-M47")).absence.reason, /^This model works on one property, one lease or one purchase that you describe\./);
   assert.equal(ABSENT_MEASURE.accuracy, "No accuracy test is recorded for this model, so no figure is shown.");
-  assert.equal(measureSet("accuracy", "GF-M03", null, rowOf("GF-M03")).absence.reason, NO_TEST);
+  // Every model has a test on record by now, so the sentence for none is checked on a row without its tests.
+  const untested = { ...rowOf("GF-M03"), experiment: null, referenceStudies: [], registeredStudies: [], otherEvidence: [] };
+  assert.equal(measureSet("accuracy", "GF-M03", null, untested).absence.reason, NO_TEST);
+  assert.notEqual(measureSet("accuracy", "GF-M03", null, rowOf("GF-M03")).absence.reason, NO_TEST);
 });
 
 test("figures from an older version of the test plan say so for as long as the register uses another one", () => {
@@ -945,7 +951,7 @@ test("figures say when their test used an older version of the model or a progra
   const needed = measures.map((item) => testedNote(item)), sentences = [OLDER_VERSION_NOTE, UNDECLARED_VERSION_NOTE];
   measures.forEach(({ measure, name }, index) => assert.deepEqual(measure.notes.filter((note) => sentences.includes(note)), needed[index] ? [needed[index]] : [], name));
   for (const each of [...sentences, null]) assert.ok(needed.includes(each), String(each));
-  assert.deepEqual([...new Set(measures.filter((_, index) => needed[index] === UNDECLARED_VERSION_NOTE).map(({ file }) => file.model))], ["GF-M13", "GF-M73", "GF-M88"]);
+  assert.deepEqual([...new Set(measures.filter((_, index) => needed[index] === UNDECLARED_VERSION_NOTE).map(({ file }) => file.model))], ["GF-M13", "GF-M21", "GF-M22", "GF-M73", "GF-M88"]);
   assert.equal(testedVersion([{ by: "gefi_quant.a@a-1.9.0" }], ["a-1.9.0", "a-1.10.0"]), "older");
   assert.equal(testedVersion([{ by: "a-1.9.0" }, ["a-1.10.0"]], ["a-1.9.0", "a-1.10.0"]), null);
   assert.equal(testedVersion([{ by: "a-1.0.0" }], ["a-more-1.1.0"]), null);
@@ -1048,19 +1054,26 @@ test("GeFi is the maintainer, only a recorded role is given as an owner, and no 
   }).sort();
   assert.deepEqual(Object.values(OWNER_ROLES).flat().map((item) => [item.path, item.role]).sort(), recorded);
   assert.ok(recorded.length > 0 && recorded.every(([, role]) => definitions.roles.includes(role)));
+  const ownerSentence = (row) => {
+    const owned = row.declaredVersions.filter(({ owner }) => owner !== null), all = row.declaredVersions.length;
+    return owned.length === 0 ? NO_REGISTER_OWNER
+      : `The evidence register records an owner for ${owned.length} of ${all} declared version${all === 1 ? "" : "s"}: ${owned.map(({ version, owner }) => `${version} (${owner})`).join(", ")}.`;
+  };
   for (const row of register.models) {
     const { people } = await measuredModel(row.experimentId);
     const roles = OWNER_ROLES[row.experimentId] ?? [];
     assert.deepEqual(people.sentences, [
-      MAINTAINER, MAINTAINER_MEANS, ...roles.map(({ role, version }) => `The version file of ${version} names a role as its owner: ${role}. It names no person.`), NO_REGISTER_OWNER, NO_CONTRIBUTORS,
+      MAINTAINER, MAINTAINER_MEANS, ...roles.map(({ role, version }) => `The version file of ${version} names a role as its owner: ${role}. It names no person.`), ownerSentence(row), NO_CONTRIBUTORS,
     ], row.experimentId);
     for (const { version } of roles) assert.ok(row.declaredVersions.some((item) => item.version === version), version);
   }
-  // The maintainer stands on the pages. The register itself still names nobody.
-  assert.ok(register.models.every(({ owner }) => owner === "unassigned"));
+  // The register names exactly the versions whose own file or companion record names an owner, and no version beside them (#2324).
+  assert.deepEqual(register.models.flatMap((row) => row.declaredVersions).filter(({ owner }) => owner !== null).map(({ version, owner }) => [version, owner]).sort(),
+    recorded.map(([path, role]) => [path.split("/").at(-1).replace(/\.json$/, ""), role]).sort());
+  assert.equal(registerOwnerSentence(rowOf("GF-M31")), "The evidence register records an owner for 1 of 3 declared versions: startup-1.0.0 (Founder).");
   assert.deepEqual([MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER], ["Maintainer: GeFi.", "GeFi keeps this page and its record. No person is named, and this is no approval of the model.", "The evidence register assigns no owner."]);
   assert.deepEqual([NO_CONTRIBUTORS], ["No contributor is named. There are no ratings, and none are collected."]);
-  assert.match(modelPeople("GF-M01", { ...rowOf("GF-M01"), owner: "somebody" }).sentences[2], /^The evidence register records an owner/);
+  assert.match(modelPeople("GF-M01", { ...rowOf("GF-M01"), declaredVersions: [{ version: "x-1.0.0", owner: "somebody" }] }).sentences[2], /^The evidence register records an owner/);
   // A register that could not be read does not say that nobody is assigned.
   const unread = modelPeople("GF-M01", null).sentences;
   assert.ok(unread.includes(REGISTER_OWNER_UNREAD) && !unread.includes(NO_REGISTER_OWNER) && unread[0] === MAINTAINER);
@@ -1109,7 +1122,7 @@ test("one model loads alone, by page slug, catalogue slug or id, and nothing is 
   assert.deepEqual(MODELS_WITH_A_FILE, files.map((file) => file.model));
   assert.deepEqual(Object.keys(MEASURE_FILES), files.map((file) => file.model));
   assert.deepEqual(await loadModelMeasures("GF-M12"), fileOf("GF-M12"));
-  assert.equal(await loadModelMeasures("GF-M03"), null);
+  assert.equal(await loadModelMeasures("GF-M11"), null);
   assert.equal(await loadModelMeasures("no-such-model"), null);
   for (const entry of INVENTORY) for (const key of [entry.slug, entry.sourceSlug ?? entry.slug]) assert.ok(rowOf((await measuredModel(key)).model), key);
   assert.equal((await measuredModel("cash-flow-runway")).model, (await measuredModel("startup-runway-tracker")).model);

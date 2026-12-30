@@ -127,6 +127,12 @@ output, resolved Compose configuration and tested revision under
 on both success and failure. The `Platform container stack` CI job uploads
 that directory even when a check fails.
 
+`docker compose start` can succeed without starting anything when it takes a
+stopped container for a running one. Each recovery therefore checks that the
+container has a new start time, and starts it again for up to 15 seconds if not.
+`result.json` counts these as `skippedStarts`. The service must still become
+ready within 45 seconds.
+
 ### Merge gate: `Platform / Containers` (#963)
 
 Canonical platform CI runs the same smoke as the `Platform / Containers` lane,

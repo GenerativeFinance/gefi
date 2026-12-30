@@ -146,6 +146,15 @@ try {
   await pressKey(page, button(page, "Calculate the valuation"));
   await at(page, "G11-S24.datesdiffer").waitFor();
 
+  // #2314: receipts equal to payments. No month count, and what the dated projection shows stays beside it.
+  assert.equal(await page.getByTestId("runway-outcome-note").count(), 0);
+  await pressKey(page, page.getByTestId("runway-form").getByRole("button", { name: "Copy these inputs to a new round" }));
+  await typeKeys(page, { receipts: cashText.payments });
+  await pressKey(page, page.getByTestId("runway-form").getByRole("button", { name: /^Calculate the runway/ }));
+  await page.getByTestId("runway-outcome-note").first().waitFor();
+  assert.equal(await figure(page, "runway", "Static runway"), "No current net burn");
+  assert.match((await page.getByTestId("runway-outcome-note").allInnerTexts()).join(" "), /no number of months can be calculated\. .* The dated projection (still reaches zero cash on|does not reach zero cash before) \d{4}-\d{2}-\d{2}\./);
+
   // Session ended, no answer, then recovery.
   analyst.intercept = async (route, request) => request.method() === "POST" && (await route.abort("connectionreset"), true);
   await pressKey(page, button(page, "Calculate the valuation"));

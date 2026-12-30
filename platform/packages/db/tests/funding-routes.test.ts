@@ -58,6 +58,17 @@ describe.skipIf(!url)("funding applications over HTTP on PostgreSQL", () => {
     expect(await rows("real-funder")).toBe(0);
   });
 
+  it("keeps an application in its preparer's unfinished work until it is submitted or dropped", async () => {
+    const id = "unfinished", mine = async (person = "preparer") => (await call(person, "GET", "/v1/open-work")).body.unfinished.filter((row: { id: string }) => row.id === id);
+    const item = (reason: string) => [{ kind: "application", id, projectId: PROJECT, reason }], packageDigest = await prepared(id, { approve: false });
+    expect(await mine()).toEqual(item("not_submitted"));
+    for (const person of ["finance", "reviewer", "viewer"]) expect(await mine(person), person).toEqual([]);
+    expect((await call("reviewer", "POST", `${app$(id)}/reviews`, { ...approval(packageDigest), decision: "reject" })).status).toBe(201);
+    expect(await mine()).toEqual(item("sent_back"));
+    expect((await call("preparer", "POST", `${app$(id)}/withdrawal`, { reason: "The call was cancelled" })).status).toBe(201);
+    expect(await mine()).toEqual([]);
+  });
+
   it("takes an approved calculation through review, a manual submission, an award and its obligations, without moving cash", async () => {
     const id = "journey", packageDigest = await prepared(id, { approve: false });
     expect((await call("viewer", "GET", app$(id))).body).toMatchObject({ stage: "draft", detail: "not_approved" });
@@ -65,6 +76,10 @@ describe.skipIf(!url)("funding applications over HTTP on PostgreSQL", () => {
     expect((await call("preparer", "POST", `${app$(id)}/reviews`, approval(packageDigest))).body).toEqual({ error: "independent_reviewer_required" });
     expect((await call("reviewer", "GET", `${app$(id)}/review-copy`)).status).toBe(200);
     expect((await call("viewer", "GET", `${app$(id)}/review-copy`)).status).toBe(404);
+    // Whoever may prepare it reads the entries back. Reading or reviewing alone does not open that copy.
+    const working = await call("preparer", "GET", `${app$(id)}/working-copy`);
+    expect(working).toMatchObject({ status: 200, body: { packageDigest, application: { id, projectId: PROJECT }, stated: null, acceptedTermsDigest: null, obligations: [] } });
+    for (const person of ["viewer", "reviewer", "outsider"] as const) expect((await call(person, "GET", `${app$(id)}/working-copy`)).status, person).toBe(404);
     expect((await call("reviewer", "POST", `${app$(id)}/reviews`, approval(packageDigest))).status).toBe(201);
     const exported = await call("finance", "POST", `${app$(id)}/exports`, undefined, "journey-export");
     expect(exported.body).toMatchObject({ exported: true, packageDigest });
@@ -111,6 +126,15 @@ describe.skipIf(!url)("funding applications over HTTP on PostgreSQL", () => {
     await prepared("dropped");
     expect((await call("finance", "POST", `${app$("dropped")}/withdrawal`, { reason: "Not now" })).status).toBe(201);
     expect(await reasons("dropped")).toEqual(["funding_application_withdrawn"]);
+  });
+
+  it("names the reason when a leaving organization starts new work, and still lets it withdraw", async () => {
+    await prepared("before-cutoff");
+    await admin`update organizations set frozen_at = now() where id = ${ORG}`;
+    try {
+      expect(await call("preparer", "POST", `${base}/applications`, fundingPackage("after-cutoff"))).toMatchObject({ status: 409, body: { error: "organization_frozen" } });
+      expect((await call("finance", "POST", `${app$("before-cutoff")}/withdrawal`, { reason: "The organization is leaving" })).status).toBe(201);
+    } finally { await admin`update organizations set frozen_at = null where id = ${ORG}`; }
   });
 
   it("stops a person whose access was revoked at the next request, and shows nothing to anyone outside", async () => {

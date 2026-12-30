@@ -18,7 +18,7 @@ checkout and no installed dependencies. Each tree is described by its OWN files,
 (a narrower pattern, a new exclude, a suite dropped from a list) shows up as a removal:
 
 - `ci/run.py`, parsed with `ast`: the `groups` and `pinned` tables of `python_tests()`, `POSTGRES_FIXTURES`,
-  `FINANCIAL_HELPER_SUITES`, the Vitest package loop of `typescript()` with its `--exclude` arguments, the manifest
+  `FINANCIAL_HELPER_SUITES`, `RESEARCH_REFERENCE_SUITES`, the Vitest package loop of `typescript()` with its `--exclude` arguments, the manifest
   loop of `rust()`, and every other test file a lane function names (group `<function>:<file>`);
 - `apps/web/package.json`: the globs of the web package's `test` script (group `web-tests`);
 - `ci/financial-conformance.mts`, when `run.py` runs it: the Vitest package (`financial-typescript`) and the unittest
@@ -168,7 +168,7 @@ def runner_groups(source, read=None):
 
     `read(path)` returns another platform file of the same tree, for a table run.py imports (rust_targets.CRATES)."""
     module = ast.parse(source)
-    found = {"python": [], "postgres": {}, "helpers": (), "packages": [], "rust": [], "named": [], "notes": [],
+    found = {"python": [], "postgres": {}, "helpers": (), "research": {}, "packages": [], "rust": [], "named": [], "notes": [],
              # The financial lane runs ci/financial-conformance.mts, which selects its own suites (financial_suites).
              "financial": any(isinstance(node, ast.Constant) and isinstance(node.value, str)
                               and node.value.endswith("financial-conformance.mts") for node in ast.walk(module))}
@@ -187,7 +187,9 @@ def runner_groups(source, read=None):
                     found["postgres"] = {name: suite for script in _value(node.value).values() for name, suite in script.items()}
                 elif node.targets[0].id == "FINANCIAL_HELPER_SUITES":
                     found["helpers"] = _value(node.value)
-    attempt("POSTGRES_FIXTURES and FINANCIAL_HELPER_SUITES", tables)
+                elif node.targets[0].id == "RESEARCH_REFERENCE_SUITES":
+                    found["research"] = {f"research-{name}-tests": f"research/{name}/{suite}" for name, suite in _value(node.value).items()}
+    attempt("POSTGRES_FIXTURES, FINANCIAL_HELPER_SUITES and RESEARCH_REFERENCE_SUITES", tables)
 
     def python():
         assigned = {node.targets[0].id: _value(node.value) for node in ast.walk(functions["python_tests"])
@@ -460,6 +462,8 @@ def collect(tree, runtime=False, vitest_lists=None, runner=None):
     node_test = {"kind": None, "reason": "node:test has no list-only mode; listing its cases would run the suite"}
     for name in found["helpers"]:
         add(f"{name}-tests", [path for path in (f"ci/tests/{name}.test.mts",) if path in available], node_test)
+    for name, path in found["research"].items():
+        add(name, [path] if path in available else [], node_test)
     for function, suite in found["named"]:
         selected = [path for path in tree.paths if path == suite or path.endswith("/" + suite)]
         # A named Python module runs as run_python_suite(folder, "<file>"): the loader can list it.

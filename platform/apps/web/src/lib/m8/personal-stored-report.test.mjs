@@ -6,15 +6,15 @@
 // and a report for a project audience stays unavailable (answer 7).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { CreateReportRequest, NewReportVersionRequest, REPORT_ERRORS, ReportList, ReportVersionView } from "@gefi/schemas/domain/personal-report";
 import { PERSONAL_ERRORS } from "@gefi/schemas/domain/personal-workspace";
+import { draftService } from "../../../scripts/fixtures/personal-drafts.mjs";
 import { personalOwner } from "../../../scripts/fixtures/personal-owner.mjs";
 import { createWorkspace, personalKeys, saveProblem } from "./personal-workspace.ts";
 import { CONTENT_CHOICES, DRAFTS_KEPT_TEXT, NOT_STORED_TEXT, downloadNote, partNames, reopenChoices, sameChoices } from "./personal-report.ts";
 import {
-  DRAFTS_UNREAD_TEXT, DRAFT_NOT_SAVED_STATE, STORED_DRAFT_TEXT, draftOutcome, draftProblem, draftRequest, draftState, draftsUnread, heldDraft, listDrafts, readDraft, reopenDraft, saveDraft,
+  DRAFTS_UNREAD_TEXT, DRAFT_NOT_SAVED_STATE, STORED_DRAFT_TEXT, draftOutcome, draftProblem, draftRequest, draftState, draftsUnread, heldDraft, keepChecks, listDrafts, readDraft, readStoredFile, reopenDraft, saveDraft,
   savedDraftLabel, savedMessage, withDraft,
 } from "./personal-stored-report.ts";
 
@@ -24,63 +24,6 @@ const memoryKeys = () => {
   const items = new Map();
   return personalKeys({ getItem: (key) => items.get(key) ?? null, setItem: (key, value) => void items.set(key, String(value)) });
 };
-
-/**
- * A stand-in for the draft routes. It keeps choices only, answers in the contract's shapes (checked with the
- * contract's own schema as each answer is made) and follows the rules a client can meet: one record for a request
- * key, a new version only on the latest one, no audience but "Only you".
- */
-function draftService({ versions = ["RUN-0001/1", "RUN-0001/2", "RUN-0002/1"] } = {}) {
-  const state = { requests: [], drafts: [], keys: new Map(), next: [], signedIn: true, workspace: true, erased: new Set(), clock: 0 };
-  const view = (row) => ReportVersionView.parse({
-    displayId: row.displayId, version: row.version, recordId: row.recordId, state: "private_draft", audience: "only_you", dataClass: "synthetic", review: "not_independently_reviewed",
-    source: { runId: row.runId, version: row.runVersion, recordId: row.runRecordId, resultDigest: "c".repeat(64), erased: state.erased.has(row.runId) },
-    contents: row.contents, savedAt: row.savedAt, previousVersion: row.version === 1 ? null : row.version - 1, selfCheck: null,
-    export: { available: false, reason: state.erased.has(row.runId) ? "run_erased" : "self_check_required" },
-  });
-  const refuse = (status, error) => [status, { error }];
-  function handle(method, path, { idempotencyKey } = {}, body) {
-    state.requests.push({ method, path, idempotencyKey: idempotencyKey ?? null, body });
-    if (state.next.length) return state.next.shift();
-    if (!state.signedIn) return refuse(401, "session_required");
-    if (!state.workspace) return refuse(404, "not_found");
-    const named = /^\/v1\/personal\/reports(?:\/(RPT-[0-9]{4,9})(\/versions)?)?$/.exec(path);
-    if (!named) return refuse(404, "not_found");
-    const [, reportId, versionsPath] = named;
-    const mine = reportId ? state.drafts.filter((row) => row.displayId === reportId) : [];
-    if (method === "GET" && !versionsPath) {
-      if (reportId) return mine.length ? [200, ReportList.parse({ reports: mine.map(view) })] : refuse(404, "not_found");
-      const latest = new Map(state.drafts.map((row) => [row.displayId, row]));
-      return [200, ReportList.parse({ reports: [...latest.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).map(view) })];
-    }
-    if (method !== "POST" || (reportId && !versionsPath)) return refuse(404, "not_found");
-    if (typeof idempotencyKey !== "string" || !/^[A-Za-z0-9-]{8,128}$/.test(idempotencyKey)) return refuse(400, "idempotency_key_required");
-    const text = JSON.stringify([path, body]);
-    const earlier = state.keys.get(idempotencyKey);
-    if (earlier) return earlier.text === text ? [200, view(earlier.row)] : refuse(409, "idempotency_conflict");
-    if (reportId && !mine.length) return refuse(404, "not_found");
-    if (typeof body?.audience === "string" && body.audience !== "only_you") return refuse(409, "audience_unavailable");
-    const parsed = (reportId ? NewReportVersionRequest : CreateReportRequest).safeParse(body);
-    if (!parsed.success) return refuse(400, "invalid_request");
-    const latest = mine.at(-1);
-    if (latest && parsed.data.basedOn !== latest.version) return mine.some((row) => row.version === parsed.data.basedOn) ? refuse(409, "version_conflict") : refuse(404, "not_found");
-    const { runId, version } = parsed.data.source;
-    if (!versions.includes(`${runId}/${version}`)) return refuse(404, "not_found");
-    if (state.erased.has(runId)) return refuse(409, "run_erased");
-    if (latest && latest.runId === runId && latest.runVersion === version && latest.contents.join() === parsed.data.contents.join()) return refuse(409, "unchanged_report");
-    const row = { displayId: reportId ?? `RPT-${String(new Set(state.drafts.map((draft) => draft.displayId)).size + 1).padStart(4, "0")}`, version: (latest?.version ?? 0) + 1,
-      recordId: randomUUID(), runId, runVersion: version, runRecordId: randomUUID(), contents: parsed.data.contents,
-      savedAt: new Date(Date.UTC(2026, 11, 25, 10, 0, state.clock++)).toISOString() };
-    state.drafts.push(row);
-    state.keys.set(idempotencyKey, { text, row });
-    return [201, view(row)];
-  }
-  const fetcher = async (input, init = {}) => {
-    const [status, body] = handle(init.method ?? "GET", input.replace("/api/control", ""), { idempotencyKey: init.headers?.["idempotency-key"] }, init.body ? JSON.parse(init.body) : undefined);
-    return new Response(typeof body === "string" ? body : JSON.stringify(body), { status, headers: { "content-type": typeof body === "string" ? "text/plain" : "application/json" } });
-  };
-  return { state, fetcher, writes: () => state.requests.filter((request) => request.method !== "GET") };
-}
 
 test("a save sends the cited run version, the fixed parts and the one audience, and nothing else", async () => {
   const service = draftService();
@@ -466,7 +409,7 @@ test("the page keeps its not-stored words by default, offers no text field for a
   assert.match(panel, /if \(!drafts\.on\) return null;/);
   assert.match(panel, /on: list !== null,/);
   assert.match(panel, /if \(outcome\.kind === "ok"\) setList\(outcome\.data\.reports\);/);
-  assert.equal((panel.match(/setList\(/g) ?? []).length, 3, "the list is set from the service's list, a confirmed save and a reopened draft only");
+  assert.equal((panel.match(/setList\(/g) ?? []).length, 4, "the list is set from the service's list, a confirmed save, a reopened draft and kept checks only");
 
   // The saved words are made in one place and used only with a record the service returned.
   assert.equal((client.match(/Saved to My workspace/g) ?? []).length, 1);
@@ -489,12 +432,53 @@ test("the page keeps its not-stored words by default, offers no text field for a
   // Neither the panel nor the client can reach the service by itself: both use the requests of the open workspace they are given.
   assert.doesNotMatch(panel + client, /\bfetch\(|browserFetch|forWorkspace/);
 
-  // The client names three addresses, each of them a route the API registers, and none of the routes this page does not use.
+  // The client names these addresses, each of them a route the API registers. Erasing a run is not a draft's business.
   assert.deepEqual([...client.matchAll(/[`"](\/reports[^`"]*)[`"]/g)].map((match) => match[1]).sort(),
-    ["/reports", "/reports", "/reports/${encodeURIComponent(reportId)}", "/reports/${encodeURIComponent(target.reportId)}/versions"]);
+    ["/reports", "/reports", "/reports/${encodeURIComponent(draft.displayId)}/versions/${draft.version}", "/reports/${encodeURIComponent(reportId)}", "/reports/${encodeURIComponent(target.reportId)}/versions"]);
+  assert.deepEqual([...client.matchAll(/\$\{named\(draft\)\}(\/[a-z-]+)/g)].map((match) => match[1]), ["/self-check", "/export"]);
   assert.match(routes, /PERSONAL_PREFIX = "\/v1\/personal"/);
   for (const route of ["app.post(`${PERSONAL_PREFIX}/reports`,", "app.get(`${PERSONAL_PREFIX}/reports`,", "app.get(`${PERSONAL_PREFIX}/reports/:reportId`,",
-    "app.post(`${PERSONAL_PREFIX}/reports/:reportId/versions`,"]) assert.ok(routes.includes(route), route);
-  assert.doesNotMatch(client + panel, /\/self-check|\/export|\/erasure/);
+    "app.post(`${PERSONAL_PREFIX}/reports/:reportId/versions`,",
+    "app.post(`${PERSONAL_PREFIX}/reports/:reportId/versions/:version/self-check`,", "app.get(`${PERSONAL_PREFIX}/reports/:reportId/versions/:version/export`,"]) assert.ok(routes.includes(route), route);
+  assert.doesNotMatch(client + panel, /\/erasure/);
   assert.doesNotMatch(client, /method: "(PUT|PATCH|DELETE)"/);
+});
+
+test("the checks are kept with one version, and only then its file is handed on, with the digest the service gave", async () => {
+  const service = draftService();
+  const first = (await saveDraft({ runId: "RUN-0001", version: 1, contents: [] }, null, memoryKeys(), service.fetcher)).data;
+  const blocked = await readStoredFile(first, service.fetcher);
+  assert.deepEqual([blocked.kind, blocked.code], ["refused", "self_check_required"]);
+
+  const kept = await keepChecks(first, memoryKeys(), service.fetcher);
+  assert.equal(kept.kind, "ok");
+  assert.equal(kept.data.export.available, true);
+  const sent = service.writes().at(-1);
+  assert.deepEqual([sent.path, sent.body], ["/v1/personal/reports/RPT-0001/versions/1/self-check", { checks: ["source", "figures", "synthetic", "unreviewed"] }]);
+  // A repeat keeps the first time.
+  assert.equal((await keepChecks(first, memoryKeys(), service.fetcher)).data.selfCheck.checkedAt, kept.data.selfCheck.checkedAt);
+
+  const file = await readStoredFile(first, service.fetcher);
+  assert.deepEqual([file.kind, file.name], ["ok", "gefi-stored-report-RPT-0001-v1.json"]);
+  assert.equal(JSON.parse(new TextDecoder().decode(file.bytes)).report.recordId, first.recordId);
+  service.state.file = (text) => text.replace("private report", "changed report");
+  assert.equal((await readStoredFile(first, service.fetcher)).code, "file_mismatch");
+  service.state.file = (text) => text;
+
+  // The next version has no checks of its own, and an erased run has no file.
+  const next = (await saveDraft({ runId: "RUN-0001", version: 2, contents: [] }, { reportId: "RPT-0001", basedOn: 1 }, memoryKeys(), service.fetcher)).data;
+  assert.equal(next.selfCheck, null);
+  assert.equal((await readStoredFile(next, service.fetcher)).code, "self_check_required");
+  service.state.erased.add("RUN-0001");
+  assert.equal((await readStoredFile(first, service.fetcher)).code, "run_erased");
+  assert.equal((await keepChecks(next, memoryKeys(), service.fetcher)).code, "run_erased");
+
+  // An answer without the checks, or for another record, is not called kept; a lost or signed-out answer gives no file.
+  for (const wrong of [first, { ...kept.data, recordId: next.recordId }]) {
+    service.state.next.push([200, wrong]);
+    assert.equal((await keepChecks(first, memoryKeys(), service.fetcher)).kind, "unconfirmed");
+  }
+  assert.equal((await readStoredFile(first, async () => { throw new Error("cut off"); })).kind, "unconfirmed");
+  service.state.signedIn = false;
+  assert.equal((await readStoredFile(first, service.fetcher)).kind, "signed_out");
 });

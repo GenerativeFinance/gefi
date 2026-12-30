@@ -191,6 +191,24 @@ if (url) describe("project backtests over HTTP", () => {
     expect((await off.request("/v1/projects/p1/backtests")).status).toBe(401);
   }, 60_000);
 
+  it("a leaving organisation stores no new input and starts no run after its cutoff, and can still read (#1518)", async () => {
+    await approved("leaving", inputs["steady-momentum"]);
+    const freeze = (at: string | null) => admin`update organizations set frozen_at = ${at} where id = ${A}`;
+    const count = async () => (await admin`select (select count(*)::int from domain_backtest_inputs) as inputs, (select count(*)::int from domain_approved_runs) as runs`)[0];
+    // An input that is not stored yet: saving a stored one again adds nothing.
+    const late = structuredClone(inputs["steady-momentum"]) as { feed: { currency: string } }; late.feed.currency = "CHF";
+    expect((await call(AUTHOR, "POST", "/previews", late)).status).toBe(200);
+    const before = await count(), starts = started.length;
+    await freeze("2026-12-28T00:00:00Z");
+    try {
+      const refused = { status: 409, body: { error: "organization_frozen" } };
+      expect(await save("late", late)).toEqual(refused);
+      expect(await run("leaving", "after-cutoff")).toEqual(refused);
+      expect([await count(), started.length]).toEqual([before, starts]);
+      expect((await call(READER, "GET", "/studies/leaving/versions/1")).status).toBe(200);
+    } finally { await freeze(null); }
+  }, 60_000);
+
   it("the database keeps inputs as stored and refuses a digest that is not theirs", async () => {
     const target = new URL(url); target.username = "gefi_app";
     const sql = postgres(target.toString(), { max: 1, onnotice: () => {} });

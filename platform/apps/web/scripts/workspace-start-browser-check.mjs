@@ -146,6 +146,8 @@ try {
   await home.getByRole("heading", { name: "Resume analysis" }).waitFor();
   await page.reload({ waitUntil: "networkidle" });
   await home.getByRole("heading", { name: "Your local run was cleared by the reload" }).waitFor();
+  // #94: the page that stores a result is named where one was lost, and the link opens it.
+  assert.equal(await home.getByTestId("where-to-store").getByRole("link", { name: "Venture round pack" }).getAttribute("href"), "/venture-round-pack");
   assert.match(await home.innerText(), new RegExp(`${lostRun} existed only in the previous page load and cannot be resumed`));
   assert.equal(await home.getByRole("link", { name: "Open the local sample" }).getAttribute("href"), "/models/builder?source=demo&model=MDL-0007");
   await page.screenshot({ path: `${output}/home-after-reload-1440.png` });

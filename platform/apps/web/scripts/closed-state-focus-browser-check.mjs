@@ -29,6 +29,27 @@ try {
     }
     await page.close();
   }
+  // The answer comes late, and the reader has only clicked on nothing: the message takes no focus (#2332).
+  for (const path of PATHS) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.route("**/api/**", async (route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue().catch(() => {}); });
+    await page.goto(base + path, { waitUntil: "load" });
+    await page.mouse.click(3, 890);
+    assert.equal(await page.evaluate(() => navigator.userActivation.hasBeenActive), true, path);
+    await page.locator('main [role="alert"] h2').first().waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), "BODY", `${path}: a late message moves no focus`);
+    await page.close();
+  }
+  // A page change takes the control that the reader used with it, so the message of the next page gets the focus. No page
+  // links here without stored data, so the router of the app makes the change.
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(base + "/home", { waitUntil: "networkidle" });
+    await page.locator("main a:visible").first().focus();
+    await page.evaluate(() => window.next.router.push("/venture-round-pack"));
+    await page.waitForFunction(() => document.activeElement?.matches('main [role="alert"] h2'), null, { timeout: 10_000 });
+    await page.close();
+  }
   assert.ok(retried >= 4, `"Try again" was pressed on ${retried} pages`);
   console.log(`closed-state focus: ${PATHS.length} addresses at two widths passed, "Try again" pressed ${retried} times`);
 } finally { await browser.close(); }

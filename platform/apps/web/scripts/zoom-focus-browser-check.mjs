@@ -78,6 +78,15 @@ const lengthen = (page) => page.evaluate(() => {
   }
 });
 
+// A page that focuses its own heading does so once React has started there. On a slow machine that is after the network has
+// gone quiet, and a walk that began earlier would report the heading's next control as a missing skip link (#2332).
+const open = async (page, route) => {
+  const response = await page.goto(base + route, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => { const el = document.querySelector("main h1") ?? document.querySelector("main"); return el && Object.keys(el).some((key) => key.startsWith("__reactFiber$")); }, null, { timeout: 15_000 });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestIdleCallback(done))));
+  return response;
+};
+
 // One Tab stop, described in the page.
 const stop = (page) => page.evaluate(() => {
   const el = document.activeElement;
@@ -128,7 +137,7 @@ for (const zoom of ZOOMS) {
 
   for (const route of routes) {
     const row = { zoom: `${zoom}%`, cssWidth: metrics.cssWidth, route };
-    const response = await page.goto(base + route, { waitUntil: "networkidle" });
+    const response = await open(page, route);
     assert.equal(response.status(), 200, `${route} is not a page`);
 
     if (FOCUS_ZOOMS.has(zoom)) {
@@ -157,7 +166,7 @@ for (const zoom of ZOOMS) {
       }
       row.stops = stops.length;
       // The skip link moves focus into main.
-      await page.goto(base + route, { waitUntil: "networkidle" });
+      await open(page, route);
       if (loadFocus === "body") {
         await page.evaluate(() => document.activeElement?.blur?.());
         await page.keyboard.press("Tab");

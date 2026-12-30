@@ -1,4 +1,5 @@
 'use client';
+import { useProjectLabels } from './use-project-names';
 import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {z} from 'zod';
 import {workspaceAccess,type WorkspaceAccess} from '@/lib/m8/workspace-access';
@@ -8,6 +9,7 @@ import {StatePanel} from '@/components/m8/state-panel';
 import {ScenarioNarrativeContext} from './scenario-narrative-context';
 export function ScenarioNarrativeReader({initialProject='',initialDraft=''}:{initialProject?:string;initialDraft?:string}){
  const [project,setProject]=useState(initialProject),[draft,setDraft]=useState(initialDraft),[access,setAccess]=useState<WorkspaceAccess|null>(null),[loaded,setLoaded]=useState<VerifiedDocument|null>(null),[history,setHistory]=useState<DocumentAttempt[]>([]),[busy,setBusy]=useState(true),[issue,setIssue]=useState<ReturnType<typeof documentRecovery>|null>(null),[notice,setNotice]=useState('');
+ const labels=useProjectLabels(access?.projectIds);
  const selections=useRef(new DocumentSelection()),scope=useRef({project:initialProject,draft:initialDraft});
  const load=useCallback(async(next=scope.current)=>{
   scope.current=next;const op=selections.current.begin();setLoaded(null);setHistory([]);setIssue(null);setNotice('');setBusy(true);
@@ -37,7 +39,7 @@ export function ScenarioNarrativeReader({initialProject='',initialDraft=''}:{ini
  const open=(event:FormEvent)=>{event.preventDefault();const next={project,draft};const url=new URL(window.location.href);url.searchParams.set('project',project);url.searchParams.set('draft',draft);window.history.pushState(window.history.state,'',url);void load(next);};
  const binding=loaded?narrativeBinding(loaded):null;
  return <section className="col" aria-label="Scenario narrative lifecycle">
-  <form className="card col" onSubmit={open} noValidate><label className="col">Authorized project<select className="btn" value={project} onChange={e=>{clear();setProject(e.target.value);}}><option value="">Select project</option>{access?.projectIds.map(id=><option key={id}>{id}</option>)}</select></label>
+  <form className="card col" onSubmit={open} noValidate><label className="col">Authorized project<select className="btn" value={project} onChange={e=>{clear();setProject(e.target.value);}}><option value="">Select project</option>{access?.projectIds.map(id=><option key={id} value={id}>{labels.label(id)}</option>)}</select></label>
    <label className="col">Saved narrative UUID<input className="btn" value={draft} onChange={e=>{clear();setDraft(e.target.value);}} spellCheck={false} autoComplete="off"/></label><div className="row"><button className="btn p" disabled={busy}>Open retained narrative</button><button className="btn" type="button" disabled={busy} onClick={()=>void load(scope.current)}>Recheck saved narrative</button></div>
   </form>
   <div role="status" aria-live="polite">{busy?'Checking current source access…':notice}</div>

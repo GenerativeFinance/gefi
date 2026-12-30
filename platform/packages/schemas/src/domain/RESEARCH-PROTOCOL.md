@@ -43,6 +43,24 @@ The #1226 repair (adding `experimentId`, or renaming the file) keeps a protocol 
 { "path": "<new path>", "sha256": "<new digest>", "repair": { "issue": 1226, "from": { "path": "<old path>", "sha256": "<old digest>" } } }
 ```
 
+## Registering a new GF-M catalogue experiment
+
+The catalogue runner needs fields that this schema does not have, such as the population and its grid. They go in a plan beside the protocol. GF-M36 is the first example.
+
+1. Write the plan, `platform/evaluation/gfm_protocols/plans/GF-Mxx.json`, with the fields of an earlier v1 file.
+2. Write the protocol, `platform/evaluation/gfm_protocols/GF-Mxx.json`, in this schema. `cataloguePlan` names the plan's path and SHA-256.
+3. Commit both before any measuring code. Then add the measure, the reference plan, the ID in `REGISTERED_EXPERIMENTS` and the expected counts.
+
+The runner and the admission execute the plan, with the registration and the typed randomness of the protocol. They refuse the protocol (`gfm_protocol_revision_<reason>:GF-Mxx:v1`) when:
+
+- the plan has other bytes, or belongs to another experiment (`plan`);
+- `data.sources` is not exactly the plan's studies and their digests (`sources`);
+- the criteria or metrics differ (`criteria`, `metrics`), or the randomness is not what the population uses (`randomness`).
+
+A plan that no such protocol pins is refused too (`gfm_protocol_unregistered:plans/GF-Mxx.json`). Evidence records the digest of the protocol, which holds the digest of the plan.
+
+GF-M36's plan was committed and run before its protocol was written, so the protocol says `previously_viewed` and `exploratory`.
+
 ## Later versions of a GF-M catalogue protocol
 
 `evaluation/gfm_protocols/GF-M88.json` is v1. A later version sits beside it as `v2.GF-M88.json`, and the runner and the admission use the newest one. It is a protocol of this schema with one more block:
@@ -68,4 +86,4 @@ The owner settled two rules on 23 December 2026 (#1258 rows 1 and 2):
 - The check proves what was registered and when it was committed. It cannot prove that an author had not seen the data; `priorAccess` is their statement.
 - The history rule follows a study's own results folder. Registering the same study again under a new name is not detected.
 - A pull request squashed into one commit shows its protocol and first attempt together, so an edit made between them on the branch is not visible afterwards.
-- The GF-M catalogue runner (`gfm-experiment-admission.mts`) reads fields this schema does not have, such as `population`. A new catalogue experiment therefore needs that runner extended first; a later version of an existing one uses `catalogueRevision`. The 47 v1 files are grandfathered.
+- The 47 v1 files of the GF-M catalogue that came before this schema are grandfathered. A new experiment uses `cataloguePlan`, and a later version of any experiment uses `catalogueRevision`.

@@ -21,6 +21,8 @@ export const organizations = pgTable("organizations", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** The cutoff of a leaving organisation: no new work or access after it (#1518). */
+  frozenAt: timestamp("frozen_at", { withTimezone: true }),
 });
 
 export const users = pgTable("users", {
@@ -1270,6 +1272,111 @@ export const domainFundingGaps = pgTable("domain_funding_gaps", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** Ways to close a stored funding gap, compared by the API (#1568). Its rules are triggers in the migration. */
+export const domainFinancingComparisons = pgTable("domain_financing_comparisons", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  gapId: uuid("gap_id").notNull().references(() => domainFundingGaps.id),
+  comparisonSha256: text("comparison_sha256").notNull(),
+  request: jsonb("request"),
+  result: jsonb("result"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_financing_comparison_once").on(table.organizationId, table.projectId, table.comparisonSha256),
+  unique("domain_financing_comparison_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_financing_comparison_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** A project's facts, the calls it read, its private shortlist and saved searches (#1569). Its rules are triggers in the migration. */
+export const domainGrantRecords = pgTable("domain_grant_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  kind: text("kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_grant_record_version").on(table.organizationId, table.projectId, table.kind, table.subjectId, table.sequence),
+  unique("domain_grant_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_grant_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** The money side of an award: terms, receipts, costs, charges, reports, reviews and copies (#1573). Its rules are triggers in the migration. */
+export const domainAwardRecords = pgTable("domain_award_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  kind: text("kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_award_record_version").on(table.organizationId, table.projectId, table.kind, table.subjectId, table.sequence),
+  unique("domain_award_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_award_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** Sponsorships and bounties: their terms, the work and the documented amounts (#1570). Its rules are triggers in the migration. */
+export const domainSponsoredRecords = pgTable("domain_sponsored_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  kind: text("kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_sponsored_record_version").on(table.organizationId, table.projectId, table.kind, table.subjectId, table.sequence),
+  unique("domain_sponsored_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_sponsored_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** Questions about a cash result or a funding application (#1558). Its rules are triggers in the migration. */
+export const domainProjectQuestions = pgTable("domain_project_questions", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  subjectType: text("subject_type").notNull(),
+  subjectId: text("subject_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  record: jsonb("record"),
+  previousDigest: text("previous_digest"),
+  recordDigest: text("record_digest").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_project_question_version").on(table.organizationId, table.projectId, table.subjectType, table.subjectId, table.sequence),
+  unique("domain_project_question_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_project_question_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** What one change of a person's access ended (#1517). Its rules are triggers in the migration. */
 export const domainAccessChangeReceipts = pgTable("domain_access_change_receipts", {
   id: uuid("id").primaryKey(),
@@ -1284,6 +1391,26 @@ export const domainAccessChangeReceipts = pgTable("domain_access_change_receipts
   inputHash: text("input_hash").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 }, table => [unique("domain_access_change_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey)]);
+
+/** Asking for, deciding on and ending the use of accepted files by a cash model (#1536). Its rules are triggers in the migration. */
+export const domainCashDataChanges = pgTable("domain_cash_data_changes", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  changeId: uuid("change_id").notNull(),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_cash_data_change_once").on(table.organizationId, table.changeId, table.kind),
+  unique("domain_cash_data_change_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  uniqueIndex("domain_cash_data_change_decision").on(table.organizationId, table.changeId).where(sql`${table.kind} in ('approved','declined')`),
+  foreignKey({ name: "domain_cash_data_change_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
 
 /** Temporary access that a second person approves (#1517). Its rules are triggers in the migration. */
 export const domainAccessElevations = pgTable("domain_access_elevations", {

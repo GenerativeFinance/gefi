@@ -62,6 +62,7 @@ import {
   type Metric,
 } from "@/lib/m8/learning-context";
 import { useWorkspace } from "./workspace-provider";
+import { WhereToStore } from "./where-to-store";
 
 type View =
   "builder" | "scenarios" | "evaluation" | "reviews" | "reports" | "governance";
@@ -99,6 +100,8 @@ const VIEW_PATH: Record<View, string> = {
   reports: "/reports",
   governance: "/governance",
 };
+const BASELINE_RESTORED = "The baseline inputs are back in the form. Nothing was calculated.";
+
 export function FinancialJourney(props: JourneyProps) {
   return <SelectedRunJourney key={JSON.stringify([props.view, props.modelId, props.source, props.runId, props.compareId])} {...props} />;
 }
@@ -302,6 +305,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       : undefined;
   function changeInput(id: string, text: string) {
     setDraft({ ...draft, [id]: text });
+    if (feedback === BASELINE_RESTORED) setFeedback("");
     if (errors[id]) setErrors(Object.fromEntries(Object.entries(errors).filter(([key]) => key !== id)));
   }
   function calculate(event: FormEvent) {
@@ -655,6 +659,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               onClick={() => {
                 setDraft(baselineDraft());
                 setErrors({});
+                setFeedback(BASELINE_RESTORED);
               }}
             >
               Restore baseline inputs
@@ -766,6 +771,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 ? `Against baseline RUN-2291: — withheld because C-01 does not reconcile. ${changes.length} of ${run.assumptions.length} inputs changed.`
                 : `Against baseline RUN-2291: ${signedUsd(summary.closing - summarizeRun(baselineRun).closing)} USD at ${run.periods.at(-1)!.label}. ${changes.length} of ${run.assumptions.length} inputs changed${changes.length ? `: ${changes.map((c) => c.id).join(", ")}` : ""}.`}
           </p>
+          {kind === "browser_local" && <WhereToStore />}
           <div
             className="col"
             onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {

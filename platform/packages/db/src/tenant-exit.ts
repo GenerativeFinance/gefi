@@ -69,7 +69,9 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_run_attempts: { section: "runs" },
   domain_run_outputs: { section: "runs" },
   domain_run_output_artifacts: { section: "runs" },
+  domain_run_output_objects: { section: "runs", key: ["key"], batch: 1 },
   domain_cash_policies: { section: "runs" },
+  domain_cash_data_changes: { section: "runs" },
   domain_cash_runs: { section: "runs" },
   domain_cash_replays: { section: "runs" },
   domain_valuation_replays: { section: "runs" },
@@ -95,8 +97,13 @@ export const EXIT_TABLES: Record<string, Rule> = {
   release_executions: { section: "approvals" },
   domain_report_records: { section: "reports" },
   domain_control_records: { section: "reports" },
+  domain_project_questions: { section: "reports" },
   domain_funding_records: { section: "funding" },
   domain_funding_gaps: { section: "funding" },
+  domain_financing_comparisons: { section: "funding" },
+  domain_grant_records: { section: "funding" },
+  domain_award_records: { section: "funding" },
+  domain_sponsored_records: { section: "funding" },
   audit_events: { section: "audit" },
   domain_audit_export_records: { section: "audit" },
   domain_access_elevations: { section: "audit" },
@@ -220,7 +227,9 @@ type Sql = postgres.TransactionSql;
 const QUOTES_RUNS: [table: string, column: string, alternative: string][] = [
   ["domain_report_records", "record", "record_digest in the same row."],
   ["domain_funding_records", "record", "record_digest in the same row."],
+  ["domain_project_questions", "record", "record_digest in the same row."],
   ["domain_funding_gaps", "result", "calculation_sha256 in the same row."],
+  ["domain_financing_comparisons", "result", "comparison_sha256 in the same row."],
 ];
 
 async function checkCatalogue(sql: Sql) {
@@ -290,6 +299,16 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
     for (const { id } of await sql<{ id: string }[]>`select id::text from artifacts where organization_id = ${organizationId} and id::text = ${row.artifact}`) hold("artifacts", id, "content", names, digest);
     for (const { id } of await sql<{ id: string }[]>`select id from domain_run_output_artifacts where organization_id = ${organizationId} and artifact_id = ${row.artifact}`) hold("domain_run_output_artifacts", id, "content", names, digest);
   }
+  // A key ends in the digest of its bytes. Bytes without a receipt name no run, so nobody can say which terms cover them.
+  const published = new Map<string, string[]>();
+  for (const row of await sql<{ manifest: string; sha256: string }[]>`select manifest_id as manifest, receipt->'artifact'->>'sha256' as sha256
+    from domain_run_outputs where organization_id = ${organizationId}`) {
+    published.set(row.sha256, [...(published.get(row.sha256) ?? []), ...(manifests.get(row.manifest) ?? [])]);
+  }
+  for (const { key } of await sql<{ key: string }[]>`select key from domain_run_output_objects where organization_id = ${organizationId}`) {
+    const names = published.get(key.slice(-64));
+    if (names?.length !== 0) hold("domain_run_output_objects", key, "bytes", names ?? ["unknown"], digest);
+  }
   for (const row of await sql<{ id: string; manifest: string }[]>`select id, manifest_id as manifest from domain_experiment_results
     where organization_id = ${organizationId} and manifest_id = any(${ids})`) hold("domain_experiment_results", row.id, "result", manifests.get(row.manifest)!, "The run's receipt and its audit events.");
   for (const row of await sql<{ id: string; manifest: string }[]>`select r.id::text, c.manifest_id as manifest from domain_cash_replays r
@@ -320,14 +339,14 @@ async function writeTable(sql: Sql, folder: string, name: string, organizationId
   let rows = 0;
   try {
     // The database writes the JSON, so a number keeps every digit it was stored with.
-    const query = sql.unsafe<{ id: string; row: string }[]>(`select ${rowId(name)} as id, (to_jsonb(t) - $2::text[])::text as row ${from} order by ${keys(name).join(", ")}`,
-      [organizationId, Object.keys(rule.columns ?? {})]);
+    // It also leaves out the withheld values: a second query cannot run while this one still has rows to give.
+    const mine = [...held.values()].filter(value => value.table === name);
+    if (new Set(mine.map(value => value.column)).size > 1) throw new Error(`exit_withheld_columns_differ:${name}`);
+    const query = sql.unsafe<{ row: string }[]>(`select (to_jsonb(t) - $2::text[] - case when ${rowId(name)} = any($3::text[]) then $4::text[] else '{}' end)::text as row ${from} order by ${keys(name).join(", ")}`,
+      [organizationId, Object.keys(rule.columns ?? {}), mine.map(value => value.id), mine.slice(0, 1).map(value => value.column)]);
     for await (const batch of query.cursor(rule.batch ?? 500)) {
       let text = "";
-      for (const { id, row } of batch) {
-        const value = held.get(`${name}:${id}`);
-        text += (value ? (await sql<{ row: string }[]>`select (${row}::text::jsonb - ${value.column}::text)::text as row`)[0].row : row) + "\n";
-      }
+      for (const { row } of batch) text += `${row}\n`;
       digest.update(text);
       await handle.write(text);
       rows += batch.length;

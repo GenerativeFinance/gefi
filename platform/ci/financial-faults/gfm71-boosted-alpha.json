@@ -1,0 +1,505 @@
+{
+  "model": "GF-M71",
+  "module": "gefi_quant/boosted_alpha.py",
+  "producerVersion": "boosted-alpha-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "boosted_alpha.py",
+      "old": "        if name in units:\n            raise NumericalError('FEATURE_SCHEMA', 'featureSchema.name')\n",
+      "new": "        if name in units:\n            raise NumericalError('FEATURE_SCHEMA', 'featureSchema.name')\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "name-twice",
+      "rule": "a feature appears once",
+      "file": "boosted_alpha.py",
+      "old": "        if name in units:\n            raise NumericalError('FEATURE_SCHEMA', 'featureSchema.name')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_refusals"
+      ]
+    },
+    {
+      "id": "label-today",
+      "rule": "a label starts after the decision",
+      "file": "boosted_alpha.py",
+      "old": "if start <= t:",
+      "new": "if start < t:",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_future_stale_schema_and_horizon_rejections"
+      ]
+    },
+    {
+      "id": "missing-date",
+      "rule": "a value needs its date",
+      "file": "boosted_alpha.py",
+      "old": "                if value is not None:\n                    raise NumericalError('FEATURE_AVAILABILITY', f'{f}.featureAvailableAt.{name}')\n",
+      "new": "                pass\n",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_refusals"
+      ]
+    },
+    {
+      "id": "feature-today",
+      "rule": "a value of the same day is known",
+      "file": "boosted_alpha.py",
+      "old": "                if at > t:",
+      "new": "                if at >= t:",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_contribution_identity_two_features",
+        "test_boosted_alpha.BoostedAlphaTests.test_deterministic_immutable_and_proof_blocked",
+        "test_boosted_alpha.BoostedAlphaTests.test_future_stale_schema_and_horizon_rejections",
+        "test_boosted_alpha.BoostedAlphaTests.test_grid_search_trial_count_and_selection",
+        "test_boosted_alpha.BoostedAlphaTests.test_half_learning_rate_halves_residual",
+        "test_boosted_alpha.BoostedAlphaTests.test_insufficient_rows_reported_not_fabricated",
+        "test_boosted_alpha.BoostedAlphaTests.test_missing_values_excluded_with_reasons",
+        "test_boosted_alpha.BoostedAlphaTests.test_purge_and_embargo_counts",
+        "test_boosted_alpha.BoostedAlphaTests.test_single_stump_exact_with_unit_learning_rate",
+        "test_boosted_alpha.BoostedAlphaTests.test_spearman_reference_values",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_keeps_base_eligible_rows",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_deterministic_immutable_and_proof_blocked",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_end_to_end_positions_on_holdout_labels",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_end_to_end",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_invalid_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_single_feature_and_unavailable_fold_statuses",
+        "test_boosted_alpha_limits.EvaluationRules.test_both_runs_use_the_same_rows",
+        "test_boosted_alpha_limits.EvaluationRules.test_change_of_the_rank_correlation",
+        "test_boosted_alpha_limits.ModelRules.test_equal_errors_take_the_lower_rate",
+        "test_boosted_alpha_limits.ModelRules.test_parts_that_do_not_add_up_are_shown",
+        "test_boosted_alpha_limits.ModelRules.test_refusals",
+        "test_boosted_alpha_limits.ModelRules.test_the_baseline_is_the_training_mean",
+        "test_boosted_alpha_limits.ModelRules.test_the_search_does_not_see_the_check"
+      ]
+    },
+    {
+      "id": "lag-boundary",
+      "rule": "a value at its age limit is used",
+      "file": "boosted_alpha.py",
+      "old": "if (t - at).days > lags[name]:",
+      "new": "if (t - at).days >= lags[name]:",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_contribution_identity_two_features"
+      ]
+    },
+    {
+      "id": "overlap-share",
+      "rule": "training and test share no row",
+      "file": "boosted_alpha.py",
+      "old": "if shared or (r",
+      "new": "if (r",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_training_and_test_stay_apart"
+      ]
+    },
+    {
+      "id": "overlap-label",
+      "rule": "labels do not overlap",
+      "file": "boosted_alpha.py",
+      "old": "(r['start'] <= span_end and r['end'] >= window_start) or window_start <= r['t'] <= zone_end:\n            raise",
+      "new": "window_start <= r['t'] <= zone_end:\n            raise",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_overlap_after_purge_is_hard_failure"
+      ]
+    },
+    {
+      "id": "overlap-zone",
+      "rule": "no training row lies in the gap",
+      "file": "boosted_alpha.py",
+      "old": " or window_start <= r['t'] <= zone_end:\n            raise",
+      "new": ":\n            raise",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_training_and_test_stay_apart"
+      ]
+    },
+    {
+      "id": "span-window",
+      "rule": "the span includes the last labels",
+      "file": "boosted_alpha.py",
+      "old": "span_end = max([window_end] + [r['end'] for r in evaluation])",
+      "new": "span_end = window_end",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_purge_and_embargo_counts",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "purge-touch",
+      "rule": "a label ending on the first day overlaps",
+      "file": "boosted_alpha.py",
+      "old": "        if r['start'] <= span_end and r['end'] >= window_start:\n            overlap",
+      "new": "        if r['start'] <= span_end and r['end'] > window_start:\n            overlap",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_contribution_identity_two_features",
+        "test_boosted_alpha.BoostedAlphaTests.test_deterministic_immutable_and_proof_blocked",
+        "test_boosted_alpha.BoostedAlphaTests.test_grid_search_trial_count_and_selection",
+        "test_boosted_alpha.BoostedAlphaTests.test_half_learning_rate_halves_residual",
+        "test_boosted_alpha.BoostedAlphaTests.test_insufficient_rows_reported_not_fabricated",
+        "test_boosted_alpha.BoostedAlphaTests.test_missing_values_excluded_with_reasons",
+        "test_boosted_alpha.BoostedAlphaTests.test_purge_and_embargo_counts",
+        "test_boosted_alpha.BoostedAlphaTests.test_single_stump_exact_with_unit_learning_rate",
+        "test_boosted_alpha.BoostedAlphaTests.test_spearman_reference_values",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_keeps_base_eligible_rows",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_deterministic_immutable_and_proof_blocked",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_end_to_end_positions_on_holdout_labels",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_end_to_end",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_invalid_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_single_feature_and_unavailable_fold_statuses",
+        "test_boosted_alpha_limits.EvaluationRules.test_both_runs_use_the_same_rows",
+        "test_boosted_alpha_limits.EvaluationRules.test_change_of_the_rank_correlation",
+        "test_boosted_alpha_limits.ModelRules.test_equal_errors_take_the_lower_rate",
+        "test_boosted_alpha_limits.ModelRules.test_parts_that_do_not_add_up_are_shown",
+        "test_boosted_alpha_limits.ModelRules.test_refusals",
+        "test_boosted_alpha_limits.ModelRules.test_the_baseline_is_the_training_mean",
+        "test_boosted_alpha_limits.ModelRules.test_the_search_does_not_see_the_check"
+      ]
+    },
+    {
+      "id": "gap-day",
+      "rule": "the last day of the gap counts",
+      "file": "boosted_alpha.py",
+      "old": "        elif window_start <= r['t'] <= zone_end:\n            embargoed",
+      "new": "        elif window_start <= r['t'] < zone_end:\n            embargoed",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_insufficient_rows_reported_not_fabricated",
+        "test_boosted_alpha.BoostedAlphaTests.test_purge_and_embargo_counts",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_end_to_end",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_single_feature_and_unavailable_fold_statuses"
+      ]
+    },
+    {
+      "id": "equal-split",
+      "rule": "equal values stay together",
+      "file": "boosted_alpha.py",
+      "old": "                if a == b:\n                    continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "error-right",
+      "rule": "the right side has its own error",
+      "file": "boosted_alpha.py",
+      "old": "((total_sq - q) - (total - s) ** 2 / nr)",
+      "new": "(total_sq - q)",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_best_split_counts_both_sides"
+      ]
+    },
+    {
+      "id": "best-last",
+      "rule": "ties keep the first split",
+      "file": "boosted_alpha.py",
+      "old": "if best is None or sse < best[0]:",
+      "new": "if best is None or sse <= best[0]:",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_two_round_hand_computed_fit_and_ties"
+      ]
+    },
+    {
+      "id": "split-place",
+      "rule": "a split lies between two values",
+      "file": "boosted_alpha.py",
+      "old": "best = (sse, j, (a + b) / 2,",
+      "new": "best = (sse, j, a,",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_single_stump_exact_with_unit_learning_rate",
+        "test_boosted_alpha.BoostedAlphaTests.test_two_round_hand_computed_fit_and_ties",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_limits.ModelRules.test_a_value_at_the_split_goes_left",
+        "test_boosted_alpha_limits.ModelRules.test_best_split_counts_both_sides"
+      ]
+    },
+    {
+      "id": "rate-leaf",
+      "rule": "each step uses the learning rate",
+      "file": "boosted_alpha.py",
+      "old": "pred = [p + learning_rate * (left",
+      "new": "pred = [p + (left",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_grid_search_trial_count_and_selection",
+        "test_boosted_alpha.BoostedAlphaTests.test_half_learning_rate_halves_residual",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "side",
+      "rule": "a value at the split goes left",
+      "file": "boosted_alpha.py",
+      "old": "if x[s['feature']] <= s['threshold'] else",
+      "new": "if x[s['feature']] < s['threshold'] else",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_a_value_at_the_split_goes_left"
+      ]
+    },
+    {
+      "id": "rounds-cut",
+      "rule": "a search uses its number of rounds",
+      "file": "boosted_alpha.py",
+      "old": "for s in model['stumps'][:rounds]:",
+      "new": "for s in model['stumps']:",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_grid_search_trial_count_and_selection"
+      ]
+    },
+    {
+      "id": "ties-rank",
+      "rule": "equal values share a rank",
+      "file": "boosted_alpha.py",
+      "old": "r[order[k]] = (i + j) / 2 + 1",
+      "new": "r[order[k]] = k + 1",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_spearman_reference_values",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_fold_stability_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_limits.EvaluationRules.test_change_of_the_rank_correlation"
+      ]
+    },
+    {
+      "id": "ic-three",
+      "rule": "three assets are enough",
+      "file": "boosted_alpha.py",
+      "old": "if len(pairs) < 3:",
+      "new": "if len(pairs) < 4:",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_rank_correlation_by_date"
+      ]
+    },
+    {
+      "id": "ic-constant",
+      "rule": "equal scores have no correlation",
+      "file": "boosted_alpha.py",
+      "old": "            constant += 1\n            continue\n",
+      "new": "            constant += 1\n            ic = 0.0\n",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "ic-freedom",
+      "rule": "a sample uses one less",
+      "file": "boosted_alpha.py",
+      "old": "/ (len(values) - 1)) if len(values) > 1",
+      "new": "/ len(values)) if len(values) > 1",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_rank_correlation_by_date"
+      ]
+    },
+    {
+      "id": "rate-zero",
+      "rule": "a learning rate is above zero",
+      "file": "boosted_alpha.py",
+      "old": "if any(not 0 < v <= 1",
+      "new": "if any(not 0 <= v <= 1",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_refusals"
+      ]
+    },
+    {
+      "id": "rate-twice",
+      "rule": "a learning rate appears once",
+      "file": "boosted_alpha.py",
+      "old": " or len({v for v, _ in parsed}) != len(parsed)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_refusals"
+      ]
+    },
+    {
+      "id": "rounds-twice",
+      "rule": "a number of rounds appears once",
+      "file": "boosted_alpha.py",
+      "old": " or len(set(rounds)) != len(rounds):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_refusals"
+      ]
+    },
+    {
+      "id": "fold-order",
+      "rule": "the check lies in the training",
+      "file": "boosted_alpha.py",
+      "old": "if not vs <= ve <= tr < ts <= te:",
+      "new": "if not vs <= ve < ts <= te:",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_future_stale_schema_and_horizon_rejections"
+      ]
+    },
+    {
+      "id": "test-last",
+      "rule": "the last test day counts",
+      "file": "boosted_alpha.py",
+      "old": "test = [r for r in rows if ts <= r['t'] <= te]",
+      "new": "test = [r for r in rows if ts <= r['t'] < te]",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_purge_and_embargo_counts",
+        "test_boosted_alpha.BoostedAlphaTests.test_spearman_reference_values",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_keeps_base_eligible_rows",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_end_to_end_positions_on_holdout_labels",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "train-last",
+      "rule": "the last training day counts",
+      "file": "boosted_alpha.py",
+      "old": "[r for r in rows if r['t'] <= tr], test",
+      "new": "[r for r in rows if r['t'] < tr], test",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_missing_values_excluded_with_reasons",
+        "test_boosted_alpha.BoostedAlphaTests.test_purge_and_embargo_counts",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "search-leak",
+      "rule": "the search leaves the check out",
+      "file": "boosted_alpha.py",
+      "old": "Xi, yi = [r['x'] for r in inner], [r['y'] for r in inner]",
+      "new": "Xi, yi = [r['x'] for r in outer], [r['y'] for r in outer]",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_the_search_does_not_see_the_check"
+      ]
+    },
+    {
+      "id": "choose-worst",
+      "rule": "the smallest error is chosen",
+      "file": "boosted_alpha.py",
+      "old": "chosen = min(trials",
+      "new": "chosen = max(trials",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_grid_search_trial_count_and_selection",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_limits.ModelRules.test_equal_errors_take_the_lower_rate"
+      ]
+    },
+    {
+      "id": "choose-tie",
+      "rule": "equal errors take fewer rounds",
+      "file": "boosted_alpha.py",
+      "old": "key=lambda t: (t['validationMse'], t['nRounds'],",
+      "new": "key=lambda t: (t['validationMse'], -t['nRounds'],",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_grid_search_trial_count_and_selection",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_ablation_deltas_hand_computed",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs"
+      ]
+    },
+    {
+      "id": "choose-rate",
+      "rule": "then the lower rate",
+      "file": "boosted_alpha.py",
+      "old": "float(decimal(t['learningRate'], 'lr'))))",
+      "new": "-float(decimal(t['learningRate'], 'lr'))))",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_equal_errors_take_the_lower_rate"
+      ]
+    },
+    {
+      "id": "baseline-test",
+      "rule": "the baseline is the training mean",
+      "file": "boosted_alpha.py",
+      "old": "baseline = sum(r['y'] for r in outer) / len(outer)",
+      "new": "baseline = sum(r['y'] for r in test) / len(test)",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_the_baseline_is_the_training_mean"
+      ]
+    },
+    {
+      "id": "identity",
+      "rule": "the parts add up to the score",
+      "file": "boosted_alpha.py",
+      "old": "max(abs(s - model['base'] - sum(c)) for s, c in explained)",
+      "new": "0.0",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_parts_that_do_not_add_up_are_shown"
+      ]
+    },
+    {
+      "id": "policy",
+      "rule": "missing values are not filled",
+      "file": "boosted_alpha.py",
+      "old": "        raise NumericalError('MISSING_VALUE_POLICY', 'missingValuePolicy')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_boosted_alpha.BoostedAlphaTests.test_future_stale_schema_and_horizon_rejections"
+      ]
+    },
+    {
+      "id": "baseline-policy",
+      "rule": "one baseline is supported",
+      "file": "boosted_alpha.py",
+      "old": "        raise NumericalError('BASELINE_POLICY', 'baseline')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_refusals"
+      ]
+    },
+    {
+      "id": "fold-twice",
+      "rule": "a fold appears once",
+      "file": "boosted_alpha.py",
+      "old": "        raise NumericalError('DUPLICATE_FOLD', 'folds')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_boosted_alpha_limits.ModelRules.test_refusals"
+      ]
+    },
+    {
+      "id": "partly",
+      "rule": "some missing folds are reported",
+      "file": "boosted_alpha.py",
+      "old": "('partially_unavailable' if computed else 'unavailable_insufficient_rows')",
+      "new": "'unavailable_insufficient_rows'",
+      "expectedFailingTests": [
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_reference_study_inputs",
+        "test_boosted_alpha_evaluation.BoostedAlphaEvaluationTests.test_single_feature_and_unavailable_fold_statuses"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "name-twice",
+      "missing-date",
+      "overlap-share",
+      "overlap-zone",
+      "error-right",
+      "side",
+      "ic-three",
+      "ic-freedom",
+      "rate-zero",
+      "rate-twice",
+      "rounds-twice",
+      "search-leak",
+      "choose-rate",
+      "baseline-test",
+      "identity",
+      "baseline-policy",
+      "fold-twice"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_boosted_alpha_limits",
+      "test_boosted_alpha",
+      "test_boosted_alpha_evaluation"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "model": "GF-M51",
+  "module": "gefi_quant/trend_following_120.py",
+  "producerVersion": "trend-following-1.2.0",
+  "note": "Rules that this version adds. The calculation is in the version it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "trend_following_120.py",
+      "old": "age > limit",
+      "new": "age > limit",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "limit-included",
+      "rule": "an age equal to the limit is fresh",
+      "file": "trend_following_120.py",
+      "old": "age > limit",
+      "new": "age >= limit",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.TrendFollowingAge.test_age_limit"
+      ]
+    },
+    {
+      "id": "oldest-bar",
+      "rule": "age is measured from the newest bar",
+      "file": "trend_following_120.py",
+      "old": "['bars'][-1]",
+      "new": "['bars'][0]",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.TrendFollowingAge.test_age_limit"
+      ]
+    },
+    {
+      "id": "future-bar",
+      "rule": "a bar after the decision is refused",
+      "file": "trend_following_120.py",
+      "old": "if age < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.TrendFollowingAge.test_refusals"
+      ]
+    },
+    {
+      "id": "same-day",
+      "rule": "a bar on the decision date is allowed",
+      "file": "trend_following_120.py",
+      "old": "if age < 0:",
+      "new": "if age <= 0:",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.TrendFollowingAge.test_age_limit"
+      ]
+    },
+    {
+      "id": "warning-lost",
+      "rule": "a stale result has a warning",
+      "file": "trend_following_120.py",
+      "old": "['stale_source_observation'] if stale else []",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.TrendFollowingAge.test_age_limit"
+      ]
+    },
+    {
+      "id": "old-stamp",
+      "rule": "the result names this version",
+      "file": "trend_following_120.py",
+      "old": "{**result, **meta,",
+      "new": "{**meta, **result,",
+      "expectedFailingTests": [
+        "test_stale_marks_and_overflow.TrendFollowingAge.test_age_limit"
+      ]
+    }
+  ]
+}

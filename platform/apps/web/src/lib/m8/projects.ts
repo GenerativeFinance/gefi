@@ -1,21 +1,34 @@
 /** Projects the signed-in person can open, and creating one (#1276 part 1, `POST /v1/projects`), for the round pack's start page. */
 import { Id } from "@gefi/schemas/domain/common";
 import { z } from "zod";
-import { cashCall } from "./authorized-cash.ts";
+import { cashCall, projectsResponse, type CashCallResult } from "./authorized-cash.ts";
 
 const Listed = z.object({ organizationId: Id, projectIds: z.array(Id) });
 const Named = z.object({ projectId: Id, name: z.string().nullable() });
 export type ProjectRow = { id: string; name: string | null };
 
-export async function listProjects(signal?: AbortSignal): Promise<{ ok: true; projects: ProjectRow[] } | { ok: false; status: number; error: string }> {
-  const listed = await cashCall("/v1/projects", Listed, { signal });
-  if (!listed.ok) return { ok: false, status: listed.status, error: listed.error };
-  // A name that cannot be read is shown as missing. The id is what every record is stored under.
-  const projects = await Promise.all(listed.data.projectIds.map(async (id) => {
-    const named = await cashCall(`/v1/projects/${encodeURIComponent(id)}/name`, Named, { signal });
-    return { id, name: named.ok && named.data.projectId === id ? named.data.name : null };
+const AT_ONCE = 6;
+/** The stored names of these projects. A name that cannot be read is left out: the ID is what every record is stored under. */
+export async function readProjectNames(ids: readonly string[], signal?: AbortSignal): Promise<Map<string, string>> {
+  const names = new Map<string, string>(), waiting = [...ids];
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, ids.length) }, async () => {
+    for (let id = waiting.shift(); id !== undefined && !signal?.aborted; id = waiting.shift()) {
+      const named = await cashCall(`/v1/projects/${encodeURIComponent(id)}/name`, Named, { signal });
+      if (named.ok && named.data.projectId === id && named.data.name) names.set(id, named.data.name);
+    }
   }));
-  return { ok: true, projects };
+  return names;
+}
+/** Names can repeat, so the ID stays beside each name. */
+export const projectLabel = (id: string, name: string | null | undefined) => (name ? `${name} · ${id}` : id);
+
+export async function listProjects(signal?: AbortSignal): Promise<{ ok: true; projects: ProjectRow[] } | { ok: false; status: number; error: string }> {
+  let listed: CashCallResult<{ projectIds: string[] }> = await cashCall("/v1/projects", Listed, { signal });
+  // The reviewer role may not list projects, but may list those whose cash results it can read. It is never told their names.
+  if (!listed.ok && listed.status === 403) listed = await cashCall("/v1/financial/cash-projects", projectsResponse, { signal });
+  if (!listed.ok) return { ok: false, status: listed.status, error: listed.error };
+  const names = await readProjectNames(listed.data.projectIds, signal);
+  return { ok: true, projects: listed.data.projectIds.map((id) => ({ id, name: names.get(id) ?? null })) };
 }
 
 /** The API's own rule for a name, so a refusal is explained before anything is sent. */

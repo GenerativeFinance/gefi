@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appendAuditEvent } from "@gefi/audit-events";
 import { postgresRepository } from "../src/repository";
 import { EXIT_TABLES, exportTenant } from "../src/tenant-exit";
+import { setTenantFreeze } from "../src/tenant-freeze";
 import { changedPackage, readPackage as read, sha } from "./exit-package-fixture";
 
 const url = process.env.TEST_TENANT_EXIT_DATABASE_URL;
@@ -128,6 +129,85 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
   });
 
   // Last, because the rows it writes are not valid records.
+  it("takes no new work after the cutoff, puts each change on one side of it, and needs an operator and an owner", async () => {
+    const repo = postgresRepository(url!), user = id(1, 2);
+    const freeze = (frozen: boolean, options: object = {}) => setTenantFreeze(repo, { organizationId: LEAVING, frozen, requestedBy: user, reference: "ticket-1", ...options });
+    const project = (organization: string, name: string) => sql`insert into domain_projects(organization_id, id) values (${organization}, ${name}) returning created_at`;
+    const refused = { code: "GF001", message: "organization_frozen" };
+    try {
+      await expect(freeze(true, { requestedBy: id(2, 2) })).rejects.toThrow("freeze_needs_an_owner");
+      await expect(freeze(true, { reference: "free text about a person" })).rejects.toThrow("freeze_reference_invalid");
+      const [{ id: model }] = await sql`insert into models(organization_id, name) values (${LEAVING}, 'before') returning id`;
+      await sql`insert into model_versions(model_id, version, content_hash) values (${model}, 1, 'x')`;
+      // A request that is already writing when the freeze arrives is finished first, and its work is before the cutoff.
+      let release = () => {}, started = () => {};
+      const held = new Promise<void>(resolve => { release = resolve; }), began = new Promise<void>(resolve => { started = resolve; });
+      const writing = repo.transaction(LEAVING, async state => {
+        started(); await held;
+        state.models.push({ ...state.models[0], id: id(1, 50), name: "in flight", createdAt: new Date() });
+      });
+      await began;
+      const freezing = freeze(true);
+      expect(await Promise.race([freezing.then(() => "frozen"), new Promise(resolve => setTimeout(resolve, 300, "waiting"))])).toBe("waiting");
+      release(); await writing;
+      const first = await freezing;
+      expect(first).toEqual({ changed: true, frozenAt: expect.any(Date) });
+      expect(await freeze(true, { reference: "ticket-2" })).toEqual({ changed: false, frozenAt: first.frozenAt });
+
+      await expect(project(LEAVING, "late")).rejects.toMatchObject(refused);
+      await expect(sql`insert into training_rounds(model_id, model_version_hash, protocol_version, privacy) values (${model}, 'x', 'fixture', '{}')`).rejects.toMatchObject(refused);
+      await expect(repo.transaction(LEAVING, async state => { state.models.push({ ...state.models[0], id: id(1, 51), name: "late", createdAt: new Date() }); })).rejects.toMatchObject(refused);
+      // Other changes and the other organisation go on.
+      await sql`update models set name = 'renamed' where id = ${model}`;
+      await sql`insert into memberships(id, organization_id, user_id, role) values (${id(1, 3)}, ${LEAVING}, ${user}, 'owner') on conflict (id) do update set role = excluded.role`;
+      await project(STAYING, "allowed");
+      const guarded = await sql`select tgrelid::regclass::text as name from pg_trigger where tgname = 'gefi_refuse_new_work' order by 1`;
+      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_approved_runs", "domain_award_records", "domain_backtest_inputs", "domain_cash_data_changes", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_dataset_upload_records", "domain_dated_views", "domain_financing_comparisons", "domain_funding_gaps", "domain_funding_records", "domain_grant_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "domain_sponsored_records", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
+      // Access that ended cannot be given back or widened, and can still be narrowed and taken away.
+      await sql`set session_replication_role = replica`; // It was given before the cutoff.
+      await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions, expires_at) values (${LEAVING}, 'before', ${user}, array['runs:read','jobs:read'], '2027-06-01')`;
+      await sql`set session_replication_role = origin`;
+      const grant = (change: string) => sql.unsafe(`update domain_project_grants set ${change} where organization_id = '${LEAVING}' `);
+      for (const change of ["permissions = permissions || 'runs:write'::text", "expires_at = null", "expires_at = '2027-07-01'"]) await expect(grant(change), change).rejects.toMatchObject(refused);
+      for (const change of ["permissions = array['runs:read']", "expires_at = '2027-05-01'", "revoked_at = now()"]) await grant(change);
+      await expect(grant("revoked_at = null")).rejects.toMatchObject(refused);
+      const membership = (change: string) => sql.unsafe(`update memberships set ${change} where organization_id = '${LEAVING}' and user_id = '${user}'`);
+      await expect(membership("role = 'admin'")).rejects.toMatchObject(refused);
+      await sql.begin(async tx => {
+        await tx.unsafe(`update memberships set role = 'removed', removed_at = now() where organization_id = '${LEAVING}' and user_id = '${user}'`);
+        await expect(tx.savepoint(inner => inner.unsafe(`update memberships set role = 'owner', removed_at = null where organization_id = '${LEAVING}' and user_id = '${user}'`))).rejects.toMatchObject(refused);
+        throw new Error("undo");
+      }).catch(error => { if (error.message !== "undo") throw error; });
+
+      // The API's role can neither lift a freeze nor set one.
+      const role = `gefi_freeze_probe_${process.pid}`;
+      await sql.unsafe(`create role ${role}; grant usage on schema public to ${role}; grant select, update on organizations to ${role}`);
+      try {
+        for (const value of [null, "2026-12-25T00:00:00Z"]) await expect(sql.begin(async tx => {
+          await tx`select set_config('gefi.organization_id', ${LEAVING}, true)`;
+          await tx.unsafe(`set local role ${role}`);
+          await tx`update organizations set frozen_at = ${value}`;
+        })).rejects.toMatchObject({ code: "42501", message: "organization_freeze_operator_only" });
+      } finally { await sql.unsafe(`drop owned by ${role}; drop role ${role}`); }
+
+      const { folder } = await leave();
+      expect(read(folder)).toMatchObject({ status: 0, report: { ok: true } });
+      expect(JSON.parse(readFileSync(join(folder, "tables/organizations.jsonl"), "utf8")).frozen_at).toBeTruthy();
+      expect(await freeze(false)).toEqual({ changed: true, frozenAt: null });
+      const events = await sql`select kind, actor_id, payload from audit_events where organization_id = ${LEAVING} and kind like 'organization.fr%' order by sequence`;
+      expect(events.map(row => [row.kind, row.actor_id, row.payload])).toEqual(["organization.frozen", "organization.freeze_lifted"]
+        .map(kind => [kind, user, { reference: "ticket-1", cutoff: first.frozenAt!.toISOString() }]));
+      // The next test counts rows. Versions are append-only, so they are removed without their triggers.
+      await sql.begin(async tx => {
+        await tx`set local session_replication_role = replica`;
+        await tx`delete from model_versions where model_id = ${model}`;
+        await tx`delete from models where organization_id = ${LEAVING}`;
+        await tx`delete from domain_projects where organization_id = ${STAYING}`;
+        await tx`delete from domain_project_grants where organization_id = ${LEAVING}`;
+      });
+    } finally { await repo.close(); }
+  });
+
   it("takes this organisation's row from every table and no other organisation's", async () => {
     await sql.unsafe(`do $$ declare c record; begin
       for c in select conrelid::regclass as t, conname from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace
@@ -159,6 +239,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
           if (type === "jsonb") return tx.json({ mark: `ORG${org}:${table}.${column}` });
           if (type === "_text") return [`ORG${org}:${table}.${column}`];
           if (type === "_uuid") return [id(org, 9)];
+          if (type === "bytea") return Buffer.from("synthetic");
           if (type === "date") return "2999-01-01";
           if (type === "timestamptz") return "2999-01-01T00:00:00Z";
           if (type === "bool") return true;
@@ -171,8 +252,10 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     expect(manifest.tables.filter(row => tables.includes(row.name)).map(row => [row.name, row.rows])).toEqual(tables.map(name => [name, 1]));
     // The seeded dataset terms cannot be read, so nothing is assumed about them.
     const heldBack = (table: string, column: string, name = id(1, 1000 + tables.indexOf(table))) => expect.objectContaining({ table, id: name, column });
-    expect(manifest.withheldValues).toEqual([heldBack("domain_dataset_snapshots", "body"), 
-      heldBack("domain_dataset_upload_objects", "bytes", `${id(1, 9)}/ORG1:domain_dataset_upload_objects.name`), heldBack("domain_dataset_upload_records", "record")]);
+    expect(manifest.withheldValues).toEqual([heldBack("domain_dataset_snapshots", "body"),
+      heldBack("domain_dataset_upload_objects", "bytes", `${id(1, 9)}/ORG1:domain_dataset_upload_objects.name`), heldBack("domain_dataset_upload_records", "record"),
+      // Stored bytes that no receipt refers to: nothing is assumed about them either.
+      heldBack("domain_run_output_objects", "bytes", "ORG1:domain_run_output_objects.key")]);
     const text = everything(folder);
     expect(text).not.toContain("ORG2");
     expect(text).not.toContain(HEX);
@@ -224,6 +307,43 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
   });
 
   // Uses the rows of the test above, whose dataset terms cannot be read.
+  // Copies of the rows of the test above. Only the freeze's own trigger runs, so that each table's other rules do not answer first.
+  it("refuses a record that starts work or gives access after the cutoff, and accepts one that ends it", async () => {
+    const paused = (value: boolean) => ({ kind: "schedule", record: { terms: { paused: value } } });
+    const cases: [string, object[], object[]][] = [
+      ["domain_access_elevations", [{ kind: "requested" }, { kind: "approved" }], [{ kind: "declined" }, { kind: "ended" }]],
+      ["domain_control_records", [{ kind: "grant", outcome: "granted" }, { kind: "request", outcome: "asked" }], [{ kind: "grant", outcome: "revoked" }, { kind: "request", outcome: "withdrawn" }, { kind: "case_step", outcome: "close" }]],
+      ["domain_dataset_upload_records", [{ kind: "grant" }], [{ kind: "completed" }, { kind: "withdrawn" }]],
+      ["domain_dated_views", [{}], []],
+      ["domain_cash_data_changes", [{ kind: "requested" }, { kind: "approved" }], [{ kind: "declined" }, { kind: "ended" }]],
+      ["domain_financing_comparisons", [{ comparison_sha256: "late" }], []],
+      ["domain_grant_records", [{ kind: "entry", record: { decision: "prepare" } }, { kind: "entry", record: {} }], [{ kind: "entry", record: { decision: "dropped" } }, { kind: "entry", record: { decision: "considering" } }, { kind: "profile" }, { kind: "call" }]],
+      ["domain_award_records", [{ kind: "copy" }], [{ kind: "receipt" }, { kind: "expense" }, { kind: "report" }, { kind: "review" }]],
+      ["domain_sponsored_records", [{ kind: "offer" }, { kind: "work", record: { event: { kind: "claim" } } }, { kind: "work", record: {} }, { kind: "amount", record: { kind: "commitment" } }],
+        [{ kind: "work", record: { event: { kind: "submit" } } }, { kind: "work", record: { event: { kind: "decide" } } }, { kind: "work", record: { event: { kind: "withdraw" } } }, { kind: "amount", record: { kind: "receipt" } }]],
+      ["domain_funding_gaps", [{}], []],
+      ["domain_funding_records", [{ kind: "package" }], [{ kind: "withdrawal" }, { kind: "obligation" }]],
+      ["domain_report_records", [{ kind: "issue" }, { kind: "copy" }, { kind: "occurrence" }, { kind: "copy_review", outcome: "approve" }, paused(false), { kind: "schedule", record: null }],
+        [{ kind: "copy_review", outcome: "reject" }, { kind: "revocation" }, { kind: "withdrawal" }, paused(true)]],
+    ];
+    await expect(sql.begin(async tx => {
+      const insert = (table: string, change: object, organization: string) => tx.savepoint(async inner => {
+        const fresh = { id: crypto.randomUUID(), sequence: 99, idempotency_key: "late", elevation_id: crypto.randomUUID(), upload_id: crypto.randomUUID(), copy_id: crypto.randomUUID(), calculation_sha256: "late", outcome: "late" };
+        const rows = await inner.unsafe(`insert into ${table} select (jsonb_populate_record(t, $1::text::jsonb)).* from ${table} t where organization_id = $2 limit 1 returning id`, [JSON.stringify({ ...fresh, ...change }), organization]);
+        expect(rows).toHaveLength(1);
+        await inner.unsafe(`delete from ${table} where id = $1`, [fresh.id]);
+      });
+      for (const [table] of cases) await tx.unsafe(`alter table ${table} disable trigger all; alter table ${table} enable trigger gefi_refuse_new_work`);
+      await tx`update organizations set frozen_at = now() where id = ${LEAVING}`;
+      for (const [table, refused, accepted] of cases) {
+        for (const change of refused) await expect(insert(table, change, LEAVING), `${table} ${JSON.stringify(change)}`).rejects.toMatchObject({ code: "GF001", message: "organization_frozen" });
+        for (const change of accepted) await insert(table, change, LEAVING);
+        for (const change of refused) await insert(table, change, STAYING);
+      }
+      throw new Error("undo");
+    })).rejects.toThrow("undo");
+  });
+
   it("holds back every record that can repeat a figure whose data may not leave", async () => {
     const quoting = [["domain_report_records", "record"], ["domain_funding_records", "record"], ["domain_funding_gaps", "result"]] as const;
     await sql.begin(async tx => {
@@ -250,4 +370,17 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     expect(manifest.withheldValues.filter(value => value.table.startsWith("domain_dataset_upload"))).toEqual([]);
     expect(everything(folder)).toContain(HEX);
   });
+
+  it("holds back a value in more rows than one read of the cursor", async () => {
+    // More rows than one read of the cursor, each with a value to hold back.
+    await sql.begin(async tx => {
+      await tx`set local session_replication_role = replica`;
+      await tx`insert into domain_dataset_snapshots select (jsonb_populate_record(s, jsonb_build_object('id', 'copy-' || n, 'snapshot_digest', 'copy-' || n))).*
+        from domain_dataset_snapshots s, generate_series(1, 600) n where organization_id = ${LEAVING}`;
+    });
+    const large = await leave();
+    expect(large.manifest.withheldValues.filter(row => row.table === "domain_dataset_snapshots")).toHaveLength(601);
+    const rows = readFileSync(join(large.folder, "tables/domain_dataset_snapshots.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line) as object);
+    expect([rows.length, rows.filter(row => "body" in row).length]).toEqual([601, 0]);
+  }, 30_000);
 });

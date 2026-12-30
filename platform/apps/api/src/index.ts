@@ -1,4 +1,5 @@
 import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
+import { registerModelUseRoutes } from "./model-use-routes.js";
 import { type BacktestOptions, registerBacktestRoutes } from "./backtest-routes.js";
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
@@ -14,6 +15,7 @@ import { registerMemberRoutes } from "./member-routes.js";
 import { isPersonalRoute, registerPersonalRoutes } from "./personal/routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerJobRoutes } from "./job-routes.js";
+import { AGENT_PATH, RECEIPT_KIND, registerAgentRoutes, usageOf } from "./agent-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import type { RuntimeMode } from "./runtime-config.js";
 import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
@@ -21,8 +23,11 @@ import { registerCashRoutes } from "./cash-routes.js";
 import { registerReportRoutes } from "./report-routes.js";
 import { registerControlRoutes } from "./control-routes.js";
 import { registerFundingRoutes } from "./funding-routes.js";
+import { registerQuestionRoutes } from "./question-routes.js";
 import { registerAuditExportRoutes } from "./audit-export-routes.js";
 import { registerDatasetUploadRoutes } from "./dataset-upload-routes.js";
+import { registerCashDataRoutes } from "./cash-data.js";
+import { registerDatasetSetupRoutes } from "./dataset-setup.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import type { ValuationProducers } from "./valuation-producer.js";
@@ -34,7 +39,7 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { receiveBody } from "./request-body.js";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isFundingRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles, isBacktestRoute } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isValuationHistoryRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isBacktestRoute, isModelUseRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isCashDataRoute, isDatasetSetupRoute, isFundingRoute, isQuestionRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles } from "./authorization.js";
 import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
@@ -45,7 +50,7 @@ import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION }
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { appendAuditEvent } from "@gefi/audit-events";
-import { databaseBusy, memoryRepository, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
+import { databaseBusy, memoryRepository, type Admission, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
   createBudget,
@@ -122,8 +127,9 @@ export function createApp(
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
+  const allowedOrigins = ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"];
   app.use("*", cors({
-    origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"],
+    origin: allowedOrigins,
     exposeHeaders: ["ETag", "X-Content-SHA256"],
   }));
   app.use("/v1/federation/*",bodyLimit({maxSize:16*1024,onError:c=>c.json({error:"federation_payload_too_large"},413)}));
@@ -165,7 +171,11 @@ export function createApp(
       if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
       if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
-      await repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!(tenantId, async (store: MemoryStore, provision?: ProvisionInvitedUser) => {
+      const { readAs } = repository, reader = subject;
+      const unitOfWork: (tenantId: string | null, work: (store: MemoryStore, provision?: ProvisionInvitedUser) => Promise<void>, admission?: Admission) => Promise<void> =
+        reader !== null && readAs && isValuationHistoryRoute(c.req.method, c.req.path) ? (id, work, admission) => readAs(id, reader, state => work(state), admission)
+          : repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!;
+      await unitOfWork(tenantId, async (store, provision) => {
         // The caller left while waiting for the lock and will never read an answer, so a retry must find nothing done.
         if (c.req.raw.signal.aborted) { c.res = c.json({ error: "client_closed_request" }, 499 as 408); throw new RequestRollback(); }
         if (joins && identity) {
@@ -188,14 +198,15 @@ export function createApp(
         c.set("principal", principal);
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         if (staging) requirePilotNotice(store, c.req);
+        if (c.req.path === AGENT_PATH) { delegated = true; return; } // It opens no transaction of its own: each tool call does.
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isBacktestRoute(c.req.method,c.req.path)||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||spendRouteRoles(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isBacktestRoute(c.req.method,c.req.path)||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelUseRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||spendRouteRoles(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isQuestionRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isCashDataRoute(c.req.method,c.req.path)||isDatasetSetupRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
         if (c.res.status >= 400) throw new RequestRollback();
-      });
+      }, { signal: c.req.raw.signal });
       // This route owns its phase transactions, including durable failure history.
       if(delegated)await next();
     } catch (error) {
@@ -205,6 +216,7 @@ export function createApp(
         return;
       }
       const code = (error as { code?: string }).code;
+      if (code === "GF001") { c.res = c.json({ error: "organization_frozen" }, 409); return; } // #1518: migration 0079
       if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
@@ -249,6 +261,18 @@ export function createApp(
 
   registerBrowserSessionRoutes(app);
   registerPilotNoticeRoutes(app, staging);
+  // Each agent tool call leaves one receipt, visible only to its caller (subject type tool_call), with digests and no content.
+  registerAgentRoutes(app, { enabled: security?.mode === "authenticated" && security.agents === true, allowedOrigins,
+    record: async (principal, receipt) => {
+      const id = randomUUID();
+      await repository.transaction(tenantId, async store => {
+        appendAuditEvent(store, { id, organizationId: principal.organizationId, actorId: principal.userId, kind: RECEIPT_KIND, subjectType: "tool_call", subjectId: id, payload: receipt });
+      });
+      return id;
+    },
+    usage: (principal, since) => repository.transaction(tenantId, async store => usageOf(store.auditEvents, principal, since)),
+    ...(security?.mode === "authenticated" && security.agentBudget && { budget: security.agentBudget }),
+    ...(security?.mode === "authenticated" && security.agentClock && { now: security.agentClock }) });
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {
@@ -415,10 +439,14 @@ export function createApp(
   registerReportRoutes(app, repository, tenantId, cash);
   registerControlRoutes(app, repository, tenantId);
   registerFundingRoutes(app, repository, tenantId);
+  registerQuestionRoutes(app, repository, tenantId, cash);
   registerDatasetUploadRoutes(app, repository, tenantId);
+  registerCashDataRoutes(app, repository, tenantId);
+  registerDatasetSetupRoutes(app, repository, tenantId);
   registerAuditExportRoutes(app, repository, tenantId);
   registerProjectModelRoutes(app, repository, cash, bundles, valuations);
   registerModelVersionRoutes(app, repository, valuations);
+  registerModelUseRoutes(app, repository);
   registerBacktestRoutes(app, repository, backtests);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);

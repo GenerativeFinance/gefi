@@ -83,6 +83,39 @@ describe.skipIf(!url)("uploaded files in quarantine on PostgreSQL", () => {
     expect(audit).not.toMatch(/Acme|1,250|INV-1/);
   });
 
+  it("keeps an unfinished file in its uploader's unfinished work until its totals were compared or its time ran out", async () => {
+    const bytes = ledger("unfinished"), id = await open(bytes), late = await open(ledger("too-late"));
+    const mine = async (person: Person = "uploader") => (await call(person, "GET", "/v1/open-work")).body.unfinished.filter((row: { id: string }) => [id, late].includes(row.id));
+    const item = (reason: string, which = id) => ({ kind: "file", id: which, projectId: PROJECT, reason });
+    expect(await mine()).toEqual([item("not_sent"), item("not_sent", late)]);
+    for (const person of ["colleague", "controller", "analyst"] as const) expect(await mine(person), person).toEqual([]);
+    expect((await step("uploader", late, "withdrawal", { reason: "Wrong file" })).status).toBeLessThan(300);
+    expect((await part("uploader", id, 1, bytes)).status).toBe(201);
+    expect(await mine()).toEqual([item("not_sent")]);
+    expect((await step("uploader", id, "completion")).body.state).toBe("queued");
+    expect(await mine()).toEqual([item("not_checked")]);
+    expect((await step("uploader", id, "checks", { profile, control })).body.state).toBe("reconciled");
+    expect(await mine()).toEqual([]);
+    expect((await step("uploader", id, "withdrawal", { reason: "Only a test" })).status).toBeLessThan(300);
+  });
+
+  it("gives a refused or rejected file back to its uploader until a corrected one names it", async () => {
+    const mine = async (id: string) => (await call("uploader", "GET", "/v1/open-work")).body.unfinished.filter((row: { id: string }) => row.id === id).map((row: { reason: string }) => row.reason);
+    const refused = await queue(ledger("unread", ["E1,invoice,2026-01-05,=NOTE,INV-1,USD,1.00,"]));
+    expect((await step("uploader", refused, "checks", { profile, control })).body.state).toBe("refused");
+    expect(await mine(refused)).toEqual(["to_correct"]);
+    const bytes = ledger("sent-back"), rejected = await reconcile(bytes);
+    expect(await mine(rejected)).toEqual([]);
+    expect((await step("controller", rejected, "reviews", { decision: "reject", sha256: sha(bytes), reason: "Wrong month" })).body.state).toBe("rejected");
+    expect(await mine(rejected)).toEqual(["sent_back"]);
+    // The correction answers it. Once that is taken back, the first file needs one again.
+    const next = await open(ledger("sent-back-2"), { corrects: { uploadId: rejected, reason: "Right month" } });
+    expect(await mine(rejected)).toEqual([]); expect(await mine(next)).toEqual(["not_sent"]);
+    expect((await step("uploader", next, "withdrawal", { reason: "Wrong again" })).status).toBeLessThan(300);
+    expect(await mine(rejected)).toEqual(["sent_back"]); expect(await mine(next)).toEqual([]);
+    for (const id of [refused, rejected]) { expect((await step("uploader", id, "withdrawal", { reason: "Not needed" })).status).toBeLessThan(300); expect(await mine(id)).toEqual([]); }
+  });
+
   it("records refusals and exceptions, and resolves an exception only with a corrected file that names it", async () => {
     const formula = await queue(ledger("formula", ["E1,invoice,2026-01-05,=NOTE,INV-1,USD,1.00,"]));
     expect((await step("uploader", formula, "checks", { profile, control })).body).toMatchObject({ state: "refused", check: { refused: { code: "FORMULA_REFUSED", where: "row 2" }, totals: null } });
@@ -194,6 +227,26 @@ describe.skipIf(!url)("uploaded files in quarantine on PostgreSQL", () => {
     expect((await part("uploader", id, 65, other)).body).toEqual({ error: "upload_part_invalid" });
     expect((await part("uploader", id, 2, new Uint8Array(256_001))).status).toBe(413);
     for (const who of ["analyst", "outsider"] as const) expect((await call(who, "POST", uploads, grantFor(bytes))).status).toBe(404);
+  });
+
+  // Today's behaviour, recorded for #2331. The pilot rule for files is a proposal until the owner has reviewed it.
+  it("takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project", async () => {
+    const usual = app; app = createApp(repository, ORG, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "staging");
+    try {
+      expect(await call("uploader", "POST", `/v1/projects/${PROJECT}/model-registry/x/runs`, {})).toEqual({ status: 403, body: { error: "pilot_notice_not_acknowledged" } });
+      const bytes = ledger("no-notice"), id = await open(bytes);
+      expect((await part("uploader", id, 1, bytes.slice(0, 100))).status).toBe(201);
+      // Between two parts: the same upload under another project, and a member whose account was disabled. Neither stores anything.
+      const before = await objects(id);
+      expect((await call("uploader", "POST", `/v1/projects/elsewhere/dataset-uploads/${id}/parts/2`, bytes.slice(100), null)).status).toBe(404);
+      await admin`update users set disabled_at = now() where id = ${personId("uploader")}`;
+      try { expect(await part("uploader", id, 2, bytes.slice(100))).toEqual({ status: 403, body: { error: "membership_required" } }); }
+      finally { await admin`update users set disabled_at = null where id = ${personId("uploader")}`; }
+      expect(await objects(id)).toEqual(before);
+      expect((await part("uploader", id, 2, bytes.slice(100))).status).toBe(201);
+      expect((await step("uploader", id, "completion")).body.state).toBe("queued");
+      expect((await objects(id)).length).toBeGreaterThan(0);
+    } finally { app = usual; }
   });
 
   it("keeps the other organisation out and refuses writes that skip the service", async () => {

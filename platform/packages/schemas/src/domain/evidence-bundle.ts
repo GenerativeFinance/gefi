@@ -4,6 +4,7 @@ import { GFM_SCOPE } from "./admission-bundle";
 import { ExperimentPlan, ExperimentResult, evaluate } from "./evidence";
 import { Attempt, OutputReceipt, verifyManifest } from "./manifests";
 import type { ReplayReceipt } from "./replay";
+import { ResearchProtocol } from "./research-protocol";
 
 /**
  * The evidence bundle (#1262 PR 2): one object that gathers a run's records under a digest and says which of the twelve
@@ -203,8 +204,11 @@ export async function buildEvidenceBundle(records: EvidenceRecords): Promise<Evi
 async function readProtocol(bytes: Uint8Array, parameters: Record<string, unknown>) {
   const sha256 = await bytesDigest(bytes);
   if (sha256 !== parameters.protocolSha256) fail("protocol_digest");
-  const parsed = z.object({ experimentId: Id, informationCutoff: z.string().min(1), dataSplit: z.json(), baseline: z.json() })
-    .parse(JSON.parse(new TextDecoder().decode(bytes)));
+  const document: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  // Protocols registered since #1268, and later versions of earlier ones, are closed research protocols.
+  const closed = ResearchProtocol.safeParse(document).data;
+  const parsed = closed ? { experimentId: closed.experimentId, baseline: closed.baselines }
+    : z.object({ experimentId: Id, informationCutoff: z.string().min(1), dataSplit: z.json(), baseline: z.json() }).parse(document);
   return { ref: { kind: "protocol" as const, id: parsed.experimentId, sha256 }, baseline: parsed.baseline };
 }
 

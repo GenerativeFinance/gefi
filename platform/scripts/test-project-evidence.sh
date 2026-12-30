@@ -27,7 +27,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Six suites accept only 127.0.0.1, so the server listens there, with a password made for this run.
+# Seven suites accept only 127.0.0.1, so the server listens there, with a password made for this run.
 password=$("$TEST_PROJECT_EVIDENCE_PYTHON" -c 'import secrets; print(secrets.token_hex(16))')
 (umask 077; printf '%s\n' "$password" > "$fixture/password")
 "$pg_bin/initdb" -D "$fixture/data" -U gefi --auth-local=trust --auth-host=scram-sha-256 --pwfile="$fixture/password" >/dev/null
@@ -42,7 +42,7 @@ database() {
 
 export TEST_BASEL_PROJECT_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_CREDIT_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
   TEST_DEBT_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_FUND_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
-  TEST_LIQUIDITY_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_RENEWABLE_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
+  TEST_LIQUIDITY_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_REGISTERED_MODEL_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_RENEWABLE_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
   TEST_RESERVING_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_SECURITIZATION_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON"
 
 failed=0
@@ -54,10 +54,14 @@ url=$(database gefi_debt_runtime_boundary_test)
 TEST_DEBT_DATABASE_URL=$url run_suite postgres-debt-runtime-boundary tests/debt-runtime-boundary.test.ts || failed=1
 url=$(database gefi_ecl_project_readback_test)
 TEST_ECL_PROJECT_READBACK_URL=$url run_suite postgres-ecl-project-readback tests/ecl-project-readback.test.ts || failed=1
+url=$(database gefi_experiment_history_test)
+TEST_EXPERIMENT_HISTORY_URL=$url run_suite postgres-experiment-history tests/experiment-history.test.ts || failed=1
 url=$(database gefi_fund_cash_runs_test)
 TEST_FUND_DATABASE_URL=$url run_suite postgres-fund-cash tests/fund-cash-runs.test.ts || failed=1
 url=$(database gefi_liquidity_project_execution_test)
 TEST_LIQUIDITY_PROJECT_EXECUTION_URL=$url run_suite postgres-liquidity-project-execution tests/liquidity-project-execution.test.ts || failed=1
+url=$(database gefi_registered_model_runs_test)
+TEST_REGISTERED_MODEL_RUNS_URL=$url run_suite postgres-registered-model-runs tests/registered-model-runs.test.ts || failed=1
 url=$(database gefi_renewable_run_boundary_test)
 TEST_RENEWABLE_DATABASE_URL=$url run_suite postgres-renewable-run-boundary tests/renewable-run-boundary.test.ts || failed=1
 url=$(database gefi_reserving_evidence_test)

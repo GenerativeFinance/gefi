@@ -4,7 +4,7 @@ import { Digest, Id } from "@gefi/schemas/domain/common";
 import { DataPolicy, DataUse } from "@gefi/schemas/domain/datasets";
 import type { AppEnv } from "./index.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
-import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
+import { createExperimentEvidenceRepository, ExperimentHistoryQuery } from "./experiment-evidence.js";
 import { createProvisionedDatasetRepository, currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 import { scopedDomainId } from "./domain-access.js";
@@ -138,7 +138,9 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
     }
   });
 
-  app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async c => {
+  app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async (c, next) => {
+    // Jobs have their own routes, and some are registered after this one.
+    if (c.req.param("resource") === "jobs") return next();
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "project_evidence_unavailable" }, 503);
     c.header("Cache-Control", "private, no-store");
@@ -179,7 +181,12 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
           artifactSha256: receipt.artifact.sha256, ...runWarnings(bytes, receipt.artifact.mediaType) });
       }
       if (resource === "evidence" && !view) return c.json(await evidence.get(scope, id));
-      if (resource === "experiments" && !view) return c.json({ results: await evidence.history(scope, id) });
+      if (resource === "experiments" && !view) {
+        // Without a query the answer stays what it was before #2313: the whole history in one list.
+        if (Object.keys(c.req.query()).length === 0) return c.json({ results: await evidence.history(scope, id) });
+        const query = ExperimentHistoryQuery.safeParse(c.req.query());
+        return query.success ? c.json(await evidence.historyPage(scope, id, query.data)) : c.json({ error: "invalid_experiment_query" }, 400);
+      }
       if (resource === "evidence" && view === "publication") {
         return c.json(await evidence.publication(scope, id, async (state, actor, manifest) =>
           await currentCashManifestPolicy(state, actor, manifest) &&

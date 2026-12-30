@@ -39,11 +39,13 @@ POSTGRES_FIXTURES = {
         "postgres-tenant-exit": "tests/tenant-exit.test.ts",
         "postgres-project-administration": "tests/project-administration.test.ts",
         "postgres-access-review": "tests/access-review.test.ts",
+        "postgres-agent-interface": "tests/agent-interface.test.ts",
         "postgres-access-elevations": "tests/access-elevations.test.ts",
         "postgres-member-administration": "tests/member-administration.test.ts",
         "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
+        "postgres-calculation-jobs": "tests/calculation-jobs.test.ts",
         "postgres-recovery-checkpoint": "tests/recovery-checkpoint.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
@@ -78,6 +80,7 @@ POSTGRES_FIXTURES = {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
         "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
         "postgres-database-load": "tests/database-load.test.ts",
+        "postgres-valuation-history": "tests/valuation-history.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -104,6 +107,8 @@ POSTGRES_FIXTURES = {
         "postgres-funding-records": "tests/funding-records.test.ts",
         "postgres-funding-records-restart": "tests/funding-records-restart.test.ts",
         "postgres-funding-routes": "tests/funding-routes.test.ts",
+        "postgres-award-accounts": "tests/award-accounts.test.ts",
+        "postgres-sponsored-work": "tests/sponsored-work.test.ts",
     },
     # #1551-#1553, #1556: stored institutional reports from real cash runs, then a dump restored into a new database.
     "test-institutional-reports.sh": {
@@ -111,7 +116,12 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
         "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
         "postgres-access-changes": "tests/access-changes.test.ts",
+        "postgres-cash-data": "tests/cash-data.test.ts",
+        "postgres-dataset-setup": "tests/dataset-setup.test.ts",
+        "postgres-withheld-figures": "tests/withheld-figures.test.ts",
         "postgres-funding-gaps": "tests/funding-gaps.test.ts",
+        "postgres-project-questions": "tests/project-questions.test.ts",
+        "postgres-grant-shortlist": "tests/grant-shortlist.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
@@ -176,8 +186,10 @@ POSTGRES_FIXTURES = {
         "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
         "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
         "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
+        "postgres-experiment-history": "tests/experiment-history.test.ts",
         "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
         "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-registered-model-runs": "tests/registered-model-runs.test.ts",
         "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
         "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
         "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
@@ -262,7 +274,39 @@ POSTGRES_LIVE_CASES = {
         "agrees with Python on generated schedules, and on which ones it refuses",
         "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
         "lets a funding package cite only a gap that GeFi calculated",
+        "compares ways to close a gap from its stored figures, and shows them only while the gap may be shown",
         "stops reading a gap when a review, the source bytes or the data right changes",
+    )),
+    "postgres-award-accounts": tuple("award accounts on PostgreSQL " + case for case in (
+        "gives the same bytes as the Python reference, and refuses the same records",
+        "shows what is outstanding and unspent for USD 100,000, with USD 40,000 received and USD 15,000 spent",
+        "splits one cost between awards but never charges it twice, and books one transfer once",
+        "keeps an approved report for its known recipient when an invoice is corrected, and asks for a new review",
+        "names what is left of each award before a day, for the opening balance of a funding need",
+        "stops counting a cost whose document may no longer be used, and names an overdue milestone",
+        "stops an award's books when the funder changes the terms, until the new terms are entered",
+        "keeps the books from others, and refuses writes that skip the service",
+        "stops when a stored version was altered",
+    )),
+    "postgres-sponsored-work": tuple("sponsored work on PostgreSQL " + case for case in (
+        "saves exactly the previewed terms in the chosen project, and one of two edits at the same time",
+        "shows an offer only to the people it names",
+        "gives an exclusive task to one of two claims at the same time, and a competition to both",
+        "keeps the deliverable, the conflict and every reason through rejection, dispute and acceptance",
+        "does not qualify a model, start one or pay anybody when work is accepted",
+        "keeps what was asked, promised and received apart, by currency",
+        "answers somebody who lost access with nothing, and lets the sponsor go on without them",
+        "refuses writes that skip the service, and keeps other institutions out",
+        "stops when a stored step was altered",
+    )),
+    "postgres-grant-shortlist": tuple("private grant shortlist on PostgreSQL " + case for case in (
+        "compares the calls a person read with the project's own facts, by deadline",
+        "agrees with the Python reference on the four conditions they share",
+        "lets a person prepare only for an open call without an unmet condition",
+        "marks a decision as outdated when the notice or the project's facts change",
+        "keeps the list from other projects and institutions, and refuses writes that skip the service",
+        "sets each call beside the stored gap, until the data behind the gap may not be used",
+        "stops when a stored version was altered",
     )),
     "postgres-audit-exports": tuple("audit exports on PostgreSQL " + case for case in (
         "exports 251 events once each while new ones arrive, and a saved copy verifies on its own",
@@ -270,6 +314,7 @@ POSTGRES_LIVE_CASES = {
         "asks for the grant again at every page and records each refused attempt",
         "keeps a protected record out, and closes an export that already contained it",
         "shows a changed, missing or reordered source event instead of serving a different page",
+        "limits an auditor to one project, and leaves out what names no project or another one",
         "lets only an owner or admin decide, never for themselves, and shows an auditor only their own",
         "keeps the other organization out, and the database refuses what the service would",
     )),
@@ -284,6 +329,7 @@ POSTGRES_LIVE_CASES = {
         "deletes a file while it is queued, and an admitted file's snapshot can no longer be used",
         "asks for the right again at every step, so a revoked or expired right stops later access",
         "refuses an unregistered source, a wrong schema, other content, bad input and a reused key",
+        "takes a whole file in staging from someone who never accepted the synthetic-data notice, and still checks the member and the project",
         "keeps the other organisation out and refuses writes that skip the service",
     )),
     "postgres-dataset-uploads-restart": (
@@ -361,6 +407,41 @@ POSTGRES_LIVE_CASES = {
         "refuses the last owner, a stronger role, a stranger and an incomplete request",
         "is held to the same rules by the database, and a receipt cannot be changed",
     )),
+    "postgres-cash-data": tuple("files a cash model may use on PostgreSQL " + case for case in (
+        "calculates nothing until a second person has allowed the file, and one person cannot do both",
+        "keeps last month's report released when next month's file replaces the file, and calculates on the new one",
+        "ends the use at once, withholds every result, and does not bring back what ended when files are allowed again",
+        "refuses a request that no longer holds: a withdrawn file, a lapsed request, a requester who lost access, a wrong currency",
+        "lets only somebody other than the file's sender decide, whoever asked",
+        "tells nobody outside the project, or in another institution, that anything is here",
+        "is held to the same rules by the database, keeps its history, and names every step without its words",
+    )),
+    "postgres-project-questions": tuple("questions about results and applications on PostgreSQL " + case for case in (
+        "keeps an approval of a cash result back until somebody else answers the question about an assumption",
+        "stops an application until a question is answered, and asks it again of a corrected version with both amounts",
+        "lists open questions by due date without their text, and drops them when the person or the data loses access",
+        "answers only people with a part in the project, and takes only questions that can be answered",
+        "keeps the record: a changed row stops the approval, and nobody rewrites, skips or forges a step",
+    )),
+    "postgres-withheld-figures": tuple("every request that shows a figure of one result " + case for case in (
+        "answers every request while the permission holds, and names the ones that show a figure",
+        "withholds every figure while the model is recalled",
+        "withholds every figure once the permission has expired",
+        "answers a person whose access was revoked with nothing, and the others as before",
+        "answers a person whose access has expired with nothing, and the others as before",
+        "stops everything that leaves the project, or that rests on the review, when a reviewer leaves",
+        "withholds every figure for good when the provider withdraws the data",
+    )),
+    "postgres-dataset-setup": tuple("an institution's own dataset on PostgreSQL " + case for case in (
+        "lets the project's manager say who may send files, and nobody else",
+        "creates a dataset once, with terms no wider than the source allows",
+        "carries a file from that dataset to a calculated result without an operator",
+        "withholds earlier results as soon as the terms change, and stops new files when they end",
+        "stops a person from sending as soon as they are no longer named, or may no longer write",
+        "ends the right to send with the access it rests on, and does not bring it back",
+        "follows new terms and a withdrawn file at once when it says what may be done",
+        "answers nobody outside the project, writes nothing in another institution, and names every step",
+    )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
         "calculates on authorized data, and a report waits for its reviewers",
         "gives a second institution, where the same people work, a report of its own",
@@ -386,6 +467,8 @@ POSTGRES_LIVE_CASES = {
         "turns a failed test into a case that closes only after an independent retest",
         "reopens the case and the test when the policy changes, and still shows the earlier days",
         "shows a restricted auditor only the granted entities and stops when the grant ends",
+        "asks a person for evidence by a day, takes the answer from the file, and waits again when it is taken back",
+        "gives each reader a file of exactly what they may see, and records that it was made",
         "writes a retried request once across two processes and refuses a reused key",
         "refuses a direct writer who skips the rules, edits history or reaches another organization",
         "lets only the operator role delete content, and keeps every digest",
@@ -428,9 +511,11 @@ POSTGRES_LIVE_CASES = {
         "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
         "reinstates only after remediation, new evidence and a separate validator",
         "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "starts no new run of a version that the register has suspended, or whose approved uses have all lapsed",
         "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
+        "carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
     )),
     "postgres-model-use-restart": (
@@ -448,8 +533,15 @@ POSTGRES_LIVE_CASES = {
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
         "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
+    "postgres-registered-model-runs": tuple(
+        f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
+            "GF-M02", "GF-M03", "GF-M04", "GF-M05", "GF-M07", "GF-M08", "GF-M09", "GF-M13", "GF-M14", "GF-M21", "GF-M22", "GF-M23", "GF-M28", "GF-M29", "GF-M30", "GF-M33", "GF-M34", "GF-M35", "GF-M36", "GF-M37", "GF-M40", "GF-M41", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47", "GF-M49", "GF-M50", "GF-M53", "GF-M55", "GF-M57", "GF-M58", "GF-M60", "GF-M61", "GF-M65", "GF-M70", "GF-M73", "GF-M75", "GF-M83", "GF-M86", "GF-M89", "GF-M90")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
+    ),
+    "postgres-experiment-history": (
+        "experiment history against PostgreSQL pages one experiment's results in a stable order, keeps projects apart and "
+        "stops when access ends",
     ),
     "postgres-fund-cash": (
         "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
@@ -854,7 +946,15 @@ def postgres_counts(phases):
     return counts(len(phases[0]), passed, failed, skipped)
 
 
+# Runs beside the other database scripts: it takes about as long as all of them together. On a slow hosted runner it needed
+# 9 min 53 s of the usual 10 minutes, so it has 15. The lane's own limit in the workflow is unchanged.
+POSTGRES_LONGEST = "test-persistence.sh"
+
+
 def postgres_checks():
+    """Run every database script, the longest beside the rest, and report the checks in the registry's order.
+
+    Each script starts its own server and database, and only the longest uses fixed API ports, so two never share state."""
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
@@ -865,9 +965,10 @@ def postgres_checks():
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
         env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
-        checks = []
-        for script, suites in POSTGRES_FIXTURES.items():
-            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+
+        def fixture(script):
+            checks, suites = [], POSTGRES_FIXTURES[script]
+            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=900 if script == POSTGRES_LONGEST else 600)
             # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
             # first error once, and tell a suite that passed its own tests from one that never ran.
             shared = failures.from_output(output) if code != 0 else None
@@ -903,7 +1004,13 @@ def postgres_checks():
                     else:
                         explain(check)
                 checks.append(check)
-        return checks
+            return checks
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            longest = pool.submit(fixture, POSTGRES_LONGEST)
+            found = {script: fixture(script) for script in POSTGRES_FIXTURES if script != POSTGRES_LONGEST}
+            found[POSTGRES_LONGEST] = longest.result()
+        return [check for script in POSTGRES_FIXTURES for check in found[script]]
 
 
 def typescript():
@@ -976,16 +1083,22 @@ def typescript():
     return write_report("typescript", checks)
 
 
+# Processes of the Python lane that run at once, over all its suites: one for each core of a hosted runner.
+PYTHON_PROCESS_LIMIT = 4
+PYTHON_PROCESSES = threading.BoundedSemaphore(PYTHON_PROCESS_LIMIT)
+
+
 def run_python_suite(folder, pattern, extra_paths=(), exclude=(), each=(), python=None, log=None):
     if each:
-        # Every file that a pattern in `each` names is its own process with its own time limit, three at a time. The other files
-        # are dealt out over eight more. The counts are the sums, and a part that collected nothing empties the whole suite.
+        # Every file that a pattern in `each` names is its own process with its own time limit. The other files are dealt
+        # out over eight more. The named files are the slowest, so they start first: one that starts last runs alone at the end.
+        # The counts are the sums, and a part that collected nothing empties the whole suite.
         names = sorted(path.name for path in folder.glob(pattern))
         own = [name for name in names if any(fnmatch.fnmatch(name, one) for one in each)]
         rest = [name for name in names if name not in own and not any(fnmatch.fnmatch(name, one) for one in exclude)]
-        files = [part for part in (*(rest[start::8] for start in range(8)), *([name] for name in own)) if part]
+        files = [part for part in (*([name] for name in own), *(rest[start::8] for start in range(8))) if part]
         logs = [[] for _ in files]
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=PYTHON_PROCESS_LIMIT) as pool:
             parts = list(pool.map(lambda part, lines: run_python_suite(folder, pattern, extra_paths, [name for name in names if name not in part], python=python, log=lines),
                                   files, logs))
         if log is not None:
@@ -1018,8 +1131,9 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
-                                *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        with PYTHON_PROCESSES:  # The time limit starts when the process does, not while it waits for its turn.
+            code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
+                                    *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         if log is not None:
             log.append(output)
         try:
@@ -1031,7 +1145,9 @@ sys.exit(0 if result.wasSuccessful() else 1)
 
 def python_tests():
     groups = (
-        ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
+        # In one process these took 578 s of the 600 s a process may take, on a slow hosted runner. The three named are the slowest.
+        ("python-ci-tests", ROOT / "ci/tests", "test_*.py", (), (),
+         ("test_import_closure_ratchet.py", "test_pages_smoke.py", "test_merge_applicability.py")),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
@@ -1124,9 +1240,9 @@ def python_tests():
             return {"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"}
         return suite(name, folder, "test_*.py", paths, python=python)
 
-    # Each suite is its own process, so two run at a time. One after the other they took 8 to 14 minutes, and on a slow
-    # runner the job was cancelled at its limit after every suite had passed. The evaluation suite alone is about half
-    # of the total, so more than two at a time saves nothing. The report keeps the order of the tables above.
+    # Two suites run at a time, and a suite in parts runs several processes. One after the other the suites took 8 to 14 minutes,
+    # and on a slow runner the job was cancelled at its limit after every suite had passed. PYTHON_PROCESSES keeps the total to
+    # the runner's cores. The report keeps the order of the tables above.
     with ThreadPoolExecutor(max_workers=2) as pool:
         ordinary, separate = pool.map(group, groups), pool.map(pinned_group, pinned)
         checks = [*ordinary, *separate]

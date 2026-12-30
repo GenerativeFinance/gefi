@@ -20,7 +20,7 @@ import { valuationExecution } from "./valuation-runs.js";
  */
 export type ReviewSubject = { kind: SubjectKind; id: string };
 /** Reads the registered protocol of a GF-M experiment from the served checkout. */
-export type ReadProtocol = (experimentId: string) => Promise<Uint8Array | undefined>;
+export type ReadProtocol = (experimentId: string, sha256: string) => Promise<Uint8Array | undefined>;
 
 const reason = z.string().trim().min(1).max(2048);
 const ReviewRequest = z.object({
@@ -88,7 +88,7 @@ async function evidenceOf(state: MemoryStore, scope: Scope, subject: ReviewSubje
 async function protocolOf(state: MemoryStore, scope: Scope, subject: ReviewSubject, parameters: Record<string, unknown>, readProtocol?: ReadProtocol) {
   const kept = state.evidenceReviews.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
     row.subjectKind === subject.kind && row.subjectId === subject.id && row.protocol !== null)?.protocol;
-  const bytes = kept != null ? new Uint8Array(Buffer.from(kept)) : await readProtocol?.(String(parameters.experimentId));
+  const bytes = kept != null ? new Uint8Array(Buffer.from(kept)) : await readProtocol?.(String(parameters.experimentId), String(parameters.protocolSha256));
   if (!bytes || await bytesDigest(bytes) !== parameters.protocolSha256) throw new Error("evidence_protocol_unavailable");
   return bytes;
 }

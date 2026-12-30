@@ -4,8 +4,8 @@
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { CashReviewDecisionRow, CashReviewRow, CashRunRow, MemoryStore, ReportRecordRow } from "@gefi/db";
-import { canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
-import { approvalBlockers, emptyHandoffs, HandoffEvent, inbox, recordHandoff, type HandoffLog, type InboxItem, type Visibility } from "@gefi/schemas/domain/project-handoffs";
+import { bytesDigest, canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
+import { approvalBlockers, emptyHandoffs, HandoffEvent, inbox, recordHandoff, replayHandoffs, type HandoffLog, type InboxItem, type Visibility } from "@gefi/schemas/domain/project-handoffs";
 import { downstreamUse, openReview, recordReview, ReviewEvent, type ReviewRecord } from "@gefi/schemas/domain/review-decisions";
 import { buildProjection, DisclosurePolicy, prepareCopy, renderPackage, type Figure, type Projection, type ReportDefinition, type ReportPackage } from "@gefi/schemas/domain/reviewed-reports";
 import { CashFlowArtifactV1 } from "@gefi/schemas/financial-cash-v1";
@@ -36,14 +36,18 @@ export const ReportDecision = z.discriminatedUnion("kind", [
 ]);
 export const CopyRequest = z.strictObject({ recipientId: z.uuid(), purpose: Id, expiresAt: Timestamp, allowedFigureIds: z.array(Id).min(1).max(200), minimumContributors: z.number().int().min(2).max(1000) });
 export const CopyDecision = z.strictObject({ copyDigest: Digest, decision: z.enum(["approve", "reject"]), rationale: text });
-/** A question about the current version (#1558). `role` is who has to answer; `target` names one figure of the report. */
-export const ReportQuestion = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("open"), figureId: Id.nullable(), question: text, material: z.boolean(), assigneeId: z.uuid(), role: z.enum(["reviewer", "preparer"]), dueAt: Timestamp }),
+/** What anybody can do with a question that exists, about a report or another object. */
+export const QUESTION_CHANGES = [
   z.strictObject({ kind: z.literal("comment"), threadId: Id, revision: z.number().int().positive(), body: text, mentions: z.array(z.uuid()).max(20) }),
   z.strictObject({ kind: z.literal("edit"), threadId: Id, revision: z.number().int().positive(), question: text }),
   z.strictObject({ kind: z.literal("reassign"), threadId: Id, revision: z.number().int().positive(), assigneeId: z.uuid(), reason: text }),
   z.strictObject({ kind: z.literal("resolve"), threadId: Id, revision: z.number().int().positive(), rationale: text, evidenceSha256: Digest }),
   z.strictObject({ kind: z.literal("carry_forward"), threadId: Id, revision: z.number().int().positive() }),
+] as const;
+/** A question about the current version (#1558). `role` is who has to answer; `target` names one figure of the report. */
+export const ReportQuestion = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("open"), figureId: Id.nullable(), question: text, material: z.boolean(), assigneeId: z.uuid(), role: z.enum(["reviewer", "preparer"]), dueAt: Timestamp }),
+  ...QUESTION_CHANGES,
 ]);
 const Reason = z.strictObject({ reason: text });
 export const RunHold = z.strictObject({ cause: z.enum(["source_error", "arithmetic_defect"]), materiality: z.enum(["material", "not_material", "undetermined"]), reason: text });
@@ -74,6 +78,8 @@ export type ReportCore = {
   /** Whether a member with one of these roles holds every permission in the project now. */
   holds(state: MemoryStore, userId: string, projectId: string, permissions: readonly string[], roles: readonly string[]): boolean;
   source(state: MemoryStore, projectId: string, runId: string, reviewId: string): Promise<ReportSourceResult>;
+  /** Whether the run's figures may still be shown to anyone, whatever its approval says. */
+  permitted(state: MemoryStore, projectId: string, runId: string): Promise<boolean>;
 };
 
 const negative = (minor: string) => (-BigInt(minor)).toString();
@@ -248,10 +254,8 @@ export function institutionalReportMethods(core: ReportCore) {
     roles: [...(core.canReview(state, m.userId, { projectId }) ? ["reviewer"] : []), ...(core.holds(state, m.userId, projectId, WRITE, AUTHORS) ? ["preparer"] : [])] })).filter(v => v.roles.length);
   /** The stored questions. Each was checked against the access of its own time, so replaying them needs none. */
   function questionsOf(rows: readonly ReportRecordRow[]): HandoffLog {
-    let log = emptyHandoffs;
-    const events = rowsOf<HandoffEvent>(rows, "question").map(e => e.record), people = [...new Set(events.flatMap(e => [e.actorId, ...("assigneeId" in e ? [e.assigneeId] : []), ...(e.kind === "comment" ? e.mentions : [])]))];
-    const everyone: Visibility = rows.length ? people.map(subjectId => ({ subjectId, projectId: rows[0]!.projectId, roles: ["reviewer", "preparer"] })) : [];
-    for (const event of events) { const next = recordHandoff(log, event, everyone); if (next.result !== "recorded") throw new Error("report_history_changed"); log = next.log; }
+    const log = rows.length ? replayHandoffs(rowsOf<HandoffEvent>(rows, "question").map(e => e.record), rows[0]!.projectId) : emptyHandoffs;
+    if (!log) throw new Error("report_history_changed");
     return log;
   }
   const artifactOf = (issue: Stored<IssueRecord>) => ({ projectId: issue.row.projectId, artifactId: issue.row.reportId, revision: issue.record.revision, sha256: issue.row.subjectDigest! });
@@ -261,7 +265,10 @@ export function institutionalReportMethods(core: ReportCore) {
     const issues = rowsOf<IssueRecord>(rows, "issue"), issue = issues.at(-1)!, { row, record } = issue;
     const review = await panelReview(tx.state, issue, rows), use = downstreamUse(review, review.subjectDigest, tx.now.toISOString());
     const source = await core.source(tx.state, row.projectId, record.runId, record.cashReviewId), blocked: string[] = [];
-    if (!source.ok) blocked.push(source.reason);
+    // `source` stops at the first problem. An approval that lapsed as well must not hide that the right to the data ended.
+    const permitted = await core.permitted(tx.state, row.projectId, record.runId);
+    if (!permitted) blocked.push("source_rights_lapsed");
+    if (!source.ok) { if (!blocked.includes(source.reason)) blocked.push(source.reason); }
     else if (source.sha256 !== record.sourceDigest || source.inputDigest !== record.assumptionsDigest ||
       amounts(cashReportFigures(source.content, source.sha256, source.inputDigest, source.limitations).figures) !== amounts(record.figures)) blocked.push("source_changed");
     for (const id of new Set([holdHistory(record.runId), ...tx.state.reportRecords.filter(r => r.organizationId === tenant && r.projectId === row.projectId && r.kind === "hold" && r.subjectDigest === record.sourceDigest).map(r => r.reportId)])) await linked(history(tx.state, id));
@@ -271,9 +278,11 @@ export function institutionalReportMethods(core: ReportCore) {
     if (!use.allowed) blocked.push(`report_${use.status}`);
     const questions = questionsOf(rows), blockers = approvalBlockers(questions, artifactOf(issue), visibilityIn(tx.state, row.projectId));
     if (blockers.length) blocked.push("report_question_open");
-    return { issues, issue, use, blocked: blocked.sort(), questions, blockers, withdrawn, shareable: source.ok && source.shareable };
+    return { issues, issue, use, blocked: blocked.sort(), questions, blockers, withdrawn, permitted, shareable: source.ok && source.shareable };
   }
   type Evaluation = Awaited<ReturnType<typeof evaluate>>;
+  /** What the report was about stays readable. Each amount gives way to the reason it is missing. */
+  const withoutAmounts = (projection: Projection) => ({ ...projection, sections: projection.sections.map(section => ({ ...section, rows: section.rows.map(shown => ({ ...shown, minor: null, omission: "The permission to use this data has ended" })) })) });
 
   function copyState(tx: { state: MemoryStore; now: Date }, now: Evaluation, rows: readonly ReportRecordRow[], copy: Stored<CopyRecord>): string {
     const own = rows.filter(row => row.copyId === copy.row.copyId), { policy } = copy.record;
@@ -321,6 +330,7 @@ export function institutionalReportMethods(core: ReportCore) {
       const { statement, amount } = everyone.events.flatMap(e => e.kind === "decide" && e.actorId === reviewerId ? e.conditions : []).filter(c => c.id === id).at(-1)!;
       return { statement, amount };
     };
+    const may = await Promise.all(issues.map(({ record }) => core.permitted(tx.state, projectId, record.runId)));
     const copies = rowsOf<CopyRecord>(rows, "copy").map(copy => {
       const own = rows.filter(row => row.copyId === copy.row.copyId), served = own.filter(row => row.kind === "opening" && row.outcome === "served");
       const state = copyState(tx, now, rows, copy);
@@ -339,8 +349,10 @@ export function institutionalReportMethods(core: ReportCore) {
       /** An answer or a comment never changes a figure or counts as an approval. */
       questions: now.questions.threads.map(({ id, artifact, target, comments, ...thread }) => ({ threadId: id, askedOfRevision: artifact.revision, figureId: target?.id ?? null, ...thread, comments,
         blocks: now.blockers.find(b => b.threadId === id)?.reason ?? null })).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt)),
-      projection: issue.record.projection, figureIds: issue.record.figures.map(f => f.id),
-      revisions: issues.map(({ row, record }) => ({ revision: record.revision, subjectDigest: row.subjectDigest!, runId: record.runId, reason: record.reason, changes: record.changes, at: row.createdAt.toISOString() })),
+      projection: now.permitted ? issue.record.projection : withoutAmounts(issue.record.projection), figureIds: issue.record.figures.map(f => f.id),
+      /** A change shows two versions' figures, so both runs must still allow it. */
+      revisions: issues.map(({ row, record }, i) => { const changesWithheld = record.changes.length > 0 && !(may[i] && may[i - 1]);
+        return { revision: record.revision, subjectDigest: row.subjectDigest!, runId: record.runId, reason: record.reason, changes: changesWithheld ? [] : record.changes, changesWithheld, at: row.createdAt.toISOString() }; }),
       withdrawal: now.withdrawn ? { reason: now.withdrawn.record.reason, at: now.withdrawn.row.createdAt.toISOString() } : null, copies,
       history: rows.map(({ sequence, kind, actorId, copyId, outcome, recordDigest: sha256, createdAt }) => ({ sequence, kind, actorId, copyId, outcome, sha256, at: createdAt.toISOString() })),
       limitations: ["A report restates one approved cash run. It is not advice, an audit opinion or a forecast guarantee.", "Withdrawing or revoking stops later openings. It cannot recall a file someone already opened."],
@@ -421,6 +433,8 @@ export function institutionalReportMethods(core: ReportCore) {
     /** The exact files the panel decides on. Draft or released, the view says which. */
     readReportFiles: (principal: Principal, projectId: string, reportId: string) => inProject(principal, projectId, READ, async tx => {
       const { record } = rowsOf<IssueRecord>(await verified(tx.state, projectId, reportId), "issue").at(-1)!;
+      // The files restate every figure, so they need the same right to the data as the figures in the view.
+      if (!await core.permitted(tx.state, projectId, record.runId)) throw new Error("report_source_rights_lapsed");
       return { reportId, manifestDigest: record.manifestDigest, files: record.files };
     }),
     decideReport(principal: Principal, projectId: string, reportId: string, key: string, raw: unknown) {
@@ -489,8 +503,12 @@ export function institutionalReportMethods(core: ReportCore) {
       });
     },
     readReportCopy: (principal: Principal, projectId: string, reportId: string, copyId: string) => inProject(principal, projectId, READ, async tx => {
-      const { row, record } = copyOf(await verified(tx.state, projectId, reportId), copyId);
-      return { copyId, copyDigest: row.subjectDigest!, policy: record.policy, projection: record.projection };
+      const rows = await verified(tx.state, projectId, reportId), { row, record } = copyOf(rows, copyId);
+      const issue = rowsOf<IssueRecord>(rows, "issue").filter(entry => entry.row.sequence < row.sequence).at(-1)!;
+      if (!await core.permitted(tx.state, projectId, issue.record.runId)) throw new Error("report_source_rights_lapsed");
+      // The reader can compare this with the files they saved.
+      const manifestDigest = await bytesDigest(new TextEncoder().encode(record.files.find(file => file.path === "manifest.json")!.text));
+      return { copyId, copyDigest: row.subjectDigest!, manifestDigest, policy: record.policy, projection: record.projection };
     }),
     decideReportCopy(principal: Principal, projectId: string, reportId: string, copyId: string, key: string, raw: unknown) {
       const input = CopyDecision.parse(raw);
