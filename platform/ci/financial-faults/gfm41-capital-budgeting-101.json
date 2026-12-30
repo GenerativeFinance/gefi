@@ -1,0 +1,81 @@
+{
+  "model": "GF-M41",
+  "module": "gefi_quant/capital_budgeting_101.py",
+  "producerVersion": "capital-budgeting-1.0.1",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "capital_budgeting_101.py",
+      "old": "result[\"modelVersion\"] = \"capital-budgeting-1.0.1\"",
+      "new": "result[\"modelVersion\"] = \"capital-budgeting-1.0.1\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "shared-list",
+      "rule": "the answer shares no list with the input",
+      "file": "capital_budgeting_101.py",
+      "old": "project[\"requires\"] = project[\"requires\"].copy()",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.CapitalIntegrity.test_request_and_result_dependencies_are_independent"
+      ]
+    },
+    {
+      "id": "all-projects",
+      "rule": "only the selected projects use capital",
+      "file": "capital_budgeting_101.py",
+      "old": "if project[\"id\"] in selected",
+      "new": "if True",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.CapitalIntegrity.test_original_fixtures_and_archived_study_rows_agree"
+      ]
+    },
+    {
+      "id": "wrong-commitment-hidden",
+      "rule": "a wrong commitment shows in the remainder",
+      "file": "capital_budgeting_101.py",
+      "old": "if reported_commitment != selected_commitment:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.CapitalIntegrity.test_residual_reports_a_corrupted_commitment",
+        "test_runnable_version_limits.CapitalBudgeting.test_a_wrong_amount_of_the_selection_is_stated"
+      ]
+    },
+    {
+      "id": "unused-capital",
+      "rule": "used and unused capital add up to the budget",
+      "file": "capital_budgeting_101.py",
+      "old": "selected_commitment + int(result[\"unusedCapitalMinor\"])",
+      "new": "selected_commitment",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.CapitalIntegrity.test_original_fixtures_and_archived_study_rows_agree",
+        "test_model_boundary_successors.CapitalIntegrity.test_request_and_result_dependencies_are_independent",
+        "test_model_boundary_successors.CapitalIntegrity.test_residual_reports_a_corrupted_commitment",
+        "test_runnable_version_limits.CapitalBudgeting.test_a_wrong_amount_of_the_selection_is_stated"
+      ]
+    },
+    {
+      "id": "direction",
+      "rule": "a commitment that is too high is above zero",
+      "file": "capital_budgeting_101.py",
+      "old": "return reported_commitment - selected_commitment",
+      "new": "return selected_commitment - reported_commitment",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.CapitalIntegrity.test_residual_reports_a_corrupted_commitment",
+        "test_runnable_version_limits.CapitalBudgeting.test_a_wrong_amount_of_the_selection_is_stated"
+      ]
+    },
+    {
+      "id": "always-zero",
+      "rule": "the remainder is computed",
+      "file": "capital_budgeting_101.py",
+      "old": "str(_capital_residual(config, result))",
+      "new": "\"0\"",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CapitalBudgeting.test_a_wrong_amount_of_the_selection_is_stated"
+      ]
+    }
+  ]
+}

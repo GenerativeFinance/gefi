@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, moneyOf, readForm, shifted, valueOf, withDraft, type Draft, type Json, type Problem } from "@/lib/m8/model-run-form";
+import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, moneyOf, namedEntries, placeIn, readForm, shifted, valueOf, withDraft, type Draft, type Json, type Problem } from "@/lib/m8/model-run-form";
 import { exactText, modelRunBody, moneyOfRun, openModelRun, plotOf, readable, readModelContract, reasonText, replayModelRun, resultFacts, runErrorText, startModelRun,
   type Replay, type RunContext, type ServedContract, type ShownRun } from "@/lib/m8/model-run";
 import { readRunSummary, type RunSummary } from "@/lib/m8/model-run-summary";
@@ -63,6 +63,7 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
   useEffect(() => () => work.current?.abort(), []);
   const money = useMemo(() => moneyOf(valueOf(form, draft).value), [form, draft]);
   const open = runs.find(run => run.runId === openId) ?? null, other = runs.find(run => run.runId === otherId && run.runId !== openId) ?? null;
+  const refused = useMemo(() => open?.input && open.refusedAt ? namedEntries(open.input, open.refusedAt) : [], [open]);
   // Only after the result is on the page can its heading take the focus. The next frame can come before that.
   useEffect(() => { if (open && toFocus.current === open.runId) { toFocus.current = ""; result.current?.focus(); } }, [open]);
   const needsDataset = contract.dataRequirement === "snapshot", runnable = canRun && served.execution.status === "available" && !needsDataset;
@@ -75,18 +76,19 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
     setOpenId(run.runId);
     if (focus) toFocus.current = run.runId;
   };
+  const goTo = (path: string) => requestAnimationFrame(() => {
+    // A missing optional field or an unnamed place has no control of its own: then the nearest one above it gets the focus.
+    const parts = path.split(".");
+    while (parts.length) { const target = document.getElementById(fieldId(parts.join("."))); if (target) return target.focus(); parts.pop(); }
+    status.current?.focus();
+  });
   /** The checked input of a set of entries, or null after its problems are shown and the first one has the focus. */
   const checked = (entries: Draft): Record<string, Json> | null => {
     const read = readForm(schema, form, entries);
     if (read.input) return read.input;
     setProblems(read.problems);
     say(`Nothing was run. ${read.problems.length} input${read.problems.length === 1 ? " needs" : "s need"} correction, starting with ${placeText(read.problems[0]!.path) || "the whole input"}: ${read.problems[0]!.text}`, true);
-    requestAnimationFrame(() => {
-      // A missing optional field or an unnamed place has no control of its own: then the nearest one above it gets the focus.
-      const parts = read.problems[0]!.path.split(".");
-      while (parts.length) { const target = document.getElementById(fieldId(parts.join("."))); if (target) return target.focus(); parts.pop(); }
-      status.current?.focus();
-    });
+    goTo(read.problems[0]!.path);
     return null;
   };
   async function task<T>(name: string, action: (signal: AbortSignal) => Promise<T>) {
@@ -123,6 +125,8 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
       const run = await store(input, signal);
       if (!run) return;
       show(run);
+      const [entry, second] = run.refusedAt === null ? [] : namedEntries(input, run.refusedAt);
+      if (entry !== undefined && second === undefined) setProblems([{ path: placeIn(form, draft, entry), text: `The model refused this: ${reasonText(run.reason ?? "")}.` }]);
       say(run.unread ? runErrorText({ status: 502, code: run.unread }) : "The run is stored in this project.", !!run.unread);
     });
   };
@@ -182,11 +186,14 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
     {open && <section className="min-w-0 space-y-4 rounded-md border border-slate-600 p-3 sm:p-4" aria-labelledby="model-run-result" data-testid="model-run-result">
       <h4 ref={result} tabIndex={-1} id="model-run-result" className="break-words text-base font-semibold focus:outline focus:outline-2 focus:outline-cyan-300">{runTitle(open)}</h4>
       <p data-testid="model-run-status"><strong>{open.status === "passed" ? "Calculated" : open.status === "inconclusive" ? "Inconclusive" : open.status === "blocked" ? "Stopped" : "Refused or failed"}.</strong> {STATUS[open.status]}
-        {open.status !== "passed" && open.reason && <> {reasonText(open.reason)} (<code className="break-all">{open.reason}</code>).</>}</p>
+        {open.status !== "passed" && open.reason && <> {reasonText(open.reason)} (<code className="break-all">{open.reason}</code>).</>}
+        {open.refusedAt && <> The model names this input: <strong data-testid="model-run-refused-at">{placeText(refused.length === 1 && refused[0]!.length > open.refusedAt.length ? refused[0]! : open.refusedAt)}</strong>.
+          {refused.length > 1 && ` ${refused.length} of these inputs have that name, and the model does not say which one it refused.`}</>}</p>
       <p className="text-sm">A calculation on the inputs you gave. It is not a forecast, a price or advice, and no one has reviewed it.</p>
       <div className="flex flex-wrap gap-2">
         {open.bytes && open.receipt && <button type="button" className={runButton} onClick={() => saveFile(`gefi-run-${open.runId.slice(0, 8)}.json`, "application/json", open.bytes!)}>Save the stored result (JSON)</button>}
         {open.input && <button type="button" className={runButton} onClick={() => load(open.input, `run ${open.runId.slice(0, 8)}`)}>Put its inputs in the form</button>}
+        {open.refusedAt && refused.length === 1 && problems[0]?.path === placeIn(form, draft, refused[0]!) && <button type="button" className={runButton} onClick={() => goTo(problems[0]!.path)}>Go to the refused input</button>}
         {open.receipt && <ReplayButton key={open.runId} run={open} busy={!!busy} replay={() => task("replay", signal => replayModelRun(scope, served.id, open, crypto.randomUUID(), signal))} />}
       </div>
       {runs.length > 1 && <label className="block text-sm font-semibold">Compare with

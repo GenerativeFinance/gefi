@@ -1,0 +1,228 @@
+{
+  "model": "GF-M08",
+  "module": "gefi_quant/mortgage_dated_path.py",
+  "producerVersion": "mortgage-hazard-1.1.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "mortgage_dated_path.py",
+      "old": "VERSION = \"mortgage-hazard-1.1.0\"",
+      "new": "VERSION = \"mortgage-hazard-1.1.0\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "gap-between-months",
+      "rule": "the months follow the balance date without a gap",
+      "file": "mortgage_dated_path.py",
+      "old": "if _month(row[\"month\"], at + \".month\") != expected + i:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_path_months_must_follow_the_balance_date_without_gaps",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds",
+        "test_runnable_version_limits.Mortgage.test_refusals"
+      ]
+    },
+    {
+      "id": "path-length",
+      "rule": "one row for each month",
+      "file": "mortgage_dated_path.py",
+      "old": "if len(supplied) != horizon:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_path_months_must_follow_the_balance_date_without_gaps",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "index-base",
+      "rule": "the house price is relative to its base",
+      "file": "mortgage_dated_path.py",
+      "old": "index / base))",
+      "new": "index / 100))",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_index_base_is_only_a_scale"
+      ]
+    },
+    {
+      "id": "index-of-zero",
+      "rule": "a house-price index is above zero",
+      "file": "mortgage_dated_path.py",
+      "old": "if index == 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Mortgage.test_refusals"
+      ]
+    },
+    {
+      "id": "exponent-limit",
+      "rule": "an exponent outside the range is refused",
+      "file": "mortgage_dated_path.py",
+      "old": "if abs(z) > MAX_EXPONENT:",
+      "new": "if z > MAX_EXPONENT:",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_exponent_boundary_is_inclusive_on_both_sides"
+      ]
+    },
+    {
+      "id": "beyond-the-term",
+      "rule": "no month after the last payment",
+      "file": "mortgage_dated_path.py",
+      "old": "if horizon > term:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_invalid_inputs_are_typed"
+      ]
+    },
+    {
+      "id": "loan-value",
+      "rule": "loan to value is the opening balance over the value",
+      "file": "mortgage_dated_path.py",
+      "old": "F(opening, house)",
+      "new": "F(closing, house)",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_against_an_independent_recursion",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "age",
+      "rule": "the age counts the months that have passed",
+      "file": "mortgage_dated_path.py",
+      "old": "\"age\": F(age + t)",
+      "new": "\"age\": F(age)",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_against_an_independent_recursion",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_exponent_boundary_is_inclusive_on_both_sides",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "incentive",
+      "rule": "the incentive is the note rate less the market rate",
+      "file": "mortgage_dated_path.py",
+      "old": "\"incentive\": note - market}",
+      "new": "\"incentive\": market - note}",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_against_an_independent_recursion",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_order_of_rates_matters_and_1_0_0_cannot_express_it",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "competing-events",
+      "rule": "default and repayment compete",
+      "file": "mortgage_dated_path.py",
+      "old": "d_odds / (1 + d_odds + p_odds), p_odds / (1 + d_odds + p_odds)",
+      "new": "d_odds / (1 + d_odds), p_odds / (1 + p_odds)",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_against_an_independent_recursion",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_exponent_boundary_is_inclusive_on_both_sides",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_random_paths_keep_every_loan_in_one_state_and_later_months_do_not_matter"
+      ]
+    },
+    {
+      "id": "interest-of-defaults",
+      "rule": "a loan in default pays no interest",
+      "file": "mortgage_dated_path.py",
+      "old": "(survival - d) * interest[t - 1]",
+      "new": "survival * interest[t - 1]",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly"
+      ]
+    },
+    {
+      "id": "scheduled-payment",
+      "rule": "only the remaining loans pay as planned",
+      "file": "mortgage_dated_path.py",
+      "old": "after * (opening - closing)",
+      "new": "survival * (opening - closing)",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_a_later_month_never_changes_an_earlier_one",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_against_an_independent_recursion",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_exponent_boundary_is_inclusive_on_both_sides",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_index_base_is_only_a_scale",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_invalid_inputs_are_typed",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_order_of_rates_matters_and_1_0_0_cannot_express_it",
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_proof_request_is_blocked_and_input_unchanged",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_random_paths_keep_every_loan_in_one_state_and_later_months_do_not_matter",
+        "test_runnable_version_limits.Mortgage.test_a_home_without_value",
+        "test_runnable_version_limits.Mortgage.test_more_events_than_loans_are_refused",
+        "test_runnable_version_limits.Mortgage.test_the_last_allowed_values",
+        "test_runnable_version_limits.Mortgage.test_the_longest_path"
+      ]
+    },
+    {
+      "id": "recovery",
+      "rule": "the recovery is what is not lost",
+      "file": "mortgage_dated_path.py",
+      "old": "d * opening * (1 - severity)",
+      "new": "d * opening * severity",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "mass",
+      "rule": "no more events than loans",
+      "file": "mortgage_dated_path.py",
+      "old": "if survival < 0 or survival + defaulted + prepaid != 1:",
+      "new": "if survival + defaulted + prepaid != 1:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Mortgage.test_more_events_than_loans_are_refused"
+      ]
+    },
+    {
+      "id": "investor-cash",
+      "rule": "the investor receives the recovery",
+      "file": "mortgage_dated_path.py",
+      "old": "+ flows[\"recovery\"]))",
+      "new": "))",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "surviving-balance",
+      "rule": "the balance after the payment survives",
+      "file": "mortgage_dated_path.py",
+      "old": "str(posted(survival * closing))",
+      "new": "str(posted(survival * opening))",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_constant_path_equals_1_0_0_exactly",
+        "test_mortgage_path_hand_study.MortgagePathHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "home-without-value",
+      "rule": "a home worth nothing is refused",
+      "file": "mortgage_dated_path.py",
+      "old": "if house <= 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_mortgage_dated_path.MortgageDatedPathTests.test_invalid_inputs_are_typed",
+        "test_runnable_version_limits.Mortgage.test_a_home_without_value"
+      ]
+    },
+    {
+      "id": "last-month",
+      "rule": "the answer names the last month",
+      "file": "mortgage_dated_path.py",
+      "old": "\"lastMonth\": path[-1][0]",
+      "new": "\"lastMonth\": path[0][0]",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Mortgage.test_the_longest_path"
+      ]
+    }
+  ]
+}

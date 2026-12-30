@@ -1,0 +1,209 @@
+{
+  "model": "GF-M50",
+  "module": "gefi_quant/securitization_120.py",
+  "producerVersion": "securitization-1.2.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "securitization_120.py",
+      "old": "MODEL, VERSION = \"GF-M50\", \"securitization-1.2.0\"",
+      "new": "MODEL, VERSION = \"GF-M50\", \"securitization-1.2.0\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "cash-not-counted",
+      "rule": "the test counts the principal held on its date",
+      "file": "securitization_120.py",
+      "old": "return pool_row[\"endingBalance\"] + held,",
+      "new": "return pool_row[\"endingBalance\"],",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds",
+        "test_securitization_120_study.Securitization120Study.test_repayments_never_break_the_cover_of_a_pool_without_losses",
+        "test_securitization_120_study.Securitization120Study.test_the_numerator_is_the_pool_and_the_cash_of_the_date"
+      ]
+    },
+    {
+      "id": "recovery-not-counted",
+      "rule": "a recovery is cash as well",
+      "file": "securitization_120.py",
+      "old": "held = pool_row[\"scheduled\"] + pool_row[\"prepayment\"] + pool_row[\"recovery\"]",
+      "new": "held = pool_row[\"scheduled\"] + pool_row[\"prepayment\"]",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds",
+        "test_securitization_120_study.Securitization120Study.test_the_numerator_is_the_pool_and_the_cash_of_the_date"
+      ]
+    },
+    {
+      "id": "at-the-limit",
+      "rule": "a cover equal to the limit passes",
+      "file": "securitization_120.py",
+      "old": "else value < trigger[\"threshold\"]",
+      "new": "else value <= trigger[\"threshold\"]",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "losses-at-the-limit",
+      "rule": "a loss equal to the limit passes",
+      "file": "securitization_120.py",
+      "old": "failed = value > trigger[\"threshold\"] if",
+      "new": "failed = value >= trigger[\"threshold\"] if",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "all-notes",
+      "rule": "a test covers its note and those before it",
+      "file": "securitization_120.py",
+      "old": "covered = order[:order.index(trigger[\"trancheId\"]) + 1]",
+      "new": "covered = order",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "interest-below-a-failed-test",
+      "rule": "the notes below a failed test get no interest",
+      "file": "securitization_120.py",
+      "old": "entitled = order if breach is None else order[:order.index(breach[\"trancheId\"]) + 1]",
+      "new": "entitled = order",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "junior-test-first",
+      "rule": "the most senior failed test decides",
+      "file": "securitization_120.py",
+      "old": "breach = min((t for t",
+      "new": "breach = max((t for t",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_the_named_cause_does_not_depend_on_the_order_of_the_tests"
+      ]
+    },
+    {
+      "id": "failed-test-forgotten",
+      "rule": "one failed test ends equal shares for good",
+      "file": "securitization_120.py",
+      "old": "turbo, interest, sequential = interest, 0, True",
+      "new": "turbo, interest = interest, 0",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "reserve-not-used",
+      "rule": "the reserve pays what the interest does not",
+      "file": "securitization_120.py",
+      "old": "take = min(reserve, due - paid)",
+      "new": "take = 0",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "reserve-kept",
+      "rule": "the reserve is paid out at the end",
+      "file": "securitization_120.py",
+      "old": "if index == len(pool[\"rows\"]) - 1:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "fee-arrears",
+      "rule": "an unpaid fee stays due",
+      "file": "securitization_120.py",
+      "old": "+ fees[\"trustee\"] + fee_arrears",
+      "new": "+ fees[\"trustee\"]",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged"
+      ]
+    },
+    {
+      "id": "arrears",
+      "rule": "unpaid interest stays due",
+      "file": "securitization_120.py",
+      "old": "+ n[\"arrears\"] for i, n in notes.items()}",
+      "new": "for i, n in notes.items()}",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "loss-from-the-top",
+      "rule": "a loss is written down from the last note",
+      "file": "securitization_120.py",
+      "old": "for i in reversed(order):",
+      "new": "for i in order:",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "losses-without-recovery",
+      "rule": "losses are after recoveries",
+      "file": "securitization_120.py",
+      "old": "losses += row[\"default\"] - row[\"recovery\"]",
+      "new": "losses += row[\"default\"]",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged"
+      ]
+    },
+    {
+      "id": "life",
+      "rule": "the average life counts the days until each payment",
+      "file": "securitization_120.py",
+      "old": "note[\"days\"] += paid * elapsed\n            lines[i][\"principalPaidMinor\"]",
+      "new": "note[\"days\"] += paid * row[\"days\"]\n            lines[i][\"principalPaidMinor\"]",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_deal_without_a_collateral_test_is_unchanged",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "notes-above-the-pool",
+      "rule": "the notes are not larger than the pool",
+      "file": "securitization_120.py",
+      "old": "if sum(t[\"balance\"] for t in tranches) > pool[\"opening\"]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Securitization.test_the_pool",
+        "test_securitization_120_study.Securitization120Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "rate-without-check",
+      "rule": "a yearly rate must give back the price",
+      "file": "securitization_120.py",
+      "old": "if found[\"status\"] == \"unique\" and not _reproduces(",
+      "new": "if False and not _reproduces(",
+      "expectedFailingTests": [
+        "test_securitization_120_study.Securitization120Study.test_a_yield_is_reported_only_when_it_gives_the_price"
+      ]
+    },
+    {
+      "id": "one-sided-check",
+      "rule": "a price that is too low is no match",
+      "file": "securitization_120.py",
+      "old": "return abs(worth - price) <=",
+      "new": "return worth - price <=",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Securitization.test_when_a_yearly_rate_gives_back_the_price"
+      ]
+    }
+  ]
+}

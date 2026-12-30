@@ -1,6 +1,7 @@
 import type { MemoryStore, Repository } from "@gefi/db";
 import { authorize, bytesDigest, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentResult } from "@gefi/schemas/domain/evidence";
+import { refusedPlace } from "@gefi/schemas/domain/model-contract";
 import { Attempt, OutputReceipt, RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import type { Principal } from "./authorization.js";
 import { createDomainAccess, scopedDomainId, type DomainGrants } from "./domain-access.js";
@@ -180,7 +181,8 @@ export function createRunManifestRepository(
         const observation = access.permissions.includes("evidence:read") && state.experimentResults.find(result =>
           result.projectId === scope.projectId && result.attemptId === row.id && result.manifestId === attempt.manifestId);
         const result = observation ? ExperimentResult.parse(observation.result) : null;
-        return immutable({ attempt, receipts, evidence: result ? { id: result.id, status: result.wire.status } : null });
+        return immutable({ attempt, receipts, evidence: result ? { id: result.id, status: result.wire.status,
+          reason: result.wire.reason ?? null, refusedAt: refusedPlace(result.limitations) } : null });
       }, scope.projectId);
     },
     async retrieve(scope: Scope, id: string) {

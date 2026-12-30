@@ -1,0 +1,273 @@
+{
+  "model": "GF-M58",
+  "module": "gefi_quant/pairs_financing_110.py",
+  "producerVersion": "pairs-financing-ledger-1.1.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "pairs_financing_110.py",
+      "old": "VERSION = 'pairs-financing-ledger-1.1.0'",
+      "new": "VERSION = 'pairs-financing-ledger-1.1.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "no-movement",
+      "rule": "a price that never moves gives no fit",
+      "file": "pairs_financing_110.py",
+      "old": "return None if vx == 0 else {",
+      "new": "return {",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_a_price_that_never_moves_gives_no_hedge",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_runnable_version_limits.PairsFinancing.test_refusals",
+        "test_runnable_version_limits.PairsFinancing.test_the_longest_histories"
+      ]
+    },
+    {
+      "id": "perfect-line",
+      "rule": "a line without remainder gives no decision",
+      "file": "pairs_financing_110.py",
+      "old": "if fit is None or fit['unexplained'] == 0:",
+      "new": "if fit is None:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "today-in-the-fit",
+      "rule": "the fit ends before the bar of the decision",
+      "file": "pairs_financing_110.py",
+      "old": "fit = sums.fit(t - lookback, t)",
+      "new": "fit = sums.fit(t - lookback + 1, t + 1)",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "degrees-of-freedom",
+      "rule": "two numbers are fitted",
+      "file": "pairs_financing_110.py",
+      "old": "gap * gap * (lookback - 2)",
+      "new": "gap * gap * (lookback - 1)",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version",
+        "test_runnable_version_limits.PairsFinancing.test_distances_exactly_at_the_limits"
+      ]
+    },
+    {
+      "id": "entry-at-the-limit",
+      "rule": "a distance equal to the entry limit enters",
+      "file": "pairs_financing_110.py",
+      "old": "if entry * entry <= square < stop * stop:",
+      "new": "if entry * entry < square < stop * stop:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_runnable_version_limits.PairsFinancing.test_distances_exactly_at_the_limits"
+      ]
+    },
+    {
+      "id": "entry-at-the-stop",
+      "rule": "no entry at the stop limit",
+      "file": "pairs_financing_110.py",
+      "old": "if entry * entry <= square < stop * stop:",
+      "new": "if entry * entry <= square <= stop * stop:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "wrong-side",
+      "rule": "a spread that is too wide is sold",
+      "file": "pairs_financing_110.py",
+      "old": "target = -1 if gap > 0 else 1",
+      "new": "target = 1 if gap > 0 else -1",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version",
+        "test_runnable_version_limits.PairsFinancing.test_distances_exactly_at_the_limits"
+      ]
+    },
+    {
+      "id": "again-after-a-stop",
+      "rule": "no new entry straight after a stop",
+      "file": "pairs_financing_110.py",
+      "old": "if stopped and square >= entry * entry:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version",
+        "test_runnable_version_limits.PairsFinancing.test_distances_exactly_at_the_limits"
+      ]
+    },
+    {
+      "id": "no-stop",
+      "rule": "the stop limit closes a position",
+      "file": "pairs_financing_110.py",
+      "old": "elif square >= stop * stop:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version",
+        "test_runnable_version_limits.PairsFinancing.test_distances_exactly_at_the_limits"
+      ]
+    },
+    {
+      "id": "exit",
+      "rule": "a small distance closes a position",
+      "file": "pairs_financing_110.py",
+      "old": "elif square <= exit_ * exit_:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version",
+        "test_runnable_version_limits.PairsFinancing.test_distances_exactly_at_the_limits"
+      ]
+    },
+    {
+      "id": "delay",
+      "rule": "a decision is carried out after the delay",
+      "file": "pairs_financing_110.py",
+      "old": "pending = {'bar': t + delay,",
+      "new": "pending = {'bar': t + 1,",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "borrowed-leg",
+      "rule": "only the sold leg is borrowed",
+      "file": "pairs_financing_110.py",
+      "old": "short = [k for k in LEGS if quantity[k] < 0]",
+      "new": "short = [k for k in LEGS if quantity[k] > 0]",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version",
+        "test_runnable_version_limits.PairsFinancing.test_a_hedge_of_nothing_needs_no_loan"
+      ]
+    },
+    {
+      "id": "no-loan",
+      "rule": "without a loan there is no entry",
+      "file": "pairs_financing_110.py",
+      "old": "if unavailable or entry_gross > max_gross:",
+      "new": "if entry_gross > max_gross:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "size-at-the-limit",
+      "rule": "a size equal to the limit is allowed",
+      "file": "pairs_financing_110.py",
+      "old": "if unavailable or entry_gross > max_gross:",
+      "new": "if unavailable or entry_gross >= max_gross:",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "recall",
+      "rule": "a recalled loan closes the position",
+      "file": "pairs_financing_110.py",
+      "old": "hi, reason = t, 'borrow_recalled'",
+      "new": "reason = 'borrow_recalled'",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "free-exit",
+      "rule": "the exit costs as much as the entry",
+      "file": "pairs_financing_110.py",
+      "old": "for t, notional_ in ((lo, entry_gross), (hi, exit_gross)):",
+      "new": "for t, notional_ in ((lo, entry_gross), (hi, 0)):",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version",
+        "test_runnable_version_limits.PairsFinancing.test_exact_numbers",
+        "test_runnable_version_limits.PairsFinancing.test_how_stable_the_hedge_was",
+        "test_runnable_version_limits.PairsFinancing.test_the_last_allowed_values",
+        "test_runnable_version_limits.PairsFinancing.test_the_longest_histories",
+        "test_runnable_version_limits.PairsFinancing.test_the_share_of_controls_that_are_rejected"
+      ]
+    },
+    {
+      "id": "loan-cost",
+      "rule": "the loan costs on the value of the sold leg of that bar",
+      "file": "pairs_financing_110.py",
+      "old": "lent = sum(-quantity[k] * price[k][t]",
+      "new": "lent = sum(-quantity[k] * price[k][lo]",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "funding-of-both-legs",
+      "rule": "only the bought leg is funded",
+      "file": "pairs_financing_110.py",
+      "old": " for k in LEGS if quantity[k] > 0)",
+      "new": " for k in LEGS)",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "drawdown",
+      "rule": "the fall is measured from the highest total",
+      "file": "pairs_financing_110.py",
+      "old": "peak = max(peak, total)",
+      "new": "peak = total",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "standard-error",
+      "rule": "the error of a mean uses the number of bars",
+      "file": "pairs_financing_110.py",
+      "old": "math.sqrt(variance / len(rows))",
+      "new": "math.sqrt(variance)",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "rejection",
+      "rule": "the test rejects below its critical value",
+      "file": "pairs_financing_110.py",
+      "old": "stat[0] < 0 and stat[1] > critical * critical",
+      "new": "stat[1] > critical * critical",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.PairsFinancing.test_the_unit_root_statistic"
+      ]
+    },
+    {
+      "id": "basis-points",
+      "rule": "a slippage of one basis point is 0.01%",
+      "file": "pairs_financing_110.py",
+      "old": " / 10_000\n",
+      "new": " / 1_000\n",
+      "expectedFailingTests": [
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_every_hand_check_holds",
+        "test_pairs_financing_110_study.PairsFinancing110Study.test_ordinary_pairs_give_the_schedule_and_the_amounts_of_the_earlier_version"
+      ]
+    },
+    {
+      "id": "look-before-the-fit-ends",
+      "rule": "the evaluation starts after the first fit",
+      "file": "pairs_financing_110.py",
+      "old": "if start < f1:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.PairsFinancing.test_refusals"
+      ]
+    }
+  ]
+}

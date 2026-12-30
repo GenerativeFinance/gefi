@@ -1,0 +1,284 @@
+{
+  "model": "GF-M39",
+  "module": "gefi_quant/fund_cash_model.py",
+  "producerVersion": "fund-cash-model-1.0.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "fund_cash_model.py",
+      "old": "VERSION='fund-cash-model-1.0.0'",
+      "new": "VERSION='fund-cash-model-1.0.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "posting-date",
+      "rule": "a payment lies inside its period",
+      "file": "fund_cash_model.py",
+      "old": "            raise NumericalError('POSTING_DATE_OUTSIDE_PERIOD','postingDates')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_invalid_missing_currency_dates_fee_conflicts_and_input_immutability"
+      ]
+    },
+    {
+      "id": "fee-days",
+      "rule": "the fee counts the days of the period over 365",
+      "file": "fund_cash_model.py",
+      "old": "365_000_000)",
+      "new": "360_000_000)",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_fee_act365f_leap_year_and_half_even_are_independent",
+        "test_runnable_version_limits.FundCash.test_a_rounded_fee_states_the_difference"
+      ]
+    },
+    {
+      "id": "two-fee-terms",
+      "rule": "a rate and amounts exclude each other",
+      "file": "fund_cash_model.py",
+      "old": "if fee['amountsMinor'] is not None:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_refusals"
+      ]
+    },
+    {
+      "id": "rounding-difference",
+      "rule": "the difference from rounding the fee is stated",
+      "file": "fund_cash_model.py",
+      "old": "ratio(F(posted_fee)-value)",
+      "new": "ratio(0)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_a_rounded_fee_states_the_difference"
+      ]
+    },
+    {
+      "id": "investment-twice",
+      "rule": "an investment is given once",
+      "file": "fund_cash_model.py",
+      "old": "if identity in seen:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_refusals"
+      ]
+    },
+    {
+      "id": "first-purchase-twice",
+      "rule": "a company is bought first once",
+      "file": "fund_cash_model.py",
+      "old": "if company in initials:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_refusals"
+      ]
+    },
+    {
+      "id": "recycled-above-amount",
+      "rule": "no more is recycled than invested",
+      "file": "fund_cash_model.py",
+      "old": "if not total or recycled>total:",
+      "new": "if not total:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_refusals"
+      ]
+    },
+    {
+      "id": "follow-on-first",
+      "rule": "a second purchase does not come first",
+      "file": "fund_cash_model.py",
+      "old": "            raise NumericalError('FOLLOW_ON_BEFORE_INITIAL',row['id'])",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_invalid_missing_currency_dates_fee_conflicts_and_input_immutability"
+      ]
+    },
+    {
+      "id": "follow-on-same-period",
+      "rule": "a second purchase may fall in the period of the first",
+      "file": "fund_cash_model.py",
+      "old": "initials[row['companyId']]>row['periodIndex']",
+      "new": "initials[row['companyId']]>=row['periodIndex']",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_the_largest_plans",
+        "test_runnable_version_limits.FundCash.test_which_draws_can_be_carried_out"
+      ]
+    },
+    {
+      "id": "valuation-date",
+      "rule": "the value is that of the last day",
+      "file": "fund_cash_model.py",
+      "old": "raise NumericalError('VALUATION_HORIZON','valuation.date')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_invalid_missing_currency_dates_fee_conflicts_and_input_immutability"
+      ]
+    },
+    {
+      "id": "liquidity-reserve",
+      "rule": "the smallest cash is wanted besides the recycling reserve",
+      "file": "fund_cash_model.py",
+      "old": "+reserve)",
+      "new": "+0)",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_reserves_defaults_negative_cash_zero_paid_and_missing_distributions",
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "gap-below-zero",
+      "rule": "a surplus is no gap",
+      "file": "fund_cash_model.py",
+      "old": "checked(max(0,required-closing))",
+      "new": "checked(required-closing)",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_follow_on_and_recycling_are_counted_once",
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "gross-cash",
+      "rule": "the cash of the portfolio is what comes back less what is invested",
+      "file": "fund_cash_model.py",
+      "old": "int(p['portfolioDistributionsMinor'])-int(p['investmentsMinor'])",
+      "new": "int(p['portfolioDistributionsMinor'])+int(p['investmentsMinor'])",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "investor-cash",
+      "rule": "the cash of the investors is what they get less what they paid",
+      "file": "fund_cash_model.py",
+      "old": "int(p['lpDistributionsMinor'])-int(result['actualContributionsMinor'])",
+      "new": "int(p['lpDistributionsMinor'])-int(p['ordinaryCallMinor'])",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_investors_who_pay_half_of_a_call"
+      ]
+    },
+    {
+      "id": "last-gap",
+      "rule": "the first gap is named",
+      "file": "fund_cash_model.py",
+      "old": "gaps[0]['endExclusive'] if gaps",
+      "new": "gaps[-1]['endExclusive'] if gaps",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "lowest-cash",
+      "rule": "the lowest cash is stated",
+      "file": "fund_cash_model.py",
+      "old": "str(min(int(r['closingCashMinor']) for r in table))",
+      "new": "str(max(int(r['closingCashMinor']) for r in table))",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "carry-ignored",
+      "rule": "the value is after the carry owed",
+      "file": "fund_cash_model.py",
+      "old": "nav=checked(int(v['portfolioNavMinor'])+int(v['otherAssetsMinor'])+int(table[-1]['closingCashMinor'])-int(v['accruedLiabilitiesMinor'])-int(v['accruedCarryMinor']))",
+      "new": "nav=checked(int(v['portfolioNavMinor'])+int(v['otherAssetsMinor'])+int(table[-1]['closingCashMinor'])-int(v['accruedLiabilitiesMinor']))",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_nav_bridge_separates_portfolio_cash_other_assets_and_liabilities",
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "cash-of-year-one",
+      "rule": "the value uses the cash at the end",
+      "file": "fund_cash_model.py",
+      "old": "+int(table[-1]['closingCashMinor'])-int(v['accruedLiabilitiesMinor'])-int(v['accruedCarryMinor']))\n",
+      "new": "+int(table[0]['closingCashMinor'])-int(v['accruedLiabilitiesMinor'])-int(v['accruedCarryMinor']))\n",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "multiple-without-value",
+      "rule": "the total multiple counts the remaining value",
+      "file": "fund_cash_model.py",
+      "old": "'tvpi':multiple(None if negative_nav else checked(distributed+nav))",
+      "new": "'tvpi':multiple(None if negative_nav else distributed)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "negative-value-as-multiple",
+      "rule": "a value below zero is not given to the investors",
+      "file": "fund_cash_model.py",
+      "old": "negative_nav=nav<0",
+      "new": "negative_nav=False",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_nav_bridge_separates_portfolio_cash_other_assets_and_liabilities",
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "zero-value",
+      "rule": "a value of exactly zero is a value",
+      "file": "fund_cash_model.py",
+      "old": "negative_nav=nav<0",
+      "new": "negative_nav=nav<=0",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_gross_net_irregular_dates_and_exact_cash_bridge",
+        "test_fund_cash_model.FundCashModelTests.test_nonconventional_irr_keeps_both_analytical_roots_unselected",
+        "test_runnable_version_limits.FundCash.test_hand_worked_plan_of_three_years"
+      ]
+    },
+    {
+      "id": "draw-out-of-order",
+      "rule": "a draw that puts the second purchase first is not carried out",
+      "file": "fund_cash_model.py",
+      "old": "if row['status']!='computed' or invalid:",
+      "new": "if row['status']!='computed':",
+      "expectedFailingTests": [
+        "test_fund_cash_model.FundCashModelTests.test_seeded_dates_late_exits_population_and_seed_identity"
+      ]
+    },
+    {
+      "id": "draw-same-period",
+      "rule": "a draw that puts both in one period is carried out",
+      "file": "fund_cash_model.py",
+      "old": "moved[d['periodIndex']]<sequence[d['companyId']] and",
+      "new": "moved[d['periodIndex']]<=sequence[d['companyId']] and",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_which_draws_can_be_carried_out"
+      ]
+    },
+    {
+      "id": "draw-behind-the-end",
+      "rule": "the order does not matter when neither purchase is made",
+      "file": "fund_cash_model.py",
+      "old": " and moved[d['periodIndex']]<len(base['periods']) for d",
+      "new": " for d",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_which_draws_can_be_carried_out"
+      ]
+    },
+    {
+      "id": "count-of-draws",
+      "rule": "the draws that cannot be carried out are counted",
+      "file": "fund_cash_model.py",
+      "old": "'infeasibleScenarioCount':count-len(feasible)",
+      "new": "'infeasibleScenarioCount':count",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_which_draws_can_be_carried_out"
+      ]
+    },
+    {
+      "id": "large-seed",
+      "rule": "a seed fits in 63 bits",
+      "file": "fund_cash_model.py",
+      "old": "0,2**63-1,'timing.seed'",
+      "new": "0,2**64-1,'timing.seed'",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundCash.test_the_limits_of_the_draws"
+      ]
+    }
+  ]
+}

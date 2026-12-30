@@ -1,0 +1,101 @@
+{
+  "model": "GF-M60",
+  "module": "gefi_quant/fixed_income_arb_101.py",
+  "producerVersion": "fixed-income-arb-1.0.1",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "fixed_income_arb_101.py",
+      "old": "VERSION = 'fixed-income-arb-1.0.1'",
+      "new": "VERSION = 'fixed-income-arb-1.0.1'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "binary-yields",
+      "rule": "the spread is taken from the exact yields",
+      "file": "fixed_income_arb_101.py",
+      "old": "return (Fraction(row['longYield']) - Fraction(row['shortYield'])) * 10_000",
+      "new": "return Fraction((float(row['longYield']) - float(row['shortYield'])) * 10_000)",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_equal_moves_never_change_the_label",
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "spread-direction",
+      "rule": "the spread is the long yield less the short yield",
+      "file": "fixed_income_arb_101.py",
+      "old": "Fraction(row['longYield']) - Fraction(row['shortYield'])",
+      "new": "Fraction(row['shortYield']) - Fraction(row['longYield'])",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_equal_moves_never_change_the_label",
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "basis-points",
+      "rule": "a spread of one percent is 100 basis points",
+      "file": "fixed_income_arb_101.py",
+      "old": "* 10_000",
+      "new": "* 1_000",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_equal_moves_never_change_the_label",
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "exactly-at-the-target",
+      "rule": "a spread equal to the target has converged",
+      "file": "fixed_income_arb_101.py",
+      "old": "if last <= target",
+      "new": "if last < target",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_equal_moves_never_change_the_label",
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "unchanged-is-not-wider",
+      "rule": "an unchanged spread has not widened",
+      "file": "fixed_income_arb_101.py",
+      "old": "if last > entry",
+      "new": "if last >= entry",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_equal_moves_never_change_the_label",
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "first-day",
+      "rule": "the last day of a path decides",
+      "file": "fixed_income_arb_101.py",
+      "old": "last = spreads[-1]",
+      "new": "last = spreads[0]",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "entry-spread",
+      "rule": "the spread at the start is stated from the exact yields",
+      "file": "fixed_income_arb_101.py",
+      "old": "result['entrySpreadBps'] = float(entry)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "daily-spread",
+      "rule": "the spread of each day is stated from the exact yields",
+      "file": "fixed_income_arb_101.py",
+      "old": "row['spreadBps'] = float(spread)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fixed_income_arb_101_study.FixedIncomeArb101Study.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}

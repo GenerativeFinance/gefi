@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { modelContract, resultSeries, type ModelContract } from "./model-contract.js";
+import { inputPlace, modelContract, refusalNote, refusedPlace, resultSeries, type ModelContract } from "./model-contract.js";
 
 const quant = new URL("../../../../services/quant-engine/", import.meta.url);
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, quant), "utf8"));
@@ -37,6 +37,24 @@ describe("model contract", () => {
         if (axis) expect(fields.map(field => field.name), `${tag} ${path}`).toContain(axis.field);
       }
     }
+  });
+
+  it("names the refused place in the words of the schema only, never in those of the input", () => {
+    const row = { type: "object", properties: { revenueMinor: { type: "string" }, id: { type: "string" } } };
+    const schema = { type: "object", properties: { periods: { type: "array", items: { $ref: "#/$defs/row" } }, kind: { enum: ["secret"], const: { hidden: 1 } },
+      weights: { type: "object", patternProperties: { "^[a-z]+$": { type: "object", properties: { share: {} } } } }, either: { anyOf: [{ type: "null" }, { properties: { rate: {} } }] } }, $defs: { row } };
+    for (const [named, place] of [["periods", "periods"], ["periods.2.revenueMinor", "periods.2.revenueMinor"], ["periods[2].revenueMinor", "periods.2.revenueMinor"],
+      ["revenueMinor", "revenueMinor"], ["weights.acme.share", "weights"], ["either.rate", "either.rate"], ["period.revenueMinor", "revenueMinor"], ["periods.2.Acme Ltd", "periods.2"]]) {
+      expect(inputPlace(schema, named), named).toBe(place);
+    }
+    for (const named of ["Acme Ltd", "", "3", "secret", "hidden", "row", "^[a-z]+$", "toString", "__proto__", "acme.ltd", undefined, null, 5, ["periods"]]) expect(inputPlace(schema, named), String(named)).toBeNull();
+    expect(inputPlace(null, "periods")).toBeNull();
+  });
+
+  it("reads the refused place back from the line that a run stores", () => {
+    expect(refusedPlace(["Caller-supplied inputs only.", refusalNote("periods.2.revenueMinor")])).toBe("periods.2.revenueMinor");
+    expect(refusedPlace(["Caller-supplied inputs only."])).toBeNull();
+    expect(refusedPlace([])).toBeNull();
   });
 
   it("finds every table of the published worked examples and draws every row of the ones with an axis", () => {

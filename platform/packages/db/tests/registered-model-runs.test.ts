@@ -10,6 +10,7 @@ import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/adm
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
+import { inputPlace, refusedPlace } from "@gefi/schemas/domain/model-contract";
 import { postgresRepository } from "../src/repository.js";
 
 // Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #173, #177, #195, #198, #201, #202). Each needs
@@ -207,7 +208,13 @@ if (!database) {
         const response = await run(input);
         expect(response.status, id).toBe(201);
         if ("errorCode" in observed) {
-          expect(await response.json(), id).toMatchObject({ result: { wire: { status: "failed", reason: observed.errorCode } }, receipt: null });
+          const refused = await response.json();
+          expect(refused, id).toMatchObject({ result: { wire: { status: "failed", reason: observed.errorCode } }, receipt: null });
+          // Opened again, the run still says why, and which input the model named.
+          const again = await (await app.request(`/v1/projects/${projectId}/attempts/${refused.attempt.id}`, { headers })).json();
+          const refusedAt = refusedPlace(refused.result.limitations);
+          expect(again.evidence, id).toEqual({ id: refused.result.id, status: "failed", reason: observed.errorCode, refusedAt });
+          expect(refusedAt, id).toBe(inputPlace(producer.contract.inputSchema, observed.field));
           seen.refused++;
           continue;
         }
@@ -217,6 +224,13 @@ if (!database) {
         const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.bundleStatus === "review_required" ? "documents_need_review" : observed.measurementStatus === "abstained" ? "no_section_could_be_read" : observed.model === "GF-M05" && observed.cells?.every((cell: { estimate: string | null }) => cell.estimate === null) ? "no_week_with_enough_coverage" : observed.model === "GF-M69" && observed.screens?.value.eligible === 0 && observed.screens.lowVolatility.eligible === 0 ? "no_company_could_be_ranked" : observed.computationStatus ?? "computed";
         expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review", "no_section_could_be_read", "no_week_with_enough_coverage", "abstained_insufficient_data", "unavailable_no_resolved_bars", "no_company_could_be_ranked"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
+      }
+      // This engine stops with an error on a period without a date. The published schema says what is wrong, and where.
+      if (experiment === "GF-M43") {
+        const { input } = cases[0]!, project = input.project as { periods: Input[] }, periods = project.periods.map(({ startDate, ...rest }, index) => index === 1 ? rest : { startDate, ...rest });
+        const wrong = await (await run({ ...input, project: { ...project, periods } })).json();
+        expect(wrong).toMatchObject({ result: { wire: { status: "failed", reason: "valuation_input_invalid" } }, receipt: null });
+        expect(refusedPlace(wrong.result.limitations)).toBe("project.periods.1.startDate");
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
       if (member.blocked) {

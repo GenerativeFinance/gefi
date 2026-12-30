@@ -4,7 +4,7 @@
  */
 import { canonical, Digest, Id, Status, type Scope } from "@gefi/schemas/domain/common";
 import { Attempt, OutputReceipt } from "@gefi/schemas/domain/manifests";
-import { rowField, type ResultTable } from "@gefi/schemas/domain/model-contract";
+import { refusedPlace, rowField, type ResultTable } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import { cashCall } from "./authorized-cash.ts";
 import { moneyOf, unitText, type Json } from "./model-run-form.ts";
@@ -33,20 +33,20 @@ export type ServedContract = z.infer<typeof servedContract>;
 
 const runAnswer = z.object({
   runId: Digest, attempt: Attempt, receipt: OutputReceipt.nullable(),
-  result: z.object({ wire: z.object({ runId: Digest, status: Status, reason: z.string().optional() }), attemptId: Id, manifestId: Digest }),
+  result: z.object({ wire: z.object({ runId: Digest, status: Status, reason: z.string().optional() }), attemptId: Id, manifestId: Digest, limitations: z.array(z.string()).optional() }),
   replayed: z.boolean(),
 });
 const storedRun = z.object({ runId: Digest, manifestId: Digest, modelVersionId: Id, input: record.nullable() });
-const storedAttempt = z.object({ attempt: Attempt, receipts: z.array(OutputReceipt), evidence: z.object({ status: Status }).nullable() });
+const storedAttempt = z.object({ attempt: Attempt, receipts: z.array(OutputReceipt), evidence: z.object({ status: Status, reason: z.string().nullish(), refusedAt: z.string().nullish() }).nullable() });
 const artifact = z.object({ runId: Digest, attemptId: Id, manifestId: Digest, modelVersionId: Id, output: record });
 const replayAnswer = z.object({ runId: Digest, completedAt: z.string().nullable(),
   replay: z.object({ mode: z.enum(["exact_replay", "approximate_rerun"]), status: Status, reason: z.string(), manifestId: Digest,
     outputMatch: z.boolean().nullable(), outputDigest: Digest.nullable() }) });
 
 export type RunContext = { scope: Scope; versionId: string; modelId: string; modelVersion: number };
-/** A run as the screen holds it. `output` is null when the model gave no result, and `reason` then says why. */
+/** A run as the screen holds it. `output` is null when the model gave no result: `reason` then says why, and `refusedAt` where in the input, if the model named a place. */
 export type ShownRun = {
-  runId: string; manifestId: string; status: z.infer<typeof Status>; reason: string | null; createdAt: string;
+  runId: string; manifestId: string; status: z.infer<typeof Status>; reason: string | null; refusedAt: string | null; createdAt: string;
   input: Record<string, Json> | null; receipt: OutputReceipt | null; output: Record<string, Json> | null; bytes: ArrayBuffer | null;
 };
 export type RunFailure = { ok: false; status: number; code: string };
@@ -104,7 +104,7 @@ export async function startModelRun(context: RunContext, body: string, key: stri
       result.wire.status === "passed" && !receipt ||
       receipt && !ofReceipt(context.scope, context.versionId, receipt, { runId, attemptId: attempt.id, manifestId: attempt.manifestId })) return mismatch;
   const read = receipt ? await readOutput(receipt, signal) : null;
-  return { ok: true, data: { runId, manifestId: attempt.manifestId, status: result.wire.status, reason: result.wire.reason ?? null, createdAt: attempt.createdAt,
+  return { ok: true, data: { runId, manifestId: attempt.manifestId, status: result.wire.status, reason: result.wire.reason ?? null, refusedAt: refusedPlace(result.limitations ?? []), createdAt: attempt.createdAt,
     input: (JSON.parse(body) as { input: Record<string, Json> }).input, receipt, output: read?.ok ? read.data.output : null, bytes: read?.ok ? read.data.bytes : null,
     unread: read && !read.ok ? read.code : null } };
 }
@@ -124,7 +124,7 @@ export async function openModelRun(scope: Scope, versionId: string, row: { runId
   if (!evidence) return { ok: false, status: 403, code: "outcome_unavailable" };
   const read = receipt ? await readOutput(receipt, signal) : null;
   if (read && !read.ok) return read;
-  return { ok: true, data: { runId: row.runId, manifestId: row.manifestId, status: evidence.status, reason: null, createdAt: attempt.createdAt,
+  return { ok: true, data: { runId: row.runId, manifestId: row.manifestId, status: evidence.status, reason: evidence.reason ?? null, refusedAt: evidence.refusedAt ?? null, createdAt: attempt.createdAt,
     input: run.data.input, receipt, output: read?.data.output ?? null, bytes: read?.data.bytes ?? null } };
 }
 
