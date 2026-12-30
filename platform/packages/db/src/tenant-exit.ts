@@ -98,6 +98,9 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_report_records: { section: "reports" },
   domain_control_records: { section: "reports" },
   domain_project_questions: { section: "reports" },
+  domain_assisted_revisions: { section: "reports", key: ["project_id", "record_id", "revision"] },
+  domain_assisted_approvals: { section: "reports", key: ["project_id", "record_id", "revision"] },
+  domain_assisted_events: { section: "reports", key: ["seq"] },
   domain_funding_records: { section: "funding" },
   domain_funding_gaps: { section: "funding" },
   domain_financing_comparisons: { section: "funding" },
@@ -230,6 +233,7 @@ const QUOTES_RUNS: [table: string, column: string, alternative: string][] = [
   ["domain_project_questions", "record", "record_digest in the same row."],
   ["domain_funding_gaps", "result", "calculation_sha256 in the same row."],
   ["domain_financing_comparisons", "result", "comparison_sha256 in the same row."],
+  ["domain_assisted_revisions", "content", "content_sha256 in the same row."],
 ];
 
 async function checkCatalogue(sql: Sql) {
@@ -320,7 +324,7 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
   }
   // Reports and funding records repeat figures of the runs of their project, and not every record names its run.
   for (const [project, names] of projects) for (const [table, column, alternative] of QUOTES_RUNS) {
-    for (const { id } of await sql<{ id: string }[]>`select id::text from ${sql(table)} where organization_id = ${organizationId} and project_id = ${project}`) hold(table, id, column, [...names], alternative);
+    for (const { id } of await sql.unsafe<{ id: string }[]>(`select ${rowId(table)} as id from ${quoted(table)} t where organization_id = $1 and project_id = $2`, [organizationId, project])) hold(table, id, column, [...names], alternative);
   }
   return values;
 }

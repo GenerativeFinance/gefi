@@ -162,7 +162,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
       await sql`insert into memberships(id, organization_id, user_id, role) values (${id(1, 3)}, ${LEAVING}, ${user}, 'owner') on conflict (id) do update set role = excluded.role`;
       await project(STAYING, "allowed");
       const guarded = await sql`select tgrelid::regclass::text as name from pg_trigger where tgname = 'gefi_refuse_new_work' order by 1`;
-      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_approved_runs", "domain_award_records", "domain_backtest_inputs", "domain_cash_data_changes", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_dataset_upload_records", "domain_dated_views", "domain_financing_comparisons", "domain_funding_gaps", "domain_funding_records", "domain_grant_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "domain_sponsored_records", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
+      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_approved_runs", "domain_assisted_events", "domain_assisted_revisions", "domain_award_records", "domain_backtest_inputs", "domain_cash_data_changes", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_dataset_upload_records", "domain_dated_views", "domain_financing_comparisons", "domain_funding_gaps", "domain_funding_records", "domain_grant_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "domain_sponsored_records", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
       // Access that ended cannot be given back or widened, and can still be narrowed and taken away.
       await sql`set session_replication_role = replica`; // It was given before the cutoff.
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions, expires_at) values (${LEAVING}, 'before', ${user}, array['runs:read','jobs:read'], '2027-06-01')`;
@@ -225,7 +225,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
         const own = columns.filter(row => row.table === table && !row.identity);
         const value = ({ column, type }: { column: string; type: string }) => {
           if (column === "organization_id") return id(org, 1);
-          if (column === "model_id") return id(org, 1000 + tables.indexOf("models"));
+          if (column === "model_id" && type === "uuid") return id(org, 1000 + tables.indexOf("models"));
           if (column === "round_id") return id(org, 1000 + tables.indexOf("training_rounds"));
           if (column === "id") return id(org, 1000 + index);
           if (column === "revoked_at") return null;
@@ -345,7 +345,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
   });
 
   it("holds back every record that can repeat a figure whose data may not leave", async () => {
-    const quoting = [["domain_report_records", "record"], ["domain_funding_records", "record"], ["domain_funding_gaps", "result"]] as const;
+    const quoting = [["domain_report_records", "record"], ["domain_funding_records", "record"], ["domain_funding_gaps", "result"], ["domain_assisted_revisions", "content"]] as const;
     await sql.begin(async tx => {
       await tx`set local session_replication_role = replica`;
       await tx`update domain_run_manifests set project_id = 'held', manifest = '{"body":{"datasets":[{"datasetId":"private"}]}}'`;
