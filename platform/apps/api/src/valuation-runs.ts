@@ -6,6 +6,7 @@ import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, OutputReceipt, RunManifest, MANIFEST_V2, buildManifestV2, verifyManifest } from "@gefi/schemas/domain/manifests";
+import { refusalNote } from "@gefi/schemas/domain/model-contract";
 import { ModelVersion, type ModelDefinition } from "@gefi/schemas/domain/models";
 import { z } from "zod";
 import { snapshotAssumptions } from "./cash-explanations.js";
@@ -1003,6 +1004,7 @@ export async function executeValuation(repository: Repository, principal: Princi
   let reason = "UNSUPPORTED_CAPABILITY";
   let exitCode: number | null = null;
   let content = "";
+  let place: string | null = null;
   let receipt: OutputReceipt | null = null;
   let financialMetrics: ExperimentResult["metrics"] = [];
   if (!request.proofRequired) {
@@ -1011,7 +1013,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     try {
       const outcome = await producer.produce(request.input, signal);
       exitCode = outcome.exitCode;
-      if ("reason" in outcome) reason = outcome.reason;
+      if ("reason" in outcome) { reason = outcome.reason; place = outcome.place ?? null; }
       else {
         const observed = checkedOutput(versionId, producer.tag, request.input, outcome.output);
         if (producer.definitionId === "model-fund-cash-flow-modeler") {
@@ -1066,7 +1068,7 @@ export async function executeValuation(repository: Repository, principal: Princi
       suite: null, processExitCode: exitCode,
       startedAt: attempt.createdAt, completedAt: new Date().toISOString(),
       states: { computation: status, proof: request.proofRequired ? "blocked" : "not_run", privacy: "not_run", review: "unreviewed" },
-      limitations: [inputSha256
+      limitations: [...(place === null || reason === "valuation_request_cancelled" ? [] : [refusalNote(place)]), inputSha256
         ? "The execution input matches a provider-enrolled snapshot commitment. No prediction claim or complete-workload proof."
         : "Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
         "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."],

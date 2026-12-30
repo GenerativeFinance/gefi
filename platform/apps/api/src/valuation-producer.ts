@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
-import { modelContract, type ModelContract } from "@gefi/schemas/domain/model-contract";
+import { inputPlace, modelContract, type ModelContract } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import type { ManifestBodyV2 } from "@gefi/schemas/domain/manifests";
 import { runProducerCommand } from "./cash-producer.js";
@@ -513,7 +513,7 @@ try:
     result = getattr(module, sys.argv[3])(json.load(sys.stdin))
     json.dump(result, sys.stdout, separators=(",", ":"), allow_nan=False)
 except NumericalError as error:
-    print(error.code, file=sys.stderr)
+    print(error.code, json.dumps(str(error.field)[:512]), sep="\\n", file=sys.stderr)
     sys.exit(2)
 `;
 
@@ -542,7 +542,7 @@ export type ValuationProducer = {
   dataRequirement: DataRequirement | undefined;
   /** What a screen needs to know about this version, read from the pinned declaration above. */
   contract: ModelContract;
-  produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
+  produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null; place?: string | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
 
@@ -626,9 +626,9 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
           if (result.stopped) return { reason: `valuation_${result.stopped}_limit_reached`, exitCode: result.exitCode };
           if (result.exitCode !== 0) {
-            const code = result.stderr.trim();
-            return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",
-              exitCode: result.exitCode };
+            const [code = "", named = "null"] = result.stderr.trim().split("\n");
+            if (result.exitCode !== 2 || !/^[A-Z_]{1,64}$/.test(code)) return { reason: "valuation_producer_execution_failed", exitCode: result.exitCode };
+            return { reason: code, exitCode: result.exitCode, place: inputPlace(producer.contract.inputSchema, JSON.parse(named)) };
           }
           if (spec.module === "runway" && result.stderr !== "") {
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };

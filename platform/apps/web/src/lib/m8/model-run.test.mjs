@@ -76,6 +76,22 @@ test("reopens a stored run with its input, and shows no figures without the reco
   assert.equal((await openModelRun(scope, versionId, row, signal())).code, "answer_mismatch");
 });
 
+test("says why a model refused and which input it named, at once and when the run is opened again", async t => {
+  const wire = { runId: attempt.runId, status: "failed", reason: "INVALID_AMOUNT" }, binding = { attemptId: attempt.id, manifestId: attempt.manifestId };
+  const refused = limitations => ({ body: { ...answers().run, receipt: null, result: { wire, ...binding, limitations } } });
+  serve(t, answers(), refused(["The model refused the input at periods.2.revenueMinor.", "Caller-supplied inputs only."]));
+  const run = await startModelRun(context, modelRunBody(context, input, 1024), "key-1", signal());
+  assert.deepEqual([run.data.status, run.data.reason, run.data.refusedAt, run.data.output], ["failed", "INVALID_AMOUNT", "periods.2.revenueMinor", null]);
+  t.mock.restoreAll();
+  serve(t, answers(), refused(["Caller-supplied inputs only."]));
+  assert.equal((await startModelRun(context, modelRunBody(context, input, 1024), "key-1", signal())).data.refusedAt, null);
+  t.mock.restoreAll();
+  const row = { runId: attempt.runId, attemptId: attempt.id, manifestId: attempt.manifestId };
+  serve(t, answers(), { evidence: { id: "evidence-1", status: "failed", reason: "INVALID_AMOUNT", refusedAt: "periods.2.revenueMinor" } });
+  const again = await openModelRun(scope, versionId, row, signal());
+  assert.deepEqual([again.data.status, again.data.reason, again.data.refusedAt], ["failed", "INVALID_AMOUNT", "periods.2.revenueMinor"]);
+});
+
 test("reads a replay that failed, and never one that claims a match it does not state", async t => {
   const replay = { mode: "exact_replay", status: "failed", reason: "output_digest_mismatch", manifestId: attempt.manifestId, outputMatch: false, outputDigest: digest("d") };
   serve(t, answers(), { status: 422, replay: { runId: attempt.runId, completedAt: attempt.createdAt, replay } });

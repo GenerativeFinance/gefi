@@ -421,6 +421,15 @@ export function draftAt(draft: Draft | undefined, path: string): Draft | undefin
   return current;
 }
 
+/** The entry nearest to a place that a model named in the input, or null when the form holds none of it, as when a model names a field without its row. */
+export function nearestEntry(node: FormNode, draft: Draft, place: string): string | null {
+  for (const parts = place.split("."); parts.length; parts.pop()) {
+    const path = placeIn(node, draft, parts.join("."));
+    if (draftAt(draft, path) !== undefined) return path;
+  }
+  return null;
+}
+
 /** The same entries with one of them replaced, or removed when `next` is undefined. */
 export function withDraft(draft: Draft, path: string, next: Draft | undefined): Draft {
   if (path === "") return next ?? "";

@@ -10,6 +10,7 @@ import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/adm
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
+import { inputPlace, refusedPlace } from "@gefi/schemas/domain/model-contract";
 import { postgresRepository } from "../src/repository.js";
 
 // Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #173, #177, #195, #198, #201, #202). Each needs
@@ -207,7 +208,13 @@ if (!database) {
         const response = await run(input);
         expect(response.status, id).toBe(201);
         if ("errorCode" in observed) {
-          expect(await response.json(), id).toMatchObject({ result: { wire: { status: "failed", reason: observed.errorCode } }, receipt: null });
+          const refused = await response.json();
+          expect(refused, id).toMatchObject({ result: { wire: { status: "failed", reason: observed.errorCode } }, receipt: null });
+          // Opened again, the run still says why, and which input the model named.
+          const again = await (await app.request(`/v1/projects/${projectId}/attempts/${refused.attempt.id}`, { headers })).json();
+          const refusedAt = refusedPlace(refused.result.limitations);
+          expect(again.evidence, id).toEqual({ id: refused.result.id, status: "failed", reason: observed.errorCode, refusedAt });
+          expect(refusedAt, id).toBe(inputPlace(producer.contract.inputSchema, observed.field));
           seen.refused++;
           continue;
         }
