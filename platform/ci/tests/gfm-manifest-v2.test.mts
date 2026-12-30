@@ -49,10 +49,13 @@ test("randomness is not guessed: a protocol mentioning a seed or simulation is r
   assert.deepEqual(declaredRandomness(caseSeed), { kind: "deterministic" });
 });
 
-test("input origin is synthetic only for public synthetic hand-constructed data rights", async () => {
+test("input origin is synthetic only for public synthetic hand-constructed or hand-typed data rights", async () => {
   const { protocol, bytes } = entry("GF-M38");
   const licensed = { ...(protocol as unknown as GfmProtocol), dataRights: "licensed vendor panel" };
   assert.deepEqual(await check(licensed, bytes), { experimentId: "GF-M38", error: "manifest_input_origin_undeclared" });
+  for (const [dataRights, accepted] of [["public synthetic hand-typed prices", true], ["public synthetic prices", false], ["public hand-typed prices of an exchange", false]] as const) {
+    assert.equal("manifestId" in await check({ ...(protocol as unknown as GfmProtocol), dataRights }, bytes), accepted, dataRights);
+  }
 });
 
 test("an admission that is already v2 is refused rather than rebuilt", async () => {
@@ -65,7 +68,7 @@ test("every registered protocol is classified, and the summary names each invali
   const checks = await Promise.all(protocols.map(({ protocol, bytes }) => check(protocol as unknown as GfmProtocol, bytes)));
   const summary = summarizeManifestV2(checks);
   assert.equal(summary.checked, protocols.length);
-  assert.deepEqual(summary, { checked: 72, valid: 72, invalid: {} });
+  assert.deepEqual(summary, { checked: 73, valid: 73, invalid: {} });
   // Five v1 protocols mention simulation, seeds, pseudo-random paths or a stochastic model. Their newest version states the
   // randomness in a typed field (#1835); without it, v1 is refused as before.
   const folder = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;

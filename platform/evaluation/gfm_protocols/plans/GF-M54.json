@@ -1,0 +1,964 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-29",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse. The training partitions inside the grid are part of the calculation that is checked."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-typed prices and signals; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Texts, whole numbers and missing values are compared for equality. Other numbers may differ by 0.000000000001, because the engine reports binary numbers. The numbers of executions, turns and matches are descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M54",
+  "issue": 166,
+  "modelDefinitionId": "model-reversal-detector",
+  "engine": "gefi_quant.reversal_detector_120",
+  "population": {
+    "study": "reversal-detector-120-2026-12-29",
+    "inputSha256": "df4d70089a6201a79ed2e08875376d5e9baf7c13c6338ad9feef93a8c9543b8f",
+    "caseIds": [
+      "turns_of_exactly_ten_percent",
+      "middle_of_two_values",
+      "a_false_alarm_and_a_missed_turn",
+      "a_later_entry",
+      "no_signal_in_the_test_period",
+      "no_training_day_with_an_outcome",
+      "no_test_day_with_an_outcome",
+      "training_and_test_share_a_day",
+      "one_signal_too_few",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "turns_of_exactly_ten_percent",
+      "series": [
+        {
+          "id": "exact-tenths",
+          "note": "Many moves of exactly 10 percent, which binary numbers can miss.",
+          "prices": [
+            "110",
+            "121",
+            "108.9",
+            "119.79",
+            "110",
+            "100",
+            "110",
+            "99",
+            "108.9",
+            "98.01",
+            "100",
+            "90",
+            "99",
+            "110",
+            "121",
+            "110",
+            "99",
+            "100",
+            "110",
+            "120",
+            "108",
+            "118.8",
+            "107",
+            "100",
+            "90",
+            "81",
+            "89.1",
+            "100",
+            "110",
+            "121",
+            "133.1",
+            "119.79",
+            "110",
+            "120",
+            "108",
+            "97.2",
+            "100",
+            "110",
+            "99",
+            "108.9"
+          ]
+        },
+        {
+          "id": "swings",
+          "note": "Rises and falls of different length.",
+          "prices": [
+            "50",
+            "51",
+            "53",
+            "56",
+            "60",
+            "58",
+            "55",
+            "51",
+            "48",
+            "47",
+            "49",
+            "52",
+            "57",
+            "61",
+            "66",
+            "64",
+            "60",
+            "55",
+            "52",
+            "50",
+            "53",
+            "55",
+            "58",
+            "62",
+            "67",
+            "71",
+            "69",
+            "66",
+            "61",
+            "57",
+            "54",
+            "56",
+            "59",
+            "63",
+            "60",
+            "58",
+            "55",
+            "53",
+            "57",
+            "62"
+          ]
+        },
+        {
+          "id": "equal-neighbours",
+          "note": "Equal prices follow each other, so many days are no strict high or low.",
+          "prices": [
+            "20",
+            "20",
+            "21",
+            "21",
+            "20",
+            "20",
+            "19",
+            "19",
+            "20",
+            "21",
+            "22",
+            "22",
+            "21",
+            "20",
+            "19",
+            "19",
+            "18",
+            "18",
+            "19",
+            "20",
+            "21",
+            "21",
+            "22",
+            "23",
+            "23",
+            "22",
+            "21",
+            "21",
+            "20",
+            "19",
+            "19",
+            "20",
+            "20",
+            "21",
+            "22",
+            "21",
+            "20",
+            "19",
+            "20",
+            "21"
+          ]
+        },
+        {
+          "id": "steady-rise",
+          "note": "A rise with small steps back: tops are rarely confirmed.",
+          "prices": [
+            "10",
+            "10.2",
+            "10.1",
+            "10.4",
+            "10.7",
+            "10.6",
+            "10.9",
+            "11.3",
+            "11.2",
+            "11.5",
+            "11.9",
+            "11.8",
+            "12.2",
+            "12.6",
+            "12.5",
+            "12.9",
+            "13.3",
+            "13.1",
+            "13.6",
+            "14",
+            "13.8",
+            "14.3",
+            "14.7",
+            "14.5",
+            "15",
+            "15.4",
+            "15.2",
+            "15.7",
+            "16.2",
+            "16",
+            "16.5",
+            "17",
+            "16.7",
+            "17.3",
+            "17.8",
+            "17.5",
+            "18.1",
+            "18.6",
+            "18.3",
+            "19"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "ten-percent",
+          "minimumMove": "0.1",
+          "priorBars": 1,
+          "horizonBars": 2,
+          "lookbackBars": 2
+        },
+        {
+          "id": "five-percent",
+          "minimumMove": "0.05",
+          "priorBars": 2,
+          "horizonBars": 3,
+          "lookbackBars": 4
+        },
+        {
+          "id": "two-percent",
+          "minimumMove": "0.02",
+          "priorBars": 3,
+          "horizonBars": 5,
+          "lookbackBars": 3
+        }
+      ],
+      "partitions": [
+        [
+          {
+            "id": "early",
+            "role": "train",
+            "start": 0,
+            "end": 14
+          },
+          {
+            "id": "late",
+            "role": "test",
+            "start": 22,
+            "end": 36
+          }
+        ],
+        [
+          {
+            "id": "second-test",
+            "role": "test",
+            "start": 26,
+            "end": 31
+          },
+          {
+            "id": "middle",
+            "role": "train",
+            "start": 11,
+            "end": 19
+          },
+          {
+            "id": "first-test",
+            "role": "test",
+            "start": 2,
+            "end": 7
+          },
+          {
+            "id": "end",
+            "role": "train",
+            "start": 35,
+            "end": 40
+          }
+        ],
+        [
+          {
+            "id": "first-half",
+            "role": "train",
+            "start": 0,
+            "end": 20
+          },
+          {
+            "id": "second-half",
+            "role": "test",
+            "start": 20,
+            "end": 40
+          }
+        ]
+      ],
+      "embargoBars": [
+        0,
+        1,
+        8
+      ],
+      "signals": [
+        {
+          "id": "mixed",
+          "cycle": [
+            {
+              "direction": "top",
+              "probability": "0.9"
+            },
+            {
+              "direction": "bottom",
+              "probability": "0.3"
+            },
+            null,
+            {
+              "direction": "bottom",
+              "probability": "0.65"
+            },
+            {
+              "direction": "top",
+              "probability": "0.5"
+            },
+            {
+              "direction": "bottom",
+              "probability": "1"
+            },
+            {
+              "direction": "top",
+              "probability": "0"
+            }
+          ]
+        },
+        {
+          "id": "always-bottom",
+          "cycle": [
+            {
+              "direction": "bottom",
+              "probability": "0.7"
+            },
+            {
+              "direction": "bottom",
+              "probability": "0.2"
+            }
+          ]
+        },
+        {
+          "id": "few",
+          "cycle": [
+            null,
+            null,
+            null,
+            {
+              "direction": "top",
+              "probability": "0.8"
+            },
+            null,
+            null,
+            null,
+            null,
+            {
+              "direction": "bottom",
+              "probability": "0.6"
+            },
+            null,
+            null
+          ]
+        },
+        {
+          "id": "none",
+          "cycle": [
+            null
+          ]
+        }
+      ],
+      "evaluations": [
+        {
+          "threshold": "0.5",
+          "matchToleranceBars": 1,
+          "signalDelayBars": 0,
+          "costPerTrade": "0.001",
+          "calibrationBins": 5
+        },
+        {
+          "threshold": "0.65",
+          "matchToleranceBars": 3,
+          "signalDelayBars": 1,
+          "costPerTrade": "0",
+          "calibrationBins": 10
+        },
+        {
+          "threshold": "1",
+          "matchToleranceBars": 0,
+          "signalDelayBars": 2,
+          "costPerTrade": "0.0125",
+          "calibrationBins": 2
+        }
+      ],
+      "regimes": [
+        {
+          "name": "calm",
+          "bars": 13
+        },
+        {
+          "name": "busy",
+          "bars": 14
+        },
+        {
+          "name": "calm",
+          "bars": 13
+        }
+      ],
+      "priceFactor": 7,
+      "laterPrices": {
+        "bars": 3,
+        "factor": "1.5"
+      },
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "regimes"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "leverage"
+              ],
+              2
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "zero-price",
+          "set": [
+            [
+              [
+                "prices",
+                1
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        },
+        {
+          "id": "number-instead-of-text",
+          "set": [
+            [
+              [
+                "prices",
+                1
+              ],
+              112
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "one-regime-too-few",
+          "set": [
+            [
+              [
+                "regimes"
+              ],
+              [
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm",
+                "calm"
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "REGIME_DIMENSION"
+        },
+        {
+          "id": "one-signal-too-few",
+          "set": [
+            [
+              [
+                "signals"
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SIGNAL_DIMENSION"
+        },
+        {
+          "id": "no-move",
+          "set": [
+            [
+              [
+                "event",
+                "minimumMove"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "move-too-large",
+          "set": [
+            [
+              [
+                "event",
+                "minimumMove"
+              ],
+              "0.91"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "no-earlier-day",
+          "set": [
+            [
+              [
+                "event",
+                "priorBars"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-later-day",
+          "set": [
+            [
+              [
+                "event",
+                "horizonBars"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "look-back-too-short",
+          "set": [
+            [
+              [
+                "features",
+                "lookbackBars"
+              ],
+              1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "negative-embargo",
+          "set": [
+            [
+              [
+                "embargoBars"
+              ],
+              -1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "threshold-zero",
+          "set": [
+            [
+              [
+                "evaluation",
+                "threshold"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "negative-cost",
+          "set": [
+            [
+              [
+                "evaluation",
+                "costPerTrade"
+              ],
+              "-0.001"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "one-bin",
+          "set": [
+            [
+              [
+                "evaluation",
+                "calibrationBins"
+              ],
+              1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "probability-above-one",
+          "set": [
+            [
+              [
+                "signals",
+                10,
+                "probability"
+              ],
+              "1.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "unknown-direction",
+          "set": [
+            [
+              [
+                "signals",
+                10,
+                "direction"
+              ],
+              "sideways"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SIGNAL_DIRECTION"
+        },
+        {
+          "id": "partitions-share-a-day",
+          "set": [
+            [
+              [
+                "partitions",
+                0,
+                "end"
+              ],
+              11
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PARTITION_OVERLAP"
+        },
+        {
+          "id": "partition-without-days",
+          "set": [
+            [
+              [
+                "partitions",
+                0,
+                "end"
+              ],
+              0
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "EMPTY_RANGE"
+        },
+        {
+          "id": "partition-past-the-end",
+          "set": [
+            [
+              [
+                "partitions",
+                1,
+                "end"
+              ],
+              17
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "partition-named-twice",
+          "set": [
+            [
+              [
+                "partitions",
+                1,
+                "id"
+              ],
+              "train"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_ID"
+        },
+        {
+          "id": "no-test-partition",
+          "set": [
+            [
+              [
+                "partitions",
+                1,
+                "role"
+              ],
+              "train"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PARTITION_ROLES"
+        },
+        {
+          "id": "one-partition",
+          "set": [
+            [
+              [
+                "partitions"
+              ],
+              [
+                {
+                  "id": "train",
+                  "role": "train",
+                  "start": 0,
+                  "end": 6
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PARTITION_COUNT"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m54.py from the declared rules of reversal-detector-1.2.0, in exact fractions: a turn is found from the first later day that passes the price or completes the move, purging compares sets of days, bins are found by comparing with their edges, and every statistic is written out; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 85,
+      "description": "Every hand-derived check of the frozen reversal-detector-120-2026-12-29 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status differs from the recomputation"
+    },
+    {
+      "id": "turn-mismatch-count",
+      "metricId": "turn-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Days, directions, confirmation days or windows of turning points that differ"
+    },
+    {
+      "id": "partition-mismatch-count",
+      "metricId": "partition-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Usable, purged, embargoed or unresolved days of a partition, or the range of days with a full window, that differ"
+    },
+    {
+      "id": "training-overlap-count",
+      "metricId": "training-overlap-count",
+      "unit": "days",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Training days that the recomputation keeps and whose window shares a day with the window of a test day"
+    },
+    {
+      "id": "base-rate-mismatch-count",
+      "metricId": "base-rate-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Number of counted training days, or share of tops or bottoms among them, that differs"
+    },
+    {
+      "id": "score-mismatch-count",
+      "metricId": "score-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Squared error of the signals or of the base rate, values of a calibration bin, or numbers of scored and unscored days that differ"
+    },
+    {
+      "id": "match-mismatch-count",
+      "metricId": "match-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Lead or lag values, their middle or their numbers that differ"
+    },
+    {
+      "id": "trade-mismatch-count",
+      "metricId": "trade-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Days, status, regime, match or return of a trade that differs"
+    },
+    {
+      "id": "summary-mismatch-count",
+      "metricId": "summary-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Precision, recall, missed turns, numbers, mean, error, sum or largest fall that differs, over all days or in one regime, or in the comparison without signals"
+    },
+    {
+      "id": "price-scale-mismatch-count",
+      "metricId": "price-scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which seven times every price changes the result"
+    },
+    {
+      "id": "look-ahead-count",
+      "metricId": "look-ahead-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other prices on the last three days change a turning point whose window ends before them, or the status"
+    },
+    {
+      "id": "partition-order-dependence-count",
+      "metricId": "partition-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the reverse order of the listed partitions changes anything but the order of that list"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return scores"
+    },
+    {
+      "metricId": "unscored-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid without a day to score"
+    },
+    {
+      "metricId": "turning-point-count",
+      "unit": "turns",
+      "method": "turning points in compared executions"
+    },
+    {
+      "metricId": "matched-signal-count",
+      "unit": "signals",
+      "method": "signals that match a turning point, in compared executions"
+    },
+    {
+      "metricId": "market-precision",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of market prices is part of this study"
+    },
+    {
+      "metricId": "realised-net-return",
+      "unit": "ratio",
+      "availability": "unavailable: made-up prices and signals say nothing about a real return"
+    }
+  ]
+}

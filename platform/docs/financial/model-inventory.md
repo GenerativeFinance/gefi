@@ -1,16 +1,16 @@
 # Model inventory
 
-A snapshot at `6a48a8cf6`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `800f128cf`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
 ## Summary
 
-- 92 models, 216 declared versions. 9 models have no declared version.
-- Evidence: 71 models have a passed registered experiment, 1 a failed one, 5 have reference studies only and 15 have none admitted. The experiments use synthetic inputs.
-- 54 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
+- 92 models, 217 declared versions. 9 models have no declared version.
+- Evidence: 72 models have a passed registered experiment, 1 a failed one, 4 have reference studies only and 15 have none admitted. The experiments use synthetic inputs.
+- 55 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
 - 7 more have a passed experiment on a declared version and no API version: GF-M62, GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
-- 193 of 216 versions have a named test that recalculates their published result.
+- 194 of 217 versions have a named test that recalculates their published result.
 - The evidence register names an owner for 2 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
 
 ## Models
@@ -72,7 +72,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M51 | Trend Following Engine (Trading / Directional) | #163 | 4 | none admitted | 2 | none | recorded results only | 17 | 100 | no admitted evidence; no API version |
 | GF-M52 | Cross-Sectional Mean Reversion (Trading / Directional) | #164 | 2 | none admitted | 1 | none | recorded results only | 11 | 100 | no admitted evidence; no API version |
 | GF-M53 | Breakout Signal Engine (Trading / Directional) | #165 | 2 | experiment passed | 2 | `breakout-1_1_0` | `/workspace/models` | 9 | 46 | none |
-| GF-M54 | Reversal Detector (Trading / Directional) | #166 | 1 | reference studies only | 3 | none | recorded results only | 7 | 46 | no registered experiment; no API version |
+| GF-M54 | Reversal Detector (Trading / Directional) | #166 | 2 | experiment passed | 4 | `reversal-detector-1_2_0` | `/workspace/models` | 10 | 72 | none |
 | GF-M55 | Global Macro Signal Engine (Trading / Directional) | #167 | 3 | experiment passed | 3 | `macro-signal-1_2_0` | `/workspace/models` | 9 | 66 | none |
 | GF-M56 | Carry Trade Optimizer (Trading / Directional) | #168 | 2 | reference studies only | 2 | none | recorded results only | 10 | 59 | no registered experiment; no API version |
 | GF-M57 | Statistical Arbitrage Engine (Trading / Arbitrage) | #169 | 1 | experiment passed | 4 | `stat-arb-causal-1_0_0` | `/workspace/models` | 6 | 44 | none |
@@ -283,6 +283,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M53 | `breakout-1.0.0` | prior-only breakout events with timed confirmation and deferred outcomes | `breakout` | asOfIndex, bars, confirmationBars, costBpsRoundTrip, duplicatePolicy, lookbackBars, minimumVolumeRatio, outcomeHorizonBars and 3 more (11 of 11 typed) | 2 | not declared | One fixed event definition: precision and false-breakout rates are not calibrated probabilities, and no learned confirmation score exists (confirmationScore unavailable). | units, horizon, missing values, example, replay test |
 | GF-M53 | `breakout-1.1.0` | breakout-1.1.0: breakout events that say when the newest bar is old (#1238, owner decision of 24 December 2026) | `breakout_freshness` | asOfIndex, bars, confirmationBars, costBpsRoundTrip, decisionDate, duplicatePolicy, lookbackBars, maxAgeDays and 5 more (13 of 13 typed) | 2 | none | One fixed event definition: precision and false-breakout rates are not calibrated probabilities, and no learned confirmation score exists (confirmationScore unavailable). | units, horizon, missing values, example, replay test |
 | GF-M54 | `reversal-detector-1.0.0` | reversal labelling, leakage-safe features, purged partitions and signal evaluation | `reversal_detector` | embargoBars, evaluation, event, features, partitions, prices, regimes, requestedAssurance and 1 more (9 of 9 typed) | 4 | not declared | 8..20000 bars, 2..50 partitions, priorBars and horizonBars 1..500, lookbackBars 2..500, <=100 bars of tolerance and delay, 2..50 calibration bins. Training bars whose target window [t-priorBars, t+horizonBars] intersects a test target window are purged, and embargoBars after each test partition are embargoed; | units, horizon, missing values, example, replay test |
+| GF-M54 | `reversal-detector-1.2.0` | signal evaluation, version 1.2.0 (#166): 1.1.0 with five corrections | `reversal_detector_120` | embargoBars, evaluation, event, features, partitions, prices, regimes, requestedAssurance and 1 more (9 of 9 typed) | 5 | none | 8..20000 bars, 2..50 partitions, priorBars and horizonBars 1..500, lookbackBars 2..500, <=100 bars of tolerance and delay, 2..50 calibration bins. Training bars whose target window [t-priorBars, t+horizonBars] intersects a test target window are purged, and embargoBars after each test partition are embargoed. | units, horizon, missing values, example, replay test |
 | GF-M55 | `macro-signal-1.0.0` | vintage-correct macro surprise signals, fixed-lag replay and baselines | `macro_signal` | assets, baselines, consensus, events, policy, releases, requestedAssurance, series (8 of 8 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M55 | `macro-signal-1.1.0` | macro surprise signal 1.1.0: exact positions and ranks, and no release dated before its own period | `macro_signal_110` | assets, baselines, consensus, events, policy, releases, requestedAssurance, series (8 of 8 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M55 | `macro-signal-1.2.0` | macro surprise signal 1.2.0: the latest period decides, and every number is exact until it is reported | `macro_signal_120` | assets, baselines, consensus, events, policy, releases, requestedAssurance, series (8 of 8 typed) | 2 | none | Nothing is fitted or tested here. | units, horizon, missing values, example, replay test |

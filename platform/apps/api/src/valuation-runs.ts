@@ -101,6 +101,21 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M54 checks supplied signals against turning points in supplied prices. It predicts nothing, and a result needs training days that share nothing with a test day.
+const turningPeriod = { id: z.string(), role: z.enum(["train", "test"]), start: z.number(), end: z.number() };
+const turningSignalsRequest = z.looseObject({ prices: z.array(z.string()), event: z.object({ minimumMove: z.string(), priorBars: z.number(), horizonBars: z.number() }), partitions: z.array(z.object(turningPeriod)),
+  signals: z.array(z.object({ direction: z.string(), probability: z.string() }).nullable()), evaluation: z.looseObject({ threshold: z.string(), matchToleranceBars: z.number() }) });
+const turningCommon = { model: z.literal("GF-M54"), modelVersion: z.string(), eventDefinition: z.looseObject({ minimumMove: z.number(), priorBars: z.number(), horizonBars: z.number() }),
+  separation: z.looseObject({ overlappingTargetWindows: z.literal(0), labelFeatureSeparation: z.literal("passed") }),
+  resolvedWindow: z.looseObject({ firstBar: z.number(), lastBar: z.number(), unresolvedBarsByPartition: z.record(z.string(), z.number()) }) };
+const turningSignals = z.discriminatedUnion("computationStatus", [
+  z.looseObject({ ...turningCommon, computationStatus: z.enum(["abstained_insufficient_data", "unavailable_no_resolved_bars"]), evaluation: z.null() }),
+  z.looseObject({ ...turningCommon, computationStatus: z.literal("computed_provisional"), scoredBars: z.number().min(1), abstainedBars: z.number(),
+    labels: z.array(z.looseObject({ bar: z.number(), direction: z.string(), confirmationBar: z.number() })), partitions: z.array(z.looseObject({ ...turningPeriod, usableBars: z.number() })),
+    evaluation: z.looseObject({ overall: z.looseObject({ signals: z.number(), turningPoints: z.number(), missedReversals: z.number(), completeTrades: z.number(), incompleteTrades: z.number() }),
+      trades: z.array(z.looseObject({ signalBar: z.number(), direction: z.string(), status: z.enum(["complete", "incomplete_beyond_series"]) })), calibration: z.array(z.looseObject({ count: z.number() })),
+      leadLag: z.looseObject({ values: z.array(z.number()) }) }) }),
+]);
 // GF-M05 adds up ship records by week. It adds nothing for ships that were not seen, and gives no price.
 const weeklyFlowsRequest = z.looseObject({ asOf: z.string(), canonicalUnits: z.record(z.string(), z.string()), weeks: z.array(z.string()), corridors: z.array(z.looseObject({ id: z.string() })),
   observations: z.array(z.looseObject({ recordId: z.string(), receivedAt: z.string() })) });
@@ -297,6 +312,31 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "reversal-detector-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = turningSignals.parse(output), request = turningSignalsRequest.parse(input), { event } = request, { firstBar, lastBar } = result.resolvedWindow;
+    if (result.modelVersion !== tag || result.eventDefinition.priorBars !== event.priorBars || result.eventDefinition.horizonBars !== event.horizonBars || result.eventDefinition.minimumMove !== Number(event.minimumMove)
+        || firstBar !== event.priorBars || lastBar !== request.prices.length - 1 - event.horizonBars || !isDeepStrictEqual(Object.keys(result.resolvedWindow.unresolvedBarsByPartition).sort(), request.partitions.map(({ id }) => id).sort())) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.computationStatus !== "computed_provisional") return { status: "inconclusive", reason: result.computationStatus } as const;
+    const { labels, partitions, scoredBars, abstainedBars, evaluation: { overall, trades, calibration, leadLag } } = result;
+    // A test day has a full window inside the prices and inside a test period.
+    const testDay = (bar: number) => bar >= firstBar && bar <= lastBar && request.partitions.some(({ role, start, end }) => role === "test" && bar >= start && bar < end);
+    if (!isDeepStrictEqual(partitions.map(({ id, role, start, end }) => ({ id, role, start, end })), request.partitions)
+        || partitions.reduce((sum, { role, usableBars }) => sum + (role === "test" ? usableBars : 0), 0) !== scoredBars + abstainedBars || calibration.reduce((sum, { count }) => sum + count, 0) !== scoredBars
+        // A turn is only known on a later day of its own window.
+        || labels.some(({ bar, confirmationBar }) => bar < firstBar || confirmationBar <= bar || confirmationBar > bar + event.horizonBars || confirmationBar >= request.prices.length)
+        || overall.turningPoints !== labels.filter(({ bar }) => testDay(bar)).length || overall.missedReversals > overall.turningPoints
+        || trades.length !== overall.signals || trades.filter(({ status }) => status === "complete").length !== overall.completeTrades || overall.completeTrades + overall.incompleteTrades !== overall.signals
+        || trades.some(({ signalBar, direction }, index) => !testDay(signalBar) || (index > 0 && signalBar <= trades[index - 1]!.signalBar) || request.signals[signalBar]?.direction !== direction
+          || Number(request.signals[signalBar]!.probability) < Number(request.evaluation.threshold))
+        || leadLag.values.length > overall.signals || leadLag.values.some(value => Math.abs(value) > request.evaluation.matchToleranceBars)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "commodity-flow-interface-1_1_0") {
     const refusal = proofRefusal.safeParse(output);

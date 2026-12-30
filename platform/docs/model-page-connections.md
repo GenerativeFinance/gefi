@@ -4,8 +4,8 @@ Written by `apps/web/scripts/build-model-connections.mjs`. Do not edit it by han
 
 Of 92 catalogue models:
 
-- 54 have a version that the API can run for an approved project. The other 38 have none, so their pages say that nothing can be started.
-- Each of those versions has a page that starts and saves a run. 49 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
+- 55 have a version that the API can run for an approved project. The other 37 have none, so their pages say that nothing can be started.
+- Each of those versions has a page that starts and saves a run. 50 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs.
 - 3 have a guide that matches the declared version.
 - 83 declare their inputs with types or units, and 8 give names only.
@@ -70,7 +70,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M51 | Trend Following Engine (`/models/trend-following-engine`) | none | none | none | declared | 5 |
 | GF-M52 | Cross-Sectional Mean Reversion (`/models/cross-sectional-mean-reversion`) | none | none | none | declared | 3 |
 | GF-M53 | Breakout Signal Engine (`/models/breakout-signal-engine`) | `breakout-1_1_0` | `/workspace/models` | none | declared | 7 |
-| GF-M54 | Reversal Detector (`/models/reversal-detector`) | none | none | none | declared | 3 |
+| GF-M54 | Reversal Detector (`/models/reversal-detector`) | `reversal-detector-1_2_0` | `/workspace/models` | none | declared | 3 |
 | GF-M55 | Global Macro Signal Engine (`/models/global-macro-signal-engine`) | `macro-signal-1_2_0` | `/workspace/models` | none | declared | 2 |
 | GF-M56 | Carry Trade Optimizer (`/models/carry-trade-optimizer`) | none | none | none | declared | 3 |
 | GF-M57 | Statistical Arbitrage Engine (`/models/statistical-arbitrage-engine`) | `stat-arb-causal-1_0_0` | `/workspace/models` | none | declared | 3 |
