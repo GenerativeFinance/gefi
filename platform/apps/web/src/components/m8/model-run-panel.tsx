@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, moneyOf, nearestEntry, readForm, shifted, valueOf, withDraft, type Draft, type Json, type Problem } from "@/lib/m8/model-run-form";
+import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, moneyOf, namedEntries, placeIn, readForm, shifted, valueOf, withDraft, type Draft, type Json, type Problem } from "@/lib/m8/model-run-form";
 import { exactText, modelRunBody, moneyOfRun, openModelRun, plotOf, readable, readModelContract, reasonText, replayModelRun, resultFacts, runErrorText, startModelRun,
   type Replay, type RunContext, type ServedContract, type ShownRun } from "@/lib/m8/model-run";
 import { readRunSummary, type RunSummary } from "@/lib/m8/model-run-summary";
@@ -63,6 +63,7 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
   useEffect(() => () => work.current?.abort(), []);
   const money = useMemo(() => moneyOf(valueOf(form, draft).value), [form, draft]);
   const open = runs.find(run => run.runId === openId) ?? null, other = runs.find(run => run.runId === otherId && run.runId !== openId) ?? null;
+  const refused = useMemo(() => open?.input && open.refusedAt ? namedEntries(open.input, open.refusedAt) : [], [open]);
   // Only after the result is on the page can its heading take the focus. The next frame can come before that.
   useEffect(() => { if (open && toFocus.current === open.runId) { toFocus.current = ""; result.current?.focus(); } }, [open]);
   const needsDataset = contract.dataRequirement === "snapshot", runnable = canRun && served.execution.status === "available" && !needsDataset;
@@ -124,8 +125,8 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
       const run = await store(input, signal);
       if (!run) return;
       show(run);
-      const place = run.refusedAt === null ? null : nearestEntry(form, draft, run.refusedAt);
-      if (place !== null) setProblems([{ path: place, text: `The model refused this: ${reasonText(run.reason ?? "")}.${place.split(".").length < run.refusedAt!.split(".").length ? ` It names ${placeText(run.refusedAt!)}.` : ""}` }]);
+      const [entry, second] = run.refusedAt === null ? [] : namedEntries(input, run.refusedAt);
+      if (entry !== undefined && second === undefined) setProblems([{ path: placeIn(form, draft, entry), text: `The model refused this: ${reasonText(run.reason ?? "")}.` }]);
       say(run.unread ? runErrorText({ status: 502, code: run.unread }) : "The run is stored in this project.", !!run.unread);
     });
   };
@@ -186,12 +187,13 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
       <h4 ref={result} tabIndex={-1} id="model-run-result" className="break-words text-base font-semibold focus:outline focus:outline-2 focus:outline-cyan-300">{runTitle(open)}</h4>
       <p data-testid="model-run-status"><strong>{open.status === "passed" ? "Calculated" : open.status === "inconclusive" ? "Inconclusive" : open.status === "blocked" ? "Stopped" : "Refused or failed"}.</strong> {STATUS[open.status]}
         {open.status !== "passed" && open.reason && <> {reasonText(open.reason)} (<code className="break-all">{open.reason}</code>).</>}
-        {open.refusedAt && <> The model names this input: <strong data-testid="model-run-refused-at">{placeText(open.refusedAt)}</strong>.</>}</p>
+        {open.refusedAt && <> The model names this input: <strong data-testid="model-run-refused-at">{placeText(refused.length === 1 && refused[0]!.length > open.refusedAt.length ? refused[0]! : open.refusedAt)}</strong>.
+          {refused.length > 1 && ` ${refused.length} of these inputs have that name, and the model does not say which one it refused.`}</>}</p>
       <p className="text-sm">A calculation on the inputs you gave. It is not a forecast, a price or advice, and no one has reviewed it.</p>
       <div className="flex flex-wrap gap-2">
         {open.bytes && open.receipt && <button type="button" className={runButton} onClick={() => saveFile(`gefi-run-${open.runId.slice(0, 8)}.json`, "application/json", open.bytes!)}>Save the stored result (JSON)</button>}
         {open.input && <button type="button" className={runButton} onClick={() => load(open.input, `run ${open.runId.slice(0, 8)}`)}>Put its inputs in the form</button>}
-        {open.refusedAt && problems.length > 0 && problems[0]!.path === nearestEntry(form, draft, open.refusedAt) && <button type="button" className={runButton} onClick={() => goTo(problems[0]!.path)}>Go to the refused input</button>}
+        {open.refusedAt && refused.length === 1 && problems[0]?.path === placeIn(form, draft, refused[0]!) && <button type="button" className={runButton} onClick={() => goTo(problems[0]!.path)}>Go to the refused input</button>}
         {open.receipt && <ReplayButton key={open.runId} run={open} busy={!!busy} replay={() => task("replay", signal => replayModelRun(scope, served.id, open, crypto.randomUUID(), signal))} />}
       </div>
       {runs.length > 1 && <label className="block text-sm font-semibold">Compare with

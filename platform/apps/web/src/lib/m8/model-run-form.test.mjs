@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { changeable, columnText, draftAt, draftOf, emptyDraft, filledPlaces, formNode, humanize, inputChanges, isColumn, moneyOf, nearestEntry, readColumn, readForm, schemaProblems, shifted, unitText, valueOf, withDraft } from "./model-run-form.ts";
+import { changeable, columnText, draftAt, draftOf, emptyDraft, filledPlaces, formNode, humanize, inputChanges, isColumn, moneyOf, namedEntries, placeIn, readColumn, readForm, schemaProblems, shifted, unitText, valueOf, withDraft } from "./model-run-form.ts";
 
 const quant = new URL("../../../../../services/quant-engine/", import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path, quant), "utf8"));
@@ -225,12 +225,14 @@ test("every list of single values in the recorded inputs reads back from its own
   assert.ok(lists >= 30, `${lists} lists`);
 });
 
-test("finds the entry nearest to the place that a model named", () => {
+test("finds where the input holds the place that a model named", () => {
   const amount = { type: "string", pattern: "^[0-9]+$" };
   const node = formNode({ type: "object", required: ["periods", "weights"], properties: {
     periods: { type: "array", items: { type: "object", required: ["revenueMinor"], properties: { revenueMinor: amount, taxMinor: amount } } },
     weights: { type: "object", additionalProperties: amount } } });
-  const draft = draftOf(node, { periods: [{ revenueMinor: "1" }, { revenueMinor: "2" }], weights: { a: "1", b: "2" } });
-  assert.deepEqual(["periods.1.revenueMinor", "periods.1.taxMinor", "periods.7.revenueMinor", "periods", "weights.b", "revenueMinor"].map(place => nearestEntry(node, draft, place)),
-    ["periods.1.revenueMinor", "periods.1", "periods", "periods", "weights.1.value", null]);
+  const input = { periods: [{ revenueMinor: "1" }, { revenueMinor: "2", taxMinor: "1" }], weights: { a: "1", b: "2" } }, draft = draftOf(node, input);
+  const cases = [["periods.1.revenueMinor", ["periods.1.revenueMinor"]], ["periods.0.taxMinor", ["periods.0"]], ["periods.7.revenueMinor", ["periods"]], ["weights", ["weights"]],
+    ["taxMinor", ["periods.1.taxMinor"]], ["revenueMinor", ["periods.0.revenueMinor", "periods.1.revenueMinor"]], ["Minor", []], ["toString", []]];
+  for (const [place, entries] of cases) assert.deepEqual(namedEntries(input, place), entries, place);
+  assert.equal(placeIn(node, draft, "weights.b"), "weights.1.value");
 });

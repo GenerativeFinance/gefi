@@ -383,7 +383,7 @@ export function readColumn(list: Extract<FormNode, { kind: "list" }>, text: stri
 }
 
 /** The place in the form that holds a place of the input. They differ in a table, whose rows the form counts and the input names. A name may hold points. */
-function placeIn(node: FormNode, draft: Draft | undefined, path: string): string {
+export function placeIn(node: FormNode, draft: Draft | undefined, path: string): string {
   if (path === "") return "";
   if (node.kind === "choice") {
     const chosen = isObject(draft) && "option" in draft ? draft as { option: number; value: Draft } : null, option = chosen && node.options[chosen.option];
@@ -421,13 +421,24 @@ export function draftAt(draft: Draft | undefined, path: string): Draft | undefin
   return current;
 }
 
-/** The entry nearest to a place that a model named in the input, or null when the form holds none of it, as when a model names a field without its row. */
-export function nearestEntry(node: FormNode, draft: Draft, place: string): string | null {
-  for (const parts = place.split("."); parts.length; parts.pop()) {
-    const path = placeIn(node, draft, parts.join("."));
-    if (draftAt(draft, path) !== undefined) return path;
-  }
-  return null;
+/**
+ * Where an input holds the place that a model named when it refused. A full path gives the nearest entry that exists. Some
+ * models name a field without its row: then every entry of that name is listed, and only a single one is certain.
+ */
+export function namedEntries(input: Json, place: string): string[] {
+  const at = (path: string[]) => path.reduce<Json | undefined>((value, part) => value !== null && typeof value === "object" && Object.hasOwn(value, part) ? (value as Record<string, Json>)[part] : undefined, input);
+  const parts = place.split("."), found: string[] = [];
+  for (let end = parts.length; end; end--) if (at(parts.slice(0, end)) !== undefined) return [parts.slice(0, end).join(".")];
+  const visit = (value: Json, path: string) => {
+    if (value === null || typeof value !== "object") return;
+    for (const [name, child] of Object.entries(value)) {
+      const own = join(path, name);
+      if (own.endsWith(`.${place}`)) found.push(own);
+      visit(child as Json, own);
+    }
+  };
+  visit(input, "");
+  return found;
 }
 
 /** The same entries with one of them replaced, or removed when `next` is undefined. */

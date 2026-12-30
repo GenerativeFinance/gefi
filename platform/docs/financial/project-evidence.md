@@ -33,7 +33,7 @@ database role.
 | Request under `/v1/projects/:projectId` | Purpose |
 | --- | --- |
 | `GET /runs/:runId` | Manifest source, model version, requested assurance and linked attempts |
-| `GET /attempts/:attemptId` | Attempt, receipts and the observed evidence ID and status when authorized |
+| `GET /attempts/:attemptId` | Attempt, receipts and the observed evidence ID, status, reason and `refusedAt` when authorized |
 | `GET /receipts/:receiptId` | Immutable receipt metadata |
 | `GET /receipts/:receiptId/artifact` | Authorized exact bytes with digest and size verification |
 | `GET /experiments/:experimentId` | Versioned outcomes across attempts, oldest first |
