@@ -1,0 +1,154 @@
+{
+  "model": "GF-M13",
+  "module": "gefi_quant/trade_doc_120.py",
+  "producerVersion": "trade-doc-recon-1.2.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "trade_doc_120.py",
+      "old": "VERSION = \"trade-doc-recon-1.2.0\"",
+      "new": "VERSION = \"trade-doc-recon-1.2.0\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "comma-after-zero",
+      "rule": "0,500 is left to a person",
+      "file": "trade_doc_120.py",
+      "old": "r\"(?<![0-9,.])0[0-9]*,\"",
+      "new": "r\"(?!)\"",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_every_hand_check_holds",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_which_numbers_are_left_to_a_person"
+      ]
+    },
+    {
+      "id": "zero-without-comma",
+      "rule": "a zero without a comma is a number like any other",
+      "file": "trade_doc_120.py",
+      "old": "r\"(?<![0-9,.])0[0-9]*,\"",
+      "new": "r\"(?<![0-9,.])0[0-9]*\"",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_every_hand_check_holds",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_other_numbers_give_the_answer_of_1_1_0",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_which_numbers_are_left_to_a_person"
+      ]
+    },
+    {
+      "id": "zero-inside",
+      "rule": "only a first group that begins with zero is doubtful",
+      "file": "trade_doc_120.py",
+      "old": "r\"(?<![0-9,.])0[0-9]*,\"",
+      "new": "r\"0[0-9]*,\"",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_every_hand_check_holds",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_other_numbers_give_the_answer_of_1_1_0",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_which_numbers_are_left_to_a_person"
+      ]
+    },
+    {
+      "id": "two-zeros",
+      "rule": "00,500 is doubtful too",
+      "file": "trade_doc_120.py",
+      "old": "r\"(?<![0-9,.])0[0-9]*,\"",
+      "new": "r\"(?<![0-9,.])0,\"",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_which_numbers_are_left_to_a_person"
+      ]
+    },
+    {
+      "id": "amounts",
+      "rule": "the rule holds for amounts and quantities",
+      "file": "trade_doc_120.py",
+      "old": "in (\"money\", \"quantity\")",
+      "new": "in (\"quantity\",)",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "quantities",
+      "rule": "the rule holds for amounts and quantities",
+      "file": "trade_doc_120.py",
+      "old": "in (\"money\", \"quantity\")",
+      "new": "in (\"money\",)",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_every_hand_check_holds",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_which_numbers_are_left_to_a_person"
+      ]
+    },
+    {
+      "id": "names",
+      "rule": "a name is not a number",
+      "file": "trade_doc_120.py",
+      "old": "in (\"money\", \"quantity\")",
+      "new": "is not None",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_only_numbers_are_changed"
+      ]
+    },
+    {
+      "id": "text-lost",
+      "rule": "the answer shows the text of the document",
+      "file": "trade_doc_120.py",
+      "old": "\"rawValue\": texts.get((row[\"documentId\"], row[\"field\"]), row[\"rawValue\"])",
+      "new": "\"rawValue\": row[\"rawValue\"]",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_every_hand_check_holds",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_which_numbers_are_left_to_a_person"
+      ]
+    },
+    {
+      "id": "input-changed",
+      "rule": "the input of the caller stays as it was",
+      "file": "trade_doc_120.py",
+      "old": "hidden = deepcopy(c) if places else c",
+      "new": "hidden = c",
+      "expectedFailingTests": [
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_every_hand_check_holds",
+        "test_trade_doc_recon_120_hand_study.TradeDocumentHandStudy.test_which_numbers_are_left_to_a_person"
+      ]
+    },
+    {
+      "id": "hash-of-the-hidden-text",
+      "rule": "the configuration hash is that of the real input",
+      "file": "trade_doc_120.py",
+      "old": "if places:\n        result[\"configurationSha256\"]",
+      "new": "if False:\n        result[\"configurationSha256\"]",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.TradeDocuments.test_an_answer_with_a_doubtful_number_belongs_to_the_input_that_was_sent"
+      ]
+    },
+    {
+      "id": "old-rules",
+      "rule": "the rules in the answer are those of this version",
+      "file": "trade_doc_120.py",
+      "old": "\"rules\": dict(RULES_1_2),",
+      "new": "\"rules\": dict(RULES),",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.TradeDocuments.test_an_answer_with_a_doubtful_number_belongs_to_the_input_that_was_sent"
+      ]
+    },
+    {
+      "id": "other-shape",
+      "rule": "an input of another shape is refused, not a failure",
+      "file": "trade_doc_120.py",
+      "old": "c[\"documents\"] if isinstance(c[\"documents\"], list) else ()",
+      "new": "c[\"documents\"]",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.TradeDocuments.test_an_input_of_another_shape_is_refused_and_does_not_fail"
+      ]
+    },
+    {
+      "id": "fields-of-another-shape",
+      "rule": "a list of fields of another shape is refused, not a failure",
+      "file": "trade_doc_120.py",
+      "old": "rows if isinstance(rows, list) else ()",
+      "new": "rows",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.TradeDocuments.test_an_input_of_another_shape_is_refused_and_does_not_fail"
+      ]
+    }
+  ]
+}

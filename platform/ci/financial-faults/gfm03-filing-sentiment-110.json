@@ -1,0 +1,233 @@
+{
+  "model": "GF-M03",
+  "module": "gefi_quant/filing_sentiment_110.py",
+  "producerVersion": "filing-sentiment-1.1.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "filing_sentiment_110.py",
+      "old": "VERSION = \"filing-sentiment-1.1.0\"",
+      "new": "VERSION = \"filing-sentiment-1.1.0\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "decimal-point",
+      "rule": "a point inside a number ends no sentence",
+      "file": "filing_sentiment_110.py",
+      "old": "or m.end() == len(body) or body[m.end()].isspace()]",
+      "new": "or True]",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "line-break",
+      "rule": "one line break ends no sentence",
+      "file": "filing_sentiment_110.py",
+      "old": "\\\\n[ \\\\t\\\\r]*\\\\n\")",
+      "new": "\\\\n\")",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "closing-quote",
+      "rule": "a closing quote belongs to the sentence before it",
+      "file": "filing_sentiment_110.py",
+      "old": "\"[.!?]+[\\\"')\\\\]\\u201d\\u2019]*|",
+      "new": "\"[.!?]+|",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "negation-window",
+      "rule": "as many words are looked at as were asked for",
+      "file": "filing_sentiment_110.py",
+      "old": "words[max(0, i - window):i]",
+      "new": "words[max(0, i - window - 1):i]",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds",
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_one_plain_sentence_gives_the_counts_of_1_0_0"
+      ]
+    },
+    {
+      "id": "negated-negative",
+      "rule": "a negation turns a positive word only",
+      "file": "filing_sentiment_110.py",
+      "old": "negated = owner[term] == \"positive\" and any(",
+      "new": "negated = any(",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds",
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_one_plain_sentence_gives_the_counts_of_1_0_0"
+      ]
+    },
+    {
+      "id": "negation-ignored",
+      "rule": "not in front of a positive word makes it negative",
+      "file": "filing_sentiment_110.py",
+      "old": "\"category\": \"negative\" if negated else owner[term]",
+      "new": "\"category\": owner[term]",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds",
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_one_plain_sentence_gives_the_counts_of_1_0_0"
+      ]
+    },
+    {
+      "id": "shortest-term",
+      "rule": "the longest term counts",
+      "file": "filing_sentiment_110.py",
+      "old": "for n in range(min(longest, len(words) - i), 0, -1):",
+      "new": "for n in range(1, min(longest, len(words) - i) + 1):",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Filing.test_the_longer_of_two_terms_counts"
+      ]
+    },
+    {
+      "id": "overlap",
+      "rule": "two terms never share a word",
+      "file": "filing_sentiment_110.py",
+      "old": "i += n\n",
+      "new": "i += 1\n",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds",
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_one_plain_sentence_gives_the_counts_of_1_0_0"
+      ]
+    },
+    {
+      "id": "curly-apostrophe",
+      "rule": "a curly apostrophe counts as a straight one",
+      "file": "filing_sentiment_110.py",
+      "old": "body.replace(\"\\u2019\", \"'\")",
+      "new": "body",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "other-language",
+      "rule": "a text in another language is not measured",
+      "file": "filing_sentiment_110.py",
+      "old": "\"UNSUPPORTED_LANGUAGE\" if filing[\"language\"] != language else quality(",
+      "new": "quality(",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "tone-sign",
+      "rule": "net tone is positive less negative",
+      "file": "filing_sentiment_110.py",
+      "old": "F(total[\"positive\"] - total[\"negative\"], tone)",
+      "new": "F(total[\"negative\"] - total[\"positive\"], tone)",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds",
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_one_plain_sentence_gives_the_counts_of_1_0_0"
+      ]
+    },
+    {
+      "id": "per-thousand",
+      "rule": "rates are per thousand measured words",
+      "file": "filing_sentiment_110.py",
+      "old": "text(F(1000 * n, words))",
+      "new": "text(F(100 * n, words))",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds",
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_one_plain_sentence_gives_the_counts_of_1_0_0"
+      ]
+    },
+    {
+      "id": "coverage",
+      "rule": "the coverage counts measured text only",
+      "file": "filing_sentiment_110.py",
+      "old": "covered += len(body)",
+      "new": "covered = len(body)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Filing.test_each_section_counts_its_own_sentences"
+      ]
+    },
+    {
+      "id": "spans-of-a-section",
+      "rule": "each section counts its own sentences",
+      "file": "filing_sentiment_110.py",
+      "old": "\"spans\": len(spans) - before}",
+      "new": "\"spans\": len(spans)}",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Filing.test_each_section_counts_its_own_sentences"
+      ]
+    },
+    {
+      "id": "one-section-is-enough",
+      "rule": "a filing is measured when one section could be",
+      "file": "filing_sentiment_110.py",
+      "old": "status = \"measured\" if any(",
+      "new": "status = \"measured\" if all(",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.Filing.test_each_section_counts_its_own_sentences"
+      ]
+    },
+    {
+      "id": "same-moment",
+      "rule": "a report of the same moment is no earlier report",
+      "file": "filing_sentiment_110.py",
+      "old": "elif when >= published:",
+      "new": "elif when > published:",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "other-issuer",
+      "rule": "a report of another company is left out",
+      "file": "filing_sentiment_110.py",
+      "old": "if previous[\"issuerId\"] != filing[\"issuerId\"]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "oldest-report",
+      "rule": "the comparison is with the latest earlier report",
+      "file": "filing_sentiment_110.py",
+      "old": "prior = earlier[max(earlier)]",
+      "new": "prior = earlier[min(earlier)]",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "report-twice",
+      "rule": "a report given twice is refused",
+      "file": "filing_sentiment_110.py",
+      "old": "if name in seen:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "change-without-measurement",
+      "rule": "a change is stated only when both reports were measured",
+      "file": "filing_sentiment_110.py",
+      "old": "both = now[\"measurementStatus\"] == before[\"measurementStatus\"] == \"measured\"",
+      "new": "both = True",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "change-direction",
+      "rule": "the change is now less before",
+      "file": "filing_sentiment_110.py",
+      "old": "counts[0][key] - counts[1][key]",
+      "new": "counts[1][key] - counts[0][key]",
+      "expectedFailingTests": [
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_every_hand_check_holds",
+        "test_filing_language_110_hand_study.FilingLanguageHandStudy.test_one_plain_sentence_gives_the_counts_of_1_0_0"
+      ]
+    }
+  ]
+}

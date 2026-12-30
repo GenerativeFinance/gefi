@@ -1,0 +1,270 @@
+{
+  "model": "GF-M05",
+  "module": "gefi_quant/commodity_flow_110.py",
+  "producerVersion": "commodity-flow-interface-1.1.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "commodity_flow_110.py",
+      "old": "VERSION = \"commodity-flow-interface-1.1.0\"",
+      "new": "VERSION = \"commodity-flow-interface-1.1.0\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "wrong-factor",
+      "rule": "a factor against the definition is refused",
+      "file": "commodity_flow_110.py",
+      "old": "if fixed is not None and F(row[\"factor\"]) != fixed:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "two-corridors",
+      "rule": "a pair of ports is in one corridor",
+      "file": "commodity_flow_110.py",
+      "old": "if lane in lanes:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "record-twice",
+      "rule": "a record number is used once",
+      "file": "commodity_flow_110.py",
+      "old": "in records:\n            raise",
+      "new": "in ():\n            raise",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "arrival-before-departure",
+      "rule": "a ship arrives after it left",
+      "file": "commodity_flow_110.py",
+      "old": "if arrived < left:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "customs-in-advance",
+      "rule": "customs do not report before the arrival",
+      "file": "commodity_flow_110.py",
+      "old": "if received < arrived and row[\"sourceType\"] == \"customs\":",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "revision-of-another-ship",
+      "rule": "a change belongs to the same ship",
+      "file": "commodity_flow_110.py",
+      "old": " or parent[\"vesselId\"] != row[\"vesselId\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "revision-in-the-past",
+      "rule": "a change is received later",
+      "file": "commodity_flow_110.py",
+      "old": " or parent[\"received\"] >= row[\"received\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "two-revisions",
+      "rule": "a record is changed once",
+      "file": "commodity_flow_110.py",
+      "old": "if row[\"revisionOf\"] in revised:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "future-record",
+      "rule": "a record received later does not count yet",
+      "file": "commodity_flow_110.py",
+      "old": "if row[\"received\"] > as_of:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_a_ship_counts_once_at_every_moment",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "future-revision",
+      "rule": "a change counts from the day it is received",
+      "file": "commodity_flow_110.py",
+      "old": "elif name in revised and records[revised[name]][\"received\"] <= as_of:",
+      "new": "elif name in revised:",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_a_ship_counts_once_at_every_moment",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "old-record-kept",
+      "rule": "a changed record no longer counts",
+      "file": "commodity_flow_110.py",
+      "old": "elif name in revised and records[revised[name]][\"received\"] <= as_of:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_a_ship_counts_once_at_every_moment",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "expected-arrival",
+      "rule": "a report from before the arrival is provisional",
+      "file": "commodity_flow_110.py",
+      "old": "elif row[\"received\"] < row[\"arrived\"]:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_a_ship_counts_once_at_every_moment",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "gap-at-the-limit",
+      "rule": "a gap equal to the tolerance is one voyage",
+      "file": "commodity_flow_110.py",
+      "old": "<= tolerance:",
+      "new": "< tolerance:",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "end-of-a-voyage",
+      "rule": "the latest arrival ends a voyage",
+      "file": "commodity_flow_110.py",
+      "old": "max(voyages[-1][\"end\"], row[\"arrived\"])",
+      "new": "row[\"arrived\"]",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "satellite-first",
+      "rule": "customs speak before AIS and satellites",
+      "file": "commodity_flow_110.py",
+      "old": "key=lambda r: (SOURCE_PRIORITY[r[\"sourceType\"]],",
+      "new": "key=lambda r: (-SOURCE_PRIORITY[r[\"sourceType\"]],",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "oldest-report",
+      "rule": "of equal sources the latest report counts",
+      "file": "commodity_flow_110.py",
+      "old": "latest - r[\"received\"], r[\"recordId\"])",
+      "new": "r[\"received\"] - latest, r[\"recordId\"])",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "merged-count",
+      "rule": "the merged records are counted",
+      "file": "commodity_flow_110.py",
+      "old": "counts[\"mergedDuplicates\"] += len(names) - 1",
+      "new": "counts[\"mergedDuplicates\"] += len(names)",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "coverage-at-the-limit",
+      "rule": "a coverage equal to the limit is enough",
+      "file": "commodity_flow_110.py",
+      "old": "if share >= floor",
+      "new": "if share > floor",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "low-coverage",
+      "rule": "no estimate with too little coverage",
+      "file": "commodity_flow_110.py",
+      "old": "known = flag == \"sufficient\"",
+      "new": "known = flag != \"coverage_unavailable\"",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "error-sum",
+      "rule": "each quantity has its own error",
+      "file": "commodity_flow_110.py",
+      "old": "(q * e for q, e in found)",
+      "new": "(e for q, e in found)",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "interval",
+      "rule": "the lower end is below the estimate",
+      "file": "commodity_flow_110.py",
+      "old": "text(observed - error)",
+      "new": "text(observed)",
+      "expectedFailingTests": [
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_every_hand_check_holds",
+        "test_commodity_flow_110_hand_study.CommodityFlowHandStudy.test_without_revisions_the_answer_is_that_of_1_0_0"
+      ]
+    },
+    {
+      "id": "coverage-twice",
+      "rule": "one coverage for each corridor and week",
+      "file": "commodity_flow_110.py",
+      "old": " or key in coverage:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "week-twice",
+      "rule": "a week is asked for once",
+      "file": "commodity_flow_110.py",
+      "old": "if len(set(weeks)) != len(weeks):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_refusals"
+      ]
+    },
+    {
+      "id": "order-of-cargo",
+      "rule": "the cells come in one order",
+      "file": "commodity_flow_110.py",
+      "old": "for cargo in sorted(units):",
+      "new": "for cargo in units:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.CommodityFlow.test_the_cells_do_not_follow_the_order_of_the_units"
+      ]
+    }
+  ]
+}

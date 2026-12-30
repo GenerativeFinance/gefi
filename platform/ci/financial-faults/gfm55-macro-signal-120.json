@@ -1,0 +1,244 @@
+{
+  "model": "GF-M55",
+  "module": "gefi_quant/macro_signal_120.py",
+  "producerVersion": "macro-signal-1.2.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "macro_signal_120.py",
+      "old": "VERSION = 'macro-signal-1.2.0'",
+      "new": "VERSION = 'macro-signal-1.2.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "before-the-month",
+      "rule": "a number is not known before its month begins",
+      "file": "macro_signal_120.py",
+      "old": "if published < start:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "two-numbers-one-day",
+      "rule": "one number for each month and day",
+      "file": "macro_signal_120.py",
+      "old": "if any(published == other for other, _ in vintages):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.MacroSignal.test_refusals"
+      ]
+    },
+    {
+      "id": "mixed-periods",
+      "rule": "months and quarters are not mixed",
+      "file": "macro_signal_120.py",
+      "old": "if len({'Q' in period for period in periods}) > 1:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "late-forecast",
+      "rule": "the expected number is older than the real one",
+      "file": "macro_signal_120.py",
+      "old": "if released and snapshot >= released[1][0][0]:",
+      "new": "if released and snapshot > released[1][0][0]:",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "wrong-lag",
+      "rule": "the trade follows after the stated days",
+      "file": "macro_signal_120.py",
+      "old": "if (trade - signal).days != lag:",
+      "new": "if (trade - signal).days < lag:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.MacroSignal.test_refusals"
+      ]
+    },
+    {
+      "id": "events-in-order",
+      "rule": "the events follow each other in time",
+      "file": "macro_signal_120.py",
+      "old": "if last is not None and signal <= last:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.MacroSignal.test_refusals"
+      ]
+    },
+    {
+      "id": "unpublished-number",
+      "rule": "a number is used from the day it is published",
+      "file": "macro_signal_120.py",
+      "old": "if vintages[0][0] <= when]",
+      "new": "]",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds",
+        "test_macro_signal_120.MacroSignal120.test_numbers_from_after_a_signal_change_nothing_before",
+        "test_macro_signal_120.MacroSignal120.test_the_order_of_the_lists_changes_nothing",
+        "test_runnable_version_limits.MacroSignal.test_the_last_allowed_values"
+      ]
+    },
+    {
+      "id": "late-old-number",
+      "rule": "the latest month counts, not the latest publication",
+      "file": "macro_signal_120.py",
+      "old": "max(seen, key=lambda row: row[0])",
+      "new": "max(seen, key=lambda row: row[2][0][0])",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_1_1_0_follows_a_late_old_number_and_1_2_0_does_not",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "stale-at-the-limit",
+      "rule": "a number of the last allowed day is used",
+      "file": "macro_signal_120.py",
+      "old": ".days > stale:",
+      "new": ".days >= stale:",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "revised-number",
+      "rule": "the first published number is compared",
+      "file": "macro_signal_120.py",
+      "old": "return period, vintages[0], max(",
+      "new": "return period, vintages[-1], max(",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds",
+        "test_macro_signal_120.MacroSignal120.test_numbers_from_after_a_signal_change_nothing_before"
+      ]
+    },
+    {
+      "id": "scale",
+      "rule": "a surprise is measured in its own scale",
+      "file": "macro_signal_120.py",
+      "old": "(value - expected) / unit",
+      "new": "(value - expected)",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_1_1_0_follows_a_late_old_number_and_1_2_0_does_not",
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "sign",
+      "rule": "the sign of a series counts",
+      "file": "macro_signal_120.py",
+      "old": "members[theme].append(sign * surprise[name])",
+      "new": "members[theme].append(surprise[name])",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "sum-of-surprises",
+      "rule": "a theme is the mean of its numbers",
+      "file": "macro_signal_120.py",
+      "old": "sum(found, ZERO) / len(found) if found",
+      "new": "sum(found, ZERO) if found",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "no-limit",
+      "rule": "the positions stay within the limit",
+      "file": "macro_signal_120.py",
+      "old": "factor = cap / gross if gross > cap else Fraction(1)",
+      "new": "factor = Fraction(1)",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "always-at-the-limit",
+      "rule": "small positions are not made larger",
+      "file": "macro_signal_120.py",
+      "old": "factor = cap / gross if gross > cap else Fraction(1)",
+      "new": "factor = cap / gross if gross else Fraction(1)",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "cost-of-the-first-trade",
+      "rule": "only the change of a position costs",
+      "file": "macro_signal_120.py",
+      "old": "traded = sum((abs(position[a] - before[name][a]) for a in assets), ZERO)",
+      "new": "traded = sum((abs(position[a]) for a in assets), ZERO)",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "free-trades",
+      "rule": "the return is after costs",
+      "file": "macro_signal_120.py",
+      "old": "earned - cost * traded",
+      "new": "earned",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "ties",
+      "rule": "equal values share their rank",
+      "file": "macro_signal_120.py",
+      "old": "place[value] = 2 * start + count + 1",
+      "new": "place[value] = 2 * start + 2",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "two-assets",
+      "rule": "a rank correlation needs three assets",
+      "file": "macro_signal_120.py",
+      "old": "if n < 3:",
+      "new": "if n < 2:",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "drawdown",
+      "rule": "the fall is measured from the highest value",
+      "file": "macro_signal_120.py",
+      "old": "peak = max(peak, level)",
+      "new": "peak = level",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "error-of-the-mean",
+      "rule": "the error of a mean uses n (n - 1)",
+      "file": "macro_signal_120.py",
+      "old": "count * (count - 1)",
+      "new": "count * count",
+      "expectedFailingTests": [
+        "test_macro_signal_120.MacroSignal120.test_agrees_with_1_1_0_when_numbers_come_out_in_order",
+        "test_macro_signal_120.MacroSignal120.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}

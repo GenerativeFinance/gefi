@@ -1,0 +1,270 @@
+{
+  "model": "GF-M75",
+  "module": "gefi_quant/strategy_joint_lots.py",
+  "producerVersion": "strategy-joint-lots-1.0.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "strategy_joint_lots.py",
+      "old": "VERSION = 'strategy-joint-lots-1.0.0'",
+      "new": "VERSION = 'strategy-joint-lots-1.0.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "stale-signal",
+      "rule": "an old signal is not used",
+      "file": "strategy_joint_lots.py",
+      "old": "if v['signals'][a][1] > v['max_age']:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_a_signal_of_the_last_allowed_day_and_a_frozen_position_at_its_limits",
+        "test_strategy_joint_lots.JointLotsTests.test_excluded_frozen_holdings_still_have_risk_and_no_invented_alpha",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "age-at-the-limit",
+      "rule": "a signal of the last allowed day is used",
+      "file": "strategy_joint_lots.py",
+      "old": "if v['signals'][a][1] > v['max_age']:",
+      "new": "if v['signals'][a][1] >= v['max_age']:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_a_signal_of_the_last_allowed_day_and_a_frozen_position_at_its_limits"
+      ]
+    },
+    {
+      "id": "horizon",
+      "rule": "a signal for another period is not used",
+      "file": "strategy_joint_lots.py",
+      "old": "if v['signals'][a][2] != v['horizon']:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_excluded_frozen_holdings_still_have_risk_and_no_invented_alpha"
+      ]
+    },
+    {
+      "id": "odd-holding",
+      "rule": "an odd number of shares may stay",
+      "file": "strategy_joint_lots.py",
+      "old": "extra = held % lot != 0 and",
+      "new": "extra = False and",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_an_odd_number_of_shares_may_stay_at_a_limit",
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids",
+        "test_strategy_joint_lots.JointLotsTests.test_odd_lot_hold_zero_turnover_and_order_stability",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "trade-limit",
+      "rule": "the limit on shares holds for buying",
+      "file": "strategy_joint_lots.py",
+      "old": "math.floor(F(held + limit, lot))",
+      "new": "math.floor(v['upper'][a] / (unit * lot))",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_turnover_liquidity_and_empty_domain",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "sale-limit",
+      "rule": "the limit on shares holds for selling",
+      "file": "strategy_joint_lots.py",
+      "old": "math.ceil(F(held - limit, lot))",
+      "new": "math.ceil(v['lower'][a] / (unit * lot))",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids"
+      ]
+    },
+    {
+      "id": "second-cost",
+      "rule": "costs are charged once",
+      "file": "strategy_joint_lots.py",
+      "old": "if v['rate'] != 0 or v['impact'] != 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_future_signal_and_risk_non_psd_and_profile_refusals"
+      ]
+    },
+    {
+      "id": "higher-gross-limit",
+      "rule": "the lower gross limit holds",
+      "file": "strategy_joint_lots.py",
+      "old": "'gross' if gross > min(v['max_gross'], v['target_gross']) else",
+      "new": "'gross' if gross > max(v['max_gross'], v['target_gross']) else",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_the_lower_of_the_two_gross_limits_holds"
+      ]
+    },
+    {
+      "id": "net-limits",
+      "rule": "the net limits hold",
+      "file": "strategy_joint_lots.py",
+      "old": "'net' if not v['min_net'] <= net <= v['max_net'] else",
+      "new": "'net' if False else",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_no_portfolio_within_the_limits",
+        "test_strategy_joint_lots.JointLotsTests.test_excluded_frozen_holdings_still_have_risk_and_no_invented_alpha",
+        "test_strategy_joint_lots.JointLotsTests.test_hand_joint_recovery_and_once_charged_cash",
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids",
+        "test_strategy_joint_lots.JointLotsTests.test_objective_turnover_and_lexicographic_ties",
+        "test_strategy_joint_lots.JointLotsTests.test_post_cost_cash_can_make_full_investment_infeasible",
+        "test_strategy_joint_lots.JointLotsTests.test_turnover_liquidity_and_empty_domain"
+      ]
+    },
+    {
+      "id": "turnover-limit",
+      "rule": "the turnover limit holds",
+      "file": "strategy_joint_lots.py",
+      "old": "'turnover' if turnover > turnover_limit else",
+      "new": "'turnover' if False else",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_turnover_liquidity_and_empty_domain",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "cash-limit",
+      "rule": "the cash limit holds after costs",
+      "file": "strategy_joint_lots.py",
+      "old": "'post_cost_cash' if cash < min_cash else None",
+      "new": "'post_cost_cash' if cash + fee < min_cash else None",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids",
+        "test_strategy_joint_lots.JointLotsTests.test_post_cost_cash_can_make_full_investment_infeasible",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "cash-before-costs",
+      "rule": "the cash is what is left after costs",
+      "file": "strategy_joint_lots.py",
+      "old": "cash = nav * (1 - net) - fee",
+      "new": "cash = nav * (1 - net)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_hand_worked_portfolio_and_what_each_limit_leaves",
+        "test_strategy_joint_lots.JointLotsTests.test_full_supported_twenty_thousand_point_budget",
+        "test_strategy_joint_lots.JointLotsTests.test_hand_joint_recovery_and_once_charged_cash",
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids",
+        "test_strategy_joint_lots.JointLotsTests.test_post_cost_cash_can_make_full_investment_infeasible",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "diagonal-risk",
+      "rule": "the risk uses every covariance",
+      "file": "strategy_joint_lots.py",
+      "old": "for j, b in enumerate(ids))",
+      "new": "for j, b in enumerate(ids) if i == j)",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_correlated_singular_psd_risk_is_not_diagonal",
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids",
+        "test_strategy_joint_lots.JointLotsTests.test_odd_lot_hold_zero_turnover_and_order_stability",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "free-trades",
+      "rule": "the objective counts the costs",
+      "file": "strategy_joint_lots.py",
+      "old": "objective = alpha - risk - fee / nav",
+      "new": "objective = alpha - risk",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_hand_worked_portfolio_and_what_each_limit_leaves",
+        "test_strategy_joint_lots.JointLotsTests.test_full_supported_twenty_thousand_point_budget",
+        "test_strategy_joint_lots.JointLotsTests.test_hand_joint_recovery_and_once_charged_cash",
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids",
+        "test_strategy_joint_lots.JointLotsTests.test_three_asset_grid_against_independent_oracle",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "turnover-tie",
+      "rule": "of equal portfolios the one with less trading wins",
+      "file": "strategy_joint_lots.py",
+      "old": "key = (objective, -turnover,",
+      "new": "key = (objective, turnover,",
+      "expectedFailingTests": [
+        "test_strategy_joint_lots.JointLotsTests.test_objective_turnover_and_lexicographic_ties",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "one-way-turnover",
+      "rule": "turnover counts one side",
+      "file": "strategy_joint_lots.py",
+      "old": "* v['price'][a], 2 * nav), row)",
+      "new": "* v['price'][a], nav), row)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_hand_worked_portfolio_and_what_each_limit_leaves",
+        "test_strategy_joint_lots.JointLotsTests.test_hand_joint_recovery_and_once_charged_cash",
+        "test_strategy_joint_lots.JointLotsTests.test_independent_seeded_small_grids",
+        "test_strategy_joint_lots_study.StrategyJointLotsStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "gross-slack",
+      "rule": "what is left of the gross limit is stated",
+      "file": "strategy_joint_lots.py",
+      "old": "ratio(min(v['max_gross'], v['target_gross']) - gross)",
+      "new": "ratio(max(v['max_gross'], v['target_gross']) - gross)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_hand_worked_portfolio_and_what_each_limit_leaves",
+        "test_runnable_version_limits.JointLots.test_the_lower_of_the_two_gross_limits_holds"
+      ]
+    },
+    {
+      "id": "turnover-slack",
+      "rule": "what is left of the turnover limit is stated",
+      "file": "strategy_joint_lots.py",
+      "old": "ratio(turnover_limit - turnover)",
+      "new": "ratio(turnover_limit)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_hand_worked_portfolio_and_what_each_limit_leaves"
+      ]
+    },
+    {
+      "id": "trade-slack",
+      "rule": "what is left of the share limit is stated",
+      "file": "strategy_joint_lots.py",
+      "old": "limits[a] - abs(s - v['held'][a])",
+      "new": "limits[a] - abs(s)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_hand_worked_portfolio_and_what_each_limit_leaves"
+      ]
+    },
+    {
+      "id": "exposure",
+      "rule": "the exposure is shares times price",
+      "file": "strategy_joint_lots.py",
+      "old": "'targetExposureMinor': ratio(s * v['price'][a])",
+      "new": "'targetExposureMinor': ratio(s)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_hand_worked_portfolio_and_what_each_limit_leaves"
+      ]
+    },
+    {
+      "id": "large-lots",
+      "rule": "a target outside the share limit is refused",
+      "file": "strategy_joint_lots.py",
+      "old": "return finish('unavailable', 'JOINT_TARGET_SHARE_DOMAIN')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_very_large_lots",
+        "test_strategy_joint_lots.JointLotsTests.test_work_and_share_limits_refuse_before_cost_evaluation"
+      ]
+    },
+    {
+      "id": "frozen-position",
+      "rule": "a position without a signal keeps its risk only when allowed",
+      "file": "strategy_joint_lots.py",
+      "old": "allowed = v['lower'][a] <= held * unit <= v['upper'][a]",
+      "new": "allowed = True",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.JointLots.test_a_signal_of_the_last_allowed_day_and_a_frozen_position_at_its_limits"
+      ]
+    }
+  ]
+}

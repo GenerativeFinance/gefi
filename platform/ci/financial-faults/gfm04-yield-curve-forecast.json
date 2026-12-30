@@ -1,0 +1,236 @@
+{
+  "model": "GF-M04",
+  "module": "gefi_quant/yield_curve_forecast.py",
+  "producerVersion": "yield-curve-forecast-1.0.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "yield_curve_forecast.py",
+      "old": "VERSION = 'yield-curve-forecast-1.0.0'",
+      "new": "VERSION = 'yield-curve-forecast-1.0.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "after-the-cutoff",
+      "rule": "nothing published after the cutoff is used",
+      "file": "yield_curve_forecast.py",
+      "old": "if published > cutoff:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_nothing_published_after_the_cutoff_is_used",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "gap",
+      "rule": "the periods follow each other",
+      "file": "yield_curve_forecast.py",
+      "old": "if _month(cur['period']) != _month(first['period']) + i:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_typed_refusals",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "changed-convention",
+      "rule": "every curve has the same convention",
+      "file": "yield_curve_forecast.py",
+      "old": "or any(cur[k] != first[k] for k in ('compounding', 'constructionVersion', 'geography'))",
+      "new": "or False",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_typed_refusals",
+        "test_yield_curve_forecast_history.ForecastHistory.test_a_changed_curve_is_refused"
+      ]
+    },
+    {
+      "id": "changed-tenors",
+      "rule": "every curve has the same tenors",
+      "file": "yield_curve_forecast.py",
+      "old": "[m for m, _ in cur['points']] != [m for m, _ in first['points']]",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast_history.ForecastHistory.test_a_changed_curve_is_refused"
+      ]
+    },
+    {
+      "id": "published-in-order",
+      "rule": "a later curve was published later",
+      "file": "yield_curve_forecast.py",
+      "old": "(i and published <= curves[i - 1]['asOf'])",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast_history.ForecastHistory.test_publication_times"
+      ]
+    },
+    {
+      "id": "too-little-history",
+      "rule": "the smallest history is kept",
+      "file": "yield_curve_forecast.py",
+      "old": "if len(curves) < minimum:",
+      "new": "if len(curves) <= 2:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.YieldCurve.test_the_ranges",
+        "test_yield_curve_forecast.CurveForecast.test_typed_refusals",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "error-from-the-future",
+      "rule": "an error uses only the curves before it",
+      "file": "yield_curve_forecast.py",
+      "old": "_ar_forecast(betas[:t + 1], h)",
+      "new": "_ar_forecast(betas, h)",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_band_coverage_equals_the_back_test",
+        "test_yield_curve_forecast.CurveForecast.test_hand_worked_trend",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "error-of-another-month",
+      "rule": "an error is measured at its target month",
+      "file": "yield_curve_forecast.py",
+      "old": "curves[t + h]['points']",
+      "new": "curves[t]['points']",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_band_coverage_equals_the_back_test",
+        "test_yield_curve_forecast.CurveForecast.test_hand_worked_trend",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "first-origin",
+      "rule": "errors start at the smallest history",
+      "file": "yield_curve_forecast.py",
+      "old": "range(minimum - 1, len(curves) - h)",
+      "new": "range(minimum, len(curves) - h)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.YieldCurve.test_rates_at_the_ends_of_the_range_are_forecast",
+        "test_yield_curve_forecast.CurveForecast.test_band_coverage_equals_the_back_test",
+        "test_yield_curve_forecast.CurveForecast.test_hand_worked_trend",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "rank",
+      "rule": "the band uses the rank for n + 1",
+      "file": "yield_curve_forecast.py",
+      "old": "math.ceil(level * (count + 1))",
+      "new": "math.ceil(level * count)",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.YieldCurve.test_the_last_year",
+        "test_runnable_version_limits.YieldCurve.test_the_ranges",
+        "test_yield_curve_forecast.CurveForecast.test_band_coverage_equals_the_back_test",
+        "test_yield_curve_forecast.CurveForecast.test_comparisons_are_labelled_and_never_extrapolated",
+        "test_yield_curve_forecast.CurveForecast.test_equals_the_back_test_at_the_same_origin",
+        "test_yield_curve_forecast.CurveForecast.test_too_few_matured_errors_leave_the_band_empty",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "too-few-errors",
+      "rule": "without enough errors there is no band",
+      "file": "yield_curve_forecast.py",
+      "old": "width = sorted(errors[m])[rank - 1] if rank <= count else None",
+      "new": "width = sorted(errors[m])[min(rank, count) - 1] if count else None",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_too_few_matured_errors_leave_the_band_empty"
+      ]
+    },
+    {
+      "id": "status-of-the-band",
+      "rule": "a band with exactly enough errors is available",
+      "file": "yield_curve_forecast.py",
+      "old": "'status': 'available' if rank <= count",
+      "new": "'status': 'available' if rank < count",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.YieldCurve.test_rates_at_the_ends_of_the_range_are_forecast"
+      ]
+    },
+    {
+      "id": "order-of-errors",
+      "rule": "the smallest errors come first",
+      "file": "yield_curve_forecast.py",
+      "old": "sorted(errors[m])[rank - 1]",
+      "new": "errors[m][rank - 1]",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_band_coverage_equals_the_back_test"
+      ]
+    },
+    {
+      "id": "signed-error",
+      "rule": "the size of an error counts",
+      "file": "yield_curve_forecast.py",
+      "old": "errors[m].append(abs(ns_rate(factors, m, lam) - truth))",
+      "new": "errors[m].append(ns_rate(factors, m, lam) - truth)",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_band_coverage_equals_the_back_test",
+        "test_yield_curve_forecast.CurveForecast.test_hand_worked_trend",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "one-sided-band",
+      "rule": "the band lies on both sides",
+      "file": "yield_curve_forecast.py",
+      "old": "text((rate - width) * 100)",
+      "new": "text(rate * 100)",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_band_coverage_equals_the_back_test",
+        "test_yield_curve_forecast.CurveForecast.test_hand_worked_trend",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "outside-the-range",
+      "rule": "a rate outside the range is refused",
+      "file": "yield_curve_forecast.py",
+      "old": "if not MIN_RATE <= rate <= MAX_RATE:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.YieldCurve.test_rates_at_the_ends_of_the_range_are_forecast",
+        "test_yield_curve_forecast.CurveForecast.test_typed_refusals",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "change-in-percent",
+      "rule": "the change is stated in basis points",
+      "file": "yield_curve_forecast.py",
+      "old": "'changeFromOriginBp': text(_bp(rate - now))",
+      "new": "'changeFromOriginBp': text((rate - now) * 100)",
+      "expectedFailingTests": [
+        "test_yield_curve_forecast.CurveForecast.test_hand_worked_trend",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "target-month",
+      "rule": "the target is the horizon after the last curve",
+      "file": "yield_curve_forecast.py",
+      "old": "target = _month(origin['period']) + h",
+      "new": "target = _month(origin['period']) + h - 1",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.YieldCurve.test_the_last_year",
+        "test_yield_curve_forecast.CurveForecast.test_comparisons_are_labelled_and_never_extrapolated",
+        "test_yield_curve_forecast.CurveForecast.test_hand_worked_trend",
+        "test_yield_curve_forecast.CurveForecast.test_typed_refusals",
+        "test_yield_curve_forecast_hand_study.YieldCurveForecastHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "last-year",
+      "rule": "no month after the year 9999",
+      "file": "yield_curve_forecast.py",
+      "old": "if target // 12 > 9999:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.YieldCurve.test_the_last_year",
+        "test_yield_curve_forecast.CurveForecast.test_typed_refusals"
+      ]
+    }
+  ]
+}
