@@ -1,0 +1,479 @@
+{
+  "model": "GF-M87",
+  "module": "gefi_quant/defi_protocol_risk_120.py",
+  "producerVersion": "defi-protocol-risk-1.2.0",
+  "note": "Rules of this version.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "defi_protocol_risk_120.py",
+      "old": "VERSION = 'defi-protocol-risk-1.2.0'",
+      "new": "VERSION = 'defi-protocol-risk-1.2.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "changed-audit-forgotten",
+      "rule": "a finding counts while assessed code still runs",
+      "file": "defi_protocol_risk_120.py",
+      "old": "counts = len(changed) < len(scope)",
+      "new": "counts = not changed",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "gone-code-counts",
+      "rule": "findings about code that is gone do not count",
+      "file": "defi_protocol_risk_120.py",
+      "old": "counts = len(changed) < len(scope)",
+      "new": "counts = True",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "changed-audit-covers",
+      "rule": "a changed contract needs a new assessment",
+      "file": "defi_protocol_risk_120.py",
+      "old": "        if not changed:\n            covered",
+      "new": "        if counts:\n            covered",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "known-finding-hidden",
+      "rule": "the overall tier is never better than what is known",
+      "file": "defi_protocol_risk_120.py",
+      "old": "known = [*tiers.values(), *([contracts['knownFindingTier']] if contracts['knownFindingTier'] else [])]",
+      "new": "known = [*tiers.values()]",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "stale-is-low",
+      "rule": "an old assessment is at least elevated",
+      "file": "defi_protocol_risk_120.py",
+      "old": "tiers.append('elevated' if status == 'stale' else 'low')",
+      "new": "tiers.append('low')",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "one-day-too-early",
+      "rule": "an assessment of the last allowed day is current",
+      "file": "defi_protocol_risk_120.py",
+      "old": "if age > max_age else",
+      "new": "if age >= max_age else",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "assessment-of-the-date-is-later",
+      "rule": "what is dated on the date counts",
+      "file": "defi_protocol_risk_120.py",
+      "old": "if age < 0:",
+      "new": "if age <= 0:",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_the_last_day_that_is_allowed"
+      ]
+    },
+    {
+      "id": "upgrade-of-the-date-is-later",
+      "rule": "what is dated on the date counts",
+      "file": "defi_protocol_risk_120.py",
+      "old": "day(u['executedOn'], 'upgrades.executedOn') > as_of",
+      "new": "day(u['executedOn'], 'upgrades.executedOn') >= as_of",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_records_of_the_date_itself_count"
+      ]
+    },
+    {
+      "id": "incident-of-the-date-is-later",
+      "rule": "what is dated on the date counts",
+      "file": "defi_protocol_risk_120.py",
+      "old": "if when > as_of:",
+      "new": "if when >= as_of:",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_records_of_the_date_itself_count"
+      ]
+    },
+    {
+      "id": "later-not-counted",
+      "rule": "later records are counted",
+      "file": "defi_protocol_risk_120.py",
+      "old": "            later += 1\n        elif",
+      "new": "            later += 0\n        elif",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "two-ways-from-one-code",
+      "rule": "an order that is not given is refused",
+      "file": "defi_protocol_risk_120.py",
+      "old": "len(step) < len(group) or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_a_history_that_does_not_fit"
+      ]
+    },
+    {
+      "id": "any-start",
+      "rule": "an order that is not given is refused",
+      "file": "defi_protocol_risk_120.py",
+      "old": " or address not in code and len(starts) != 1",
+      "new": "",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_a_history_that_does_not_fit",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "start-from-known-code-ignored",
+      "rule": "an upgrade follows the last known code",
+      "file": "defi_protocol_risk_120.py",
+      "old": "now = code.get(address) or starts.pop()",
+      "new": "now = next(iter(starts), None) or code[address]",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_a_history_that_does_not_fit",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "rest-of-the-day-dropped",
+      "rule": "every upgrade of a day must fit",
+      "file": "defi_protocol_risk_120.py",
+      "old": "        if step:\n            raise",
+      "new": "        if False:\n            raise",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_a_history_that_does_not_fit"
+      ]
+    },
+    {
+      "id": "deployed-code-not-checked",
+      "rule": "the last upgrade gives the deployed code",
+      "file": "defi_protocol_risk_120.py",
+      "old": "if any(deployed[address] != now for",
+      "new": "if any(False for",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_a_history_that_does_not_fit"
+      ]
+    },
+    {
+      "id": "upgrade-without-change",
+      "rule": "an upgrade changes the code",
+      "file": "defi_protocol_risk_120.py",
+      "old": " or u['fromCodeHash'] == u['toCodeHash']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_a_history_that_does_not_fit"
+      ]
+    },
+    {
+      "id": "old-open-cause-dropped",
+      "rule": "an open cause counts whatever its age",
+      "file": "defi_protocol_risk_120.py",
+      "old": "if not i['rootCauseFixed'] or when >=",
+      "new": "if when >=",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "lookback-one-short",
+      "rule": "the last day of the lookback counts",
+      "file": "defi_protocol_risk_120.py",
+      "old": "when >= as_of - timedelta",
+      "new": "when > as_of - timedelta",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_incident_kinds"
+      ]
+    },
+    {
+      "id": "open-cause-is-high",
+      "rule": "a loss with an open cause is critical",
+      "file": "defi_protocol_risk_120.py",
+      "old": "'high' if i['rootCauseFixed'] else 'critical'",
+      "new": "'high'",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_incident_kinds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_records_of_the_date_itself_count"
+      ]
+    },
+    {
+      "id": "no-loss-is-high",
+      "rule": "an incident without loss is elevated",
+      "file": "defi_protocol_risk_120.py",
+      "old": " or loss == 0 else",
+      "new": " else",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_incident_kinds"
+      ]
+    },
+    {
+      "id": "one-of-five-is-safe",
+      "rule": "one signature is like a single key",
+      "file": "defi_protocol_risk_120.py",
+      "old": " or kind == 'multisig' and threshold == 1",
+      "new": "",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "half-is-a-majority",
+      "rule": "more than half must sign",
+      "file": "defi_protocol_risk_120.py",
+      "old": "2 * threshold > signers",
+      "new": "2 * threshold >= signers",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_upgrade_authority"
+      ]
+    },
+    {
+      "id": "timelock-not-checked",
+      "rule": "a timelock has a minimum",
+      "file": "defi_protocol_risk_120.py",
+      "old": " and timelock >= limits['minTimelockSeconds']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_upgrade_authority"
+      ]
+    },
+    {
+      "id": "threshold-not-checked",
+      "rule": "signers have a minimum",
+      "file": "defi_protocol_risk_120.py",
+      "old": "threshold >= limits['minMultisigThreshold'] and ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_upgrade_authority"
+      ]
+    },
+    {
+      "id": "average-price-any-window",
+      "rule": "an average price needs a minimum window",
+      "file": "defi_protocol_risk_120.py",
+      "old": "'elevated' if twap >= limits['minTwapSeconds'] else 'high'",
+      "new": "'elevated'",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_price_sources"
+      ]
+    },
+    {
+      "id": "one-source-is-enough",
+      "rule": "a feed needs several sources and a guard",
+      "file": "defi_protocol_risk_120.py",
+      "old": "sources >= limits['minOracleSources'] and guard",
+      "new": "guard",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_price_sources"
+      ]
+    },
+    {
+      "id": "guard-not-needed",
+      "rule": "a feed needs several sources and a guard",
+      "file": "defi_protocol_risk_120.py",
+      "old": "sources >= limits['minOracleSources'] and guard",
+      "new": "sources >= limits['minOracleSources']",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_price_sources"
+      ]
+    },
+    {
+      "id": "index-of-shares-not-squared",
+      "rule": "concentration is the sum of squared shares",
+      "file": "defi_protocol_risk_120.py",
+      "old": "total ** 2) if total",
+      "new": "total ** 2 * len(exposures)) if total",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_limits_of_concentration",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_what_one_tier_changes"
+      ]
+    },
+    {
+      "id": "half-limit-left-out",
+      "rule": "half the limit is elevated",
+      "file": "defi_protocol_risk_120.py",
+      "old": "hhi * 2_000_000 >= hhi_high",
+      "new": "hhi * 1_500_000 >= hhi_high",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_limits_of_concentration"
+      ]
+    },
+    {
+      "id": "only-first-largest",
+      "rule": "equal largest dependencies are all named",
+      "file": "defi_protocol_risk_120.py",
+      "old": "sorted(name for name, value in exposures if value == top)",
+      "new": "sorted(name for name, value in exposures if value == top)[:1]",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_limits_of_concentration"
+      ]
+    },
+    {
+      "id": "bad-debt-offset",
+      "rule": "collateral of one position does not cover another",
+      "file": "defi_protocol_risk_120.py",
+      "old": "max(F(0), debt - value) for",
+      "new": "(debt - value) for",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "last-scenario-counts",
+      "rule": "the worst scenario counts",
+      "file": "defi_protocol_risk_120.py",
+      "old": "worst_share = max(worst_share, raw / tvl)",
+      "new": "worst_share = raw / tvl",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_the_worst_scenario_counts_wherever_it_stands"
+      ]
+    },
+    {
+      "id": "liquidation-at-the-limit",
+      "rule": "a position at the limit is safe",
+      "file": "defi_protocol_risk_120.py",
+      "old": "value * threshold < debt * 1_000_000",
+      "new": "value * threshold <= debt * 1_000_000",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "liquidation-without-threshold",
+      "rule": "the threshold decides",
+      "file": "defi_protocol_risk_120.py",
+      "old": "value * threshold < debt * 1_000_000",
+      "new": "value < debt",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_limits_of_bad_debt"
+      ]
+    },
+    {
+      "id": "critical-above-limit",
+      "rule": "the limit itself is critical",
+      "file": "defi_protocol_risk_120.py",
+      "old": "'critical' if ppm >=",
+      "new": "'critical' if ppm >",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_limits_of_bad_debt"
+      ]
+    },
+    {
+      "id": "high-above-limit",
+      "rule": "the limit itself is high",
+      "file": "defi_protocol_risk_120.py",
+      "old": "'high' if ppm >=",
+      "new": "'high' if ppm >",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_limits_of_bad_debt"
+      ]
+    },
+    {
+      "id": "small-bad-debt-is-low",
+      "rule": "any bad debt is elevated",
+      "file": "defi_protocol_risk_120.py",
+      "old": "'elevated' if ppm else 'low'",
+      "new": "'low'",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_limits_of_bad_debt"
+      ]
+    },
+    {
+      "id": "duplicate-ids",
+      "rule": "an id is given once",
+      "file": "defi_protocol_risk_120.py",
+      "old": "if len(set(names)) != len(names):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_refusals"
+      ]
+    },
+    {
+      "id": "missing-dimensions-count-as-low",
+      "rule": "the score covers what is known",
+      "file": "defi_protocol_risk_120.py",
+      "old": "mass = sum(weights[d] for d in tiers)",
+      "new": "mass = sum(weights.values())",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_no_weight_on_what_is_known"
+      ]
+    },
+    {
+      "id": "meaning-not-stated",
+      "rule": "missing evidence is stated",
+      "file": "defi_protocol_risk_120.py",
+      "old": "'worst_known_true_tier_can_be_worse' if unresolved else",
+      "new": "'worst_of_all_dimensions' if unresolved else",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "assessments-in-list-order",
+      "rule": "the order of a list has no meaning",
+      "file": "defi_protocol_risk_120.py",
+      "old": "decisions.sort(key=lambda d: d['assessmentId'])",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "scenarios-in-list-order",
+      "rule": "the order of a list has no meaning",
+      "file": "defi_protocol_risk_120.py",
+      "old": "for name, shock in sorted(scenarios)",
+      "new": "for name, shock in scenarios",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "positions-in-list-order",
+      "rule": "the order of a list has no meaning",
+      "file": "defi_protocol_risk_120.py",
+      "old": "in sorted(positions)]",
+      "new": "in positions]",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds",
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "later-scope-checked",
+      "rule": "a later assessment refuses nothing",
+      "file": "defi_protocol_risk_120.py",
+      "old": "        if age < 0:\n            later += 1\n            continue\n        if not set(scope) <= set(deployed):\n            raise NumericalError('ASSESSMENT_SCOPE', 'assessments.scope.address')",
+      "new": "        if not set(scope) <= set(deployed):\n            raise NumericalError('ASSESSMENT_SCOPE', 'assessments.scope.address')\n        if age < 0:\n            later += 1\n            continue",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "sensitivity-direction",
+      "rule": "one tier better is a lower score",
+      "file": "defi_protocol_risk_120.py",
+      "old": "(('oneTierBetter', -1), ('oneTierWorse', 1))",
+      "new": "(('oneTierBetter', 1), ('oneTierWorse', -1))",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk_120.DefiProtocolRisk120.test_what_one_tier_changes"
+      ]
+    }
+  ]
+}

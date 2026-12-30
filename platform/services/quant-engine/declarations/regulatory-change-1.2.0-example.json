@@ -1,0 +1,160 @@
+{
+  "scope": "Observed regulatory-change-1.2.0 output on a synthetic case of its reference study. Not an independent oracle.",
+  "input": {
+    "requestedAssurance": "none",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "asOfDate": "2026-10-01",
+    "predecessor": {
+      "snapshotId": "snap-1",
+      "documentVersion": "v1",
+      "retrievedAt": "2026-05-10",
+      "status": "consultation",
+      "publicationDate": "2026-04-01",
+      "adoptionDate": null,
+      "effectiveDate": null,
+      "passages": [
+        {
+          "id": "p1",
+          "text": "Report every quarter."
+        },
+        {
+          "id": "p2",
+          "text": "Keep records for five years."
+        },
+        {
+          "id": "p3",
+          "text": "Name a responsible person."
+        }
+      ]
+    },
+    "current": {
+      "snapshotId": "snap-2",
+      "documentVersion": "v2",
+      "retrievedAt": "2026-06-10",
+      "status": "final",
+      "publicationDate": "2026-04-01",
+      "adoptionDate": "2026-05-01",
+      "effectiveDate": "2027-01-01",
+      "passages": [
+        {
+          "id": "p1",
+          "text": "Report every month."
+        },
+        {
+          "id": "p2",
+          "text": "Keep records for five years."
+        },
+        {
+          "id": "p3",
+          "text": "Name a responsible person."
+        }
+      ]
+    },
+    "obligationCatalogue": {
+      "version": "list-1",
+      "entries": [
+        {
+          "obligationId": "o-report",
+          "passageId": "p1",
+          "policyId": "reporting",
+          "policyOwner": "finance"
+        },
+        {
+          "obligationId": "o-records",
+          "passageId": "p2",
+          "policyId": "archive",
+          "policyOwner": "operations"
+        }
+      ]
+    },
+    "emittedEventKeys": []
+  },
+  "output": {
+    "model": "GF-M17",
+    "modelVersion": "regulatory-change-1.2.0",
+    "configurationSha256": "33c9573855d03ebc00560b716085389cbb4cc24f6ef746854d5af677097a0fc7",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "sourceId": "rule-book",
+    "jurisdiction": "illustrative",
+    "documentVersion": "v2",
+    "status": "final",
+    "dates": {
+      "publicationDate": "2026-04-01",
+      "adoptionDate": "2026-05-01",
+      "effectiveDate": "2027-01-01"
+    },
+    "dateFindings": [],
+    "daysUntilEffective": 92,
+    "comparison": "predecessor_compared",
+    "obligationCatalogueVersion": "list-1",
+    "events": [
+      {
+        "eventKey": "e865bee973973fe4f4f48f535fca62f705f000aeb4af0d74526af4d4131e8349",
+        "kind": "passage_modified",
+        "subject": "p1",
+        "before": "81be0cfc191d7e6b4548146ec541b3ac83deff47a475800c3de051127791eea4",
+        "after": "b78221635f635de3b99ed3b4422da95984d067d48e7742d1ee270d3a594f479c",
+        "passageId": "p1",
+        "beforeText": "Report every quarter.",
+        "afterText": "Report every month."
+      },
+      {
+        "eventKey": "cd659cdf33a95bd242d8548ccfda18ac114b06fa2a627b93fc5e30ca350e8a03",
+        "kind": "status_changed",
+        "subject": "status",
+        "before": "consultation",
+        "after": "final"
+      },
+      {
+        "eventKey": "cfb6e8a99b4d8d248e1f7e1d1aa2290f9e445175611e3268af3836a665c49dae",
+        "kind": "adoption_date_changed",
+        "subject": "adoptionDate",
+        "before": null,
+        "after": "2026-05-01",
+        "critical": false
+      },
+      {
+        "eventKey": "65f4ca984475f80a9bbc2e685dbb0715a14d063eceebc3a5d1084dcc017481ac",
+        "kind": "effective_date_changed",
+        "subject": "effectiveDate",
+        "before": null,
+        "after": "2027-01-01",
+        "critical": true
+      }
+    ],
+    "suppressedDuplicateEventKeys": [],
+    "reviewTasks": [
+      {
+        "kind": "policy_review",
+        "reason": "text_changed",
+        "assignee": "finance",
+        "policyId": "reporting",
+        "obligationId": "o-report",
+        "eventKey": "e865bee973973fe4f4f48f535fca62f705f000aeb4af0d74526af4d4131e8349",
+        "passageId": "p1",
+        "applicability": "unconfirmed_human_review_required"
+      },
+      {
+        "kind": "policy_review",
+        "reason": "became_final",
+        "assignee": "operations",
+        "policyId": "archive",
+        "obligationId": "o-records",
+        "eventKey": "cd659cdf33a95bd242d8548ccfda18ac114b06fa2a627b93fc5e30ca350e8a03",
+        "passageId": "p2",
+        "applicability": "unconfirmed_human_review_required"
+      }
+    ],
+    "summaryText": "not_generated",
+    "legalApplicability": "human_confirmation_required",
+    "documentFindings": [],
+    "passagesWithoutObligation": [
+      "p3"
+    ],
+    "obligationsWithoutPassage": []
+  }
+}
