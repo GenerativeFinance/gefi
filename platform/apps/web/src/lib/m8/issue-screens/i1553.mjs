@@ -1737,7 +1737,7 @@ export class Screen extends ScreenLogic {
             "Made separately and kept in the private workspace",
             (cl
               ? { ended: "Access has ended", revoked: "Access was revoked", replaced: "Replaced by CPY-0007" }[cl]
-              : "Until " + at17(c.date)) + ". The deletion date is not decided",
+              : "Until " + at17(c.date)) + ". Deleted 90 days after the project ends, or earlier on a deletion request. Decided by the owner on 23 Dec 2026 (#1257), not built, not reviewed by counsel",
             "Later reads are refused. Saved files cannot be recalled",
             "One line for each read, with its outcome",
             "Calculated on this page. Issuing is held. Each share also needs the data owner’s approval",

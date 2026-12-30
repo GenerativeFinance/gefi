@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReviewScope } from "@gefi/schemas/domain/evidence-bundle";
-import { printedRequestRefusal, requestReview, type SubjectReviews } from "@/lib/m8/bundle-review";
+import { printedRequestRefusal, readSubjectReviews, requestReview, type SubjectReviews } from "@/lib/m8/bundle-review";
 import { SCOPES } from "@/lib/m8/review-scopes";
 
 /**
  * Asks other project members to review one or more results for one use (#1295). Each result gets its own request and its own
- * key; after a lost answer only the results not yet confirmed are sent again, under the same keys.
+ * key; after a lost answer only the results not yet confirmed are sent again, under the same keys. Each result is read again just
+ * before it is sent, and nothing more is sent once the page has moved to other results (#2325).
  */
 export function RequestReview({ projectId, results, onRequested }: { projectId: string; results: { name: string; view: SubjectReviews }[]; onRequested: () => void }) {
   const [scope, setScope] = useState<ReviewScope>("numerical_validation");
@@ -16,6 +17,8 @@ export function RequestReview({ projectId, results, onRequested }: { projectId: 
   const [message, setMessage] = useState<{ id: string; title: string; meaning: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const sent = useRef<{ body: string; keys: string[]; done: boolean[] } | null>(null);
+  const live = useRef(true);
+  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   const lists = results.map((result) => result.view.eligibleReviewers);
   if (lists.some((list) => list === null)) return <p className="mu">You need permission to write evidence in this project before you can ask for a review.</p>;
   // Only people who may review every result can be asked for all of them.
@@ -33,7 +36,14 @@ export function RequestReview({ projectId, results, onRequested }: { projectId: 
     setMessage(null);
     for (const [index, { view }] of results.entries()) {
       if (done[index]) continue;
+      const now = await readSubjectReviews(projectId, view.subject);
+      if (!live.current) return;
+      const problem = !now.ok ? { id: "request-unchecked", title: "The result could not be checked again", meaning: `The next request was not sent (${now.error}).` }
+        : now.data.subjectDigest !== view.subjectDigest ? { id: "request-changed", title: "The evidence changed", meaning: "The next request was not sent. Reload, then read the result again." }
+        : !reviewers.every((id) => now.data.eligibleReviewers?.some((person) => person.userId === id)) ? printedRequestRefusal(403, "reviewer_not_authorized") : null;
+      if (problem) { setMessage(problem); setBusy(false); return; }
       const answer = await requestReview(projectId, view.subject, scope, reviewers, reason, keys[index]!);
+      if (!live.current) return;
       if (!answer.ok) { setMessage(printedRequestRefusal(answer.status, answer.error)); setBusy(false); return; }
       done[index] = true;
     }

@@ -1,0 +1,688 @@
+{
+  "input": {
+    "informationCutoff": "2026-02-15",
+    "matchRules": {
+      "mergeThreshold": "0.9",
+      "reviewThreshold": "0.8",
+      "legalFormTokens": [
+        "ltd"
+      ]
+    },
+    "records": [
+      {
+        "id": "S",
+        "type": "organisation",
+        "name": "Synthetic S",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "H",
+        "type": "organisation",
+        "name": "Synthetic H",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "P",
+        "type": "person",
+        "name": "Synthetic P",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "Q",
+        "type": "person",
+        "name": "Synthetic Q",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "X",
+        "type": "organisation",
+        "name": "Synthetic X",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "B",
+        "type": "organisation",
+        "name": "Synthetic B",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      }
+    ],
+    "ownershipEdges": [
+      {
+        "id": "e1",
+        "owner": "P",
+        "owned": "H",
+        "kind": "shareholding",
+        "share": "0.5",
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "e2",
+        "owner": "H",
+        "owned": "S",
+        "kind": "shareholding",
+        "share": "0.8",
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "e3",
+        "owner": "Q",
+        "owned": "S",
+        "kind": "shareholding",
+        "share": "0.2",
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      }
+    ],
+    "subject": "S",
+    "beneficialOwnerPolicy": {
+      "policyId": "bo-policy",
+      "jurisdiction": "SYN",
+      "threshold": "0.25",
+      "effectiveFrom": "2026-01-01"
+    },
+    "controlLinks": [
+      {
+        "id": "l1",
+        "controller": "H",
+        "controlled": "S",
+        "kind": "voting_rights",
+        "votingShare": "0.6",
+        "seatsAppointed": null,
+        "seatsTotal": null,
+        "agreementId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-20"
+      },
+      {
+        "id": "l2",
+        "controller": "P",
+        "controlled": "H",
+        "kind": "board_appointment",
+        "votingShare": null,
+        "seatsAppointed": 3,
+        "seatsTotal": 5,
+        "agreementId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-20"
+      },
+      {
+        "id": "l3",
+        "controller": "Q",
+        "controlled": "S",
+        "kind": "voting_rights",
+        "votingShare": "0.4",
+        "seatsAppointed": null,
+        "seatsTotal": null,
+        "agreementId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-20"
+      },
+      {
+        "id": "l4",
+        "controller": "B",
+        "controlled": "H",
+        "kind": "voting_rights",
+        "votingShare": "0.3",
+        "seatsAppointed": null,
+        "seatsTotal": null,
+        "agreementId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-20"
+      },
+      {
+        "id": "l5",
+        "controller": "B",
+        "controlled": "H",
+        "kind": "voting_rights",
+        "votingShare": "0.2",
+        "seatsAppointed": null,
+        "seatsTotal": null,
+        "agreementId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-20"
+      },
+      {
+        "id": "l6",
+        "controller": "X",
+        "controlled": "S",
+        "kind": "control_agreement",
+        "votingShare": null,
+        "seatsAppointed": null,
+        "seatsTotal": null,
+        "agreementId": "agreement-1",
+        "sourceId": "source-1",
+        "observedDate": "2026-01-20"
+      },
+      {
+        "id": "l7",
+        "controller": "B",
+        "controlled": "S",
+        "kind": "control_agreement",
+        "votingShare": null,
+        "seatsAppointed": null,
+        "seatsTotal": null,
+        "agreementId": "agreement-2",
+        "sourceId": "source-1",
+        "observedDate": "2026-02-20"
+      }
+    ],
+    "controlPolicy": {
+      "policyId": "control-policy",
+      "jurisdiction": "SYN",
+      "effectiveFrom": "2026-01-01",
+      "votingThreshold": "0.5",
+      "boardThreshold": "0.5",
+      "comparison": ">"
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M15",
+    "modelVersion": "kyb-review-metrics-1.0.0",
+    "configurationSha256": "2ef2e5a897a884131f2086438cd2ca40071d9c9283e1c1b36250fda683331362",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "share": "fraction of the owned entity in [0,1] (exact ratio)",
+      "effectiveOwnership": "fraction of the subject (exact ratio)",
+      "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+      "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+      "dates": "ISO calendar dates",
+      "ageDays": "calendar days before informationCutoff",
+      "votingShare": "fraction of the controlled entity's votes in (0,1] (exact ratio)",
+      "boardSeats": "integer seats appointed out of integer total seats",
+      "pathMetrics": "fraction of paths or hops (exact ratio); null when the denominator is 0",
+      "agreement": "fraction of shared items (exact ratio)",
+      "kappa": "Cohen's kappa (exact ratio, may be negative)"
+    },
+    "rules": {
+      "graphReuse": "records, matching, ownership edges and the subject are analysed by kyb-graph-1.0.0 unchanged; control links are mapped to its resolved entities",
+      "pointInTime": "control links, expert paths and reviews dated after informationCutoff are withheld and counted; a link or expert path touching a withheld record is withheld",
+      "linkKinds": "voting_rights (votingShare in (0,1]), board_appointment (seatsAppointed <= seatsTotal), control_agreement (agreementId); fields of other kinds must be null",
+      "linkConsolidation": "per (controller entity, controlled entity, kind): equal values -> one basis keeping every evidence id; different values -> conflicting_evidence; a link that becomes a self-link after entity resolution is listed and ignored",
+      "totals": "consistent voting shares into one entity summing above 1 -> unsupported_total for every voting basis into it; consistent board links into one entity with different seatsTotal -> conflicting_evidence; appointed seats summing above the declared total -> unsupported_total",
+      "basisTest": "voting_rights met when votingShare <comparison> votingThreshold; board_appointment met when seatsAppointed/seatsTotal <comparison> boardThreshold; control_agreement met when declared",
+      "linkStatus": "controls if any basis is met; otherwise undetermined if any basis is conflicting_evidence or unsupported_total; otherwise not_controlling",
+      "controlPaths": "simple paths of controls links from an entity to the subject (control is transitive along a chain and is never multiplied); paths never revisit an entity, so traversal terminates",
+      "ultimateController": "controller of the subject with no incoming controls link",
+      "controlCoverage": "undetermined_links_present when an undetermined link points at the subject or at an entity with a declared control link path to the subject; otherwise determined",
+      "controlVsOwnership": "per entity: ownership_and_control, control_without_economic_ownership, control_with_undetermined_ownership or ownership_without_control; control never enters ownership percentages and ownership never implies control",
+      "pathCompleteness": "expert paths (record ids owner..subject) are mapped to resolved entities; a path that repeats an entity after mapping is excluded (collapsed_by_resolution). completeness = distinct expert paths returned by the model / distinct expert paths; precision = matched / model paths; only computed owners return paths, so cycles and conflicts reduce completeness",
+      "pathBaseline": "direct holdings only: one-hop paths [owner, subject] for every consistent consolidated shareholding edge into the subject",
+      "reviewerAgreement": "per reviewer pair over items both reviewed: agreement = equal labels / shared items; chance agreement pe = sum over categories of pA(k) * pB(k) from each reviewer's labels on the shared items; kappa = (po - pe) / (1 - pe), null when pe = 1",
+      "disagreementCases": "items with at least two reviews and more than one distinct label"
+    },
+    "limitations": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Control bases and thresholds are caller-declared synthetic policy, not any jurisdiction's definition of control. Expert paths and reviews are caller-supplied labels; agreement statistics describe those labels only.",
+    "slice1Version": "kyb-graph-1.0.0",
+    "informationCutoff": "2026-02-15",
+    "controlPolicy": {
+      "policyId": "control-policy",
+      "jurisdiction": "SYN",
+      "votingThreshold": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "boardThreshold": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "comparison": ">",
+      "effectiveFrom": "2026-01-01"
+    },
+    "subjectEntityId": "S",
+    "withheld": {
+      "links": [
+        {
+          "linkId": "l7",
+          "reason": "observed_after_cutoff"
+        }
+      ],
+      "linkCount": 1,
+      "records": []
+    },
+    "selfLinksAfterResolution": [],
+    "controlLinks": [
+      {
+        "controller": "B",
+        "controlled": "H",
+        "status": "undetermined",
+        "bases": [
+          {
+            "basis": "voting_rights",
+            "status": "conflicting_evidence",
+            "result": "conflicting_evidence",
+            "evidenceLinkIds": [
+              "l4",
+              "l5"
+            ],
+            "value": null,
+            "declaredValues": [
+              {
+                "votingShare": {
+                  "numerator": "1",
+                  "denominator": "5"
+                }
+              },
+              {
+                "votingShare": {
+                  "numerator": "3",
+                  "denominator": "10"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "controller": "H",
+        "controlled": "S",
+        "status": "controls",
+        "bases": [
+          {
+            "basis": "voting_rights",
+            "status": "consistent",
+            "result": "met",
+            "evidenceLinkIds": [
+              "l1"
+            ],
+            "votingShare": {
+              "numerator": "3",
+              "denominator": "5"
+            }
+          }
+        ]
+      },
+      {
+        "controller": "P",
+        "controlled": "H",
+        "status": "controls",
+        "bases": [
+          {
+            "basis": "board_appointment",
+            "status": "consistent",
+            "result": "met",
+            "evidenceLinkIds": [
+              "l2"
+            ],
+            "seatsAppointed": 3,
+            "seatsTotal": 5
+          }
+        ]
+      },
+      {
+        "controller": "Q",
+        "controlled": "S",
+        "status": "not_controlling",
+        "bases": [
+          {
+            "basis": "voting_rights",
+            "status": "consistent",
+            "result": "not_met",
+            "evidenceLinkIds": [
+              "l3"
+            ],
+            "votingShare": {
+              "numerator": "2",
+              "denominator": "5"
+            }
+          }
+        ]
+      },
+      {
+        "controller": "X",
+        "controlled": "S",
+        "status": "controls",
+        "bases": [
+          {
+            "basis": "control_agreement",
+            "status": "consistent",
+            "result": "met",
+            "evidenceLinkIds": [
+              "l6"
+            ],
+            "agreementIds": [
+              "agreement-1"
+            ]
+          }
+        ]
+      }
+    ],
+    "controllers": [
+      {
+        "entityId": "H",
+        "type": "organisation",
+        "ultimateController": false,
+        "directController": true,
+        "controlPaths": [
+          {
+            "entities": [
+              "H",
+              "S"
+            ],
+            "hops": [
+              {
+                "controller": "H",
+                "controlled": "S",
+                "metBases": [
+                  "voting_rights"
+                ],
+                "evidenceLinkIds": [
+                  "l1"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entityId": "P",
+        "type": "person",
+        "ultimateController": true,
+        "directController": false,
+        "controlPaths": [
+          {
+            "entities": [
+              "P",
+              "H",
+              "S"
+            ],
+            "hops": [
+              {
+                "controller": "P",
+                "controlled": "H",
+                "metBases": [
+                  "board_appointment"
+                ],
+                "evidenceLinkIds": [
+                  "l2"
+                ]
+              },
+              {
+                "controller": "H",
+                "controlled": "S",
+                "metBases": [
+                  "voting_rights"
+                ],
+                "evidenceLinkIds": [
+                  "l1"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entityId": "X",
+        "type": "organisation",
+        "ultimateController": true,
+        "directController": true,
+        "controlPaths": [
+          {
+            "entities": [
+              "X",
+              "S"
+            ],
+            "hops": [
+              {
+                "controller": "X",
+                "controlled": "S",
+                "metBases": [
+                  "control_agreement"
+                ],
+                "evidenceLinkIds": [
+                  "l6"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "ultimateControllers": [
+      "P",
+      "X"
+    ],
+    "controlCycles": [],
+    "undeterminedLinks": [
+      {
+        "controller": "B",
+        "controlled": "H",
+        "status": "undetermined",
+        "bases": [
+          {
+            "basis": "voting_rights",
+            "status": "conflicting_evidence",
+            "result": "conflicting_evidence",
+            "evidenceLinkIds": [
+              "l4",
+              "l5"
+            ],
+            "value": null,
+            "declaredValues": [
+              {
+                "votingShare": {
+                  "numerator": "1",
+                  "denominator": "5"
+                }
+              },
+              {
+                "votingShare": {
+                  "numerator": "3",
+                  "denominator": "10"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "controlCoverage": "undetermined_links_present",
+    "controlVsOwnership": [
+      {
+        "entityId": "H",
+        "type": "organisation",
+        "relation": "ownership_and_control",
+        "ownershipStatus": "computed",
+        "directShare": {
+          "numerator": "4",
+          "denominator": "5"
+        },
+        "effectiveOwnership": {
+          "numerator": "4",
+          "denominator": "5"
+        },
+        "controlsSubject": true,
+        "ultimateController": false
+      },
+      {
+        "entityId": "P",
+        "type": "person",
+        "relation": "ownership_and_control",
+        "ownershipStatus": "computed",
+        "directShare": null,
+        "effectiveOwnership": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "controlsSubject": true,
+        "ultimateController": true
+      },
+      {
+        "entityId": "Q",
+        "type": "person",
+        "relation": "ownership_without_control",
+        "ownershipStatus": "computed",
+        "directShare": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "effectiveOwnership": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "controlsSubject": false,
+        "ultimateController": false
+      },
+      {
+        "entityId": "X",
+        "type": "organisation",
+        "relation": "control_without_economic_ownership",
+        "ownershipStatus": "not_an_owner",
+        "directShare": null,
+        "effectiveOwnership": null,
+        "controlsSubject": true,
+        "ultimateController": true
+      }
+    ],
+    "economicOwnership": {
+      "coverageStatus": "incomplete_unattributed",
+      "unresolvedExposureShare": {
+        "numerator": "2",
+        "denominator": "5"
+      },
+      "beneficialOwners": [
+        {
+          "entityId": "P",
+          "effectiveOwnership": {
+            "numerator": "2",
+            "denominator": "5"
+          },
+          "flag": "meets_threshold"
+        },
+        {
+          "entityId": "Q",
+          "effectiveOwnership": {
+            "numerator": "1",
+            "denominator": "5"
+          },
+          "flag": "below_threshold"
+        }
+      ],
+      "beneficialOwnerOutcome": "identified_coverage_incomplete",
+      "owners": [
+        {
+          "entityId": "H",
+          "type": "organisation",
+          "status": "computed",
+          "directShare": {
+            "numerator": "4",
+            "denominator": "5"
+          },
+          "effectiveOwnership": {
+            "numerator": "4",
+            "denominator": "5"
+          },
+          "paths": [
+            {
+              "entities": [
+                "H",
+                "S"
+              ],
+              "share": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "evidenceEdgeIds": [
+                [
+                  "e2"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "entityId": "P",
+          "type": "person",
+          "status": "computed",
+          "directShare": null,
+          "effectiveOwnership": {
+            "numerator": "2",
+            "denominator": "5"
+          },
+          "paths": [
+            {
+              "entities": [
+                "P",
+                "H",
+                "S"
+              ],
+              "share": {
+                "numerator": "2",
+                "denominator": "5"
+              },
+              "evidenceEdgeIds": [
+                [
+                  "e1"
+                ],
+                [
+                  "e2"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "entityId": "Q",
+          "type": "person",
+          "status": "computed",
+          "directShare": {
+            "numerator": "1",
+            "denominator": "5"
+          },
+          "effectiveOwnership": {
+            "numerator": "1",
+            "denominator": "5"
+          },
+          "paths": [
+            {
+              "entities": [
+                "Q",
+                "S"
+              ],
+              "share": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "evidenceEdgeIds": [
+                [
+                  "e3"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "cycles": []
+    },
+    "untypedControlIndicators": [],
+    "notClaimed": "no legal conclusion on control or ownership; no registry verification or screening result"
+  }
+}

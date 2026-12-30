@@ -103,6 +103,19 @@ describe.skipIf(!url)("uploaded files in quarantine on PostgreSQL", () => {
     expect((await step("uploader", future, "checks", { profile, control: { rows: 1, currencies: { USD: { openingCash: "100", openingReceivable: "0", closingCash: "0", closingReceivable: "0" } } } })).body.check.exceptions).toEqual(["date_after_upload:E1"]);
   });
 
+  it("takes a part as JSON, because a signed-in browser may send nothing else, and stores the same bytes", async () => {
+    const bytes = ledger("json"), id = await open(bytes), send = (base64: unknown, more: object = {}) => call("uploader", "POST", `${uploads}/${id}/parts/1`, { base64, ...more }, null);
+    const base64 = Buffer.from(bytes).toString("base64");
+    for (const [body, more] of [["not base64!", {}], [base64, { note: "x" }], [7, {}]] as const) expect(await send(body, more)).toEqual({ status: 400, body: { error: "invalid_upload_request" } });
+    expect((await send("")).body).toEqual({ error: "upload_part_invalid" });
+    // The limit on the bytes holds for both forms: one byte too many, and a request far too large.
+    expect((await send(Buffer.alloc(256_001).toString("base64"))).body).toEqual({ error: "upload_part_invalid" });
+    expect(await send(Buffer.alloc(300_000).toString("base64"))).toEqual({ status: 413, body: { error: "upload_request_too_large" } });
+    expect((await send(base64)).body.receivedParts).toEqual([{ number: 1, sha256: sha(bytes), bytes: bytes.length }]);
+    expect((await part("uploader", id, 1, bytes)).status).toBe(201);
+    expect((await step("uploader", id, "completion")).body.state).toBe("queued");
+  });
+
   it("queues one of two simultaneous imports of the same file, from two API processes", async () => {
     const bytes = ledger("race"), ids = [await open(bytes), await open(bytes)];
     for (const id of ids) await part("uploader", id, 1, bytes);

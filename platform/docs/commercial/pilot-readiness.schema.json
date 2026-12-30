@@ -1,0 +1,203 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://gefi.io/docs/commercial/pilot-readiness.schema.json",
+ "title": "GeFi pilot readiness record (Refs #2329)",
+ "description": "What the owner and counsel decided about one pilot. It has no field for a name, an address, a price, a tax detail or legal advice. A private item is an opaque reference into the private store. A filled record stays in that store.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "revision",
+  "terms",
+  "marketplace_hold_start",
+  "decisions"
+ ],
+ "properties": {
+  "schema": {
+   "const": "gefi.pilot-readiness.v1"
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "marketplace_hold_start": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/$defs/date"
+    }
+   ],
+   "description": "The owner's date. Null until the owner gives it."
+  },
+  "terms": {
+   "$ref": "#/$defs/terms"
+  },
+  "decisions": {
+   "type": "array",
+   "maxItems": 500,
+   "items": {
+    "$ref": "#/$defs/decision"
+   }
+  }
+ },
+ "$defs": {
+  "date": {
+   "type": "string",
+   "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^[a-f0-9]{40}$"
+  },
+  "private": {
+   "type": "string",
+   "pattern": "^private:[A-Z]{1,4}-[0-9]{3,8}$"
+  },
+  "terms": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "home_jurisdiction": {
+     "type": "string",
+     "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$"
+    },
+    "entity": {
+     "$ref": "#/$defs/private"
+    },
+    "fee_basis": {
+     "$ref": "#/$defs/private"
+    },
+    "contact": {
+     "$ref": "#/$defs/private"
+    },
+    "service_region": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(-[a-z0-9]+){1,4}$",
+     "maxLength": 40
+    },
+    "permitted_use": {
+     "enum": [
+      "research_and_technology"
+     ]
+    },
+    "data_class": {
+     "enum": [
+      "fictional",
+      "invented_by_partner",
+      "confidential_financial"
+     ]
+    },
+    "pilot_template": {
+     "$ref": "#/$defs/commit"
+    },
+    "privacy_terms": {
+     "$ref": "#/$defs/commit"
+    },
+    "candidate": {
+     "$ref": "#/$defs/commit"
+    }
+   }
+  },
+  "decision": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "subject",
+    "state",
+    "reviewer",
+    "decided_on",
+    "revision"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^D-[0-9]{3,6}$"
+    },
+    "subject": {
+     "type": "string",
+     "pattern": "^[a-z][a-z_-]{1,40}$"
+    },
+    "state": {
+     "enum": [
+      "unknown",
+      "pending",
+      "refused",
+      "expired",
+      "approved"
+     ]
+    },
+    "reviewer": {
+     "enum": [
+      "owner",
+      "counsel",
+      "external security reviewer"
+     ]
+    },
+    "revision": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "scope": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "internal_rehearsal",
+       "partner_demo",
+       "send_proposal",
+       "sign",
+       "accept_payment",
+       "customer_data",
+       "production"
+      ]
+     }
+    },
+    "terms": {
+     "$ref": "#/$defs/terms",
+     "description": "What the reviewer saw. A later change makes the approval stale."
+    },
+    "evidence": {
+     "type": "string",
+     "pattern": "^(private:[A-Z]{1,4}-[0-9]{3,8}|#[0-9]{1,6}(/[0-9]{1,12})?)$",
+     "description": "A private reference, or an issue number with an optional comment number."
+    },
+    "decided_on": {
+     "$ref": "#/$defs/date"
+    },
+    "effective_from": {
+     "$ref": "#/$defs/date"
+    },
+    "expires_on": {
+     "$ref": "#/$defs/date"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "state": {
+        "const": "approved"
+       }
+      },
+      "required": [
+       "state"
+      ]
+     },
+     "then": {
+      "required": [
+       "scope",
+       "terms",
+       "evidence",
+       "effective_from",
+       "expires_on"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

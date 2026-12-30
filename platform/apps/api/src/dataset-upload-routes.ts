@@ -14,9 +14,15 @@ const uploads = "/v1/projects/:projectId/dataset-uploads", upload = `${uploads}/
 /** Refusals of the service's own rules. Anything else is reported as unavailable, without detail. */
 const RULE = /^(upload_[a-z_]+|dated_view_[a-z_]+|dataset_source_[a-z]+|dataset_retrieval_required|dataset_policy_exceeds_source|invalid_correction_lineage|idempotency_conflict)$/;
 
+const Part = z.strictObject({ base64: z.base64() });
+
 export function registerDatasetUploadRoutes(app: Hono<AppEnv>, repository: Repository, tenant: string | null) {
   const tooLarge = (c: Context) => c.json({ error: "upload_request_too_large" }, 413);
-  const limit = bodyLimit({ maxSize: 32 * 1024, onError: tooLarge }), partLimit = bodyLimit({ maxSize: UPLOAD_LIMITS.part, onError: tooLarge });
+  const limit = bodyLimit({ maxSize: 32 * 1024, onError: tooLarge }), rawPart = bodyLimit({ maxSize: UPLOAD_LIMITS.part, onError: tooLarge }),
+    jsonPart = bodyLimit({ maxSize: Math.ceil(UPLOAD_LIMITS.part / 3) * 4 + 64, onError: tooLarge });
+  const isJson = (c: Context) => c.req.header("content-type")?.split(";")[0]!.trim().toLowerCase() === "application/json";
+  /** A signed-in browser may send only JSON through the web relay, so a part is its bytes, or the same bytes in base64. */
+  const partBytes = async (c: Context) => isJson(c) ? new Uint8Array(Buffer.from(Part.parse(await c.req.json()).base64, "base64")) : new Uint8Array(await c.req.arrayBuffer());
   const serve = <Service>(create: (repository: Repository, principal: { organizationId: string; subject: string }) => Service) => async (c: Context<AppEnv>, work: (service: Service, key: string) => Promise<unknown>, status: 200 | 201 = 200) => {
     c.header("Cache-Control", "private, no-store");
     const principal = c.get("principal");
@@ -52,7 +58,7 @@ export function registerDatasetUploadRoutes(app: Hono<AppEnv>, repository: Repos
   app.get(`${upload}/rows`, c => run(c, service => service.rows(p(c, "projectId"), p(c, "uploadId"))));
   app.post(uploads, limit, c => run(c, async (service, key) => service.grant(p(c, "projectId"), keyed(key), await body(c)), 201));
   // Idempotent by part number and content, so it needs no key.
-  app.post(`${upload}/parts/:number`, partLimit, c => run(c, async service => service.putPart(p(c, "projectId"), p(c, "uploadId"), Number(p(c, "number")), new Uint8Array(await c.req.arrayBuffer())), 201));
+  app.post(`${upload}/parts/:number`, (c, next) => (isJson(c) ? jsonPart : rawPart)(c, next), c => run(c, async service => service.putPart(p(c, "projectId"), p(c, "uploadId"), Number(p(c, "number")), await partBytes(c)), 201));
   app.post(`${upload}/completion`, limit, c => run(c, (service, key) => service.complete(p(c, "projectId"), p(c, "uploadId"), keyed(key)), 201));
   app.post(`${upload}/checks`, limit, c => run(c, async (service, key) => service.check(p(c, "projectId"), p(c, "uploadId"), keyed(key), await body(c)), 201));
   app.post(`${upload}/reviews`, limit, c => run(c, async (service, key) => service.review(p(c, "projectId"), p(c, "uploadId"), keyed(key), await body(c)), 201));

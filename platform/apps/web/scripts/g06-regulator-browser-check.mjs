@@ -91,6 +91,7 @@ try {
     await page.getByLabel("Reviewer", { exact: true }).selectOption("Ana Ribeiro (author of RUN-2292)");
     await page.getByRole("button", { name: "Review this audit" }).click();
     await page.locator("form").getByRole("alert").waitFor();
+    await page.waitForFunction(() => document.activeElement?.textContent?.includes("Nothing was saved")); // Focus moves just after the alert appears.
     assert.match(await focusedText(), /Nothing was saved: Reviewer/);
     await page.getByLabel("Reviewer", { exact: true }).selectOption("Tomás Weber");
     await page.getByRole("button", { name: "Review this audit" }).click();

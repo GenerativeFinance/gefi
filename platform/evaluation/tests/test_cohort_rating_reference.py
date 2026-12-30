@@ -27,7 +27,8 @@ POLICY = {**JAN, **RULES}
 def outcome(party, i, value="1", month=1, kind="developer", status="admitted", revision=1):
     admitted = status == "admitted"
     return {"id": f"{party}-{month}-{i:02d}", "revision": revision, "party": party, "partyKind": kind,
-            "metric": "check_pass_rate", "outcomeAt": f"2026-{month:02d}-{1 + i % 28:02d}T12:00:00Z", "status": status,
+            "subject": f"check-{i:02d}", "metric": "check_pass_rate", "direction": "higher",
+            "outcomeAt": f"2026-{month:02d}-{1 + i % 28:02d}T12:00:00Z", "status": status,
             "value": value if admitted else None, "admissionRef": f"synthetic:{party}-{i}" if admitted else None}
 
 
@@ -177,9 +178,28 @@ class CohortRules(unittest.TestCase):
         self.refuses("bad_admission", ["G-1-10"], c.rate_cohort, [{**records[10], "value": "1"}], **POLICY)
 
     def test_lower_is_better_reverses_the_order(self):
-        records = party("A", 24, 30) + party("B", 27, 30)
+        records = [{**r, "direction": "lower"} for r in party("A", 24, 30) + party("B", 27, 30)]
         ranked = c.rate_cohort(records, **{**POLICY, "direction": "lower"})["developer"]["ranked"]
         self.assertEqual([(e["party"], e["rank"]) for e in ranked], [("A", 1), ("B", 2)])
+
+    def test_outcomes_that_state_the_other_direction_are_refused_by_name(self):
+        records = party("A", 24, 30) + party("B", 27, 30)
+        self.refuses("direction_mismatch", [r["id"] for r in records], c.rate_cohort, records, **{**POLICY, "direction": "lower"})
+        records[0]["direction"] = "lower"
+        self.refuses("direction_mismatch", ["A-1-00"], c.rate_cohort, records, **POLICY)
+
+    def test_a_party_measured_only_by_another_metric_is_listed(self):
+        other = [{**r, "metric": "latency_ms", "direction": "lower"} for r in party("G", 12, 12)]
+        listing = c.rate_cohort(party("A", 24, 30) + other, **POLICY)["developer"]
+        self.assertEqual([e["party"] for e in listing["ranked"]], ["A"])
+        self.assertEqual([(e["party"], e["status"], e["reason"], e["n"], e["rating"]) for e in listing["unranked"]],
+                         [("G", "not_comparable", "metric_mismatch", 0, None)])
+        both = by_party(c.rate_cohort(party("G", 12, 12) + [{**r, "id": "x" + r["id"]} for r in other], **POLICY))["G"]
+        self.assertEqual((both["status"], both["n"]), ("rated", 12))
+
+    def test_a_metric_that_no_outcome_has_is_refused(self):
+        self.refuses("unknown_metric", ["check_pas_rate"], c.rate_parties, cohort(), **{**POLICY, "metric": "check_pas_rate"})
+        self.assertEqual(c.rate_parties([], **POLICY), [])  # an empty log has nothing to leave out
 
     def test_overlapping_intervals_are_marked_and_separate_ones_are_not(self):
         listing = by_party(c.rate_cohort(cohort(), **POLICY))
@@ -218,6 +238,10 @@ class CohortRules(unittest.TestCase):
         self.assertEqual(because(gone), {("B", "left_cohort"), ("B", "withdrawal")})
         both = base + party("A", 30, 30, month=2) + party("B", 15, 30, month=2)
         self.assertEqual(because(both, p2={**POLICY, **FEB}, before=both), {("A", "window_shift"), ("B", "window_shift")})
+        # The window grows by a month. January outcomes that arrive late lie inside both windows; February's only in one.
+        wide = {**POLICY, "window_end": FEB["window_end"]}
+        self.assertEqual(because(base + late, p2=wide), {("A", "new_outcomes")})
+        self.assertEqual(because(base + late + party("A", 30, 30, month=2), p2=wide), {("A", "new_outcomes"), ("A", "window_shift")})
         self.assertEqual(c.rank_changes(base, POLICY, base, POLICY), [])
 
     def test_history_cannot_be_deleted_or_compared_across_policies(self):
@@ -229,9 +253,14 @@ class CohortRules(unittest.TestCase):
     def test_malformed_records_are_refused(self):
         good = outcome("G", 0)
         for change, code, names in (({"partyKind": "sponsor"}, "bad_record", ["G-1-00"]), ({"revision": 0}, "bad_revision", ["G-1-00"]),
-                                    ({"extra": 1}, "bad_fields", ["extra"]), ({"value": "high"}, "bad_value", ["G-1-00"])):
+                                    ({"extra": 1}, "bad_fields", ["extra"]),
+                                    ({"subject": ""}, "bad_record", ["G-1-00"]), ({"direction": "up"}, "bad_record", ["G-1-00"]),
+                                    ({"value": "high"}, "bad_value", ["G-1-00"])):
             self.refuses(code, names, c.rate_cohort, [{**good, **change}], **{**POLICY, "n_min": 1})
-        self.refuses("outcome_changed_owner", ["G-1-00"], c.rate_cohort, [good, {**good, "revision": 2, "party": "H"}], **POLICY)
+        for name in ("subject", "direction"):
+            self.refuses("bad_fields", [name], c.rate_cohort, [{k: v for k, v in good.items() if k != name}], **POLICY)
+        for change in ({"party": "H"}, {"subject": "check-99"}, {"direction": "lower"}):
+            self.refuses("outcome_changed_owner", ["G-1-00"], c.rate_cohort, [good, {**good, "revision": 2, **change}], **POLICY)
         self.refuses("party_changed_kind", ["G"], c.rate_cohort, [good, outcome("G", 1, kind="data_vendor")], **POLICY)
 
 
