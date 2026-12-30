@@ -247,7 +247,7 @@ test("every routed version names the page that saves its runs, and its guide if 
   }
   assert.deepEqual(paths.filter(({ guide }) => guide).map(({ guide }) => guide),
     ["startup", "vc-valuation", "runway"].map((name) => `/resources/model-guides/${name}-1-0-0`));
-  assert.equal(paths.length, 54);
+  assert.equal(paths.length, 58);
   // A guide written for another declaration is not offered.
   const record = registerRecordFor("startup-financial-model");
   assert.equal(runPaths({ ...record, versions: record.versions.map((version) => ({ ...version, sha256: "0".repeat(64) })) })[0].guide, null);

@@ -1,0 +1,1127 @@
+{
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "historical": {
+      "version": "multifactor-ranking-1.1.0",
+      "declaration": {
+        "path": "services/quant-engine/declarations/multifactor-ranking-1.1.0.json",
+        "sha256": "ca24f670f501ac39b04bfb4414eff7ccef3449066c9e79e7dae9747f5ee22c5f"
+      },
+      "meaning": "multifactor-ranking-1.1.0 is the unchanged parent module. Its registered result is about multifactor-ranking-1.1.0 and is not evidence for this version."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "scope": "Universe, weights, outlier cut and scores follow multifactor-ranking-1.1.0. Scores are exact up to 12 decimal places, the last period that ended is used instead of the last publication, and no result depends on the order of a list.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_multifactor_ranking_120.py",
+          "sha256": "aba1df22cd82a928a094fc31644dbe4d79eb6b810ad96b92c568f86176ad21a4"
+        }
+      ],
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version."
+    },
+    "productAvailability": "planned"
+  },
+  "experimentId": "GF-M67",
+  "horizon": {
+    "asOf": "One cross-section at asOfDate. A security is in the point-in-time universe when eligibleFrom <= asOfDate < eligibleTo (eligibleTo null = open).",
+    "bounds": "2..5000 securities, 1..16 factors, up to 100000 observations, 2..10 buckets. No network calls.",
+    "evaluation": "Optional outcomes must start strictly after asOfDate (outcomeStartDate > asOfDate). They are a single-cross-section diagnostic, not a walk-forward study.",
+    "visibility": "An observation is visible only if publishedDate <= asOfDate; later ones count as lookAheadObservationsExcluded. The last period that ended is used for each security and factor, in its last publication. If that one is more than maxObservationAgeDays old, there is no value, and no older period stands in for it. staleObservationsExcluded counts every visible observation that is too old."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "asOfDate": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "evaluation": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "buckets": {
+                "maximum": 10,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "forwardReturns": {
+                "additionalProperties": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "outcomeStartDate": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "roundTripCost": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "forwardReturns",
+              "buckets",
+              "roundTripCost",
+              "outcomeStartDate"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "factors": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "direction": {
+              "enum": [
+                "higher_better",
+                "lower_better"
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "weight": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "direction",
+            "weight"
+          ],
+          "type": "object"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "type": "array"
+      },
+      "observations": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "factor": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "periodEnd": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "publishedDate": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "securityId": {
+              "type": "string"
+            },
+            "sourceId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "value": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "securityId",
+            "factor",
+            "value",
+            "periodEnd",
+            "publishedDate",
+            "sourceId"
+          ],
+          "type": "object"
+        },
+        "maxItems": 100000,
+        "minItems": 0,
+        "type": "array"
+      },
+      "policy": {
+        "additionalProperties": false,
+        "properties": {
+          "maxObservationAgeDays": {
+            "maximum": 3660,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minimumFactorCoverage": {
+            "maximum": 16,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "missingPolicy": {
+            "enum": [
+              "renormalize_available_weights",
+              "exclude_security"
+            ]
+          },
+          "sectorNeutral": {
+            "type": "boolean"
+          },
+          "standardization": {
+            "const": "population_zscore"
+          },
+          "winsorizeLowerQuantile": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "winsorizeUpperQuantile": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "winsorizeLowerQuantile",
+          "winsorizeUpperQuantile",
+          "standardization",
+          "sectorNeutral",
+          "minimumFactorCoverage",
+          "missingPolicy",
+          "maxObservationAgeDays"
+        ],
+        "type": "object"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "universe": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "eligibleFrom": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "eligibleTo": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                }
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "sector": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "sector",
+            "eligibleFrom",
+            "eligibleTo"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 2,
+        "type": "array"
+      },
+      "weightsApprovedBy": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "asOfDate",
+      "universe",
+      "factors",
+      "weightsApprovedBy",
+      "policy",
+      "observations",
+      "evaluation",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 179,
+  "limitations": [
+    "Universe, weights, outlier cut and scores follow multifactor-ranking-1.1.0. Scores are exact up to 12 decimal places, the last period that ended is used instead of the last publication, and no result depends on the order of a list.",
+    "Scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities or expected returns.",
+    "Publication dates and sources are caller-declared; their authenticity and point-in-time provenance are not verified.",
+    "Only population z-scores with type-7 winsorisation are supported; percentile scores, zero-fill and automatic execution are not.",
+    "The optional evaluation is one cross-section of supplied outcomes, a research diagnostic and not investment-utility evidence.",
+    "No registry version, activation, API producer or UI availability is created.",
+    "A small real difference between values still gives full-size scores, and a security that is alone in its sector has the score 0.",
+    "Earlier studies of GF-M67 used multifactor-ranking-1.0.0, and multifactor-walk-forward-1.0.0 still calls that version. They are not evidence for this version.",
+    "Withholding the bucket comparison and refusing a negative cost are the cautious answers to open decisions of the owner (#1397).",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "missingValues": {
+    "coverage": "A security with fewer than minimumFactorCoverage visible factors, or (exclude_security) any missing factor, is excluded with reason insufficient_factor_coverage and its availableFactors.",
+    "inputs": "Missing or extra fields, unknown factors, duplicate ids, weights not summing to 1, observations published before their period end, two visible observations of a security and factor with equal dates (wherever they stand in the list), a negative cost and fewer than two ranked securities are errors (NumericalError), never filled.",
+    "order": "Normalisation runs over every visible value per group and factor before coverage exclusion, so an excluded security still shapes the others' z-scores.",
+    "renormalise": "Under renormalize_available_weights the weights of available factors are rescaled to sum to 1; a zero available weight excludes the security (zero_weight_on_available_factors).",
+    "universe": "Securities outside the point-in-time universe are excluded with reason not_in_point_in_time_universe; their observations are ignored.",
+    "evaluation": "withoutOutcome lists the ranked securities without a supplied return. They are left out of the comparison. If equal scores stand on both sides of the edge of a bucket, quantiles is withheld_equal_scores_across_buckets, because the order of equal scores has no meaning."
+  },
+  "modelDefinitionId": "model-multifactor-ranking-engine",
+  "operationScope": "single_as_of_cross_sectional_factor_ranking_supplied_observations_no_portfolio_or_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M67"
+          },
+          "modelVersion": {
+            "const": "multifactor-ranking-1.2.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "artifactType": {
+            "const": "multifactor_ranking"
+          },
+          "artifactVersion": {
+            "const": 1
+          },
+          "asOfDate": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "coverage": {
+            "additionalProperties": false,
+            "properties": {
+              "lookAheadObservationsExcluded": {
+                "maximum": 100000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ranked": {
+                "maximum": 5000,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "staleObservationsExcluded": {
+                "maximum": 100000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "universe": {
+                "maximum": 5000,
+                "minimum": 2,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ranked",
+              "universe",
+              "lookAheadObservationsExcluded",
+              "staleObservationsExcluded"
+            ],
+            "type": "object"
+          },
+          "evaluation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "outcomeCoverage": {
+                    "maximum": 5000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "quantiles": {
+                    "oneOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "bucketMeans": {
+                            "items": {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                            },
+                            "maxItems": 10,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "bucketSizes": {
+                            "items": {
+                              "maximum": 5000,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "maxItems": 10,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "topMinusBottom": {
+                            "type": "string",
+                            "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                          },
+                          "topMinusBottomAfterCost": {
+                            "type": "string",
+                            "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                          },
+                          "status": {
+                            "const": "computed"
+                          }
+                        },
+                        "required": [
+                          "bucketMeans",
+                          "topMinusBottom",
+                          "topMinusBottomAfterCost",
+                          "bucketSizes",
+                          "status"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "const": "withheld_equal_scores_across_buckets"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "rankInformationCoefficient": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "maximum": 1,
+                        "minimum": -1,
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "const": "diagnostic_single_cross_section_not_walk_forward_study"
+                  },
+                  "withoutOutcome": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "minItems": 0,
+                    "maxItems": 5000
+                  }
+                },
+                "required": [
+                  "outcomeCoverage",
+                  "rankInformationCoefficient",
+                  "quantiles",
+                  "status",
+                  "withoutOutcome"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "excluded": {
+            "items": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "const": "not_in_point_in_time_universe"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "availableFactors": {
+                      "items": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "maxItems": 16,
+                      "minItems": 0,
+                      "type": "array"
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "const": "insufficient_factor_coverage"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reason",
+                    "availableFactors"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "const": "zero_weight_on_available_factors"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reason"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "maxItems": 5000,
+            "minItems": 0,
+            "type": "array"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "asOfDate": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "evaluation": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "buckets": {
+                        "maximum": 10,
+                        "minimum": 2,
+                        "type": "integer"
+                      },
+                      "forwardReturns": {
+                        "additionalProperties": {
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                          "type": "string"
+                        },
+                        "propertyNames": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "outcomeStartDate": {
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                        "type": "string"
+                      },
+                      "roundTripCost": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "forwardReturns",
+                      "buckets",
+                      "roundTripCost",
+                      "outcomeStartDate"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "factors": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "direction": {
+                      "enum": [
+                        "higher_better",
+                        "lower_better"
+                      ]
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "weight": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "direction",
+                    "weight"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              },
+              "observations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "factor": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "periodEnd": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "publishedDate": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "securityId": {
+                      "type": "string"
+                    },
+                    "sourceId": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "value": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "securityId",
+                    "factor",
+                    "value",
+                    "periodEnd",
+                    "publishedDate",
+                    "sourceId"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "policy": {
+                "additionalProperties": false,
+                "properties": {
+                  "maxObservationAgeDays": {
+                    "maximum": 3660,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "minimumFactorCoverage": {
+                    "maximum": 16,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "missingPolicy": {
+                    "enum": [
+                      "renormalize_available_weights",
+                      "exclude_security"
+                    ]
+                  },
+                  "sectorNeutral": {
+                    "type": "boolean"
+                  },
+                  "standardization": {
+                    "const": "population_zscore"
+                  },
+                  "winsorizeLowerQuantile": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "winsorizeUpperQuantile": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "winsorizeLowerQuantile",
+                  "winsorizeUpperQuantile",
+                  "standardization",
+                  "sectorNeutral",
+                  "minimumFactorCoverage",
+                  "missingPolicy",
+                  "maxObservationAgeDays"
+                ],
+                "type": "object"
+              },
+              "requestedAssurance": {
+                "enum": [
+                  "none",
+                  "proof_required"
+                ]
+              },
+              "universe": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "eligibleFrom": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "eligibleTo": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "sector": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sector",
+                    "eligibleFrom",
+                    "eligibleTo"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 5000,
+                "minItems": 2,
+                "type": "array"
+              },
+              "weightsApprovedBy": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "asOfDate",
+              "universe",
+              "factors",
+              "weightsApprovedBy",
+              "policy",
+              "observations",
+              "evaluation",
+              "requestedAssurance"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "meanFactorContribution": {
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+            },
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "model": {
+            "const": "GF-M67"
+          },
+          "modelVersion": {
+            "const": "multifactor-ranking-1.2.0"
+          },
+          "normalisation": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "clippedCount": {
+                  "maximum": 5000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "count": {
+                  "maximum": 5000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "degenerate": {
+                  "type": "boolean"
+                },
+                "factor": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "group": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "lowerClip": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                },
+                "mean": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                },
+                "standardDeviation": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                },
+                "upperClip": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                }
+              },
+              "required": [
+                "group",
+                "factor",
+                "count",
+                "lowerClip",
+                "upperClip",
+                "mean",
+                "standardDeviation",
+                "degenerate",
+                "clippedCount"
+              ],
+              "type": "object"
+            },
+            "maxItems": 80000,
+            "minItems": 0,
+            "type": "array"
+          },
+          "permittedUse": {
+            "const": "research_screen_only"
+          },
+          "probabilityInterpretation": {
+            "const": "none"
+          },
+          "rankUnit": {
+            "const": "ordinal_1_is_highest_score_competition_ties"
+          },
+          "rankedOrder": {
+            "items": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "maxItems": 5000,
+            "minItems": 2,
+            "type": "array"
+          },
+          "ranking": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "contributions": {
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                  },
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "coverage": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": {
+                      "maximum": 16,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "required": {
+                      "maximum": 16,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "required"
+                  ],
+                  "type": "object"
+                },
+                "effectiveWeights": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^-?[0-9]+$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "rank": {
+                  "maximum": 5000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "score": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                },
+                "sector": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "sources": {
+                  "additionalProperties": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "sector",
+                "score",
+                "contributions",
+                "effectiveWeights",
+                "coverage",
+                "sources",
+                "rank"
+              ],
+              "type": "object"
+            },
+            "maxItems": 5000,
+            "minItems": 2,
+            "type": "array"
+          },
+          "scoreUnit": {
+            "const": "dimensionless_weighted_zscore_sum"
+          },
+          "sectorMeanScore": {
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+            },
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "tieGroups": {
+            "items": {
+              "items": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "maxItems": 5000,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 5000,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "artifactType",
+          "artifactVersion",
+          "asOfDate",
+          "scoreUnit",
+          "rankUnit",
+          "probabilityInterpretation",
+          "computationStatus",
+          "ranking",
+          "rankedOrder",
+          "tieGroups",
+          "excluded",
+          "coverage",
+          "normalisation",
+          "meanFactorContribution",
+          "sectorMeanScore",
+          "permittedUse",
+          "limitations",
+          "input",
+          "evaluation"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "owner": "Unassigned, pending #1255",
+  "permittedUse": [
+    "Caller-authorized offline research screen only (permittedUse research_screen_only). No portfolio construction, order, investment advice or market-data rights."
+  ],
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/multifactor_ranking_120.py",
+    "sha256": "f81679c804deb860a4d8a2bbb9a71e02eb7cfcd985bb47cb2c3cab78bca00267",
+    "version": "multifactor-ranking-1.2.0",
+    "modelVersionId": "multifactor-ranking-1_2_0",
+    "module": "gefi_quant.multifactor_ranking_120",
+    "entry": "gefi_quant.multifactor_ranking_120.multifactor_ranking",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/directional_common.py",
+        "sha256": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/multifactor_ranking_110.py",
+        "sha256": "7790153251525f01a6d1a65d63e68835d1d0e32797a79e6598ea484014f0847d"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/ranking_eval.py",
+        "sha256": "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "prohibitedUses": [
+    "Investment advice, order placement, live trading or a claim of future returns."
+  ],
+  "rounding": {
+    "exact": "Every step is exact except the square root of the spread, which has 60 digits. Amounts are reported with 12 decimal places, rounded half to even.",
+    "internal": "Weights and their renormalisation are exact rationals (effectiveWeights). Factor values stay exact decimals.",
+    "normalisation": "Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values. When all clipped values are equal, the standard deviation is 0, z = 0 and degenerate is true.",
+    "ties": "Companies whose scores are equal with 12 decimal places share a rank. Display order within ties is by id. rankInformationCoefficient is a binary64 number with 12 decimal places."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The producer enforces identifiers, dates, 0 <= lower < upper <= 1 quantiles, population_zscore standardisation, non-negative weights summing exactly to 1, coverage within the factor count and outcomes after asOfDate.",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer."
+  ],
+  "units": {
+    "evaluation": "forwardReturns and roundTripCost are fractions of price; rankInformationCoefficient is a Spearman correlation in [-1, 1]; quantile means are fractions.",
+    "factors": "Factor values are caller-supplied decimals in each factor's own unit; only their within-group order and dispersion matter after normalisation.",
+    "ranks": "rank is an ordinal competition rank, 1 for the highest score, ties sharing the best rank (rankUnit); never a probability (probabilityInterpretation none).",
+    "scores": "score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.",
+    "weights": "Factor weights are non-negative decimals summing exactly to 1; effectiveWeights are the exact renormalised weights over a security's available factors."
+  }
+}

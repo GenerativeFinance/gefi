@@ -204,6 +204,30 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "value-low-vol-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-value-low-vol-screener", module: "value_low_vol_120", entry: "value_low_vol_screen", tag: "value-low-vol-1.2.0",
+    declarationDigest: "2247ff1a3db6c18e7ed7ba122c805e2325ab26a5344e36e28866138cabb6bbe9",
+    dependencies: ["directional_common", "reference_common", "value_low_vol"],
+  },
+  "multifactor-ranking-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-multifactor-ranking-engine", module: "multifactor_ranking_120", entry: "multifactor_ranking", tag: "multifactor-ranking-1.2.0",
+    declarationDigest: "131c354c478951fc17ceb2b4e9a94c740c5ae995d29b08315723e159649865ca",
+    dependencies: ["directional_common", "multifactor_ranking_110", "ranking_eval", "reference_common"],
+  },
+  "cross-sectional-reversion-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-cross-sectional-mean-reversion", module: "cross_sectional_reversion_120", entry: "cross_sectional_reversion", tag: "cross-sectional-reversion-1.2.0",
+    declarationDigest: "0176b1a993724774550a03c0892881a8414be3b86020336ec1d35e524e15097b",
+    dependencies: ["cross_sectional_reversion", "cross_sectional_reversion_110", "directional_common", "position_accounting", "reference_common"],
+  },
+  "reversal-detector-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-reversal-detector", module: "reversal_detector_120", entry: "reversal_detector", tag: "reversal-detector-1.2.0",
+    declarationDigest: "94175e4021308c58d0a360c6c68a7d3225b903671b88a4de22b1a24c3122b46f",
+    dependencies: ["reference_common", "reversal_detector", "reversal_detector_110", "strategy_common"],
+  },
   "commodity-flow-interface-1_1_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-commodities-flow-nowcast", module: "commodity_flow_110", entry: "estimate_observed_flows", tag: "commodity-flow-interface-1.1.0",
@@ -453,6 +477,18 @@ const moduleHashes: Record<string, string> = {
   commodity_flow_interface: "8f19d58f3fab6b2e76a7a9b4adc5d38188b7eef235c1da082f67c6820276d418",
   commodity_flows: "5ade9d9e1a30eeb0a183dbc69d6cc000d83081a5af4fd70e65b2c524aa52ebe6",
   commodity_flow_110: "c29f1e64ce2841df3be6f0f8f42ffd05ca7c3d49a131e2261c73e01e4a827863",
+  reversal_detector: "6882f4a9965dbee116714638ecfba1b84da5250349318a66c7c629510afc672a",
+  reversal_detector_110: "08807ccbf462a52dc95ed5a6a97b2431fbe4c4473d7a7884604fc6a622df7bed",
+  reversal_detector_120: "535fe81bbbfd211fe74a3375de8c4d11e251e712d5a558e7fdcebca75c603f14",
+  cross_sectional_reversion: "1eb43874e475c20eb2959dff0471514139c3f384800a6a368ba0529b9ea299d0",
+  cross_sectional_reversion_110: "a2dd3603180899efda49327958a8494f3678527a383f4dc605cb31d0f0bf6808",
+  position_accounting: "feb9fbc276c1748263f3ffec0826820c388c84d7b5f9104de59e9f86cbc55a90",
+  cross_sectional_reversion_120: "ed1852d3e6f9c47cc3770978cd493ea2feb582f3c915883df633d19389bee83e",
+  multifactor_ranking_110: "7790153251525f01a6d1a65d63e68835d1d0e32797a79e6598ea484014f0847d",
+  ranking_eval: "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7",
+  multifactor_ranking_120: "f81679c804deb860a4d8a2bbb9a71e02eb7cfcd985bb47cb2c3cab78bca00267",
+  value_low_vol: "d160bed7f965b6b24b6690eef640c1ab7b7624b1423659f46413f07f69b6f481",
+  value_low_vol_120: "e1a2444794e4d5172d22061d18a7ffbaf149b04397687e5bd2390148398939e6",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",
@@ -588,6 +624,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module, entry],
             valuationArtifactBytes, canonical(input), signal);
           if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
+          if (result.stopped) return { reason: `valuation_${result.stopped}_limit_reached`, exitCode: result.exitCode };
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",

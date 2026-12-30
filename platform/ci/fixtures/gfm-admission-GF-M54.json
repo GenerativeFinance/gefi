@@ -1,0 +1,827 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M54",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-reversal-detector",
+    "modelVersionId": "reversal-detector-1_2_0",
+    "module": "gefi_quant.reversal_detector_120",
+    "path": "services/quant-engine/gefi_quant/reversal_detector_120.py",
+    "version": "reversal-detector-1.2.0",
+    "entry": "gefi_quant.reversal_detector_120.reversal_detector",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-reversal_detector_120",
+      "sha256": "535fe81bbbfd211fe74a3375de8c4d11e251e712d5a558e7fdcebca75c603f14",
+      "mediaType": "text/x-python",
+      "bytes": 7324
+    }
+  },
+  "source": {
+    "revision": "16cab64311ecee1edcce055e4d2b56f4d48b6723",
+    "digest": "7791ffcc7cb8a534fe44b3f4531a67d460c27f2da6c44a2f71eaa04d04bf1f8a"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "2f9602f057dede86d6b5c82b8ead6c68f620d928d18105389d05c5de528a8a5b",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-reversal-detector",
+      "modelVersionId": "reversal-detector-1_2_0",
+      "sourceRevision": "16cab64311ecee1edcce055e4d2b56f4d48b6723",
+      "sourceDigest": "7791ffcc7cb8a534fe44b3f4531a67d460c27f2da6c44a2f71eaa04d04bf1f8a",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-reversal_detector_120",
+        "sha256": "535fe81bbbfd211fe74a3375de8c4d11e251e712d5a558e7fdcebca75c603f14",
+        "mediaType": "text/x-python",
+        "bytes": 7324
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M54",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M54",
+        "experimentVersion": "v1",
+        "protocolSha256": "b151bb44194d07d7cdabfbbc1a539764f7aa1270929bf8c370792b85305e36e5",
+        "populationInputSha256": "df4d70089a6201a79ed2e08875376d5e9baf7c13c6338ad9feef93a8c9543b8f",
+        "population": [
+          "turns_of_exactly_ten_percent",
+          "middle_of_two_values",
+          "a_false_alarm_and_a_missed_turn",
+          "a_later_entry",
+          "no_signal_in_the_test_period",
+          "no_training_day_with_an_outcome",
+          "no_test_day_with_an_outcome",
+          "training_and_test_share_a_day",
+          "one_signal_too_few",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "reversal-detector-120-2026-12-29",
+        "producer": {
+          "module": "gefi_quant.reversal_detector_120",
+          "path": "services/quant-engine/gefi_quant/reversal_detector_120.py",
+          "version": "reversal-detector-1.2.0",
+          "entry": "gefi_quant.reversal_detector_120.reversal_detector",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m54.py",
+          "sha256": "05acdc968b03249bf39967b082d070166d9bce6594764b337152c98194ce3ad9",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M54",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "2f9602f057dede86d6b5c82b8ead6c68f620d928d18105389d05c5de528a8a5b",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 85,
+        "description": "Every hand-derived check of the frozen reversal-detector-120-2026-12-29 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose status differs from the recomputation"
+      },
+      {
+        "id": "turn-mismatch-count",
+        "metricId": "turn-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Days, directions, confirmation days or windows of turning points that differ"
+      },
+      {
+        "id": "partition-mismatch-count",
+        "metricId": "partition-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Usable, purged, embargoed or unresolved days of a partition, or the range of days with a full window, that differ"
+      },
+      {
+        "id": "training-overlap-count",
+        "metricId": "training-overlap-count",
+        "unit": "days",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Training days that the recomputation keeps and whose window shares a day with the window of a test day"
+      },
+      {
+        "id": "base-rate-mismatch-count",
+        "metricId": "base-rate-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Number of counted training days, or share of tops or bottoms among them, that differs"
+      },
+      {
+        "id": "score-mismatch-count",
+        "metricId": "score-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Squared error of the signals or of the base rate, values of a calibration bin, or numbers of scored and unscored days that differ"
+      },
+      {
+        "id": "match-mismatch-count",
+        "metricId": "match-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Lead or lag values, their middle or their numbers that differ"
+      },
+      {
+        "id": "trade-mismatch-count",
+        "metricId": "trade-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Days, status, regime, match or return of a trade that differs"
+      },
+      {
+        "id": "summary-mismatch-count",
+        "metricId": "summary-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Precision, recall, missed turns, numbers, mean, error, sum or largest fall that differs, over all days or in one regime, or in the comparison without signals"
+      },
+      {
+        "id": "price-scale-mismatch-count",
+        "metricId": "price-scale-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which seven times every price changes the result"
+      },
+      {
+        "id": "look-ahead-count",
+        "metricId": "look-ahead-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which other prices on the last three days change a turning point whose window ends before them, or the status"
+      },
+      {
+        "id": "partition-order-dependence-count",
+        "metricId": "partition-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the reverse order of the listed partitions changes anything but the order of that list"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "1afd27d3fe1929220584eb4da4e7c0b65847583f9d6918a48b76c11f5cee077f",
+  "attempt": {
+    "id": "GF-M54-attempt-1",
+    "runId": "GF-M54",
+    "manifestId": "2f9602f057dede86d6b5c82b8ead6c68f620d928d18105389d05c5de528a8a5b",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-29T15:18:46.360Z"
+  },
+  "receipt": {
+    "id": "GF-M54-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M54",
+    "attemptId": "GF-M54-attempt-1",
+    "manifestId": "2f9602f057dede86d6b5c82b8ead6c68f620d928d18105389d05c5de528a8a5b",
+    "modelVersionId": "reversal-detector-1_2_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M54",
+      "sha256": "a2a969cfaf3cd6cc56c07f4ed2ce224f1bafd98b6fcca3207147a9ff129e0b45",
+      "mediaType": "application/json",
+      "bytes": 11477
+    },
+    "createdAt": "2026-12-29T15:20:00.344Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M54-result-1",
+    "experimentId": "GF-M54",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M54",
+      "status": "passed",
+      "sourceRevision": "16cab64311ecee1edcce055e4d2b56f4d48b6723"
+    },
+    "attemptId": "GF-M54-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "2f9602f057dede86d6b5c82b8ead6c68f620d928d18105389d05c5de528a8a5b",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a69980fd5f80dad8731fdd370c9cce8a8dc22db407e939280b4e009da5e81023",
+    "criteriaDigest": "1afd27d3fe1929220584eb4da4e7c0b65847583f9d6918a48b76c11f5cee077f",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 85,
+        "unit": "checks",
+        "denominator": 85,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1303,
+        "interval": null
+      },
+      {
+        "id": "turn-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 33148,
+        "interval": null
+      },
+      {
+        "id": "partition-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 26892,
+        "interval": null
+      },
+      {
+        "id": "training-overlap-count",
+        "value": 0,
+        "unit": "days",
+        "denominator": 9989,
+        "interval": null
+      },
+      {
+        "id": "base-rate-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3617,
+        "interval": null
+      },
+      {
+        "id": "score-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 31823,
+        "interval": null
+      },
+      {
+        "id": "match-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 5470,
+        "interval": null
+      },
+      {
+        "id": "trade-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 30643,
+        "interval": null
+      },
+      {
+        "id": "summary-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 40057,
+        "interval": null
+      },
+      {
+        "id": "price-scale-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1296,
+        "interval": null
+      },
+      {
+        "id": "look-ahead-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1296,
+        "interval": null
+      },
+      {
+        "id": "partition-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1296,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 24,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 977,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unscored-executions",
+        "value": 326,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "turning-point-count",
+        "value": 6581,
+        "unit": "turns",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "matched-signal-count",
+        "value": 929,
+        "unit": "signals",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-precision",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-net-return",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5218,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M54-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-29T15:18:46.360Z",
+    "completedAt": "2026-12-29T15:20:00.344Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-precision has no value (protocol): unavailable: no permitted record of market prices is part of this study",
+      "metric realised-net-return has no value (protocol): unavailable: made-up prices and signals say nothing about a real return"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M54",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M54-attempt-1",
+    "status": "passed",
+    "sourceRevision": "16cab64311ecee1edcce055e4d2b56f4d48b6723",
+    "manifestId": "2f9602f057dede86d6b5c82b8ead6c68f620d928d18105389d05c5de528a8a5b",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a69980fd5f80dad8731fdd370c9cce8a8dc22db407e939280b4e009da5e81023",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 85,
+        "description": "Every hand-derived check of the frozen reversal-detector-120-2026-12-29 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose status differs from the recomputation"
+      },
+      {
+        "id": "turn-mismatch-count",
+        "metricId": "turn-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Days, directions, confirmation days or windows of turning points that differ"
+      },
+      {
+        "id": "partition-mismatch-count",
+        "metricId": "partition-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Usable, purged, embargoed or unresolved days of a partition, or the range of days with a full window, that differ"
+      },
+      {
+        "id": "training-overlap-count",
+        "metricId": "training-overlap-count",
+        "unit": "days",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Training days that the recomputation keeps and whose window shares a day with the window of a test day"
+      },
+      {
+        "id": "base-rate-mismatch-count",
+        "metricId": "base-rate-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Number of counted training days, or share of tops or bottoms among them, that differs"
+      },
+      {
+        "id": "score-mismatch-count",
+        "metricId": "score-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Squared error of the signals or of the base rate, values of a calibration bin, or numbers of scored and unscored days that differ"
+      },
+      {
+        "id": "match-mismatch-count",
+        "metricId": "match-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Lead or lag values, their middle or their numbers that differ"
+      },
+      {
+        "id": "trade-mismatch-count",
+        "metricId": "trade-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Days, status, regime, match or return of a trade that differs"
+      },
+      {
+        "id": "summary-mismatch-count",
+        "metricId": "summary-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Precision, recall, missed turns, numbers, mean, error, sum or largest fall that differs, over all days or in one regime, or in the comparison without signals"
+      },
+      {
+        "id": "price-scale-mismatch-count",
+        "metricId": "price-scale-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which seven times every price changes the result"
+      },
+      {
+        "id": "look-ahead-count",
+        "metricId": "look-ahead-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which other prices on the last three days change a turning point whose window ends before them, or the status"
+      },
+      {
+        "id": "partition-order-dependence-count",
+        "metricId": "partition-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the reverse order of the listed partitions changes anything but the order of that list"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 85,
+        "unit": "checks",
+        "denominator": 85,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1303,
+        "interval": null
+      },
+      {
+        "id": "turn-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 33148,
+        "interval": null
+      },
+      {
+        "id": "partition-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 26892,
+        "interval": null
+      },
+      {
+        "id": "training-overlap-count",
+        "value": 0,
+        "unit": "days",
+        "denominator": 9989,
+        "interval": null
+      },
+      {
+        "id": "base-rate-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3617,
+        "interval": null
+      },
+      {
+        "id": "score-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 31823,
+        "interval": null
+      },
+      {
+        "id": "match-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 5470,
+        "interval": null
+      },
+      {
+        "id": "trade-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 30643,
+        "interval": null
+      },
+      {
+        "id": "summary-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 40057,
+        "interval": null
+      },
+      {
+        "id": "price-scale-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1296,
+        "interval": null
+      },
+      {
+        "id": "look-ahead-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1296,
+        "interval": null
+      },
+      {
+        "id": "partition-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 1296,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 24,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 977,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unscored-executions",
+        "value": 326,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "turning-point-count",
+        "value": 6581,
+        "unit": "turns",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "matched-signal-count",
+        "value": 929,
+        "unit": "signals",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-precision",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-net-return",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5218,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-precision has no value (protocol): unavailable: no permitted record of market prices is part of this study",
+      "metric realised-net-return has no value (protocol): unavailable: made-up prices and signals say nothing about a real return"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "a2a969cfaf3cd6cc56c07f4ed2ce224f1bafd98b6fcca3207147a9ff129e0b45"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M54.json",
+    "sha256": "a2a969cfaf3cd6cc56c07f4ed2ce224f1bafd98b6fcca3207147a9ff129e0b45",
+    "bytes": 11477,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M54\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 166,\n  \"modelDefinitionId\": \"model-reversal-detector\",\n  \"protocolSha256\": \"b151bb44194d07d7cdabfbbc1a539764f7aa1270929bf8c370792b85305e36e5\",\n  \"population\": {\n    \"study\": \"reversal-detector-120-2026-12-29\",\n    \"inputSha256\": \"df4d70089a6201a79ed2e08875376d5e9baf7c13c6338ad9feef93a8c9543b8f\",\n    \"referenceCases\": 10,\n    \"modelExecutions\": 5218\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m54.py from the declared rules of reversal-detector-1.2.0, in exact fractions: a turn is found from the first later day that passes the price or completes the move, purging compares sets of days, bins are found by comparing with their edges, and every statistic is written out; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 85,\n      \"description\": \"Every hand-derived check of the frozen reversal-detector-120-2026-12-29 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"metricId\": \"status-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose status differs from the recomputation\"\n    },\n    {\n      \"id\": \"turn-mismatch-count\",\n      \"metricId\": \"turn-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Days, directions, confirmation days or windows of turning points that differ\"\n    },\n    {\n      \"id\": \"partition-mismatch-count\",\n      \"metricId\": \"partition-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Usable, purged, embargoed or unresolved days of a partition, or the range of days with a full window, that differ\"\n    },\n    {\n      \"id\": \"training-overlap-count\",\n      \"metricId\": \"training-overlap-count\",\n      \"unit\": \"days\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Training days that the recomputation keeps and whose window shares a day with the window of a test day\"\n    },\n    {\n      \"id\": \"base-rate-mismatch-count\",\n      \"metricId\": \"base-rate-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Number of counted training days, or share of tops or bottoms among them, that differs\"\n    },\n    {\n      \"id\": \"score-mismatch-count\",\n      \"metricId\": \"score-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Squared error of the signals or of the base rate, values of a calibration bin, or numbers of scored and unscored days that differ\"\n    },\n    {\n      \"id\": \"match-mismatch-count\",\n      \"metricId\": \"match-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Lead or lag values, their middle or their numbers that differ\"\n    },\n    {\n      \"id\": \"trade-mismatch-count\",\n      \"metricId\": \"trade-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Days, status, regime, match or return of a trade that differs\"\n    },\n    {\n      \"id\": \"summary-mismatch-count\",\n      \"metricId\": \"summary-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Precision, recall, missed turns, numbers, mean, error, sum or largest fall that differs, over all days or in one regime, or in the comparison without signals\"\n    },\n    {\n      \"id\": \"price-scale-mismatch-count\",\n      \"metricId\": \"price-scale-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which seven times every price changes the result\"\n    },\n    {\n      \"id\": \"look-ahead-count\",\n      \"metricId\": \"look-ahead-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which other prices on the last three days change a turning point whose window ends before them, or the status\"\n    },\n    {\n      \"id\": \"partition-order-dependence-count\",\n      \"metricId\": \"partition-order-dependence-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which the reverse order of the listed partitions changes anything but the order of that list\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"status-mismatch-count\": \"passed\",\n    \"turn-mismatch-count\": \"passed\",\n    \"partition-mismatch-count\": \"passed\",\n    \"training-overlap-count\": \"passed\",\n    \"base-rate-mismatch-count\": \"passed\",\n    \"score-mismatch-count\": \"passed\",\n    \"match-mismatch-count\": \"passed\",\n    \"trade-mismatch-count\": \"passed\",\n    \"summary-mismatch-count\": \"passed\",\n    \"price-scale-mismatch-count\": \"passed\",\n    \"look-ahead-count\": \"passed\",\n    \"partition-order-dependence-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m54.py\",\n    \"sha256\": \"05acdc968b03249bf39967b082d070166d9bce6594764b337152c98194ce3ad9\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 85.0,\n      \"unit\": \"checks\",\n      \"denominator\": 85,\n      \"interval\": null\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 1303,\n      \"interval\": null\n    },\n    {\n      \"id\": \"turn-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 33148,\n      \"interval\": null\n    },\n    {\n      \"id\": \"partition-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 26892,\n      \"interval\": null\n    },\n    {\n      \"id\": \"training-overlap-count\",\n      \"value\": 0.0,\n      \"unit\": \"days\",\n      \"denominator\": 9989,\n      \"interval\": null\n    },\n    {\n      \"id\": \"base-rate-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 3617,\n      \"interval\": null\n    },\n    {\n      \"id\": \"score-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 31823,\n      \"interval\": null\n    },\n    {\n      \"id\": \"match-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 5470,\n      \"interval\": null\n    },\n    {\n      \"id\": \"trade-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 30643,\n      \"interval\": null\n    },\n    {\n      \"id\": \"summary-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 40057,\n      \"interval\": null\n    },\n    {\n      \"id\": \"price-scale-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 1296,\n      \"interval\": null\n    },\n    {\n      \"id\": \"look-ahead-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 1296,\n      \"interval\": null\n    },\n    {\n      \"id\": \"partition-order-dependence-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 1296,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 24,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 977.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unscored-executions\",\n      \"value\": 326.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"turning-point-count\",\n      \"value\": 6581.0,\n      \"unit\": \"turns\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"matched-signal-count\",\n      \"value\": 929.0,\n      \"unit\": \"signals\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-precision\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"realised-net-return\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 5218,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"market-precision\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted record of market prices is part of this study\"\n    },\n    \"realised-net-return\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: made-up prices and signals say nothing about a real return\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

@@ -12418,5 +12418,928 @@
         }
       }
     }
+  },
+  {
+    "id": "reversal-detector-120-2026-12-29",
+    "modelDefinitionId": "model-reversal-detector",
+    "producer": "gefi_quant.reversal_detector_120.reversal_detector",
+    "fixtureSha256": "df4d70089a6201a79ed2e08875376d5e9baf7c13c6338ad9feef93a8c9543b8f",
+    "protocolDigest": "ff2617cbe1afc18aa20e5d233e1a0fd9947842357191ab87d71e110c4d6bfbf7",
+    "population": [
+      "a_false_alarm_and_a_missed_turn",
+      "a_later_entry",
+      "middle_of_two_values",
+      "no_signal_in_the_test_period",
+      "no_test_day_with_an_outcome",
+      "no_training_day_with_an_outcome",
+      "one_signal_too_few",
+      "proof_required_blocked",
+      "training_and_test_share_a_day",
+      "turns_of_exactly_ten_percent"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 4
+      },
+      "abstainedBars": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "evaluation.baselines.noSignal.missedReversals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.byRegime.busy.signals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.byRegime.calm.signals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.byRegime.calm.turningPoints": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.calibration.0.count": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.calibration.1.count": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.leadLag.early": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.leadLag.onTime": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.overall.completeTrades": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.overall.incompleteTrades": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.overall.missedReversals": {
+        "unit": "count",
+        "denominator": 3
+      },
+      "evaluation.overall.signals": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.overall.turningPoints": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "scoredBars": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "trainingBaseRate.bars": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "evaluation.trades.0.matched": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "evaluation.trades.1.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "labels.0.direction": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "labels.1.direction": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "labels.3.direction": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "trainingBaseRate": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "evaluation.baselines.trainingBaseRateBrier": {
+        "unit": "squared error of a probability",
+        "denominator": 3
+      },
+      "evaluation.brierScore": {
+        "unit": "squared error of a probability",
+        "denominator": 3
+      },
+      "evaluation.byRegime.busy.recall": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.calibration.0.meanProbability": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.calibration.1.meanProbability": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.calibration.1.observedFrequency": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "evaluation.overall.precision": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 3
+      },
+      "evaluation.overall.recall": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 3
+      },
+      "trainingBaseRate.bottom": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "trainingBaseRate.top": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "evaluation.byRegime.calm.netReturn.mean": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.overall.cumulativeNetReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.overall.maxDrawdown": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.overall.netReturn.standardError": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.trades.0.grossReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.trades.0.netReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 3
+      },
+      "evaluation.trades.1.netReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.trades.2.netReturn": {
+        "unit": "fraction of the price at the start of a trade",
+        "denominator": 1
+      },
+      "evaluation.leadLag.median": {
+        "unit": "days, signal minus turning point",
+        "denominator": 2
+      },
+      "evaluation.leadLag.values.0": {
+        "unit": "days, signal minus turning point",
+        "denominator": 1
+      },
+      "evaluation.trades.0.entryBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "evaluation.trades.0.exitBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.0.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.0.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.1.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.1.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.2.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.2.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.3.bar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "labels.3.confirmationBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "resolvedWindow.firstBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      },
+      "resolvedWindow.lastBar": {
+        "unit": "place in the list of prices, from 0",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "b856fc3a4e715d50edebaf64dddeeaef04e113e2d3e3cdc08a39203395a7fb38",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M54",
+      "algorithmVersion": "reversal-detector-1.2.0",
+      "unitlessOutcomes": {
+        "training_and_test_share_a_day": {
+          "errorCode": "PARTITION_OVERLAP",
+          "field": "partitions"
+        },
+        "one_signal_too_few": {
+          "errorCode": "SIGNAL_DIMENSION",
+          "field": "signals"
+        }
+      }
+    }
+  },
+  {
+    "id": "cross-sectional-reversion-120-2026-12-29",
+    "modelDefinitionId": "model-cross-sectional-mean-reversion",
+    "producer": "gefi_quant.cross_sectional_reversion_120.cross_sectional_reversion",
+    "fixtureSha256": "d9a6479f0633d36b4f155db42f412b7466d3b21972ae0c12a7c3186f950ffc68",
+    "protocolDigest": "2d72dce9736cb4b790fb65bcdaa6cdb4cde3fba3315a5b40185cab90a22057f1",
+    "population": [
+      "a_held_name_without_a_return",
+      "a_long_is_sold_and_not_turned_into_a_short",
+      "a_name_after_its_delisting",
+      "a_name_without_trading_is_named_once",
+      "a_short_that_is_no_longer_wanted_is_bought_back",
+      "always_borrowable",
+      "an_existing_short_is_not_enlarged_or_reduced",
+      "cost_of_the_long_alone",
+      "not_borrowable_on_the_trade_date",
+      "proof_required_blocked",
+      "training_without_impossible_shorts"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "dated.2.borrowFee": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.2.grossReturn": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.2.netExposure": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.2.researchEquity": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 4
+      },
+      "dated.2.tradeCost": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "dated.2.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 4
+      },
+      "dated.3.netExposure": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.3.researchEquity": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 3
+      },
+      "dated.3.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 4
+      },
+      "dated.4.netExposure": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 2
+      },
+      "dated.4.researchEquity": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "dated.4.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 3
+      },
+      "dated.5.turnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.0.weights.A": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.0.weights.C": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.1.weights.A": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "rebalances.1.weights.B": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "strategy.targetChangeTurnover": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "walkForward.folds.0.testNetReturn": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "walkForward.folds.0.trainNetReturn": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "walkForward.selectionTolerance": {
+        "unit": "fraction of the value of the portfolio, which starts at 1",
+        "denominator": 1
+      },
+      "dated.2.date": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "rebalances.0.tradeDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "dated.2.notBorrowable": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.2.notBorrowable.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.2.notTraded.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.3.notBorrowable.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.4.notBorrowable": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "dated.4.notBorrowable.0": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "walkForward.folds.0.selected.lookbackDates": {
+        "unit": "days",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3e3c98258042ee9705de65128bcdf1290cbaef2b15e02f7ee5c4fd5c7e46fd4e",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M52",
+      "algorithmVersion": "cross-sectional-reversion-1.2.0",
+      "unitlessOutcomes": {
+        "a_held_name_without_a_return": {
+          "errorCode": "HELD_RETURN_MISSING",
+          "field": "A@2026-01-05"
+        },
+        "a_name_after_its_delisting": {
+          "errorCode": "ASSET_AFTER_DELISTING",
+          "field": "A"
+        }
+      }
+    }
+  },
+  {
+    "id": "multifactor-ranking-120-2026-12-29",
+    "modelDefinitionId": "model-multifactor-ranking-engine",
+    "producer": "gefi_quant.multifactor_ranking_120.multifactor_ranking",
+    "fixtureSha256": "27ed31d6c585d9e39b21706bfd7b57cdd7c7973b08386229758c065ada40ce0a",
+    "protocolDigest": "4d7fa85019fee92bbe8728ddfeb5868a33101885dc13891868a2f4c6834123b9",
+    "population": [
+      "a_company_without_an_outcome",
+      "a_last_period_that_is_too_old",
+      "a_late_correction_of_an_old_period",
+      "a_negative_cost",
+      "an_outlier_is_cut",
+      "companies_that_cannot_be_ranked",
+      "equal_scores_across_the_buckets",
+      "equal_scores_from_different_values",
+      "equal_scores_inside_a_bucket",
+      "inside_sectors_with_a_missing_factor",
+      "later_reports_with_equal_dates_are_not_seen",
+      "proof_required_blocked",
+      "the_last_publication_of_the_last_period",
+      "two_reports_with_equal_dates_after_a_newer_one",
+      "values_that_are_equal_after_the_cut"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "coverage.lookAheadObservationsExcluded": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "coverage.ranked": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "coverage.staleObservationsExcluded": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "coverage.universe": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "evaluation.outcomeCoverage": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.quantiles.bucketSizes": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "normalisation.0.clippedCount": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "evaluation.quantiles": {
+        "unit": "fraction of the price",
+        "denominator": 2
+      },
+      "evaluation.quantiles.bucketMeans": {
+        "unit": "fraction of the price",
+        "denominator": 1
+      },
+      "evaluation.quantiles.topMinusBottom": {
+        "unit": "fraction of the price",
+        "denominator": 1
+      },
+      "evaluation.quantiles.topMinusBottomAfterCost": {
+        "unit": "fraction of the price",
+        "denominator": 1
+      },
+      "evaluation.quantiles.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "normalisation.0.degenerate": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "evaluation.rankInformationCoefficient": {
+        "unit": "correlation from -1 to 1",
+        "denominator": 1
+      },
+      "evaluation.withoutOutcome": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "excluded": {
+        "unit": "names",
+        "denominator": 2
+      },
+      "rankedOrder": {
+        "unit": "names",
+        "denominator": 2
+      },
+      "ranking.0.id": {
+        "unit": "names",
+        "denominator": 3
+      },
+      "ranking.0.sources.value": {
+        "unit": "names",
+        "denominator": 2
+      },
+      "tieGroups": {
+        "unit": "names",
+        "denominator": 3
+      },
+      "meanFactorContribution": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 1
+      },
+      "ranking.0.contributions": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 1
+      },
+      "ranking.0.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 10
+      },
+      "ranking.1.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 4
+      },
+      "ranking.2.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 2
+      },
+      "ranking.3.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 2
+      },
+      "ranking.4.score": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 2
+      },
+      "sectorMeanScore": {
+        "unit": "weighted number of spreads from the mean",
+        "denominator": 1
+      },
+      "normalisation.0.mean": {
+        "unit": "the unit of the factor",
+        "denominator": 3
+      },
+      "normalisation.0.standardDeviation": {
+        "unit": "the unit of the factor",
+        "denominator": 2
+      },
+      "normalisation.0.upperClip": {
+        "unit": "the unit of the factor",
+        "denominator": 1
+      },
+      "ranking.1.rank": {
+        "unit": "place from 1, equal scores share a place",
+        "denominator": 1
+      },
+      "ranking.2.rank": {
+        "unit": "place from 1, equal scores share a place",
+        "denominator": 1
+      },
+      "ranking.3.rank": {
+        "unit": "place from 1, equal scores share a place",
+        "denominator": 1
+      },
+      "ranking.3.effectiveWeights": {
+        "unit": "exact share of the weights",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "4d9f3da73cc25812e6c185fc5cc169d188d5c9b5d000ec3310acfea49ce72d6f",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M67",
+      "algorithmVersion": "multifactor-ranking-1.2.0",
+      "unitlessOutcomes": {
+        "two_reports_with_equal_dates_after_a_newer_one": {
+          "errorCode": "AMBIGUOUS_OBSERVATION",
+          "field": "observations"
+        },
+        "a_negative_cost": {
+          "errorCode": "COST_DOMAIN",
+          "field": "roundTripCost"
+        }
+      }
+    }
+  },
+  {
+    "id": "value-low-vol-120-2026-12-29",
+    "modelDefinitionId": "model-value-low-vol-screener",
+    "producer": "gefi_quant.value_low_vol_120.value_low_vol_screen",
+    "fixtureSha256": "2b444aa47850249cc93846f5507c197f47e1d72ab55d0eb32b327eea41a60972",
+    "protocolDigest": "26baba91e6c82d55c2ac82606a28074267dc47720b80d1c76ddb4712553f31eb",
+    "population": [
+      "a_late_correction_of_an_old_period",
+      "a_monthly_series",
+      "an_old_price_is_used_and_marked",
+      "companies_without_a_value",
+      "equal_values_at_the_edge",
+      "four_kinds_of_agreement",
+      "movements_implied_by_options",
+      "nobody_can_be_ranked",
+      "nothing_after_the_date_is_seen",
+      "prices_with_gaps",
+      "proof_required_blocked",
+      "splits_change_shares_and_prices",
+      "the_last_period_is_too_old",
+      "the_last_publication_of_the_last_period",
+      "two_filings_with_equal_dates"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "comparable": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "screens.lowVolatility.exclusionReasons": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.lowVolatility.selected": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "screens.lowVolatility.wanted": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.eligible": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.excluded": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.exclusionReasons": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.value.selected": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "screens.value.wanted": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "securities.0.filingsIgnoredPublishedAfterAsOf": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "securities.0.realisedVolatility.returns": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "screens.lowVolatility.tieGroups": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "screens.value.tieGroups": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "staleSecurities": {
+        "unit": "names",
+        "denominator": 1
+      },
+      "screens.value": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "securities.0.lowVolStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.valueSelected": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "securities.1.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.1.lowVolStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.1.valueSelected": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.1.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.2.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.2.valueSelected": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.2.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.3.agreement": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.3.lowVolStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.3.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.4.valueStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "warnings": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "securities.0.adjustedShares": {
+        "unit": "shares on the day of the screen",
+        "denominator": 1
+      },
+      "securities.1.adjustedShares": {
+        "unit": "shares on the day of the screen",
+        "denominator": 1
+      },
+      "securities.0.bookToPrice": {
+        "unit": "book value divided by market value",
+        "denominator": 6
+      },
+      "securities.1.bookToPrice": {
+        "unit": "book value divided by market value",
+        "denominator": 2
+      },
+      "securities.1.bookToPriceDecimal": {
+        "unit": "book value divided by market value",
+        "denominator": 1
+      },
+      "securities.0.filing.ageDays": {
+        "unit": "days",
+        "denominator": 2
+      },
+      "securities.0.filing.periodEnd": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "securities.0.filing.publishedOn": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "securities.0.realisedVolatility.windowStart": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "securities.0.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.0.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 5
+      },
+      "securities.1.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.1.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.2.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 2
+      },
+      "securities.2.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.3.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.5.lowVolRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.5.valueRank": {
+        "unit": "place from 1, equal companies share a place",
+        "denominator": 1
+      },
+      "securities.0.priceFreshness": {
+        "unit": "state, date and days of the last price",
+        "denominator": 2
+      },
+      "securities.3.priceFreshness": {
+        "unit": "state, date and days of the last price",
+        "denominator": 1
+      },
+      "securities.0.screenVolatility": {
+        "unit": "movement in a year, as a decimal and in percent",
+        "denominator": 1
+      },
+      "securities.2.screenVolatility": {
+        "unit": "movement in a year, as a decimal and in percent",
+        "denominator": 1
+      },
+      "securities.5.screenVolatility": {
+        "unit": "movement in a year, as a decimal and in percent",
+        "denominator": 1
+      },
+      "securities.0.screenVolatility.decimal": {
+        "unit": "movement in a year as a decimal",
+        "denominator": 3
+      },
+      "securities.1.screenVolatility.decimal": {
+        "unit": "movement in a year as a decimal",
+        "denominator": 1
+      },
+      "securities.4.realisedVolatility.decimal": {
+        "unit": "movement in a year as a decimal",
+        "denominator": 1
+      },
+      "securities.0.shareAdjustmentFactor": {
+        "unit": "new shares for one old share",
+        "denominator": 1
+      },
+      "securities.1.shareAdjustmentFactor": {
+        "unit": "new shares for one old share",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "4f2eb59ba001e8d8c097a25a406ec32d1d9d22a06854044c46ba8dbe12fe1195",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M69",
+      "algorithmVersion": "value-low-vol-1.2.0",
+      "unitlessOutcomes": {
+        "two_filings_with_equal_dates": {
+          "errorCode": "AMBIGUOUS_FILING",
+          "field": "A"
+        }
+      }
+    }
   }
 ]

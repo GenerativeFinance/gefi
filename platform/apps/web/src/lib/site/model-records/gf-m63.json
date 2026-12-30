@@ -8,9 +8,9 @@
   "version": "futures-calendar-marks-1.0.0",
   "file": "futures-calendar-marks-1.0.0.json",
   "source": 2,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built, and they calculate different things. This one works out the gain or loss of a futures spread between two dates. The version calendar-spread-1.2.0 compares supplied prices of a futures or option spread with prices from supplied assumptions. The recorded replay on made-up prices measured this one, and no recorded study of the other version was found.",
+  "others": [{"file":"calendar-spread-1.2.0.json","example":"calendar-spread-1.2.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/futures_calendar_marks.py","entry":"gefi_quant.futures_calendar_marks.futures_calendar_marks"}
  },
  "decision": {"text":"Refuse total variance that falls with expiry","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"calendar-spread-1.1.0"},
@@ -60,9 +60,9 @@
   "does": "The calculation checks that both sides cover the same amount of goods. It works out the gain or loss of each contract, adds them and takes off the costs. Prices at zero or below zero are kept as they are.",
   "get": "You get the price gap at the start and at the end, the gain or loss of each contract, and the result after costs. It does not say which position to take.",
   "rules": [
-   {"text":"Per-leg exact major-currency PnL is q*M*(exitPrice-entryPrice). Gross is the sum of both legs and equals far signed underlying units times the change in far-minus-near spread.","source":4,"place":"Supported contract"},
-   {"text":"Exact unit neutrality is q_near*M_near+q_far*M_far=0","source":4,"place":"Supported contract"},
-   {"text":"Exact net is gross minus all explicit costs.","source":4,"place":"Supported contract"}
+   {"text":"Per-leg exact major-currency PnL is q*M*(exitPrice-entryPrice). Gross is the sum of both legs and equals far signed underlying units times the change in far-minus-near spread.","source":5,"place":"Supported contract"},
+   {"text":"Exact unit neutrality is q_near*M_near+q_far*M_far=0","source":5,"place":"Supported contract"},
+   {"text":"Exact net is gross minus all explicit costs.","source":5,"place":"Supported contract"}
   ]
  },
  "example": {
@@ -124,6 +124,12 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["calendar-spread-1.2.0"],
+   "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":4,"place":"prohibitedUses[0]"}]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -155,6 +161,7 @@
   {"path":"platform/docs/financial/calendar-spread-optimizer-evaluation.md","sha256":"f9c596f775e5033d21095caa0b3e32780cde2345728de472694e17c409d1c3df"},
   {"path":"platform/services/quant-engine/declarations/futures-calendar-marks-1.0.0.json","sha256":"4afef997e6d0e2aeb6b695407a1452aa022ef6c57083df66740fe0b6c1968a08"},
   {"path":"platform/services/quant-engine/declarations/futures-calendar-marks-1.0.0-example.json","sha256":"03cefbe596aa6e99ae1fde56a3f638446e4ed727e373ef2e710939848a3a68a4"},
+  {"path":"platform/services/quant-engine/declarations/calendar-spread-1.2.0.json","sha256":"70f5d95aa5eb487eb7964819d35be7515dbd04420be5e51382d514016606f2a2"},
   {"path":"platform/services/quant-engine/FUTURES-CALENDAR-MARKS-HANDOFF.md","sha256":"c9b3bde5ac1f39a90198d105b9e6ed564e2512195f73ee367822dda3f39a5ab0"}
  ]
 }

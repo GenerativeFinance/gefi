@@ -1,0 +1,1743 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "historical": {
+      "version": "reversal-detector-1.0.0",
+      "declaration": {
+        "path": "services/quant-engine/declarations/reversal-detector-1.0.0.json",
+        "sha256": "5bdbf4fd7825bfb49226b70889e9a23ca0cb08a668a266d04f9850ab8695e80c"
+      },
+      "meaning": "reversal-detector-1.0.0 is the unchanged parent module. Its registered result is about reversal-detector-1.0.0 and is not evidence for this version."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "scope": "Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, the median is the middle of the values, and trades are in the order of time. Validation, purging and features are those of reversal-detector-1.0.0.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_reversal_detector_120.py",
+          "sha256": "3ce854c4a0ca41396a16d716705d1a409b43ccdd6efe4bd4a49cc9481bb22cb0"
+        },
+        {
+          "path": "services/quant-engine/tests/test_reversal_detector_110.py",
+          "sha256": "cf05e3a32bd793e62e809f539d29cd3456a245844eb29b88abb104eb119babfc"
+        }
+      ],
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version."
+    },
+    "productAvailability": "planned"
+  },
+  "experimentId": "GF-M54",
+  "horizon": {
+    "bounds": "8..20000 bars, 2..50 partitions, priorBars and horizonBars 1..500, lookbackBars 2..500, <=100 bars of tolerance and delay, 2..50 calibration bins. No network calls.",
+    "features": "Features read prices[t-lookbackBars..t] only; a leakage trap recomputes every feature on the series truncated at its decision bar.",
+    "labels": "A top (bottom) at bar i is a strict new high (low) over the priorBars bars before i, confirmed by a close at or beyond minimumMove within horizonBars with no higher (lower) close first. A label is knowable only from its confirmationBar.",
+    "partitions": "Training bars whose target window [t-priorBars, t+horizonBars] intersects a test target window are purged, and embargoBars after each test partition are embargoed. Bars without a full window inside the prices are not used. The base rate counts training bars whose outcome window ends inside their partition.",
+    "trades": "A signal at or above threshold enters signalDelayBars later and exits horizonBars after entry; trades past the series end are kept as incomplete."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "embargoBars": {
+        "maximum": 500,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "evaluation": {
+        "additionalProperties": false,
+        "properties": {
+          "calibrationBins": {
+            "maximum": 50,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "costPerTrade": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "matchToleranceBars": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "signalDelayBars": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "threshold": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "threshold",
+          "matchToleranceBars",
+          "signalDelayBars",
+          "costPerTrade",
+          "calibrationBins"
+        ],
+        "type": "object"
+      },
+      "event": {
+        "additionalProperties": false,
+        "properties": {
+          "horizonBars": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minimumMove": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "priorBars": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minimumMove",
+          "priorBars",
+          "horizonBars"
+        ],
+        "type": "object"
+      },
+      "features": {
+        "additionalProperties": false,
+        "properties": {
+          "lookbackBars": {
+            "maximum": 500,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lookbackBars"
+        ],
+        "type": "object"
+      },
+      "partitions": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "end": {
+              "maximum": 20000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "role": {
+              "enum": [
+                "train",
+                "test"
+              ]
+            },
+            "start": {
+              "maximum": 20000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "role",
+            "start",
+            "end"
+          ],
+          "type": "object"
+        },
+        "maxItems": 50,
+        "minItems": 2,
+        "type": "array"
+      },
+      "prices": {
+        "items": {
+          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+          "type": "string"
+        },
+        "maxItems": 20000,
+        "minItems": 8,
+        "type": "array"
+      },
+      "regimes": {
+        "items": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "type": "string"
+        },
+        "maxItems": 20000,
+        "minItems": 8,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "signals": {
+        "items": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "direction": {
+                  "enum": [
+                    "top",
+                    "bottom"
+                  ]
+                },
+                "probability": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "direction",
+                "probability"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxItems": 20000,
+        "minItems": 8,
+        "type": "array"
+      }
+    },
+    "required": [
+      "prices",
+      "regimes",
+      "event",
+      "features",
+      "partitions",
+      "embargoBars",
+      "signals",
+      "evaluation",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 166,
+  "limitations": [
+    "Bars without a full outcome window are not scored, as in 1.1.0. Moves are compared exactly, the base rate is given for each direction and only counts known outcomes, the median is the middle of the values, and trades are in the order of time. Validation, purging and features are those of reversal-detector-1.0.0.",
+    "The module evaluates supplied probabilities against a declared event definition; it does not predict reversals and claims no market utility.",
+    "Regime labels, prices and signals are caller-declared; no point-in-time provenance is verified.",
+    "Trade returns use a fixed holding period and a flat cost; no slippage, gap risk, borrow or capacity.",
+    "Several signals near one turn each count as right, so precision can be high with few turns found. Read it with recall and the number of signals.",
+    "Trades may overlap. cumulativeNetReturn is their plain sum and not the return of an account.",
+    "Earlier studies of GF-M54 measured reversal-detector-1.0.0. They are not evidence for this version.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "missingValues": {
+    "evaluation": "With no scored bar the status is abstained_insufficient_data and evaluation is null; with separation failures the status is failed_separation and evaluation is null. When no training or no test bar has a full window, the status is unavailable_no_resolved_bars.",
+    "inputs": "Lengths of regimes and signals must equal prices; missing fields, non-positive prices, overlapping or role-incomplete partitions are errors (NumericalError), never filled.",
+    "signals": "A null signal is an abstention; bars before lookbackBars abstain. Abstained test bars are counted (abstainedBars) and never scored.",
+    "statistics": "precision, recall, calibration means and frequencies, base rate, mean and standard error are null when their denominators are zero."
+  },
+  "modelDefinitionId": "model-reversal-detector",
+  "operationScope": "supplied_price_series_turning_point_labels_purged_partitions_evaluation_of_supplied_probabilities_no_predictions_no_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M54"
+          },
+          "modelVersion": {
+            "const": "reversal-detector-1.2.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "failed_separation"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "evaluation": {
+            "type": "null"
+          },
+          "eventDefinition": {
+            "additionalProperties": false,
+            "properties": {
+              "horizonBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "labelUsableFrom": {
+                "const": "confirmationBar"
+              },
+              "minimumMove": {
+                "type": "number"
+              },
+              "priorBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "targetWindow": {
+                "const": "[t-priorBars, t+horizonBars]"
+              }
+            },
+            "required": [
+              "minimumMove",
+              "priorBars",
+              "horizonBars",
+              "labelUsableFrom",
+              "targetWindow"
+            ],
+            "type": "object"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "missingValuePolicy": {
+            "const": "null_signal_is_abstention; bars_before_lookback_abstain"
+          },
+          "model": {
+            "const": "GF-M54"
+          },
+          "modelVersion": {
+            "const": "reversal-detector-1.2.0"
+          },
+          "permittedUse": {
+            "const": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction"
+          },
+          "separation": {
+            "additionalProperties": false,
+            "properties": {
+              "featureLeakageBars": {
+                "items": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 20000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "labelFeatureSeparation": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              "overlappingTargetWindows": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "featureLeakageBars",
+              "overlappingTargetWindows",
+              "labelFeatureSeparation"
+            ],
+            "type": "object"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "bars": {
+                "const": "index"
+              },
+              "leadLag": {
+                "const": "bars_signal_minus_turning_point"
+              },
+              "prices": {
+                "const": "caller_declared_price_units"
+              },
+              "probability": {
+                "const": "unitless_0_1"
+              },
+              "returns": {
+                "const": "fraction"
+              }
+            },
+            "required": [
+              "prices",
+              "bars",
+              "returns",
+              "probability",
+              "leadLag"
+            ],
+            "type": "object"
+          },
+          "resolvedWindow": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "firstBar",
+              "lastBar",
+              "unresolvedBarsByPartition"
+            ],
+            "properties": {
+              "firstBar": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "lastBar": {
+                "type": "integer",
+                "minimum": -500,
+                "maximum": 20000
+              },
+              "unresolvedBarsByPartition": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20000
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "units",
+          "eventDefinition",
+          "missingValuePolicy",
+          "permittedUse",
+          "separation",
+          "computationStatus",
+          "evaluation",
+          "resolvedWindow"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "abstainedBars": {
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "abstained_insufficient_data"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "evaluation": {
+            "type": "null"
+          },
+          "eventDefinition": {
+            "additionalProperties": false,
+            "properties": {
+              "horizonBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "labelUsableFrom": {
+                "const": "confirmationBar"
+              },
+              "minimumMove": {
+                "type": "number"
+              },
+              "priorBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "targetWindow": {
+                "const": "[t-priorBars, t+horizonBars]"
+              }
+            },
+            "required": [
+              "minimumMove",
+              "priorBars",
+              "horizonBars",
+              "labelUsableFrom",
+              "targetWindow"
+            ],
+            "type": "object"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "missingValuePolicy": {
+            "const": "null_signal_is_abstention; bars_before_lookback_abstain"
+          },
+          "model": {
+            "const": "GF-M54"
+          },
+          "modelVersion": {
+            "const": "reversal-detector-1.2.0"
+          },
+          "permittedUse": {
+            "const": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction"
+          },
+          "separation": {
+            "additionalProperties": false,
+            "properties": {
+              "featureLeakageBars": {
+                "items": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 20000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "labelFeatureSeparation": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              "overlappingTargetWindows": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "featureLeakageBars",
+              "overlappingTargetWindows",
+              "labelFeatureSeparation"
+            ],
+            "type": "object"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "trainingBaseRate": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bars",
+                  "top",
+                  "bottom"
+                ],
+                "properties": {
+                  "bars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20000
+                  },
+                  "top": {
+                    "type": "number"
+                  },
+                  "bottom": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "bars": {
+                "const": "index"
+              },
+              "leadLag": {
+                "const": "bars_signal_minus_turning_point"
+              },
+              "prices": {
+                "const": "caller_declared_price_units"
+              },
+              "probability": {
+                "const": "unitless_0_1"
+              },
+              "returns": {
+                "const": "fraction"
+              }
+            },
+            "required": [
+              "prices",
+              "bars",
+              "returns",
+              "probability",
+              "leadLag"
+            ],
+            "type": "object"
+          },
+          "resolvedWindow": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "firstBar",
+              "lastBar",
+              "unresolvedBarsByPartition"
+            ],
+            "properties": {
+              "firstBar": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "lastBar": {
+                "type": "integer",
+                "minimum": -500,
+                "maximum": 20000
+              },
+              "unresolvedBarsByPartition": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20000
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "units",
+          "eventDefinition",
+          "missingValuePolicy",
+          "permittedUse",
+          "separation",
+          "computationStatus",
+          "abstainedBars",
+          "trainingBaseRate",
+          "evaluation",
+          "resolvedWindow"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "abstainedBars": {
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "evaluation": {
+            "additionalProperties": false,
+            "properties": {
+              "baselines": {
+                "additionalProperties": false,
+                "properties": {
+                  "noSignal": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "missedReversals": {
+                        "maximum": 20000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "netReturn": {
+                        "const": 0
+                      },
+                      "recall": {
+                        "oneOf": [
+                          {
+                            "const": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "signals": {
+                        "const": 0
+                      }
+                    },
+                    "required": [
+                      "signals",
+                      "recall",
+                      "missedReversals",
+                      "netReturn"
+                    ],
+                    "type": "object"
+                  },
+                  "trainingBaseRateBrier": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "trainingBaseRateBrier",
+                  "noSignal"
+                ],
+                "type": "object"
+              },
+              "brierScore": {
+                "type": "number"
+              },
+              "byRegime": {
+                "additionalProperties": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "completeTrades": {
+                      "maximum": 20000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "cumulativeNetReturn": {
+                      "type": "number"
+                    },
+                    "incompleteTrades": {
+                      "maximum": 20000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "maxDrawdown": {
+                      "type": "number"
+                    },
+                    "missedReversals": {
+                      "maximum": 20000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "netReturn": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "count": {
+                          "maximum": 20000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "mean": {
+                          "oneOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "standardError": {
+                          "oneOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "count",
+                        "mean",
+                        "standardError"
+                      ],
+                      "type": "object"
+                    },
+                    "precision": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "recall": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "signals": {
+                      "maximum": 20000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "turningPoints": {
+                      "maximum": 20000,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "signals",
+                    "turningPoints",
+                    "precision",
+                    "recall",
+                    "missedReversals",
+                    "completeTrades",
+                    "incompleteTrades",
+                    "netReturn",
+                    "cumulativeNetReturn",
+                    "maxDrawdown"
+                  ],
+                  "type": "object"
+                },
+                "propertyNames": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "calibration": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "count": {
+                      "maximum": 20000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "lower": {
+                      "type": "number"
+                    },
+                    "meanProbability": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "observedFrequency": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "upper": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "lower",
+                    "upper",
+                    "count",
+                    "meanProbability",
+                    "observedFrequency"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "minItems": 2,
+                "type": "array"
+              },
+              "leadLag": {
+                "additionalProperties": false,
+                "properties": {
+                  "early": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "late": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "median": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": -100,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "onTime": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "values": {
+                    "items": {
+                      "maximum": 100,
+                      "minimum": -100,
+                      "type": "integer"
+                    },
+                    "maxItems": 20000,
+                    "minItems": 0,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "values",
+                  "median",
+                  "early",
+                  "onTime",
+                  "late"
+                ],
+                "type": "object"
+              },
+              "overall": {
+                "additionalProperties": false,
+                "properties": {
+                  "completeTrades": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "cumulativeNetReturn": {
+                    "type": "number"
+                  },
+                  "incompleteTrades": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxDrawdown": {
+                    "type": "number"
+                  },
+                  "missedReversals": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "netReturn": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "count": {
+                        "maximum": 20000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "mean": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "standardError": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "count",
+                      "mean",
+                      "standardError"
+                    ],
+                    "type": "object"
+                  },
+                  "precision": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recall": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "signals": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "turningPoints": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "signals",
+                  "turningPoints",
+                  "precision",
+                  "recall",
+                  "missedReversals",
+                  "completeTrades",
+                  "incompleteTrades",
+                  "netReturn",
+                  "cumulativeNetReturn",
+                  "maxDrawdown"
+                ],
+                "type": "object"
+              },
+              "threshold": {
+                "type": "number"
+              },
+              "trades": {
+                "items": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "direction": {
+                          "enum": [
+                            "top",
+                            "bottom"
+                          ]
+                        },
+                        "regime": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "signalBar": {
+                          "maximum": 20000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "status": {
+                          "const": "incomplete_beyond_series"
+                        }
+                      },
+                      "required": [
+                        "signalBar",
+                        "direction",
+                        "status",
+                        "regime"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "direction": {
+                          "enum": [
+                            "top",
+                            "bottom"
+                          ]
+                        },
+                        "entryBar": {
+                          "maximum": 20000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "exitBar": {
+                          "maximum": 20000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "grossReturn": {
+                          "type": "number"
+                        },
+                        "matched": {
+                          "type": "boolean"
+                        },
+                        "netReturn": {
+                          "type": "number"
+                        },
+                        "regime": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "signalBar": {
+                          "maximum": 20000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "status": {
+                          "const": "complete"
+                        }
+                      },
+                      "required": [
+                        "signalBar",
+                        "direction",
+                        "status",
+                        "regime",
+                        "entryBar",
+                        "exitBar",
+                        "matched",
+                        "grossReturn",
+                        "netReturn"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "maxItems": 20000,
+                "minItems": 0,
+                "type": "array"
+              }
+            },
+            "required": [
+              "threshold",
+              "overall",
+              "byRegime",
+              "brierScore",
+              "baselines",
+              "calibration",
+              "leadLag",
+              "trades"
+            ],
+            "type": "object"
+          },
+          "eventDefinition": {
+            "additionalProperties": false,
+            "properties": {
+              "horizonBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "labelUsableFrom": {
+                "const": "confirmationBar"
+              },
+              "minimumMove": {
+                "type": "number"
+              },
+              "priorBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "targetWindow": {
+                "const": "[t-priorBars, t+horizonBars]"
+              }
+            },
+            "required": [
+              "minimumMove",
+              "priorBars",
+              "horizonBars",
+              "labelUsableFrom",
+              "targetWindow"
+            ],
+            "type": "object"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "labels": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "bar": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "confirmationBar": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "direction": {
+                  "enum": [
+                    "top",
+                    "bottom"
+                  ]
+                },
+                "targetWindow": {
+                  "items": {
+                    "maximum": 20500,
+                    "minimum": -500,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "bar",
+                "direction",
+                "confirmationBar",
+                "targetWindow"
+              ],
+              "type": "object"
+            },
+            "maxItems": 40000,
+            "minItems": 0,
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "missingValuePolicy": {
+            "const": "null_signal_is_abstention; bars_before_lookback_abstain"
+          },
+          "model": {
+            "const": "GF-M54"
+          },
+          "modelVersion": {
+            "const": "reversal-detector-1.2.0"
+          },
+          "partitions": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "embargoedBars": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "end": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "purgedBars": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "role": {
+                  "enum": [
+                    "train",
+                    "test"
+                  ]
+                },
+                "start": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "usableBars": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "unresolvedBars": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20000
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "start",
+                "end",
+                "purgedBars",
+                "embargoedBars",
+                "usableBars",
+                "unresolvedBars"
+              ],
+              "type": "object"
+            },
+            "maxItems": 50,
+            "minItems": 2,
+            "type": "array"
+          },
+          "permittedUse": {
+            "const": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction"
+          },
+          "scoredBars": {
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "separation": {
+            "additionalProperties": false,
+            "properties": {
+              "featureLeakageBars": {
+                "items": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 20000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "labelFeatureSeparation": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              "overlappingTargetWindows": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "featureLeakageBars",
+              "overlappingTargetWindows",
+              "labelFeatureSeparation"
+            ],
+            "type": "object"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "trainingBaseRate": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bars",
+                  "top",
+                  "bottom"
+                ],
+                "properties": {
+                  "bars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20000
+                  },
+                  "top": {
+                    "type": "number"
+                  },
+                  "bottom": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "bars": {
+                "const": "index"
+              },
+              "leadLag": {
+                "const": "bars_signal_minus_turning_point"
+              },
+              "prices": {
+                "const": "caller_declared_price_units"
+              },
+              "probability": {
+                "const": "unitless_0_1"
+              },
+              "returns": {
+                "const": "fraction"
+              }
+            },
+            "required": [
+              "prices",
+              "bars",
+              "returns",
+              "probability",
+              "leadLag"
+            ],
+            "type": "object"
+          },
+          "resolvedWindow": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "firstBar",
+              "lastBar",
+              "unresolvedBarsByPartition"
+            ],
+            "properties": {
+              "firstBar": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "lastBar": {
+                "type": "integer",
+                "minimum": -500,
+                "maximum": 20000
+              },
+              "unresolvedBarsByPartition": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20000
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "units",
+          "eventDefinition",
+          "missingValuePolicy",
+          "permittedUse",
+          "separation",
+          "computationStatus",
+          "labels",
+          "partitions",
+          "trainingBaseRate",
+          "abstainedBars",
+          "scoredBars",
+          "evaluation",
+          "limitations",
+          "resolvedWindow"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "unavailable_no_resolved_bars"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "evaluation": {
+            "type": "null"
+          },
+          "eventDefinition": {
+            "additionalProperties": false,
+            "properties": {
+              "horizonBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "labelUsableFrom": {
+                "const": "confirmationBar"
+              },
+              "minimumMove": {
+                "type": "number"
+              },
+              "priorBars": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "targetWindow": {
+                "const": "[t-priorBars, t+horizonBars]"
+              }
+            },
+            "required": [
+              "minimumMove",
+              "priorBars",
+              "horizonBars",
+              "labelUsableFrom",
+              "targetWindow"
+            ],
+            "type": "object"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "missingValuePolicy": {
+            "const": "null_signal_is_abstention; bars_before_lookback_abstain"
+          },
+          "model": {
+            "const": "GF-M54"
+          },
+          "modelVersion": {
+            "const": "reversal-detector-1.2.0"
+          },
+          "permittedUse": {
+            "const": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction"
+          },
+          "separation": {
+            "additionalProperties": false,
+            "properties": {
+              "featureLeakageBars": {
+                "items": {
+                  "maximum": 20000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 20000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "labelFeatureSeparation": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              "overlappingTargetWindows": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "featureLeakageBars",
+              "overlappingTargetWindows",
+              "labelFeatureSeparation"
+            ],
+            "type": "object"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "bars": {
+                "const": "index"
+              },
+              "leadLag": {
+                "const": "bars_signal_minus_turning_point"
+              },
+              "prices": {
+                "const": "caller_declared_price_units"
+              },
+              "probability": {
+                "const": "unitless_0_1"
+              },
+              "returns": {
+                "const": "fraction"
+              }
+            },
+            "required": [
+              "prices",
+              "bars",
+              "returns",
+              "probability",
+              "leadLag"
+            ],
+            "type": "object"
+          },
+          "resolvedWindow": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "firstBar",
+              "lastBar",
+              "unresolvedBarsByPartition"
+            ],
+            "properties": {
+              "firstBar": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "lastBar": {
+                "type": "integer",
+                "minimum": -500,
+                "maximum": 20000
+              },
+              "unresolvedBarsByPartition": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20000
+                }
+              }
+            }
+          },
+          "trainingBaseRate": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "units",
+          "eventDefinition",
+          "missingValuePolicy",
+          "permittedUse",
+          "separation",
+          "computationStatus",
+          "evaluation",
+          "resolvedWindow",
+          "trainingBaseRate"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline research evaluation of supplied signals only (permittedUse research_evaluation_of_supplied_signals_only_not_a_trading_instruction). No order, alert delivery or market-data rights."
+  ],
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/reversal_detector_120.py",
+    "sha256": "535fe81bbbfd211fe74a3375de8c4d11e251e712d5a558e7fdcebca75c603f14",
+    "version": "reversal-detector-1.2.0",
+    "modelVersionId": "reversal-detector-1_2_0",
+    "module": "gefi_quant.reversal_detector_120",
+    "entry": "gefi_quant.reversal_detector_120.reversal_detector",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reversal_detector.py",
+        "sha256": "6882f4a9965dbee116714638ecfba1b84da5250349318a66c7c629510afc672a"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reversal_detector_110.py",
+        "sha256": "08807ccbf462a52dc95ed5a6a97b2431fbe4c4473d7a7884604fc6a622df7bed"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ]
+  },
+  "rounding": {
+    "binary64": "Prices, the required move, probabilities, the threshold and the cost are compared and combined exactly. Each reported score, rate and trade return is then rounded once to binary64. Sums, means and errors over trades use those rounded returns.",
+    "display": "No decimal rounding is applied; consumers must not treat trade returns as posted money."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The producer enforces positive prices, matching lengths, value ranges (minimumMove in (0, 0.9], threshold in (0, 1], cost in [0, 0.1]), partition ids, overlap and roles, and signal directions.",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer."
+  ],
+  "units": {
+    "bars": "All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based); partitions are half-open [start, end).",
+    "prices": "prices are caller-declared positive price levels in one unit (units.prices = caller_declared_price_units).",
+    "probability": "signals carry a caller-supplied probability in [0, 1] for a top or bottom at that bar; the module produces no probabilities of its own.",
+    "returns": "Trade gross and net returns are dimensionless fractions; tops are evaluated short, bottoms long; costPerTrade is a fraction charged on entry and exit (2x).",
+    "scores": "brierScore and trainingBaseRateBrier are mean squared probability errors; precision, recall and calibration frequencies are fractions. trainingBaseRate is the share of the counted training bars that are a top, and a bottom. The baseline of a signal is the rate of its direction.",
+    "leadLag": "The median of an even number of values is the mean of the two middle ones, so it can end in .5."
+  },
+  "owner": "Unassigned, pending #1255",
+  "prohibitedUses": [
+    "Investment advice, order placement, live trading or a claim that a turn can be predicted."
+  ],
+  "dataRequirement": "none"
+}

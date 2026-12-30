@@ -1,0 +1,1087 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-29",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned for this study, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed company accounts, prices, splits and option quotes; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Texts that are no numbers with 12 decimal places, whole numbers, exact fractions and missing values are compared for equality. Movements may differ by 0.000000000001. The other numbers are descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M69",
+  "issue": 181,
+  "modelDefinitionId": "model-value-low-vol-screener",
+  "engine": "gefi_quant.value_low_vol_120",
+  "population": {
+    "study": "value-low-vol-120-2026-12-29",
+    "inputSha256": "2b444aa47850249cc93846f5507c197f47e1d72ab55d0eb32b327eea41a60972",
+    "caseIds": [
+      "equal_values_at_the_edge",
+      "four_kinds_of_agreement",
+      "a_late_correction_of_an_old_period",
+      "the_last_publication_of_the_last_period",
+      "the_last_period_is_too_old",
+      "two_filings_with_equal_dates",
+      "nothing_after_the_date_is_seen",
+      "splits_change_shares_and_prices",
+      "companies_without_a_value",
+      "an_old_price_is_used_and_marked",
+      "movements_implied_by_options",
+      "prices_with_gaps",
+      "a_monthly_series",
+      "nobody_can_be_ranked",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "equal_values_at_the_edge",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "priceNote": "A text holds the closes of one company on the listed days, and - means that there is none. Every company also gets the later close.",
+      "laterClose": {
+        "date": "2027-03-02",
+        "priceMinor": "777"
+      },
+      "prices": [
+        {
+          "id": "uneven",
+          "returnFrequency": "daily",
+          "annualisationPeriods": 252,
+          "lookbackReturns": 4,
+          "days": [
+            "2027-02-22",
+            "2027-02-23",
+            "2027-02-24",
+            "2027-02-25",
+            "2027-02-26",
+            "2027-03-01"
+          ],
+          "closes": {
+            "A": "100 103 99.5 101 104 102.5",
+            "B": "210 208.4 215 219 214 216.6",
+            "C": "8000 8120 7900 8010 8055 8240",
+            "D": "77 76 80 71 79 78",
+            "E": "81 81.4 80.9 81.2 81.1 81.3",
+            "F": "950 990 940 1002 961 975",
+            "G": "64 60 63 61.5 62.2 59",
+            "H": "90 89 95 97 88 91"
+          }
+        },
+        {
+          "id": "equal-movements",
+          "returnFrequency": "daily",
+          "annualisationPeriods": 260,
+          "lookbackReturns": 4,
+          "days": [
+            "2027-02-22",
+            "2027-02-23",
+            "2027-02-24",
+            "2027-02-25",
+            "2027-02-26",
+            "2027-03-01"
+          ],
+          "closes": {
+            "A": "90 100 110 100 110 100",
+            "B": "210 200 220 200 220 200",
+            "C": "50 100 330 900 2970 8100",
+            "D": "70 80 80 80 80 80",
+            "E": "10 16 24 36 54 81",
+            "F": "70 60 144 240 576 960",
+            "G": "61 60 72 60 72 60",
+            "H": "80 90 99 90 99 90"
+          }
+        },
+        {
+          "id": "gaps",
+          "returnFrequency": "daily",
+          "annualisationPeriods": 365,
+          "lookbackReturns": 4,
+          "days": [
+            "2027-02-12",
+            "2027-02-19",
+            "2027-02-24",
+            "2027-02-25",
+            "2027-02-26",
+            "2027-03-01"
+          ],
+          "closes": {
+            "A": "10 11 10.5 11.2 11 11.5",
+            "B": "20 - 21 20.5 22 21",
+            "C": "- - 30 31 30 32",
+            "D": "- - - - - -",
+            "E": "40 41 42 41 43 -",
+            "F": "- 50 51 50.2 52 51",
+            "G": "60 61 60 - 62 61",
+            "H": "7 7 7 - - -"
+          }
+        },
+        {
+          "id": "monthly",
+          "returnFrequency": "monthly",
+          "annualisationPeriods": 12,
+          "lookbackReturns": 5,
+          "days": [
+            "2026-09-30",
+            "2026-10-30",
+            "2026-11-30",
+            "2026-12-31",
+            "2027-01-29",
+            "2027-02-26"
+          ],
+          "closes": {
+            "A": "100 108 97 104 110 101",
+            "B": "190 201 214 208 199 205",
+            "C": "7000 7400 7350 7900 8300 8050",
+            "D": "60 61 75 70 82 80",
+            "E": "80 80 80 80 80 80",
+            "F": "900 850 910 990 870 940",
+            "G": "55 57 54 58 60 61",
+            "H": "120 110 101 99 95 92"
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "id": "one-each",
+          "book": "4210 3050 88000 1510 977 12500 640 255",
+          "shares": "10 12 15 9 11 14 8 13",
+          "leaveOut": [],
+          "extra": {}
+        },
+        {
+          "id": "equal-values",
+          "book": "500 1000 40500 160 162 4800 300 90",
+          "shares": "10 10 10 10 10 10 10 10",
+          "leaveOut": [],
+          "extra": {}
+        },
+        {
+          "id": "corrections",
+          "book": "4210 3050 88000 1510 977 12500 640 255",
+          "shares": "10 12 15 9 11 14 8 13",
+          "leaveOut": [
+            "F"
+          ],
+          "extra": {
+            "A": [
+              {
+                "publishedOn": "2027-02-26",
+                "periodEnd": "2026-09-30",
+                "currency": "USD",
+                "bookEquityMinor": "90000",
+                "sharesOutstanding": "10",
+                "sharesAsOf": "2026-09-30"
+              }
+            ],
+            "B": [
+              {
+                "publishedOn": "2027-03-01",
+                "periodEnd": "2026-12-31",
+                "currency": "USD",
+                "bookEquityMinor": "6100",
+                "sharesOutstanding": "12",
+                "sharesAsOf": "2026-12-31"
+              }
+            ],
+            "C": [
+              {
+                "publishedOn": "2027-01-20",
+                "periodEnd": "2026-12-31",
+                "currency": "USD",
+                "bookEquityMinor": "100",
+                "sharesOutstanding": "15",
+                "sharesAsOf": "2026-12-31"
+              }
+            ],
+            "D": [
+              {
+                "publishedOn": "2027-02-10",
+                "periodEnd": "2026-09-30",
+                "currency": "USD",
+                "bookEquityMinor": "99",
+                "sharesOutstanding": "9",
+                "sharesAsOf": "2026-09-30"
+              }
+            ],
+            "F": [
+              {
+                "publishedOn": "2026-08-01",
+                "periodEnd": "2026-06-30",
+                "currency": "USD",
+                "bookEquityMinor": "700",
+                "sharesOutstanding": "14",
+                "sharesAsOf": "2026-06-30"
+              },
+              {
+                "publishedOn": "2027-02-20",
+                "periodEnd": "2026-03-31",
+                "currency": "USD",
+                "bookEquityMinor": "9000",
+                "sharesOutstanding": "14",
+                "sharesAsOf": "2026-03-31"
+              }
+            ],
+            "G": [
+              {
+                "publishedOn": "2027-02-28",
+                "periodEnd": "2027-01-31",
+                "currency": "USD",
+                "bookEquityMinor": "640",
+                "sharesOutstanding": "8",
+                "sharesAsOf": "2027-01-31"
+              }
+            ]
+          }
+        },
+        {
+          "id": "without-value",
+          "book": "4210 3050 88000 1510 977 12500 640 255",
+          "shares": "10 12 15 9 11 14 8 13",
+          "leaveOut": [
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "extra": {
+            "B": [
+              {
+                "publishedOn": "2027-02-10",
+                "periodEnd": "2026-12-31",
+                "currency": "USD",
+                "bookEquityMinor": "-3050",
+                "sharesOutstanding": "12",
+                "sharesAsOf": "2026-12-31"
+              }
+            ],
+            "C": [
+              {
+                "publishedOn": "2027-02-10",
+                "periodEnd": "2026-12-31",
+                "currency": "USD",
+                "bookEquityMinor": "0",
+                "sharesOutstanding": "15",
+                "sharesAsOf": "2026-12-31"
+              }
+            ],
+            "D": [
+              {
+                "publishedOn": "2027-02-10",
+                "periodEnd": "2026-12-31",
+                "currency": "EUR",
+                "bookEquityMinor": "1510",
+                "sharesOutstanding": "9",
+                "sharesAsOf": "2026-12-31"
+              }
+            ],
+            "F": [
+              {
+                "publishedOn": "2026-11-10",
+                "periodEnd": "2026-09-30",
+                "currency": "USD",
+                "bookEquityMinor": "12500",
+                "sharesOutstanding": "14",
+                "sharesAsOf": "2026-09-30"
+              }
+            ]
+          }
+        },
+        {
+          "id": "known-later",
+          "book": "4210 3050 88000 1510 977 12500 640 255",
+          "shares": "10 12 15 9 11 14 8 13",
+          "leaveOut": [
+            "H"
+          ],
+          "extra": {
+            "A": [
+              {
+                "publishedOn": "2027-03-02",
+                "periodEnd": "2026-12-31",
+                "currency": "USD",
+                "bookEquityMinor": "5",
+                "sharesOutstanding": "10",
+                "sharesAsOf": "2026-12-31"
+              }
+            ],
+            "C": [
+              {
+                "publishedOn": "2027-03-15",
+                "periodEnd": "2027-02-28",
+                "currency": "USD",
+                "bookEquityMinor": "7",
+                "sharesOutstanding": "15",
+                "sharesAsOf": "2027-02-28"
+              },
+              {
+                "publishedOn": "2027-03-15",
+                "periodEnd": "2027-02-28",
+                "currency": "USD",
+                "bookEquityMinor": "8",
+                "sharesOutstanding": "15",
+                "sharesAsOf": "2027-02-28"
+              }
+            ],
+            "H": [
+              {
+                "publishedOn": "2027-03-02",
+                "periodEnd": "2026-12-31",
+                "currency": "USD",
+                "bookEquityMinor": "255",
+                "sharesOutstanding": "13",
+                "sharesAsOf": "2026-12-31"
+              }
+            ]
+          }
+        }
+      ],
+      "splits": [
+        {
+          "id": "none",
+          "of": {}
+        },
+        {
+          "id": "inside-and-on-the-edge",
+          "of": {
+            "A": [
+              {
+                "effectiveDate": "2027-02-25",
+                "splitRatio": "2"
+              }
+            ],
+            "B": [
+              {
+                "effectiveDate": "2026-12-31",
+                "splitRatio": "0.1"
+              }
+            ],
+            "C": [
+              {
+                "effectiveDate": "2027-03-01",
+                "splitRatio": "3"
+              }
+            ],
+            "D": [
+              {
+                "effectiveDate": "2027-02-24",
+                "splitRatio": "4"
+              },
+              {
+                "effectiveDate": "2027-01-15",
+                "splitRatio": "1.5"
+              }
+            ],
+            "H": [
+              {
+                "effectiveDate": "2027-02-25",
+                "splitRatio": "0.25"
+              }
+            ]
+          }
+        },
+        {
+          "id": "later-and-long-ago",
+          "of": {
+            "E": [
+              {
+                "effectiveDate": "2027-03-02",
+                "splitRatio": "5"
+              },
+              {
+                "effectiveDate": "2027-03-02",
+                "splitRatio": "6"
+              }
+            ],
+            "F": [
+              {
+                "effectiveDate": "2026-11-15",
+                "splitRatio": "2"
+              }
+            ],
+            "G": [
+              {
+                "effectiveDate": "2027-03-15",
+                "splitRatio": "10"
+              },
+              {
+                "effectiveDate": "2027-02-26",
+                "splitRatio": "1.1"
+              }
+            ]
+          }
+        }
+      ],
+      "volatilitySource": [
+        "realised",
+        "implied_if_available_else_unavailable"
+      ],
+      "quotes": {
+        "A": {
+          "observedOn": "2027-03-01",
+          "tenorDays": 30,
+          "annualisedVol": "0.25"
+        },
+        "B": {
+          "observedOn": "2027-03-01",
+          "tenorDays": 30,
+          "annualisedVol": "0.25"
+        },
+        "C": {
+          "observedOn": "2027-03-01",
+          "tenorDays": 36,
+          "annualisedVol": "0.2"
+        },
+        "D": {
+          "observedOn": "2027-02-25",
+          "tenorDays": 30,
+          "annualisedVol": "0.2"
+        },
+        "E": {
+          "observedOn": "2027-03-02",
+          "tenorDays": 30,
+          "annualisedVol": "0.1"
+        },
+        "F": null,
+        "G": {
+          "observedOn": "2027-03-01",
+          "tenorDays": 25,
+          "annualisedVol": "0.18"
+        },
+        "H": {
+          "observedOn": "2027-02-26",
+          "tenorDays": 30,
+          "annualisedVol": "0.4"
+        }
+      },
+      "impliedVolatility": {
+        "targetTenorDays": 30,
+        "tenorToleranceDays": 5,
+        "maxQuoteAgeDays": 3
+      },
+      "selectionFraction": [
+        "0.25",
+        "0.5",
+        "0.9"
+      ],
+      "ages": [
+        {
+          "maxFilingAgeDays": 200,
+          "maxPriceAgeDays": 5
+        },
+        {
+          "maxFilingAgeDays": 90,
+          "maxPriceAgeDays": 2
+        }
+      ],
+      "laterKnowledge": {
+        "bookEquityMinor": "999999",
+        "priceMinor": "3",
+        "splitRatio": "9",
+        "annualisedVol": "0.9",
+        "note": "Whatever is dated after the date of the screen gets these values."
+      },
+      "otherNames": {
+        "A": "S",
+        "B": "R",
+        "C": "Q",
+        "D": "P",
+        "E": "O",
+        "F": "N",
+        "G": "M",
+        "H": "L",
+        "note": "The companies get other names, in the opposite order."
+      },
+      "otherUnit": {
+        "factor": "7",
+        "note": "Every price and every book value is multiplied by this number, as when amounts are given in another unit."
+      },
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "maxPriceAgeDays"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "portfolioValue"
+              ],
+              "1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "no-such-day",
+          "set": [
+            [
+              [
+                "asOf"
+              ],
+              "2027-02-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DATE"
+        },
+        {
+          "id": "adjusted-prices",
+          "set": [
+            [
+              [
+                "priceBasis"
+              ],
+              "adjusted"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PRICE_BASIS"
+        },
+        {
+          "id": "unknown-frequency",
+          "set": [
+            [
+              [
+                "returnFrequency"
+              ],
+              "hourly"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_FREQUENCY"
+        },
+        {
+          "id": "days-of-another-frequency",
+          "set": [
+            [
+              [
+                "annualisationPeriods"
+              ],
+              12
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ANNUALISATION_MISMATCH"
+        },
+        {
+          "id": "unknown-source",
+          "set": [
+            [
+              [
+                "volatilitySource"
+              ],
+              "best"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VOLATILITY_SOURCE"
+        },
+        {
+          "id": "nothing-kept",
+          "set": [
+            [
+              [
+                "selectionFraction"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SELECTION_FRACTION"
+        },
+        {
+          "id": "more-than-all",
+          "set": [
+            [
+              [
+                "selectionFraction"
+              ],
+              "1.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SELECTION_FRACTION"
+        },
+        {
+          "id": "one-change",
+          "set": [
+            [
+              [
+                "lookbackReturns"
+              ],
+              1
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-company",
+          "set": [
+            [
+              [
+                "securities"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SECURITIES"
+        },
+        {
+          "id": "company-twice",
+          "set": [
+            [
+              [
+                "securities",
+                1,
+                "id"
+              ],
+              "A"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_ID"
+        },
+        {
+          "id": "another-currency",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "currency"
+              ],
+              "EUR"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "CURRENCY_MISMATCH"
+        },
+        {
+          "id": "no-list",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "closes"
+              ],
+              {}
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_LIST"
+        },
+        {
+          "id": "published-too-early",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "filings",
+                0,
+                "publishedOn"
+              ],
+              "2026-12-30"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FILING_DATES"
+        },
+        {
+          "id": "counted-too-late",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "filings",
+                0,
+                "sharesAsOf"
+              ],
+              "2027-02-11"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "FILING_DATES"
+        },
+        {
+          "id": "no-shares",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "filings",
+                0,
+                "sharesOutstanding"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_SHARES"
+        },
+        {
+          "id": "equal-dates",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "filings"
+              ],
+              [
+                {
+                  "publishedOn": "2027-02-10",
+                  "periodEnd": "2026-12-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "1",
+                  "sharesOutstanding": "1",
+                  "sharesAsOf": "2026-12-31"
+                },
+                {
+                  "publishedOn": "2027-02-10",
+                  "periodEnd": "2026-12-31",
+                  "currency": "USD",
+                  "bookEquityMinor": "2",
+                  "sharesOutstanding": "1",
+                  "sharesAsOf": "2026-12-31"
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "AMBIGUOUS_FILING"
+        },
+        {
+          "id": "two-splits-on-one-day",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "corporateActions"
+              ],
+              [
+                {
+                  "effectiveDate": "2027-03-01",
+                  "splitRatio": "2"
+                },
+                {
+                  "effectiveDate": "2027-03-01",
+                  "splitRatio": "3"
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_CORPORATE_ACTION"
+        },
+        {
+          "id": "no-split",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "corporateActions"
+              ],
+              [
+                {
+                  "effectiveDate": "2027-03-01",
+                  "splitRatio": "0"
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_SPLIT_RATIO"
+        },
+        {
+          "id": "price-of-zero",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "closes",
+                0,
+                "priceMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_PRICE"
+        },
+        {
+          "id": "days-out-of-order",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "closes",
+                0,
+                "date"
+              ],
+              "2027-02-28"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "PRICE_DATES_ORDER"
+        },
+        {
+          "id": "number-instead-of-text",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "closes",
+                0,
+                "priceMinor"
+              ],
+              100
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "quote-of-zero",
+          "set": [
+            [
+              [
+                "securities",
+                0,
+                "impliedVolatility"
+              ],
+              {
+                "observedOn": "2027-03-01",
+                "tenorDays": 30,
+                "annualisedVol": "0"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_VOLATILITY"
+        }
+      ],
+      "accountsNote": "A text holds the book values or shares of the companies in their order, for the period that ended on 2026-12-31, published on 2027-02-10, with the shares counted at the end of the period. Companies in leaveOut do not get this one, and extra adds others."
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m69.py from the declared rules of value-low-vol-1.2.0: the accounts by a search through all filings, every price divided by the product of the later splits, the variance from the sums of the logarithmic prices and their squares with 50 digits, places by counting the better companies; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 83,
+      "description": "Every hand-derived check of the frozen value-low-vol-120-2026-12-29 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status or refusal code differs from the recomputation"
+    },
+    {
+      "id": "accounts-mismatch-count",
+      "metricId": "accounts-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Accounts that were used, their age, the share count, the adjustment for splits, or the reason for no value that differ"
+    },
+    {
+      "id": "price-mismatch-count",
+      "metricId": "price-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Restated last prices, market values, ages of prices or companies with a stale price that differ"
+    },
+    {
+      "id": "value-mismatch-count",
+      "metricId": "value-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Book values divided by market values that differ"
+    },
+    {
+      "id": "movement-mismatch-count",
+      "metricId": "movement-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Realised, implied or used movements, their windows or the reason for no movement that differ"
+    },
+    {
+      "id": "place-mismatch-count",
+      "metricId": "place-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Places in both screens or groups of equal companies that differ"
+    },
+    {
+      "id": "selection-mismatch-count",
+      "metricId": "selection-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selected companies, agreement of the screens, or the counts and reasons of a screen that differ"
+    },
+    {
+      "id": "unequal-treatment-count",
+      "metricId": "unequal-treatment-count",
+      "unit": "pairs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Pairs of companies with equal values in a screen of which only one is selected or whose places differ"
+    },
+    {
+      "id": "look-ahead-count",
+      "metricId": "look-ahead-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other values of later accounts, prices, splits and quotes change anything"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the reverse order of the companies, accounts and splits changes a result"
+    },
+    {
+      "id": "name-dependence-count",
+      "metricId": "name-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which other names of the companies change anything but the names"
+    },
+    {
+      "id": "unit-dependence-count",
+      "metricId": "unit-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which another unit of all amounts changes a value, a movement, a place or the selection"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "refused-executions",
+      "unit": "executions",
+      "method": "grid executions that are refused"
+    },
+    {
+      "metricId": "equal-company-count",
+      "unit": "companies",
+      "method": "companies that share a place with another one, counted for each screen of the compared executions"
+    },
+    {
+      "metricId": "extra-selected-count",
+      "unit": "companies",
+      "method": "companies selected above the wanted number because they equal the last one, counted for each screen"
+    },
+    {
+      "metricId": "company-without-value-count",
+      "unit": "companies",
+      "method": "companies without a place in the value screen"
+    },
+    {
+      "metricId": "company-without-movement-count",
+      "unit": "companies",
+      "method": "companies without a place in the screen by movement"
+    },
+    {
+      "metricId": "later-return-of-selected",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of company accounts, prices and later returns is part of this study"
+    },
+    {
+      "metricId": "turnover-between-dates",
+      "unit": "ratio",
+      "availability": "unavailable: one date is screened at a time, so there is no turnover"
+    }
+  ]
+}

@@ -9,10 +9,11 @@
   "file": "credit-oracle-1.0.0.json",
   "source": 5,
   "chosenBy": "hand",
-  "reason": "Three versions were declared when this record was built. The recorded credit studies measured this one. The version credit-oracle-missing-1.0.0 changes only how an empty optional answer is treated, and credit-oracle-bounded-1.0.0 refuses inputs that are too large to calculate.",
+  "reason": "Four versions were declared when this record was built. The recorded credit studies measured this one. The version credit-oracle-missing-1.0.0 changes only how an empty optional answer is treated. The versions credit-oracle-bounded-1.0.0 and credit-oracle-missing-1.1.0 refuse inputs that are too large to calculate.",
   "others": [
    {"file":"credit-oracle-bounded-1.0.0.json","example":"credit-oracle-bounded-1.0.0-example.json"},
-   {"file":"credit-oracle-missing-1.0.0.json","example":"credit-oracle-missing-1.0.0-example.json"}
+   {"file":"credit-oracle-missing-1.0.0.json","example":"credit-oracle-missing-1.0.0-example.json"},
+   {"file":"credit-oracle-missing-1.1.0.json","example":"credit-oracle-missing-1.1.0-example.json"}
   ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/credit_oracle.py","entry":"gefi_quant.credit_oracle.score_borrower"}
  },
@@ -62,9 +63,9 @@
   "does": "The calculation adds up the weighted facts and turns the sum into a probability of default. It multiplies that probability by the share lost and by the amount owed to get the expected loss.",
   "get": "You get the probability of default, the expected loss, the facts that raised the risk most, and a suggested next step that a person must review.",
   "rules": [
-   {"text":"EL = PD×LGD×EAD, posted half-even in minor units.","source":9,"place":"GF-M06 credit oracle"},
-   {"text":"Reason codes: the top four positive log-odds contributions, coef×(x−reference), ranked with deterministic ties.","source":9,"place":"GF-M06 credit oracle"},
-   {"text":"PD, LGD and EAD stay separate and each is marked estimated or assumed; expected loss is their product posted half-even in minor units.","source":10,"place":"description of the file"}
+   {"text":"EL = PD×LGD×EAD, posted half-even in minor units.","source":10,"place":"GF-M06 credit oracle"},
+   {"text":"Reason codes: the top four positive log-odds contributions, coef×(x−reference), ranked with deterministic ties.","source":10,"place":"GF-M06 credit oracle"},
+   {"text":"PD, LGD and EAD stay separate and each is marked estimated or assumed; expected loss is their product posted half-even in minor units.","source":11,"place":"description of the file"}
   ]
  },
  "example": {
@@ -125,6 +126,13 @@
     {"text":"Any fairness, underwriting-correctness, regulatory-compliance or predictive-utility claim.","source":8,"place":"prohibitedUses[1]"},
     {"text":"Scoring real borrowers or partner-lender data without an admitted data-rights decision.","source":8,"place":"prohibitedUses[2]"}
    ]
+  },
+  {
+   "versions": ["credit-oracle-missing-1.1.0"],
+   "items": [
+    {"text":"Approving, declining or pricing a loan without the review of a qualified person.","source":9,"place":"prohibitedUses[0]"},
+    {"text":"Presenting the probability as validated for real borrowers.","source":9,"place":"prohibitedUses[1]"}
+   ]
   }
  ],
  "limits": {
@@ -151,6 +159,7 @@
   {"path":"platform/services/quant-engine/declarations/credit-oracle-1.0.0-example.json","sha256":"bbaeda4ce230c71680ae0428e230dd59bcae7330cc824f4f904c43be587b0714"},
   {"path":"platform/services/quant-engine/tests/reference_studies/credit-decision-review-v1-inputs.json","sha256":"b3caf06468ba570dcdc5192bb6f3dc4a15056c043b2393e9516dc0455877e908"},
   {"path":"platform/services/quant-engine/declarations/credit-oracle-bounded-1.0.0.json","sha256":"7392b921dcf41f343edad0c9ea0c7971b8854ea20976ced9746625eb23c69524"},
+  {"path":"platform/services/quant-engine/declarations/credit-oracle-missing-1.1.0.json","sha256":"64a54aa707d0609351e1e84f907fcb4b43da1d4157e2fbf0760bb75f5a0b713f"},
   {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"fd4a88bbdc877b47e9afed362a07a058efea3e35c02512143f5f3aa478059a83"},
   {"path":"platform/services/quant-engine/gefi_quant/credit_oracle.py","sha256":"f420d96bfc1ea6a7e8e320e00da0fcfb5db29a6ebeed2fa29f3c84e28c5b91f2"}
  ]

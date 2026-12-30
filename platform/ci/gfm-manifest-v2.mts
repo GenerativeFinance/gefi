@@ -15,7 +15,7 @@ import type { TypedRandomness } from "./gfm-protocol-revision.mts";
  *   read. A v1 protocol has none: `deterministic` is recorded only where it states it is deterministic and mentions no
  *   seed, randomness, simulation or stochastic element once its case ids are removed; otherwise the experiment is
  *   invalid with `manifest_randomness_undeclared`, and its protocol needs a typed value.
- * - input origin: `synthetic` only where `dataRights` begins "public synthetic hand-constructed"; any other wording is
+ * - input origin: `synthetic` only where `dataRights` begins "public synthetic hand-constructed" or "public synthetic hand-typed"; any other wording is
  *   invalid with `manifest_input_origin_undeclared`.
  */
 export type GfmProtocol = {
@@ -24,7 +24,7 @@ export type GfmProtocol = {
 };
 export type V2Check = { experimentId: string; manifestId: string } | { experimentId: string; error: string };
 
-const SYNTHETIC = /^public synthetic hand-constructed\b/;
+const SYNTHETIC = /^public synthetic hand-(constructed|typed)\b/;
 const RANDOM = /\b(seed(ed|s)?|random|pseudo-random|monte carlo|simulat\w*|stochastic)\b/i;
 const DETERMINISTIC = /\bdeterministic(ally)?\b/i;
 

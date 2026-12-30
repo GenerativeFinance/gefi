@@ -1,0 +1,293 @@
+{
+  "scope": "Observed reversal-detector-1.2.0 output on the authored synthetic reversal-detector-1.0.0 example input. Not an independent oracle.",
+  "input": {
+    "embargoBars": 2,
+    "evaluation": {
+      "calibrationBins": 5,
+      "costPerTrade": "0.001",
+      "matchToleranceBars": 1,
+      "signalDelayBars": 0,
+      "threshold": "0.5"
+    },
+    "event": {
+      "horizonBars": 6,
+      "minimumMove": "0.03",
+      "priorBars": 3
+    },
+    "features": {
+      "lookbackBars": 4
+    },
+    "partitions": [
+      {
+        "end": 9,
+        "id": "train",
+        "role": "train",
+        "start": 0
+      },
+      {
+        "end": 18,
+        "id": "test",
+        "role": "test",
+        "start": 9
+      }
+    ],
+    "prices": [
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "104",
+      "103",
+      "102",
+      "101",
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "106",
+      "107"
+    ],
+    "regimes": [
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm",
+      "calm"
+    ],
+    "requestedAssurance": "none",
+    "signals": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+        "direction": "bottom",
+        "probability": "0.8"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "output": {
+    "model": "GF-M54",
+    "modelVersion": "reversal-detector-1.2.0",
+    "configurationSha256": "a9ea43cf5039f7314b17aad305510cd3f91711670eaeeb270ec28f7990a29e4c",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+      "prices": "caller_declared_price_units",
+      "bars": "index",
+      "returns": "fraction",
+      "probability": "unitless_0_1",
+      "leadLag": "bars_signal_minus_turning_point"
+    },
+    "eventDefinition": {
+      "minimumMove": 0.03,
+      "priorBars": 3,
+      "horizonBars": 6,
+      "labelUsableFrom": "confirmationBar",
+      "targetWindow": "[t-priorBars, t+horizonBars]"
+    },
+    "missingValuePolicy": "null_signal_is_abstention; bars_before_lookback_abstain",
+    "permittedUse": "research_evaluation_of_supplied_signals_only_not_a_trading_instruction",
+    "separation": {
+      "featureLeakageBars": [],
+      "overlappingTargetWindows": 0,
+      "labelFeatureSeparation": "passed"
+    },
+    "computationStatus": "computed_provisional",
+    "labels": [
+      {
+        "bar": 5,
+        "direction": "top",
+        "confirmationBar": 9,
+        "targetWindow": [
+          2,
+          11
+        ]
+      },
+      {
+        "bar": 10,
+        "direction": "bottom",
+        "confirmationBar": 13,
+        "targetWindow": [
+          7,
+          16
+        ]
+      }
+    ],
+    "partitions": [
+      {
+        "id": "train",
+        "role": "train",
+        "start": 0,
+        "end": 9,
+        "purgedBars": 6,
+        "embargoedBars": 0,
+        "usableBars": 0,
+        "unresolvedBars": 3
+      },
+      {
+        "id": "test",
+        "role": "test",
+        "start": 9,
+        "end": 18,
+        "purgedBars": 0,
+        "embargoedBars": 0,
+        "usableBars": 3,
+        "unresolvedBars": 6
+      }
+    ],
+    "trainingBaseRate": null,
+    "abstainedBars": 2,
+    "scoredBars": 1,
+    "evaluation": {
+      "threshold": 0.5,
+      "overall": {
+        "signals": 1,
+        "turningPoints": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "missedReversals": 0,
+        "completeTrades": 1,
+        "incompleteTrades": 0,
+        "netReturn": {
+          "count": 1,
+          "mean": 0.058,
+          "standardError": null
+        },
+        "cumulativeNetReturn": 0.058,
+        "maxDrawdown": 0.0
+      },
+      "byRegime": {
+        "calm": {
+          "signals": 1,
+          "turningPoints": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "missedReversals": 0,
+          "completeTrades": 1,
+          "incompleteTrades": 0,
+          "netReturn": {
+            "count": 1,
+            "mean": 0.058,
+            "standardError": null
+          },
+          "cumulativeNetReturn": 0.058,
+          "maxDrawdown": 0.0
+        }
+      },
+      "brierScore": 0.04,
+      "baselines": {
+        "trainingBaseRateBrier": null,
+        "noSignal": {
+          "signals": 0,
+          "recall": 0,
+          "missedReversals": 1,
+          "netReturn": 0
+        }
+      },
+      "calibration": [
+        {
+          "lower": 0.0,
+          "upper": 0.2,
+          "count": 0,
+          "meanProbability": null,
+          "observedFrequency": null
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.4,
+          "count": 0,
+          "meanProbability": null,
+          "observedFrequency": null
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.6,
+          "count": 0,
+          "meanProbability": null,
+          "observedFrequency": null
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.8,
+          "count": 0,
+          "meanProbability": null,
+          "observedFrequency": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 1.0,
+          "count": 1,
+          "meanProbability": 0.8,
+          "observedFrequency": 1.0
+        }
+      ],
+      "leadLag": {
+        "values": [
+          0
+        ],
+        "median": 0,
+        "early": 0,
+        "onTime": 1,
+        "late": 0
+      },
+      "trades": [
+        {
+          "signalBar": 10,
+          "direction": "bottom",
+          "status": "complete",
+          "regime": "calm",
+          "entryBar": 10,
+          "exitBar": 16,
+          "matched": true,
+          "grossReturn": 0.06,
+          "netReturn": 0.058
+        }
+      ]
+    },
+    "limitations": [
+      "Evaluates supplied probabilities; no predictive model or market utility is claimed",
+      "Synthetic/caller data only; regime labels are caller-declared",
+      "Full GF-M54 experiment not_run; complete-workload proof unsupported"
+    ],
+    "resolvedWindow": {
+      "firstBar": 3,
+      "lastBar": 11,
+      "unresolvedBarsByPartition": {
+        "train": 3,
+        "test": 6
+      }
+    }
+  }
+}
