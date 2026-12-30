@@ -35,6 +35,7 @@ test("in-progress, blocked, failed, mismatched and re-run receipts never read as
 });
 
 test("unknown reasons are shown verbatim rather than guessed", () => {
+  assert.match(reasonText("no_portfolio_was_formed"), /nothing was bought or sold/);
   assert.match(reasonText("abstained_insufficient_data"), /No day of a test period has a signal/);
   assert.match(reasonText("unavailable_no_resolved_bars"), /enough days before and after it/);
   assert.match(reasonText("no_week_with_enough_coverage"), /saw too few ships in every requested week/);

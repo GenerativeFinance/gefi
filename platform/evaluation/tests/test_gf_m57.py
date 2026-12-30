@@ -8,7 +8,7 @@ import unittest
 from gefi_quant.reference_common import NumericalError
 from gefi_quant.stat_arb_causal import stat_arb_causal
 from gfm_measures import gf_m57 as m
-from wrong_engine import WrongEngineCase, changed
+from wrong_engine import WrongEngineCase, changed, kept_answer
 
 ROOT = Path(__file__).parents[2]
 STUDY = json.loads((ROOT / 'services/quant-engine/tests/reference_studies/stat-arb-hand-2026-12-27-inputs.json').read_text())
@@ -24,7 +24,7 @@ def answer_to(change):
         other = deepcopy(data)
         change(other)
         try:
-            return stat_arb_causal(other)
+            return kept_answer(stat_arb_causal, other)
         except NumericalError:
             return out
     return corrupt

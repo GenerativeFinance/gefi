@@ -1,0 +1,2411 @@
+{
+ "profile": "cross-sectional-reversion-120-2026-12-29",
+ "module": "cross_sectional_reversion_120",
+ "entry": "cross_sectional_reversion",
+ "cases": [
+  {
+   "id": "always_borrowable",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "The deviations on 2 January are 0.1, 0 and -0.1, so the weights are -0.5 for A and 0.5 for C, traded on 3 January. To 4 January A gains 10%: -0.05, and the fee is 1% of 0.5: equity 0.945. A is -0.55 and C 0.5. Both go back to 0.4725: 0.0775 + 0.0275 = 0.105 traded, 1/9 of the equity. To 5 January C gains 10%: 0.04725 less a fee of 0.004725.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "computed"
+    },
+    {
+     "path": "rebalances.0.weights.A",
+     "expected": "-0.500000000000"
+    },
+    {
+     "path": "rebalances.0.weights.C",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "rebalances.0.tradeDate",
+     "expected": "2026-01-03"
+    },
+    {
+     "path": "dated.2.date",
+     "expected": "2026-01-04"
+    },
+    {
+     "path": "dated.2.turnover",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "dated.2.researchEquity",
+     "expected": "0.945000000000"
+    },
+    {
+     "path": "dated.2.borrowFee",
+     "expected": "0.005000000000"
+    },
+    {
+     "path": "dated.2.grossReturn",
+     "expected": "-0.050000000000"
+    },
+    {
+     "path": "dated.2.netExposure",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "dated.3.turnover",
+     "expected": "0.111111111111"
+    },
+    {
+     "path": "dated.3.researchEquity",
+     "expected": "0.987525000000"
+    }
+   ]
+  },
+  {
+   "id": "not_borrowable_on_the_trade_date",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": false,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "The deviations on 2 January are 0.1, 0 and -0.1, so the weights are -0.5 for A and 0.5 for C, traded on 3 January. On that date A cannot be borrowed, so only C is bought and half the equity stays in cash. A gains 10% without a loss for the portfolio, and nothing is paid. On 4 January A can be borrowed and is sold: 0.5. C then gains 10%: 0.05 less a fee of 0.005. On 5 January C goes from 0.55 to 0.5225 and A from -0.5 to -0.5225: 0.05 of 1.045.",
+   "checks": [
+    {
+     "path": "dated.2.notBorrowable.0",
+     "expected": "A"
+    },
+    {
+     "path": "dated.2.turnover",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "dated.2.grossReturn",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "dated.2.borrowFee",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "dated.2.netExposure",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "dated.2.researchEquity",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "dated.3.turnover",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "dated.3.netExposure",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "dated.3.researchEquity",
+     "expected": "1.045000000000"
+    },
+    {
+     "path": "dated.4.turnover",
+     "expected": "0.047846889952"
+    },
+    {
+     "path": "strategy.targetChangeTurnover",
+     "expected": "1.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "an_existing_short_is_not_enlarged_or_reduced",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": false,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "The deviations on 2 January are 0.1, 0 and -0.1, so the weights are -0.5 for A and 0.5 for C, traded on 3 January. To 4 January equity falls to 0.945 as in the first case. A stays at -0.55 because it cannot be borrowed. Only C is traded, from 0.5 to 0.4725: 0.0275 of 0.945. Exposure is (0.4725 - 0.55) / 0.945. A then falls 10%: 0.055 less a fee of 0.0055.",
+   "checks": [
+    {
+     "path": "dated.3.notBorrowable.0",
+     "expected": "A"
+    },
+    {
+     "path": "dated.3.turnover",
+     "expected": "0.029100529101"
+    },
+    {
+     "path": "dated.3.netExposure",
+     "expected": "-0.082010582011"
+    },
+    {
+     "path": "dated.3.researchEquity",
+     "expected": "0.994500000000"
+    }
+   ]
+  },
+  {
+   "id": "a_long_is_sold_and_not_turned_into_a_short",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": false,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-07",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 2,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 0,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "First A is held long and C short, 0.5 each. To 4 January both gain: equity 1.1, A 0.55 and C -0.45, which goes to -0.55. The second formation wants the opposite. On 5 January A cannot be borrowed: it is sold (0.55), and C goes from -0.55 to 0.55 (1.1): 1.65 of 1.1. C then gains 10%: 1.155. On 6 January A is sold short for 0.5775 and C goes from 0.605 to 0.5775.",
+   "checks": [
+    {
+     "path": "rebalances.1.weights.A",
+     "expected": "-0.500000000000"
+    },
+    {
+     "path": "dated.4.notBorrowable.0",
+     "expected": "A"
+    },
+    {
+     "path": "dated.4.turnover",
+     "expected": "1.500000000000"
+    },
+    {
+     "path": "dated.4.netExposure",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "dated.4.researchEquity",
+     "expected": "1.155000000000"
+    },
+    {
+     "path": "dated.5.turnover",
+     "expected": "0.523809523810"
+    }
+   ]
+  },
+  {
+   "id": "a_short_that_is_no_longer_wanted_is_bought_back",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": false,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 2,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 0,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "A is short and C long. To 4 January C loses 10%: 0.95. The second formation sells B, not A. On 5 January A is bought back although it cannot be borrowed: 0.475, and B is sold for 0.475. C stays.",
+   "checks": [
+    {
+     "path": "rebalances.1.weights.B",
+     "expected": "-0.500000000000"
+    },
+    {
+     "path": "dated.4.notBorrowable",
+     "expected": []
+    },
+    {
+     "path": "dated.3.turnover",
+     "expected": "0.052631578947"
+    },
+    {
+     "path": "dated.4.turnover",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "dated.4.netExposure",
+     "expected": "0.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "a_name_without_trading_is_named_once",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "unavailable",
+        "returnSincePrior": "0",
+        "borrowable": false,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "A is not traded at all on 3 January. That it also cannot be borrowed adds nothing.",
+   "checks": [
+    {
+     "path": "dated.2.notTraded.0",
+     "expected": "A"
+    },
+    {
+     "path": "dated.2.notBorrowable",
+     "expected": []
+    },
+    {
+     "path": "dated.2.turnover",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "dated.2.researchEquity",
+     "expected": "1.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "cost_of_the_long_alone",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": false,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 100,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "C is half of what is left after the cost of 1% of the trade: S + 0.01 x 0.5 S = 1, so S = 1 / 1.005.",
+   "checks": [
+    {
+     "path": "dated.2.turnover",
+     "expected": "0.497512437811"
+    },
+    {
+     "path": "dated.2.tradeCost",
+     "expected": "0.004975124378"
+    },
+    {
+     "path": "dated.2.researchEquity",
+     "expected": "0.995024875622"
+    }
+   ]
+  },
+  {
+   "id": "training_without_impossible_shorts",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": false,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": {
+     "candidates": [
+      {
+       "lookbackDates": 1,
+       "holdingDates": 10
+      },
+      {
+       "lookbackDates": 2,
+       "holdingDates": 10
+      }
+     ],
+     "folds": [
+      {
+       "id": "fold",
+       "trainEndIndex": 3,
+       "testEndIndex": 5
+      }
+     ]
+    },
+    "requestedAssurance": "none"
+   },
+   "reference": "Training ends on 4 January. The first candidate holds only C and earns 0. The second has not traded and earns 0, so the first is selected. With the impossible short it would have lost 5%. Its test is 1.045 x 0.995 - 1.",
+   "checks": [
+    {
+     "path": "walkForward.folds.0.selected.lookbackDates",
+     "expected": 1
+    },
+    {
+     "path": "walkForward.folds.0.trainNetReturn",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "walkForward.folds.0.testNetReturn",
+     "expected": "0.039775000000"
+    },
+    {
+     "path": "walkForward.selectionTolerance",
+     "expected": "0.000000000001"
+    }
+   ]
+  },
+  {
+   "id": "a_held_name_without_a_return",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "A is held short on 4 January and has no return for the next date.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "HELD_RETURN_MISSING"
+    }
+   ]
+  },
+  {
+   "id": "a_name_after_its_delisting",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "delisted",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "none"
+   },
+   "reference": "A is delisted on 4 January and has a row again on 5 January.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "ASSET_AFTER_DELISTING"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "returnPolicy": "total_return_adjusted_simple_single_currency",
+    "panel": [
+     {
+      "date": "2026-01-01",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": null,
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-02",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "-0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-03",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-04",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-05",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0.1",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     },
+     {
+      "date": "2026-01-06",
+      "assets": [
+       {
+        "id": "A",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "B",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       },
+       {
+        "id": "C",
+        "group": "G",
+        "status": "active",
+        "returnSincePrior": "0",
+        "borrowable": true,
+        "factorLoadings": {}
+       }
+      ]
+     }
+    ],
+    "lookbackDates": 1,
+    "holdingDates": 10,
+    "signalToTradeLagDates": 1,
+    "minimumGroupSize": 2,
+    "costBpsPerUnitTurnover": 0,
+    "borrowFeeBpsPerDate": 100,
+    "neutralisation": "group_demeaned_dollar_neutral_per_group",
+    "halfLife": null,
+    "walkForward": null,
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

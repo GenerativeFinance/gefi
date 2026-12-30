@@ -1,0 +1,404 @@
+{
+  "model": "GF-M52",
+  "module": "gefi_quant/cross_sectional_reversion_120.py",
+  "producerVersion": "cross-sectional-reversion-1.2.0",
+  "note": "Rules of this version. Formation, weights, accounting and the half-life are in the modules it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "TIE = Fraction(1, 10 ** 12)",
+      "new": "TIE = Fraction(1, 10 ** 12)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "no-check",
+      "rule": "a short needs a borrow on the date of the trade",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "a not in closed and not today[a]['borrowable']",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_name_that_was_never_held_needs_no_return",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_short_that_is_kept_is_not_a_name_without_trading",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_earlier_versions_sold_what_could_not_be_borrowed",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_no_short_grows_without_a_borrow"
+      ]
+    },
+    {
+      "id": "longs-too",
+      "rule": "only shorts need a borrow",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "if w < 0 and a not in closed",
+      "new": "if a not in closed",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "closed-too",
+      "rule": "a name without trading is not also named as not borrowable",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "and a not in closed and not",
+      "new": "and a in today and not",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "short-is-bought-back",
+      "rule": "a short that exists stays",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "{a for a in scarce if owned.get(a, 0) < 0}",
+      "new": "set()",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_no_short_grows_without_a_borrow"
+      ]
+    },
+    {
+      "id": "new-short-is-frozen",
+      "rule": "a long is sold when a short is wanted and cannot be borrowed",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "{a for a in scarce if owned.get(a, 0) < 0}",
+      "new": "scarce",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_no_short_grows_without_a_borrow"
+      ]
+    },
+    {
+      "id": "any-holding-is-frozen",
+      "rule": "a long is sold when a short is wanted and cannot be borrowed",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "if owned.get(a, 0) < 0}",
+      "new": "if a in owned}",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_no_short_grows_without_a_borrow"
+      ]
+    },
+    {
+      "id": "opened-anyway",
+      "rule": "no new short is opened",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "if a not in scarce or a in fixed}",
+      "new": "}",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_name_that_was_never_held_needs_no_return",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_earlier_versions_sold_what_could_not_be_borrowed",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_no_short_grows_without_a_borrow"
+      ]
+    },
+    {
+      "id": "forgets-kept",
+      "rule": "a name that stays is still held",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "{a: w for a, w in owned.items() if a in fixed}",
+      "new": "{}",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_short_that_is_kept_is_not_a_name_without_trading",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_no_short_grows_without_a_borrow",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_the_request_is_not_changed"
+      ]
+    },
+    {
+      "id": "blocked-is-owned",
+      "rule": "a name that was not traded is not held",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "{a: w for a, w in target.items() if a not in fixed}",
+      "new": "target",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_name_that_was_never_held_needs_no_return"
+      ]
+    },
+    {
+      "id": "not-active",
+      "rule": "a name that is not active is not traded",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "today[a]['status'] != 'active'",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_name_that_was_never_held_needs_no_return",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "absent",
+      "rule": "a name without a row is not traded",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "if a not in today or today",
+      "new": "if a in today and today",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_name_that_was_never_held_needs_no_return"
+      ]
+    },
+    {
+      "id": "ended-stays-wanted",
+      "rule": "a delisted name is no longer wanted",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "wanted = {a: w for a, w in wanted.items() if a not in ended}",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_delisted_short_is_gone",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "ended-stays-owned",
+      "rule": "a delisted name is no longer held",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "owned = {a: w for a, w in owned.items() if a not in ended}",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_delisted_short_is_gone",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "cost",
+      "rule": "the cost is charged",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "run(steps, cost, fee, size",
+      "new": "run(steps, 0, fee, size",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "fee",
+      "rule": "the fee is charged",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "run(steps, cost, fee, size",
+      "new": "run(steps, cost, 0, size",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "size",
+      "rule": "the weights apply to what is left after the cost",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "size_after_cost=True",
+      "new": "size_after_cost=False",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "changed",
+      "rule": "the change of target is counted once",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "changed += sum(",
+      "new": "changed = sum(",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "missing",
+      "rule": "a held name without a return is refused",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "if row is None or row['r'] is None:",
+      "new": "if row is None:",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_the_request_is_not_changed"
+      ]
+    },
+    {
+      "id": "tie",
+      "rule": "list order decides between equals",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "value >= max(scores) - TIE",
+      "new": "value >= max(scores)",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_the_first_of_equal_candidates_is_selected"
+      ]
+    },
+    {
+      "id": "wide-tie",
+      "rule": "only equal returns are a tie",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "TIE = Fraction(1, 10 ** 12)",
+      "new": "TIE = Fraction(1, 10)",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_the_first_of_equal_candidates_is_selected"
+      ]
+    },
+    {
+      "id": "sees-test",
+      "rule": "selection does not see the test",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "score(p, train)['netReturn']",
+      "new": "score(p, test)['netReturn']",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_walk_forward_does_not_see_later_dates_and_has_limits"
+      ]
+    },
+    {
+      "id": "test-start",
+      "rule": "the test starts after training",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "when[train + 1], when[test]",
+      "new": "when[train], when[test]",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "limits",
+      "rule": "at most 12 candidates and folds",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "<= len(wf[key]) <= 12",
+      "new": "<= len(wf[key]) <= 120",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_walk_forward_does_not_see_later_dates_and_has_limits"
+      ]
+    },
+    {
+      "id": "names-closed",
+      "rule": "names without trading are listed",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "'notTraded': step['closed']",
+      "new": "'notTraded': step['blocked']",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_short_that_is_kept_is_not_a_name_without_trading"
+      ]
+    },
+    {
+      "id": "names-scarce",
+      "rule": "names that cannot be borrowed are listed",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "'notBorrowable': step['scarce']",
+      "new": "'notBorrowable': step['blocked']",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_name_that_was_never_held_needs_no_return",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "old-stamp",
+      "rule": "the result names this version",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "VERSION = 'cross-sectional-reversion-1.2.0'",
+      "new": "VERSION = 'cross-sectional-reversion-1.1.0'",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "one-more-formation",
+      "rule": "a formation needs a day after its trade",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "len(rows) - 1 - lag, hold)",
+      "new": "len(rows) - lag, hold)",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "no-lag",
+      "rule": "the trade is later than the formation",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "trade, today = t + lag, rows[t]",
+      "new": "trade, today = t, rows[t]",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_a_name_that_was_never_held_needs_no_return",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_earlier_versions_sold_what_could_not_be_borrowed",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_every_hand_check_holds",
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "realised-early",
+      "rule": "the realised return starts after the trade",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "rows[trade + 1:trade + hold + 1]",
+      "new": "rows[trade:trade + hold]",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "realised-long",
+      "rule": "the realised return ends with the holding period",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "rows[trade + 1:trade + hold + 1]",
+      "new": "rows[trade + 1:trade + hold + 2]",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "correlation-sign",
+      "rule": "the signal is the negative deviation",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "{a: -d for a, d in deviation.items()}",
+      "new": "deviation",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "delisting-goes-on",
+      "rule": "a realised return ends with a delisting",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "if day[a]['status'] == 'delisted':",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "short-candidates",
+      "rule": "a name above its group is a short candidate",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "sum(d > 0 for",
+      "new": "sum(d >= 0 for",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "missing-loads",
+      "rule": "a missing factor number is named",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "any(name not in today",
+      "new": "all(name not in today",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "mean-correlation",
+      "rule": "the mean counts formations with a correlation",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "round(sum(seen) / len(seen), 12)",
+      "new": "round(sum(seen) / len(formed), 12)",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_nothing_else_changes"
+      ]
+    },
+    {
+      "id": "neutralisation",
+      "rule": "only the declared rule is accepted",
+      "file": "cross_sectional_reversion_120.py",
+      "old": "if c['neutralisation'] != 'group_demeaned_dollar_neutral_per_group':",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_cross_sectional_reversion_120.CrossSectionalReversion120.test_walk_forward_does_not_see_later_dates_and_has_limits"
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ from unittest.mock import patch
 from gefi_quant.reference_common import NumericalError
 from gefi_quant.yield_curve_forecast import curve_forecast
 from gfm_measures import gf_m04 as m
-from wrong_engine import WrongEngineCase, changed
+from wrong_engine import WrongEngineCase, changed, kept_answer
 
 ROOT = Path(__file__).parents[2]
 STUDY = json.loads((ROOT / 'services/quant-engine/tests/reference_studies/yield-curve-forecast-hand-2026-12-27-inputs.json').read_text())
@@ -30,7 +30,7 @@ def answer_to(change, keep=()):
         other = deepcopy(data)
         change(other)
         try:
-            return {**curve_forecast(other), **{key: out[key] for key in ('configurationSha256', *keep)}}
+            return {**kept_answer(curve_forecast, other), **{key: out[key] for key in ('configurationSha256', *keep)}}
         except NumericalError:
             return out
     return corrupt

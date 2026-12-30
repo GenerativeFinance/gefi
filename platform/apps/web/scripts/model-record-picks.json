@@ -2281,13 +2281,7 @@
    }
   },
   "GF-M52": {
-   "version": {
-    "file": "cross-sectional-reversion-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version also charges a cost on the daily trades that undo price changes, as a recorded decision of 24 December 2026 asks. It leaves out trades in an asset that is not active on that day. No recorded study of the newer version was found.",
-    "measuredIn": ["platform/evaluation/protocols/gfm52-nested-replay-v1.json"],
-    "others": ["cross-sectional-reversion-1.1.0.json"]
-   },
+   "version": {"file":"cross-sectional-reversion-1.2.0.json","chosenBy":"admitted","others":["cross-sectional-reversion-1.0.0.json","cross-sectional-reversion-1.1.0.json"]},
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Charge trades caused by drift"},
    "outputs": [
     {"path":"rebalances[0].weights{A}","label":"Position in each asset at each trade date (below zero means sold short)","kind":"ratio","unit":"units.exposures","words":"fractions of unit research equity","exampleLabel":"Position in asset A (below zero means sold short)"},
@@ -2299,8 +2293,8 @@
     {"path":"panel","label":"Dated returns of all assets","kind":"rows"},
     {"path":"lookbackDates","label":"Days of returns used for the ranking","kind":"duration","unit":"horizon.signalTiming","words":"Formation at date t reads returns of dates t-lookbackDates+1..t only"},
     {"path":"holdingDates","label":"Days a position is held","kind":"duration","unit":"horizon.rebalancing","words":"A new formation happens holdingDates after the previous one"},
-    {"path":"costBpsPerUnitTurnover","label":"Cost of trading","kind":"basis_points","unit":"units.costs","words":"costBpsPerUnitTurnover is charged on summed |weight change| at the trade date"},
-    {"path":"borrowFeeBpsPerDate","label":"Cost of borrowing assets sold short","kind":"basis_points","unit":"units.costs","words":"borrowFeeBpsPerDate is charged per date on gross short weight."}
+    {"path":"costBpsPerUnitTurnover","label":"Cost of trading","kind":"basis_points","unit":"units.costs","words":"costBpsPerUnitTurnover is charged on every date on the amount traded to return to target weights"},
+    {"path":"borrowFeeBpsPerDate","label":"Cost of borrowing assets sold short","kind":"basis_points","unit":"units.costs","words":"borrowFeeBpsPerDate is charged per date on the short amount held."}
    ],
    "method": {
     "give": "You give dated returns of many assets with their groups, which of them can be borrowed, the number of days to look back and to hold, and the costs.",
@@ -2308,12 +2302,12 @@
     "get": "You get the ranking and the position of each asset, the result after costs, the largest fall, and the assets that could not be sold short.",
     "rules": [
      {"file":"platform/services/quant-engine/CROSS-SECTIONAL-REVERSION-HANDOFF.md","quote":"Deviation = asset return − its group mean"},
-     {"file":"platform/services/quant-engine/declarations/cross-sectional-reversion-1.0.0.json","quote":"Group-relative deviation = compounded lookback return minus the group mean; target weight is minus that deviation, scaled so each group is dollar neutral and total gross exposure is 1.","at":"units.signal"},
+     {"file":"platform/services/quant-engine/declarations/cross-sectional-reversion-1.2.0.json","quote":"Group-relative deviation = compounded lookback return minus the group mean; target weight is minus that deviation, scaled so each group is dollar neutral and total gross exposure is 1.","at":"units.signal"},
      {"file":"platform/services/quant-engine/CROSS-SECTIONAL-REVERSION-HANDOFF.md","quote":"Trades occur signalToTradeLagDates (≥1) after formation, are held constant for holdingDates, pay turnover cost at the trade and a borrow fee on short gross per date."}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/cross-sectional-reversion-1.2.0-example.json",
     "inputs": [
      {"path":"panel[1].assets[0].returnSincePrior","label":"Return of asset A on the second day","kind":"ratio"},
      {"path":"panel[1].assets[1].returnSincePrior","label":"Return of asset B on the second day","kind":"ratio"}
@@ -3043,13 +3037,7 @@
    }
   },
   "GF-M67": {
-   "version": {
-    "file": "multifactor-ranking-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded test over time measured this one. The newer version changes only how equal values are treated. Its file says that it was not studied.",
-    "measuredIn": ["platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"],
-    "others": ["multifactor-ranking-1.1.0.json"]
-   },
+   "version": {"file":"multifactor-ranking-1.2.0.json","chosenBy":"admitted","others":["multifactor-ranking-1.0.0.json","multifactor-ranking-1.1.0.json"]},
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"}],
    "outputs": [
     {"path":"ranking[0].rank","label":"Place in the ranking","kind":"number","unit":"units.ranks","words":"rank is an ordinal competition rank, 1 for the highest score","exampleLabel":"Place of the first security"},
@@ -3064,16 +3052,16 @@
    ],
    "method": {
     "give": "You give a list of securities, published values for each factor with their dates, the weight of each factor, and the date of the ranking.",
-    "does": "The calculation uses only values that were published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
+    "does": "The calculation uses the last period that was published by that date. It cuts off extreme values, puts every factor on the same scale, and adds them up with your weights.",
     "get": "You get the place and the score of each security, the part of the score from each factor, and the securities that were left out with the reason. A place is not a probability.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.","at":"units.scores"},
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values","at":"rounding.normalisation"},
-     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.0.0.json","quote":"An observation is visible only if publishedDate <= asOfDate and asOfDate - publishedDate <= maxObservationAgeDays","at":"horizon.visibility"}
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"score is a dimensionless weighted sum of signed population z-scores (scoreUnit); contributions are its per-factor terms and sum to it.","at":"units.scores"},
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"Winsorisation clips at Hyndman-Fan type 7 quantiles of the group's visible values","at":"rounding.normalisation"},
+     {"file":"platform/services/quant-engine/declarations/multifactor-ranking-1.2.0.json","quote":"The last period that ended is used for each security and factor, in its last publication.","at":"horizon.visibility"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/multifactor-ranking-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/multifactor-ranking-1.2.0-example.json",
     "inputs": [{"path":"policy.missingPolicy","label":"What happens when a value is missing","kind":"status"}],
     "outputs": [{"path":"ranking[0].id","label":"First security","kind":"text"}],
     "origin": {"at":"scope"}

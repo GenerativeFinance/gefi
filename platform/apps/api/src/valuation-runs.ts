@@ -101,6 +101,24 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M67 ranks supplied companies by supplied figures. A place is no probability, and the comparison with later returns covers one date.
+const companyRankingRequest = z.looseObject({ asOfDate: z.string(), universe: z.array(z.looseObject({ id: z.string() })), observations: z.array(z.looseObject({ securityId: z.string(), factor: z.string(), publishedDate: z.string(), sourceId: z.string() })),
+  evaluation: z.looseObject({ forwardReturns: z.record(z.string(), z.string()), buckets: z.number() }).nullable() });
+const companyRanking = z.looseObject({ model: z.literal("GF-M67"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), probabilityInterpretation: z.literal("none"), permittedUse: z.literal("research_screen_only"),
+  asOfDate: z.string(), rankedOrder: z.array(z.string()), excluded: z.array(z.looseObject({ id: z.string(), reason: z.string() })), coverage: z.looseObject({ ranked: z.number() }),
+  ranking: z.array(z.looseObject({ id: z.string(), rank: z.number(), score: z.string(), contributions: z.record(z.string(), z.string()), sources: z.record(z.string(), z.string()) })).min(2),
+  evaluation: z.looseObject({ outcomeCoverage: z.number(), withoutOutcome: z.array(z.string()), quantiles: z.discriminatedUnion("status", [
+    z.strictObject({ status: z.literal("withheld_equal_scores_across_buckets") }), z.looseObject({ status: z.literal("computed"), bucketSizes: z.array(z.number()) })]) }).nullable() });
+// GF-M52 follows a paper portfolio on supplied returns. It buys names behind their group, sells names ahead of it, and sends no order.
+const reversalRule = z.object({ lookbackDates: z.number(), holdingDates: z.number() });
+const groupReversalRequest = z.looseObject({ panel: z.array(z.object({ date: z.string(), assets: z.array(z.looseObject({ id: z.string(), status: z.string(), borrowable: z.boolean() })) })).min(3),
+  lookbackDates: z.number(), holdingDates: z.number(), signalToTradeLagDates: z.number(), halfLife: z.looseObject({}).nullable(),
+  walkForward: z.object({ candidates: z.array(reversalRule), folds: z.array(z.object({ id: z.string(), trainEndIndex: z.number(), testEndIndex: z.number() })) }).nullable() });
+const groupReversal = z.looseObject({ model: z.literal("GF-M52"), modelVersion: z.string(), computationStatus: z.literal("computed"), output: z.literal("research_simulation_no_orders"),
+  rebalances: z.array(z.looseObject({ formationDate: z.string(), tradeDate: z.string(), weights: z.record(z.string(), z.string()) })),
+  dated: z.array(z.looseObject({ date: z.string(), netReturn: z.string(), researchEquity: z.string(), notTraded: z.array(z.string()), notBorrowable: z.array(z.string()) })).min(1),
+  strategy: z.looseObject({ netReturn: z.string() }), halfLife: z.looseObject({ status: z.string() }),
+  walkForward: z.looseObject({ status: z.string(), folds: z.array(z.looseObject({ id: z.string(), selected: reversalRule, trainEnd: z.string(), testEnd: z.string() })).optional() }) });
 // GF-M54 checks supplied signals against turning points in supplied prices. It predicts nothing, and a result needs training days that share nothing with a test day.
 const turningPeriod = { id: z.string(), role: z.enum(["train", "test"]), start: z.number(), end: z.number() };
 const turningSignalsRequest = z.looseObject({ prices: z.array(z.string()), event: z.object({ minimumMove: z.string(), priorBars: z.number(), horizonBars: z.number() }), partitions: z.array(z.object(turningPeriod)),
@@ -312,6 +330,56 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "multifactor-ranking-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = companyRanking.parse(output), request = companyRankingRequest.parse(input), { ranking, excluded, evaluation } = result, names = ranking.map(({ id }) => id);
+    const below = (left: number, right: number) => left < right, scores = ranking.map(({ score }) => Number(score));
+    if (result.modelVersion !== tag || result.asOfDate !== request.asOfDate || !isDeepStrictEqual(result.rankedOrder, names) || result.coverage.ranked !== names.length
+        || !isDeepStrictEqual([...names, ...excluded.map(({ id }) => id)].sort(), request.universe.map(({ id }) => id).sort())
+        // Equal scores share a place, and a place counts the companies with a higher score.
+        || ranking.some(({ rank }, index) => rank !== 1 + scores.filter(score => below(scores[index]!, score)).length)
+        || ranking.some(({ contributions }, index) => Math.abs(Object.values(contributions).reduce((sum, part) => sum + Number(part), 0) - scores[index]!) > 1e-10)
+        // Every used report belongs to the company and the factor, and was published by the date of the ranking.
+        || ranking.some(({ id, contributions, sources }) => !isDeepStrictEqual(Object.keys(sources).sort(), Object.keys(contributions).sort()) || Object.entries(sources).some(([factor, source]) =>
+          !request.observations.some(report => report.securityId === id && report.factor === factor && report.sourceId === source && report.publishedDate <= request.asOfDate)))
+        || (evaluation === null) !== (request.evaluation === null)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (evaluation !== null) {
+      const withReturn = names.filter(id => Object.hasOwn(request.evaluation!.forwardReturns, id));
+      if (evaluation.outcomeCoverage !== withReturn.length || !isDeepStrictEqual(evaluation.withoutOutcome, names.filter(id => !withReturn.includes(id)).sort())
+          || (evaluation.quantiles.status === "computed" && (evaluation.quantiles.bucketSizes.length !== request.evaluation!.buckets || evaluation.quantiles.bucketSizes.reduce((sum, size) => sum + size, 0) !== withReturn.length))) {
+        throw new Error("valuation_output_identity_mismatch");
+      }
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "cross-sectional-reversion-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = groupReversal.parse(output), request = groupReversalRequest.parse(input), { panel, lookbackDates: back, holdingDates: hold, signalToTradeLagDates: lag, walkForward: wanted } = request;
+    const dates = panel.map(({ date }) => date), assetOn = (day: number, id: string) => panel[day]!.assets.find(asset => asset.id === id);
+    const near = (left: number, right: number) => Math.abs(left - right) <= 1e-9 * Math.max(1, Math.abs(left), Math.abs(right)), sum = (values: string[]) => values.reduce((total, value) => total + Number(value), 0);
+    const formedOn = dates.map((_, day) => day).filter(day => day >= back && (day - back) % hold === 0 && day + lag < dates.length - 1);
+    if (result.modelVersion !== tag || !isDeepStrictEqual(result.dated.map(({ date }) => date), dates.slice(1))
+        || !isDeepStrictEqual(result.rebalances.map(({ formationDate, tradeDate }) => [formationDate, tradeDate]), formedOn.map(day => [dates[day], dates[day + lag]]))
+        // Both sides of a portfolio are equal, and only a name that can be borrowed is sold short.
+        || result.rebalances.some(({ weights }, index) => Object.keys(weights).length > 0 && (!near(sum(Object.values(weights)), 0) || !near(Object.values(weights).reduce((total, value) => total + Math.abs(Number(value)), 0), 1)
+          || Object.entries(weights).some(([id, weight]) => Number(weight) < 0 && assetOn(formedOn[index]!, id)?.borrowable !== true)))
+        // The trades of a row happen at the close of the day before it.
+        || result.dated.some(({ notBorrowable, notTraded }, day) => notBorrowable.some(id => assetOn(day, id)?.borrowable !== false) || notTraded.some(id => assetOn(day, id)?.status === "active"))
+        || result.dated.some(({ researchEquity, netReturn }, day) => !near(Number(researchEquity), (day ? Number(result.dated[day - 1]!.researchEquity) : 1) * (1 + Number(netReturn))))
+        || !near(Number(result.dated.at(-1)!.researchEquity) - 1, Number(result.strategy.netReturn))
+        || (result.halfLife.status === "not_requested") !== (request.halfLife === null)
+        || !isDeepStrictEqual(result.walkForward.folds?.map(({ id, trainEnd, testEnd }) => [id, trainEnd, testEnd]), wanted?.folds.map(({ id, trainEndIndex, testEndIndex }) => [id, dates[trainEndIndex], dates[testEndIndex]]))
+        || result.walkForward.folds?.some(({ selected }) => !wanted!.candidates.some(rule => isDeepStrictEqual(rule, selected)))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // Without a portfolio the result is zero because nothing was held.
+    if (result.rebalances.every(({ weights }) => Object.keys(weights).length === 0)) return { status: "inconclusive", reason: "no_portfolio_was_formed" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "reversal-detector-1_2_0") {
     const refusal = proofRefusal.safeParse(output);
