@@ -73,3 +73,7 @@ No TypeScript/UI integration is included.
 Known gap, listed in the declaration: the split check does not compare `claimId` or time. One claim whose images carry different claimant ids can be in both partitions, and the split is still reported as clean.
 
 No study has measured this entry. The registered claim-image study failed and measured `claim-anomaly-1.0.0`.
+
+### Corrected version 1.1.0
+
+`gefi_quant/claim_score_eval_110.py` calls 1.0.0 unchanged and also compares claim ids across the split. A claim in both training and test data is now leakage: it is listed in `splitCheck.sharedClaimIds` and no metrics are published. Version 1.0.0 called such a split clean when the records named different claimants.
