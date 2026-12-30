@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "multifactor-ranking-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-multifactor-ranking-engine", module: "multifactor_ranking_120", entry: "multifactor_ranking", tag: "multifactor-ranking-1.2.0",
+    declarationDigest: "131c354c478951fc17ceb2b4e9a94c740c5ae995d29b08315723e159649865ca",
+    dependencies: ["directional_common", "multifactor_ranking_110", "ranking_eval", "reference_common"],
+  },
   "cross-sectional-reversion-1_2_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-cross-sectional-mean-reversion", module: "cross_sectional_reversion_120", entry: "cross_sectional_reversion", tag: "cross-sectional-reversion-1.2.0",
@@ -472,6 +478,9 @@ const moduleHashes: Record<string, string> = {
   cross_sectional_reversion_110: "a2dd3603180899efda49327958a8494f3678527a383f4dc605cb31d0f0bf6808",
   position_accounting: "feb9fbc276c1748263f3ffec0826820c388c84d7b5f9104de59e9f86cbc55a90",
   cross_sectional_reversion_120: "ed1852d3e6f9c47cc3770978cd493ea2feb582f3c915883df633d19389bee83e",
+  multifactor_ranking_110: "7790153251525f01a6d1a65d63e68835d1d0e32797a79e6598ea484014f0847d",
+  ranking_eval: "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7",
+  multifactor_ranking_120: "f81679c804deb860a4d8a2bbb9a71e02eb7cfcd985bb47cb2c3cab78bca00267",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

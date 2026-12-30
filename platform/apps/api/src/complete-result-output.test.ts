@@ -793,3 +793,55 @@ describe("output rule of cross-sectional-reversion-1.2.0 (#164)", () => {
     expect(() => check(chosen, change)).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of multifactor-ranking-1.2.0 (#179)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/multifactor-ranking-120-2026-12-29-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("multifactor-ranking-1_2_0", "multifactor-ranking-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "inside_sectors_with_a_missing_factor", { ranking, rankedOrder } = recorded(usual).observed, compared = "equal_scores_inside_a_bucket", { evaluation } = recorded(compared).observed;
+  const first = (change: Record<string, unknown>) => ({ ranking: [{ ...ranking[0], ...change }, ...ranking.slice(1)] });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["equal_scores_from_different_values", "passed", "valuation_output_recorded"],
+    ["companies_that_cannot_be_ranked", "passed", "valuation_output_recorded"],
+    ["equal_scores_across_the_buckets", "passed", "valuation_output_recorded"],
+    ["a_company_without_an_outcome", "passed", "valuation_output_recorded"],
+    [compared, "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "multifactor-ranking-1.1.0" }],
+    ["another date", { asOfDate: "2027-03-02" }],
+    ["a company that is left out without a word", { ranking: ranking.slice(0, 3), rankedOrder: rankedOrder.slice(0, 3), coverage: { ranked: 3 } }],
+    ["another order", { rankedOrder: [...rankedOrder].reverse() }],
+    ["a wrong place", first({ rank: 2 })],
+    ["a score that is not the sum of its parts", first({ score: "0.600000000000" })],
+    ["a report of another company", first({ sources: { value: "report-A-value", debt: "report-C-debt" } })],
+    ["a part without a report", first({ sources: { value: "report-C-value" } })],
+    ["a comparison that nobody asked for", { evaluation }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a report that was published after the date of the ranking", () => {
+    const { observations } = recorded(usual).input;
+    expect(() => check(usual, {}, { observations: observations.map((report: object) => ({ ...report, publishedDate: "2027-03-02" })) })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses different places for equal scores", () => {
+    const tied = recorded(compared).observed.ranking;
+    expect(() => check(compared, { ranking: tied.map((row: object, index: number) => ({ ...row, rank: index + 1 })) })).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it.each([
+    ["a return that is missing without a word", { evaluation: { ...evaluation, outcomeCoverage: 3 } }],
+    ["another number of buckets", { evaluation: { ...evaluation, quantiles: { ...evaluation.quantiles, bucketSizes: [2, 1, 1] } } }],
+    ["no comparison at all", { evaluation: null }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(compared, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});

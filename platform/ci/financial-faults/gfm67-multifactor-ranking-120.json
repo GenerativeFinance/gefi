@@ -1,0 +1,294 @@
+{
+  "model": "GF-M67",
+  "module": "gefi_quant/multifactor_ranking_120.py",
+  "producerVersion": "multifactor-ranking-1.2.0",
+  "note": "Rules of this version. The ranks and the rank correlation are in ranking_eval.py.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "multifactor_ranking_120.py",
+      "old": "VERSION = 'multifactor-ranking-1.2.0'",
+      "new": "VERSION = 'multifactor-ranking-1.2.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "full-digits",
+      "rule": "equal reported scores share a rank",
+      "file": "multifactor_ranking_120.py",
+      "old": "scores[name] = Fraction(dec(sum(parts[name].values())))",
+      "new": "scores[name] = sum(parts[name].values())",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_equal_scores_with_different_spreads"
+      ]
+    },
+    {
+      "id": "publication-first",
+      "rule": "the last period counts",
+      "file": "multifactor_ranking_120.py",
+      "old": "known[period, published] = value",
+      "new": "known[published, period] = value",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_the_date_of_a_report_that_is_just_young_enough",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "first-publication",
+      "rule": "the last publication of a period counts",
+      "file": "multifactor_ranking_120.py",
+      "old": "latest = {key: (max(known), known[max(known)])",
+      "new": "latest = {key: (max(known)[:1] and min(k for k in known if k[0] == max(known)[0]), known[min(k for k in known if k[0] == max(known)[0])])",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_a_report_on_the_date_of_the_ranking_is_seen",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "old-period-stands-in",
+      "rule": "an old last period gives no value",
+      "file": "multifactor_ranking_120.py",
+      "old": "        stale += (as_of - published).days > max_age\n",
+      "new": "        stale += (as_of - published).days > max_age\n        if (as_of - published).days > max_age:\n            continue\n",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_the_date_of_a_report_that_is_just_young_enough"
+      ]
+    },
+    {
+      "id": "too-old-is-used",
+      "rule": "an old report gives no value",
+      "file": "multifactor_ranking_120.py",
+      "old": "if (as_of - published).days <= max_age}",
+      "new": "if True}",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_the_date_of_a_report_that_is_just_young_enough"
+      ]
+    },
+    {
+      "id": "age-by-one",
+      "rule": "the largest age is allowed",
+      "file": "multifactor_ranking_120.py",
+      "old": "items() if (as_of - published).days <= max_age}",
+      "new": "items() if (as_of - published).days < max_age}",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_the_date_of_a_report_that_is_just_young_enough"
+      ]
+    },
+    {
+      "id": "duplicates-pass",
+      "rule": "equal dates are refused",
+      "file": "multifactor_ranking_120.py",
+      "old": "if (period, published) in known:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_the_order_of_every_list_has_no_meaning"
+      ]
+    },
+    {
+      "id": "sees-later-reports",
+      "rule": "later reports are not known",
+      "file": "multifactor_ranking_120.py",
+      "old": "if published > as_of:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "same-day-hidden",
+      "rule": "a report on the date is known",
+      "file": "multifactor_ranking_120.py",
+      "old": "if published > as_of:",
+      "new": "if published >= as_of:",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_a_report_on_the_date_of_the_ranking_is_seen"
+      ]
+    },
+    {
+      "id": "last-day-in-list",
+      "rule": "a company leaves the list on its last date",
+      "file": "multifactor_ranking_120.py",
+      "old": "start <= as_of < end",
+      "new": "start <= as_of <= end",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "no-cut",
+      "rule": "outliers are cut",
+      "file": "multifactor_ranking_120.py",
+      "old": "clipped = {k: min(max(v, low), high) for k, v in values.items()}",
+      "new": "clipped = dict(values)",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "lower-place",
+      "rule": "the place between two values counts",
+      "file": "multifactor_ranking_120.py",
+      "old": "return ordered[low] + (place - low) * (ordered[min(low + 1, len(ordered) - 1)] - ordered[low])",
+      "new": "return ordered[low]",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "sample-spread",
+      "rule": "the spread is that of all companies",
+      "file": "multifactor_ranking_120.py",
+      "old": "for v in clipped.values()) / len(clipped))",
+      "new": "for v in clipped.values()) / max(1, len(clipped) - 1))",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_equal_scores_with_different_spreads",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "direction",
+      "rule": "a lower value can be better",
+      "file": "multifactor_ranking_120.py",
+      "old": "factor['sign'] * v for name",
+      "new": "v for name",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "no-sectors",
+      "rule": "a company is compared inside its sector",
+      "file": "multifactor_ranking_120.py",
+      "old": "sector if policy['sectorNeutral'] else '__all__'",
+      "new": "'__all__'",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "weights-not-shared",
+      "rule": "missing weights are shared",
+      "file": "multifactor_ranking_120.py",
+      "old": "factors[f]['weight'] / total for f in available",
+      "new": "factors[f]['weight'] for f in available",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "missing-allowed",
+      "rule": "a missing factor can exclude",
+      "file": "multifactor_ranking_120.py",
+      "old": "needed = len(factors) if policy['missingPolicy'] == 'exclude_security' else 0",
+      "new": "needed = 0",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_missing_factor_can_exclude"
+      ]
+    },
+    {
+      "id": "coverage-ignored",
+      "rule": "the smallest number of factors counts",
+      "file": "multifactor_ranking_120.py",
+      "old": "needed = max(needed, integer(",
+      "new": "needed = max(needed, 0 * integer(",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds",
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_missing_factor_can_exclude"
+      ]
+    },
+    {
+      "id": "zero-weight",
+      "rule": "a company without weight is not ranked",
+      "file": "multifactor_ranking_120.py",
+      "old": "elif total == 0:",
+      "new": "elif total < 0:",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "tie-across",
+      "rule": "equal scores across buckets give no comparison",
+      "file": "multifactor_ranking_120.py",
+      "old": "if any(scores[names[end - 1]] == scores[names[end]] for end in ends[:-1]):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "tie-anywhere",
+      "rule": "equal scores inside a bucket do no harm",
+      "file": "multifactor_ranking_120.py",
+      "old": "if any(scores[names[end - 1]] == scores[names[end]] for end in ends[:-1]):",
+      "new": "if len(set(scores.values())) < len(scores):",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "extra-last",
+      "rule": "the first bucket is the larger one",
+      "file": "multifactor_ranking_120.py",
+      "old": "min(b + 1, extra)",
+      "new": "max(0, b + 1 - buckets + extra)",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_buckets_of_different_sizes"
+      ]
+    },
+    {
+      "id": "negative-cost",
+      "rule": "a cost is not negative",
+      "file": "multifactor_ranking_120.py",
+      "old": "if cost < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "cost-added",
+      "rule": "a cost lowers the result",
+      "file": "multifactor_ranking_120.py",
+      "old": "means[0] - means[-1] - cost",
+      "new": "means[0] - means[-1] + cost",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "outcome-same-day",
+      "rule": "returns start after the date",
+      "file": "multifactor_ranking_120.py",
+      "old": "'evaluation.outcomeStartDate') <= as_of",
+      "new": "'evaluation.outcomeStartDate') < as_of",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_refusals"
+      ]
+    },
+    {
+      "id": "silent-gaps",
+      "rule": "a company without a return is named",
+      "file": "multifactor_ranking_120.py",
+      "old": "sorted(scores.keys() - returns.keys())",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "mean-of-rounded-group",
+      "rule": "the mean of a sector is over its companies",
+      "file": "multifactor_ranking_120.py",
+      "old": "for name in members) / len(members)) for sector",
+      "new": "for name in members) / len(names)) for sector",
+      "expectedFailingTests": [
+        "test_multifactor_ranking_120.MultifactorRanking120.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}

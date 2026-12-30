@@ -101,6 +101,14 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M67 ranks supplied companies by supplied figures. A place is no probability, and the comparison with later returns covers one date.
+const companyRankingRequest = z.looseObject({ asOfDate: z.string(), universe: z.array(z.looseObject({ id: z.string() })), observations: z.array(z.looseObject({ securityId: z.string(), factor: z.string(), publishedDate: z.string(), sourceId: z.string() })),
+  evaluation: z.looseObject({ forwardReturns: z.record(z.string(), z.string()), buckets: z.number() }).nullable() });
+const companyRanking = z.looseObject({ model: z.literal("GF-M67"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), probabilityInterpretation: z.literal("none"), permittedUse: z.literal("research_screen_only"),
+  asOfDate: z.string(), rankedOrder: z.array(z.string()), excluded: z.array(z.looseObject({ id: z.string(), reason: z.string() })), coverage: z.looseObject({ ranked: z.number() }),
+  ranking: z.array(z.looseObject({ id: z.string(), rank: z.number(), score: z.string(), contributions: z.record(z.string(), z.string()), sources: z.record(z.string(), z.string()) })).min(2),
+  evaluation: z.looseObject({ outcomeCoverage: z.number(), withoutOutcome: z.array(z.string()), quantiles: z.discriminatedUnion("status", [
+    z.strictObject({ status: z.literal("withheld_equal_scores_across_buckets") }), z.looseObject({ status: z.literal("computed"), bucketSizes: z.array(z.number()) })]) }).nullable() });
 // GF-M52 follows a paper portfolio on supplied returns. It buys names behind their group, sells names ahead of it, and sends no order.
 const reversalRule = z.object({ lookbackDates: z.number(), holdingDates: z.number() });
 const groupReversalRequest = z.looseObject({ panel: z.array(z.object({ date: z.string(), assets: z.array(z.looseObject({ id: z.string(), status: z.string(), borrowable: z.boolean() })) })).min(3),
@@ -322,6 +330,31 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "multifactor-ranking-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = companyRanking.parse(output), request = companyRankingRequest.parse(input), { ranking, excluded, evaluation } = result, names = ranking.map(({ id }) => id);
+    const below = (left: number, right: number) => left < right, scores = ranking.map(({ score }) => Number(score));
+    if (result.modelVersion !== tag || result.asOfDate !== request.asOfDate || !isDeepStrictEqual(result.rankedOrder, names) || result.coverage.ranked !== names.length
+        || !isDeepStrictEqual([...names, ...excluded.map(({ id }) => id)].sort(), request.universe.map(({ id }) => id).sort())
+        // Equal scores share a place, and a place counts the companies with a higher score.
+        || ranking.some(({ rank }, index) => rank !== 1 + scores.filter(score => below(scores[index]!, score)).length)
+        || ranking.some(({ contributions }, index) => Math.abs(Object.values(contributions).reduce((sum, part) => sum + Number(part), 0) - scores[index]!) > 1e-10)
+        // Every used report belongs to the company and the factor, and was published by the date of the ranking.
+        || ranking.some(({ id, contributions, sources }) => !isDeepStrictEqual(Object.keys(sources).sort(), Object.keys(contributions).sort()) || Object.entries(sources).some(([factor, source]) =>
+          !request.observations.some(report => report.securityId === id && report.factor === factor && report.sourceId === source && report.publishedDate <= request.asOfDate)))
+        || (evaluation === null) !== (request.evaluation === null)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (evaluation !== null) {
+      const withReturn = names.filter(id => Object.hasOwn(request.evaluation!.forwardReturns, id));
+      if (evaluation.outcomeCoverage !== withReturn.length || !isDeepStrictEqual(evaluation.withoutOutcome, names.filter(id => !withReturn.includes(id)).sort())
+          || (evaluation.quantiles.status === "computed" && (evaluation.quantiles.bucketSizes.length !== request.evaluation!.buckets || evaluation.quantiles.bucketSizes.reduce((sum, size) => sum + size, 0) !== withReturn.length))) {
+        throw new Error("valuation_output_identity_mismatch");
+      }
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "cross-sectional-reversion-1_2_0") {
     const refusal = proofRefusal.safeParse(output);

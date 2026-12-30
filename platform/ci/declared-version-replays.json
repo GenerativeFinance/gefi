@@ -808,6 +808,13 @@
    "test": "evaluation/tests/test_multifactor_ranking_equal_values.py::DeclarationTests.test_pins_and_example"
   },
   {
+   "version": "multifactor-ranking-1.2.0",
+   "entry": "gefi_quant.multifactor_ranking_120.multifactor_ranking",
+   "evidence": "services/quant-engine/tests/reference_studies/multifactor-ranking-120-2026-12-29-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_multifactor_ranking_120_declaration.py::MultifactorRanking120Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "pairs-financing-ledger-1.0.0",
    "entry": "gefi_quant.pairs_financing.pairs_financing",
    "evidence": "services/quant-engine/declarations/pairs-financing-ledger-1.0.0-example.json",
