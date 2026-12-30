@@ -1,0 +1,123 @@
+{
+  "model": "GF-M09",
+  "module": "gefi_quant/vendor_risk_120.py",
+  "producerVersion": "vendor-risk-1.2.0",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "vendor_risk_120.py",
+      "old": "VERSION = \"vendor-risk-1.2.0\"",
+      "new": "VERSION = \"vendor-risk-1.2.0\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "no-usable-name",
+      "rule": "names without a usable letter are not equal to each other",
+      "file": "vendor_risk_120.py",
+      "old": "(\"k\" + key if key else \"v\" + vid)",
+      "new": "(\"k\" + key)",
+      "expectedFailingTests": [
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_every_hand_check_holds",
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    },
+    {
+      "id": "country",
+      "rule": "equal names in two countries are two vendors",
+      "file": "vendor_risk_120.py",
+      "old": "usable[vid] = {**v, \"legalName\": name,",
+      "new": "usable[vid] = {**v, \"country\": \"US\", \"legalName\": name,",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.VendorRisk.test_a_vendor_without_any_other_action_is_reviewed_and_not_only_monitored",
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_equal_names_are_paired_whatever_signs_they_use",
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_every_hand_check_holds",
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    },
+    {
+      "id": "empty-tax-number",
+      "rule": "a tax number without letters or digits is no number",
+      "file": "vendor_risk_120.py",
+      "old": "v[\"taxId\"] if re.search(\"[A-Za-z0-9]\", v[\"taxId\"] or \"\") else None",
+      "new": "v[\"taxId\"]",
+      "expectedFailingTests": [
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "coded-name-shown",
+      "rule": "the answer shows the normalized name",
+      "file": "vendor_risk_120.py",
+      "old": "if g[\"matchedOn\"] == \"nameCountry\" else g[\"normalizedKey\"]}",
+      "new": "if False else g[\"normalizedKey\"]}",
+      "expectedFailingTests": [
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_every_hand_check_holds",
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    },
+    {
+      "id": "order-of-groups",
+      "rule": "the groups come in one order",
+      "file": "vendor_risk_120.py",
+      "old": "return sorted(groups, key=lambda g: (g[\"matchedOn\"], g[\"normalizedKey\"]))",
+      "new": "return sorted(groups, key=lambda g: (g[\"matchedOn\"], g[\"normalizedKey\"]), reverse=True)",
+      "expectedFailingTests": [
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    },
+    {
+      "id": "no-review",
+      "rule": "a possible duplicate is reviewed",
+      "file": "vendor_risk_120.py",
+      "old": "actions += [\"identity_review\"] if row[\"vendorId\"] in members else []",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.VendorRisk.test_a_vendor_without_any_other_action_is_reviewed_and_not_only_monitored",
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_every_hand_check_holds",
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    },
+    {
+      "id": "old-review-kept",
+      "rule": "only the groups of this version ask for a review",
+      "file": "vendor_risk_120.py",
+      "old": "if a not in (\"identity_review\", \"monitor\")]",
+      "new": "if a not in (\"monitor\",)]",
+      "expectedFailingTests": [
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    },
+    {
+      "id": "monitor-with-actions",
+      "rule": "a vendor with an action is not only monitored",
+      "file": "vendor_risk_120.py",
+      "old": "if a not in (\"identity_review\", \"monitor\")]",
+      "new": "if a not in (\"identity_review\",)]",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.VendorRisk.test_a_vendor_without_any_other_action_is_reviewed_and_not_only_monitored"
+      ]
+    },
+    {
+      "id": "queue",
+      "rule": "the queue holds every vendor with an action",
+      "file": "vendor_risk_120.py",
+      "old": "if r[\"actions\"] != [\"monitor\"]]",
+      "new": "if \"identity_review\" in r[\"actions\"]]",
+      "expectedFailingTests": [
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    },
+    {
+      "id": "old-rules",
+      "rule": "the rules in the answer are those of this version",
+      "file": "vendor_risk_120.py",
+      "old": "\"rules\": dict(RULES_1_2)",
+      "new": "\"rules\": dict(RULES_1_1)",
+      "expectedFailingTests": [
+        "test_vendor_risk_120_hand_study.VendorRiskHandStudy.test_plain_names_give_the_answer_of_1_1_0"
+      ]
+    }
+  ]
+}

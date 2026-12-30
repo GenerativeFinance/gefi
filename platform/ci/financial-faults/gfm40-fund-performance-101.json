@@ -1,0 +1,99 @@
+{
+  "model": "GF-M40",
+  "module": "gefi_quant/fund_performance_101.py",
+  "producerVersion": "fund-performance-1.0.1",
+  "note": "Rules of this file. The rules of the versions it calls have their own lists.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "fund_performance_101.py",
+      "old": "result[\"modelVersion\"] = \"fund-performance-1.0.1\"",
+      "new": "result[\"modelVersion\"] = \"fund-performance-1.0.1\"",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "worse-end",
+      "rule": "the end of the bracket with the smaller remainder is taken",
+      "file": "fund_performance_101.py",
+      "old": "rate, npv = min(candidates",
+      "new": "rate, npv = max(candidates",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.DecimalFundRate.test_exported_decimal_reprices_inside_its_bracket",
+        "test_runnable_version_limits.FundPerformance.test_a_rate_that_misses_the_tolerance_is_not_given"
+      ]
+    },
+    {
+      "id": "signed-remainder",
+      "rule": "the size of the remainder decides, not its sign",
+      "file": "fund_performance_101.py",
+      "old": "key=lambda candidate: abs(candidate[1])",
+      "new": "key=lambda candidate: candidate[1]",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.DecimalFundRate.test_exported_decimal_reprices_inside_its_bracket",
+        "test_runnable_version_limits.FundPerformance.test_a_rate_that_misses_the_tolerance_is_not_given"
+      ]
+    },
+    {
+      "id": "no-tolerance",
+      "rule": "a rate that misses the tolerance is not given",
+      "file": "fund_performance_101.py",
+      "old": "if abs(npv) > Decimal(irr[\"npvAbsoluteToleranceMinor\"]):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundPerformance.test_a_rate_that_misses_the_tolerance_is_not_given"
+      ]
+    },
+    {
+      "id": "one-sided-tolerance",
+      "rule": "a remainder below zero counts too",
+      "file": "fund_performance_101.py",
+      "old": "if abs(npv) > Decimal(irr[\"npvAbsoluteToleranceMinor\"]):",
+      "new": "if npv > Decimal(irr[\"npvAbsoluteToleranceMinor\"]):",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundPerformance.test_a_rate_that_misses_the_tolerance_is_not_given"
+      ]
+    },
+    {
+      "id": "at-the-tolerance",
+      "rule": "a remainder equal to the tolerance passes",
+      "file": "fund_performance_101.py",
+      "old": "if abs(npv) > Decimal(irr[\"npvAbsoluteToleranceMinor\"]):",
+      "new": "if abs(npv) >= Decimal(irr[\"npvAbsoluteToleranceMinor\"]):",
+      "expectedFailingTests": [
+        "test_runnable_version_limits.FundPerformance.test_a_rate_that_misses_the_tolerance_is_not_given"
+      ]
+    },
+    {
+      "id": "leap-year-base",
+      "rule": "a year has 365 days",
+      "file": "fund_performance_101.py",
+      "old": ".days) / 365",
+      "new": ".days) / 366",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.DecimalFundRate.test_exported_decimal_reprices_inside_its_bracket",
+        "test_runnable_version_limits.FundPerformance.test_a_rate_that_misses_the_tolerance_is_not_given"
+      ]
+    },
+    {
+      "id": "gross-only",
+      "rule": "the net return is corrected as well",
+      "file": "fund_performance_101.py",
+      "old": "for name in (\"gross\", \"net\"):",
+      "new": "for name in (\"gross\",):",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.DecimalFundRate.test_exported_decimal_reprices_inside_its_bracket"
+      ]
+    },
+    {
+      "id": "other-statuses",
+      "rule": "a rate is computed only where one root was found",
+      "file": "fund_performance_101.py",
+      "old": "if irr[\"status\"] != \"unique\":",
+      "new": "if irr[\"status\"] == \"no such status\":",
+      "expectedFailingTests": [
+        "test_model_boundary_successors.DecimalFundRate.test_non_rate_fields_and_unavailable_irr_cases_are_preserved"
+      ]
+    }
+  ]
+}
