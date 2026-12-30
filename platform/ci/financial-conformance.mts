@@ -12,6 +12,7 @@ import { experimentCoverage } from "./experiment-coverage.mts";
 import { checkWallClockDeclaration, GFM_REPLAY_WALL_CLOCK_ENFORCED, replayGfmExperiments } from "./gfm-replay.mts";
 import { fileSha256, gfmManifestV2, summarizeManifestV2, type GfmProtocol } from "./gfm-manifest-v2.mts";
 import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity, reportDetailSummary } from "./gfm-experiment-admission.mts";
+import { eachExperiment } from "./gfm-experiment-order.mts";
 import { checkModelDeclarations } from "./model-declarations.mts";
 import { checkModelEvidenceRegister } from "./model-evidence-register.mts";
 import { environmentIdentity, sourceIdentity } from "./financial-identity.mts";
@@ -80,12 +81,12 @@ function command(program: string, args: string[], env = pythonEnv, timeout = 120
   return result.stdout.trim();
 }
 /**
- * Runs each GF-M experiment under its newest protocol version (#1835) as its own command, four at a time. The time limit
+ * Runs each GF-M experiment under its newest protocol version (#1835) as its own command, in the order of eachExperiment. The time limit
  * of a command holds for one experiment, as its plan registers it, and not for the whole catalogue. The first failure
  * stops the lane, and the log names the experiment.
  */
 async function runExperiments(reports: string) {
-  const waiting = loadProtocols(join(root, "evaluation/gfm_protocols")).map(({ protocol }) => protocol.experimentId);
+  const ids = loadProtocols(join(root, "evaluation/gfm_protocols")).map(({ protocol }) => protocol.experimentId);
   const runOne = (experimentId: string) => new Promise<void>((resolve, reject) => {
     execFile(python, [join(root, "evaluation/gfm_protocol_versions.py"), reports, experimentId], { cwd: root, env: pythonEnv, timeout: 120_000, maxBuffer: 4 * 1024 * 1024 },
       (error, stdout, stderr) => {
@@ -96,9 +97,7 @@ async function runExperiments(reports: string) {
         reject(failure);
       });
   });
-  await Promise.all(Array.from({ length: 4 }, async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift()) await runOne(next);
-  }));
+  await eachExperiment(ids, runOne);
 }
 
 /** The part `sys.argv[2]` of `sys.argv[3]`: whole test files, dealt out in turn by name. `total` counts the tests of all parts. */
@@ -211,8 +210,8 @@ async function run() {
   const vitestReport = join(output, "vitest.json");
   stage = "typescript-suite";
   try {
-    // The calc suite includes the independent Python reference run, whose own limit is 180 s.
-    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv }, 300_000);
+    // Without the calc test that runs the Python tests: the next stage runs those same tests. The TypeScript CI job keeps it.
+    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--exclude", "src/python-reference.test.ts", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv }, 300_000);
   } finally {
     if (existsSync(vitestReport)) {
       const ts = JSON.parse(readFileSync(vitestReport, "utf8"));
