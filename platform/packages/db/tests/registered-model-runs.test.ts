@@ -225,6 +225,13 @@ if (!database) {
         expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review", "no_section_could_be_read", "no_week_with_enough_coverage", "abstained_insufficient_data", "unavailable_no_resolved_bars", "no_company_could_be_ranked"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
+      // This engine stops with an error on a period without a date. The published schema says what is wrong, and where.
+      if (experiment === "GF-M43") {
+        const { input } = cases[0]!, periods = (input.periods as Input[]).map(({ startDate, ...rest }, index) => index === 1 ? rest : { startDate, ...rest });
+        const wrong = await (await run({ ...input, periods })).json();
+        expect(wrong).toMatchObject({ result: { wire: { status: "failed", reason: "valuation_input_invalid" } }, receipt: null });
+        expect(refusedPlace(wrong.result.limitations)).toBe("periods.1.startDate");
+      }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
       if (member.blocked) {
         const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;

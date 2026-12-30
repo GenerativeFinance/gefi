@@ -563,6 +563,10 @@ async function dataRequirement(tag: string, declaration: Buffer, declarationDige
   return record.dataRequirement;
 }
 
+/** The input schema as a check of shapes. Its conditions between fields are left out, because the reader does not know them: what this refuses, the schema refuses too. */
+const inputShape = (schema: unknown) => z.fromJSONSchema(JSON.parse(JSON.stringify(schema, (key, value: unknown) =>
+  ["if", "then", "else"].includes(key) ? undefined : value)) as Parameters<typeof z.fromJSONSchema>[0]);
+
 export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): Promise<ValuationProducers | undefined> {
   const python = env.GEFI_VALUATION_PYTHON;
   if (python === undefined) return;
@@ -598,6 +602,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     }));
     const requirement = await dataRequirement(spec.tag, declaration, spec.declarationDigest);
     const primary = entries.find(([name]) => name === spec.module)![1];
+    const shape = () => inputShape(producer.contract.inputSchema);
     const producer: ValuationProducer = {
       definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
       runtimeProfile: { interpreter: runtime.stdout.trim(), executableSha256: executableDigest, arch: process.arch, platform: process.platform, imageDigest: null },
@@ -627,7 +632,12 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           if (result.stopped) return { reason: `valuation_${result.stopped}_limit_reached`, exitCode: result.exitCode };
           if (result.exitCode !== 0) {
             const [code = "", named = "null"] = result.stderr.trim().split("\n");
-            if (result.exitCode !== 2 || !/^[A-Z_]{1,64}$/.test(code)) return { reason: "valuation_producer_execution_failed", exitCode: result.exitCode };
+            if (result.exitCode !== 2 || !/^[A-Z_]{1,64}$/.test(code)) {
+              // Some engines stop with an error on a missing field or a wrong shape. The published schema can then say where.
+              const wrong = shape().safeParse(input).error?.issues[0];
+              return wrong ? { reason: "valuation_input_invalid", exitCode: result.exitCode, place: inputPlace(producer.contract.inputSchema, wrong.path.join(".")) }
+                : { reason: "valuation_producer_execution_failed", exitCode: result.exitCode };
+            }
             return { reason: code, exitCode: result.exitCode, place: inputPlace(producer.contract.inputSchema, JSON.parse(named)) };
           }
           if (spec.module === "runway" && result.stderr !== "") {
