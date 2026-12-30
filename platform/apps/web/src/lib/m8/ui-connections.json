@@ -503,6 +503,14 @@
    "test": "fund-cash-reconciliation-browser-check.mjs"
   },
   {
+   "route": "/workspace/models",
+   "action": "Withdraw the approval of a model version, with a reason",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations",
+   "permission": "owner or admin; models:activate + evidence:read",
+   "source": "domain_model_activation_revocations",
+   "test": "model-approval-browser-check.mjs"
+  },
+  {
    "route": "/workspace/datasets",
    "action": "List datasets and snapshots",
    "call": "GET /v1/projects/:projectId/datasets/:datasetId?",
@@ -2208,21 +2216,24 @@
    "issue": 83,
    "pages": [
     "/reviews/record",
-    "/reviews/bundle"
+    "/reviews/bundle",
+    "/workspace/models"
    ],
-   "missing": "Withdraw the approval of a model version. The deployment pages show examples; a real deployment needs infrastructure.",
-   "waitsFor": "can be built now",
-   "detail": "after #2200, which changes the same page"
+   "missing": "The deployment pages show examples.",
+   "waitsFor": "infrastructure",
+   "detail": "a real deployment to approve, retire and roll back"
   },
   {
    "issue": 85,
    "pages": [
     "/data/uploads",
+    "/data/setup",
+    "/data/cash-plan",
     "/workspace/datasets"
    ],
-   "missing": "Allow an accepted file for a cash model. /data/rights is a preview in the browser.",
-   "waitsFor": "an open pull request",
-   "detail": "#2252. #2240 has the same work and shows as merged, but into another branch"
+   "missing": "Nothing was found missing for synthetic files. /data/rights is still a preview in the browser.",
+   "waitsFor": "a person or reviewer",
+   "detail": "a check of the four criteria of the issue"
   },
   {
    "issue": 90,
