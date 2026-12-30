@@ -12,7 +12,7 @@ EXIT_DATABASE_URL=postgres://<operator>@<host>/<database> \
 
 It records the cutoff on the organisation and in its audit history. A change that is already being written is finished first, so each one is either before the cutoff or refused. Repeating the command keeps the first cutoff.
 
-- **Refused after the cutoff** (`organization_frozen`): new projects, models, jobs, runs, dataset snapshots, federation rounds, proposed changes, payments, members, invitations and grants, and also dataset uploads, dated views, funding gaps, funding packages, reports and copies of them. The same holds for comparisons of ways to close a gap, a grant that is taken up for preparation, offers, claims and commitments of sponsored work, copies of award reports, requests for evidence, and a request or approval to use a file with a cash model. Temporary access cannot be asked for or approved. A changed role, a wider or longer grant and the return of a removed person or grant are refused too. Migration `0079` and, for later tables, `0080` to `0085` hold the list, and the database enforces it for every program.
+- **Refused after the cutoff** (`organization_frozen`): new projects, models, jobs, runs, dataset snapshots, federation rounds, proposed changes, payments, members, invitations and grants, and also dataset uploads, dated views, funding gaps, funding packages, reports and copies of them. The same holds for comparisons of ways to close a gap, a grant that is taken up for preparation, offers, claims and commitments of sponsored work, copies of award reports, requests for evidence, a request or approval to use a file with a cash model, runs on an approved model and new backtest inputs. Temporary access cannot be asked for or approved. A changed role, a wider or longer grant and the return of a removed person or grant are refused too. Migration `0079` and, for later tables, `0080` to `0085`, `0087` and `0088` hold the list, and the database enforces it for every program.
 - **Still possible:** reading, finishing or cancelling accepted work, recording a payment that was already started, revoking or ending access, withdrawing a report, pausing a report schedule, receipts, costs and reports of an award, finishing sponsored work, and the export.
 - **Not finished:** a proposed change that would create a model and was not applied before the cutoff.
 - **Not covered:** experiment plans, holdout studies, dataset registrations, versions of existing model definitions, other new entries in the control register, and questions about a result or an application.
@@ -41,7 +41,7 @@ If you add a table, add a line for it to `EXIT_TABLES`, with a `key` when it has
 
 | Part | Content |
 |---|---|
-| `exit.json` | Every table with its row count and digest, what was held back with the reason and another way to check it, and what was still open at the cutoff: jobs, reviews, model releases, holdout evaluations, grants, subscriptions, members and sessions |
+| `exit.json` | Every table with its row count and digest, what was held back with the reason and another way to check it, and what was still open at the cutoff: jobs, reviews, model releases, holdout evaluations, saved runs, grants, subscriptions, members and sessions |
 | `tables/` | The organisation's rows, one JSON object per line, written by PostgreSQL so that no number is rounded |
 | `read_exit_package.py` | A reader that needs only Python 3.10 |
 | `README.md` | How to check the package, and what is not in it |
@@ -56,7 +56,7 @@ Held back:
 
 ## What the reader checks
 
-Every file digest and row count, that every row with an organisation id has this one, the whole audit chain with the decisions it records, every run manifest and every result file. It then recalculates the monthly balances of each cash result from the stored inputs with its own code, and lists the results it could not recalculate.
+Every file digest and row count, that every row with an organisation id has this one, the whole audit chain with the decisions it records, every run manifest and every result file. It then recalculates the monthly balances of each cash result from the stored inputs with its own code, and lists the results it could not recalculate. Saved runs of approved definitions leave with their stored digests, but the reader does not check them.
 
 It cannot show that the package is complete, or who made it. Without the separate digest, it shows only that the package agrees with itself.
 

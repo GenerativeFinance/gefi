@@ -44,3 +44,20 @@ app cannot sign anyone in through the old API. Cookies from before the change co
 A row is never deleted. Only the revocation and the notice acknowledgement (#1293) can be set, each once; a trigger
 refuses any other change. Opening and ending a session through the API writes `browser_session.created` and
 `browser_session.revoked` audit events. A revocation made by the database trigger is recorded on the row only.
+
+## The whole journey, checked locally (#2305)
+
+`scripts/session-journey-browser-check.mjs` signs in through the page, the callback and the sealed cookie. It injects no credential and
+intercepts no request. Its header gives the commands.
+
+| Part | In this check |
+| --- | --- |
+| Web app, relay, API in staging mode, identity relay, verifier worker, migrations, `gefi_app` role with row-level security | real |
+| Google, DNS, certificates | stand-ins on this computer; every other outbound call is refused and fails the check |
+| Clock | moved forward for the web app only, to let a pending sign-in run out |
+
+It covers an expired and a foreign callback, the wrong account and a second use of an invitation, a file that waits for a second person,
+access removed during a read, a session ended during an upload, sign-out, another person in the same browser, a turned-off account and a
+second organisation with the same names. The permission to send files for a data provider is given in SQL, because no page does that.
+
+The result is local. It says nothing about Google, Cloudflare or a deployment, and no hosted job runs it (#1230).

@@ -29,6 +29,7 @@ const PAGES: Record<string, string> = {
   "/workspace/runs": "Run record",
   "/workspace/access/project": "Project access",
   "/workspace/access/people": "Organisation people",
+  "/workspace/backtests": "Project backtests",
   "/workspace/jobs": "Project jobs",
   "/workspace/datasets": "Run with a dataset",
   "/workspace/personal": "My workspace",
@@ -43,6 +44,9 @@ const SERVICE_AXES: Axis[] = [
   { icon: "shield", label: "Verification", value: "Access checked per page" },
   { icon: "flag", label: "Environment", value: "Owner API · deployment not asserted" },
 ];
+
+const BACKTESTS = "/workspace/backtests";
+const BACKTEST_AXES = SERVICE_AXES.map(axis => axis.label === "Compute" ? { ...axis, value: "Backtests on the owner API" } : axis);
 
 /**
  * My workspace has its own account and its own gate, which the page shows. An organisation session says nothing about it,
@@ -83,7 +87,7 @@ function ServiceShell({ pathname, label, children }: { pathname: string; label: 
     <ServiceSessionContext.Provider value={publish}>
       {reader}
       <Shell active={KEYS[pathname] ?? "projects"} serviceScope crumbs={personal ? [label] : ["Projects", label]} session={personal ? PERSONAL_HEADER : header}
-        role={!personal && header.identity === "Signed out" ? "Signed-out visitor" : personal ? "Yourself" : "Project member"} axes={personal ? PERSONAL_AXES : SERVICE_AXES}>{children}</Shell>
+        role={!personal && header.identity === "Signed out" ? "Signed-out visitor" : personal ? "Yourself" : "Project member"} axes={personal ? PERSONAL_AXES : pathname === BACKTESTS ? BACKTEST_AXES : SERVICE_AXES}>{children}</Shell>
     </ServiceSessionContext.Provider>
   );
 }

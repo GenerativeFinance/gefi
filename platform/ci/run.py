@@ -173,6 +173,14 @@ POSTGRES_FIXTURES = {
     "test-model-definitions.sh": {
         "postgres-model-definitions": "tests/model-definitions.test.ts",
     },
+    # #1542: saved runs on an approved definition, with the approval checked again as each one starts.
+    "test-approved-runs.sh": {
+        "postgres-approved-runs": "tests/approved-runs.test.ts",
+    },
+    # #1548: project backtests over HTTP: stored input, approval, saved attempts, comparison and a server crash.
+    "test-backtest-studies.sh": {
+        "postgres-backtest-studies": "tests/backtest-studies.test.ts",
+    },
     "test-project-evidence.sh": {
         "postgres-basel-project-policy": "tests/basel-project-policy.test.ts",
         "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
@@ -211,6 +219,27 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-backtest-studies": tuple(f"project backtests over HTTP {title}" for title in (
+        "previews, saves, approves, runs and reopens one study without calculating twice",
+        "a changed scope needs a new approval, and a caller cannot supply an input to a run",
+        "refuses unusable inputs with the model's reason and saves nothing",
+        "compares two builds on two feeds, shows the reversal and refuses what cannot be compared",
+        "a missing permission, another project and another tenant learn nothing",
+        "the database keeps inputs as stored and refuses a digest that is not theirs",
+        "a crashed server and a lost attempt change no saved result",
+    )),
+    "postgres-approved-runs": tuple(f"saved runs on approved definitions {title}" for title in (
+        "runs the real calculation once per request and saves what it was approved on",
+        "a caller cannot supply the approved request, another input or another version",
+        "a draft, rejected or withdrawn definition starts nothing, and a saved result says its approval is gone",
+        "a withdrawal under way when the run starts wins, even when it is made outside the application's lock",
+        "a withdrawal during the calculation stops the next one and marks the one that finishes",
+        "two deliveries of one request start one calculation, and a key cannot be reused for another",
+        "a result for another definition or input, or one that cannot be stored, is saved as a failure",
+        "a missing permission, another project and another tenant are refused alike",
+        "the database refuses an unapproved or unpinned run, a chosen approval and any rewrite",
+        "after a crash the lost attempt stays, and its retry needs an approval that still stands",
+    )),
     "postgres-model-definitions": tuple(f"saved model definitions on PostgreSQL {title}" for title in (
         "two editors saving from one version get one new version and a conflict that says what changed",
         "an approval covers its content, ends with a material change and returns with the approved content",
