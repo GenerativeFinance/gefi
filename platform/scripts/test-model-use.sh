@@ -30,6 +30,12 @@ server_options="-c listen_addresses='' -k $fixture -p 5432"
 export PGHOST="$fixture" PGPORT=5432 PGUSER=gefi
 export TEST_MODEL_USE_DATABASE_URL=postgresql:///postgres
 export TEST_MODEL_USE_HANDOFF="$fixture/handoff.json"
+# #2308: cash runs under the same register, in a database of their own.
+export TEST_CASH_MODEL_USE_DATABASE_URL=postgresql:///gefi_cash_model_use
+export TEST_CASH_MODEL_USE_HANDOFF="$fixture/cash-handoff.json"
+"$pg_bin/createdb" gefi_cash_model_use
 run_suite postgres-model-use tests/model-use.test.ts
+run_suite postgres-cash-model-use tests/cash-model-use.test.ts
 "$pg_bin/pg_ctl" -D "$fixture/data" -l "$fixture/postgres.log" -o "$server_options" -m fast -w restart
 run_suite postgres-model-use-restart tests/model-use-restart.test.ts
+run_suite postgres-cash-model-use-restart tests/cash-model-use-restart.test.ts
