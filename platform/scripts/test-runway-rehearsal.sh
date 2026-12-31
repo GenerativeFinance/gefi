@@ -37,5 +37,5 @@ TEST_RUNWAY_REHEARSAL_DATABASE_URL="$server/rehearsal_second" run_suite postgres
 "$pg_bin/createdb" rehearsal_restored
 "$pg_bin/pg_dump" -Fc rehearsal_first >"$fixture/first.dump"
 "$pg_bin/pg_restore" --exit-on-error -d rehearsal_restored "$fixture/first.dump"
-TEST_RUNWAY_REHEARSAL_PHASE=restored TEST_RUNWAY_REHEARSAL_DATABASE_URL="$server/rehearsal_restored" \
-  run_suite postgres-runway-rehearsal-restored tests/runway-rehearsal.test.ts
+TEST_RUNWAY_REHEARSAL_DATABASE_URL="$server/rehearsal_restored" \
+  run_suite postgres-runway-rehearsal-restored tests/runway-rehearsal-restored.test.ts

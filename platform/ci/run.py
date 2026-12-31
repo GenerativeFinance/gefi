@@ -207,7 +207,7 @@ POSTGRES_FIXTURES = {
     "test-runway-rehearsal.sh": {
         "postgres-runway-rehearsal-first": "tests/runway-rehearsal.test.ts",
         "postgres-runway-rehearsal-second": "tests/runway-rehearsal.test.ts",
-        "postgres-runway-rehearsal-restored": "tests/runway-rehearsal.test.ts",
+        "postgres-runway-rehearsal-restored": "tests/runway-rehearsal-restored.test.ts",
     },
     "test-assisted-records.sh": {
         "postgres-assisted-records": "tests/assisted-records.test.ts",
