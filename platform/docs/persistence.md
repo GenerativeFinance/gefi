@@ -99,6 +99,11 @@ A normal request loads all rows of its organisation. `readAs` in `packages/db/sr
 rows, in a read-only snapshot, and offers named reads for the rest. Reading any other table through it is an error, so a missing table
 cannot look like an empty one. The valuation run history uses it (#2307). The rights are checked on every request, as before.
 
+Routes whose service opens its own transactions (`opensOwnTransactions` in `authorization.ts`) use `readAs` for the first step, which only
+finds out who is asking (#2402). The service then loads the organisation's rows once instead of twice and checks the caller again. In the
+test with 2,000 stored runs, `GET /v1/questions` reads 2,084 rows (2.4 MB) instead of 4,152 (4.7 MB). Checking a proof
+(`/proofs/verify`) still needs the full first read.
+
 With 100,000 stored runs for each of two organisations, on one machine with synthetic data:
 
 | One page of 25 | `readAs` | Whole organisation |

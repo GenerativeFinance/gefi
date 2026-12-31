@@ -179,11 +179,6 @@ export function isValuationRunRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
 }
 
-/** The history of one model's stored valuation runs. It needs only the caller's own access rows (#2307). */
-export function isValuationHistoryRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
-}
-
 /** #1265: replay of one stored valuation run, and the read of that replay. Project replay grants decide the rest. */
 export function isValuationReplayRoute(method: string, path: string) {
   const replays = /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs\/[^/]+\/replays/;
@@ -400,4 +395,16 @@ export function privateBindingVerifier(binding: { fetch(request: Request): Promi
     }
     return response.json();
   };
+}
+
+/** Routes whose service opens its own transactions and checks the caller again inside them. */
+export function opensOwnTransactions(method: string, path: string) {
+  return isBacktestRoute(method, path) || isCashRoute(method, path) || isCashReviewRoute(method, path) || isModelActivationRoute(method, path) ||
+    isModelUseRoute(method, path) || isModelVersionRoute(method, path) || isEvidenceAdoptionRoute(method, path) ||
+    isJobObservationRoute(method, path) || spendRouteRoles(method, path) !== null || isProjectEvidenceRoute(method, path) ||
+    isValuationRunRoute(method, path) || isValuationReplayRoute(method, path) || isEvidenceReviewRoute(method, path) || isReportRoute(method, path) ||
+    isControlRoute(method, path) || isFundingRoute(method, path) || isQuestionRoute(method, path) || isScenarioComparisonRoute(method, path) ||
+    isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isDatasetSetupRoute(method, path) || isAuditExportRoute(method, path) ||
+    isJobRoute(method, path) || path.startsWith("/v1/generative/") || path.startsWith("/v1/governance/") || path.startsWith("/v1/billing/") ||
+    path === "/v1/entitlements";
 }

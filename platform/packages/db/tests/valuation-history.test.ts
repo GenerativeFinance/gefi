@@ -225,6 +225,20 @@ describe.skipIf(!url)("one page of the valuation history, as the restricted appl
     console.log(JSON.stringify({ attemptsPerOrganisation: bulk, seededMs: Math.round(seeded), figures }));
   }, 900_000);
 
+  // #2402: the first step of these routes only finds out who is asking. Their own transaction still reads what it needs.
+  it("identifies the caller of a route with its own transactions without the organisation's whole state", async () => {
+    for (const at of ["/v1/projects/main/model-registry", `/v1/projects/main/model-registry/${VERSION}`, "/v1/projects/main/jobs", "/v1/projects/second/model-registry", "/v1/projects/none/model-registry", "/v1/questions", "/v1/audit-exports"])
+      for (const person of ["analyst", "reader", "outsider", "nobody"]) await same(at, person);
+    const at = "/v1/questions", now = await spent(() => get(narrow, at)), before = await spent(() => get(old, at));
+    expect([now.value.status, before.value.status]).toEqual([200, 200]);
+    expect(now.rows).toBeLessThan(before.rows * 0.51); expect(now.bytes).toBeLessThan(before.bytes * 0.51);
+    // Someone who is not a member is turned away after their own access rows. No other row is read for them.
+    const stranger = await spent(() => get(narrow, at, "nobody"));
+    expect(stranger.value).toEqual({ status: 403, body: { error: "membership_required" } });
+    expect(stranger.rows).toBeLessThan(5);
+    const { value: _now, ...after } = now, { value: _before, ...earlier } = before; console.log(JSON.stringify({ identify: { after, before: earlier } }));
+  }, 120_000);
+
   it("refuses a page whose stored binding was changed, and only that page", async () => {
     const ids = (await pages(path(MODEL), 50)).ids, tamper = (runId: string, set: (sql: postgres.TransactionSql) => Promise<unknown>) => as(ORG, async sql => { await sql`set local session_replication_role = replica`; await set(sql); });
     const [last] = await admin`select manifest_id, id from domain_run_attempts where run_id = ${ids.at(-1)!} and parent_attempt_id is null`;
