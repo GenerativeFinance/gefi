@@ -68,11 +68,18 @@ try {
     assert.equal(await licence.locator("[role=group] button").count(), 0, "no action is offered that would be refused");
 
     // An earlier entitlement blocks a new trial (fixture ENT-DEMO-0012).
+    await outcome.evaluate((element) => {
+      window.licenceResults = [];
+      new MutationObserver(() => window.licenceResults.push(element.textContent)).observe(element, { childList: true, characterData: true, subtree: true });
+    });
     await choose("SME 12-month default classifier");
     assert.match(await text("licence-entitlement"), /^Expired Demo record ENT-DEMO-0012 ended Nov 30, 2026/);
     assert.equal(await licence.getByRole("button", { name: "Start 14-day demo trial" }).count(), 0);
     assert.match(await outcome.innerText(), /^This workspace already used a demo entitlement for MDL-0012 \(ENT-DEMO-0012, ended Nov 30, 2026\)\. A new trial is not offered; ask the publisher about terms\.$/);
     assert.equal(await licence.getAttribute("data-state"), "none");
+    const shown = await page.evaluate(() => window.licenceResults);
+    assert.ok(shown.length > 0);
+    assert.deepEqual(shown.filter((value) => /ENT-DEMO-0007/.test(value)), [], "the result of another model is never shown");
 
     // Licensed but not runnable: entitlement in force, execution still no.
     await choose("Atlas DCF valuation");

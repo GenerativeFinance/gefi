@@ -31,13 +31,14 @@ function Can({ label, allowed, reason, testId }: { label: string; allowed: boole
  * three separate answers, so an entitlement in force never reads as "it runs" or "money moved".
  */
 export function DemoLicence({ name, licence, onChange, newUseRestriction }: { name: string; licence: Licence; onChange: (next: Licence) => void; newUseRestriction: string | null }) {
-  const [message, setMessage] = useState<{ done: boolean; text: string } | null>(null);
+  const [latest, setMessage] = useState<{ modelId: string; done: boolean; text: string } | null>(null);
   const [focusTick, setFocusTick] = useState(0);
   const result = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (focusTick) result.current?.focus();
   }, [focusTick]);
-  // A message belongs to the version it was about.
+  // A message belongs to the version it was about. The effect runs after the first paint, so the display checks it too.
+  const message = latest?.modelId === licence.modelId ? latest : null;
   useEffect(() => setMessage(null), [licence.modelId]);
 
   const exec = executionState(licence);
@@ -48,13 +49,13 @@ export function DemoLicence({ name, licence, onChange, newUseRestriction }: { na
   const actions: LicenceAction[] = availableLicenceActions(licence).filter((a) => a !== "start_trial" || !blocked);
   const act = (action: LicenceAction) => {
     if (action === "start_trial" && newUseRestriction) {
-      setMessage({ done: false, text: newUseRestriction });
+      setMessage({ modelId: licence.modelId, done: false, text: newUseRestriction });
       setFocusTick((n) => n + 1);
       return;
     }
     const r = licenceAct(licence, action);
     onChange(r.licence);
-    setMessage({ done: r.done, text: r.message });
+    setMessage({ modelId: licence.modelId, done: r.done, text: r.message });
     setFocusTick((n) => n + 1);
   };
 

@@ -61,10 +61,8 @@ try {
         .getAttribute("aria-invalid"),
       "true",
     );
-    assert.equal(
-      await page.evaluate(() => document.activeElement?.id),
-      "draft-A-03",
-    );
+    // The page moves the focus one frame after the error text is there.
+    await page.waitForFunction(() => document.activeElement?.id === "draft-A-03");
     // Percentage entry: typed percentage points, shown as a percent, calculated as a fraction.
     const growthField = region.getByLabel(/Revenue growth · A-03/);
     for (const [text, reading] of [
