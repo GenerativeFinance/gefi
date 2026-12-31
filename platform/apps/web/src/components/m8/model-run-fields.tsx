@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { columnText, draftAt, emptyDraft, humanize, isColumn, readColumn, unitText, withDraft, type Draft, type FormNode, type Problem } from "@/lib/m8/model-run-form";
 import { readable, type Money } from "@/lib/m8/model-run";
+import { RowsText } from "./model-run-rows";
 
 export const fieldId = (path: string) => `run-input-${path.replace(/[^A-Za-z0-9]+/g, "-") || "all"}`;
 export const optionText = (value: string | number | null) => value === null ? "Not supplied" : typeof value === "string" && /^[a-z][a-z_]*$/.test(value) ? humanize(value) : String(value);
@@ -114,6 +115,7 @@ function ListField({ node, path, name, ...shared }: Shared & { node: Extract<For
     <legend className="px-1 text-sm font-semibold">{humanize(name)} <span className="font-normal text-slate-400">({items.length}{unitText(name) ? `, ${unitText(name)}` : ""})</span></legend>
     <Errors path={path} problems={shared.problems} />
     {isColumn(node.item) && <ColumnText node={node} name={name} id={`${id}-column`} items={items} onItems={put} />}
+    {isRow && <RowsText node={node} name={name} id={`${id}-rows`} items={items} onItems={put} />}
     <div className={isRow ? "min-w-0 space-y-2" : "grid min-w-0 gap-2 sm:grid-cols-2"}>{items.slice(0, visible).map((item, index) => {
       const at = `${path}.${index}`, wrong = under(shared.problems, at).length > 0;
       const remove = <button type="button" className={`${action} shrink-0`} disabled={items.length <= node.min} aria-label={`Remove ${humanize(name)} ${index + 1}`}

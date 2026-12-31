@@ -60,6 +60,7 @@ const EXAMPLES = [
   { id: "pairs-financing-ledger-1_1_0", experiment: "GF-M58", declaration: "pairs-financing-ledger-1.1.0" },
   { id: "stat-arb-causal-1_0_0", experiment: "GF-M57", declaration: "stat-arb-causal-1.0.0", rounded: true },
   { id: "securitization-1_2_0", experiment: "GF-M50", declaration: "securitization-1.2.0" },
+  { id: "recapitalization-1_0_0", experiment: "GF-M27", study: "recapitalization-2026-12-04" },
   { id: "mortgage-hazard-1_1_0", experiment: "GF-M08", declaration: "mortgage-hazard-1.1.0" },
   { id: "yield-curve-forecast-1_0_0", experiment: "GF-M04", declaration: "yield-curve-forecast-1.0.0" },
   { id: "breakout-1_1_0", experiment: "GF-M53", declaration: "breakout-1.1.0" },
@@ -82,7 +83,85 @@ const EXAMPLES = [
 ];
 /** Numbers to 11 decimals and no digest of them: the last digits of GF-M89 differ between computers, and those of GF-M57 between Python 3.11 and 3.12. */
 const near = value => JSON.parse(JSON.stringify(value, (key, item) => key === "artifactSha256" ? undefined : typeof item === "number" ? Math.round(item * 1e11) / 1e11 : item));
+/** Lists of groups that are pasted from a spreadsheet: note classes, and the loans that a new capital structure repays (#2311). */
+const ROWS = {
+  "securitization-1_2_0": { path: "tranches", name: "tranches", title: "Tranches", heads: { id: "Class", priority: "priority", openingBalanceMinor: "Opening balance", couponPpmAnnual: "Coupon annual (parts per million)" },
+    unsure: { Class: "id", "Opening balance": "openingBalanceMinor" }, amount: "openingBalanceMinor" },
+  "recapitalization-1_0_0": { path: "oldFacilities", name: "old facilities", title: "Old facilities", heads: { id: "id", principalMinor: "Principal (minor units)", accruedInterestMinor: "accruedInterestMinor", prepaymentFeeMinor: "Prepayment fee (minor units)" },
+    unsure: {}, amount: "principalMinor" },
+};
 const report = [], writes = [];
+/** Checks, cancels, replaces and undoes with the keyboard. Nothing is sent until the check itself starts the run. */
+async function pasteRows(page, { path, name, title, heads, unsure, amount }, input, width, noOverflow) {
+  const list = page.locator(`#run-input-${path}`), rows = input[path], first = page.locator(`#run-input-${path}-0-${amount}`), before = writes.length, right = rows[0][amount];
+  const open = list.getByRole("button", { name: `Paste rows of ${name} from a spreadsheet` }), area = list.getByRole("textbox", { name: `${title}, rows from a spreadsheet` });
+  const sheet = (own, end = "\r\n") => [Object.values(heads), ...own.map(row => Object.keys(heads).map(key => String(row[key])))].map(cells => cells.join("\t")).join("\r\n") + end;
+  const press = async button => { await button.focus(); await page.keyboard.press("Enter"); }, attention = list.getByRole("list", { name: "Places that need attention" });
+  // The page itself loads the links that come into view. Only calls to the service count here.
+  const requests = [], count = request => { if (new URL(request.url()).pathname.startsWith("/api/")) requests.push(request.url()); };
+  page.on("request", count);
+  await first.fill("1");
+  await press(open);
+  assert.ok(await area.evaluate(element => element === document.activeElement), "the text has the focus");
+
+  await area.fill("id,priority\nA,1");
+  await press(list.getByRole("button", { name: "Check the rows" }));
+  await list.getByRole("alert").getByText("The first row has no tabs", { exact: false }).waitFor();
+  assert.ok(await area.evaluate(element => element === document.activeElement && element.getAttribute("aria-invalid") === "true"), "a refused text has the focus again");
+
+  // One wrong amount in the last row. The unsure columns come first, then that cell, and there is nothing to accept.
+  await area.fill(sheet([...rows, { ...rows[0], id: "last", [amount]: "1,000" }]));
+  await press(list.getByRole("button", { name: "Check the rows" }));
+  const outcome = list.locator("p[role=status][tabindex='-1']");
+  await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "status");
+  const choose = async () => { for (const [header, field] of Object.entries(unsure)) await list.getByRole("combobox", { name: `Column "${header}" holds` }).selectOption(field); };
+  assert.equal(await list.getByRole("combobox", { name: /^Column "/ }).count(), Object.keys(unsure).length);
+  await choose();
+  await attention.getByText(`Row ${rows.length + 1}, "${heads[amount]}" is "1,000".`, { exact: false }).waitFor();
+  assert.equal(await attention.getByRole("listitem").count(), 1);
+  assert.equal(await list.getByRole("button", { name: /^(Replace the list|Use th)/ }).count(), 0);
+  for (const narrow of [width, 320]) {
+    await page.setViewportSize({ width: narrow, height: 900 });
+    await noOverflow();
+    if (evidence) await list.screenshot({ path: join(evidence, `model-run-rows-${path}-${width}-${narrow}.png`) });
+  }
+  await page.setViewportSize({ width, height: 900 });
+  await press(list.getByRole("button", { name: "Cancel" }));
+  await page.waitForFunction(label => document.activeElement?.getAttribute("aria-label") === label, `Paste rows of ${name} from a spreadsheet`);
+  assert.equal(await first.inputValue(), "1");
+
+  await press(open);
+  assert.equal(await area.inputValue(), "", "a cancelled text is gone");
+  await area.fill(sheet(rows));
+  await press(list.getByRole("button", { name: "Check the rows" }));
+  await choose();
+  await outcome.getByText(`They replace the ${rows.length} row`, { exact: false }).waitFor();
+  assert.equal(await first.inputValue(), "1", "a preview changes nothing");
+  await noOverflow();
+  if (evidence) await list.screenshot({ path: join(evidence, `model-run-rows-${path}-${width}.png`) });
+  const replace = list.getByRole("button", { name: /^Replace the list with/ }), undo = list.getByRole("button", { name: `Undo the paste into ${name}` });
+  await press(replace);
+  await list.getByRole("status").getByText(`The list now has ${rows.length} row`, { exact: false }).waitFor();
+  assert.equal(await first.inputValue(), right);
+  await press(undo);
+  await list.getByRole("status").getByText("from before the paste again", { exact: false }).waitFor();
+  assert.equal(await first.inputValue(), "1");
+  assert.equal(await undo.count(), 0);
+
+  await press(open);
+  await area.fill(sheet(rows));
+  await press(list.getByRole("button", { name: "Check the rows" }));
+  await choose();
+  await press(replace);
+  // After a change by hand an undo would lose it, so it is no longer offered.
+  await first.fill("2");
+  assert.equal(await undo.count(), 0);
+  await first.fill(right);
+  page.off("request", count);
+  assert.equal(writes.length, before, "nothing is sent before the run");
+  assert.deepEqual(requests, []);
+  assert.ok(!(await page.evaluate(() => JSON.stringify([location.href, { ...localStorage }, { ...sessionStorage }]))).includes(heads[amount]), "no pasted text is stored");
+}
 let next, browser, server;
 try {
   const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: python });
@@ -341,6 +420,7 @@ try {
         await list.getByRole("button", { name: "Remove Y 1", exact: true }).click();
         assert.equal(await first.inputValue(), y[0]);
       }
+      if (ROWS[id]) await pasteRows(page, ROWS[id], example.input, width, noOverflow);
       await run.click();
       await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
       // The first result of a fresh page takes the focus too.
