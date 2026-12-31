@@ -66,7 +66,7 @@ function replacedTerms(state: MemoryStore, policy: MemoryStore["cashPolicies"][n
 }
 
 /** The policy in force. For a result that names the policy it was made under, that policy instead, if it was only replaced since. */
-async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, identity: CashIdentity, madeUnder?: string) {
+export async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, identity: CashIdentity, madeUnder?: string) {
   const scope = { tenantId: actor.organizationId, projectId: identity.projectId };
   if (!activeProject(state, actor, scope.projectId)) return;
   const policy = state.cashPolicies.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
