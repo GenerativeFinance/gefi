@@ -1,0 +1,311 @@
+{
+ "source": "platform/ci/intelligence/specialists/fixtures/runway-rehearsal-v1.json",
+ "sha256": "cc2e647d4ddeda12fedec9b27b5f9eb43b5bfa2028a5ad8a4ea51a63cee1b8ca",
+ "model": "model-startup-runway-tracker",
+ "version": "runway-1.0.0",
+ "run": "14c772a0724359bad8207656ad4a4916bc5778f7a5091558ee645c89dd237296",
+ "dataset": {
+  "id": "runway-assumptions",
+  "revision": "runway-assumptions-v1",
+  "sha256": "7ceef23dca530f7f96ff536a7a4cded375c13831134f39d6af5eb13a0c4d8405"
+ },
+ "evidenceDigest": "21f6c0b9d4df0c88ea52d2c7565bf7ed858ee665c120a9f1eedda8f00d7fa251",
+ "resultDigest": "5f4a2461bd89d90bfac7d738bfae6a4c1612c313b9d4061ed79e453e872d30fc",
+ "figures": [
+  {
+   "id": "2026-01-01-opening_cash",
+   "name": "opening_cash",
+   "value": "100000",
+   "scale": 2,
+   "unit": "minor",
+   "currency": "USD",
+   "basis": "scenario",
+   "period": "2026-01-01",
+   "path": "input.cash.openingCashMinor"
+  },
+  {
+   "id": "2026-01-01_2026-02-01-monthly_receipts",
+   "name": "monthly_receipts",
+   "value": "10000",
+   "scale": 2,
+   "unit": "minor_per_month",
+   "currency": "USD",
+   "basis": "scenario",
+   "period": "2026-01-01/2026-02-01",
+   "path": "input.cash.monthlyReceiptsMinor"
+  },
+  {
+   "id": "2026-01-01_2026-04-01-monthly_payments",
+   "name": "monthly_payments",
+   "value": "30000",
+   "scale": 2,
+   "unit": "minor_per_month",
+   "currency": "USD",
+   "basis": "scenario",
+   "period": "2026-01-01/2026-04-01",
+   "path": "input.cash.monthlyPaymentsMinor"
+  },
+  {
+   "id": "2026-01-01_2026-02-01-net_burn",
+   "name": "net_burn",
+   "value": "20000",
+   "scale": 2,
+   "unit": "minor_per_month",
+   "currency": "USD",
+   "basis": "scenario",
+   "period": "2026-01-01/2026-02-01",
+   "path": "output.projection.currentNetBurnMinor"
+  },
+  {
+   "id": "2026-01-01-completed_runway_months",
+   "name": "static_runway",
+   "value": "100000/20000",
+   "scale": 0,
+   "unit": "months",
+   "currency": null,
+   "basis": "scenario",
+   "period": "2026-01-01",
+   "path": "output.projection.staticRunway"
+  },
+  {
+   "id": "2026-03-01_2026-04-01-closing_cash",
+   "name": "closing_cash",
+   "value": "-7000",
+   "scale": 2,
+   "unit": "minor",
+   "currency": "USD",
+   "basis": "forecast",
+   "period": "2026-03-01/2026-04-01",
+   "path": "output.projection.periods.closingMinor"
+  }
+ ],
+ "statements": [
+  {
+   "text": "opening_cash: 1000.00 USD (scenario)",
+   "cites": [
+    "2026-01-01-opening_cash"
+   ]
+  },
+  {
+   "text": "closing_cash: -70.00 USD (forecast)",
+   "cites": [
+    "2026-03-01_2026-04-01-closing_cash"
+   ]
+  },
+  {
+   "text": "monthly_receipts (100.00 USD [scenario]) is below net_burn (200.00 USD [scenario])",
+   "cites": [
+    "2026-01-01_2026-02-01-monthly_receipts",
+    "2026-01-01_2026-02-01-net_burn"
+   ]
+  },
+  {
+   "text": "Opening cash is 1000.00 USD [scenario] [2026-01-01 to 2026-01-01], net burn is 200.00 USD [scenario] [2026-01-01 to 2026-01-31] and the completed runway is 5 months [scenario] [2026-01-01 to 2026-01-01].",
+   "cites": [
+    "2026-01-01-opening_cash",
+    "2026-01-01_2026-02-01-net_burn",
+    "2026-01-01-completed_runway_months"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "the-model-abstains",
+   "name": "the model abstains",
+   "status": "abstained",
+   "reason": "evidence_missing"
+  },
+  {
+   "id": "another-operation",
+   "name": "another operation",
+   "status": "refused",
+   "reason": "operation_mismatch"
+  },
+  {
+   "id": "an-operation-that-is-withheld",
+   "name": "an operation that is withheld",
+   "status": "refused",
+   "reason": "operation_mismatch"
+  },
+  {
+   "id": "another-definition-of-the-operation",
+   "name": "another definition of the operation",
+   "status": "refused",
+   "reason": "operation_mismatch"
+  },
+  {
+   "id": "another-prompt",
+   "name": "another prompt",
+   "status": "refused",
+   "reason": "prompt_mismatch"
+  },
+  {
+   "id": "another-tool-version",
+   "name": "another tool version",
+   "status": "refused",
+   "reason": "tool_mismatch"
+  },
+  {
+   "id": "another-mapping",
+   "name": "another mapping",
+   "status": "refused",
+   "reason": "mapping_mismatch"
+  },
+  {
+   "id": "other-evidence",
+   "name": "other evidence",
+   "status": "refused",
+   "reason": "evidence_mismatch"
+  },
+  {
+   "id": "a-request-that-is-not-exact-JSON",
+   "name": "a request that is not exact JSON",
+   "status": "refused",
+   "reason": "json_not_exact"
+  },
+  {
+   "id": "another-model",
+   "name": "another model",
+   "status": "refused",
+   "reason": "model_version_unsupported"
+  },
+  {
+   "id": "another-version",
+   "name": "another version",
+   "status": "refused",
+   "reason": "model_version_unsupported"
+  },
+  {
+   "id": "another-tool-of-the-specialist",
+   "name": "another tool of the specialist",
+   "status": "refused",
+   "reason": "operation_unsupported"
+  },
+  {
+   "id": "another-project-named-in-the-request",
+   "name": "another project named in the request",
+   "status": "refused",
+   "reason": "record_not_available"
+  },
+  {
+   "id": "another-revision-of-the-source",
+   "name": "another revision of the source",
+   "status": "refused",
+   "reason": "dataset_mismatch"
+  },
+  {
+   "id": "a-use-the-source-does-not-allow",
+   "name": "a use the source does not allow",
+   "status": "refused",
+   "reason": "purpose_not_permitted"
+  },
+  {
+   "id": "a-changed-amount",
+   "name": "a changed amount",
+   "status": "refused",
+   "reason": "argument_mismatch:opening_cash:value"
+  },
+  {
+   "id": "another-scale",
+   "name": "another scale",
+   "status": "refused",
+   "reason": "argument_mismatch:opening_cash:scale"
+  },
+  {
+   "id": "another-currency",
+   "name": "another currency",
+   "status": "refused",
+   "reason": "argument_mismatch:net_burn:currency"
+  },
+  {
+   "id": "another-unit",
+   "name": "another unit",
+   "status": "refused",
+   "reason": "argument_mismatch:net_burn:unit"
+  },
+  {
+   "id": "a-month-outside-the-run",
+   "name": "a month outside the run",
+   "status": "refused",
+   "reason": "period_not_available:closing_cash"
+  },
+  {
+   "id": "the-closing-cash-of-another-month",
+   "name": "the closing cash of another month",
+   "status": "refused",
+   "reason": "argument_mismatch:closing_cash:value"
+  },
+  {
+   "id": "a-forecast-stated-as-supplied",
+   "name": "a forecast stated as supplied",
+   "status": "refused",
+   "reason": "argument_mismatch:closing_cash:basis"
+  },
+  {
+   "id": "a-required-field-left-out",
+   "name": "a required field left out",
+   "status": "refused",
+   "reason": "argument_missing:net_burn"
+  },
+  {
+   "id": "a-rounded-amount-in-the-answer",
+   "name": "a rounded amount in the answer",
+   "status": "refused",
+   "reason": "value_altered"
+  },
+  {
+   "id": "an-amount-in-another-currency-in-the-answer",
+   "name": "an amount in another currency in the answer",
+   "status": "refused",
+   "reason": "unit_mismatch"
+  },
+  {
+   "id": "an-amount-of-another-period-in-the-answer",
+   "name": "an amount of another period in the answer",
+   "status": "refused",
+   "reason": "period_mismatch"
+  },
+  {
+   "id": "a-forecast-given-as-a-historical-amount",
+   "name": "a forecast given as a historical amount",
+   "status": "refused",
+   "reason": "basis_mismatch"
+  },
+  {
+   "id": "a-false-comparison",
+   "name": "a false comparison",
+   "status": "refused",
+   "reason": "comparison_false"
+  },
+  {
+   "id": "amounts-of-two-periods-compared",
+   "name": "amounts of two periods compared",
+   "status": "refused",
+   "reason": "not_comparable"
+  },
+  {
+   "id": "a-figure-nobody-cited",
+   "name": "a figure nobody cited",
+   "status": "refused",
+   "reason": "uncited_figure"
+  },
+  {
+   "id": "a-fact-that-does-not-exist",
+   "name": "a fact that does not exist",
+   "status": "refused",
+   "reason": "citation_not_found"
+  },
+  {
+   "id": "one-false-claim-among-true-ones",
+   "name": "one false claim among true ones",
+   "status": "refused",
+   "reason": "value_altered"
+  },
+  {
+   "id": "an-action-instead-of-an-answer",
+   "name": "an action instead of an answer",
+   "status": "refused",
+   "reason": "answer_shape_not_permitted"
+  }
+ ]
+}

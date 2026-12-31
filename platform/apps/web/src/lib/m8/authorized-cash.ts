@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { activationView } from "./model-activation.ts";
+import { formatMinor } from "./minor-units.ts";
 import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 // Same-origin control proxy (see @/lib/utils API_BASE); kept local so node --test can load this module.
 const API_BASE = "/api/control";
@@ -325,14 +326,7 @@ export function cashReviewStanding(review: Pick<CashReview, "effectiveStatus" | 
 }
 export type CashPeriod = z.infer<typeof artifactResponse>["result"]["periods"][number];
 
-/** Exact signed minor units → "−1,234.56 USD" (no floating point). */
-export function formatMinor(value: string, minorDigits: number, currency: string) {
-  const negative = value.startsWith("-");
-  const digits = (negative ? value.slice(1) : value).padStart(minorDigits + 1, "0");
-  const whole = digits.slice(0, digits.length - minorDigits).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const fraction = minorDigits ? "." + digits.slice(digits.length - minorDigits) : "";
-  return `${negative && /[1-9]/.test(digits) ? "-" : ""}${whole}${fraction} ${currency}`;
-}
+export { formatMinor };
 
 export async function sha256Hex(bytes: ArrayBuffer) {
   const hashed = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));

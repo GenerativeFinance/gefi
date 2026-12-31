@@ -2,7 +2,9 @@ import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Link from "next/link";
 import Form from "next/form";
 import { Shell } from "@/components/m8/shell";
+import { RunwayRehearsal } from "@/components/m8/runway-rehearsal";
 import { StatePanel } from "@/components/m8/state-panel";
+import { SUPPORTED } from "@/lib/m8/runway-rehearsal-view";
 import report from "../../../../../../../packages/calc/fixtures/runway-observed.json";
 
 export const metadata = { title: "Recorded runway cases — GeFi" };
@@ -13,9 +15,9 @@ const artifact =
 export default async function RunwayReference({
   searchParams,
 }: {
-  searchParams: Promise<{ case?: string | string[] }>;
+  searchParams: Promise<{ case?: string | string[]; rehearsal?: string | string[] }>;
 }) {
-  const { case: selected = "base-recurring" } = await searchParams;
+  const { case: selected = "base-recurring", rehearsal = SUPPORTED } = await searchParams;
   const record = report.cases.find((item) => item.id === selected);
   const ts = record?.observedTypeScript;
   const py = record?.observedPython;
@@ -168,6 +170,7 @@ export default async function RunwayReference({
           The requested case does not appear in this report.
         </StatePanel>
       )}
+      <RunwayRehearsal path={path} selected={String(rehearsal)} recordedCase={record?.id ?? "base-recurring"} />
     </Shell>
   );
 }

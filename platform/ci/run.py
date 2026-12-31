@@ -205,6 +205,11 @@ POSTGRES_FIXTURES = {
         "postgres-scenario-comparisons": "tests/scenario-comparisons.test.ts",
     },
     # #1575: stored revisions, approvals and decisions on suggestions, through the restricted role and across a server crash.
+    "test-runway-rehearsal.sh": {
+        "postgres-runway-rehearsal-first": "tests/runway-rehearsal.test.ts",
+        "postgres-runway-rehearsal-second": "tests/runway-rehearsal.test.ts",
+        "postgres-runway-rehearsal-restored": "tests/runway-rehearsal-restored.test.ts",
+    },
     "test-assisted-records.sh": {
         "postgres-assisted-records": "tests/assisted-records.test.ts",
     },
@@ -228,6 +233,14 @@ POSTGRES_EXTRA_PHASES = {
 # neither. With the variable lost the report held the input check alone and counted as 1 of 1 passed.
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
+_RUNWAY_REHEARSAL = (
+    "runs as an application role that cannot bypass row-level security",
+    "gives the committed answer and digest twice, also when the fields come in another order",
+    "refuses every changed trace with the reason of the shared case, and keeps the manual path",
+    "explains no withheld result, no run of another project or tenant, and no project outside the synthetic list",
+    "withholds the answer when access, the source or the version ends while the model is answering",
+    "shows a stored explanation only while its evidence stands, and stores no figure",
+)
 POSTGRES_LIVE_CASES = {
     "postgres-backtest-studies": tuple(f"project backtests over HTTP {title}" for title in (
         "previews, saves, approves, runs and reopens one study without calculating twice",
@@ -509,6 +522,12 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    **{f"postgres-runway-rehearsal-{database}": tuple(f"rehearsed runway explanations on PostgreSQL {title}" for title in _RUNWAY_REHEARSAL)
+       for database in ("first", "second")},
+    "postgres-runway-rehearsal-restored": tuple(f"rehearsed runway explanations on PostgreSQL in a restored copy {title}" for title in (
+        "gives the same digest and the same stored text from a restored copy with its rows in another order",
+        "shows nothing once the source is corrected, the activation is revoked, or the result is withheld or damaged",
+    )),
     "postgres-assisted-records": tuple(f"stored review of suggestions {title}" for title in (
         "every accepted field is a stored revision with its suggestion and its person; a rejected one is only a decision",
         "two people accepting from one revision get one new revision and a conflict",
@@ -1023,6 +1042,7 @@ def postgres_checks():
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
         env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
+        env.setdefault("TEST_RUNWAY_REHEARSAL_PYTHON", sys.executable)
         env.setdefault("TEST_IRRBB_PYTHON", sys.executable)
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
