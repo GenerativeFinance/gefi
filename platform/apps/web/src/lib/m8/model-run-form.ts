@@ -28,6 +28,8 @@ export type Problem = { path: string; text: string };
 
 const isObject = (value: unknown): value is Schema => typeof value === "object" && value !== null && !Array.isArray(value);
 const MAX_DEPTH = 24;
+/** The schema that a list was drawn from, so that its rows can be checked while the rest of the form is still empty. */
+const listSchemas = new WeakMap<object, { schema: Schema; defs: Schema }>();
 
 /** The definitions that a schema's references point to. */
 export const definitionsOf = (schema: unknown): Schema => isObject(schema) && isObject(schema.$defs) ? schema.$defs : {};
@@ -133,12 +135,13 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
       .map(([name, child]) => ({ name, node: formNode(fieldSchema(own, name, child), defs, depth + 1), required: required.has(name) })) };
   }
   const table = tableOf(own);
-  if (table) return { kind: "list", names: { pattern: table.pattern }, min: typeof own.minProperties === "number" ? own.minProperties : 0,
+  const list = (node: Extract<FormNode, { kind: "list" }>) => { listSchemas.set(node, { schema: own, defs }); return node; };
+  if (table) return list({ kind: "list", names: { pattern: table.pattern }, min: typeof own.minProperties === "number" ? own.minProperties : 0,
     max: typeof own.maxProperties === "number" ? own.maxProperties : null,
-    item: { kind: "object", fields: [{ name: "name", node: { kind: "text", format: "text" }, required: true }, { name: "value", node: formNode(table.values, defs, depth + 1), required: true }] } };
+    item: { kind: "object", fields: [{ name: "name", node: { kind: "text", format: "text" }, required: true }, { name: "value", node: formNode(table.values, defs, depth + 1), required: true }] } });
   if (own.type === "array" && isObject(own.items)) {
-    return { kind: "list", item: formNode(own.items, defs, depth + 1), min: typeof own.minItems === "number" ? own.minItems : 0,
-      max: typeof own.maxItems === "number" ? own.maxItems : null };
+    return list({ kind: "list", item: formNode(own.items, defs, depth + 1), min: typeof own.minItems === "number" ? own.minItems : 0,
+      max: typeof own.maxItems === "number" ? own.maxItems : null });
   }
   if (own.type === "boolean") return { kind: "boolean" };
   if (own.type === "integer" || own.type === "number") return { kind: "number", integer: own.type === "integer" };
@@ -400,6 +403,13 @@ export function placeIn(node: FormNode, draft: Draft | undefined, path: string):
   if (node.kind === "object") return inside(part!, node.fields.find(field => field.name === part)?.node, isObject(draft) && "fields" in draft ? (draft.fields as Record<string, Draft>)[part!] : undefined, inner);
   if (node.kind === "list") return inside(part!, node.item, isObject(draft) && "items" in draft ? (draft.items as Draft[])[Number(part)] : undefined, inner);
   return path;
+}
+
+/** What has to be corrected in one list, with paths inside it. Rules that join it to other inputs are checked with the whole input. */
+export function listProblems(list: Extract<FormNode, { kind: "list" }>, draft: Draft): Problem[] {
+  const from = listSchemas.get(list), { value, problems } = valueOf(list, draft);
+  if (!from) throw new Error("schema_unsupported");
+  return problems.length ? problems : schemaProblems(from.schema, value, from.defs).map(item => ({ ...item, path: placeIn(list, draft, item.path) }));
 }
 
 /** The input to send, or what has to be corrected first. */
