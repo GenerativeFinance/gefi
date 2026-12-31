@@ -1,6 +1,7 @@
 // The assistant's place on a model page (#1574, #57): what it would have to work from for this model, and that it is off.
 // There is no question box while nothing can answer. Nothing here is generated text.
 import Link from "next/link";
+import { workspaceVersionHref } from "@/lib/m8/workspace-project-link";
 import { partAnchor, partTitle, withoutReferences } from "@/lib/site/model-page-parts";
 import { APPROVED_MODELS, assistantContext, DATA_CLASSES, OPERATIONS, WITHHELD, type AssistantVersion, type Line } from "@/lib/m8/model-assistant";
 
@@ -36,7 +37,8 @@ function Version({ row, name: title }: { row: AssistantVersion; name: string }) 
     </div></details>;
 }
 
-export function ModelAssistant({ modelId, slug, name }: { modelId: string; slug: string; name: string }) {
+/** `runnable` are the versions that the API can run. Each link keeps its version while the reader signs in and chooses a project. */
+export function ModelAssistant({ modelId, slug, name, runnable }: { modelId: string; slug: string; name: string; runnable: readonly Readonly<{ id: string; version: string }>[] }) {
   const { versions, evidence } = assistantContext(modelId, slug);
   const counted = [...new Set(evidence.items.map(({ chip }) => chip.label))].map((label) => [label, evidence.items.filter(({ chip }) => chip.label === label).length] as const);
   return <section className="col" style={{ gap: 14, minWidth: 0 }} aria-labelledby="assistant-heading" data-state="model-assistant.off">
@@ -61,6 +63,9 @@ export function ModelAssistant({ modelId, slug, name }: { modelId: string; slug:
         <div><p className="b">It could never</p><ul style={{ paddingLeft: 20 }}>{Object.values(WITHHELD).map((text) => <li key={text}>{text}</li>)}</ul></div>
         <p>Every figure must match a stored result exactly and link to it. If a result is missing or two results disagree, it gives no answer and says why. Every answer is a draft for a person to review.</p>
       </div></details>
-    <Link className="btn wrap" style={{ alignSelf: "flex-start", minHeight: 44 }} href="/workspace/access">Open your projects</Link>
+    {runnable.length ? <>
+      <p className="sm">To check a stored result yourself, open the version, sign in and choose your project. The address holds the version only.</p>
+      {runnable.map(({ id, version }) => <Link key={id} className="btn wrap" style={{ alignSelf: "flex-start", minHeight: 44 }} href={workspaceVersionHref(id)}>Open {version} in your projects</Link>)}
+    </> : <Link className="btn wrap" style={{ alignSelf: "flex-start", minHeight: 44 }} href="/workspace/access">Open your projects</Link>}
   </section>;
 }

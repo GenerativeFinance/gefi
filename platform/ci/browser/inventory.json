@@ -2261,6 +2261,21 @@
       "last_true_pass": null
     },
     {
+      "script": "runway-explanation-browser-check.mjs",
+      "package_script": [
+        "test:runway-explanation-browser"
+      ],
+      "needs": [
+        "WEB_TEST_PORT"
+      ],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "runway-keep-browser-check.mjs",
       "package_script": [
         "test:runway-keep-browser"

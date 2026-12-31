@@ -528,6 +528,14 @@
   },
   {
    "route": "/workspace/models",
+   "action": "Read what a stored GF-M38 result rests on, with its inputs",
+   "call": "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+   "permission": "models:read + runs:read + evidence:read",
+   "source": "domain_run_manifests, domain_run_outputs",
+   "test": "runway-explanation-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
    "action": "Run GF-M38 and reopen saved runs",
    "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
    "permission": "models:read + runs:read + runs:write",

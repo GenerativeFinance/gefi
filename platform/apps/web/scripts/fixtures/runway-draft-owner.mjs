@@ -49,7 +49,7 @@ export function runwayOwner() {
   const state = { runs: [], byKey: new Map(), posts: [], deniedReceipt: null, cutNext: false };
   function store(key, body) {
     const n = state.runs.length + 1;
-    const run = { runId: digest("run " + key), attemptId: `attempt-${n}`, manifestId: digest("manifest " + key), createdAt: at(n), receipt: null };
+    const run = { runId: digest("run " + key), attemptId: `attempt-${n}`, manifestId: digest("manifest " + key), createdAt: at(n), receipt: null, input: body.input };
     const cancelled = state.cutNext;
     if (!cancelled) {
       run.bytes = Buffer.from(JSON.stringify({ runId: run.runId, attemptId: run.attemptId, manifestId: run.manifestId, modelVersionId: versionId, output: outputFor(body.input) }));
@@ -104,7 +104,8 @@ export function runwayOwner() {
     const run = state.runs.find((row) => [row.runId, row.attemptId, row.receipt?.id].includes(id));
     if (!run) return [404, { error: "not_found" }];
     if (resource === "runs") return [200, { runId: run.runId, manifestId: run.manifestId, modelDefinitionId: definitionId, modelVersionId: versionId,
-      sourceRevision: "a".repeat(40), sourceDigest: "5".repeat(64), environmentDigest: "6".repeat(64), attempts: [run.attempt] }];
+      sourceRevision: "a".repeat(40), sourceDigest: "5".repeat(64), environmentDigest: "6".repeat(64), requestedAssurance: "none", attempts: [run.attempt],
+      pin: { status: "pinned", modelId, modelVersion: 1, scenarioId: null }, input: run.input, inputs: [{ name: "input", origin: "caller_supplied" }] }];
     if (resource === "attempts") return [200, { attempt: run.attempt, receipts: run.receipt ? [run.receipt] : [], evidence: null }];
     if (resource !== "receipts") return [404, { error: "not_found" }];
     if (state.deniedReceipt === id) return [403, { error: "artifact_use_denied" }];
