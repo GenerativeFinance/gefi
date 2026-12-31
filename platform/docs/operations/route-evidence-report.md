@@ -45,6 +45,17 @@ Common reasons:
 | `experiment_protocol_engine_differs` | The recorded experiment measured another module |
 | `register_route_without_producer` | The register lists a route that the API does not have |
 
+## The source commit of a route
+
+A run stores the commit that its route names. `apps/api/src/valuation-sources.test.ts` therefore fails if that commit is not in
+the history, or does not hold the declaration and every module the route loads. To register a new model, commit its files first
+and name that commit in the route. Merge the branch, because a squash drops the commit.
+
+Until 31 December 2026, 25 routes named `61d787a315` although it did not hold their files (#2323). The calculation was not
+affected, because the digests in each run were right. A run stored before the correction keeps its old reference and stays
+readable. It cannot be replayed any more: the replay stops with `exact_engine_environment_or_determinism_unavailable`. To find
+its source, use the declaration and module digests in its manifest. No run of these routes is retained in the repository.
+
 ## What the evidence columns say
 
 - **Experiment** is the result for this exact declaration. If the experiment measured another version or another producer, the

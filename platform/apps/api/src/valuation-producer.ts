@@ -12,6 +12,8 @@ import { fundCashContract } from "./fund-cash-contract.js";
 import type { DataRequirement } from "./run-input-origin.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
+// Every `sourceRevision` names a commit that holds the route's declaration and modules, because each run stores it. A new
+// route needs such a commit first: commit the model's files, then register the route. valuation-sources.test.ts checks it.
 const valuationSourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
 type CatalogueSpec = {
@@ -104,19 +106,19 @@ const catalogue: Record<string, CatalogueSpec> = {
   },
   "merger-1_0_0": {
     // GF-M21 to GF-M23: deal arithmetic on supplied terms. None of them forecasts a synergy or an exit value.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-merger-model", module: "merger", tag: "merger-1.0.0",
     declarationDigest: "9979b05fcad8e85fec5757a17af4155f7a37947250c76a47e56c221313c43efa",
     dependencies: ["cap_table", "debt", "discounting", "purchase_allocation"],
   },
   "accretion-dilution-1_0_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-accretion-dilution", module: "accretion_dilution", tag: "accretion-dilution-1.0.0",
     declarationDigest: "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37",
     dependencies: ["cap_table", "debt", "discounting", "merger", "purchase_allocation"],
   },
   "lbo-1_0_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-lbo-model", module: "lbo", tag: "lbo-1.0.0",
     declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
@@ -136,7 +138,7 @@ const catalogue: Record<string, CatalogueSpec> = {
   },
   "vc-portfolio-1_0_0": {
     // GF-M33 adds up supplied holdings before fees. It checks no mark and reports to nobody.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-vc-portfolio-tracker", module: "vc_portfolio", tag: "vc-portfolio-1.0.0",
     declarationDigest: "bdc22677980e60326fae9dc87c3fd46032faabc989bc86ed6115cbf0877e9475",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
@@ -157,97 +159,97 @@ const catalogue: Record<string, CatalogueSpec> = {
   },
   "risk-parity-1_0_1": {
     // GF-M70 finds the weights that match supplied shares of the risk. It places no order and borrows nothing.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-risk-parity-allocator", module: "risk_parity", tag: "risk-parity-1.0.1",
     declarationDigest: "62b2d670ce54f263e156db100bbbc4cf7d9182c1c5f00f48c50d9dafc57ab17e",
     dependencies: ["portfolio_math", "portfolio_optimiser", "reference_common"],
   },
   "fund-performance-1_0_1": {
     // GF-M40 1.0.1 keeps its rate as text, so that the stated residual holds. It is not fund-performance-1.0.0.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-fund-performance-engine", module: "fund_performance_101", entry: "fund_performance", tag: "fund-performance-1.0.1",
     declarationDigest: "c1943f3bc93594975ad7b9369ce475b0082dcfdd492a8fd8fb80772c5c523227",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance"],
   },
   "cap-table-1_0_0": {
     // GF-M34 replays supplied share events. It is no share register, and it issues nothing.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-cap-table-manager", module: "cap_table", tag: "cap-table-1.0.0",
     declarationDigest: "85be67ab4775d598ca827abc9a957704588146f44b3b931ba8b5d835992efb77",
     dependencies: ["debt", "discounting"],
   },
   "follow-on-1_0_0": {
     // GF-M37 compares supplied exit values. Its weights are no probabilities, and it decides nothing.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-follow-on-advisor", module: "follow_on", tag: "follow-on-1.0.0",
     declarationDigest: "50bf18b07869be47fc25a41340ac72907dc455a290b19da9cd337563e7dd7c7b",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
   },
   "capital-budgeting-1_0_1": {
     // GF-M41 1.0.1 checks the capital that 1.0.0 only repeats. It approves no project.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-capital-budgeting-engine", module: "capital_budgeting_101", entry: "capital_budget", tag: "capital-budgeting-1.0.1",
     declarationDigest: "44e8421c619e589d7d0f5234240063a6df36a74f95d94bce8164da626a31b91b",
     dependencies: ["capital_budgeting", "debt", "discounting"],
   },
   "waterfall-1_0_0": {
     // GF-M35 shares supplied proceeds between supplied classes. It reads no charter and pays nobody.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-waterfall-distribution", module: "waterfall", entry: "distribute_waterfall", tag: "waterfall-1.0.0",
     declarationDigest: "47c9627768dcc639834779aec9b8c2963e6a448102a9766dc89c9412741ade2d",
     dependencies: ["cap_table", "debt", "discounting"],
   },
   "conversion-1_0_0": {
     // GF-M36 converts supplied SAFE and note terms in one round. It reads no contract and issues no share.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-safe-note-conversion", module: "conversion", entry: "convert_instruments", tag: "conversion-1.0.0",
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
   "value-low-vol-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "f8fadf6a3c6085e974cb8c097f80a723dc3684c7",
     definitionId: "model-value-low-vol-screener", module: "value_low_vol_120", entry: "value_low_vol_screen", tag: "value-low-vol-1.2.0",
     declarationDigest: "2247ff1a3db6c18e7ed7ba122c805e2325ab26a5344e36e28866138cabb6bbe9",
     dependencies: ["directional_common", "reference_common", "value_low_vol"],
   },
   "multifactor-ranking-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "f8fadf6a3c6085e974cb8c097f80a723dc3684c7",
     definitionId: "model-multifactor-ranking-engine", module: "multifactor_ranking_120", entry: "multifactor_ranking", tag: "multifactor-ranking-1.2.0",
     declarationDigest: "131c354c478951fc17ceb2b4e9a94c740c5ae995d29b08315723e159649865ca",
     dependencies: ["directional_common", "multifactor_ranking_110", "ranking_eval", "reference_common"],
   },
   "cross-sectional-reversion-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "f8fadf6a3c6085e974cb8c097f80a723dc3684c7",
     definitionId: "model-cross-sectional-mean-reversion", module: "cross_sectional_reversion_120", entry: "cross_sectional_reversion", tag: "cross-sectional-reversion-1.2.0",
     declarationDigest: "0176b1a993724774550a03c0892881a8414be3b86020336ec1d35e524e15097b",
     dependencies: ["cross_sectional_reversion", "cross_sectional_reversion_110", "directional_common", "position_accounting", "reference_common"],
   },
   "reversal-detector-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "f8fadf6a3c6085e974cb8c097f80a723dc3684c7",
     definitionId: "model-reversal-detector", module: "reversal_detector_120", entry: "reversal_detector", tag: "reversal-detector-1.2.0",
     declarationDigest: "94175e4021308c58d0a360c6c68a7d3225b903671b88a4de22b1a24c3122b46f",
     dependencies: ["reference_common", "reversal_detector", "reversal_detector_110", "strategy_common"],
   },
   "commodity-flow-interface-1_1_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-commodities-flow-nowcast", module: "commodity_flow_110", entry: "estimate_observed_flows", tag: "commodity-flow-interface-1.1.0",
     declarationDigest: "4bd7914c5cdc126ef603345f7ef775f7ddff5f609e8cab2f6218300f791d0749",
     dependencies: ["commodity_flow_interface", "commodity_flows", "forecast_common", "reference_common"],
   },
   "filing-sentiment-1_1_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-sentiment-from-filings", module: "filing_sentiment_110", entry: "analyse_filing", tag: "filing-sentiment-1.1.0",
     declarationDigest: "14decd3fdce61f44da543f68393a6ae05414002ca29456fb8ded0efbac256977",
     dependencies: ["filing_sentiment", "forecast_common", "reference_common"],
   },
   "trade-doc-recon-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-trade-finance-doc-ai", module: "trade_doc_120", entry: "reconcile_documents", tag: "trade-doc-recon-1.2.0",
     declarationDigest: "47613e2ef20a664f7508ea73e92512fd5a6f8a637b93a51f71573465d33ed9c1",
     dependencies: ["latency_probe", "reference_common", "trade_doc_110", "trade_doc_bundle", "trade_doc_presentation", "trade_doc_recon"],
   },
   "vendor-risk-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-vendor-risk-aiops", module: "vendor_risk_120", entry: "assess_vendors", tag: "vendor-risk-1.2.0",
     declarationDigest: "ee0ce315fdb588232f7b7f2b5b7aed1ef48853b65aa10de24b81a8167aa32398",
     dependencies: ["reference_common", "vendor_risk", "vendor_risk_coverage"],
@@ -259,7 +261,7 @@ const catalogue: Record<string, CatalogueSpec> = {
     dependencies: ["reference_common"],
   },
   "macro-signal-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-global-macro-signal-engine", module: "macro_signal_120", entry: "macro_signal", tag: "macro-signal-1.2.0",
     declarationDigest: "ab0151c4fd31f55e5f4304b70996134d832766868d4a42e49ef470a841af8dc7",
     dependencies: ["macro_signal", "macro_signal_110", "reference_common", "strategy_common"],
@@ -283,7 +285,7 @@ const catalogue: Record<string, CatalogueSpec> = {
     dependencies: ["forecast_common", "glm_fit", "mortgage_hazard", "reference_common"],
   },
   "securitization-1_2_0": {
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-securitization-modeler", module: "securitization_120", entry: "model_securitization", tag: "securitization-1.2.0",
     declarationDigest: "1ba187e930c3b26679fd754b575a0ddd3eac64fb5451c8feb10499f7344a9c2f",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "reference_common", "securitization", "waterfall"],
@@ -296,7 +298,7 @@ const catalogue: Record<string, CatalogueSpec> = {
   },
   "pairs-financing-ledger-1_1_0": {
     // GF-M58 replays trades on supplied prices. Version 1.0.0 trades on rounding noise, so it is not offered.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-pairs-trading-engine", module: "pairs_financing_110", entry: "pairs_financing", tag: "pairs-financing-ledger-1.1.0",
     declarationDigest: "872a2a3a752272f46fe8d598cc1e539a37d9a3db256a3fdb1f6bac6166b8bb2e",
     dependencies: ["reference_common", "strategy_common"],
@@ -317,21 +319,21 @@ const catalogue: Record<string, CatalogueSpec> = {
   },
   "fixed-income-arb-1_0_1": {
     // GF-M60 1.0.1 takes its spread and label from the exact yields. It is not fixed-income-arb-1.0.0, and it sends no order.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-fixed-income-arbitrage-engine", module: "fixed_income_arb_101", entry: "fixed_income_arb", tag: "fixed-income-arb-1.0.1",
     declarationDigest: "c8e020a8a83de07c18f4246e1e4753b3a7c550f3bd27f6a450fa7ef012a61924",
     dependencies: ["fixed_income_arb", "reference_common", "strategy_common"],
   },
   "depeg-monitor-1_0_0": {
     // GF-M86 compares supplied quotes with a reference value. It reads no market and sends no alert.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-stablecoin-depeg-monitor", module: "depeg_monitor", tag: "depeg-monitor-1.0.0",
     declarationDigest: "deaace1267d7575dcea45987671ce9f737bd42afbc50aed8ffc3852fffb91cec",
     dependencies: ["reference_common"],
   },
   "quote-iv-black76-1_0_0": {
     // GF-M89's volatility of each supplied option price. The term curve that builds on it is a separate program.
-    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",
     definitionId: "model-volatility-surface-service", module: "quote_iv", tag: "quote-iv-black76-1.0.0",
     declarationDigest: "b7916f7e4788f3f2d22da3ce19ca84adbed987ae3f334bebe3e865d107435818",
     dependencies: ["reference_common"],
@@ -524,6 +526,17 @@ from gefi_quant.runway_worker import main
 raise SystemExit(main())
 `;
 
+/** Fund keeps debt ahead of the primary module; runway and others keep main's dependency order. */
+const loadedModules = (spec: CatalogueSpec) => spec.contract === "fund"
+  ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
+  : ["__init__", "cash", spec.module, ...spec.dependencies];
+
+/** The files behind each route, and the commit that its runs name as their source (#2323). */
+export const valuationSources = () => Object.entries(catalogue).map(([id, spec]) => ({ id, sourceRevision: spec.sourceRevision, files: [
+  { path: `declarations/${spec.declaration ?? spec.tag}.json`, sha256: spec.declarationDigest },
+  ...loadedModules(spec).map(name => ({ path: `gefi_quant/${name}.py`, sha256: moduleHashes[name]! })),
+] }));
+
 export const valuationArtifactBytes = 4 * 1024 * 1024;
 export const supportsValuationVersion = (versionId: string) => Object.hasOwn(catalogue, versionId);
 
@@ -589,10 +602,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     } : undefined;
     const inputSchema = declared && z.fromJSONSchema(declared.inputSchema);
     const outputSchema = declared && z.fromJSONSchema(declared.outputSchema);
-    // Fund keeps debt ahead of the primary module; runway and others keep main's dependency order.
-    const names = (spec.contract === "fund"
-      ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
-      : ["__init__", "cash", spec.module, ...spec.dependencies]);
+    const names = loadedModules(spec);
     // The list above already has `cash`. A repeated name would only show later, as a refused run.
     if (new Set(names).size !== names.length) throw new Error("valuation_producer_module_repeated");
     const entries = await Promise.all(names.map(async name => {

@@ -11,7 +11,7 @@
   {"path":"platform/services/quant-engine/tests/reference_studies/stat-arb-deterministic-2026-12-04-observed.json","sha256":"87f9027c27d4c77dc665a5942da63b7665f46cedbb838a537a6ec3bcad246473"},
   {"path":"platform/services/quant-engine/STAT-ARB-CAUSAL-HANDOFF.md","sha256":"fe4440ea63d5b62e109424a7a63da1f0412fbf6e42056093bbd37c036f841b1c"},
   {"path":"platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json","sha256":"f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"},
-  {"path":"platform/apps/api/src/valuation-producer.ts","sha256":"18e9eb689a5147089db4b2926b114dedfcb6f77a85f691dc20613f633ffb2d1a"},
+  {"path":"platform/apps/api/src/valuation-producer.ts","sha256":"c337ba39f17d3adc18985598698ca55d5c81d406dea3725adf960bae86d6bbc9"},
   {"path":"platform/docs/security/gate-reviews/README.md","sha256":"c5e377f1b90d98b647ef950f60cd021bc1c52b8cda5df5721c156b5249c6c2a1"},
   {"path":"platform/evaluation/gfm_protocols/GF-M38.json","sha256":"cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1"},
   {"path":"platform/apps/web/src/lib/site/runway-keep.ts","sha256":"732ba300c87fd99cac5708bb1f1fe8d3091e6a1e5772423ad662dbbe09b7b331"},
@@ -96,293 +96,293 @@
  "api": [
   {
    "model": "GF-M02",
-   "id": {"text":"portfolio-optimiser-1_0_0","source":10,"place":"line 144"},
-   "version": {"text":"portfolio-optimiser-1.0.0","source":10,"place":"line 147"}
+   "id": {"text":"portfolio-optimiser-1_0_0","source":10,"place":"line 146"},
+   "version": {"text":"portfolio-optimiser-1.0.0","source":10,"place":"line 149"}
   },
   {
    "model": "GF-M03",
-   "id": {"text":"filing-sentiment-1_1_0","source":10,"place":"line 237"},
-   "version": {"text":"filing-sentiment-1.1.0","source":10,"place":"line 239"}
+   "id": {"text":"filing-sentiment-1_1_0","source":10,"place":"line 239"},
+   "version": {"text":"filing-sentiment-1.1.0","source":10,"place":"line 241"}
   },
   {
    "model": "GF-M04",
-   "id": {"text":"yield-curve-forecast-1_0_0","source":10,"place":"line 273"},
-   "version": {"text":"yield-curve-forecast-1.0.0","source":10,"place":"line 275"}
+   "id": {"text":"yield-curve-forecast-1_0_0","source":10,"place":"line 275"},
+   "version": {"text":"yield-curve-forecast-1.0.0","source":10,"place":"line 277"}
   },
   {
    "model": "GF-M05",
-   "id": {"text":"commodity-flow-interface-1_1_0","source":10,"place":"line 231"},
-   "version": {"text":"commodity-flow-interface-1.1.0","source":10,"place":"line 233"}
+   "id": {"text":"commodity-flow-interface-1_1_0","source":10,"place":"line 233"},
+   "version": {"text":"commodity-flow-interface-1.1.0","source":10,"place":"line 235"}
   },
   {
    "model": "GF-M07",
-   "id": {"text":"liquidity-stress-1_0_0","source":10,"place":"line 151"},
-   "version": {"text":"liquidity-stress-1.0.0","source":10,"place":"line 154"}
+   "id": {"text":"liquidity-stress-1_0_0","source":10,"place":"line 153"},
+   "version": {"text":"liquidity-stress-1.0.0","source":10,"place":"line 156"}
   },
   {
    "model": "GF-M08",
-   "id": {"text":"mortgage-hazard-1_1_0","source":10,"place":"line 279"},
-   "version": {"text":"mortgage-hazard-1.1.0","source":10,"place":"line 281"}
+   "id": {"text":"mortgage-hazard-1_1_0","source":10,"place":"line 281"},
+   "version": {"text":"mortgage-hazard-1.1.0","source":10,"place":"line 283"}
   },
   {
    "model": "GF-M09",
-   "id": {"text":"vendor-risk-1_2_0","source":10,"place":"line 249"},
-   "version": {"text":"vendor-risk-1.2.0","source":10,"place":"line 251"}
+   "id": {"text":"vendor-risk-1_2_0","source":10,"place":"line 251"},
+   "version": {"text":"vendor-risk-1.2.0","source":10,"place":"line 253"}
   },
   {
    "model": "GF-M13",
-   "id": {"text":"trade-doc-recon-1_2_0","source":10,"place":"line 243"},
-   "version": {"text":"trade-doc-recon-1.2.0","source":10,"place":"line 245"}
+   "id": {"text":"trade-doc-recon-1_2_0","source":10,"place":"line 245"},
+   "version": {"text":"trade-doc-recon-1.2.0","source":10,"place":"line 247"}
   },
   {
    "model": "GF-M14",
-   "id": {"text":"payment-router-1_0_0","source":10,"place":"line 255"},
-   "version": {"text":"payment-router-1.0.0","source":10,"place":"line 257"}
+   "id": {"text":"payment-router-1_0_0","source":10,"place":"line 257"},
+   "version": {"text":"payment-router-1.0.0","source":10,"place":"line 259"}
   },
   {
    "model": "GF-M19",
-   "id": {"text":"liquidation-1_0_0","source":10,"place":"line 30"},
-   "version": {"text":"liquidation-1.0.0","source":10,"place":"line 32"}
+   "id": {"text":"liquidation-1_0_0","source":10,"place":"line 32"},
+   "version": {"text":"liquidation-1.0.0","source":10,"place":"line 34"}
   },
   {
    "model": "GF-M20",
-   "id": {"text":"real-options-1_0_0","source":10,"place":"line 43"},
-   "version": {"text":"real-options-1.0.0","source":10,"place":"line 45"}
+   "id": {"text":"real-options-1_0_0","source":10,"place":"line 45"},
+   "version": {"text":"real-options-1.0.0","source":10,"place":"line 47"}
   },
   {
    "model": "GF-M21",
-   "id": {"text":"merger-1_0_0","source":10,"place":"line 105"},
-   "version": {"text":"merger-1.0.0","source":10,"place":"line 108"}
+   "id": {"text":"merger-1_0_0","source":10,"place":"line 107"},
+   "version": {"text":"merger-1.0.0","source":10,"place":"line 110"}
   },
   {
    "model": "GF-M22",
-   "id": {"text":"accretion-dilution-1_0_0","source":10,"place":"line 112"},
-   "version": {"text":"accretion-dilution-1.0.0","source":10,"place":"line 114"}
+   "id": {"text":"accretion-dilution-1_0_0","source":10,"place":"line 114"},
+   "version": {"text":"accretion-dilution-1.0.0","source":10,"place":"line 116"}
   },
   {
    "model": "GF-M23",
-   "id": {"text":"lbo-1_0_0","source":10,"place":"line 118"},
-   "version": {"text":"lbo-1.0.0","source":10,"place":"line 120"}
+   "id": {"text":"lbo-1_0_0","source":10,"place":"line 120"},
+   "version": {"text":"lbo-1.0.0","source":10,"place":"line 122"}
   },
   {
    "model": "GF-M25",
-   "id": {"text":"spin-off-1_0_0","source":10,"place":"line 376"},
-   "version": {"text":"spin-off-1.0.0","source":10,"place":"line 377"}
+   "id": {"text":"spin-off-1_0_0","source":10,"place":"line 378"},
+   "version": {"text":"spin-off-1.0.0","source":10,"place":"line 379"}
   },
   {
    "model": "GF-M26",
-   "id": {"text":"carve-out-1_0_0","source":10,"place":"line 382"},
-   "version": {"text":"carve-out-1.0.0","source":10,"place":"line 383"}
+   "id": {"text":"carve-out-1_0_0","source":10,"place":"line 384"},
+   "version": {"text":"carve-out-1.0.0","source":10,"place":"line 385"}
   },
   {
    "model": "GF-M27",
-   "id": {"text":"recapitalization-1_0_0","source":10,"place":"line 49"},
-   "version": {"text":"recapitalization-1.0.0","source":10,"place":"line 52"}
+   "id": {"text":"recapitalization-1_0_0","source":10,"place":"line 51"},
+   "version": {"text":"recapitalization-1.0.0","source":10,"place":"line 54"}
   },
   {
    "model": "GF-M28",
-   "id": {"text":"purchase-allocation-1_0_0","source":10,"place":"line 339"},
-   "version": {"text":"purchase-allocation-1.0.0","source":10,"place":"line 342"}
+   "id": {"text":"purchase-allocation-1_0_0","source":10,"place":"line 341"},
+   "version": {"text":"purchase-allocation-1.0.0","source":10,"place":"line 344"}
   },
   {
    "model": "GF-M29",
-   "id": {"text":"growth-equity-1_0_0","source":10,"place":"line 63"},
-   "version": {"text":"growth-equity-1.0.0","source":10,"place":"line 65"}
+   "id": {"text":"growth-equity-1_0_0","source":10,"place":"line 65"},
+   "version": {"text":"growth-equity-1.0.0","source":10,"place":"line 67"}
   },
   {
    "model": "GF-M30",
-   "id": {"text":"ipo-1_0_0","source":10,"place":"line 75"},
-   "version": {"text":"ipo-1.0.0","source":10,"place":"line 77"}
+   "id": {"text":"ipo-1_0_0","source":10,"place":"line 77"},
+   "version": {"text":"ipo-1.0.0","source":10,"place":"line 79"}
   },
   {
    "model": "GF-M31",
-   "id": {"text":"startup-1_0_0","source":10,"place":"line 388"},
-   "version": {"text":"startup-1.0.0","source":10,"place":"line 391"}
+   "id": {"text":"startup-1_0_0","source":10,"place":"line 390"},
+   "version": {"text":"startup-1.0.0","source":10,"place":"line 393"}
   },
   {
    "model": "GF-M32",
-   "id": {"text":"vc-valuation-1_0_0","source":10,"place":"line 395"},
-   "version": {"text":"vc-valuation-1.0.0","source":10,"place":"line 397"}
+   "id": {"text":"vc-valuation-1_0_0","source":10,"place":"line 397"},
+   "version": {"text":"vc-valuation-1.0.0","source":10,"place":"line 399"}
   },
   {
    "model": "GF-M33",
-   "id": {"text":"vc-portfolio-1_0_0","source":10,"place":"line 137"},
-   "version": {"text":"vc-portfolio-1.0.0","source":10,"place":"line 140"}
+   "id": {"text":"vc-portfolio-1_0_0","source":10,"place":"line 139"},
+   "version": {"text":"vc-portfolio-1.0.0","source":10,"place":"line 142"}
   },
   {
    "model": "GF-M34",
-   "id": {"text":"cap-table-1_0_0","source":10,"place":"line 172"},
-   "version": {"text":"cap-table-1.0.0","source":10,"place":"line 175"}
+   "id": {"text":"cap-table-1_0_0","source":10,"place":"line 174"},
+   "version": {"text":"cap-table-1.0.0","source":10,"place":"line 177"}
   },
   {
    "model": "GF-M35",
-   "id": {"text":"waterfall-1_0_0","source":10,"place":"line 193"},
-   "version": {"text":"waterfall-1.0.0","source":10,"place":"line 196"}
+   "id": {"text":"waterfall-1_0_0","source":10,"place":"line 195"},
+   "version": {"text":"waterfall-1.0.0","source":10,"place":"line 198"}
   },
   {
    "model": "GF-M36",
-   "id": {"text":"conversion-1_0_0","source":10,"place":"line 200"},
-   "version": {"text":"conversion-1.0.0","source":10,"place":"line 203"}
+   "id": {"text":"conversion-1_0_0","source":10,"place":"line 202"},
+   "version": {"text":"conversion-1.0.0","source":10,"place":"line 205"}
   },
   {
    "model": "GF-M37",
-   "id": {"text":"follow-on-1_0_0","source":10,"place":"line 179"},
-   "version": {"text":"follow-on-1.0.0","source":10,"place":"line 182"}
+   "id": {"text":"follow-on-1_0_0","source":10,"place":"line 181"},
+   "version": {"text":"follow-on-1.0.0","source":10,"place":"line 184"}
   },
   {
    "model": "GF-M38",
-   "id": {"text":"runway-1_0_0","source":10,"place":"line 365"},
-   "version": {"text":"runway-1.0.0","source":10,"place":"line 367"}
+   "id": {"text":"runway-1_0_0","source":10,"place":"line 367"},
+   "version": {"text":"runway-1.0.0","source":10,"place":"line 369"}
   },
   {
    "model": "GF-M39",
-   "id": {"text":"fund-cash-model-1_0_0","source":10,"place":"line 371"},
-   "version": {"text":"fund-cash-model-1.0.0","source":10,"place":"line 372"}
+   "id": {"text":"fund-cash-model-1_0_0","source":10,"place":"line 373"},
+   "version": {"text":"fund-cash-model-1.0.0","source":10,"place":"line 374"}
   },
   {
    "model": "GF-M40",
-   "id": {"text":"fund-performance-1_0_1","source":10,"place":"line 165"},
-   "version": {"text":"fund-performance-1.0.1","source":10,"place":"line 168"}
+   "id": {"text":"fund-performance-1_0_1","source":10,"place":"line 167"},
+   "version": {"text":"fund-performance-1.0.1","source":10,"place":"line 170"}
   },
   {
    "model": "GF-M41",
-   "id": {"text":"capital-budgeting-1_0_1","source":10,"place":"line 186"},
-   "version": {"text":"capital-budgeting-1.0.1","source":10,"place":"line 189"}
+   "id": {"text":"capital-budgeting-1_0_1","source":10,"place":"line 188"},
+   "version": {"text":"capital-budgeting-1.0.1","source":10,"place":"line 191"}
   },
   {
    "model": "GF-M42",
-   "id": {"text":"project-finance-1_0_0","source":10,"place":"line 69"},
-   "version": {"text":"project-finance-1.0.0","source":10,"place":"line 71"}
+   "id": {"text":"project-finance-1_0_0","source":10,"place":"line 71"},
+   "version": {"text":"project-finance-1.0.0","source":10,"place":"line 73"}
   },
   {
    "model": "GF-M43",
-   "id": {"text":"infrastructure-1_0_0","source":10,"place":"line 81"},
-   "version": {"text":"infrastructure-1.0.0","source":10,"place":"line 83"}
+   "id": {"text":"infrastructure-1_0_0","source":10,"place":"line 83"},
+   "version": {"text":"infrastructure-1.0.0","source":10,"place":"line 85"}
   },
   {
    "model": "GF-M45",
-   "id": {"text":"re-development-1_0_0","source":10,"place":"line 87"},
-   "version": {"text":"re-development-1.0.0","source":10,"place":"line 89"}
+   "id": {"text":"re-development-1_0_0","source":10,"place":"line 89"},
+   "version": {"text":"re-development-1.0.0","source":10,"place":"line 91"}
   },
   {
    "model": "GF-M46",
-   "id": {"text":"re-underwriting-1_0_0","source":10,"place":"line 93"},
-   "version": {"text":"re-underwriting-1.0.0","source":10,"place":"line 95"}
+   "id": {"text":"re-underwriting-1_0_0","source":10,"place":"line 95"},
+   "version": {"text":"re-underwriting-1.0.0","source":10,"place":"line 97"}
   },
   {
    "model": "GF-M47",
-   "id": {"text":"lease-buy-1_0_0","source":10,"place":"line 99"},
-   "version": {"text":"lease-buy-1.0.0","source":10,"place":"line 101"}
+   "id": {"text":"lease-buy-1_0_0","source":10,"place":"line 101"},
+   "version": {"text":"lease-buy-1.0.0","source":10,"place":"line 103"}
   },
   {
    "model": "GF-M48",
-   "id": {"text":"debt-1_0_0","source":10,"place":"line 56"},
-   "version": {"text":"debt-1.0.0","source":10,"place":"line 59"}
+   "id": {"text":"debt-1_0_0","source":10,"place":"line 58"},
+   "version": {"text":"debt-1.0.0","source":10,"place":"line 61"}
   },
   {
    "model": "GF-M49",
-   "id": {"text":"working-capital-1_0_0","source":10,"place":"line 346"},
-   "version": {"text":"working-capital-1.0.0","source":10,"place":"line 349"}
+   "id": {"text":"working-capital-1_0_0","source":10,"place":"line 348"},
+   "version": {"text":"working-capital-1.0.0","source":10,"place":"line 351"}
   },
   {
    "model": "GF-M50",
-   "id": {"text":"securitization-1_2_0","source":10,"place":"line 285"},
-   "version": {"text":"securitization-1.2.0","source":10,"place":"line 287"}
+   "id": {"text":"securitization-1_2_0","source":10,"place":"line 287"},
+   "version": {"text":"securitization-1.2.0","source":10,"place":"line 289"}
   },
   {
    "model": "GF-M52",
-   "id": {"text":"cross-sectional-reversion-1_2_0","source":10,"place":"line 219"},
-   "version": {"text":"cross-sectional-reversion-1.2.0","source":10,"place":"line 221"}
+   "id": {"text":"cross-sectional-reversion-1_2_0","source":10,"place":"line 221"},
+   "version": {"text":"cross-sectional-reversion-1.2.0","source":10,"place":"line 223"}
   },
   {
    "model": "GF-M53",
-   "id": {"text":"breakout-1_1_0","source":10,"place":"line 267"},
-   "version": {"text":"breakout-1.1.0","source":10,"place":"line 269"}
+   "id": {"text":"breakout-1_1_0","source":10,"place":"line 269"},
+   "version": {"text":"breakout-1.1.0","source":10,"place":"line 271"}
   },
   {
    "model": "GF-M54",
-   "id": {"text":"reversal-detector-1_2_0","source":10,"place":"line 225"},
-   "version": {"text":"reversal-detector-1.2.0","source":10,"place":"line 227"}
+   "id": {"text":"reversal-detector-1_2_0","source":10,"place":"line 227"},
+   "version": {"text":"reversal-detector-1.2.0","source":10,"place":"line 229"}
   },
   {
    "model": "GF-M55",
-   "id": {"text":"macro-signal-1_2_0","source":10,"place":"line 261"},
-   "version": {"text":"macro-signal-1.2.0","source":10,"place":"line 263"}
+   "id": {"text":"macro-signal-1_2_0","source":10,"place":"line 263"},
+   "version": {"text":"macro-signal-1.2.0","source":10,"place":"line 265"}
   },
   {
    "model": "GF-M57",
-   "id": {"text":"stat-arb-causal-1_0_0","source":10,"place":"line 291"},
-   "version": {"text":"stat-arb-causal-1.0.0","source":10,"place":"line 293"}
+   "id": {"text":"stat-arb-causal-1_0_0","source":10,"place":"line 293"},
+   "version": {"text":"stat-arb-causal-1.0.0","source":10,"place":"line 295"}
   },
   {
    "model": "GF-M58",
-   "id": {"text":"pairs-financing-ledger-1_1_0","source":10,"place":"line 297"},
-   "version": {"text":"pairs-financing-ledger-1.1.0","source":10,"place":"line 300"}
+   "id": {"text":"pairs-financing-ledger-1_1_0","source":10,"place":"line 299"},
+   "version": {"text":"pairs-financing-ledger-1.1.0","source":10,"place":"line 302"}
   },
   {
    "model": "GF-M60",
-   "id": {"text":"fixed-income-arb-1_0_1","source":10,"place":"line 318"},
-   "version": {"text":"fixed-income-arb-1.0.1","source":10,"place":"line 321"}
+   "id": {"text":"fixed-income-arb-1_0_1","source":10,"place":"line 320"},
+   "version": {"text":"fixed-income-arb-1.0.1","source":10,"place":"line 323"}
   },
   {
    "model": "GF-M61",
-   "id": {"text":"merger-arbitrage-spread-1_0_0","source":10,"place":"line 124"},
-   "version": {"text":"merger-arbitrage-spread-1.0.0","source":10,"place":"line 127"}
+   "id": {"text":"merger-arbitrage-spread-1_0_0","source":10,"place":"line 126"},
+   "version": {"text":"merger-arbitrage-spread-1.0.0","source":10,"place":"line 129"}
   },
   {
    "model": "GF-M65",
-   "id": {"text":"avellaneda-stoikov-replay-1_0_0","source":10,"place":"line 131"},
-   "version": {"text":"avellaneda-stoikov-replay-1.0.0","source":10,"place":"line 133"}
+   "id": {"text":"avellaneda-stoikov-replay-1_0_0","source":10,"place":"line 133"},
+   "version": {"text":"avellaneda-stoikov-replay-1.0.0","source":10,"place":"line 135"}
   },
   {
    "model": "GF-M67",
-   "id": {"text":"multifactor-ranking-1_2_0","source":10,"place":"line 213"},
-   "version": {"text":"multifactor-ranking-1.2.0","source":10,"place":"line 215"}
+   "id": {"text":"multifactor-ranking-1_2_0","source":10,"place":"line 215"},
+   "version": {"text":"multifactor-ranking-1.2.0","source":10,"place":"line 217"}
   },
   {
    "model": "GF-M69",
-   "id": {"text":"value-low-vol-1_2_0","source":10,"place":"line 207"},
-   "version": {"text":"value-low-vol-1.2.0","source":10,"place":"line 209"}
+   "id": {"text":"value-low-vol-1_2_0","source":10,"place":"line 209"},
+   "version": {"text":"value-low-vol-1.2.0","source":10,"place":"line 211"}
   },
   {
    "model": "GF-M70",
-   "id": {"text":"risk-parity-1_0_1","source":10,"place":"line 158"},
-   "version": {"text":"risk-parity-1.0.1","source":10,"place":"line 161"}
+   "id": {"text":"risk-parity-1_0_1","source":10,"place":"line 160"},
+   "version": {"text":"risk-parity-1.0.1","source":10,"place":"line 163"}
   },
   {
    "model": "GF-M73",
-   "id": {"text":"paper-book-execution-1_0_0","source":10,"place":"line 304"},
-   "version": {"text":"paper-book-execution-1.0.0","source":10,"place":"line 307"}
+   "id": {"text":"paper-book-execution-1_0_0","source":10,"place":"line 306"},
+   "version": {"text":"paper-book-execution-1.0.0","source":10,"place":"line 309"}
   },
   {
    "model": "GF-M75",
-   "id": {"text":"strategy-joint-lots-1_0_0","source":10,"place":"line 311"},
-   "version": {"text":"strategy-joint-lots-1.0.0","source":10,"place":"line 314"}
+   "id": {"text":"strategy-joint-lots-1_0_0","source":10,"place":"line 313"},
+   "version": {"text":"strategy-joint-lots-1.0.0","source":10,"place":"line 316"}
   },
   {
    "model": "GF-M82",
-   "id": {"text":"irrbb-1_0_0","source":10,"place":"line 36"},
-   "version": {"text":"irrbb-1.0.0","source":10,"place":"line 39"}
+   "id": {"text":"irrbb-1_0_0","source":10,"place":"line 38"},
+   "version": {"text":"irrbb-1.0.0","source":10,"place":"line 41"}
   },
   {
    "model": "GF-M83",
-   "id": {"text":"deposit-behavior-1_0_0","source":10,"place":"line 353"},
-   "version": {"text":"deposit-behavior-1.0.0","source":10,"place":"line 355"}
+   "id": {"text":"deposit-behavior-1_0_0","source":10,"place":"line 355"},
+   "version": {"text":"deposit-behavior-1.0.0","source":10,"place":"line 357"}
   },
   {
    "model": "GF-M86",
-   "id": {"text":"depeg-monitor-1_0_0","source":10,"place":"line 325"},
-   "version": {"text":"depeg-monitor-1.0.0","source":10,"place":"line 328"}
+   "id": {"text":"depeg-monitor-1_0_0","source":10,"place":"line 327"},
+   "version": {"text":"depeg-monitor-1.0.0","source":10,"place":"line 330"}
   },
   {
    "model": "GF-M89",
-   "id": {"text":"quote-iv-black76-1_0_0","source":10,"place":"line 332"},
-   "version": {"text":"quote-iv-black76-1.0.0","source":10,"place":"line 335"}
+   "id": {"text":"quote-iv-black76-1_0_0","source":10,"place":"line 334"},
+   "version": {"text":"quote-iv-black76-1.0.0","source":10,"place":"line 337"}
   },
   {
    "model": "GF-M90",
-   "id": {"text":"lp-treasury-1_0_0","source":10,"place":"line 359"},
-   "version": {"text":"lp-treasury-1.0.0","source":10,"place":"line 361"}
+   "id": {"text":"lp-treasury-1_0_0","source":10,"place":"line 361"},
+   "version": {"text":"lp-treasury-1.0.0","source":10,"place":"line 363"}
   }
  ],
  "first": [
