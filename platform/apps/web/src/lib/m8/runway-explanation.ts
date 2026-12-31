@@ -1,6 +1,8 @@
 // #2267: what a reader can check about one stored GF-M38 run without an assistant. Every figure is copied from the result
 // that `reopenRunway` has already verified, with its date, its unit and where it comes from. Nothing is generated or estimated.
+import { z } from "zod";
 import { formatMinor } from "./authorized-cash";
+import { inputOrigin, readRunRecord } from "./run-record";
 import { crossingText, staticRunwayText } from "./runway-compare";
 import type { RunwayResult } from "./runway-run";
 
@@ -46,3 +48,54 @@ export const EXPLANATION_STATES = [
   { id: "ai", name: "AI explanation", state: "Unavailable", text: "No AI model is approved, so there is nothing to ask and nothing is sent. The calculation does not depend on it." },
   { id: "draft", name: "Reviewed draft", state: "None", text: "A draft could only appear after an AI model is approved, and a person would have to review it first." },
 ] as const;
+
+const minor = z.string().regex(/^(?:0|-?[1-9][0-9]{0,18})$/), day = z.iso.date();
+const storedInput = z.object({
+  cash: z.object({ currency: z.string(), minorDigits: z.number().int(), startDate: day, horizonMonths: z.number().int(), openingCashMinor: minor, thresholdMinor: minor,
+    monthlyReceiptsMinor: minor, monthlyPaymentsMinor: minor, growthPpm: z.number().int(), collectionDelayDays: z.number().int(),
+    events: z.array(z.object({ id: z.string(), date: day, amountMinor: minor, currency: z.string() })) }),
+  hires: z.array(z.object({ id: z.string(), startDate: day, endExclusive: day.nullable(), monthlyCostMinor: minor })),
+  funding: z.array(z.object({ id: z.string(), date: day, amountMinor: minor })),
+  fundingScenarioId: z.string(), sourceObservedOn: day, maxAgeDays: z.number().int(), stalePolicy: z.enum(["block", "allow_with_warning"]),
+});
+export type InputRow = { label: string; value: string };
+export type RunInputs = { kind: "ok"; rows: InputRow[]; dated: InputRow[]; left: number } | { kind: "mismatch" };
+/** A request may hold thousands of dated payments. The page shows this many and says how many it leaves out. */
+export const DATED_ROWS = 50;
+
+/** The inputs stored with a run, only when they belong to this result: each value that both records hold must be the same. */
+export function runInputs({ output }: RunwayResult, stored: unknown): RunInputs {
+  const parsed = storedInput.safeParse(stored), p = output.projection;
+  if (!parsed.success) return { kind: "mismatch" };
+  const input = parsed.data, { cash } = input, freshness = output.dataFreshness;
+  const burn = (BigInt(cash.monthlyPaymentsMinor) - BigInt(cash.monthlyReceiptsMinor)).toString();
+  if (cash.currency !== p.currency || cash.minorDigits !== p.minorDigits || cash.startDate !== p.startDate || cash.horizonMonths !== p.periods.length ||
+    cash.openingCashMinor !== p.points[0]!.closingMinor || burn !== p.currentNetBurnMinor || cash.events.some((event) => event.currency !== p.currency) ||
+    input.fundingScenarioId !== output.fundingScenarioId || input.sourceObservedOn !== freshness.sourceObservedOn || input.maxAgeDays !== freshness.maxAgeDays) return { kind: "mismatch" };
+  const money = (value: string) => formatMinor(value, cash.minorDigits, cash.currency);
+  const dated = [
+    ...cash.events.map((row) => ({ label: `Dated payment or receipt ${row.id}`, value: `${money(row.amountMinor)} on ${row.date}` })),
+    ...input.hires.map((row) => ({ label: `Hire ${row.id}`, value: `${money(row.monthlyCostMinor)} a month from ${row.startDate}${row.endExclusive ? ` until ${row.endExclusive} (end excluded)` : ""}` })),
+    ...input.funding.map((row) => ({ label: `Funding ${row.id}`, value: `${money(row.amountMinor)} on ${row.date}` })),
+  ];
+  return { kind: "ok", left: Math.max(0, dated.length - DATED_ROWS), dated: dated.slice(0, DATED_ROWS), rows: [
+    { label: "Opening cash", value: money(cash.openingCashMinor) },
+    { label: "Receipts per month at the start", value: money(cash.monthlyReceiptsMinor) },
+    { label: "Payments per month", value: money(cash.monthlyPaymentsMinor) },
+    { label: "Growth of receipts per month", value: `${formatMinor(String(cash.growthPpm), 4, "%").replace(/\.?0+ %$/, " %")}` },
+    { label: "Days until receipts are collected", value: String(cash.collectionDelayDays) },
+    { label: "Cash threshold", value: money(cash.thresholdMinor) },
+    { label: "Funding plan", value: input.fundingScenarioId },
+    { label: "Source data observed on", value: `${input.sourceObservedOn}, at most ${input.maxAgeDays} days before the start` },
+    { label: "When the source data is too old", value: input.stalePolicy === "block" ? "Refuse the run" : "Run with a warning" },
+  ] };
+}
+
+/** Reads the inputs of the shown result again under the reader's current access. Throws a stable reason instead of showing part of them. */
+export async function readRunInputs(result: RunwayResult, signal: AbortSignal): Promise<RunInputs & { origin?: string } | { kind: "none" }> {
+  const { receipt } = result, state = await readRunRecord({ projectId: receipt.scope.projectId, runId: receipt.runId }, signal);
+  if (state.kind !== "record") throw new Error(state.kind);
+  const { run } = state;
+  if (run.manifestId !== receipt.manifestId || run.modelVersionId !== receipt.modelVersionId) return { kind: "mismatch" };
+  return run.input === null ? { kind: "none" } : { ...runInputs(result, run.input), origin: inputOrigin(run) };
+}

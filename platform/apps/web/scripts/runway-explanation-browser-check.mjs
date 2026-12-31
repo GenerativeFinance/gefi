@@ -117,12 +117,30 @@ try {
     const words = await explanation.innerText();
     for (const part of ["1,000.00 USD", "Supplied, entered with the request", "200.00 USD", "5 complete months", "Projected, a dated projection", "2026-03-31", "AI explanation: Unavailable", "Reviewed draft: None",
       "Rehearsal with made-up data: Not shown here"]) assert.ok(words.includes(part), `${part}\n${words}`);
-    assert.equal(await explanation.locator("button, input, textarea, form").count(), 0);
-    const record = explanation.getByRole("link", { name: "See where the inputs came from" });
+    assert.equal(await explanation.locator("button, input, textarea, select, form").count(), 0);
+    const record = explanation.getByRole("link", { name: "Open the full record of this run" });
     assert.equal(await record.getAttribute("href"), `/workspace/runs?project=${scope.projectId}&run=${run.runId}`);
     await fits("explanation");
     await explanation.screenshot({ path: join(evidence, `explanation-${width}.png`) });
     const receipt = page.url();
+
+    // The inputs are read only when asked for, and closing the part removes them again.
+    const inputs = page.getByTestId("runway-inputs"), openInputs = async () => { await inputs.locator("summary").focus(); await page.keyboard.press("Enter"); };
+    await openInputs();
+    await inputs.getByText("600.00 USD", { exact: true }).waitFor();
+    for (const part of ["Entered by the caller", "310.00 USD a month from 2026-01-16", "500.00 USD on 2026-02-10", "Refuse the run"]) assert.ok((await inputs.innerText()).includes(part), part);
+    await fits("inputs");
+    await inputs.screenshot({ path: join(evidence, `inputs-${width}.png`) });
+    await openInputs();
+    await inputs.getByText("600.00 USD", { exact: true }).waitFor({ state: "detached" });
+    // Access lost between the result and its inputs: a reason, no value, and a retry.
+    access.projects = [OTHER];
+    await openInputs();
+    await inputs.getByRole("alert").getByText("The stored inputs could not be read under your current access.").waitFor();
+    assert.ok(!(await inputs.innerText()).includes("USD"));
+    access.projects = [scope.projectId, OTHER];
+    await inputs.getByRole("button", { name: "Read the inputs again" }).click();
+    await inputs.getByText("600.00 USD", { exact: true }).waitFor();
 
     // By keyboard to the run record and back again.
     await record.focus();

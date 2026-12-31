@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fixture } from "../../../scripts/fixtures/gfm38-workspace-runway.mjs";
 import { APPROVED_MODELS } from "./model-assistant.ts";
-import { EXPLANATION_STATES, explainedFigures, FIGURE_KINDS, RUNWAY_LIMITS } from "./runway-explanation.ts";
+import { DATED_ROWS, EXPLANATION_STATES, explainedFigures, FIGURE_KINDS, runInputs, RUNWAY_LIMITS } from "./runway-explanation.ts";
 
 const result = (name) => { const item = fixture(name); return { receipt: item.receipt, output: JSON.parse(item.bytes).output }; };
 const figures = (value) => Object.fromEntries(explainedFigures(value).map((row) => [row.id, row]));
@@ -47,4 +47,20 @@ test("the limits are those of the declared version, and the AI state holds while
   for (const text of RUNWAY_LIMITS) assert.ok(JSON.stringify(limitations).includes(text), text);
   assert.equal(APPROVED_MODELS, 0, "An approval exists: rewrite the states of the runway explanation first.");
   assert.deepEqual(EXPLANATION_STATES.map(({ id, state }) => [id, state]), [["calculation", "Shown here"], ["rehearsal", "Not shown here"], ["ai", "Unavailable"], ["draft", "None"]]);
+});
+
+test("the stored inputs are shown with exact units, and only when they belong to the result", () => {
+  const input = fixture().request.input, shown = runInputs(result(), input);
+  assert.equal(shown.kind, "ok");
+  const value = (label) => shown.rows.concat(shown.dated).find((row) => row.label === label).value;
+  assert.deepEqual(["Cash threshold", "Payments per month", "Growth of receipts per month", "Hire ops", "Funding seed"].map(value),
+    ["600.00 USD", "300.00 USD", "0 %", "62.00 USD a month from 2026-02-01 until 2026-03-15 (end excluded)", "500.00 USD on 2026-02-10"]);
+  const changed = (change) => { const copy = structuredClone(input); change(copy); return runInputs(result(), copy); };
+  for (const [ppm, text] of [[12500, "1.25 %"], [-1000000, "-100 %"], [1, "0.0001 %"], [100000, "10 %"]])
+    assert.equal(changed((copy) => { copy.cash.growthPpm = ppm; }).rows[3].value, text);
+  for (const change of [(copy) => { copy.cash.openingCashMinor = "100001"; }, (copy) => { copy.cash.currency = "EUR"; }, (copy) => { copy.cash.monthlyPaymentsMinor = "30001"; },
+    (copy) => { copy.cash.startDate = "2026-02-01"; }, (copy) => { copy.cash.horizonMonths = 4; }, (copy) => { copy.fundingScenarioId = "other"; }, (copy) => { copy.sourceObservedOn = "2025-12-27"; },
+    (copy) => { copy.cash.minorDigits = 0; }, (copy) => { copy.maxAgeDays = 8; }, (copy) => { delete copy.cash.thresholdMinor; }]) assert.deepEqual(changed(change), { kind: "mismatch" });
+  const many = changed((copy) => { copy.cash.events = Array.from({ length: 60 }, (_, n) => ({ id: `e${n}`, date: "2026-01-05", amountMinor: "1", currency: "USD" })); });
+  assert.deepEqual([many.dated.length, many.left], [DATED_ROWS, 60 + 3 - DATED_ROWS]);
 });
