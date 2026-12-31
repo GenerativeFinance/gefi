@@ -193,13 +193,15 @@ try {
     if (id !== VERSIONS[1].id) assert.equal((await call(`${base}/activations`, `${experiment}-activation`, { capability: "deterministic", experimentResultId: resultId,
       permittedUse: ["Reproduce the recorded study"], limitations: ["Synthetic inputs"], reason: "Browser check" })).status, 201);
   }
-  let failNext = null;
+  /** `cutAfter` lets that many scenarios run and then drops every request to go on, as a lost connection does. */
+  let failNext = null, cutAfter = null;
   server = createServer(async (incoming, outgoing) => {
     try {
       const chunks = [];
       for await (const chunk of incoming) chunks.push(chunk);
       const body = Buffer.concat(chunks);
       if (incoming.method !== "GET") writes.push({ url: incoming.url, key: incoming.headers["idempotency-key"], body: body.toString() });
+      if (cutAfter !== null && incoming.url.endsWith("/resumptions") && cutAfter-- <= 0) { cutAfter = 0; outgoing.writeHead(503, { "content-type": "application/json" }); return outgoing.end('{"error":"cut"}'); }
       const response = await app.request(incoming.url, { method: incoming.method, headers: incoming.headers, ...(body.length && { body }) });
       const answer = Buffer.from(await response.arrayBuffer());
       if (incoming.method !== "GET" && failNext) { const status = failNext; failNext = null; outgoing.writeHead(status, { "content-type": "application/json" }); return outgoing.end('{"error":"lost"}'); }
@@ -348,8 +350,9 @@ try {
     await scenarios.getByRole("button", { name: "Add a scenario" }).click();
     await scenarios.getByRole("textbox", { name: "Name", exact: true }).fill("More cash, less revenue");
     await scenarios.getByLabel("Input, change 1 of scenario 1").selectOption("openingCashMinor");
-    await scenarios.getByLabel("New value, change 1 of scenario 1").fill("many");
     before = writes.length;
+    // A decimal comma is not read as a number, so it cannot become another amount.
+    await scenarios.getByLabel("New value, change 1 of scenario 1").fill("5.000,00");
     await scenarios.getByRole("button", { name: "Run the base and 1 scenario" }).click();
     await scenarios.getByText("is not allowed. Opening cash:", { exact: false }).waitFor();
     const more = "5000", revenue = (BigInt(recorded.input.periods[1].revenueMinor) * 9n / 10n).toString();
@@ -366,23 +369,117 @@ try {
     await scenarios.getByText("Scenario 2 changes nothing", { exact: false }).waitFor();
     assert.equal(writes.length, before);
     await scenarios.getByLabel("New value, change 1 of scenario 2").fill(more);
+    // Two names that look the same are the same name.
+    const secondName = scenarios.getByRole("textbox", { name: "Name", exact: true }).nth(1);
+    await secondName.fill("MORE cash, less revenue");
     await scenarios.getByRole("button", { name: "Run the base and 2 scenarios" }).click();
-    await scenarios.getByText("3 of 3 runs stored.").waitFor();
-    const sent = writes.slice(before).map(item => JSON.parse(item.body).input), both = structuredClone(recorded.input);
-    both.openingCashMinor = more;
-    both.periods[1].revenueMinor = revenue;
-    assert.deepEqual(sent, [recorded.input, both, { ...recorded.input, openingCashMinor: more }]);
+    await scenarios.getByText("give each scenario its own name", { exact: false }).waitFor();
+    assert.equal(writes.length, before);
+    await secondName.fill("Scenario 2");
+    const title = `Cash plan ${width}`, compared = page.getByTestId("model-run-saved-comparison"), storedRuns = async () => Number((await sql`select count(*) from domain_experiment_results where project_id=${projectId}`)[0].count);
+    await scenarios.getByLabel("Name of this comparison (optional)").fill(title);
+    // The answers stop after the second scenario. The page says how far it came.
+    let runsBefore = await storedRuns();
+    cutAfter = 2;
+    await scenarios.getByRole("button", { name: "Run the base and 2 scenarios" }).click();
+    await scenarios.getByText("2 of 3 runs stored.", { exact: false }).and(scenarios.getByText("could not complete", { exact: false })).waitFor();
+    const [made, ...resumed] = writes.slice(before), plan = JSON.parse(made.body);
+    assert.ok(made.url.endsWith("/scenario-comparisons") && made.key);
+    assert.deepEqual(plan.input, recorded.input);
+    assert.deepEqual(plan.variants, [{ name: "More cash, less revenue", changes: [{ path: "openingCashMinor", value: more }, { path: "periods.1.revenueMinor", value: revenue }] }, { name: "Scenario 2", changes: [{ path: "openingCashMinor", value: more }] }]);
+    assert.equal(resumed.length, 3);
+    assert.equal(await storedRuns(), runsBefore + 2);
+    await noOverflow();
+    await shot("model-run-scenarios-interrupted");
+
+    // After a reload two tabs open it with the keyboard. Opening calculates nothing, and both continue at once.
+    cutAfter = null;
+    const press = async button => { await button.focus(); await button.page().keyboard.press("Enter"); };
+    const reopen = async (tab, name) => {
+      const area = tab.getByTestId("model-run-scenarios"), list = area.getByLabel("Saved comparison");
+      await press(area.locator("summary").first());
+      await list.waitFor();
+      await list.selectOption(await list.locator("option", { hasText: name }).first().getAttribute("value"));
+      await press(area.getByRole("button", { name: "Open this comparison" }));
+      await tab.waitForFunction(text => document.activeElement?.tagName === "H4" && document.activeElement.textContent.startsWith(text), name);
+      return area;
+    };
+    const rowsOf = tab => tab.getByTestId("model-run-saved-comparison").getByRole("table").first().locator("tbody tr").allInnerTexts();
+    const twin = await context.newPage();
+    twin.on("pageerror", error => errors.push(String(error)));
+    before = writes.length;
+    await page.reload();
+    await twin.goto(page$(VERSIONS[0].id));
+    const areas = [];
+    for (const tab of [page, twin]) areas.push(await reopen(tab, title));
+    await areas[0].getByText("Nothing was calculated to open this.", { exact: false }).waitFor();
+    assert.equal(writes.length, before);
+    assert.match((await rowsOf(page))[2], /None shown[\s\S]*Not run yet/);
+    await noOverflow();
+    await Promise.all([page, twin].map(tab => press(tab.getByRole("button", { name: "Continue this comparison" }))));
+    for (const area of areas) await area.getByText("3 of 3 runs stored.", { exact: false }).waitFor({ timeout: 20_000 });
+    assert.equal(await storedRuns(), runsBefore + 3, "two tabs store one run for the scenario that was left");
+    assert.deepEqual(await rowsOf(page), await rowsOf(twin));
+    await twin.close();
+
     const figures = page.waitForEvent("download");
-    await scenarios.getByRole("button", { name: "Save this table (CSV)" }).click();
+    await press(compared.getByRole("button", { name: "Save this table (CSV)" }));
     const lines = (await readFile(await (await figures).path(), "utf8")).split("\r\n");
-    assert.equal(lines[0], 'Figure,Base,"More cash, less revenue",Scenario 2');
-    assert.ok(lines.length > 5);
-    // The base has the same inputs as a run above and still counts as its own run.
-    assert.equal(new Set(lines[1].split(",")).size, 4);
+    assert.equal(lines[0], 'Figure,Base,"More cash, less revenue","More cash, less revenue: change from Base",Scenario 2,Scenario 2: change from Base');
+    const cellsOf = line => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(found => found[1].replace(/^"|"$/g, ""));
+    assert.ok(lines.length > 6 && lines.some(line => line.startsWith("Yearly return of the owners,") && /^0\.57465\d+ \(about 57\.4651%\)$/.test(cellsOf(line)[3])), `a change from the base is in the file:\n${lines.join("\n")}`);
+    assert.ok(!lines.some(line => line.includes("'+")), "a change needs no plus sign, which a spreadsheet would read as a formula");
+    const runIds = lines[1].split(",").slice(1).filter(Boolean);
+    assert.equal(new Set(runIds).size, 3);
     await noOverflow();
     await shot("model-run-scenarios");
+
+    // A changed scenario is the next revision. Only that scenario runs, and another currency is not subtracted.
+    runsBefore = await storedRuns();
+    await press(compared.getByRole("button", { name: "Put this comparison in the form" }));
+    await scenarios.getByText("Running it saves revision 2.", { exact: false }).waitFor();
+    assert.equal(await scenarios.getByLabel("New value, change 2 of scenario 1").inputValue(), revenue);
+    await scenarios.getByLabel("Input, change 1 of scenario 2").selectOption("currency");
+    await scenarios.getByLabel("New value, change 1 of scenario 2").fill("EUR");
+    await scenarios.getByRole("button", { name: "Run the base and 2 scenarios" }).click();
+    await compared.getByText("· revision 2", { exact: false }).first().waitFor();
+    await scenarios.getByText("3 of 3 runs stored.", { exact: false }).waitFor();
+    assert.equal(await storedRuns(), runsBefore + 1);
+    await compared.getByText("(Other currency)", { exact: false }).first().waitFor();
+
+    // Access that ended after the table was shown: no file, and the figures leave the page.
+    let downloads = 0;
+    const count = () => { downloads++; };
+    page.on("download", count);
+    await sql`update domain_project_grants set revoked_at=now() where user_id=${user}`;
+    await press(compared.getByRole("button", { name: "Save this table (CSV)" }));
+    await scenarios.getByText("No file was saved.", { exact: false }).waitFor();
+    assert.equal(await compared.count(), 0);
+    assert.equal(downloads, 0);
+    page.off("download", count);
+    await sql`update domain_project_grants set revoked_at=null where user_id=${user}`;
+
+    // A scenario that was left when the workspace model changed: it says so and cannot be continued.
+    const left = await (await call(`/v1/projects/${projectId}/scenario-comparisons`, `left-${width}`, { ...plan, name: `Left ${width}` })).json();
+    await sql`update models set version=2 where id=${model}`;
+    before = writes.length;
+    await page.reload();
+    await reopen(page, `Left ${width}`);
+    await compared.getByText("The workspace model has a newer revision.", { exact: false }).waitFor();
+    assert.equal(await compared.getByRole("button", { name: "Continue this comparison" }).count(), 0);
+    assert.equal((await rowsOf(page)).filter(row => row.includes("Not run yet")).length, 3);
+    assert.equal(writes.length, before);
+    assert.equal(left.slots.length, 3);
+    await noOverflow();
+    await shot("model-run-scenarios-stale");
+    await sql`update models set version=1 where id=${model}`;
+    await page.reload();
+    await reopen(page, title);
+    await result.waitFor();
     // A stored result leads to its record and to its review, where an approved evidence file is offered.
-    const openRun = lines[1].split(",").at(-1), query = await result.getByRole("link", { name: "Open the full record and its evidence" }).getAttribute("href");
+    const query = await result.getByRole("link", { name: "Open the full record and its evidence" }).getAttribute("href");
+    const openRun = new URL(query, web).searchParams.get("run");
+    assert.ok(openRun && (await page.locator("#model-run-result").innerText()).includes(`Run ${openRun.slice(0, 8)}`), "the links name the run that is open");
     assert.equal(query, `/workspace/runs?project=${projectId}&run=${openRun}`);
     assert.equal(await result.getByRole("link", { name: "Ask for a review of this run" }).getAttribute("href"), `/reviews/bundle?project=${projectId}&kind=valuation_run&id=${openRun}`);
 

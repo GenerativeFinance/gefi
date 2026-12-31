@@ -88,10 +88,31 @@ test("sets the figures of several runs side by side, and leaves out what is the 
   const of = output => ({ figures: figuresOf(summary, tables, output, place), money });
   const base = { npvMinor: "100", same: "x", other: 1, inputSha256: "a", rows: [{ id: "p1", closingMinor: "500" }] };
   assert.deepEqual(figureRows([of(base), of({ ...base, other: 2, inputSha256: "b", rows: [{ id: "p1", closingMinor: "700" }] }), { figures: [], money: null }]), [
-    { key: "npvMinor", label: "Net value", cells: ["1.00 EUR", "1.00 EUR", "No value"] },
-    { key: "rows[]#0.closingMinor", label: "Closing: p1", cells: ["5.00 EUR", "7.00 EUR", "No value"] },
-    { key: "same", label: "same", cells: ["x", "x", "No value"] }, { key: "other", label: "other", cells: ["1", "2", "No value"] }]);
+    { key: "npvMinor", label: "Net value", cells: ["1.00 EUR", "1.00 EUR", "No value"], changes: ["", "No change", ""] },
+    { key: "rows[]#0.closingMinor", label: "Closing: p1", cells: ["5.00 EUR", "7.00 EUR", "No value"], changes: ["", "+2.00 EUR", ""] },
+    { key: "same", label: "same", cells: ["x", "x", "No value"], changes: ["", "", ""] }, { key: "other", label: "other", cells: ["1", "2", "No value"], changes: ["", "+1", ""] }]);
   assert.deepEqual(figureRows([of(base), of(base)]).map(row => row.key), ["npvMinor", "rows[]#0.closingMinor"]);
+});
+
+test("gives the change from the first run exactly, and none between two currencies", () => {
+  const figure = (name, value, kind = null) => [{ key: name, label: name, name, kind, value, main: true }], EUR = { currency: "EUR", minorDigits: 2 };
+  const change = (name, from, to, kind, moneys = [EUR, EUR]) => figureRows([{ figures: figure(name, from, kind), money: moneys[0] }, { figures: figure(name, to, kind), money: moneys[1] }])[0].changes[1];
+  assert.equal(change("cashMinor", "9007199254740993000", "9007199254740993001"), "+0.01 EUR");
+  assert.equal(change("cashMinor", "500", "-250"), "−7.50 EUR");
+  assert.equal(change("churnPpm", 100000, 125000), "+2.5%");
+  assert.equal(change("price", "0.10", "0.3"), "+0.20");
+  assert.equal(change("price", "0.3", "0.25"), "-0.05");
+  assert.equal(change("ratio", { numerator: "1", denominator: "3" }, { numerator: "1", denominator: "2" }), "+1/6 (about 0.166667)");
+  assert.equal(change("cashMinor", "100", "200", null, [EUR, { currency: "USD", minorDigits: 2 }]), "Other currency");
+  assert.equal(change("months", 3, 5, null, [EUR, { currency: "USD", minorDigits: 2 }]), "+2", "a count has no currency");
+  for (const [name, from, to] of [["exitDate", "2026-01-01", "2027-01-01"], ["loanId", "1", "2"], ["found", true, false], ["cashMinor", null, "5"], ["price", "1,5", "2,5"]]) assert.equal(change(name, from, to), "", name);
+});
+
+test("a run without figures says why, and is no difference by itself", () => {
+  const run = { figures: [{ key: "a", label: "A", name: "a", kind: null, value: "1", main: false }], money: null };
+  assert.deepEqual(figureRows([run, run, { figures: [], money: null, missing: "Not run yet" }]), []);
+  const other = { ...run, figures: [{ ...run.figures[0], value: "2" }] };
+  assert.deepEqual(figureRows([run, other, { figures: [], money: null, missing: "Not run yet" }])[0].cells, ["1", "2", "Not run yet"]);
 });
 
 test("states basis points once, whether or not the field's name holds the unit", () => {

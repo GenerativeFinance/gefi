@@ -136,7 +136,8 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
       onHeld({ modelId: held.modelId, draft: next });
       setProblems([]);
       say(`The inputs of ${from} are in the form. Nothing was run.`);
-    } catch { say(`The inputs of ${from} do not fit this version, so the form was not changed.`, true); }
+      return true;
+    } catch { say(`The inputs of ${from} do not fit this version, so the form was not changed.`, true); return false; }
   };
   async function readFile(file: File | undefined) {
     if (!file) return;
@@ -173,11 +174,9 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
       for (const input of inputs) { const run = await store(input, signal); if (!run) return false; show(run, false); each(run); }
       return true;
     })} />}
-    {runnable && model && <ModelRunScenarios form={form} draft={draft} money={money} summary={summary} tables={contract.result.tables} busy={!!busy} check={checked}
-      read={entries => readForm(schema, form, entries)} run={(inputs, each) => task("scenarios", async signal => {
-      for (const input of inputs) { const run = await store(input, signal); if (!run) return false; show(run, false); each(run); }
-      return true;
-    })} />}
+    {!needsDataset && <ModelRunScenarios scope={scope} versionId={served.id} model={model} runnable={runnable} form={form} draft={draft} summary={summary} tables={contract.result.tables} busy={!!busy} check={checked}
+      read={entries => readForm(schema, form, entries)} load={input => load(input, "the saved comparison") ? other => draftOf(form, other as Json) : null}
+      onRun={run => show(run, false)} onStored={onStored} work={action => void task("scenarios", action)} />}
     <SavedRuns scope={scope} versionId={served.id} models={models} modelId={model?.id ?? ""} refresh={runs.length} busy={!!busy} onOpen={row => void task("open", async signal => {
       const answer = await openModelRun(scope, served.id, row, signal);
       if (signal.aborted) return;

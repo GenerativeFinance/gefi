@@ -5,7 +5,7 @@
 import { rowField, type ResultTable } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import { MODEL_RECORD_FILES } from "../site/model-records/index.ts";
-import type { Json } from "./model-run-form.ts";
+import { unitText, type Json } from "./model-run-form.ts";
 import { exactText, isFraction, plotOf, resultFacts, tableRows, LONG, readable, type Money } from "./model-run.ts";
 
 const pageRecord = z.object({
@@ -109,14 +109,47 @@ export function figuresOf(summary: RunSummary | null, tables: ResultTable[], out
     .map(fact => ({ key: fact.path, label: place(fact.path), name: fact.name, kind: null, value: fact.value, main: false }))];
 }
 
-/** The figures of several runs side by side: every main result, and each other figure that is not the same in all of them. */
-export function figureRows(runs: { figures: Figure[]; money: Money }[]): { key: string; label: string; cells: string[] }[] {
+/** A whole number, a decimal number or a ratio as an exact fraction. Null for anything else, such as a date or a name. */
+function fractionOf(value: Json | undefined): { top: bigint; bottom: bigint; places: number | null } | null {
+  const found = /^(-?)(\d+)(?:\.(\d+)|\/(\d+))?$/.exec(typeof value === "boolean" ? "" : exactText(value) ?? "");
+  if (!found) return null;
+  const [, sign, whole, part = "", under] = found, bottom = under ? BigInt(under) : 10n ** BigInt(part.length);
+  return bottom === 0n ? null : { top: BigInt(`${sign}${whole}${part}`), bottom, places: under ? null : part.length };
+}
+/** How far a figure is from the same figure of the first run, exactly. Empty when there is no number, "Other currency" when amounts cannot be compared. */
+function changeText(from: Figure | undefined, to: Figure, moneys: [Money, Money]): string {
+  const a = fractionOf(from?.value), b = fractionOf(to.value);
+  if (!a || !b || to.kind === "status" || /(^id|Id)$/.test(to.name)) return "";
+  if ((unitText(to.name) === "minor units" || to.kind === "minor_units") && JSON.stringify(moneys[0]) !== JSON.stringify(moneys[1])) return "Other currency";
+  let top = b.top * a.bottom - a.top * b.bottom, bottom = a.bottom * b.bottom;
+  if (top === 0n) return "No change";
+  const places = a.places === null || b.places === null ? null : Math.max(a.places, b.places), minus = top < 0n, size = (n: bigint) => n < 0n ? -n : n;
+  let value: Json;
+  if (places !== null) {
+    const digits = String(size(top) * 10n ** BigInt(places) / bottom).padStart(places + 1, "0"), cut = digits.length - places;
+    value = `${minus ? "-" : ""}${digits.slice(0, cut)}${places ? `.${digits.slice(cut)}` : ""}`;
+  } else {
+    let [x, y] = [size(top), bottom];
+    while (y) [x, y] = [y, x % y];
+    [top, bottom] = [top / x, bottom / x];
+    value = { numerator: String(top), denominator: String(bottom) };
+  }
+  const text = to.kind ? mainText({ name: to.name, kind: to.kind, value }, moneys[1]) : readable(to.name, value, moneys[1]);
+  return minus ? text : `+${text}`;
+}
+
+type RunFigures = { figures: Figure[]; money: Money; /** Why there are no figures. Such a run is not a difference. */ missing?: string | null };
+/** The figures of several runs side by side: every main result, and each other figure that is not the same in all of them. `changes` compares each run with the first. */
+export function figureRows(runs: RunFigures[]): { key: string; label: string; cells: string[]; changes: string[] }[] {
   const all = new Map<string, Figure>();
   for (const { figures } of runs) for (const figure of figures) if (!all.has(figure.key)) all.set(figure.key, figure);
-  const rows = [...all.values()].map(({ key, label, main }) => ({ key, label, main, cells: runs.map(({ figures, money }) => {
-    const figure = figures.find(item => item.key === key);
-    return !figure ? "No value" : figure.kind ? mainText({ name: figure.name, kind: figure.kind, value: figure.value }, money) : readable(figure.name, figure.value, money);
-  }) }));
+  const rows = [...all.values()].map(({ key, label, main }) => {
+    const found = runs.map(({ figures }) => figures.find(item => item.key === key));
+    const cells = runs.map(({ money, missing }, index) => { const figure = found[index];
+      return !figure ? missing ?? "No value" : figure.kind ? mainText({ name: figure.name, kind: figure.kind, value: figure.value }, money) : readable(figure.name, figure.value, money); });
+    return { key, label, main, cells, differs: new Set(cells.filter((_, index) => !runs[index]!.missing)).size > 1,
+      changes: found.map((figure, index) => index && figure ? changeText(found[0], figure, [runs[0]!.money, runs[index]!.money]) : "") };
+  });
   // A digest differs whenever an input does, so it says nothing about the result.
-  return rows.filter(row => row.main || !/sha256|digest/i.test(row.key) && new Set(row.cells).size > 1).map(({ key, label, cells }) => ({ key, label, cells }));
+  return rows.filter(row => row.main || !/sha256|digest/i.test(row.key) && row.differs).map(({ key, label, cells, changes }) => ({ key, label, cells, changes }));
 }
