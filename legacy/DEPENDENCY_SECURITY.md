@@ -1,7 +1,7 @@
 # Archived dependency maintenance
 
-Reviewed on 2026-12-01 and updated on 2026-12-10 for the minimatch and ws
-overrides. This directory remains archived reference code. Security
+Reviewed on 2026-12-01 and updated on 2026-12-10 and 2026-12-31 for the
+minimatch, glob and ws overrides. This directory remains archived reference code. Security
 maintenance used `npm install --package-lock-only --ignore-scripts` and
 `npm audit --package-lock-only --ignore-scripts`; it did not install the archived
 application, execute its workflows, connect a wallet, or deploy it.
@@ -30,9 +30,22 @@ packages change:
 | Parent | Replacement | Reason and validation |
 | --- | --- | --- |
 | `@esbuild-kit/core-utils` | `esbuild@0.25.12` | Removes the vulnerable development server version. Isolated synchronous and asynchronous TypeScript transformation tests pass. The final lock actually deduplicates this dependency to 0.25.12. |
-| `test-exclude@7` | `glob@14.0.7`, `minimatch@11.0.12` | Removes vulnerable matcher implementations. On 2026-12-10 the pin moved from 11.0.5 to 11.0.12 for [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4), and [GHSA-hqmv-qgp3-jx75](https://github.com/advisories/GHSA-hqmv-qgp3-jx75). With 11.0.5 and with 11.0.12, coverage inclusion, exclusion, dotfiles, outside-tree filtering, and synchronous and asynchronous glob calls produced identical results in isolation. |
-| `ethers` 6 | `ws@8.23.2` | ethers 6.17.0, the latest ethers 6 release, pins `ws@8.21.0`, which [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) affects (<8.23.0). The override applies only beneath ethers. The `"."` entry keeps the direct `ethers` range. In an isolated loopback test, `WebSocketProvider` passed network detection, a JSON-RPC call, and a `newHeads` subscription through the overridden ws. |
-| Jest 30 reporters, config, and runtime | `glob@14.0.7` | Uses the same supported glob APIs exercised above, including abort signals. Both published glob entry points were inspected: their bundled minimatch source matches patched 11.0.5. A metadata-only minimatch override under glob 13 would leave vulnerable bundled code. A recheck on 2026-12-10 found that glob 14.0.7's published `dist` entry points import `minimatch` rather than bundling it. In this lock they resolve the hoisted `minimatch@11.0.10`, which is outside every affected range. |
+| `test-exclude@7` | `glob@15.0.14`, `minimatch@11.0.25` | Removes vulnerable matcher implementations. On 2026-12-10 the pin moved from 11.0.5 to 11.0.12 for [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4), and [GHSA-hqmv-qgp3-jx75](https://github.com/advisories/GHSA-hqmv-qgp3-jx75). With 11.0.5 and with 11.0.12, coverage inclusion, exclusion, dotfiles, outside-tree filtering, and synchronous and asynchronous glob calls produced identical results in isolation. On 2026-12-31 the pins moved to 15.0.14 and 11.0.25, the first releases outside every affected range; see the update below. |
+| `ethers` 6 | `ws@8.23.4` | ethers 6.17.0, the latest ethers 6 release, pins `ws@8.21.0`, which [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) affects (<8.23.0). The override applies only beneath ethers. The `"."` entry keeps the direct `ethers` range. In an isolated loopback test, `WebSocketProvider` passed network detection, a JSON-RPC call, and a `newHeads` subscription through the overridden ws. On 2026-12-31 the pin moved to 8.23.4 for [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w) and [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525), both high. |
+| Jest 30 reporters, config, and runtime | `glob@15.0.14` | Uses the same supported glob APIs exercised above, including abort signals. Both published glob entry points were inspected: their bundled minimatch source matches patched 11.0.5. A metadata-only minimatch override under glob 13 would leave vulnerable bundled code. A recheck on 2026-12-10 found that glob 14.0.7's published `dist` entry points import `minimatch` rather than bundling it. In this lock they resolve the hoisted `minimatch@11.0.10`, which was outside every affected range on that date. On 2026-12-31 the pin moved to 15.0.14, and the hoisted `minimatch` to 11.0.31. |
+
+## Update of 2026-12-31
+
+The overrides pinned versions that later advisories cover, so Dependabot could not
+update `glob` and `npm audit` reported 20 affected packages (2 high, 18 moderate).
+With the new pins it reports none.
+
+The old and the new pins were installed next to each other in an isolated project with
+jest 30.5.2, test-exclude 7.0.2 and ethers 6.17.0. These gave identical results:
+four include and exclude configurations of test-exclude, synchronous and asynchronous;
+three glob patterns, with dotfiles and braces; an aborted glob call; a Jest run with
+coverage; and `WebSocketProvider` over loopback with network detection, a block number
+and a new-block subscription. The archived application itself was not installed or run.
 
 ## WalletConnect migration
 
