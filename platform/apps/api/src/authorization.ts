@@ -112,6 +112,12 @@ export function isQuestionRoute(method: string, path: string) {
   return method === "GET" && path === "/v1/questions" || ["GET", "POST"].includes(method) && /^\/v1\/projects\/[^/]+\/questions\/[^/]+\/[^/]+$/.test(path);
 }
 
+/** Saved scenario comparisons (#2310). The service checks project grants and who made one. */
+export function isScenarioComparisonRoute(method: string, path: string) {
+  const comparisons = /^\/v1\/projects\/[^/]+\/scenario-comparisons/.source;
+  return method === "GET" && new RegExp(`^${comparisons}(?:/[^/]+)?$`).test(path) || method === "POST" && new RegExp(`^${comparisons}(?:/[^/]+/(?:revisions|resumptions))?$`).test(path);
+}
+
 /** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */
 export function isAuditExportRoute(method: string, path: string) {
   return method === "GET" && path === "/v1/audit-exports" ||
@@ -303,6 +309,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isBacktestRoute(method, path)) {
     const reads = method === "GET" || path.endsWith("/comparisons"), reviews = path.endsWith("/reviews");
     if (principal.role !== "support" && (reads || ["owner", "admin", "analyst", "developer"].includes(principal.role) || reviews && principal.role === "reviewer")) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isScenarioComparisonRoute(method, path)) {
+    // Saving and resuming lead to runs, so they need the roles of a run.
+    if (principal.role !== "support" && method === "GET" || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isControlRoute(method, path) || isFundingRoute(method, path) || isQuestionRoute(method, path) || isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isDatasetSetupRoute(method, path) || isAuditExportRoute(method, path)) {

@@ -12,7 +12,7 @@ export type Proposal = "open" | "notice" | "fixture" | "off";
 type Group = { title: string; checks: string; rows: readonly (readonly [route: string, carries: Carries, proposal: Proposal])[] };
 
 const project = "/v1/projects/:projectId", upload = `${project}/dataset-uploads`, controls = `${project}/control-register`, funding = `${project}/funding`, application = `${funding}/applications/:applicationId`,
-  reports = `${project}/reports`, schedules = `${project}/report-schedules`, registry = `${project}/model-registry/:versionId`, uses = `${project}/model-uses`, cash = "/v1/financial/cash-runs", drafts = "/v1/generative/drafts/:id", personal = "/v1/personal",
+  reports = `${project}/reports`, schedules = `${project}/report-schedules`, registry = `${project}/model-registry/:versionId`, uses = `${project}/model-uses`, comparisons = `${project}/scenario-comparisons`, cash = "/v1/financial/cash-runs", drafts = "/v1/generative/drafts/:id", personal = "/v1/personal",
   audit = "/v1/audit-exports", rounds = "/v1/federation/rounds", reviews = "/v1/governance/reviews";
 
 export const WRITE_PATHS: readonly Group[] = [
@@ -28,7 +28,7 @@ export const WRITE_PATHS: readonly Group[] = [
     ["POST /v1/organizations", "text", "off"], ["POST /v1/projects", "text", "notice"], [`PUT ${project}/name`, "text", "notice"], [`POST ${project}/archive`, "choice", "open"],
     ["POST /v1/models", "text", "notice"], ["POST /v1/models/:modelId/scenarios", "text", "notice"]] },
   { title: "Calculations and replays", checks: "Project permission and the notice. The first two routes also need an approved model version.", rows: [
-    [`POST ${registry}/runs`, "amounts", "notice"], [`POST ${registry}/runs/:runId/replays`, "choice", "notice"], [`POST ${cash}`, "amounts", "notice"], [`POST ${cash}/:id/replays`, "choice", "notice"],
+    [`POST ${registry}/runs`, "amounts", "notice"], [`POST ${registry}/runs/:runId/replays`, "choice", "notice"], [`POST ${comparisons}`, "amounts", "notice"], [`POST ${comparisons}/:comparisonId/revisions`, "amounts", "notice"], [`POST ${comparisons}/:comparisonId/resumptions`, "choice", "notice"], [`POST ${cash}`, "amounts", "notice"], [`POST ${cash}/:id/replays`, "choice", "notice"],
     ["POST /v1/models/:modelId/calculations", "amounts", "off"], ["POST /v1/models/:modelId/validations", "amounts", "off"]] },
   { title: "Uploaded files", checks: "Permission to write datasets, authority for the provider, a source right for the stated purpose, and the declared size and SHA-256. A second person admits the file. Nothing asks for the notice or checks that the file is synthetic.", rows: [
     [`POST ${upload}`, "text", "fixture"], [`POST ${upload}/:uploadId/parts/:number`, "file", "fixture"], [`POST ${upload}/:uploadId/completion`, "choice", "fixture"], [`POST ${upload}/:uploadId/checks`, "amounts", "fixture"],

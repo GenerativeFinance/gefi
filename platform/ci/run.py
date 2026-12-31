@@ -197,6 +197,8 @@ POSTGRES_FIXTURES = {
     # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
     "test-venture-round-pack.sh": {
         "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
+        # #2310: saved scenario comparisons, interrupted and resumed with real runs.
+        "postgres-scenario-comparisons": "tests/scenario-comparisons.test.ts",
     },
     # #1575: stored revisions, approvals and decisions on suggestions, through the restricted role and across a server crash.
     "test-assisted-records.sh": {
@@ -488,6 +490,16 @@ POSTGRES_LIVE_CASES = {
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),
+    "postgres-scenario-comparisons": tuple("saved scenario comparisons " + case for case in (
+        "uses the restricted role",
+        "resumes after a restart from two pages with one stored run for each slot, and reopens without a calculation",
+        "finds a run that was stored before the connection was lost, instead of calculating it again",
+        "keeps the runs of unchanged slots in a new revision and runs only the changed one",
+        "refuses a plan before anything runs",
+        "lets others with access read, only its maker resume, and nobody after the access ends",
+        "refuses another run's identity, a changed row and a step out of order in the database",
+        "keeps finished runs and refuses the rest after the model or the engine changed",
+    )),
     "postgres-deposit-evidence": ("GF-M83 retained deposit evidence serves the exact retained cohort, version and "
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),

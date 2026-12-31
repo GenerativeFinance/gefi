@@ -154,6 +154,9 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
       case "project_questions":
         // Which object was asked about needs the wider of the two reads. The subject is the project.
         return projectGrants(id, "models:read", "runs:read", "evidence:read");
+      case "scenario_comparisons":
+        // Same boundary as GET /v1/projects/:projectId/scenario-comparisons. The subject is the project.
+        return projectGrants(id, "models:read", "runs:read");
       case "institutional_report": {
         // Same boundary as reading the report: a recipient without project access sees no history.
         const report = reports().get(id);

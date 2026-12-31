@@ -157,6 +157,7 @@ export type MemoryStore = {
   awardRecords: AwardRecordRow[];
   sponsoredRecords: SponsoredRecordRow[];
   projectQuestions: ProjectQuestionRow[];
+  scenarioComparisonRecords: ScenarioComparisonRow[];
   datedViews: DatedViewRow[];
   accessElevations: AccessElevationRow[];
   cashDataChanges: CashDataChangeRow[];
@@ -260,6 +261,7 @@ export function createMemoryStore(): MemoryStore {
   awardRecords: [],
   sponsoredRecords: [],
   projectQuestions: [],
+  scenarioComparisonRecords: [],
   datedViews: [],
   accessElevations: [],
   cashDataChanges: [],
@@ -514,6 +516,11 @@ export type AwardRecordRow = Omit<GrantRecordRow, "kind"> & { kind: "terms" | "r
 export type ProjectQuestionRow = {
   id: string; organizationId: string; projectId: string; subjectType: "cash_result" | "funding_application"; subjectId: string; sequence: number;
   record: unknown; previousDigest: string | null; recordDigest: string; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One step of a saved scenario comparison (#2310). The key and hash belong to a definition only. The content is null only after retention deleted it. */
+export type ScenarioComparisonRow = {
+  id: string; organizationId: string; projectId: string; comparisonId: string; sequence: number; kind: "definition" | "started" | "settled" | "stopped";
+  record: unknown; previousDigest: string | null; recordDigest: string; actorId: string; idempotencyKey: string | null; inputHash: string | null; createdAt: Date;
 };
 /** One version of an offer's terms or of a documented amount, or one step of the work (#1570). */
 export type SponsoredRecordRow = Omit<GrantRecordRow, "kind"> & { kind: "offer" | "work" | "amount" };

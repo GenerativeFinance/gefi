@@ -564,7 +564,7 @@ async function dataRequirement(tag: string, declaration: Buffer, declarationDige
 }
 
 /** The input schema as a check of shapes. Its conditions between fields are left out, because the reader does not know them: what this refuses, the schema refuses too. */
-const inputShape = (schema: unknown) => z.fromJSONSchema(JSON.parse(JSON.stringify(schema, (key, value: unknown) =>
+export const inputShape = (schema: unknown) => z.fromJSONSchema(JSON.parse(JSON.stringify(schema, (key, value: unknown) =>
   ["if", "then", "else"].includes(key) ? undefined : value)) as Parameters<typeof z.fromJSONSchema>[0]);
 
 export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): Promise<ValuationProducers | undefined> {

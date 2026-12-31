@@ -117,7 +117,7 @@ describe("write paths of the venture pilot (#2331)", () => {
       "POST /v1/projects/:projectId/backtests/comparisons", "POST /v1/projects/:projectId/backtests/previews", "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/runs",
       "POST /v1/projects/:projectId/model-registry/:versionId/runs", "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
       // Starts no run. The notice check goes by the last word of the path.
-      "POST /v1/projects/:projectId/model-uses/:id/validations"]);
+      "POST /v1/projects/:projectId/model-uses/:id/validations", "POST /v1/projects/:projectId/scenario-comparisons/:comparisonId/resumptions"]);
     for (const route of asked) expect((await staging(PILOT_NOTICE_VERSION).ask(route)).error, route).not.toBe("pilot_notice_not_acknowledged");
   });
 

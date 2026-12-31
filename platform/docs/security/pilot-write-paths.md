@@ -8,9 +8,9 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 
 ## What staging does today
 
-- **The notice covers 15 of 162 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
+- **The notice covers 16 of 165 write routes.** These are the routes whose names say that they start a run. Two routes of My workspace carry the notice in the request instead, and that workspace is off.
 - **A file can be uploaded without the notice.** The API checks permission, source right, size and SHA-256. It does not check that the file is synthetic.
-- **Of the routes without the notice, 24 accept amounts, 2 accept a file and 67 accept free text.**
+- **Of the routes without the notice, 26 accept amounts, 2 accept a file and 67 accept free text.**
 - **Pages outside the pilot only leave the menu.** They still open by address, with the label "Prototype". The browser relay forwards any `/v1` route, so the API alone decides.
 - **A person can accept the notice and still type real figures.** No check here can tell whether a number is real. Someone has to supervise free entry.
 
@@ -19,7 +19,7 @@ The page is generated from `apps/api/src/pilot-write-paths.ts`. To update it, ru
 | Rule | Meaning | Routes |
 |---|---|---|
 | always | Signs in, ends, withdraws, removes or puts on hold. A notice must never stop these | 25 |
-| after the notice | The same check as for a run today | 29 |
+| after the notice | The same check as for a run today | 32 |
 | listed synthetic files only | The declared SHA-256 must be on a reviewed list. The API checks it before it takes the first byte, for each part and at completion | 4 |
 | not in this pilot | Refused in staging, before anything is written | 104 |
 
@@ -85,6 +85,9 @@ Project permission and the notice. The first two routes also need an approved mo
 |---|---|---|---|---|
 | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | amounts | owner, admin, analyst, developer | yes | after the notice |
 | `POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays` | choices only | every member except regulator, viewer, support | yes | after the notice |
+| `POST /v1/projects/:projectId/scenario-comparisons` | amounts | owner, admin, analyst, developer | no | after the notice |
+| `POST /v1/projects/:projectId/scenario-comparisons/:comparisonId/revisions` | amounts | owner, admin, analyst, developer | no | after the notice |
+| `POST /v1/projects/:projectId/scenario-comparisons/:comparisonId/resumptions` | choices only | owner, admin, analyst, developer | yes | after the notice |
 | `POST /v1/financial/cash-runs` | amounts | owner, admin, analyst, developer | yes | after the notice |
 | `POST /v1/financial/cash-runs/:id/replays` | choices only | owner, admin, analyst, developer | yes | after the notice |
 | `POST /v1/models/:modelId/calculations` | amounts | owner, admin, analyst, developer | yes | not in this pilot |

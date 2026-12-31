@@ -5,7 +5,7 @@ import type { MemoryStore } from "@gefi/db";
 
 type AuditEvent = MemoryStore["auditEvents"][number];
 /** Subjects that are the project itself. */
-const PROJECT_SUBJECTS = new Set(["project", "award_accounts", "cash_data", "control_register", "dataset_setup", "grant_shortlist", "project_questions", "sponsored_work"]);
+const PROJECT_SUBJECTS = new Set(["project", "award_accounts", "cash_data", "control_register", "dataset_setup", "grant_shortlist", "project_questions", "scenario_comparisons", "sponsored_work"]);
 
 export function auditProjects(state: MemoryStore, organizationId: string): (event: AuditEvent) => string | null {
   const known = new Set(state.domainProjects.filter(row => row.organizationId === organizationId).map(row => row.id));
