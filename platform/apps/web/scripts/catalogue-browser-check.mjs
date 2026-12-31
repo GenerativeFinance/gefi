@@ -53,6 +53,8 @@ try {
   // #1541: register evidence on the list and the model page, and the search kept on the way back.
   const register = JSON.parse(readFileSync(new URL("../../../docs/financial/model-evidence-register.json", import.meta.url)));
   const registerRow = id => register.models.find(model => model.experimentId === id);
+  // A passed experiment and declared versions, but nothing to run: the page must say so. Taken from the register, because models get routes.
+  const unrouted = register.models.find(model => model.evidenceState === "experiment_passed" && model.declaredVersions.length > 0 && model.routedApiVersions.length === 0);
   const undeclared = register.models.find(model => model.declaredVersions.length === 0);
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   // On a phone the register record is behind one button that names it.
@@ -86,24 +88,23 @@ try {
     await page.getByRole("heading", { name: "No matching specifications" }).waitFor();
     assert.equal(await page.getByLabel("Recorded evidence").locator("option:checked").innerText(), "Unknown evidence filter");
 
-    await page.goto(base + "/models/" + registerRow("GF-M42").slug);
+    await page.goto(base + "/models/" + unrouted.slug);
     await openRecord(width);
     const record = page.getByRole("region", { name: "Evidence register record" });
     assert.match(await record.innerText(), /Synthetic experiment passed/);
     assert.match(await page.locator("[data-run-reason]").innerText(), /No API version is routed for this model/);
     const versions = record.getByRole("region", { name: "Declared versions table" });
-    assert.equal(await versions.getByRole("rowheader").count(), registerRow("GF-M42").declaredVersions.length);
+    assert.equal(await versions.getByRole("rowheader").count(), unrouted.declaredVersions.length);
     await versions.focus();
     assert.ok(await versions.evaluate(element => element === document.activeElement), "the versions table takes keyboard focus");
-    assert.ok(await fits(), `GF-M42 fits at ${width}`);
-    // A routed version names the page that starts its runs, or says that there is none. Three have a guide.
+    assert.ok(await fits(), `${unrouted.experimentId} fits at ${width}`);
+    // A routed version names the page that starts its runs. Three have a guide.
     for (const [id, version, runs, guide] of [["GF-M32", "vc-valuation-1_0_0", "Venture round pack", 1], ["GF-M39", "fund-cash-model-1_0_0", "Authorized models", 0],
-      ["GF-M19", "liquidation-1_0_0", "Run with a dataset snapshot", 0], ["GF-M82", "irrbb-1_0_0", null, 0]]) {
+      ["GF-M19", "liquidation-1_0_0", "Run with a dataset snapshot", 0], ["GF-M82", "irrbb-1_0_0", "Authorized models", 0]]) {
       await page.goto(base + "/models/" + registerRow(id).slug);
       await openRecord(width);
       const path = page.locator(`[data-run-path="${version}"]`);
-      if (runs) await path.getByRole("link", { name: runs, exact: true }).waitFor();
-      assert.equal(await path.getByText("No page starts a run of").count(), runs ? 0 : 1, id);
+      await path.getByRole("link", { name: runs, exact: true }).waitFor();
       assert.equal(await path.getByRole("link", { name: `Read the guide to ${version}` }).count(), guide, id);
       assert.ok(await fits(), `${id} fits at ${width}`);
       if (guide) {

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { ADMIN_SERVICE_ABILITIES } from "../src/lib/m8/admin-service-notes.ts";
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-admin-casework";
 mkdirSync(output, { recursive: true });
@@ -205,13 +206,13 @@ async function verifyAdminReaders(width) {
   assert.equal(await gate.getByRole("link", { name: "Calculate without AI" }).getAttribute("href"), "/models/builder");
 
   // Administration wording and the budget note.
-  assert.equal(await page.getByTestId("admin-service-abilities").getByRole("listitem").count(), 6);
+  assert.equal(await page.getByTestId("admin-service-abilities").getByRole("listitem").count(), ADMIN_SERVICE_ABILITIES.length);
   // The actions read in words; the service routes are in the closed source records below them.
   assert.doesNotMatch(await page.getByTestId("admin-service-abilities").innerText(), /\/v1\//);
   const routes = page.getByTestId("admin-service-routes");
   await routes.locator("summary").focus();
   await page.keyboard.press("Enter");
-  assert.equal(await routes.getByRole("listitem").count(), 6);
+  assert.equal(await routes.getByRole("listitem").count(), ADMIN_SERVICE_ABILITIES.length);
   assert.match(await routes.innerText(), /GET \/v1\/members/);
   const none = await page.getByTestId("admin-no-service").getByRole("listitem").allInnerTexts();
   assert.equal(none.length, 6);

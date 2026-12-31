@@ -38,7 +38,8 @@
 .under > details[open] { flex-basis: 100%; }
 .designed { margin-top: 8px; max-width: 100ch; }
 .note { margin-top: 4px; font-size: var(--mp-small); color: var(--mp-mu); max-width: 90ch; }
-.answers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+/* Long names of outputs must not push the main link below a window of 900px. */
+.answers { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) minmax(0, 8fr); gap: 16px; }
 .answer { display: grid; align-content: start; gap: 8px; padding: 16px 18px; border: 1px solid var(--mp-ln); border-radius: 12px; background: var(--mp-card); }
 .answer h2 { font-size: var(--mp-small); font-weight: 600; line-height: 1.4; color: var(--mp-mu); }
 .answer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }

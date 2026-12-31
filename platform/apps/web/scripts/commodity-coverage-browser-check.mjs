@@ -5,6 +5,10 @@ import { chromium } from "playwright";
 const base = process.env.WEB_TEST_URL ?? "http://127.0.0.1:31118";
 const out = process.env.WEB_TEST_EVIDENCE ?? "/private/tmp/gefi-s09-118-browser";
 const evidence = JSON.parse(readFileSync(new URL("../src/lib/site/commodity-coverage.json", import.meta.url)));
+// The label follows the recorded state of the model in the register.
+const { evidenceState } = JSON.parse(readFileSync(new URL("../../../docs/financial/model-evidence-register.json", import.meta.url))).models.find(({ slug }) => slug === "commodities-flow-nowcast");
+const label = { experiment_passed: "Synthetic experiment passed", experiment_failed: "Experiment failed", no_admitted_evidence: "Research specification" }[evidenceState];
+assert.ok(label, evidenceState);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
 const observations = [];
@@ -16,7 +20,7 @@ try {
     await page.goto(`${base}/explore/models/commodities-flow-nowcast`);
     assert.equal(await page.getByRole("button", { name: "Run · not available", exact: true }).isDisabled(), true);
     // #1280 PR 1: the evidence chip is the register label from the #1289 contract, linked to the legend.
-    assert.equal(await page.getByRole("link", { name: /^Evidence: Research specification · / }).first().getAttribute("href"), "/resources/evidence-labels#model-research-specification");
+    assert.equal(await page.getByRole("link", { name: new RegExp(`^Evidence: ${label} · `) }).first().getAttribute("href"), `/resources/evidence-labels#model-${label.toLowerCase().replaceAll(" ", "-")}`);
     const jump = page.getByRole("link", { name: "Read coverage and evidence", exact: true });
     await jump.focus(); await jump.press("Enter");
     await page.waitForURL(url => url.hash === "#coverage");

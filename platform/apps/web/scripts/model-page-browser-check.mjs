@@ -305,7 +305,7 @@ try {
   }
 
   // A long number is cut and never rounded. One switch shows every digit, also without scripts.
-  await still.page.goto(base + address.public(await loadModelPage("GF-M67", "public")));
+  await still.page.goto(base + address.public(await loadModelPage("GF-M05", "public")));
   const outputs = still.page.locator("[data-part=outputs]"), number = async () => (await outputs.locator("td", { hasText: "…" }).first().innerText()).split("\n")[0];
   const cut = await number();
   assert.match(cut, /^-?\d+\.\d+…$/);

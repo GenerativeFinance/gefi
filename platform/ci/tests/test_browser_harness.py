@@ -135,7 +135,7 @@ const batches = { one: [...batchRows(["one"], rows).keys()], both: [...batchRows
 console.log(JSON.stringify({ cases, batches, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
   collected: firstFailure('table\\n{\\n  "combinations": 78,\\n  "failures": [\\n    "100%% /a skip-link: first stop is \\\\"X\\\\"",\\n    "400%% /b order: y"\\n  ]\\n}'),
   faults: firstFailure('{\\n "result": "failed",\\n "faults": [\\n  { "name": "keeps the model", "actual": "USD 5,098,000.00", "expected": 0 }\\n ]\\n}\\nAssertionError [ERR_ASSERTION]: 1 faults\\n'),
-  placed: firstFailure("AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\\n+ 'USD 5,098,000.00'\\n- ''\\n    at file:///w/scripts/zoom-focus-browser-check.mjs:128:12 {\\n  code: 'X'\\n}"),
+  placed: firstFailure("AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\\n+ 'USD 5,098,000.00'\\n- ''\\n    at counted (file:///w/ci/browser/count-assertions.mjs:49:7)\\n    at file:///w/scripts/zoom-focus-browser-check.mjs:128:12 {\\n  code: 'X'\\n}"),
   punctuation: firstFailure('walked 3 pages\\n{\\n  "failures": []\\n}'), onlyPunctuation: firstFailure("{\\n}\\n"), nothing: firstFailure(""),
   event: firstFailure("a\\nbrowserContext.waitForEvent: Timeout 30000ms exceeded\\nNode.js v24.0.0") }));
 """

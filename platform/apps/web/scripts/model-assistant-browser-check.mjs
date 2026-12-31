@@ -10,7 +10,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXE
 const REGISTER = JSON.parse(readFileSync(new URL("../../../docs/financial/model-evidence-register.json", import.meta.url), "utf8")).models;
 // slug, versions that must be declared at least, then text that only this model's panel has. The exact number comes from the
 // committed register: other pull requests declare new versions.
-const MODELS = [["vc-method-valuation", 1, "exitMultiplePpm"], ["startup-runway-tracker", 1, "fundingScenarioId"], ["carve-out-model", 3, "carve-out-1.1.0"], ["merger-model", 0, "No version of this model is declared"]];
+const MODELS = [["vc-method-valuation", 1, "exitMultiplePpm"], ["startup-runway-tracker", 1, "fundingScenarioId"], ["carve-out-model", 3, "carve-out-1.1.0"], [REGISTER.find((model) => model.declaredVersions.length === 0).slug, 0, "No version of this model is declared"]];
 try {
   const page = await browser.newPage(), errors = [], calls = [];
   page.on("pageerror", (error) => errors.push(String(error)));

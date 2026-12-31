@@ -7,7 +7,9 @@ import { APPROVED_MODELS, assistantContext, DATA_CLASSES, OPERATIONS, WITHHELD, 
 const summary = { padding: "12px 0", overflowWrap: "anywhere" as const };
 const words = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ").toLowerCase();
 
-function Lines({ title, rows, none }: { title: string; rows: readonly Line[]; none?: string }) {
+/** A declaration may hold the same line twice. It is never rewritten, so the line is shown once here. */
+function Lines({ title, rows: recorded, none }: { title: string; rows: readonly Line[]; none?: string }) {
+  const rows = recorded.filter(([label, text], index) => recorded.findIndex((other) => other[0] === label && other[1] === text) === index);
   if (!rows.length && !none) return null;
   return <div className="col" style={{ gap: 4 }}><h5 className="sm b">{title}</h5>
     {rows.length ? <ul className="sm" style={{ paddingLeft: 20, margin: 0 }}>{rows.map(([label, text], index) => <li key={index} className="any">{label && <span className="b">{words(label)}: </span>}{withoutReferences(text)}</li>)}</ul> : <p className="sm">{none}</p>}</div>;
