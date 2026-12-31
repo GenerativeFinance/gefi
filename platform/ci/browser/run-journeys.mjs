@@ -109,7 +109,7 @@ export function firstFailure(output) {
     || /\bError\b.*:/.test(line));
   if (named?.endsWith(":")) {
     // The values that follow stay in the log. The line of the check that compared them is enough to find it.
-    const place = lines.slice(lines.indexOf(named)).map((line) => /^at .*?([\w-]+\.mjs:\d+)/.exec(line)?.[1]).find(Boolean);
+    const place = lines.slice(lines.indexOf(named)).map((line) => /^at .*?([\w-]+\.mjs:\d+)/.exec(line)?.[1]).find((at) => at && !at.startsWith("count-assertions.mjs"));
     return `${named.slice(0, 340)}${place ? ` at ${place}` : ""}`;
   }
   return (named ?? lines.findLast((line) => /[A-Za-z]{2}/.test(line)) ?? (lines.length ? "failed without a message" : "no output")).slice(0, 400);

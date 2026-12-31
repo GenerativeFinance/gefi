@@ -103,7 +103,7 @@ try {
       const text = plain(await against.innerText());
       const experiment = measured.tests.find(({ kind }) => kind === "experiment");
       for (const test of [experiment, ...measured.disagreements.map(({ studyId }) => measured.tests.find(({ id }) => id === studyId))]) for (const words of [test.name, test.label, test.note ?? ""]) assert.ok(text.includes(plain(words)), `${at}: ${words}`);
-      assert.match(text, /The registered experiment (passed|failed)\. (One study|\d+ studies) (passed|failed)\./, at);
+      assert.match(text, /The registered experiment (passed|failed)\. (One study|\d+ studies) (passed|failed|(was|were) inconclusive)\./, at);
     }
     for (const reason of measured.leftOut) assert.ok(all.includes(plain(reason)), at);
     return measures.length;
@@ -140,7 +140,7 @@ try {
     // The one button is that of a closed block on a phone. It has no other effect.
     assert.equal(await deployment.locator("[data-fold] > button[aria-controls][aria-expanded]").count(), 1, at);
     assert.equal(await deployment.locator("button:not([data-fold] > button), form, input, select, textarea, [role=button], .btn").count(), 0, `${at}: nothing here starts anything`);
-    for (const href of await deployment.locator("a").evaluateAll((links) => links.map((link) => link.href))) assert.match(href, /^https:\/\/github\.com\/GenerativeFinance\/gefi\/issues\/\d+$/, at);
+    for (const href of await deployment.locator("a").evaluateAll((links) => links.map((link) => link.href))) assert.match(href.replace(base, ""), /^(https:\/\/github\.com\/GenerativeFinance\/gefi\/issues\/\d+|\/workspace\/models\?version=[a-z\d-]+-\d+_\d+_\d+)$/, at);
     assert.doesNotMatch(places, /[$€£]\s?\d/, at);
   };
 

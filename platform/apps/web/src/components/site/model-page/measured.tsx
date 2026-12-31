@@ -222,9 +222,10 @@ function Disagreement({ measured }: { measured: ModelPageView["measured"] }) {
   const experiment = tests.find(({ kind }) => kind === "experiment"), studies = disagreements.flatMap(({ studyId }) => tests.find(({ id }) => id === studyId) ?? []);
   if (!experiment || studies.length === 0) return null;
   const words = (label: string) => label.toLowerCase().replace(/ in a recorded evidence check$/, "");
+  const found = words(studies[0].label), verb = found === "inconclusive" ? (studies.length === 1 ? "was " : "were ") : "";
   return <div className={measureStyles.against} data-disagreement>
     <h3>Recorded results that disagree</h3>
-    <p>The registered experiment {words(experiment.label)}. {studies.length === 1 ? `One study ${words(studies[0].label)}` : `${studies.length} studies ${words(studies[0].label)}`}. They are separate tests, and one outcome does not correct the other.</p>
+    <p>The registered experiment {words(experiment.label)}. {studies.length === 1 ? "One study" : `${studies.length} studies`} {verb}{found}. They are separate tests, and one outcome does not correct the other.</p>
     <ul className={measureStyles.sides}>{[experiment, ...studies].map((test) => <li key={test.id}>
       <Outcome tone={test.outcome ?? "absent"}>{test.label}</Outcome><b>{test.name}</b><p className={styles.small}>{test.note ?? "The recorded checks agreed."}</p>
     </li>)}</ul>
