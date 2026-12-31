@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 PLATFORM = Path(__file__).resolve().parents[2]
 FOLDER = PLATFORM / "services/calculation-supervisor"
@@ -206,6 +207,21 @@ class SupervisorTest(unittest.TestCase):
                 self.assertEqual((record["status"], record["reason"], record["output"]), ("failed", reason, None))
                 supervisor.close()
         self.assertEqual(self.published, [])
+
+    def test_the_container_check_tells_a_run_that_never_answered_from_one_that_did_not_stop(self):
+        sys.path.insert(0, str(FOLDER))
+        self.addCleanup(sys.path.remove, str(FOLDER))
+        spec = importlib.util.spec_from_file_location("calculation_check_container", FOLDER / "check_container.py")
+        check = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(check)
+        for number, (answer, reason) in enumerate((("", "wall_limit"), ("print(2); print('{}', end='', flush=True); ", "did_not_exit"))):
+            with self.subTest(reason), mock.patch.object(runner, "STOP_SECONDS", 1):
+                supervisor = self.open(Engine([sys.executable, "-c", f"import time; {answer}time.sleep(60)"]))
+                record = self.run_one(supervisor, make(attemptId=f"slow-{number}", limits={**LIMITS, "wallSeconds": 1}))
+                supervisor.close()
+                with self.assertRaises(SystemExit) as failure:
+                    check.expect("a case", (record["status"], None), ("completed", {}), record)
+                self.assertIn(f"\n  supervisor: {{'status': 'failed', 'reason': '{reason}', 'wallSeconds': {record['wallSeconds']}, 'usage': ", str(failure.exception))
 
     def test_cpu_over_the_ceiling_is_refused_even_if_the_kernel_did_not_stop_it(self):
         engine = Engine()
