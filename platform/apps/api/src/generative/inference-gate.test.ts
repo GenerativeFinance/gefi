@@ -198,7 +198,9 @@ describe("inference gate", () => {
     const root = fileURLToPath(new URL("..", import.meta.url));
     const files = (folder: string): string[] => readdirSync(folder).flatMap(name => { const path = `${folder}/${name}`; return statSync(path).isDirectory() ? files(path) : [path]; });
     const users = files(root).filter(path => /\.ts$/.test(path) && /inference-gate|workersAi\(/.test(readFileSync(path, "utf8"))).map(path => path.split("/").at(-1));
-    expect(users.filter(name => !name!.endsWith(".test.ts"))).toEqual(["inference-gate.ts"]);
+    expect(users.filter(name => !name!.endsWith(".test.ts"))).toEqual(["inference-gate.ts", "metered-assistance.ts"]);
+    // The harness that counts tokens is not used either.
+    expect(files(root).filter(path => /\.ts$/.test(path) && !path.endsWith(".test.ts") && readFileSync(path, "utf8").includes("metered-assistance.js"))).toEqual([]);
   });
   it("uses one period throughout the fixtures", () => { expect(CASES.every(row => row.sources.every(source => source.payload.period === PERIOD))).toBe(true); });
 });
