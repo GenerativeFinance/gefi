@@ -159,3 +159,9 @@ The engine stores no months when monthly payments are not above monthly receipts
 `packages/schemas/src/domain/runway-outcome.ts` is a separate implementation; the website uses it for the sentences beside the
 result. Both are held to `fixtures/runway-outcome-v1.json`, where the engine calculated the runs and the expected answers are
 typed in. After changing an input there, run `python3 ci/tests/test_intelligence_specialists_runway_outcome.py --write`.
+
+## Rehearsed explanations
+
+`fixtures/runway-rehearsal-v1.json` holds one handwritten explanation of a stored GF-M38 run and the changes that must be
+refused (#2266). The application checks it in `apps/api/src/generative/runway-rehearsal.ts`, as `docs/runway-rehearsal.md`
+explains. There is no Python copy, because the check needs the stored run.

@@ -5,7 +5,8 @@ import { AccessError, currentPrincipal } from "./authorization.js";
 import type { VerifiedDomainPrincipal } from "./domain-access.js";
 import { resolveProjectGrants } from "./project-admission.js";
 
-export type ProjectWork = { sql: TenantSql; organizationId: string; projectId: string; actorId: string; visibleProjects: ReadonlySet<string> };
+export type ProjectWork = { sql: TenantSql; organizationId: string; projectId: string; actorId: string; visibleProjects: ReadonlySet<string>;
+  /** What the caller may do in this project now. */ permissions: ReadonlySet<string> };
 
 /** A missing project, a missing grant and a removed member all call `refuse("not_found")`, so none can be told apart. */
 export function projectTransactions(client: TenantClient, { organizationId, subject }: VerifiedDomainPrincipal, refuse: (code: "not_found") => never) {
@@ -26,7 +27,7 @@ export function projectTransactions(client: TenantClient, { organizationId, subj
       if (!grants.projectIds.includes(projectId) || !grants.permissions.includes(permission)) refuse("not_found");
       const visible = state.domainProjects.map(project => project.id)
         .filter(id => { const other = resolveProjectGrants(state, actor, id); return other.projectIds.includes(id) && other.permissions.includes("evidence:read"); });
-      return work({ sql, organizationId, projectId, actorId: actor.userId, visibleProjects: new Set(visible) });
+      return work({ sql, organizationId, projectId, actorId: actor.userId, visibleProjects: new Set(visible), permissions: new Set(grants.permissions) });
     });
   };
 }
