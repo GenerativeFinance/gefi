@@ -47,7 +47,7 @@ Common reasons:
 
 ## The source commit of a route
 
-A run stores the commit that its route names. `apps/api/src/valuation-sources.test.ts` therefore fails if that commit is not in
+A run stores the commit that its route names. `ci/tests/valuation-sources.test.mts` therefore fails if that commit is not in
 the history, or does not hold the declaration and every module the route loads. To register a new model, commit its files first
 and name that commit in the route. Merge the branch, because a squash drops the commit.
 

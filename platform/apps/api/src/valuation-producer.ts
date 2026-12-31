@@ -13,7 +13,7 @@ import type { DataRequirement } from "./run-input-origin.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
 // Every `sourceRevision` names a commit that holds the route's declaration and modules, because each run stores it. A new
-// route needs such a commit first: commit the model's files, then register the route. valuation-sources.test.ts checks it.
+// route needs such a commit first: commit the model's files, then register the route. ci/tests/valuation-sources.test.mts checks it.
 const valuationSourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
 type CatalogueSpec = {

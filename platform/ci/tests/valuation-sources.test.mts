@@ -1,13 +1,15 @@
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
-import { valuationSources } from "./valuation-producer.js";
+import { valuationSources } from "../../apps/api/src/valuation-producer.ts";
 
 // #2323: a run stores the commit that its route names. If that commit does not hold the declaration and the modules, nobody
-// can rebuild the run from it. File ids are compared, not contents, so a partial clone needs no old file. Trees are enough.
-const quant = new URL("../../../services/quant-engine/", import.meta.url);
+// can rebuild the run from it. File ids are compared, not contents, so a partial clone needs no old file.
+// It runs in the financial lane, because that job has the full history. Other jobs run the API tests on one commit only.
+const quant = new URL("../../services/quant-engine/", import.meta.url);
 const git = (...args: string[]) => execFileSync("git", ["-C", fileURLToPath(quant), ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 if (git("rev-parse", "--is-shallow-repository") !== "false") throw new Error("This test reads old commits. Fetch the full history (fetch-depth: 0).");
 const history = new Set(git("rev-list", "HEAD").split("\n"));
@@ -36,11 +38,11 @@ describe("the source commit of each valuation route", () => {
   const merger = route("merger-1_0_0"), [declaration, ...modules] = merger.files;
 
   it("holds the declaration and every module that the route loads", () => {
-    expect(sources.length).toBeGreaterThanOrEqual(58);
-    expect(sources.map(source => [source.id, problems(source)]).filter(([, found]) => found!.length)).toEqual([]);
+    assert.ok(sources.length >= 58);
+    assert.deepEqual(sources.map(source => [source.id, problems(source)]).filter(([, found]) => found!.length), []);
   });
 
-  it.each<[string, Source, string[]]>([
+  const mistakes: [string, Source, string[]][] = [
     ["an old commit with the same module and no declaration", { ...merger, sourceRevision: old }, ["missing_at_source:declarations/merger-1.0.0.json"]],
     ["an old commit with another declaration", { ...route("fund-performance-1_0_1"), sourceRevision: old },
       ["other_bytes_at_source:declarations/fund-performance-1.0.1.json"]],
@@ -50,5 +52,6 @@ describe("the source commit of each valuation route", () => {
     ["the declaration of another version", { ...merger, files: [{ ...declaration!, path: "declarations/lbo-1.0.0.json" }, ...modules] },
       ["digest_differs:declarations/lbo-1.0.0.json"]],
     ["a wrong digest", { ...merger, files: [{ ...declaration!, sha256: "0".repeat(64) }, ...modules] }, ["digest_differs:declarations/merger-1.0.0.json"]],
-  ])("finds %s", (_, source, expected) => { expect(problems(source)).toEqual(expected); });
+  ];
+  for (const [name, source, expected] of mistakes) it(`finds ${name}`, () => { assert.deepEqual(problems(source), expected); });
 });
