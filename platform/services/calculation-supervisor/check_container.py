@@ -34,9 +34,12 @@ MEMORY_KILLS = 20
 counter = iter(range(10**6))
 
 
-def expect(name, observed, expected):
+def expect(name, observed, expected, record=None):
+    """`record` is the supervisor's own account of the attempt. For a run that takes too long, `wall_limit` means that no answer
+    arrived, and `did_not_exit` that one arrived but the worker did not stop."""
     if observed != expected:
-        raise SystemExit(f"FAILED {name}\n  observed: {observed!r:.600}\n  expected: {expected!r:.600}")
+        account = "" if record is None else f"\n  supervisor: {({key: record[key] for key in ('status', 'reason', 'wallSeconds', 'usage')})!r}"
+        raise SystemExit(f"FAILED {name}\n  observed: {observed!r:.600}\n  expected: {expected!r:.600}{account}")
     print(f"ok  {name}", flush=True)
 
 
@@ -91,7 +94,7 @@ def references(runs, image):
                 expect(f"{entry} {case['id']} refused as recorded", (record["status"], record["reason"]), ("failed", f"worker:{frozen['errorCode']}"))
                 expect(f"{entry} {case['id']} published nothing", runs.output(record), None)
             else:
-                expect(f"{entry} {case['id']} equals the frozen output", (record["status"], json.loads(runs.output(record) or b"null")), ("completed", frozen))
+                expect(f"{entry} {case['id']} equals the frozen output", (record["status"], json.loads(runs.output(record) or b"null")), ("completed", frozen), record)
             rows.append({"entry": entry, "case": case["id"], "start": "repeat" if position else "first", "status": record["status"],
                          "reason": record["reason"], "wallSeconds": record["wallSeconds"], **record["usage"]})
     return rows
@@ -117,7 +120,7 @@ def memory(state, runs, image):
                "correlation": [[int(row == column) for column in range(8)] for row in range(8)]}
     data = encode(request)
     fits = runs.go(make_spec(image, "monte-carlo", data, limits={"memoryBytes": 256 * MIB}), data)
-    expect("memory-sensitive run fits in 256 MiB", fits["status"], "completed")
+    expect("memory-sensitive run fits in 256 MiB", fits["status"], "completed", fits)
     again = runs.go(make_spec(image, "monte-carlo", data, limits={"memoryBytes": 256 * MIB}), data)
     expect("same seed, same bytes", again["output"], fits["output"])
     print(f"    peak memory: {fits['usage']}", flush=True)
