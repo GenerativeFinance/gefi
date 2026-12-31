@@ -104,6 +104,12 @@ function shaped(record: AdmittedRun): boolean {
   return texts(record.model, ["model_id", "version"]) && texts(record.dataset, ["dataset_id", "revision", "sha256"]) && Array.isArray(record.purposes) && isTree(record.input) && isTree(record.output);
 }
 
+/** The admitted record with its digest. For the server code that reads a stored run, not for a caller. */
+export async function sealRun(body: Omit<AdmittedRun, "schema" | "record_digest">): Promise<AdmittedRun> {
+  const record = { schema: RECORD, ...body };
+  return { ...record, record_digest: await digest(RECORD, record) };
+}
+
 /** Whether `record` is a whole admitted record that nobody has changed since it was sealed. */
 export async function isSealed(record: AdmittedRun): Promise<boolean> {
   const { record_digest: sealed, ...body } = record;

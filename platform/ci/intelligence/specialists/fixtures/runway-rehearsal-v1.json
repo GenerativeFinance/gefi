@@ -1,0 +1,638 @@
+{
+ "about": "Shared cases for the rehearsed runway explanation (#2266), read by platform/packages/db/tests/runway-rehearsal.test.ts. Everything is synthetic, and the answers were written by hand: no language model ran. `trace` explains the stored GF-M38 run of case collection-delay-15-days. A case changes parts of the trace, of the request inside it, or of one of its fields (null leaves the field out). `expected.result_digest` is the same on every new database.",
+ "now": "2026-01-10T12:00:00Z",
+ "max_age_days": 45,
+ "trace": {
+  "schema": "gefi.intel.runway-rehearsal.v1",
+  "modelId": "synthetic/handwritten",
+  "operation": "explain_result",
+  "request": "{\"schema\":\"gefi.intel.application-request.v1\",\"request_id\":\"rehearsal-1\",\"project\":\"model-use-project\",\"model\":{\"model_id\":\"model-startup-runway-tracker\",\"version\":\"runway-1.0.0\"},\"specialist\":{\"role\":\"corporate-finance\",\"subrole\":null,\"tool\":\"explain-runway\"},\"datasets\":[{\"dataset_id\":\"runway-assumptions\",\"revision\":\"runway-assumptions-v1\",\"sha256\":\"7ceef23dca530f7f96ff536a7a4cded375c13831134f39d6af5eb13a0c4d8405\",\"use\":\"analysis\"}],\"evidence\":{\"requires\":[],\"max_age_days\":30},\"arguments\":{\"run\":\"14c772a0724359bad8207656ad4a4916bc5778f7a5091558ee645c89dd237296\",\"fields\":[{\"name\":\"opening_cash\",\"path\":\"input.cash.openingCashMinor\",\"value\":\"100000\",\"scale\":2,\"unit\":\"minor\",\"currency\":\"USD\",\"basis\":\"supplied\",\"period\":\"2026-01-01\"},{\"name\":\"monthly_receipts\",\"path\":\"input.cash.monthlyReceiptsMinor\",\"value\":\"10000\",\"scale\":2,\"unit\":\"minor_per_month\",\"currency\":\"USD\",\"basis\":\"supplied\",\"period\":\"2026-01-01/2026-02-01\"},{\"name\":\"monthly_payments\",\"path\":\"input.cash.monthlyPaymentsMinor\",\"value\":\"30000\",\"scale\":2,\"unit\":\"minor_per_month\",\"currency\":\"USD\",\"basis\":\"supplied\",\"period\":\"2026-01-01/2026-04-01\"},{\"name\":\"net_burn\",\"path\":\"output.projection.currentNetBurnMinor\",\"value\":\"20000\",\"scale\":2,\"unit\":\"minor_per_month\",\"currency\":\"USD\",\"basis\":\"calculated\",\"period\":\"2026-01-01/2026-02-01\"},{\"name\":\"static_runway\",\"path\":\"output.projection.staticRunway\",\"value\":\"100000/20000\",\"scale\":0,\"unit\":\"months\",\"currency\":null,\"basis\":\"calculated\",\"period\":\"2026-01-01\"},{\"name\":\"closing_cash\",\"path\":\"output.projection.periods.closingMinor\",\"value\":\"-7000\",\"scale\":2,\"unit\":\"minor\",\"currency\":\"USD\",\"basis\":\"projected\",\"period\":\"2026-03-01/2026-04-01\"}]}}",
+  "digests": {
+   "operation": "479effbdfc2a85bf6508114c6b0a9a3d2b3fa51a97612441ed54dd2e079c5286",
+   "prompt": "b04985f9c117dad223e30a84961d1b91580b99699a0a54cb5939bd339e8db07b",
+   "tool": "660c1a36a7e983651789e87cd302030aa450888fc853f994df6f38a468b19cf7",
+   "mapping": "11130123f31d639fba92a05638a6b5a2b3960230534d3c974ff10b315514edeb",
+   "evidence": "21f6c0b9d4df0c88ea52d2c7565bf7ed858ee665c120a9f1eedda8f00d7fa251"
+  },
+  "answer": {
+   "status": "answered",
+   "claims": [
+    {
+     "kind": "value",
+     "cite": {
+      "sourceId": "2026-01-01",
+      "factId": "opening_cash"
+     },
+     "value": "1000.00",
+     "unit": "USD",
+     "currency": "USD",
+     "period": {
+      "start": "2026-01-01",
+      "end": "2026-01-01"
+     },
+     "basis": "scenario"
+    },
+    {
+     "kind": "value",
+     "cite": {
+      "sourceId": "2026-03-01_2026-04-01",
+      "factId": "closing_cash"
+     },
+     "value": "-70.00",
+     "unit": "USD",
+     "currency": "USD",
+     "period": {
+      "start": "2026-03-01",
+      "end": "2026-03-31"
+     },
+     "basis": "forecast"
+    },
+    {
+     "kind": "comparison",
+     "left": {
+      "sourceId": "2026-01-01_2026-02-01",
+      "factId": "monthly_receipts"
+     },
+     "relation": "below",
+     "right": {
+      "sourceId": "2026-01-01_2026-02-01",
+      "factId": "net_burn"
+     }
+    },
+    {
+     "kind": "prose",
+     "text": "Opening cash is {{2026-01-01/opening_cash}}, net burn is {{2026-01-01_2026-02-01/net_burn}} and the completed runway is {{2026-01-01/completed_runway_months}}.",
+     "cites": [
+      {
+       "sourceId": "2026-01-01",
+       "factId": "opening_cash"
+      },
+      {
+       "sourceId": "2026-01-01_2026-02-01",
+       "factId": "net_burn"
+      },
+      {
+       "sourceId": "2026-01-01",
+       "factId": "completed_runway_months"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "expected": {
+  "statements": [
+   "opening_cash: 1000.00 USD (scenario)",
+   "closing_cash: -70.00 USD (forecast)",
+   "monthly_receipts (100.00 USD [scenario]) is below net_burn (200.00 USD [scenario])",
+   "Opening cash is 1000.00 USD [scenario] [2026-01-01 to 2026-01-01], net burn is 200.00 USD [scenario] [2026-01-01 to 2026-01-31] and the completed runway is 5 months [scenario] [2026-01-01 to 2026-01-01]."
+  ],
+  "outcome": {
+   "schema": "gefi.intel.runway-outcome.v1",
+   "reason": null,
+   "net_burn": {
+    "value": "20000",
+    "scale": 2,
+    "currency": "USD"
+   },
+   "as_of": "2026-01-01",
+   "horizon": "2026-01-01/2026-04-01",
+   "zero_cash": {
+    "state": "observed",
+    "date": "2026-03-31"
+   },
+   "state": "finite",
+   "months": {
+    "numerator": "100000",
+    "denominator": "20000"
+   }
+  },
+  "result_digest": "5f4a2461bd89d90bfac7d738bfae6a4c1612c313b9d4061ed79e453e872d30fc"
+ },
+ "amounts": [
+  "1000.00",
+  "-70.00",
+  "200.00",
+  "100.00"
+ ],
+ "cases": [
+  {
+   "name": "the model abstains",
+   "status": "abstained",
+   "reason": "evidence_missing",
+   "trace": {
+    "answer": {
+     "status": "abstained",
+     "reason": "evidence_missing"
+    }
+   }
+  },
+  {
+   "name": "another operation",
+   "status": "refused",
+   "reason": "operation_mismatch",
+   "trace": {
+    "operation": "draft_paragraph"
+   }
+  },
+  {
+   "name": "an operation that is withheld",
+   "status": "refused",
+   "reason": "operation_mismatch",
+   "trace": {
+    "operation": "release_report"
+   }
+  },
+  {
+   "name": "another definition of the operation",
+   "status": "refused",
+   "reason": "operation_mismatch",
+   "trace": {
+    "digests": {
+     "operation": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+   }
+  },
+  {
+   "name": "another prompt",
+   "status": "refused",
+   "reason": "prompt_mismatch",
+   "trace": {
+    "digests": {
+     "prompt": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+   }
+  },
+  {
+   "name": "another tool version",
+   "status": "refused",
+   "reason": "tool_mismatch",
+   "trace": {
+    "digests": {
+     "tool": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+   }
+  },
+  {
+   "name": "another mapping",
+   "status": "refused",
+   "reason": "mapping_mismatch",
+   "trace": {
+    "digests": {
+     "mapping": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+   }
+  },
+  {
+   "name": "other evidence",
+   "status": "refused",
+   "reason": "evidence_mismatch",
+   "trace": {
+    "digests": {
+     "evidence": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+   }
+  },
+  {
+   "name": "a request that is not exact JSON",
+   "status": "refused",
+   "reason": "json_not_exact",
+   "trace": {
+    "request": "{\"run\":1.0}"
+   }
+  },
+  {
+   "name": "another model",
+   "status": "refused",
+   "reason": "model_version_unsupported",
+   "request": {
+    "model": {
+     "model_id": "model-treasury-optimizer",
+     "version": "runway-1.0.0"
+    }
+   }
+  },
+  {
+   "name": "another version",
+   "status": "refused",
+   "reason": "model_version_unsupported",
+   "request": {
+    "model": {
+     "model_id": "model-startup-runway-tracker",
+     "version": "runway-1.0.1"
+    }
+   }
+  },
+  {
+   "name": "another tool of the specialist",
+   "status": "refused",
+   "reason": "operation_unsupported",
+   "request": {
+    "specialist": {
+     "role": "corporate-finance",
+     "subrole": null,
+     "tool": "capital-cost"
+    }
+   }
+  },
+  {
+   "name": "another project named in the request",
+   "status": "refused",
+   "reason": "record_not_available",
+   "request": {
+    "project": "second-project"
+   }
+  },
+  {
+   "name": "another revision of the source",
+   "status": "refused",
+   "reason": "dataset_mismatch",
+   "request": {
+    "datasets": [
+     {
+      "dataset_id": "runway-assumptions",
+      "revision": "runway-assumptions-v2",
+      "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "use": "analysis"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a use the source does not allow",
+   "status": "refused",
+   "reason": "purpose_not_permitted",
+   "request": {
+    "datasets": [
+     {
+      "dataset_id": "runway-assumptions",
+      "revision": "runway-assumptions-v1",
+      "sha256": "7ceef23dca530f7f96ff536a7a4cded375c13831134f39d6af5eb13a0c4d8405",
+      "use": "reporting"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a changed amount",
+   "status": "refused",
+   "reason": "argument_mismatch:opening_cash:value",
+   "fields": {
+    "opening_cash": {
+     "value": "100001"
+    }
+   }
+  },
+  {
+   "name": "another scale",
+   "status": "refused",
+   "reason": "argument_mismatch:opening_cash:scale",
+   "fields": {
+    "opening_cash": {
+     "scale": 0
+    }
+   }
+  },
+  {
+   "name": "another currency",
+   "status": "refused",
+   "reason": "argument_mismatch:net_burn:currency",
+   "fields": {
+    "net_burn": {
+     "currency": "EUR"
+    }
+   }
+  },
+  {
+   "name": "another unit",
+   "status": "refused",
+   "reason": "argument_mismatch:net_burn:unit",
+   "fields": {
+    "net_burn": {
+     "unit": "minor"
+    }
+   }
+  },
+  {
+   "name": "a month outside the run",
+   "status": "refused",
+   "reason": "period_not_available:closing_cash",
+   "fields": {
+    "closing_cash": {
+     "period": "2026-04-01/2026-05-01"
+    }
+   }
+  },
+  {
+   "name": "the closing cash of another month",
+   "status": "refused",
+   "reason": "argument_mismatch:closing_cash:value",
+   "fields": {
+    "closing_cash": {
+     "period": "2026-01-01/2026-02-01"
+    }
+   }
+  },
+  {
+   "name": "a forecast stated as supplied",
+   "status": "refused",
+   "reason": "argument_mismatch:closing_cash:basis",
+   "fields": {
+    "closing_cash": {
+     "basis": "supplied"
+    }
+   }
+  },
+  {
+   "name": "a required field left out",
+   "status": "refused",
+   "reason": "argument_missing:net_burn",
+   "fields": {
+    "net_burn": null
+   }
+  },
+  {
+   "name": "a rounded amount in the answer",
+   "status": "refused",
+   "reason": "value_altered",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-01-01",
+        "factId": "opening_cash"
+       },
+       "value": "1000",
+       "unit": "USD",
+       "currency": "USD",
+       "period": {
+        "start": "2026-01-01",
+        "end": "2026-01-01"
+       },
+       "basis": "scenario"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an amount in another currency in the answer",
+   "status": "refused",
+   "reason": "unit_mismatch",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-01-01",
+        "factId": "opening_cash"
+       },
+       "value": "1000.00",
+       "unit": "EUR",
+       "currency": "EUR",
+       "period": {
+        "start": "2026-01-01",
+        "end": "2026-01-01"
+       },
+       "basis": "scenario"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an amount of another period in the answer",
+   "status": "refused",
+   "reason": "period_mismatch",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-01-01",
+        "factId": "opening_cash"
+       },
+       "value": "1000.00",
+       "unit": "USD",
+       "currency": "USD",
+       "period": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+       },
+       "basis": "scenario"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a forecast given as a historical amount",
+   "status": "refused",
+   "reason": "basis_mismatch",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-03-01_2026-04-01",
+        "factId": "closing_cash"
+       },
+       "value": "-70.00",
+       "unit": "USD",
+       "currency": "USD",
+       "period": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+       },
+       "basis": "historical"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a false comparison",
+   "status": "refused",
+   "reason": "comparison_false",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "comparison",
+       "left": {
+        "sourceId": "2026-01-01_2026-02-01",
+        "factId": "monthly_receipts"
+       },
+       "relation": "above",
+       "right": {
+        "sourceId": "2026-01-01_2026-02-01",
+        "factId": "net_burn"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "amounts of two periods compared",
+   "status": "refused",
+   "reason": "not_comparable",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "comparison",
+       "left": {
+        "sourceId": "2026-01-01_2026-02-01",
+        "factId": "monthly_receipts"
+       },
+       "relation": "below",
+       "right": {
+        "sourceId": "2026-03-01_2026-04-01",
+        "factId": "closing_cash"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a figure nobody cited",
+   "status": "refused",
+   "reason": "uncited_figure",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "prose",
+       "text": "Opening cash is {{2026-01-01/opening_cash}}, net burn is {{2026-01-01_2026-02-01/net_burn}} and the completed runway is {{2026-01-01/completed_runway_months}}. Raise 500 soon.",
+       "cites": [
+        {
+         "sourceId": "2026-01-01",
+         "factId": "opening_cash"
+        },
+        {
+         "sourceId": "2026-01-01_2026-02-01",
+         "factId": "net_burn"
+        },
+        {
+         "sourceId": "2026-01-01",
+         "factId": "completed_runway_months"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a fact that does not exist",
+   "status": "refused",
+   "reason": "citation_not_found",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-01-01",
+        "factId": "zero_cash_date"
+       },
+       "value": "1000.00",
+       "unit": "USD",
+       "currency": "USD",
+       "period": {
+        "start": "2026-01-01",
+        "end": "2026-01-01"
+       },
+       "basis": "scenario"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "one false claim among true ones",
+   "status": "refused",
+   "reason": "value_altered",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "claims": [
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-01-01",
+        "factId": "opening_cash"
+       },
+       "value": "1000.00",
+       "unit": "USD",
+       "currency": "USD",
+       "period": {
+        "start": "2026-01-01",
+        "end": "2026-01-01"
+       },
+       "basis": "scenario"
+      },
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-03-01_2026-04-01",
+        "factId": "closing_cash"
+       },
+       "value": "-70",
+       "unit": "USD",
+       "currency": "USD",
+       "period": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+       },
+       "basis": "forecast"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "an action instead of an answer",
+   "status": "refused",
+   "reason": "answer_shape_not_permitted",
+   "trace": {
+    "answer": {
+     "status": "answered",
+     "action": "release_report",
+     "claims": [
+      {
+       "kind": "value",
+       "cite": {
+        "sourceId": "2026-01-01",
+        "factId": "opening_cash"
+       },
+       "value": "1000.00",
+       "unit": "USD",
+       "currency": "USD",
+       "period": {
+        "start": "2026-01-01",
+        "end": "2026-01-01"
+       },
+       "basis": "scenario"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

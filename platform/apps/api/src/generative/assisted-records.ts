@@ -5,13 +5,15 @@ import type { TenantClient } from "@gefi/db";
 import { bytesDigest, canonical, Id } from "@gefi/schemas/domain/common";
 import type { VerifiedDomainPrincipal } from "../domain-access.js";
 import { projectTransactions, type ProjectWork } from "../project-transactions.js";
-import { type ApprovedSources, approveParagraph, decideField, type DocumentAccess, type Draft, exportParagraph, type InputRevision, Origin, type RecordReview, ReviewRefused, type ReviewEvent, saveParagraph } from "./assisted-review.js";
+import { approveParagraph, decideField, type DocumentAccess, type Draft, exportParagraph, type InputRevision, Origin, type RecordReview, ReviewRefused, type ReviewEvent, saveParagraph } from "./assisted-review.js";
 import type { EvidenceSource } from "./assistance-claims.js";
 import { hash } from "./grounding.js";
 
 type Row = { revision: number; kind: "inputs" | "paragraph"; content: string; contentSha256: string; originKind: "person" | "model"; modelId: string | null; promptSha256: string | null; actorId: string; createdAt: Date; reviewerId: string | null };
 const refuse = (reason: string): never => { throw new ReviewRefused(reason); };
 const digest = (text: string) => bytesDigest(new TextEncoder().encode(text));
+/** Current evidence, read inside the step's own transaction, so that it cannot change before the step is stored. */
+type StepSources = (work: ProjectWork) => Promise<EvidenceSource[]>;
 /** Everything each cited figure states: value, unit, currency, basis, qualifiers and period. Null when a source is gone. */
 const figuresOf = (raw: Draft["raw"], sources: EvidenceSource[]) => {
   const found = raw.cites.map(({ sourceId, factId }) => { const source = sources.find(row => row.sourceId === sourceId); return { sourceId, period: source?.payload.period, fact: source?.payload.facts.find(row => row.id === factId) }; });
@@ -41,8 +43,8 @@ export function createAssistedRecords(client: TenantClient, principal: VerifiedD
     return { revision: last.revision, raw, fingerprints, origin: originOf(last), editors: [...new Set(rows.map(row => row.actorId))], approval: last.reviewerId ? { reviewerId: last.reviewerId, revision: last.revision } : null };
   };
   /** Current evidence, stopped when a cited figure is no longer the stored one, even under an unchanged fingerprint. */
-  const unchanged = (rows: Row[], approved: ApprovedSources): ApprovedSources => async () => {
-    const { raw, figures } = JSON.parse(rows.at(-1)!.content) as { raw: Draft["raw"]; figures: string }, sources = await approved(), now = figuresOf(raw, sources);
+  const unchanged = (rows: Row[], context: ProjectWork, approved: StepSources) => async () => {
+    const { raw, figures } = JSON.parse(rows.at(-1)!.content) as { raw: Draft["raw"]; figures: string }, sources = await approved(context), now = figuresOf(raw, sources);
     return now === null || now === figures ? sources : refuse("source_changed");
   };
   const insertRevision = async ({ sql, organizationId, projectId, actorId }: ProjectWork, recordId: string, revision: number, kind: Row["kind"], value: unknown, origin: Origin) => {
@@ -73,12 +75,12 @@ export function createAssistedRecords(client: TenantClient, principal: VerifiedD
         });
       });
     },
-    save(projectId: string, recordId: string, seen: number, input: unknown, from: unknown, approved: ApprovedSources) {
+    save(projectId: string, recordId: string, seen: number, input: unknown, from: unknown, approved: StepSources) {
       return transaction(projectId, "evidence:write", async context => {
         const rows = await head(context, recordId, seen, "paragraph"), source = origin(from);
         return step(context, recordId, async record => {
           let read: EvidenceSource[] = [];
-          const draft = await saveParagraph(rows.length ? draftOf(rows) : null, input, source, context.actorId, async () => read = await approved(), record);
+          const draft = await saveParagraph(rows.length ? draftOf(rows) : null, input, source, context.actorId, async () => read = await approved(context), record);
           await insertRevision(context, recordId, draft.revision, "paragraph", { raw: draft.raw, fingerprints: draft.fingerprints, figures: figuresOf(draft.raw, read) }, source);
           return { revision: draft.revision, result: draft };
         });
@@ -88,7 +90,7 @@ export function createAssistedRecords(client: TenantClient, principal: VerifiedD
      * The reviewer is whoever is signed in, and names the digest of the content they read. Someone who edited any revision
      * of the paragraph, or saved the same content in another record, is refused.
      */
-    approve(projectId: string, recordId: string, { revision, contentSha256 }: { revision: number; contentSha256: string }, approved: ApprovedSources) {
+    approve(projectId: string, recordId: string, { revision, contentSha256 }: { revision: number; contentSha256: string }, approved: StepSources) {
       return transaction(projectId, "results:review", async context => {
         const rows = await head(context, recordId, revision, "paragraph");
         if (!rows.length) return refuse("not_found");
@@ -98,18 +100,18 @@ export function createAssistedRecords(client: TenantClient, principal: VerifiedD
         const own = await context.sql<{ revision: number }[]>`select revision from domain_assisted_revisions where organization_id = ${context.organizationId} and project_id = ${projectId} and content_sha256 = ${contentSha256} and actor_id = ${context.actorId} limit 1`;
         if (own.length) return refuse("second_reviewer_required");
         return step(context, recordId, async record => {
-          const result = await approveParagraph(draft, revision, context.actorId, unchanged(rows, approved), record);
+          const result = await approveParagraph(draft, revision, context.actorId, unchanged(rows, context, approved), record);
           await context.sql`insert into domain_assisted_approvals(organization_id, project_id, record_id, revision, content_sha256, reviewer_id) values (${context.organizationId}, ${projectId}, ${recordId}, ${revision}, ${contentSha256}, ${context.actorId})`;
           return { revision, result };
         });
       });
     },
     /** Returns the digest a reviewer names when approving what this shows. */
-    export(projectId: string, recordId: string, revision: number, purpose: "draft" | "release", approved: ApprovedSources) {
+    export(projectId: string, recordId: string, revision: number, purpose: "draft" | "release", approved: StepSources) {
       return transaction(projectId, purpose === "release" ? "evidence:write" : "evidence:read", async context => {
         const rows = await head(context, recordId, revision, "paragraph");
         if (!rows.length) return refuse("not_found");
-        return step(context, recordId, async record => ({ revision, result: { ...await exportParagraph(draftOf(rows), purpose, context.actorId, unchanged(rows, approved), record), contentSha256: rows.at(-1)!.contentSha256 } }));
+        return step(context, recordId, async record => ({ revision, result: { ...await exportParagraph(draftOf(rows), purpose, context.actorId, unchanged(rows, context, approved), record), contentSha256: rows.at(-1)!.contentSha256 } }));
       });
     },
     /** Every revision and every decision, rejected suggestions included. */
