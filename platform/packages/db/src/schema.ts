@@ -1377,6 +1377,28 @@ export const domainProjectQuestions = pgTable("domain_project_questions", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** Saved scenario comparisons and how far their runs came (#2310). Its rules are triggers in the migration. */
+export const domainScenarioComparisonRecords = pgTable("domain_scenario_comparison_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  comparisonId: uuid("comparison_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  record: jsonb("record"),
+  previousDigest: text("previous_digest"),
+  recordDigest: text("record_digest").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key"),
+  inputHash: text("input_hash"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_scenario_comparison_version").on(table.organizationId, table.comparisonId, table.sequence),
+  unique("domain_scenario_comparison_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_scenario_comparison_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** What one change of a person's access ended (#1517). Its rules are triggers in the migration. */
 export const domainAccessChangeReceipts = pgTable("domain_access_change_receipts", {
   id: uuid("id").primaryKey(),

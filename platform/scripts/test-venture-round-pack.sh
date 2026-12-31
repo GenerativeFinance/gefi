@@ -34,3 +34,8 @@ mkdir "$fixture/bundles"
 export TEST_VENTURE_ROUND_PACK_BUNDLES="$fixture/bundles"
 run_suite postgres-venture-round-pack tests/venture-round-pack.test.ts
 cat "$fixture"/bundles/*.record.json
+
+# #2310 saved scenario comparisons: interrupted, resumed and read again with real runs, through the restricted role.
+"$pg_bin/createdb" gefi_scenario_comparisons_test
+TEST_SCENARIO_COMPARISONS_DATABASE_URL=postgresql:///gefi_scenario_comparisons_test \
+  run_suite postgres-scenario-comparisons tests/scenario-comparisons.test.ts

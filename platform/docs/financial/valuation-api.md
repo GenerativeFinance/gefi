@@ -317,6 +317,34 @@ current workspace revision. A stale row remains available through the scoped
 attempt and receipt routes to authorized readers. Compare values from the two
 receipt artifacts and preserve each digest and its original revision.
 
+## Saved scenario comparisons
+
+A saved comparison (#2310) holds one set of inputs and up to four named scenarios, each with up to eight changed values.
+`domain_scenario_comparison_records` (migration `0090`) keeps it as an append-only history. It points at runs and copies no
+result, so every figure is still read from the run and its receipt, with the reader's own access.
+
+| Route under `/v1/projects/:projectId/scenario-comparisons` | What it does |
+| --- | --- |
+| `GET /` | Lists the comparisons of the project |
+| `GET /:comparisonId` | Reads one. It never starts a run |
+| `POST /` | Saves a plan. Needs an `Idempotency-Key` |
+| `POST /:comparisonId/revisions` | Saves a changed plan as the next revision. Needs an `Idempotency-Key` and the revision it replaces |
+| `POST /:comparisonId/resumptions` | Runs the next slot that has no stored run, and returns the comparison |
+
+- **Before anything runs**, every scenario is checked: different names, values the input already has, the same kind of value, and at least one real change. One bad scenario refuses the whole plan.
+- **Slots** are `base`, `s1`, `s2` and so on. A slot keeps its number for the life of the comparison. Its state is `pending`, `running`, `completed`, `failed` or `withheld` (the model refused the input, or the stored run no longer matches).
+- **One slot for each request.** The page asks again for the next one. While a slot runs, another page gets `comparison_running`.
+- **Lost connections.** A slot that never reported its end can be claimed again after 60 seconds. It is asked for with the same key, so a run that was stored comes back and is not calculated twice.
+- **A failed slot** runs again only when the request says `retryFailed`.
+- **A new revision** keeps the runs of the slots whose inputs did not change.
+- **A changed model or engine** stops the slots that are left. The finished runs stay readable. Save a new revision to go on with the new model.
+- **Only the person who made a comparison** changes or resumes it. Others with `models:read` and `runs:read` can read it.
+- **Not supported yet:** model versions that need a stored dataset. A changed input matches no snapshot, so the plan is refused.
+
+Limits: 100 comparisons in a project, 20 revisions of each, 512 KiB for one request and 16 MiB of saved plans in a project.
+
+`scripts/test-venture-round-pack.sh` tests this with real runs: a restart after the second slot, two pages at once, and a lost answer.
+
 ## Interrupted requests
 
 If the request signal is canceled before final persistence, the API stops
