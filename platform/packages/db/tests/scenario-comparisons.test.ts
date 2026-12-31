@@ -29,6 +29,8 @@ describe.skipIf(!url)("saved scenario comparisons", () => {
   let repository: Repository, app: ReturnType<typeof createApp>, producers: Map<string, ValuationProducer>, projectId: string, calls = 0;
   /** The next settlement is lost: the run is stored and the comparison never hears of it. */
   let loseSettlement = false;
+  /** Runs once, after the model answered and before its run is stored. */
+  let duringRun: (() => Promise<unknown>) | null = null;
   const restart = async () => {
     await repository?.close();
     // The server listens on a socket only, so its address and the person come from the environment.
@@ -61,7 +63,7 @@ describe.skipIf(!url)("saved scenario comparisons", () => {
   beforeAll(async () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("TEST_SCENARIO_COMPARISONS_DATABASE_URL must use a dedicated *_test database");
     const real = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_VENTURE_ROUND_PACK_PYTHON }))!;
-    producers = new Map([...real].map(([id, one]) => [id, { ...one, produce: (...args: Parameters<ValuationProducer["produce"]>) => { calls++; return one.produce(...args); } }]));
+    producers = new Map([...real].map(([id, one]) => [id, { ...one, produce: async (...args: Parameters<ValuationProducer["produce"]>) => { calls++; const answer = await one.produce(...args), once = duringRun; duringRun = null; await once?.(); return answer; } }]));
     await migrate(drizzle(admin), { migrationsFolder: `${root}packages/db/drizzle` });
     await admin`insert into organizations(id,name,slug) values (${ORG},'Comparisons','comparisons'),(${OTHER},'Other','other')`;
     for (const [name, id] of Object.entries(people)) {
@@ -187,6 +189,28 @@ describe.skipIf(!url)("saved scenario comparisons", () => {
     // Access that ended between the table and a later read, or a later resume.
     await inOrganization(ORG, sql => sql`update domain_project_grants set revoked_at=now() where project_id=${projectId} and user_id=${people.reader}`);
     expect([403, 404]).toContain((await call("GET", at(made.id), undefined, "reader")).status);
+  }, 60_000);
+
+  it("attaches no result when the project is archived or the permission ends while a slot runs", async () => {
+    const made = await create({ name: "Cut off" });
+    await resume(made.id);
+    const steps = async () => (await inOrganization(ORG, sql => sql`select kind from domain_scenario_comparison_records where comparison_id=${made.id} order by sequence`)).map(row => row.kind);
+    for (const [end, restore] of [
+      [(sql: postgres.TransactionSql) => sql`update domain_projects set archived_at=now() where id=${projectId}`, (sql: postgres.TransactionSql) => sql`update domain_projects set archived_at=null where id=${projectId}`],
+      [(sql: postgres.TransactionSql) => sql`update domain_project_grants set revoked_at=now() where project_id=${projectId} and user_id=${people.owner}`, (sql: postgres.TransactionSql) => sql`update domain_project_grants set revoked_at=null where project_id=${projectId} and user_id=${people.owner}`],
+    ] as const) {
+      const before = await runs(), known = await steps();
+      duringRun = () => inOrganization(ORG, end);
+      expect([403, 404]).toContain((await resume(made.id)).status);
+      for (const answer of [await call("GET", at(made.id)), await call("GET", at()), await resume(made.id)]) expect([403, 404]).toContain(answer.status);
+      expect([await runs() - before, await steps()]).toEqual([0, [...known, "started"]]);
+      await inOrganization(ORG, async sql => { await sql`set local session_replication_role = replica`; await restore(sql); });
+      // The slot is open again, with nothing attached. The finished one keeps its run.
+      vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 61_000 });
+      try { expect((await call("GET", at(made.id))).body.slots).toMatchObject([{ state: "completed" }, { state: "pending", run: null, reason: "comparison_interrupted" }, { state: "pending", run: null }]); } finally { vi.useRealTimers(); }
+      // Let the claim of this attempt pass before the next one.
+      await inOrganization(ORG, async sql => { await sql`set local session_replication_role = replica`; await sql`delete from domain_scenario_comparison_records where comparison_id=${made.id} and sequence>${known.length}`; });
+    }
   }, 60_000);
 
   it("refuses another run's identity, a changed row and a step out of order in the database", async () => {

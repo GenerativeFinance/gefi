@@ -497,6 +497,7 @@ POSTGRES_LIVE_CASES = {
         "keeps the runs of unchanged slots in a new revision and runs only the changed one",
         "refuses a plan before anything runs",
         "lets others with access read, only its maker resume, and nobody after the access ends",
+        "attaches no result when the project is archived or the permission ends while a slot runs",
         "refuses another run's identity, a changed row and a step out of order in the database",
         "keeps finished runs and refuses the rest after the model or the engine changed",
     )),
