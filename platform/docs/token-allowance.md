@@ -15,11 +15,32 @@
 The record is the organisation's audit chain, so no table was added. Use it through `metered()` in `apps/api/src/token-allowance.ts`, which
 reserves, calls once and settles.
 
+## Metered requests to the assistant
+
+`apps/api/src/generative/metered-assistance.ts` joins this record with the gate of `inference-gate.md` ([#2262](https://github.com/GenerativeFinance/gefi/issues/2262)). **It is a harness for tests:** no provider is approved, no route calls it, and every price in the tests is invented.
+
+| Rule | How |
+|---|---|
+| One key, one request | The key is bound to the organisation, person, project, purpose, run and version, evidence, instructions, model, number of attempts, tokens and price list. Another request with the same key is refused |
+| Everything is held first | All attempts, in tokens and in cost, before the first call. The database lock is not held during a call |
+| Never a second call for one request | A repeat, also after a restart, is refused. The answer is not stored here, so a lost answer needs a new request or the manual path |
+| Unknown stays held | A lost or timed-out attempt keeps the hold until the provider's report or the operator's `attempt` command states its use |
+| One settlement | The sum of all attempts, once every attempt is known. No other total is accepted |
+| Withheld text still counts | Lost access hides the answer, not its use |
+| Use beyond the hold | Counted against the month at once. No further attempt begins if it no longer fits |
+
+Cost uses the quoted price for input and output tokens, rounded up for each attempt. Without a quote the request is refused. The cap of
+the approval is compared with the known and held cost of **one organisation**; the ledger cannot see other organisations.
+
+`assistance <month>` of the operator command shows attempts, tokens, cost, stage times and cost per accepted answer, with failed work
+included. An answer counts as accepted when another person with `results:review` accepted it. While an attempt is unknown, the values per accepted answer
+stay empty.
+
 ## Who can do what
 
 | Action | Who | How |
 |---|---|---|
-| Set the allowance, add or take back a credit, settle an unanswered call | GeFi's operator | `apps/api/src/token-allowance-cli.ts` |
+| Set the allowance, add or take back a credit, settle an unanswered call or attempt | GeFi's operator | `apps/api/src/token-allowance-cli.ts` |
 | Read usage by member, project and model | Owner, admin | `/admin/ai-tokens`, from `GET /v1/usage/tokens?month=YYYY-MM` |
 | Reserve tokens | A member with access to the project | Inside the API only. There is no route |
 

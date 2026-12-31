@@ -54,6 +54,8 @@ export type AssistanceRequest = { operation: string; input: unknown; projectId: 
 /** Read from current records each time it is asked for; the gate asks before retrieval, before inference and after it. */
 export type AssistanceAccess = { admission: Admission; clientConsent: boolean; accessRevision: string; spentMicros: number };
 export type AssistanceEvent = { event: "blocked" | "answered"; operation: string; reason: string | null; approvalId: string | null; modelId: string | null; promptDigest: string; sourceIds: string[]; costMicros: number };
+/** Thrown by `infer` when it did not call the provider. The reason is shown, and the request cost nothing. */
+export class NotCalled extends Error { constructor(readonly reason: string) { super(reason); } }
 export type AssistanceDependencies = {
   approvals?: readonly unknown[];
   release: (approval: InferenceApproval) => ReturnType<typeof releaseStatus>;
@@ -128,7 +130,11 @@ export async function assist(request: AssistanceRequest, use: AssistanceDependen
     documents: shown.flatMap(({ sourceId, payload }) => payload.paragraphs.map(paragraph => ({ sourceId, ...paragraph }))) });
   costMicros = request.estimatedCostMicros;
   let raw: unknown;
-  try { raw = await use.infer(granted, { instructions: INSTRUCTIONS, data }); } catch { return blocked("inference_failed"); }
+  try { raw = await use.infer(granted, { instructions: INSTRUCTIONS, data }); } catch (error) {
+    if (!(error instanceof NotCalled)) return blocked("inference_failed");
+    costMicros = 0;
+    return blocked(error.reason);
+  }
 
   const afterCall = check(await use.access());
   if (afterCall) return blocked(afterCall);

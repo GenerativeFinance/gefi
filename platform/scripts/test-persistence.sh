@@ -188,6 +188,10 @@ TEST_SPEND_CAP_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi
 docker exec "$container" createdb -U gefi gefi_token_allowance_test
 TEST_TOKEN_ALLOWANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_token_allowance_test" \
   run_suite postgres-token-allowance tests/token-allowance.test.ts
+# #2262 the disabled assistant gate joined with that ledger: one hold and one settlement whatever happens to the attempts. No provider.
+docker exec "$container" createdb -U gefi gefi_assistance_metering_test
+TEST_ASSISTANCE_METERING_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_assistance_metering_test" \
+  run_suite postgres-assistance-metering tests/assistance-metering.test.ts
 # #1527 internal service report: 100 operations, 120 attempts, lost responses read again and lost outcome records.
 docker exec "$container" createdb -U gefi gefi_service_report_test
 TEST_SERVICE_REPORT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_service_report_test" \
