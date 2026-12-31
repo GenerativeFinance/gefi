@@ -63,7 +63,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       heading={<div className="ph"><div><h1>{model.name}</h1><p>{model.experimentId} · {model.category}</p></div></div>}
       links={results !== NO_RESULTS && <Link href={resultsHref(model.slug)}>Model results: {results}</Link>} />
     {vc && <VcValuationResults />}
-    <ModelParts page={page} charts={<ModelEvidencePairs evidence={page.evidence} />} assistant={<ModelAssistant modelId={model.id} slug={model.slug} name={model.name} />} technical={<>
+    <ModelParts page={page} charts={<ModelEvidencePairs evidence={page.evidence} />} assistant={<ModelAssistant modelId={model.id} slug={model.slug} name={model.name} runnable={page.run.api.versions} />} technical={<>
       <section className="card col" aria-labelledby="definition-heading">
         <h2 id="definition-heading">Repository definition</h2>
         <dl className="kvs">

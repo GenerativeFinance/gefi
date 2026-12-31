@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { RunwayExplanation } from "./runway-explanation";
 import { formatMinor } from "@/lib/m8/authorized-cash";
 import { isId } from "@/lib/m8/project-model-registry";
 import { compareRunways, crossingText, runwayHref, runwayWarningText, staticRunwayText } from "@/lib/m8/runway-compare";
@@ -250,6 +251,7 @@ export function RunwayRunPanel({ projectId, tenantId, userId, versionId, pathnam
           {load.replayed && <p role="status" className="pb-3">Already submitted. This is the stored run; no second run was created.</p>}
           <RunwayResultView result={load.result} title={load.title} />
         </div>
+        <RunwayExplanation result={load.result} projectId={projectId} />
         {!historical && <div className="flex flex-wrap gap-x-4">
           <Link className={link} href={receiptHref(load.result.receipt.id)} onClick={moveFocus}>Reopen this exact receipt</Link>
           {draft.previousReceipt && draft.previousReceipt !== load.result.receipt.id &&
