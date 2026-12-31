@@ -40,7 +40,7 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { receiveBody } from "./request-body.js";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isValuationHistoryRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isBacktestRoute, isModelUseRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isCashDataRoute, isDatasetSetupRoute, isFundingRoute, isQuestionRoute, isScenarioComparisonRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isInvitationAcceptanceRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, type ApiSecurity, type Principal, type VerifiedIdentity, opensOwnTransactions } from "./authorization.js";
 import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
@@ -172,9 +172,10 @@ export function createApp(
       if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
       if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
-      const { readAs } = repository, reader = subject;
+      const { readAs } = repository, reader = subject, ownsTransactions = opensOwnTransactions(c.req.method, c.req.path);
       const unitOfWork: (tenantId: string | null, work: (store: MemoryStore, provision?: ProvisionInvitedUser) => Promise<void>, admission?: Admission) => Promise<void> =
-        reader !== null && readAs && isValuationHistoryRoute(c.req.method, c.req.path) ? (id, work, admission) => readAs(id, reader, state => work(state), admission)
+        // A route with its own transactions reads its data there, so this step loads only the caller's access rows (#2402).
+        reader !== null && readAs && (ownsTransactions || c.req.path === AGENT_PATH) ? (id, work, admission) => readAs(id, reader, state => work(state), admission)
           : repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!;
       await unitOfWork(tenantId, async (store, provision) => {
         // The caller left while waiting for the lock and will never read an answer, so a retry must find nothing done.
@@ -202,7 +203,7 @@ export function createApp(
         if (c.req.path === AGENT_PATH) { delegated = true; return; } // It opens no transaction of its own: each tool call does.
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isBacktestRoute(c.req.method,c.req.path)||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelUseRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||spendRouteRoles(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isQuestionRoute(c.req.method,c.req.path)||isScenarioComparisonRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isCashDataRoute(c.req.method,c.req.path)||isDatasetSetupRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if (managedAcceptance || ownsTransactions) { delegated = true; return; }
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;

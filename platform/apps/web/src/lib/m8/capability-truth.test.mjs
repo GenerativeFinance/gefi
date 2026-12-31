@@ -65,8 +65,13 @@ test("no hard-coded revision or snapshot date returns to the capability table", 
   const programme = readFileSync(join(app, "(workspace)/programme/page.tsx"), "utf8");
   for (const [name, text] of [["capability-truth.ts", truth], ["programme/page.tsx", programme]]) {
     assert.doesNotMatch(text, /["'`][0-9a-f]{7,40}["'`]/, `${name}: a quoted commit hash`);
+    // A hash written into JSX text or inside a longer string ("main 513a50c5", "checked at 513a50c5") is
+    // a hand-set revision too: any 7 to 40 character hex word with both a digit and a letter.
+    assert.doesNotMatch(text, /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/, `${name}: a commit hash in text`);
     assert.doesNotMatch(text, /CAPABILITY_SNAPSHOT|revision:\s*["'`]/, `${name}: a hand-set snapshot`);
     assert.doesNotMatch(text, /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, 20\d\d/, `${name}: a hand-set date`);
+    // The repository's own as-of style ("14 Dec 2026") and ISO dates count as hand-set dates as well.
+    assert.doesNotMatch(text, /\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* 20\d\d\b|\b20\d\d-\d\d-\d\d\b/, `${name}: a hand-set date`);
   }
   assert.match(programme, /buildIdentity\(process\.env\)/, "/programme reads the build from commitBuildId");
   assert.match(programme, /export const dynamic = "force-static"/, "evaluated once, at build time");
