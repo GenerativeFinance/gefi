@@ -66,10 +66,8 @@ INSTEAD = {
     "fund-cash-dispersion-1.0.0": ("recorded_result", f"{STUDIES}/fund-cash-dispersion-2026-12-04-observed.json"),
     "fund-cash-dispersion-1.1.0": ("tests_only", "evaluation/tests/test_fund_cash_text_seed.py"),
     "irrbb-1.0.0": ("recorded_result", f"{STUDIES}/irrbb-2026-12-04-observed.json"),
-    "liquidity-stress-1.0.0": ("recorded_result", f"{STUDIES}/liquidity-2026-12-03-observed.json"),
     "lp-treasury-1.0.0": ("recorded_result", f"{STUDIES}/treasury-2026-12-03-observed.json"),
     "mbo-1.1.0": ("tests_only", "evaluation/tests/test_mbo_dated_declaration.py"),
-    "portfolio-optimiser-1.0.0": ("recorded_result", f"{STUDIES}/portfolio-2026-12-03-observed.json"),
     "recapitalization-1.0.0": ("recorded_result", f"{STUDIES}/recapitalization-2026-12-04-observed.json"),
     "recapitalization-1.1.0": ("recorded_result", "evaluation/results/gfm27-funding-priority/attempt-1.json"),
     "renewable-1.1.0": ("recorded_result", f"{STUDIES}/renewable-v1-1-2026-12-09-observed.json"),
@@ -653,6 +651,35 @@ def report(findings):
     return "\n".join(lines)
 
 
+def _cell(text):
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def markdown(inventory, findings, shown=50):
+    """The job summary: what is out of date, then one line per declared version."""
+    out = ["### Published model examples (informational)", ""]
+    if findings:
+        out += [f"**{len(findings)} out of date.** This does not block the merge. For a missing or changed row, run "
+                "`python3 ci/model_example_inventory.py generate` from `platform/`.", ""]
+        for f in findings[:shown]:
+            out.append(f"- `{f['code']}` `{f['subject']}`" + (f" [{f['location']}]" if f["location"] else "") + (f": {f['detail']}" if f["detail"] else ""))
+        if len(findings) > shown:
+            out.append(f"- and {len(findings) - shown} more; the step's log lists all of them")
+    else:
+        out.append("Every declared version has a current row, and the checked guide numbers and links hold.")
+    out += ["", "<details><summary>Each declared version</summary>", "",
+            "\"Matched\" is the result of the replay tests when the inventory was generated.", "",
+            "| Version | Example executed | Fixture | SHA-256 | Matched |", "|---|---|---|---|---|"]
+    for row in inventory["rows"]:
+        if not row["examples"]:
+            out.append(f"| {_cell(row['version'])} | no executable example | | | |")
+        for example in row["examples"]:
+            replays = example["replayedBy"]
+            matched = "" if not replays else "no" if any(r["observed"]["failed"] for r in replays) else "yes"
+            out.append(f"| {_cell(row['version'])} | {'yes' if replays else 'no'} | {_cell(example['path'])} | {example['sha256'][:12]} | {matched} |")
+    return "\n".join(out + ["", "</details>", ""]) + "\n"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("command", choices=("generate", "check"))
@@ -660,6 +687,7 @@ def main(argv=None):
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     parser.add_argument("--retrace", action="store_true", help="check: also run every cited replay module again (minutes)")
     parser.add_argument("--enforce", action="store_true", help=f"exit 1 on findings (also {ENFORCE}=1)")
+    parser.add_argument("--summary", action="store_true", help="check: also append the report as Markdown to $GITHUB_STEP_SUMMARY")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.command == "generate":
@@ -671,6 +699,9 @@ def main(argv=None):
     if args.retrace:
         findings += retrace(root, json.loads((root / INVENTORY).read_text()), jobs=args.jobs)
     print(report(findings))
+    if args.summary and os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+            stream.write(markdown(json.loads((root / INVENTORY).read_text()), findings))
     return 1 if findings and (args.enforce or os.environ.get(ENFORCE) == "1") else 0
 
 

@@ -40,6 +40,21 @@ class LiveTree(unittest.TestCase):
         if os.environ.get(inventory.ENFORCE) == "1":
             self.assertEqual(findings, [])
 
+    def test_the_summary_lists_every_version_and_names_what_is_out_of_date(self):
+        recorded = json.loads((ROOT / inventory.INVENTORY).read_text())
+        text = inventory.markdown(recorded, [])
+        for row in recorded["rows"]:
+            self.assertIn(f"\n| {row['version']} | ", text)
+        self.assertIn("Every declared version has a current row", text)
+        stale = deepcopy(recorded)
+        dropped = stale["rows"].pop()
+        failed = next(e for row in stale["rows"] for e in row["examples"] if e["replayedBy"])
+        failed["replayedBy"][0]["observed"]["failed"] = 1
+        found = [f for f in inventory.check_inventory(ROOT, stale) if f["subject"] == dropped["declaration"]]
+        text = inventory.markdown(stale, found)
+        self.assertIn(f"- `inventory_row_missing` `{dropped['declaration']}`", text)
+        self.assertIn(f"| yes | {failed['path']} | {failed['sha256'][:12]} | no |", text)
+
     def test_separation_guide_claims_are_found(self):
         # Every restated value is located in the guide: five table rows and nine prose values (2+2+1+2+2).
         claims, missing = inventory.restated_claims(ROOT, inventory.CLAIMS[0])

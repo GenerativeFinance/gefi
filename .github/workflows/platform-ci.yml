@@ -329,6 +329,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 1 # About 3 s; a hang must not reach the job's 5-minute limit.
         run: python3 ci/suite_inventory.py diff HEAD^1 HEAD --summary
+      - name: Published model examples (informational)
+        # Names declared versions, examples and guide numbers that no longer agree (#1232), in the job summary. It
+        # reads the tree and runs no test. Nothing reads the result, and continue-on-error keeps it out of Required.
+        continue-on-error: true
+        timeout-minutes: 1 # About 2 s.
+        run: python3 ci/model_example_inventory.py check --summary
       - name: Upload the applicability report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
