@@ -14,6 +14,12 @@ overrides:
   "@node-minify/terser@10.5.0>terser": "5.51.3"
   # GHSA-p9q2-3w37-w9wr: keep the vulnerable 11.x transitive range on a patched release.
   "minimatch@>=11.0.0 <11.0.25": "11.0.31"
+  # GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr: Miniflare pins ws 8.23.1.
+  "ws@>=8.0.0 <8.23.2": "8.23.4"
+  # GHSA-2xrw-5p2q-h55j: the ESLint and commit-message tools use js-yaml 4.
+  "js-yaml@>=4.0.0 <4.3.3": "4.3.3"
+  # GHSA-ph72-6qx5-m2gq is fixed only in glob 15. The Pages adapter uses glob while it builds, not in the Worker.
+  "@opennextjs/cloudflare@1.20.19>glob": "15.0.20"
 
 patchedDependencies:
   # 1. Backport of the React fix already shipped in Next 16.5: a Suspense ping that fires synchronously during
