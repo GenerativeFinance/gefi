@@ -17,6 +17,7 @@ import { runwayOutcomeNote } from "@/lib/m8/runway-outcome-text";
 import { DATASET_STATEMENT, planVersionId, runwayVersionId, vcVersionId, type PackVersion } from "@/lib/m8/venture-round-pack";
 import { recordHref } from "@/lib/m8/run-record";
 import { ClosedState, Message, type Closed } from "../run-record/run-record-view";
+import { useFocusAfterAction } from "../focus-on-mount";
 import { Choice, ErrorSummary, Field, Figure, focusField, tall } from "./fields";
 import { RangeTable } from "./range-table";
 import { setupHref } from "./pack-setup";
@@ -76,6 +77,9 @@ type Phase = { kind: "idle" } | { kind: "loading"; request: AbortController } | 
 
 function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: { link: PackLink } & Ready) {
   const project = link.project!;
+  // "Try again" goes away when the pack opens, so the focus is put on its first section.
+  const opened = useRef<HTMLElement>(null);
+  useFocusAfterAction(opened);
   const pinned = v0.run?.model ?? r0.run?.model ?? p0.run?.model;
   const [modelId, setModelId] = useState(link.model ?? pinned?.modelId ?? (models.length === 1 ? models[0]!.id : ""));
   // The version the pack is on: that of its stored runs, and that of the newest answer after one. Null until there is a run.
@@ -117,7 +121,7 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
 
   return (
     <div className="col" style={{ gap: 28 }} data-testid="round-pack">
-      <section className="card col" aria-label="Project">
+      <section ref={opened} tabIndex={-1} className="card col" aria-label="Project">
         <dl className="kvs"><dt>Project</dt><dd className="any">{project}</dd><dt>Amounts</dt><dd>US dollars, exact to the cent</dd><dt>Data</dt><dd className="b">{DATASET_STATEMENT}</dd></dl>
         {models.length > 1 && <Choice id="model" label="Stored on model" value={modelId} onChange={choose} options={[["", "Choose a model"], ...models.map((row): [string, string] => [row.id, `${row.name} · version ${row.version}`])]} />}
         {next !== null && <SwitchModel from={model?.name ?? "this model"} to={models.find((row) => row.id === next)?.name ?? null} confirm={() => { switchTo(next); focusField("model"); }} keep={() => { setNext(null); focusField("model"); }} />}
@@ -379,8 +383,8 @@ function Timeline({ run }: { run: StoredRun<typeof vcVersionId> }) {
         <div style={{ position: "absolute", top: 9, left: 0, right: 0, height: 2, background: "var(--ln)" }} />
         {rows.map((row) => <span key={row.date + row.event} style={{ position: "absolute", top: 4, left: `${at(row.date)}%`, width: 12, height: 12, marginLeft: -6, borderRadius: 6, background: "currentColor" }} />)}
       </div>
-      <table className="tbl" style={{ minWidth: 0, width: "100%" }}><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Share retained</th></tr></thead>
-        <tbody>{rows.map((row) => <tr key={row.date + row.event}><td className="nw">{row.date}</td><td>{row.event}</td><td>{row.retained}</td></tr>)}</tbody></table>
+      <div className="tw" role="region" tabIndex={0} aria-labelledby="timeline-h" style={{ minWidth: 0 }}><table className="tbl" style={{ minWidth: 0, width: "100%" }}><thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Share retained</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.date + row.event}><td className="nw">{row.date}</td><td>{row.event}</td><td>{row.retained}</td></tr>)}</tbody></table></div>
     </section>
   );
 }
@@ -419,11 +423,11 @@ function Plan({ run, runway }: { run: StoredRun<typeof planVersionId>; runway: S
       <Figure name="Extra money needed to stay at the floor" value={money(output.additionalFundingToThresholdMinor)} />
     </dl>
     {runway && other && (differ ? <p data-state="plan.differs">The runway used a different cash balance, date, delay or list of hires, so the two are not compared. Calculate both again.</p>
-      : <table className="tbl" style={{ minWidth: 0, width: "100%" }} data-testid="methods"><caption className="sm mu" style={{ textAlign: "left" }}>Two methods on the same cash balance, hires and dates. They are separate stored runs and are not averaged.</caption>
+      : <div className="tw" role="region" tabIndex={0} aria-label="Two methods compared" style={{ minWidth: 0 }}><table className="tbl" style={{ minWidth: 0, width: "100%" }} data-testid="methods"><caption className="sm mu" style={{ textAlign: "left" }}>Two methods on the same cash balance, hires and dates. They are separate stored runs and are not averaged.</caption>
         <thead><tr><th scope="col">Date</th><th scope="col">Monthly amounts</th><th scope="col">Customer plan</th></tr></thead>
         <tbody><tr><th scope="row">Cash reaches zero</th><td>{reached(other.zeroCashCrossing)}</td><td>{reached(output.projection.zeroCashCrossing)}</td></tr>
           <tr><th scope="row">Cash below the floor</th><td>{reached(other.thresholdCrossing)}</td><td>{reached(output.projection.thresholdCrossing)}</td></tr>
-          <tr><th scope="row">Receipts, first month</th><td>{money(String(cash!.monthlyReceiptsMinor))}</td><td>{unscaled(String(run.input.openingCustomers), 0)} customers at {money(String(run.input.monthlyPriceMinor))}</td></tr></tbody></table>)}
+          <tr><th scope="row">Receipts, first month</th><td>{money(String(cash!.monthlyReceiptsMinor))}</td><td>{unscaled(String(run.input.openingCustomers), 0)} customers at {money(String(run.input.monthlyPriceMinor))}</td></tr></tbody></table></div>)}
   </>;
 }
 
