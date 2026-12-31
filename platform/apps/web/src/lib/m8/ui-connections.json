@@ -472,10 +472,50 @@
   },
   {
    "route": "/workspace/models",
-   "action": "Run any version that the service runs, compare up to four named scenarios, and test the sensitivity to an input",
+   "action": "Run any version that the service runs, and test the sensitivity to an input",
    "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
    "permission": "models:read + runs:read + runs:write",
    "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "List the saved scenario comparisons of a version",
+   "call": "GET /v1/projects/:projectId/scenario-comparisons",
+   "permission": "models:read + runs:read",
+   "source": "domain_scenario_comparison_records",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Open a saved comparison without calculating anything",
+   "call": "GET /v1/projects/:projectId/scenario-comparisons/:comparisonId",
+   "permission": "models:read + runs:read",
+   "source": "domain_scenario_comparison_records, domain_run_outputs",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Save a base and up to four named scenarios",
+   "call": "POST /v1/projects/:projectId/scenario-comparisons",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_scenario_comparison_records",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Save a changed comparison as its next revision",
+   "call": "POST /v1/projects/:projectId/scenario-comparisons/:comparisonId/revisions",
+   "permission": "models:read + runs:read + runs:write; the person who made it",
+   "source": "domain_scenario_comparison_records",
+   "test": "model-run-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Run the scenarios that have no stored run",
+   "call": "POST /v1/projects/:projectId/scenario-comparisons/:comparisonId/resumptions",
+   "permission": "models:read + runs:read + runs:write; the person who made it",
+   "source": "domain_scenario_comparison_records, domain_run_manifests, domain_run_attempts, domain_run_outputs",
    "test": "model-run-browser-check.mjs"
   },
   {

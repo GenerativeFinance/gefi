@@ -343,7 +343,13 @@ result, so every figure is still read from the run and its receipt, with the rea
 
 Limits: 100 comparisons in a project, 20 revisions of each, 512 KiB for one request and 16 MiB of saved plans in a project.
 
+**On the page.** "Compare your own scenarios" under a model version saves, opens, changes and continues a comparison.
+Opening one reads its exact runs and calculates nothing. A run whose input, outcome or result is not the recorded one is not
+shown, and its column says why. Each figure stands beside its exact change from the base; amounts in another currency are not
+subtracted. Saving the table reads everything again first, so nobody saves figures they may no longer read.
+
 `scripts/test-venture-round-pack.sh` tests this with real runs: a restart after the second slot, two pages at once, and a lost answer.
+`apps/web/scripts/model-run-browser-check.mjs` tests the page the same way, with the keyboard and at two widths.
 
 ## Interrupted requests
 
