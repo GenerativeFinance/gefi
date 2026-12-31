@@ -657,7 +657,9 @@ FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-refe
                            "model-declarations", "model-cards", "registered-studies",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
                            "gfm-replay", "gfm-admission-bundle", "gfm-manifest-v2", "gfm-research-handoff",
-                           "study-protocol-check", "evidence-reproduce", "evidence-benchmark")
+                           "study-protocol-check", "evidence-reproduce", "evidence-benchmark",
+                           # Each API route names a commit that holds its files (#2323). It needs the full history, like the study checks.
+                           "valuation-sources")
 RESEARCH_REFERENCE_SUITES = {"participant-enrollment": "matrix.test.mts", "privacy-evidence-crosswalk": "crosswalk.test.mts",
                              "reward-dispatch": "matrix.test.mts"}
 FINANCIAL_LANGUAGES = ("typescript", "python")
