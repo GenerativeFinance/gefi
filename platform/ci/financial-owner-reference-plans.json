@@ -13795,5 +13795,156 @@
         }
       }
     }
+  },
+  {
+    "id": "mbo-dated-vesting-110-2027-01-01",
+    "modelDefinitionId": "model-mbo-model",
+    "producer": "gefi_quant.mbo.mbo_dated_vesting",
+    "fixtureSha256": "58f736a924146c21b68899ff6e7e222c4df24dfe04c18ac282dd29bba099c9af",
+    "protocolDigest": "4a3dafa8fb428583a1d5bb8e738709bc51a4bf06ce3cffb782bef96fddeb323a",
+    "population": [
+      "a-share-beside-the-schedule",
+      "award-before-the-buyout",
+      "award-on-the-day-of-the-exit",
+      "award-on-the-first-day",
+      "awards-that-do-not-add-up",
+      "blocked-entry",
+      "exit-before-the-last-period",
+      "fully-vested-incentive",
+      "half-vested-incentive",
+      "hurdle-neighbour",
+      "insolvent-exit",
+      "management-cash-and-rollover",
+      "no-award",
+      "no-incentive-rollover",
+      "nothing-earned-at-the-exit",
+      "quarterly-awards-in-any-order",
+      "rollover-unreconciled",
+      "two-awards-on-one-day",
+      "unsupported-allocation-policy"
+    ],
+    "metrics": {
+      "cashSellerConsiderationMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "exactPayoutsMinor.managementIncentive": {
+        "unit": "USD minor units",
+        "denominator": 5
+      },
+      "exactPayoutsMinor.sponsor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "newCashEquityMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "noncashRolloverMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "payoutResidualMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "returnMetrics.management.economicInvestmentIncludingRolloverMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "stakeholderPayouts": {
+        "unit": "USD minor units",
+        "denominator": 10
+      },
+      "commonOwnership.management": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "commonOwnership.sponsor": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "effectiveManagementProceedsShare": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "returnMetrics.management.moic": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "returnMetrics.sponsor.moic": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 7
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 7
+      },
+      "vestedPpm": {
+        "unit": "parts per million",
+        "denominator": 5
+      },
+      "vestingAsOfDate": {
+        "unit": "date",
+        "denominator": 2
+      },
+      "vestingSchedule.0.vestDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "vestingSchedule": {
+        "unit": "dated awards",
+        "denominator": 1
+      },
+      "vestingSchedule.3": {
+        "unit": "dated awards",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "27cea5959f4d1abd75cf0036f30249d47bcad2bb07ab51d482a5e731aa740ca5",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M24",
+      "algorithmVersion": "mbo-1.1.0",
+      "unitlessOutcomes": {
+        "rollover-unreconciled": {
+          "errorCode": "MBO_EQUITY_RECONCILIATION",
+          "field": "transaction"
+        },
+        "unsupported-allocation-policy": {
+          "errorCode": "MBO_POLICY",
+          "field": "allocationPolicy"
+        },
+        "awards-that-do-not-add-up": {
+          "errorCode": "MBO_VESTING_TOTAL",
+          "field": "vestingSchedule"
+        },
+        "award-before-the-buyout": {
+          "errorCode": "MBO_VESTING_DATE",
+          "field": "vestDate"
+        },
+        "two-awards-on-one-day": {
+          "errorCode": "MBO_VESTING_DATE",
+          "field": "vestDate"
+        },
+        "no-award": {
+          "errorCode": "MBO_VESTING_SCHEDULE",
+          "field": "vestingSchedule"
+        },
+        "a-share-beside-the-schedule": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "mbo"
+        }
+      }
+    }
   }
 ]
