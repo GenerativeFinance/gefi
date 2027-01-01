@@ -118,7 +118,17 @@
       "referenceChecks": 27,
       "modelExecutions": 12,
       "basis": "registered_text",
-      "derivation": "27 checks on the 9 frozen reference cases. 9 reference executions plus 3: 3 vesting values."
+      "derivation": "27 checks on the 9 frozen reference cases. 9 reference executions plus 3: 3 vesting values.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "3f25f24d076019bf028937ac39add27ad84d4dc4f9af6b248e5683de2d5cec41",
+          "referenceChecks": 55,
+          "modelExecutions": 82,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "55 checks on the 19 frozen cases of mbo-dated-vesting-110-2027-01-01. 19 reference executions plus 63: 3 earned shares of v1, and 20 ordered pairs of dates with 3 splits of the award."
+        }
+      ]
     },
     "GF-M25": {
       "protocolSha256": "8c6acf7adc6333cdcd529a5253eb72fc6fb1a34669133379646084145b1688bf",

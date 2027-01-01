@@ -1011,3 +1011,36 @@ describe("output rule of credit-memo-facts-1.1.0 (#189)", () => {
     expect(() => check(usual, {}, { documents })).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of mbo-1.1.0 (#137)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/mbo-dated-vesting-110-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("mbo-1_1_0", "mbo-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "award-on-the-day-of-the-exit", { lbo, vestingSchedule, stakeholderPayouts } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["nothing-earned-at-the-exit", "passed", "valuation_output_recorded"],
+    ["quarterly-awards-in-any-order", "passed", "valuation_output_recorded"],
+    ["exit-before-the-last-period", "passed", "valuation_output_recorded"],
+    ["insolvent-exit", "passed", "valuation_output_recorded"],
+    ["blocked-entry", "blocked", "blocked_entry_funding"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "mbo-1.0.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another day of the exit", { vestingAsOfDate: "2027-01-02" }],
+    ["a late award called earned", { vestingSchedule: vestingSchedule.map((row: object) => ({ ...row, vestedAtExit: true })) }],
+    ["an earned share that does not fit the dates", { vestedPpm: 1_000_000 }],
+    ["another bonus pool", { incentivePoolPpm: 200_000 }],
+    ["another hurdle", { incentiveHurdleMinor: "0" }],
+    ["payouts that are more than the proceeds", { stakeholderPayouts: { ...stakeholderPayouts, managementIncentive: "7" } }],
+    ["a result without payouts", { stakeholderPayouts: null }],
+    ["payouts without proceeds", { lbo: { ...lbo, equityProceedsMinor: null } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});

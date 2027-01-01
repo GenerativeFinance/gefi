@@ -110,6 +110,12 @@ const memoFacts = z.looseObject({ model: z.literal("GF-M77"), modelVersion: z.st
   reconciliationStatus: z.enum(["engine_reconciled", "failed", "unavailable"]), identities: z.array(z.looseObject({ id: z.string() })), suppliedCovenantDefinitions: z.array(z.unknown()),
   covenants: z.array(z.looseObject({ id: z.string(), status: z.enum(["passed", "breached", "undetermined"]), headroom: z.object({ numerator: z.string(), denominator: z.string() }).optional() })),
   groundingPayload: z.looseObject({ period: memoPeriod, facts: z.array(z.looseObject({ id: z.string(), value: z.string().nullable(), basis: z.string() })) }) });
+// GF-M24 adds the managers of the company to the buyout of GF-M23. The dates of their awards decide what they have earned at the exit.
+const buyoutRequest = z.looseObject({ incentivePoolPpm: z.number(), incentiveHurdleMinor: z.string(), vestingSchedule: z.array(z.looseObject({ vestDate: z.string(), awardPpm: z.number() })),
+  transaction: z.looseObject({ exitPeriodCount: z.number(), debt: z.looseObject({ ...moneyContext.shape, periods: z.array(z.looseObject({ endExclusive: z.string() })) }) }) });
+const buyoutResult = z.looseObject({ ...moneyContext.shape, model: z.literal("GF-M24"), modelVersion: z.string(), computationStatus: z.enum(["computed", "blocked_entry_funding", "blocked_debt_funding"]),
+  incentivePoolPpm: z.number(), incentiveHurdleMinor: z.string(), vestedPpm: z.number(), vestingAsOfDate: z.string(), vestingSchedule: z.array(z.unknown()),
+  lbo: z.looseObject({ equityProceedsMinor: z.string().nullable() }), stakeholderPayouts: z.object({ sponsor: z.string(), managementCommon: z.string(), managementIncentive: z.string() }).nullable() });
 // GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
 const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
 const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
@@ -759,6 +765,18 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if ("code" in summary) return { status: "blocked", reason: summary.code } as const;
     return summary.computationStatus === "computed_observed" ? { status: "passed", reason: "valuation_output_recorded" } as const
       : { status: "inconclusive", reason: summary.computationStatus } as const;
+  }
+  if (versionId === "mbo-1_1_0") {
+    const result = buyoutResult.parse(output), sent = buyoutRequest.parse(input), debt = sent.transaction.debt, exit = debt.periods[sent.transaction.exitPeriodCount - 1]!.endExclusive;
+    const awards = [...sent.vestingSchedule].sort((a, b) => a.vestDate < b.vestDate ? -1 : 1).map(row => ({ ...row, vestedAtExit: row.vestDate <= exit }));
+    if (result.modelVersion !== tag || result.currency !== debt.currency || result.minorDigits !== debt.minorDigits || result.vestingAsOfDate !== exit || !isDeepStrictEqual(result.vestingSchedule, awards)
+        || result.vestedPpm !== awards.reduce((sum, row) => sum + (row.vestedAtExit ? row.awardPpm : 0), 0) || result.incentivePoolPpm !== sent.incentivePoolPpm || result.incentiveHurdleMinor !== sent.incentiveHurdleMinor
+        // The payouts are the whole of what the buyout leaves for its owners. Without an exit there are none.
+        || (result.computationStatus === "computed") !== (result.stakeholderPayouts !== null)
+        || (result.stakeholderPayouts && Object.values(result.stakeholderPayouts).reduce((sum, value) => sum + BigInt(value), 0n) !== BigInt(result.lbo.equityProceedsMinor ?? "-1"))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return result.computationStatus === "computed" ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "blocked", reason: result.computationStatus } as const;
   }
   const expected = moneyContext.parse(moneyInputs[versionId] ? input[moneyInputs[versionId]] : input);
   if (versionId === "startup-1_0_0") {

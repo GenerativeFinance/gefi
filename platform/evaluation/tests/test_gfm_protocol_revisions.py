@@ -11,7 +11,8 @@ import gfm_protocol_versions as versions
 
 REVISED = ('GF-M65', 'GF-M66', 'GF-M88', 'GF-M90', 'GF-M92')
 # Each measures a corrected engine, in a plan of its own.
-CORRECTED = {'GF-M44': ('renewable-1.0.0', 'renewable-1.1.0'),
+CORRECTED = {'GF-M24': ('mbo-1.0.0', 'mbo-1.1.0'),
+             'GF-M44': ('renewable-1.0.0', 'renewable-1.1.0'),
              'GF-M62': ('fx-triangular-cycle-1.0.0', 'fx-triangular-cycle-1.1.0'),
              'GF-M63': ('calendar-spread-1.0.1', 'calendar-spread-1.2.0'),
              'GF-M77': ('credit-memo-facts-1.0.0', 'credit-memo-facts-1.1.0')}

@@ -41,6 +41,7 @@ const VERSIONS = [
 // Each of these runs once through the form: its published example, or the first computed case of its study when it has none.
 const EXAMPLES = [
   { id: "merger-1_0_0", experiment: "GF-M21", declaration: "merger-1.0.0" },
+  { id: "mbo-1_1_0", experiment: "GF-M24", declaration: "mbo-1.1.0" },
   { id: "accretion-dilution-1_0_0", experiment: "GF-M22", declaration: "accretion-dilution-1.0.0" },
   { id: "lbo-1_0_0", experiment: "GF-M23", declaration: "lbo-1.0.0" },
   { id: "purchase-allocation-1_0_0", experiment: "GF-M28", declaration: "purchase-allocation-1.0.0" },

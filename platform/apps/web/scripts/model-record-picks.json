@@ -1150,12 +1150,14 @@
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
-    "input": "cases[half-vested-incentive].input",
-    "output": "cases[half-vested-incentive].observed",
-    "working": ["cases[half-vested-incentive].reference"],
-    "inputs": [{"path":"vestedPpm","label":"Part of the bonus that is earned","kind":"parts_per_million"}],
+    "file": "platform/services/quant-engine/declarations/mbo-1.1.0-example.json",
+    "inputs": [
+     {"path":"vestingSchedule[0].vestDate","label":"Day on which the first half of the bonus is earned","kind":"date"},
+     {"path":"vestingSchedule[1].vestDate","label":"Day on which the second half of the bonus is earned","kind":"date"}
+    ],
     "outputs": [
+     {"path":"vestingAsOfDate","label":"Day of the exit","kind":"date"},
+     {"path":"vestedPpm","label":"Part of the bonus that is earned","kind":"parts_per_million"},
      {"path":"stakeholderPayouts.sponsor","label":"Paid to the investor, rounded","kind":"minor_units"},
      {"path":"stakeholderPayouts.managementCommon","label":"Paid to managers for their shares, rounded","kind":"minor_units"},
      {"path":"stakeholderPayouts.managementIncentive","label":"Paid to managers as a bonus, rounded","kind":"minor_units"}
