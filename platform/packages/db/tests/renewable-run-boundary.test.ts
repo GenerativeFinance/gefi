@@ -59,9 +59,11 @@ it("keeps the selected 1.1.0 curtailment evidence distinct from historical GF-M4
 });
 
 it("does not equate a renewable declaration, public worked result or PPA receipt with configured execution", () => {
-  for (const id of ["renewable-1_0_0", versionId, "renewable-ppa-project-1_0_0"]) {
-    expect(supportsValuationVersion(id)).toBe(false);
-  }
+  // 1.1.0 is configured since its own registered experiment passed (#1232), and not because of the worked result here.
+  const experiment = json("evaluation/gfm_protocols/v2.GF-M44.json");
+  expect(json(experiment.catalogueRevision.plan.path).engine).toBe(declaration.producer.entry.slice(0, declaration.producer.entry.lastIndexOf(".")));
+  expect(supportsValuationVersion(versionId)).toBe(true);
+  for (const id of ["renewable-1_0_0", "renewable-ppa-project-1_0_0"]) expect(supportsValuationVersion(id)).toBe(false);
   expect(declaration.producer.entry).toBe("gefi_quant.renewable.renewable_v1_1");
   expect(declaration.inputSchema.$defs.facilityInput.required).toContain("dayCount");
 });
@@ -86,9 +88,9 @@ if (database) it("records exact authorized project-route refusals without mintin
   } };
   try {
     const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_RENEWABLE_PYTHON });
-    // The runtime is configured, but not for this version. Its other producers are not listed: that list grows.
-    expect(producers!.size).toBeGreaterThan(0);
-    for (const id of ["renewable-1_0_0", versionId, "renewable-ppa-project-1_0_0"]) expect(producers!.has(id)).toBe(false);
+    // The runtime is configured for this version and not for the two others. Its other producers are not listed: that list grows.
+    expect(producers!.has(versionId)).toBe(true);
+    for (const id of ["renewable-1_0_0", "renewable-ppa-project-1_0_0"]) expect(producers!.has(id)).toBe(false);
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
     await sql`insert into organizations(id,name,slug) values (${org},'Synthetic renewable fixture',${project})`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${user},${user + '@example.test'},'Fixture',${subject})`;
@@ -125,7 +127,11 @@ if (database) it("records exact authorized project-route refusals without mintin
     await expect(registry.append(scope, descriptor)).rejects.toThrow("model_version_evidence_unavailable");
     const eligibility = await repo.transaction(org, state => valuationAvailability(state, scope, descriptor,
       definitions.find(row => row.id === descriptor.definitionId), producers));
-    expect(eligibility).toEqual({ status: "blocked", reason: "valuation_version_unsupported" });
+    expect(eligibility).toEqual({ status: "blocked", reason: "valuation_version_binding_mismatch" });
+    // The true binding is not enough either: nobody activated the version in this project.
+    const { configuration, engine } = producers!.get(versionId)!;
+    expect(await repo.transaction(org, state => valuationAvailability(state, scope, { ...descriptor, configuration, engine },
+      definitions.find(row => row.id === descriptor.definitionId), producers))).toEqual({ status: "blocked", reason: "valuation_activation_unavailable" });
     const base = `/v1/projects/${project}`;
     const discovery = await second.request(`${base}/model-registry?definitionId=${descriptor.definitionId}`, { headers });
     expect(discovery.status).toBe(200);
