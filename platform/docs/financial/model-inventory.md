@@ -1,16 +1,16 @@
 # Model inventory
 
-A snapshot at `a41f0d68b`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `de1920c90`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
 ## Summary
 
-- 92 models, 224 declared versions. 4 models have no declared version.
+- 92 models, 225 declared versions. 4 models have no declared version.
 - Evidence: 75 models have a passed registered experiment, 1 a failed one, 3 have reference studies only and 13 have none admitted. The experiments use synthetic inputs.
-- 59 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
-- 7 more have a passed experiment on a declared version and no API version: GF-M62, GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
-- 201 of 224 versions have a named test that recalculates their published result.
+- 64 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
+- 6 more have a passed experiment on a declared version and no API version: GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
+- 202 of 225 versions have a named test that recalculates their published result.
 - The evidence register names an owner for 2 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
 
 ## Models
@@ -42,7 +42,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M21 | Merger Model (M&A) | #134 | 1 | experiment passed | 3 | `merger-1_0_0` | `/workspace/models` | 4 | 38 | none |
 | GF-M22 | Accretion / Dilution (M&A) | #135 | 1 | experiment passed | 5 | `accretion-dilution-1_0_0` | `/workspace/models` | 4 | 8 | none |
 | GF-M23 | LBO Model (M&A) | #136 | 1 | experiment passed | 1 | `lbo-1_0_0` | `/workspace/models` | 5 | 29 | none |
-| GF-M24 | MBO Model (M&A) | #137 | 1 | experiment passed | 1 | none | recorded results only | 5 | 13 | the passed experiment measured an earlier version; no API version |
+| GF-M24 | MBO Model (M&A) | #137 | 1 | experiment passed | 2 | `mbo-1_1_0` | `/workspace/models` | 6 | 13 | none |
 | GF-M25 | Spin-Off Model (M&A) | #138 | 4 | experiment passed | 2 | `spin-off-1_0_0` | `/workspace/models` | 13 | 26 | none |
 | GF-M26 | Carve-Out Model (M&A) | #139 | 4 | experiment passed | 1 | `carve-out-1_0_0` | `/workspace/models` | 12 | 38 | none |
 | GF-M27 | Recapitalization (M&A) | #140 | 5 | experiment passed | 2 | `recapitalization-1_0_0` | `/workspace/models` | 12 | 38 | none |
@@ -80,11 +80,11 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M59 | Convertible Arbitrage Modeler (Trading / Arbitrage) | #171 | 1 | reference studies only | 2 | none | recorded results only | 4 | 39 | no registered experiment; no API version |
 | GF-M60 | Fixed Income Arbitrage Engine (Trading / Arbitrage) | #172 | 2 | experiment passed | 3 | `fixed-income-arb-1_0_1` | `/workspace/models` | 6 | 52 | none |
 | GF-M61 | Merger Arbitrage Tracker (Trading / Arbitrage) | #173 | 1 | experiment passed | 2 | `merger-arbitrage-spread-1_0_0` | `/workspace/models` | 4 | 47 | none |
-| GF-M62 | FX Triangular Arbitrage Scanner (Trading / Arbitrage) | #174 | 2 | experiment passed | 2 | none | recorded results only | 9 | 53 | no API version |
-| GF-M63 | Calendar Spread Optimizer (Trading / Arbitrage) | #175 | 2 | experiment passed | 2 | none | recorded results only | 5 | 6 | the passed experiment measured another calculation of this model; no API version |
+| GF-M62 | FX Triangular Arbitrage Scanner (Trading / Arbitrage) | #174 | 2 | experiment passed | 3 | `fx-triangular-cycle-1_1_0` | `/workspace/models` | 11 | 53 | none |
+| GF-M63 | Calendar Spread Optimizer (Trading / Arbitrage) | #175 | 3 | experiment passed | 4 | `calendar-spread-1_3_0` | `/workspace/models` | 9 | 6 | none |
 | GF-M64 | Options Volatility Arbitrage Engine (Trading / Arbitrage) | #176 | 3 | experiment failed | 3 | none | recorded results only | 10 | 97 | its experiment failed; no API version |
 | GF-M65 | Market Making Engine (Trading / Microstructure) | #177 | 1 | experiment passed | 2 | `avellaneda-stoikov-replay-1_0_0` | `/workspace/models` | 4 | 49 | none |
-| GF-M66 | HFT Signal Research Engine (Trading / Microstructure) | #178 | 1 | experiment passed | 2 | none | recorded results only | 3 | 0 | the passed experiment measured another calculation of this model; no API version |
+| GF-M66 | HFT Signal Research Engine (Trading / Microstructure) | #178 | 1 | experiment passed | 3 | `l2-replay-exact-clock-1_0_0` | `/workspace/models` | 4 | 0 | none |
 | GF-M67 | Multifactor Ranking Engine (Trading / Factor) | #179 | 3 | experiment passed | 3 | `multifactor-ranking-1_2_0` | `/workspace/models` | 15 | 61 | none |
 | GF-M68 | Momentum Factor Screener (Trading / Factor) | #180 | 2 | reference studies only | 2 | none | recorded results only | 9 | 40 | no registered experiment; no API version |
 | GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | #181 | 1 | experiment passed | 1 | `value-low-vol-1_2_0` | `/workspace/models` | 3 | 36 | none |
@@ -95,7 +95,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M74 | Alternative Data Alpha Scanner (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M75 | Strategy Construction Engine (Trading / Infrastructure) | #187 | 3 | experiment passed | 2 | `strategy-joint-lots-1_0_0` | `/workspace/models` | 10 | 22 | none |
 | GF-M76 | GeFi Copilot (Generative / Copilot) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
-| GF-M77 | IC & Credit Memo Generator (Generative / Documents) | #189 | 1 | experiment passed | 2 | none | recorded results only | 3 | 9 | the passed experiment measured another calculation of this model; no API version |
+| GF-M77 | IC & Credit Memo Generator (Generative / Documents) | #189 | 1 | experiment passed | 3 | `credit-memo-facts-1_1_0` | `/workspace/models` | 4 | 9 | none |
 | GF-M78 | Board & LP Report Generator (Generative / Documents) | #190 | 1 | experiment passed | 1 | none | recorded results only | 3 | 27 | no API version |
 | GF-M79 | Scenario Narrative Engine (Generative / Narrative) | #191 | 2 | experiment passed | 1 | none | recorded results only | 6 | 49 | no API version |
 | GF-M80 | Disclosure Drafter (Generative / Documents) | #192 | 1 | experiment passed | 3 | none | recorded results only | 4 | 34 | no API version |
@@ -208,7 +208,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M21 | `merger-1.0.0` | 100% acquisition closing bridge and explicit stub-period economics | `merger` | afterTaxCashYieldPpmPerPeriod, afterTaxInterestRatePpmPerPeriod, allocation, buyer, cashAssetIds, closingDate, currency, debtLiabilityIds and 10 more (18 of 18 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M22 | `accretion-dilution-1.0.0` | exact per-share comparison using the merger bridge | `accretion_dilution` | transaction (1 of 1 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M23 | `lbo-1.0.0` | cash-free/debt-free entry with debt-engine holding periods | `lbo` | debt, entryEnterpriseValueMinor, entryFeesMinor, equityInvestmentMinor, exitEnterpriseValueMinor, exitFeesMinor, exitPeriodCount, exitPrepaymentFeesMinor and 1 more (9 of 9 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
-| GF-M24 | `mbo-1.1.0` | equal-price common rollover and explicit vested profit incentive | `mbo` | allocationPolicy, incentiveHurdleMinor, incentivePoolPpm, managementCashMinor, managementRolloverMinor, sponsorCashMinor, transaction, vestingSchedule (8 of 8 typed) | 2 | not declared | none stated | units, horizon, missing values, replay test |
+| GF-M24 | `mbo-1.1.0` | equal-price common rollover and explicit vested profit incentive | `mbo` | allocationPolicy, incentiveHurdleMinor, incentivePoolPpm, managementCashMinor, managementRolloverMinor, sponsorCashMinor, transaction, vestingSchedule (8 of 8 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M25 | `spin-off-1.0.0` | historical pools and explicit standalone cash assumptions | `spin_off` | currency, historicalPeriodEndExclusive, historicalPeriodStart, history, minorDigits, parentOpeningCashMinor, periods, pools and 3 more (11 of 11 typed) | 11 | not declared | none stated | units, horizon, missing values, replay test |
 | GF-M25 | `spin-off-1.1.0` | spin-off-1.1.0: debt allocation and opening balance-sheet perimeter at separation | `spin_off_perimeter` | balanceSheet, separation (2 of 2 typed) | 10 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M25 | `spin-off-1.2.0` | spin-off-1.2.0: test each entity's cash on the separation date, not only at period closes | `spin_off_funding` | balanceSheet, separation (2 of 2 typed) | 9 | none | none stated | units, horizon, missing values, example, replay test |
@@ -303,6 +303,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M62 | `fx-triangular-cycle-1.0.0` | Executable-side FX triangular cycle arithmetic (GF-M62) | `fx_triangular` | asOfTimestampMs, latencyMs, latencyScenariosMs, maxQuoteAgeMs, minNetBps, partialFillScenarios, quotes, requestedAssurance and 2 more (10 of 10 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M62 | `fx-triangular-cycle-1.1.0` | triangular cycles 1.1.0: an edge that quote rounding could explain is refused | `fx_triangular_110` | asOfTimestampMs, latencyMs, latencyScenariosMs, maxQuoteAgeMs, minNetBps, partialFillScenarios, quotes, requestedAssurance and 2 more (10 of 10 typed) | 2 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M63 | `calendar-spread-1.2.0` | calendar spreads 1.2.0: 1.1.0, and it says when a price is old (#1238, owner decision of 24 December 2026) | `calendar_spread_120` | carry, contractType, currency, far, maxPriceAgeDays, minorDigits, near, priceDates and 5 more (13 of 13 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
+| GF-M63 | `calendar-spread-1.3.0` | calendar spreads 1.3.0: 1.2.0, and the sensitivities of options come from the formula (#175) | `calendar_spread_130` | carry, contractType, currency, far, maxPriceAgeDays, minorDigits, near, priceDates and 5 more (13 of 13 typed) | 3 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M63 | `futures-calendar-marks-1.0.0` | signed contract marks and unit-neutral PnL; not a carry price model | `futures_calendar_marks` | costs, currency, entryDate, exitDate, far, maxAbsUnderlyingUnits, minorDigits, near and 3 more (11 of 11 typed) | 2 | not declared | No calibrated bid/ask/latency/fill/impact, settlement, variation-margin or capital feasibility; | units, horizon, missing values, example, replay test |
 | GF-M64 | `black76-forward-greeks-1.0.0` | forward Greeks with direct complementary tails and fixed-context shocks | `black76_greeks` | contractMultiplier, currency, discountFactor, forward, optionType, quantity, requestedAssurance, scenarios and 3 more (11 of 11 typed) | 2 | not declared | not spot Greeks, a calibrated surface, empirical market outcome or verified dataset. no queue, partial fills, borrow, margin, latency or market calibration. | units, horizon, missing values, example, replay test |
 | GF-M64 | `vol-arb-black76-residual-1.0.0` | Option quote residuals against a supplied calibrated Black76 surface (GF-M64) | `vol_arb` | costs, currency, dayCount, hedgeScenarios, minorDigits, pricingConvention, quotes, requestedAssurance and 5 more (13 of 13 typed) | 2 | not declared | calibrationRmse/holdoutRmse are null when no priced row has that role; Whole-request refusals raise NumericalError(code, field): UNSUPPORTED_SURFACE_MODEL, FITTING_OBJECTIVE, CALIBRATION_IDS, CALIBRATION_ID_NOT_QUOTED, COST_DOMAIN, SURFACE_DOMAIN, SURFACE_LIMIT, SCENARIO_DOMAIN, SCENARIO_LIMIT, QUOTE_LIMIT, INPUT_FIELDS, INVALID_DECIMAL, ASSURANCE_POLICY, and quote-iv context refusals (UNSUPPORTED_PRICING_CONVENTION, SOLVER_DOMAIN, SOLVER_TOLERANCE, DUPLICATE_QUOTE_ID). | units, horizon, missing values, example, replay test |
