@@ -7,7 +7,7 @@ from fractions import Fraction as F
 import math
 import unittest
 
-from gefi_quant import discounting, forecast_common as forecast, glm_fit, grounding, ranking_eval, reference_common as common, sparse_dated_returns as dated, strategy_common as strategy, strategy_outcomes
+from gefi_quant import discounting, forecast_common as forecast, glm_fit, grounding, ranking_eval, reference_common as common, sparse_dated_returns as dated, strategy_common as strategy, strategy_nonlinear_costs as costs, strategy_outcomes
 from gefi_quant.cash import NumericalError, amount, day, format_money, integer, month, round_even
 
 
@@ -461,6 +461,47 @@ class Covariance(Helpers):
                 (self.model('abc', [['1', '0', '0'], ['0', '1', '0.1'], ['0', '0', '1']]), 'abc', 'COVARIANCE_ASYMMETRIC', 'covariance'),
                 (self.model('abc', [['1', '0.9', '0.9'], ['0.9', '1', '0'], ['0.9', '0', '1']]), 'abc', 'COVARIANCE_NOT_PSD', 'covariance')):
             self.refused(code, f'x.{field}', self.check, model, names)
+
+
+class TradingCost(Helpers):
+    def model(self, *tiers, impact='0', exponent='2'):
+        return costs._convex_model({'modelId': 'm', 'version': '1', 'tiers': [{'upToParticipation': cap, 'marginalRate': rate} for cap, rate in tiers], 'impactCoefficient': impact, 'impactExponent': exponent})
+
+    def row(self, held, shares, *tiers, **impact):
+        row, high, low = costs._cost_row('a', held, shares, F(5), F(100), self.model(*tiers, **impact))
+        return row, high, low
+
+    def test_each_part_of_a_trade_pays_its_own_rate(self):
+        tiers = (('0.1', '0.01'), ('0.3', '0.02'), (None, '0.1'))
+        # 50 of 100 shares at 5: 10 shares at 1%, 20 at 2% and 20 at 10% are 0.5 + 2 + 10.
+        row, high, low = self.row(70, 20, *tiers)
+        self.assertEqual((row['tradeShares'], row['participation'], row['tradeNotionalMinor']), (-50, {'numerator': '1', 'denominator': '2'}, {'numerator': '250', 'denominator': '1'}))
+        self.assertEqual((high, low, row['impactExactness']), (F(25, 2), F(25, 2), 'exact_rational'))
+        # A trade that fills a part exactly, and no trade.
+        self.assertEqual([self.row(0, shares, *tiers)[1] for shares in (10, 30, 0)], [F(1, 2), F(5, 2), 0])
+
+    def test_impact(self):
+        # 2 x 5 x 25 x 1/4 = 62.5 with the square, and 2 x 5 x 25 x root of 1/4 = 125 with the power 1.5.
+        free = (None, '0')
+        self.assertEqual(self.row(0, 25, free, impact='2')[1:], (F(125, 2), F(125, 2)))
+        self.assertEqual(self.row(0, -25, free, impact='2', exponent='1.5')[1:], (125, 125))
+        # Half of the volume has no exact root. The cost is the upper end of a range that holds 2 x 5 x 50 x root of 1/2.
+        row, high, low = self.row(0, 50, free, impact='2', exponent='1.5')
+        self.assertTrue(low < high and low**2 < 125_000 < high**2 and high - low < F(1, 10**24))
+        self.assertEqual((row['impactExactness'], row['costMinor']), ('certified_upper_bound_sqrt_scale_1e-30', common.ratio(high)))
+        # Rates and impact add up: 250 x 1% + 250.
+        self.assertEqual(self.row(0, 50, (None, '0.01'), impact='2')[1:], (F(505, 2), F(505, 2)))
+
+    def test_rules_of_the_model(self):
+        most = [(str(i), '0.1') for i in range(1, 20)] + [(None, '1')]
+        self.assertEqual(len(self.model(*most)[0]), 20)
+        place = 'convexCostModel.tiers'
+        for tiers, code, field in (([], 'INPUT_FIELDS', ''), ([('0.5', '0'), *most], 'INPUT_FIELDS', ''), ([(None, '-0.1')], 'RATE_DOMAIN', '.0.marginalRate'), ([(None, '1.1')], 'RATE_DOMAIN', '.0.marginalRate'),
+                                   ([('1', '0.2'), (None, '0.1')], 'COST_NOT_CONVEX', '.1.marginalRate'), ([('1', '0')], 'TIER_UNBOUNDED', '.0.upToParticipation'), ([(None, '0'), (None, '0')], 'TIER_UNBOUNDED', '.0.upToParticipation'),
+                                   ([('0', '0'), (None, '0')], 'TIER_ORDER', '.0.upToParticipation'), ([('1', '0'), ('1', '0'), (None, '0')], 'TIER_ORDER', '.1.upToParticipation')):
+            self.refused(code, place + field, self.model, *tiers)
+        self.refused('NEGATIVE_DOMAIN', 'convexCostModel.impactCoefficient', self.model, (None, '0'), impact='-1')
+        self.refused('IMPACT_EXPONENT_POLICY', 'convexCostModel.impactExponent', self.model, (None, '0'), exponent='3')
 
 
 if __name__ == '__main__':
