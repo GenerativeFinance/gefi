@@ -129,6 +129,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
   },
+  "credit-memo-facts-1_1_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-ic-credit-memo-generator", module: "credit_memo_thresholds", entry: "credit_memo_thresholds", tag: "credit-memo-facts-1.1.0",
+    declarationDigest: "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610",
+    dependencies: ["credit_memo_facts", "grounding", "reference_common"],
+  },
   "calendar-spread-1_2_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
     definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_120", entry: "calendar_spread", tag: "calendar-spread-1.2.0",
@@ -515,6 +521,8 @@ const moduleHashes: Record<string, string> = {
   calendar_spread: "2325882ed398025f6a9e715f306eaae514e9232b070bc38bd0a93c5fe18277e6",
   calendar_spread_110: "03dde404423403878f3d41a2339d2754b5c4cc0f8bbe20d47c9301cd6fe10abb",
   calendar_spread_120: "e5632bbd86c3a96ed44b85676ff3fc6386b512d9571e82d5d3f212c1d6f0c54a",
+  credit_memo_facts: "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493",
+  credit_memo_thresholds: "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

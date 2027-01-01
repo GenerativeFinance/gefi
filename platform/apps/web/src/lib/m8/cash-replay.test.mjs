@@ -35,6 +35,7 @@ test("in-progress, blocked, failed, mismatched and re-run receipts never read as
 });
 
 test("unknown reasons are shown verbatim rather than guessed", () => {
+  assert.match(reasonText("accounts_cannot_be_reconciled"), /two documents give it differently/);
   assert.match(reasonText("every_round_trip_has_an_old_price"), /older than your limit/);
   assert.match(reasonText("no_company_could_be_ranked"), /neither made a ranking/);
   assert.match(reasonText("no_portfolio_was_formed"), /nothing was bought or sold/);

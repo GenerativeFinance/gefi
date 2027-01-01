@@ -102,6 +102,14 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M77 lists the figures that a credit memo may cite. It writes no memo and judges no credit.
+const memoPeriod = z.looseObject({ start: z.string(), end: z.string() });
+const memoRequest = z.looseObject({ currency: z.string(), minorDigits: z.number(), reportingPeriod: memoPeriod, identities: z.array(z.looseObject({ id: z.string() })), covenants: z.array(z.looseObject({ id: z.string(), threshold: z.string() })),
+  documents: z.array(z.looseObject({ id: z.string(), period: memoPeriod, lines: z.array(z.looseObject({ metric: z.string() })) })) });
+const memoFacts = z.looseObject({ model: z.literal("GF-M77"), modelVersion: z.string(), computationStatus: z.literal("computed"), currency: z.string(), minorDigits: z.number(), judgment: z.literal("professional_review_required"),
+  reconciliationStatus: z.enum(["engine_reconciled", "failed", "unavailable"]), identities: z.array(z.looseObject({ id: z.string() })), suppliedCovenantDefinitions: z.array(z.unknown()),
+  covenants: z.array(z.looseObject({ id: z.string(), status: z.enum(["passed", "breached", "undetermined"]), headroom: z.object({ numerator: z.string(), denominator: z.string() }).optional() })),
+  groundingPayload: z.looseObject({ period: memoPeriod, facts: z.array(z.looseObject({ id: z.string(), value: z.string().nullable(), basis: z.string() })) }) });
 // GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
 const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
 const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
@@ -314,6 +322,25 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if (observed.feasibility === "infeasible_ownership_above_one") {
       return { status: "blocked", reason: observed.feasibility } as const;
     }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "credit-memo-facts-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const { groundingPayload, ...result } = memoFacts.parse(output), request = memoRequest.parse(input), facts = new Map(groundingPayload.facts.map(row => [row.id, row]));
+    const limits = groundingPayload.facts.slice(groundingPayload.facts.length - request.covenants.length), inside = new Set(request.documents.filter(({ period }) => isDeepStrictEqual(period, request.reportingPeriod)).map(({ id }) => id));
+    if (result.modelVersion !== tag || result.currency !== request.currency || result.minorDigits !== request.minorDigits || facts.size !== groundingPayload.facts.length
+        || !isDeepStrictEqual(groundingPayload.period, request.reportingPeriod) || !isDeepStrictEqual(result.suppliedCovenantDefinitions, request.covenants)
+        || !isDeepStrictEqual(result.covenants.map(({ id }) => id), request.covenants.map(({ id }) => id)) || !isDeepStrictEqual(result.identities.map(({ id }) => id), request.identities.map(({ id }) => id))
+        // Every supplied limit is a fact of its own, as a requirement and with its exact value.
+        || limits.some((row, index) => { const { id, threshold } = request.covenants[index]!; return row.id !== `covenant-${id}-limit` || row.basis !== "requirement" || row.value !== (threshold.includes(".") ? threshold.replace(/\.?0+$/, "") : threshold).replace(/^-0$/, "0"); })
+        // A broken covenant may not be called passed: a limit of at most x is broken above x, and one of at least x below it.
+        || result.covenants.some(({ status, headroom }) => (status === "undetermined") !== (headroom === undefined) || (headroom !== undefined && (status === "breached") !== headroom.numerator.startsWith("-")))
+        // A document of another period may not give a figure.
+        || request.documents.some(({ id, lines }) => inside.has(id) ? lines.some(({ metric }) => !facts.has(`${id}-${metric}`)) : !facts.has(`excluded-${id}`) || lines.some(({ metric }) => facts.has(`${id}-${metric}`)))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.reconciliationStatus === "unavailable") return { status: "inconclusive", reason: "accounts_cannot_be_reconciled" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "calendar-spread-1_2_0") {

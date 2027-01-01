@@ -962,3 +962,52 @@ describe("output rule of calendar-spread-1.2.0 (#175)", () => {
     expect(() => check(old, change)).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of credit-memo-facts-1.1.0 (#189)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/credit-memo-facts-110-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("credit-memo-facts-1_1_0", "credit-memo-facts-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "reference-reconciled-covenants", broken = "leverage-breach", { groundingPayload, covenants } = recorded(usual).observed;
+  const facts = (change: (rows: { id: string }[]) => object[]) => ({ groundingPayload: { ...groundingPayload, facts: change(groundingPayload.facts) } });
+  const limit = (change: object) => facts(rows => rows.map(row => row.id === "covenant-max-leverage-limit" ? { ...row, ...change } : row));
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    [broken, "passed", "valuation_output_recorded"],
+    ["identity-failure", "passed", "valuation_output_recorded"],
+    ["ratio-equal-to-the-limit", "passed", "valuation_output_recorded"],
+    ["a-limit-with-a-closing-zero", "passed", "valuation_output_recorded"],
+    ["a-forecast-limit-without-a-forecast", "passed", "valuation_output_recorded"],
+    ["no-covenant", "passed", "valuation_output_recorded"],
+    ["contradictory-ebitda", "inconclusive", "accounts_cannot_be_reconciled"],
+    ["proof-required-blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", usual, { modelVersion: "credit-memo-facts-1.0.0" }],
+    ["another currency", usual, { currency: "EUR" }],
+    ["a rounded limit", usual, limit({ value: "4" })],
+    ["a limit that reads as a fact of the accounts", usual, limit({ basis: "historical" })],
+    ["a missing limit", usual, facts(rows => rows.slice(0, -1))],
+    ["a missing line of the accounts", usual, facts(rows => rows.slice(1))],
+    ["one fact twice", usual, facts(rows => [rows[0]!, ...rows])],
+    ["other covenants", usual, { suppliedCovenantDefinitions: [] }],
+    ["covenants in another order", usual, { covenants: [...covenants].reverse() }],
+    ["a broken covenant called passed", broken, { covenants: recorded(broken).observed.covenants.map((row: object) => ({ ...row, status: "passed" })) }],
+    ["a covenant without a distance called passed", usual, { covenants: covenants.map(({ id }: { id: string }) => ({ id, status: "passed" })) }],
+  ])("refuses %s", (_label, id, change) => {
+    expect(() => check(id, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it.each(["-0", "-0.0", "0.0"])("accepts a limit of %s as zero", threshold => {
+    const request = recorded(usual).input.covenants.map((row: object, index: number) => index === 0 ? { ...row, threshold } : row);
+    expect(check(usual, { ...limit({ value: "0" }), suppliedCovenantDefinitions: request }, { covenants: request })).toEqual({ status: "passed", reason: "valuation_output_recorded" });
+  });
+
+  it("refuses a figure from a document of another period", () => {
+    const documents = recorded(usual).input.documents.map((row: object) => ({ ...row, period: { start: "2025-01-01", end: "2025-12-31" } }));
+    expect(() => check(usual, {}, { documents })).toThrow("valuation_output_identity_mismatch");
+  });
+});

@@ -1,5 +1,6 @@
 /** Why a stored model run gives no complete result, in sentences (#1542). The keys are the reasons that the service stores with the run. */
 export const RESULT_REASONS: Readonly<Record<string, string>> = {
+  accounts_cannot_be_reconciled: "At least one sum could not be checked, because a figure is missing or two documents give it differently. The result names the figure.",
   every_round_trip_has_an_old_price: "Every round trip uses at least one price that is older than your limit, so none was judged. The result names the old prices.",
   no_company_could_be_ranked: "No company had what one of the two screens needs, so neither made a ranking. The result names the reason for each company.",
   no_portfolio_was_formed: "No group had names on both sides, so nothing was bought or sold. The result is zero for that reason only.",

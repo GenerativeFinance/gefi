@@ -468,7 +468,17 @@
       "referenceChecks": 25,
       "modelExecutions": 12,
       "basis": "registered_text",
-      "derivation": "25 checks on the 8 frozen reference cases. 8 reference executions plus 4: the 4 executions the grid lists."
+      "derivation": "25 checks on the 8 frozen reference cases. 8 reference executions plus 4: the 4 executions the grid lists.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "2bf871b639d2cfc991d52acc0b32f0171f8111caf700480206bcfb8ff6fde0a6",
+          "referenceChecks": 51,
+          "modelExecutions": 47,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "51 checks on the 15 frozen cases of credit-memo-facts-110-2027-01-01. 15 reference executions plus 32: the 4 of v1 (a document of another period, a forecast document and 2 missing lines) and 28 combinations of a limit, a comparison and a basis (7 x 2 x 2)."
+        }
+      ]
     },
     "GF-M78": {
       "protocolSha256": "80dec14af1b89dac0cc20c0cf8ea7618915b26bc344e93fded32598f8efa9bc2",
