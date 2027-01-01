@@ -2,9 +2,9 @@
  "schema": "gefi-model-example-inventory-v1",
  "about": "One row per declared model version (#1232). Regenerate with `python3 ci/model_example_inventory.py generate` from platform/; `check` compares this file with the tree. 'replayed' means a test module in a counted CI group opened the example and imported the producer module while it ran, and passed when this was generated; 'replayed_outside_counted_groups' the same outside any counted group; 'read_not_replayed' a Python test opened the example without importing the producer; 'named_by_node_test_only' only a Node test names the file (reading, writing or structure checks, not a replay); 'unread' nothing names it; 'no_executable_example' no example names the version. A row's status is its best example's.",
  "totals": {
-  "declarations": 224,
-  "replayed": 210,
-  "no_executable_example": 12,
+  "declarations": 225,
+  "replayed": 212,
+  "no_executable_example": 11,
   "named_by_node_test_only": 2
  },
  "rows": [
@@ -512,6 +512,14 @@
      "kind": "declaration-example",
      "replayedBy": [
       {
+       "test": "evaluation/tests/test_calendar_spread_130_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
+      {
        "test": "evaluation/tests/test_declared_versions_refuse_or_conform.py",
        "group": "python-evaluation-tests",
        "observed": {
@@ -524,6 +532,57 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [
+      {
+       "test": "services/quant-engine/tests/test_model_boundary_successors.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/calendar-spread-1.3.0.json",
+   "sha256": "7305f9ef116890c6e4c8a1a1ffde2f67058d0ef809848ec2eeff546bfa09d223",
+   "version": "calendar-spread-1.3.0",
+   "modelVersionId": "calendar-spread-1_3_0",
+   "producerModule": "gefi_quant.calendar_spread_130",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/calendar-spread-1.3.0-example.json",
+     "sha256": "b1016237b337b65c5856c7063789621bc514dec4bb3f37bfdcd68d68c3578d1e",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_calendar_spread_130_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_declared_versions_refuse_or_conform.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 2,
         "failed": 0
        }
       }
@@ -798,7 +857,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:67",
-     "docs/financial/valuation-api.md:78"
+     "docs/financial/valuation-api.md:83"
     ],
     "learning": [],
     "publication": []
@@ -4727,6 +4786,14 @@
        }
       },
       {
+       "test": "evaluation/tests/test_gfm66_exact_clock_experiment.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
+      {
        "test": "evaluation/tests/test_hft_exact_clock_declaration.py",
        "group": "python-evaluation-tests",
        "observed": {
@@ -4904,7 +4971,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:74",
+     "docs/financial/valuation-api.md:79",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -5611,14 +5678,42 @@
    "version": "mbo-1.1.0",
    "modelVersionId": "mbo-1_1_0",
    "producerModule": "gefi_quant.mbo",
-   "examples": [],
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/mbo-1.1.0-example.json",
+     "sha256": "9fa9117add8c0693e29e125e99a59fd6b7f851c3ceaf34e620e08b94ba61c658",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm24_dated_vesting_experiment.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [
+      {
+       "test": "services/quant-engine/tests/test_model_boundary_successors.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
    "published": {
     "guides": [],
     "learning": [],
     "publication": []
    },
-   "status": "no_executable_example",
-   "reason": "no example is published and no recorded result names this version; evaluation/tests/test_mbo_dated_declaration.py tests it"
+   "status": "replayed",
+   "reason": null
   },
   {
    "declaration": "services/quant-engine/declarations/merger-1.0.0.json",
@@ -7694,7 +7789,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:75",
+     "docs/financial/valuation-api.md:80",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -8804,7 +8899,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:66",
-     "docs/financial/valuation-api.md:77"
+     "docs/financial/valuation-api.md:82"
     ],
     "learning": [],
     "publication": []
@@ -10973,7 +11068,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:76"
+     "docs/financial/valuation-api.md:81"
     ],
     "learning": [],
     "publication": []
