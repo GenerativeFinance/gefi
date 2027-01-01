@@ -1,6 +1,6 @@
 # Model inventory
 
-A snapshot at `b535263f7`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `5d7a44069`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
