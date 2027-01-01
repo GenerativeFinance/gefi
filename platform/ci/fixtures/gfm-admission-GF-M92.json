@@ -1,0 +1,849 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M92",
+  "experimentVersion": "v3",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-reserving-engine",
+    "modelVersionId": "reserving-1_1_0",
+    "module": "gefi_quant.reserving_110",
+    "path": "services/quant-engine/gefi_quant/reserving_110.py",
+    "version": "reserving-1.1.0",
+    "entry": "gefi_quant.reserving_110.reserving",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-reserving_110",
+      "sha256": "d45f83822ddfc2f0135906998963cd5f0b3d8d542d0f18895edb0f07935cc7c2",
+      "mediaType": "text/x-python",
+      "bytes": 1952
+    }
+  },
+  "source": {
+    "revision": "9f91217c98d9387c05b634aca6186ca61d1b6a34",
+    "digest": "053e975157f7c37919f4df999970020d7b77d979d3612e0831ee5f9989498e21"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "8bf7b331298e04a804f969c6f402e48b69b07e40ee1db4b312d3c9aac262b852",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-reserving-engine",
+      "modelVersionId": "reserving-1_1_0",
+      "sourceRevision": "9f91217c98d9387c05b634aca6186ca61d1b6a34",
+      "sourceDigest": "053e975157f7c37919f4df999970020d7b77d979d3612e0831ee5f9989498e21",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-reserving_110",
+        "sha256": "d45f83822ddfc2f0135906998963cd5f0b3d8d542d0f18895edb0f07935cc7c2",
+        "mediaType": "text/x-python",
+        "bytes": 1952
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M92",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M92",
+        "experimentVersion": "v3",
+        "protocolSha256": "b4c0be6bf6db2e12b874a15a787397fabc18673c72ef2d3cdfcceae810a89fa4",
+        "populationInputSha256": "d6f9576a96a0f1a48aeece316fdf2c89f5b9d7bcd1d03f5a649fbb595f5aecaa",
+        "population": [
+          "chain_ladder",
+          "paid_bf",
+          "incurred_bf",
+          "tail",
+          "sparse",
+          "recovery",
+          "zero_denominator",
+          "missing_tail",
+          "incremental",
+          "override",
+          "internal_incremental_gap",
+          "one_year_is_behind",
+          "the_newest_year_of_claims_is_missing",
+          "a_valuation_in_the_middle_of_a_year",
+          "a_year_without_any_number",
+          "the_analyst_replaces_the_thin_factor",
+          "a_cell_of_the_future",
+          "a_fall_without_an_explanation",
+          "a_balance_that_differs_from_the_triangle",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "reserving-110-2027-01-01",
+        "producer": {
+          "module": "gefi_quant.reserving_110",
+          "path": "services/quant-engine/gefi_quant/reserving_110.py",
+          "version": "reserving-1.1.0",
+          "entry": "gefi_quant.reserving_110.reserving",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/v3_gf_m92.py",
+          "sha256": "48290981601dac008c8e780adfb06a4def799f37b42b5c3c3510cd2f49c4a622",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_measures/gf_m92.py",
+              "sha256": "cb02cc5b41c3dd1cdbb38706f41003eae4949bbbf2b137e9533cfffde1f3dade"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M92",
+    "version": "v3",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "8bf7b331298e04a804f969c6f402e48b69b07e40ee1db4b312d3c9aac262b852",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 64,
+        "description": "Every hand-derived check of the frozen reserving-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "additional-study-check-agreement",
+        "metricId": "additional-study-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 22,
+        "description": "Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)"
+      },
+      {
+        "id": "conversion-mismatch-count",
+        "metricId": "conversion-mismatch-count",
+        "unit": "cells",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)"
+      },
+      {
+        "id": "representation-invariance-mismatch-count",
+        "metricId": "representation-invariance-mismatch-count",
+        "unit": "cases",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution"
+      },
+      {
+        "id": "reserve-reconciliation-residual-max",
+        "metricId": "reserve-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read"
+      },
+      {
+        "id": "recovery-documentation-violation-count",
+        "metricId": "recovery-documentation-violation-count",
+        "unit": "cells",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)"
+      },
+      {
+        "id": "behind-year-mismatch-count",
+        "metricId": "behind-year-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns cohorts: cohortsBehindValuationDate differs from the list, in the order of the accident years, of every year y with at least one due age whose latest known cumulative cell is missing or younger than its newest due age. Age a is due when 31 December of year y + a/12 - 1 is on or before valuationDate. For an incremental triangle a cumulative cell is known only if every increment up to it is"
+      },
+      {
+        "id": "one-year-factor-mismatch-count",
+        "metricId": "one-year-factor-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns cohorts: factorsFromOneYear differs from the ages, in the order of the input and without the last one, that have no override and exactly one accident year with a known cumulative cell at that age and at the next, where the cell at that age is not zero"
+      },
+      {
+        "id": "incomplete-total-count",
+        "metricId": "incomplete-total-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns cohorts: totals is given although a year has no result, or is null although every year has one, or computationStatus is not computed_provisional, computed_partial or unavailable for all, some or none of the years with a result"
+      },
+      {
+        "id": "first-version-mismatch-count",
+        "metricId": "first-version-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: without modelVersion, cohortsBehindValuationDate and factorsFromOneYear, the canonical JSON of the output differs from that of reserving-1.0.1 for the same input, or one is refused with another code or field than the other"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "496992e466ce078eab7c111356d761556d8a1d4f46ed15da3cdb75e4a6440e77",
+  "attempt": {
+    "id": "GF-M92-attempt-1",
+    "runId": "GF-M92",
+    "manifestId": "8bf7b331298e04a804f969c6f402e48b69b07e40ee1db4b312d3c9aac262b852",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T23:32:33.280Z"
+  },
+  "receipt": {
+    "id": "GF-M92-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M92",
+    "attemptId": "GF-M92-attempt-1",
+    "manifestId": "8bf7b331298e04a804f969c6f402e48b69b07e40ee1db4b312d3c9aac262b852",
+    "modelVersionId": "reserving-1_1_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M92",
+      "sha256": "fb5934b80d18dbadffb5907459011d503c8e27e529e9e2d11d6e0fc04bb2c8ed",
+      "mediaType": "application/json",
+      "bytes": 13076
+    },
+    "createdAt": "2027-01-01T23:34:08.215Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M92-result-1",
+    "experimentId": "GF-M92",
+    "experimentVersion": "v3",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M92",
+      "status": "passed",
+      "sourceRevision": "9f91217c98d9387c05b634aca6186ca61d1b6a34"
+    },
+    "attemptId": "GF-M92-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "8bf7b331298e04a804f969c6f402e48b69b07e40ee1db4b312d3c9aac262b852",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "1681a737366b2a4aff89e9f19ecc6ce5d005587c4389954ef9328ab144fd1fcb",
+    "criteriaDigest": "496992e466ce078eab7c111356d761556d8a1d4f46ed15da3cdb75e4a6440e77",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 64,
+        "unit": "checks",
+        "denominator": 64,
+        "interval": null
+      },
+      {
+        "id": "additional-study-check-agreement",
+        "value": 22,
+        "unit": "checks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "conversion-mismatch-count",
+        "value": 0,
+        "unit": "cells",
+        "denominator": 6318,
+        "interval": null
+      },
+      {
+        "id": "representation-invariance-mismatch-count",
+        "value": 0,
+        "unit": "cases",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "reserve-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 327,
+        "interval": null
+      },
+      {
+        "id": "recovery-documentation-violation-count",
+        "value": 0,
+        "unit": "cells",
+        "denominator": 3160,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-paid-chain-ladder",
+        "value": 0.06414812986051105,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-paid-bf",
+        "value": 0.04483082335514134,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-incurred-chain-ladder",
+        "value": 0.01822657696580669,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-incurred-bf",
+        "value": 0.015434143932847796,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-paid-chain-ladder",
+        "value": 0.17083846153846155,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-paid-bf",
+        "value": 0.08016470588235294,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-incurred-chain-ladder",
+        "value": 0.054358461538461536,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-incurred-bf",
+        "value": 0.03755692307692308,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "interval-coverage",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "tail-factor-sensitivity-chain-ladder",
+        "value": 54,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "tail-factor-sensitivity-bf",
+        "value": 42,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "method-difference-reference",
+        "value": 34,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "method-difference-backtest-max-abs",
+        "value": 0.10008615384615385,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "behind-year-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "one-year-factor-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "incomplete-total-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "first-version-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 306,
+        "interval": null
+      },
+      {
+        "id": "behind-year-execution-count",
+        "value": 240,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "one-year-factor-execution-count",
+        "value": 181,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 306,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M92-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T23:32:33.280Z",
+    "completedAt": "2027-01-01T23:34:08.215Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric interval-coverage has no value (protocol): unavailable: the engine returns point estimates only (intervalCoverage not_run); no stochastic reserve interval exists to evaluate"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M92",
+    "experimentVersion": "v3",
+    "attemptId": "GF-M92-attempt-1",
+    "status": "passed",
+    "sourceRevision": "9f91217c98d9387c05b634aca6186ca61d1b6a34",
+    "manifestId": "8bf7b331298e04a804f969c6f402e48b69b07e40ee1db4b312d3c9aac262b852",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "1681a737366b2a4aff89e9f19ecc6ce5d005587c4389954ef9328ab144fd1fcb",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 64,
+        "description": "Every hand-derived check of the frozen reserving-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "additional-study-check-agreement",
+        "metricId": "additional-study-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 22,
+        "description": "Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)"
+      },
+      {
+        "id": "conversion-mismatch-count",
+        "metricId": "conversion-mismatch-count",
+        "unit": "cells",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)"
+      },
+      {
+        "id": "representation-invariance-mismatch-count",
+        "metricId": "representation-invariance-mismatch-count",
+        "unit": "cases",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution"
+      },
+      {
+        "id": "reserve-reconciliation-residual-max",
+        "metricId": "reserve-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read"
+      },
+      {
+        "id": "recovery-documentation-violation-count",
+        "metricId": "recovery-documentation-violation-count",
+        "unit": "cells",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)"
+      },
+      {
+        "id": "behind-year-mismatch-count",
+        "metricId": "behind-year-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns cohorts: cohortsBehindValuationDate differs from the list, in the order of the accident years, of every year y with at least one due age whose latest known cumulative cell is missing or younger than its newest due age. Age a is due when 31 December of year y + a/12 - 1 is on or before valuationDate. For an incremental triangle a cumulative cell is known only if every increment up to it is"
+      },
+      {
+        "id": "one-year-factor-mismatch-count",
+        "metricId": "one-year-factor-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns cohorts: factorsFromOneYear differs from the ages, in the order of the input and without the last one, that have no override and exactly one accident year with a known cumulative cell at that age and at the next, where the cell at that age is not zero"
+      },
+      {
+        "id": "incomplete-total-count",
+        "metricId": "incomplete-total-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns cohorts: totals is given although a year has no result, or is null although every year has one, or computationStatus is not computed_provisional, computed_partial or unavailable for all, some or none of the years with a result"
+      },
+      {
+        "id": "first-version-mismatch-count",
+        "metricId": "first-version-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: without modelVersion, cohortsBehindValuationDate and factorsFromOneYear, the canonical JSON of the output differs from that of reserving-1.0.1 for the same input, or one is refused with another code or field than the other"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 64,
+        "unit": "checks",
+        "denominator": 64,
+        "interval": null
+      },
+      {
+        "id": "additional-study-check-agreement",
+        "value": 22,
+        "unit": "checks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "conversion-mismatch-count",
+        "value": 0,
+        "unit": "cells",
+        "denominator": 6318,
+        "interval": null
+      },
+      {
+        "id": "representation-invariance-mismatch-count",
+        "value": 0,
+        "unit": "cases",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "reserve-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 327,
+        "interval": null
+      },
+      {
+        "id": "recovery-documentation-violation-count",
+        "value": 0,
+        "unit": "cells",
+        "denominator": 3160,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-paid-chain-ladder",
+        "value": 0.06414812986051105,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-paid-bf",
+        "value": 0.04483082335514134,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-incurred-chain-ladder",
+        "value": 0.01822657696580669,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "runoff-error-incurred-bf",
+        "value": 0.015434143932847796,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-paid-chain-ladder",
+        "value": 0.17083846153846155,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-paid-bf",
+        "value": 0.08016470588235294,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-incurred-chain-ladder",
+        "value": 0.054358461538461536,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "maturity-bias-max-abs-incurred-bf",
+        "value": 0.03755692307692308,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "interval-coverage",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "tail-factor-sensitivity-chain-ladder",
+        "value": 54,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "tail-factor-sensitivity-bf",
+        "value": 42,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "method-difference-reference",
+        "value": 34,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "method-difference-backtest-max-abs",
+        "value": 0.10008615384615385,
+        "unit": "ratio",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "behind-year-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "one-year-factor-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "incomplete-total-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "first-version-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 306,
+        "interval": null
+      },
+      {
+        "id": "behind-year-execution-count",
+        "value": 240,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "one-year-factor-execution-count",
+        "value": 181,
+        "unit": "executions",
+        "denominator": 301,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 306,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric interval-coverage has no value (protocol): unavailable: the engine returns point estimates only (intervalCoverage not_run); no stochastic reserve interval exists to evaluate"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "fb5934b80d18dbadffb5907459011d503c8e27e529e9e2d11d6e0fc04bb2c8ed"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M92.json",
+    "sha256": "fb5934b80d18dbadffb5907459011d503c8e27e529e9e2d11d6e0fc04bb2c8ed",
+    "bytes": 13076,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M92\",\n  \"experimentVersion\": \"v3\",\n  \"issue\": 204,\n  \"modelDefinitionId\": \"model-reserving-engine\",\n  \"protocolSha256\": \"b4c0be6bf6db2e12b874a15a787397fabc18673c72ef2d3cdfcceae810a89fa4\",\n  \"population\": {\n    \"study\": \"reserving-110-2027-01-01\",\n    \"inputSha256\": \"d6f9576a96a0f1a48aeece316fdf2c89f5b9d7bcd1d03f5a649fbb595f5aecaa\",\n    \"referenceCases\": 20,\n    \"modelExecutions\": 306\n  },\n  \"baseline\": {\n    \"kind\": \"independent recomputation\",\n    \"source\": \"The recomputation of v1 from the supplied triangle, with exact fractions and half-even rounding. Due cells, factors from one year and totals are worked out again from the input, without the code of the engine.\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 64,\n      \"description\": \"Every hand-derived check of the frozen reserving-110-2027-01-01 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"additional-study-check-agreement\",\n      \"metricId\": \"additional-study-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 22,\n      \"description\": \"Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)\"\n    },\n    {\n      \"id\": \"conversion-mismatch-count\",\n      \"metricId\": \"conversion-mismatch-count\",\n      \"unit\": \"cells\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)\"\n    },\n    {\n      \"id\": \"representation-invariance-mismatch-count\",\n      \"metricId\": \"representation-invariance-mismatch-count\",\n      \"unit\": \"cases\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution\"\n    },\n    {\n      \"id\": \"reserve-reconciliation-residual-max\",\n      \"metricId\": \"reserve-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read\"\n    },\n    {\n      \"id\": \"recovery-documentation-violation-count\",\n      \"metricId\": \"recovery-documentation-violation-count\",\n      \"unit\": \"cells\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)\"\n    },\n    {\n      \"id\": \"behind-year-mismatch-count\",\n      \"metricId\": \"behind-year-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution that returns cohorts: cohortsBehindValuationDate differs from the list, in the order of the accident years, of every year y with at least one due age whose latest known cumulative cell is missing or younger than its newest due age. Age a is due when 31 December of year y + a/12 - 1 is on or before valuationDate. For an incremental triangle a cumulative cell is known only if every increment up to it is\"\n    },\n    {\n      \"id\": \"one-year-factor-mismatch-count\",\n      \"metricId\": \"one-year-factor-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution that returns cohorts: factorsFromOneYear differs from the ages, in the order of the input and without the last one, that have no override and exactly one accident year with a known cumulative cell at that age and at the next, where the cell at that age is not zero\"\n    },\n    {\n      \"id\": \"incomplete-total-count\",\n      \"metricId\": \"incomplete-total-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution that returns cohorts: totals is given although a year has no result, or is null although every year has one, or computationStatus is not computed_provisional, computed_partial or unavailable for all, some or none of the years with a result\"\n    },\n    {\n      \"id\": \"first-version-mismatch-count\",\n      \"metricId\": \"first-version-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution: without modelVersion, cohortsBehindValuationDate and factorsFromOneYear, the canonical JSON of the output differs from that of reserving-1.0.1 for the same input, or one is refused with another code or field than the other\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"additional-study-check-agreement\": \"passed\",\n    \"conversion-mismatch-count\": \"passed\",\n    \"representation-invariance-mismatch-count\": \"passed\",\n    \"reserve-reconciliation-residual-max\": \"passed\",\n    \"recovery-documentation-violation-count\": \"passed\",\n    \"behind-year-mismatch-count\": \"passed\",\n    \"one-year-factor-mismatch-count\": \"passed\",\n    \"incomplete-total-count\": \"passed\",\n    \"first-version-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/v3_gf_m92.py\",\n    \"sha256\": \"48290981601dac008c8e780adfb06a4def799f37b42b5c3c3510cd2f49c4a622\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_measures/gf_m92.py\",\n        \"sha256\": \"cb02cc5b41c3dd1cdbb38706f41003eae4949bbbf2b137e9533cfffde1f3dade\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 64.0,\n      \"unit\": \"checks\",\n      \"denominator\": 64,\n      \"interval\": null\n    },\n    {\n      \"id\": \"additional-study-check-agreement\",\n      \"value\": 22.0,\n      \"unit\": \"checks\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"conversion-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"cells\",\n      \"denominator\": 6318,\n      \"interval\": null\n    },\n    {\n      \"id\": \"representation-invariance-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"cases\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reserve-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 327,\n      \"interval\": null\n    },\n    {\n      \"id\": \"recovery-documentation-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"cells\",\n      \"denominator\": 3160,\n      \"interval\": null\n    },\n    {\n      \"id\": \"runoff-error-paid-chain-ladder\",\n      \"value\": 0.06414812986051105,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"runoff-error-paid-bf\",\n      \"value\": 0.04483082335514134,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"runoff-error-incurred-chain-ladder\",\n      \"value\": 0.01822657696580669,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"runoff-error-incurred-bf\",\n      \"value\": 0.015434143932847796,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"maturity-bias-max-abs-paid-chain-ladder\",\n      \"value\": 0.17083846153846155,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"maturity-bias-max-abs-paid-bf\",\n      \"value\": 0.08016470588235294,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"maturity-bias-max-abs-incurred-chain-ladder\",\n      \"value\": 0.054358461538461536,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"maturity-bias-max-abs-incurred-bf\",\n      \"value\": 0.03755692307692308,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"interval-coverage\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"tail-factor-sensitivity-chain-ladder\",\n      \"value\": 54.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"tail-factor-sensitivity-bf\",\n      \"value\": 42.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"method-difference-reference\",\n      \"value\": 34.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"method-difference-backtest-max-abs\",\n      \"value\": 0.10008615384615385,\n      \"unit\": \"ratio\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"behind-year-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 301,\n      \"interval\": null\n    },\n    {\n      \"id\": \"one-year-factor-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 301,\n      \"interval\": null\n    },\n    {\n      \"id\": \"incomplete-total-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 301,\n      \"interval\": null\n    },\n    {\n      \"id\": \"first-version-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 306,\n      \"interval\": null\n    },\n    {\n      \"id\": \"behind-year-execution-count\",\n      \"value\": 240.0,\n      \"unit\": \"executions\",\n      \"denominator\": 301,\n      \"interval\": null\n    },\n    {\n      \"id\": \"one-year-factor-execution-count\",\n      \"value\": 181.0,\n      \"unit\": \"executions\",\n      \"denominator\": 301,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 306,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"interval-coverage\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the engine returns point estimates only (intervalCoverage not_run); no stochastic reserve interval exists to evaluate\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
