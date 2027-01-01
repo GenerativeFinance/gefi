@@ -10286,14 +10286,13 @@
     "GF-M92": {
       "files": {
         "result": {"path": "platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json"},
-        "protocol": {"path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json", "names": "experimentId"},
-        "declared": {"path": "platform/services/quant-engine/declarations/reserving-1.1.0.json", "names": "experimentId"}
+        "protocol": {"path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json", "names": "experimentId"}
       },
       "units": {"US cents": ["protocol:money.currency", "protocol:money.minorDigits"], "share of the accident years, from 0 to 1": []},
       "test": {
         "name": "Test on a made-up history of insurance claims",
         "outcome": "result:status",
-        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for, and the test used an earlier version of the model than the newest one that is declared today.",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
         "because": [
           "protocol:criteria.minimumObservedCoveragePerMethodAndMaturity",
           "result:summary.chain_ladder[\"12\"].coverage",
@@ -10301,9 +10300,7 @@
           "result:summary.chain_ladder[\"36\"].coverage",
           "result:summary.bornhuetter_ferguson[\"12\"].coverage",
           "result:summary.bornhuetter_ferguson[\"24\"].coverage",
-          "result:summary.bornhuetter_ferguson[\"36\"].coverage",
-          "protocol:pointProducer",
-          "declared:producer.version"
+          "result:summary.bornhuetter_ferguson[\"36\"].coverage"
         ]
       },
       "data": {"label": "Made-up (synthetic) data", "stated": "protocol:scope"},
@@ -10312,7 +10309,7 @@
           "id": "claims-by-year",
           "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year",
           "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
-          "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+          "doesNotShow": "It does not show claims of a real insurer, the line between two years is only a drawing aid, and it does not show the newer version of the model that is declared today.",
           "form": "line",
           "unit": "US cents",
           "order": {"label": "Accident year", "kind": "step", "unit": "accident year"},
@@ -10336,7 +10333,7 @@
           "id": "range-by-history",
           "title": "How often the paid amount fell inside the range of the model, by months of history",
           "shows": "The share of accident years in which the amount paid in the end fell inside the range of the model, with the share that the test asks for.",
-          "doesNotShow": "It does not show how far outside the range the other years were.",
+          "doesNotShow": "It does not show how far outside the range the other years were, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "share of the accident years, from 0 to 1",
           "order": {"label": "Months of history", "kind": "step", "unit": "month"},
@@ -10352,7 +10349,7 @@
           "id": "claims-by-year-second-method",
           "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year, second method",
           "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
-          "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+          "doesNotShow": "It does not show claims of a real insurer, the line between two years is only a drawing aid, and it does not show the newer version of the model that is declared today.",
           "form": "line",
           "unit": "US cents",
           "order": {"label": "Accident year", "kind": "step", "unit": "accident year"},
@@ -10376,7 +10373,7 @@
           "id": "all-estimates",
           "title": "Every estimate that counts in the test: amount still to be paid, range and what was really paid",
           "shows": "All estimates that count in the test, for every method and every length of history, with a mark that tells whether the paid amount fell inside the range.",
-          "doesNotShow": "It does not show claims of a real insurer, and the estimates for an early accident year without a range stand in another view.",
+          "doesNotShow": "It does not show claims of a real insurer, the estimates for an early accident year without a range stand in another view, and it does not show the newer version of the model that is declared today.",
           "form": "table",
           "order": {
             "label": "Accident year",
@@ -10401,7 +10398,7 @@
           "id": "early-year-without-range",
           "title": "Claims still to be paid for an early accident year, for which the model gave no range",
           "shows": "For an early accident year, what each method expected to be paid later and what was paid in the end, by months of history.",
-          "doesNotShow": "It does not show a range, because too few earlier years were finished for one, and so this year does not count in the test.",
+          "doesNotShow": "It does not show a range, because too few earlier years were finished for one, so this year does not count in the test, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "US cents",
           "order": {"label": "Months of history", "kind": "step", "unit": "month"},
