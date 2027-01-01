@@ -1,0 +1,596 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M24",
+  "experimentVersion": "v2",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-mbo-model",
+    "modelVersionId": "mbo-1_1_0",
+    "module": "gefi_quant.mbo",
+    "path": "services/quant-engine/gefi_quant/mbo.py",
+    "version": "mbo-1.1.0",
+    "entry": "gefi_quant.mbo.mbo_dated_vesting",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-mbo",
+      "sha256": "62b50707d12ff08b6b6d11407c164c32c81115e97640df8e8fb6f05733739180",
+      "mediaType": "text/x-python",
+      "bytes": 5888
+    }
+  },
+  "source": {
+    "revision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "digest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "7397ba8f75f987159dda3a263d6ec7e66cfc59e480713e8e6ca47e836d305a02",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-mbo-model",
+      "modelVersionId": "mbo-1_1_0",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+      "sourceDigest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-mbo",
+        "sha256": "62b50707d12ff08b6b6d11407c164c32c81115e97640df8e8fb6f05733739180",
+        "mediaType": "text/x-python",
+        "bytes": 5888
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M24",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M24",
+        "experimentVersion": "v2",
+        "protocolSha256": "3f25f24d076019bf028937ac39add27ad84d4dc4f9af6b248e5683de2d5cec41",
+        "populationInputSha256": "58f736a924146c21b68899ff6e7e222c4df24dfe04c18ac282dd29bba099c9af",
+        "population": [
+          "no-incentive-rollover",
+          "half-vested-incentive",
+          "fully-vested-incentive",
+          "management-cash-and-rollover",
+          "hurdle-neighbour",
+          "insolvent-exit",
+          "blocked-entry",
+          "rollover-unreconciled",
+          "unsupported-allocation-policy",
+          "award-on-the-day-of-the-exit",
+          "award-on-the-first-day",
+          "nothing-earned-at-the-exit",
+          "quarterly-awards-in-any-order",
+          "exit-before-the-last-period",
+          "awards-that-do-not-add-up",
+          "award-before-the-buyout",
+          "two-awards-on-one-day",
+          "no-award",
+          "a-share-beside-the-schedule"
+        ],
+        "referencePlanId": "mbo-dated-vesting-110-2027-01-01",
+        "producer": {
+          "module": "gefi_quant.mbo",
+          "path": "services/quant-engine/gefi_quant/mbo.py",
+          "version": "mbo-1.1.0",
+          "entry": "gefi_quant.mbo.mbo_dated_vesting",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/v2_gf_m24.py",
+          "sha256": "49bbae782dac10d11a3ef88ead5c3e7c707beef658ea8deee56031df8832bc9d",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M24",
+    "version": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "7397ba8f75f987159dda3a263d6ec7e66cfc59e480713e8e6ca47e836d305a02",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 55,
+        "description": "Every hand-derived check of the frozen mbo-dated-vesting-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "payout-reconciliation-residual-max",
+        "metricId": "payout-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |sponsor + management common + management incentive - LBO equity proceeds| over computed cases and grid points"
+      },
+      {
+        "id": "ownership-conservation-residual-max",
+        "metricId": "ownership-conservation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |sum of common ownership shares - 1| over computed cases, exact rationals"
+      },
+      {
+        "id": "vesting-recompute-mismatch-count",
+        "metricId": "vesting-recompute-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns vestedPpm: vestedPpm differs from the sum of awardPpm of the awards with vestDate on or before the end of debt period exitPeriodCount, vestingAsOfDate differs from that day, or vestingSchedule differs from the supplied awards in order of date with vestedAtExit true exactly for those awards"
+      },
+      {
+        "id": "payout-recompute-mismatch-count",
+        "metricId": "payout-recompute-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution with computationStatus computed: an exact payout differs from the recomputation (incentive = max(0, equity proceeds - hurdle) x pool x earned share; the rest by paid-in common equity), or the posted payouts do not add up to the equity proceeds, or one of them is a whole unit or more away from its exact payout"
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "metricId": "earlier-version-difference-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns vestedPpm: the output differs from that of mbo-1.0.0 for the same input with the earned share in the place of the schedule. Only modelVersion, vestingAsOfDate and vestingSchedule are left out of the comparison"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "75761fe4201c75665fd08b1b5d343195979740eddfe8981ee67e813439b1a963",
+  "attempt": {
+    "id": "GF-M24-attempt-1",
+    "runId": "GF-M24",
+    "manifestId": "7397ba8f75f987159dda3a263d6ec7e66cfc59e480713e8e6ca47e836d305a02",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T22:20:01.661Z"
+  },
+  "receipt": {
+    "id": "GF-M24-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M24",
+    "attemptId": "GF-M24-attempt-1",
+    "manifestId": "7397ba8f75f987159dda3a263d6ec7e66cfc59e480713e8e6ca47e836d305a02",
+    "modelVersionId": "mbo-1_1_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M24",
+      "sha256": "dd21cedc24b7a706535dd5e603b0d339c70eed0c125140d71caf0dbbda60c6a2",
+      "mediaType": "application/json",
+      "bytes": 8032
+    },
+    "createdAt": "2027-01-01T22:22:08.050Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M24-result-1",
+    "experimentId": "GF-M24",
+    "experimentVersion": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M24",
+      "status": "passed",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037"
+    },
+    "attemptId": "GF-M24-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "7397ba8f75f987159dda3a263d6ec7e66cfc59e480713e8e6ca47e836d305a02",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "aa3a7593607bb7305d667d36ff66f0207193e69ece86287dacaf5739daf1e48a",
+    "criteriaDigest": "75761fe4201c75665fd08b1b5d343195979740eddfe8981ee67e813439b1a963",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 55,
+        "unit": "checks",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "payout-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "ownership-conservation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "management-dilution",
+        "value": 0.1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "payout-breakpoint",
+        "value": 100,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "sponsor-moic",
+        "value": 2.2375,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "management-moic",
+        "value": 2.55,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "vesting-sensitivity",
+        "value": 13,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "vesting-recompute-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 75,
+        "interval": null
+      },
+      {
+        "id": "payout-recompute-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 75,
+        "interval": null
+      },
+      {
+        "id": "earned-share-levels",
+        "value": 7,
+        "unit": "levels",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 82,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M24-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T22:20:01.661Z",
+    "completedAt": "2027-01-01T22:22:08.050Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M24",
+    "experimentVersion": "v2",
+    "attemptId": "GF-M24-attempt-1",
+    "status": "passed",
+    "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "manifestId": "7397ba8f75f987159dda3a263d6ec7e66cfc59e480713e8e6ca47e836d305a02",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "aa3a7593607bb7305d667d36ff66f0207193e69ece86287dacaf5739daf1e48a",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 55,
+        "description": "Every hand-derived check of the frozen mbo-dated-vesting-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "payout-reconciliation-residual-max",
+        "metricId": "payout-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |sponsor + management common + management incentive - LBO equity proceeds| over computed cases and grid points"
+      },
+      {
+        "id": "ownership-conservation-residual-max",
+        "metricId": "ownership-conservation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |sum of common ownership shares - 1| over computed cases, exact rationals"
+      },
+      {
+        "id": "vesting-recompute-mismatch-count",
+        "metricId": "vesting-recompute-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns vestedPpm: vestedPpm differs from the sum of awardPpm of the awards with vestDate on or before the end of debt period exitPeriodCount, vestingAsOfDate differs from that day, or vestingSchedule differs from the supplied awards in order of date with vestedAtExit true exactly for those awards"
+      },
+      {
+        "id": "payout-recompute-mismatch-count",
+        "metricId": "payout-recompute-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution with computationStatus computed: an exact payout differs from the recomputation (incentive = max(0, equity proceeds - hurdle) x pool x earned share; the rest by paid-in common equity), or the posted payouts do not add up to the equity proceeds, or one of them is a whole unit or more away from its exact payout"
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "metricId": "earlier-version-difference-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution that returns vestedPpm: the output differs from that of mbo-1.0.0 for the same input with the earned share in the place of the schedule. Only modelVersion, vestingAsOfDate and vestingSchedule are left out of the comparison"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 55,
+        "unit": "checks",
+        "denominator": 55,
+        "interval": null
+      },
+      {
+        "id": "payout-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "ownership-conservation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "management-dilution",
+        "value": 0.1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "payout-breakpoint",
+        "value": 100,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "sponsor-moic",
+        "value": 2.2375,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "management-moic",
+        "value": 2.55,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "vesting-sensitivity",
+        "value": 13,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "vesting-recompute-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 75,
+        "interval": null
+      },
+      {
+        "id": "payout-recompute-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 75,
+        "interval": null
+      },
+      {
+        "id": "earned-share-levels",
+        "value": 7,
+        "unit": "levels",
+        "denominator": 74,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 82,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "dd21cedc24b7a706535dd5e603b0d339c70eed0c125140d71caf0dbbda60c6a2"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M24.json",
+    "sha256": "dd21cedc24b7a706535dd5e603b0d339c70eed0c125140d71caf0dbbda60c6a2",
+    "bytes": 8032,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M24\",\n  \"experimentVersion\": \"v2\",\n  \"issue\": 137,\n  \"modelDefinitionId\": \"model-mbo-model\",\n  \"protocolSha256\": \"3f25f24d076019bf028937ac39add27ad84d4dc4f9af6b248e5683de2d5cec41\",\n  \"population\": {\n    \"study\": \"mbo-dated-vesting-110-2027-01-01\",\n    \"inputSha256\": \"58f736a924146c21b68899ff6e7e222c4df24dfe04c18ac282dd29bba099c9af\",\n    \"referenceCases\": 19,\n    \"modelExecutions\": 82\n  },\n  \"baseline\": {\n    \"kind\": \"independent recomputation\",\n    \"source\": \"Hand derivation of the study, and an exact recomputation of the earned share, the payouts and their rounding from the inputs and the LBO equity proceeds, outside the engine. The LBO itself is measured by GF-M23.\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 55,\n      \"description\": \"Every hand-derived check of the frozen mbo-dated-vesting-110-2027-01-01 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"payout-reconciliation-residual-max\",\n      \"metricId\": \"payout-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max |sponsor + management common + management incentive - LBO equity proceeds| over computed cases and grid points\"\n    },\n    {\n      \"id\": \"ownership-conservation-residual-max\",\n      \"metricId\": \"ownership-conservation-residual-max\",\n      \"unit\": \"ratio\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max |sum of common ownership shares - 1| over computed cases, exact rationals\"\n    },\n    {\n      \"id\": \"vesting-recompute-mismatch-count\",\n      \"metricId\": \"vesting-recompute-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution that returns vestedPpm: vestedPpm differs from the sum of awardPpm of the awards with vestDate on or before the end of debt period exitPeriodCount, vestingAsOfDate differs from that day, or vestingSchedule differs from the supplied awards in order of date with vestedAtExit true exactly for those awards\"\n    },\n    {\n      \"id\": \"payout-recompute-mismatch-count\",\n      \"metricId\": \"payout-recompute-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution with computationStatus computed: an exact payout differs from the recomputation (incentive = max(0, equity proceeds - hurdle) x pool x earned share; the rest by paid-in common equity), or the posted payouts do not add up to the equity proceeds, or one of them is a whole unit or more away from its exact payout\"\n    },\n    {\n      \"id\": \"earlier-version-difference-count\",\n      \"metricId\": \"earlier-version-difference-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution that returns vestedPpm: the output differs from that of mbo-1.0.0 for the same input with the earned share in the place of the schedule. Only modelVersion, vestingAsOfDate and vestingSchedule are left out of the comparison\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"payout-reconciliation-residual-max\": \"passed\",\n    \"ownership-conservation-residual-max\": \"passed\",\n    \"vesting-recompute-mismatch-count\": \"passed\",\n    \"payout-recompute-mismatch-count\": \"passed\",\n    \"earlier-version-difference-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/v2_gf_m24.py\",\n    \"sha256\": \"49bbae782dac10d11a3ef88ead5c3e7c707beef658ea8deee56031df8832bc9d\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 55.0,\n      \"unit\": \"checks\",\n      \"denominator\": 55,\n      \"interval\": null\n    },\n    {\n      \"id\": \"payout-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 74,\n      \"interval\": null\n    },\n    {\n      \"id\": \"ownership-conservation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": 74,\n      \"interval\": null\n    },\n    {\n      \"id\": \"management-dilution\",\n      \"value\": 0.1,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"payout-breakpoint\",\n      \"value\": 100.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"sponsor-moic\",\n      \"value\": 2.2375,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"management-moic\",\n      \"value\": 2.55,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"vesting-sensitivity\",\n      \"value\": 13.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"vesting-recompute-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 75,\n      \"interval\": null\n    },\n    {\n      \"id\": \"payout-recompute-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 74,\n      \"interval\": null\n    },\n    {\n      \"id\": \"earlier-version-difference-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 75,\n      \"interval\": null\n    },\n    {\n      \"id\": \"earned-share-levels\",\n      \"value\": 7.0,\n      \"unit\": \"levels\",\n      \"denominator\": 74,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 82,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

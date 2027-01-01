@@ -118,10 +118,11 @@ const catalogue: Record<string, CatalogueSpec> = {
     dependencies: ["cap_table", "debt", "discounting", "purchase_allocation"],
   },
   "mbo-1_1_0": {
+    // The declaration leaves out cap_table, which fund_performance and waterfall import.
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
     definitionId: "model-mbo-model", module: "mbo", entry: "mbo_dated_vesting", tag: "mbo-1.1.0",
     declarationDigest: "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8",
-    dependencies: ["dated_returns", "debt", "discounting", "fund_performance", "lbo", "sparse_dated_returns", "waterfall"],
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "lbo", "sparse_dated_returns", "waterfall"],
   },
   "accretion-dilution-1_0_0": {
     sourceRevision: "5028c32ab20e42a27e5cceae98f2fa18c9acf952",

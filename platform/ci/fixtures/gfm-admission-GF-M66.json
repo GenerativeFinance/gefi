@@ -1,0 +1,843 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M66",
+  "experimentVersion": "v3",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-hft-signal-research-engine",
+    "modelVersionId": "l2-replay-exact-clock-1_0_0",
+    "module": "gefi_quant.hft_exact_clock",
+    "path": "services/quant-engine/gefi_quant/hft_exact_clock.py",
+    "version": "l2-replay-exact-clock-1.0.0",
+    "entry": "gefi_quant.hft_exact_clock.hft_exact_clock",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-hft_exact_clock",
+      "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+      "mediaType": "text/x-python",
+      "bytes": 7087
+    }
+  },
+  "source": {
+    "revision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "digest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "cf1ed4b01b6c28bf5790ef40c3687c67769b396fe3308d562368c876393e6139",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-hft-signal-research-engine",
+      "modelVersionId": "l2-replay-exact-clock-1_0_0",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+      "sourceDigest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-hft_exact_clock",
+        "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+        "mediaType": "text/x-python",
+        "bytes": 7087
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M66",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M66",
+        "experimentVersion": "v3",
+        "protocolSha256": "fbe040f8d7e71bb01a3883d53184b586cb006f2b113b08e42fc2f7fc4d1bbc91",
+        "populationInputSha256": "2cfc604443cc5534c95388ca3c16e7351941a0089587d377f1529f0abfad2807",
+        "population": [
+          "causal-features-and-labels",
+          "duplicate-dropped",
+          "gap-then-out-of-order",
+          "snapshot-recovery",
+          "crossed-book-suppressed",
+          "records-end-at-the-label",
+          "records-end-just-before-the-label",
+          "only-one-of-two-labels-is-known",
+          "book-not-reliable-at-the-label",
+          "times-too-long-for-a-number",
+          "time-given-as-a-number",
+          "time-with-a-leading-zero",
+          "sample-after-the-records",
+          "message-after-the-records",
+          "no-end-of-the-records",
+          "proof-required-blocked"
+        ],
+        "referencePlanId": "l2-replay-exact-clock-100-2027-01-01",
+        "producer": {
+          "module": "gefi_quant.hft_exact_clock",
+          "path": "services/quant-engine/gefi_quant/hft_exact_clock.py",
+          "version": "l2-replay-exact-clock-1.0.0",
+          "entry": "gefi_quant.hft_exact_clock.hft_exact_clock",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/v3_gf_m66.py",
+          "sha256": "ded966c5c2914fe9f5c4cc5d50eafcbde4a06008cb19d8412704a607d07739ae",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_measures/gf_m66.py",
+              "sha256": "199b4a9fd0222fe401f0c059281f0e28b0118b732027d82e869564c42b95c70a"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M66",
+    "version": "v3",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "cf1ed4b01b6c28bf5790ef40c3687c67769b396fe3308d562368c876393e6139",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 56,
+        "description": "Every hand-derived check of the frozen l2-replay-exact-clock-100-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "replay-diagnostic-mismatch-count",
+        "metricId": "replay-diagnostic-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per execution: applied, duplicates, outOfOrder, gaps, missingMessages, snapshots, finalBookReliable, finalBookCrossed or messagesReceived differing from the independent replay"
+      },
+      {
+        "id": "feature-mismatch-count",
+        "metricId": "feature-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per sample row: status or observationCutoffNs differing from the independent replay, or for emitted rows bestBid, bestAsk, mid, spread, imbalance or microprice not exactly equal to the recomputed rational, or a value not the float of its exact"
+      },
+      {
+        "id": "label-mismatch-count",
+        "metricId": "label-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per emitted row: label presence, horizonNs, midChange or forecast differing exactly from the recomputation; per delay: emittedCount, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differing exactly"
+      },
+      {
+        "id": "causal-window-mismatch-count",
+        "metricId": "causal-window-mismatch-count",
+        "unit": "rows",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Emitted rows whose status or any feature changes when every message timestamped after that row's cutoff is removed from the input"
+      },
+      {
+        "id": "hawkes-mismatch-count",
+        "metricId": "hawkes-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per Hawkes execution: eventCount, timeUnitNs, stationary or parameterSource differing, or branchingRatio, logLikelihood, poissonMleRate, poissonLogLikelihood or any sample intensity differing from the direct double-sum recomputation by more than 1e-9 x max(1, |expected|), or intensity sample times not the samples inside the window"
+      },
+      {
+        "id": "invariance-mismatch-count",
+        "metricId": "invariance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift. Under a time shift, a row whose unshifted cutoff is negative must move from no_observation_before_delay to unreliable_book_awaiting_snapshot (its shifted cutoff precedes every message) and carries no features; any other status change counts"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusals not returning their registered error code (blocked with UNSUPPORTED_CAPABILITY for proof-required)"
+      },
+      {
+        "id": "declared-coverage-violation-count",
+        "metricId": "declared-coverage-violation-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: per emitted row, labelStatus or the presence of a label differs from the recomputation (no label if sample time + horizon > dataCoverageEndNs; else none if the book there is unreliable, crossed or one-sided); per delay, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differs from the recomputation over the labels that remain. Over every execution of declaredCoverage also: any row differs, apart from label and labelStatus, from the row of the dense execution"
+      },
+      {
+        "id": "exact-clock-mismatch-count",
+        "metricId": "exact-clock-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: outside the field input, a value under a key that ends in Ns or is missingMessages, or an item of a list under such a key, is not decimal text without leading zeros, or dataCoverageEndNs differs from the supplied one, or the field input differs from the supplied input; and every execution of longTimeShifts that differs from the dense execution by the rules of invariance-mismatch-count"
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "metricId": "earlier-version-difference-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution of the grids of v1 and the five cases of v1: the output, with times as numbers, differs from that of l2-replay-imbalance-hawkes-1.0.0 for the same input. Left out of the comparison are modelVersion, configurationSha256, upstreamConfigurationSha256, upstreamModelVersion, artifactVersion, timeUnit, clockEncoding, dataCoverageEndNs, dataCoverageStatus, workBound, input, limitations, and labelStatus in each row"
+      },
+      {
+        "id": "work-bound-mismatch-count",
+        "metricId": "work-bound-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: workBound.estimatedUnits differs from b(1 + 2sd) + 2sd x b x bitlength(b), plus trades x (2 + s) with a Hawkes window, where b is messages plus snapshot levels, s samples and d delays. Over workLimit: an execution with more than 2,000,000 units is not refused with REPLAY_WORK_LIMIT, or one within it is"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "4623a51918f3ee8925bd186ccf054fbb1d6ce828cb9da86b025285217f1e6ef2",
+  "attempt": {
+    "id": "GF-M66-attempt-1",
+    "runId": "GF-M66",
+    "manifestId": "cf1ed4b01b6c28bf5790ef40c3687c67769b396fe3308d562368c876393e6139",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T22:20:03.391Z"
+  },
+  "receipt": {
+    "id": "GF-M66-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M66",
+    "attemptId": "GF-M66-attempt-1",
+    "manifestId": "cf1ed4b01b6c28bf5790ef40c3687c67769b396fe3308d562368c876393e6139",
+    "modelVersionId": "l2-replay-exact-clock-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M66",
+      "sha256": "a60a45948b764286a444feeccd33dc93cb930a76544d0a177d6a7bcee0766ead",
+      "mediaType": "application/json",
+      "bytes": 14575
+    },
+    "createdAt": "2027-01-01T22:22:08.063Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M66-result-1",
+    "experimentId": "GF-M66",
+    "experimentVersion": "v3",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M66",
+      "status": "passed",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037"
+    },
+    "attemptId": "GF-M66-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "cf1ed4b01b6c28bf5790ef40c3687c67769b396fe3308d562368c876393e6139",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "4927eed5a183a9f9adad3c0274d136f52857961252fcbbcde4d608bf0b28d60f",
+    "criteriaDigest": "4623a51918f3ee8925bd186ccf054fbb1d6ce828cb9da86b025285217f1e6ef2",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 56,
+        "unit": "checks",
+        "denominator": 56,
+        "interval": null
+      },
+      {
+        "id": "replay-diagnostic-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 39,
+        "interval": null
+      },
+      {
+        "id": "feature-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17230,
+        "interval": null
+      },
+      {
+        "id": "label-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17230,
+        "interval": null
+      },
+      {
+        "id": "causal-window-mismatch-count",
+        "value": 0,
+        "unit": "rows",
+        "denominator": 15072,
+        "interval": null
+      },
+      {
+        "id": "hawkes-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "invariance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "dense-emitted-rows",
+        "value": 31,
+        "unit": "rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "arrival-mutation-unreliable-rows",
+        "value": 70,
+        "unit": "rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-mse-delay-100",
+        "value": 1,
+        "unit": "currency squared",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "hawkes-minus-poisson-log-likelihood",
+        "value": 0.7346782715945643,
+        "unit": "nats",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-predictive-loss",
+        "value": null,
+        "unit": "currency squared",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-signal-calibration",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-signal-decay-by-latency",
+        "value": null,
+        "unit": "currency squared",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "throughput-and-resource-use",
+        "value": null,
+        "unit": "events per second",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "queue-and-fill-model-uncertainty",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "declared-coverage-violation-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17826,
+        "interval": null
+      },
+      {
+        "id": "exact-clock-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 587,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 573,
+        "interval": null
+      },
+      {
+        "id": "work-bound-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 587,
+        "interval": null
+      },
+      {
+        "id": "labels-after-the-records-in-earlier-version",
+        "value": 40,
+        "unit": "labels",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15134,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M66-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T22:20:03.391Z",
+    "completedAt": "2027-01-01T22:22:08.063Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-predictive-loss has no value (protocol): unavailable: no permitted historical L2 feed exists (#85); losses here are over hand-built synthetic books with a pre-declared coefficient",
+      "metric market-signal-calibration has no value (protocol): unavailable: no permitted feed and no fitted forecast; calibration needs out-of-sample market labels",
+      "metric market-signal-decay-by-latency has no value (protocol): unavailable: decay across declared delays is measured only on synthetic books; no permitted feed or measured latency",
+      "metric queue-and-fill-model-uncertainty has no value (protocol): unavailable: the producer replays price levels only; no order-level queue position or fill model exists",
+      "metric throughput-and-resource-use has no value (protocol): unavailable: not measured by this experiment; the #815 seeded benchmark and #930 profile time one workload on one host, which is not a latency capability"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M66",
+    "experimentVersion": "v3",
+    "attemptId": "GF-M66-attempt-1",
+    "status": "passed",
+    "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "manifestId": "cf1ed4b01b6c28bf5790ef40c3687c67769b396fe3308d562368c876393e6139",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "4927eed5a183a9f9adad3c0274d136f52857961252fcbbcde4d608bf0b28d60f",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 56,
+        "description": "Every hand-derived check of the frozen l2-replay-exact-clock-100-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "replay-diagnostic-mismatch-count",
+        "metricId": "replay-diagnostic-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per execution: applied, duplicates, outOfOrder, gaps, missingMessages, snapshots, finalBookReliable, finalBookCrossed or messagesReceived differing from the independent replay"
+      },
+      {
+        "id": "feature-mismatch-count",
+        "metricId": "feature-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per sample row: status or observationCutoffNs differing from the independent replay, or for emitted rows bestBid, bestAsk, mid, spread, imbalance or microprice not exactly equal to the recomputed rational, or a value not the float of its exact"
+      },
+      {
+        "id": "label-mismatch-count",
+        "metricId": "label-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per emitted row: label presence, horizonNs, midChange or forecast differing exactly from the recomputation; per delay: emittedCount, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differing exactly"
+      },
+      {
+        "id": "causal-window-mismatch-count",
+        "metricId": "causal-window-mismatch-count",
+        "unit": "rows",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Emitted rows whose status or any feature changes when every message timestamped after that row's cutoff is removed from the input"
+      },
+      {
+        "id": "hawkes-mismatch-count",
+        "metricId": "hawkes-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per Hawkes execution: eventCount, timeUnitNs, stationary or parameterSource differing, or branchingRatio, logLikelihood, poissonMleRate, poissonLogLikelihood or any sample intensity differing from the direct double-sum recomputation by more than 1e-9 x max(1, |expected|), or intensity sample times not the samples inside the window"
+      },
+      {
+        "id": "invariance-mismatch-count",
+        "metricId": "invariance-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift. Under a time shift, a row whose unshifted cutoff is negative must move from no_observation_before_delay to unreliable_book_awaiting_snapshot (its shifted cutoff precedes every message) and carries no features; any other status change counts"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusals not returning their registered error code (blocked with UNSUPPORTED_CAPABILITY for proof-required)"
+      },
+      {
+        "id": "declared-coverage-violation-count",
+        "metricId": "declared-coverage-violation-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: per emitted row, labelStatus or the presence of a label differs from the recomputation (no label if sample time + horizon > dataCoverageEndNs; else none if the book there is unreliable, crossed or one-sided); per delay, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differs from the recomputation over the labels that remain. Over every execution of declaredCoverage also: any row differs, apart from label and labelStatus, from the row of the dense execution"
+      },
+      {
+        "id": "exact-clock-mismatch-count",
+        "metricId": "exact-clock-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: outside the field input, a value under a key that ends in Ns or is missingMessages, or an item of a list under such a key, is not decimal text without leading zeros, or dataCoverageEndNs differs from the supplied one, or the field input differs from the supplied input; and every execution of longTimeShifts that differs from the dense execution by the rules of invariance-mismatch-count"
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "metricId": "earlier-version-difference-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution of the grids of v1 and the five cases of v1: the output, with times as numbers, differs from that of l2-replay-imbalance-hawkes-1.0.0 for the same input. Left out of the comparison are modelVersion, configurationSha256, upstreamConfigurationSha256, upstreamModelVersion, artifactVersion, timeUnit, clockEncoding, dataCoverageEndNs, dataCoverageStatus, workBound, input, limitations, and labelStatus in each row"
+      },
+      {
+        "id": "work-bound-mismatch-count",
+        "metricId": "work-bound-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution: workBound.estimatedUnits differs from b(1 + 2sd) + 2sd x b x bitlength(b), plus trades x (2 + s) with a Hawkes window, where b is messages plus snapshot levels, s samples and d delays. Over workLimit: an execution with more than 2,000,000 units is not refused with REPLAY_WORK_LIMIT, or one within it is"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 56,
+        "unit": "checks",
+        "denominator": 56,
+        "interval": null
+      },
+      {
+        "id": "replay-diagnostic-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 39,
+        "interval": null
+      },
+      {
+        "id": "feature-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17230,
+        "interval": null
+      },
+      {
+        "id": "label-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17230,
+        "interval": null
+      },
+      {
+        "id": "causal-window-mismatch-count",
+        "value": 0,
+        "unit": "rows",
+        "denominator": 15072,
+        "interval": null
+      },
+      {
+        "id": "hawkes-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "invariance-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "dense-emitted-rows",
+        "value": 31,
+        "unit": "rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "arrival-mutation-unreliable-rows",
+        "value": 70,
+        "unit": "rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-mse-delay-100",
+        "value": 1,
+        "unit": "currency squared",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "hawkes-minus-poisson-log-likelihood",
+        "value": 0.7346782715945643,
+        "unit": "nats",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-predictive-loss",
+        "value": null,
+        "unit": "currency squared",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-signal-calibration",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-signal-decay-by-latency",
+        "value": null,
+        "unit": "currency squared",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "throughput-and-resource-use",
+        "value": null,
+        "unit": "events per second",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "queue-and-fill-model-uncertainty",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "declared-coverage-violation-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 17826,
+        "interval": null
+      },
+      {
+        "id": "exact-clock-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 587,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 573,
+        "interval": null
+      },
+      {
+        "id": "work-bound-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 587,
+        "interval": null
+      },
+      {
+        "id": "labels-after-the-records-in-earlier-version",
+        "value": 40,
+        "unit": "labels",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15134,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-predictive-loss has no value (protocol): unavailable: no permitted historical L2 feed exists (#85); losses here are over hand-built synthetic books with a pre-declared coefficient",
+      "metric market-signal-calibration has no value (protocol): unavailable: no permitted feed and no fitted forecast; calibration needs out-of-sample market labels",
+      "metric market-signal-decay-by-latency has no value (protocol): unavailable: decay across declared delays is measured only on synthetic books; no permitted feed or measured latency",
+      "metric queue-and-fill-model-uncertainty has no value (protocol): unavailable: the producer replays price levels only; no order-level queue position or fill model exists",
+      "metric throughput-and-resource-use has no value (protocol): unavailable: not measured by this experiment; the #815 seeded benchmark and #930 profile time one workload on one host, which is not a latency capability"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "a60a45948b764286a444feeccd33dc93cb930a76544d0a177d6a7bcee0766ead"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M66.json",
+    "sha256": "a60a45948b764286a444feeccd33dc93cb930a76544d0a177d6a7bcee0766ead",
+    "bytes": 14575,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M66\",\n  \"experimentVersion\": \"v3\",\n  \"issue\": 178,\n  \"modelDefinitionId\": \"model-hft-signal-research-engine\",\n  \"protocolSha256\": \"fbe040f8d7e71bb01a3883d53184b586cb006f2b113b08e42fc2f7fc4d1bbc91\",\n  \"population\": {\n    \"study\": \"l2-replay-exact-clock-100-2027-01-01\",\n    \"inputSha256\": \"2cfc604443cc5534c95388ca3c16e7351941a0089587d377f1529f0abfad2807\",\n    \"referenceCases\": 16,\n    \"modelExecutions\": 15134\n  },\n  \"baseline\": {\n    \"kind\": \"independent recomputation\",\n    \"source\": \"Hand derivation of the study, the independent replay of v1 with exact rationals, and a recomputation of labels, errors and work units under the declared end of the records, outside the engine.\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 56,\n      \"description\": \"Every hand-derived check of the frozen l2-replay-exact-clock-100-2027-01-01 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"replay-diagnostic-mismatch-count\",\n      \"metricId\": \"replay-diagnostic-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per execution: applied, duplicates, outOfOrder, gaps, missingMessages, snapshots, finalBookReliable, finalBookCrossed or messagesReceived differing from the independent replay\"\n    },\n    {\n      \"id\": \"feature-mismatch-count\",\n      \"metricId\": \"feature-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per sample row: status or observationCutoffNs differing from the independent replay, or for emitted rows bestBid, bestAsk, mid, spread, imbalance or microprice not exactly equal to the recomputed rational, or a value not the float of its exact\"\n    },\n    {\n      \"id\": \"label-mismatch-count\",\n      \"metricId\": \"label-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per emitted row: label presence, horizonNs, midChange or forecast differing exactly from the recomputation; per delay: emittedCount, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differing exactly\"\n    },\n    {\n      \"id\": \"causal-window-mismatch-count\",\n      \"metricId\": \"causal-window-mismatch-count\",\n      \"unit\": \"rows\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Emitted rows whose status or any feature changes when every message timestamped after that row's cutoff is removed from the input\"\n    },\n    {\n      \"id\": \"hawkes-mismatch-count\",\n      \"metricId\": \"hawkes-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per Hawkes execution: eventCount, timeUnitNs, stationary or parameterSource differing, or branchingRatio, logLikelihood, poissonMleRate, poissonLogLikelihood or any sample intensity differing from the direct double-sum recomputation by more than 1e-9 x max(1, |expected|), or intensity sample times not the samples inside the window\"\n    },\n    {\n      \"id\": \"invariance-mismatch-count\",\n      \"metricId\": \"invariance-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift. Under a time shift, a row whose unshifted cutoff is negative must move from no_observation_before_delay to unreliable_book_awaiting_snapshot (its shifted cutoff precedes every message) and carries no features; any other status change counts\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusals not returning their registered error code (blocked with UNSUPPORTED_CAPABILITY for proof-required)\"\n    },\n    {\n      \"id\": \"declared-coverage-violation-count\",\n      \"metricId\": \"declared-coverage-violation-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution: per emitted row, labelStatus or the presence of a label differs from the recomputation (no label if sample time + horizon > dataCoverageEndNs; else none if the book there is unreliable, crossed or one-sided); per delay, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differs from the recomputation over the labels that remain. Over every execution of declaredCoverage also: any row differs, apart from label and labelStatus, from the row of the dense execution\"\n    },\n    {\n      \"id\": \"exact-clock-mismatch-count\",\n      \"metricId\": \"exact-clock-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution: outside the field input, a value under a key that ends in Ns or is missingMessages, or an item of a list under such a key, is not decimal text without leading zeros, or dataCoverageEndNs differs from the supplied one, or the field input differs from the supplied input; and every execution of longTimeShifts that differs from the dense execution by the rules of invariance-mismatch-count\"\n    },\n    {\n      \"id\": \"earlier-version-difference-count\",\n      \"metricId\": \"earlier-version-difference-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution of the grids of v1 and the five cases of v1: the output, with times as numbers, differs from that of l2-replay-imbalance-hawkes-1.0.0 for the same input. Left out of the comparison are modelVersion, configurationSha256, upstreamConfigurationSha256, upstreamModelVersion, artifactVersion, timeUnit, clockEncoding, dataCoverageEndNs, dataCoverageStatus, workBound, input, limitations, and labelStatus in each row\"\n    },\n    {\n      \"id\": \"work-bound-mismatch-count\",\n      \"metricId\": \"work-bound-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution: workBound.estimatedUnits differs from b(1 + 2sd) + 2sd x b x bitlength(b), plus trades x (2 + s) with a Hawkes window, where b is messages plus snapshot levels, s samples and d delays. Over workLimit: an execution with more than 2,000,000 units is not refused with REPLAY_WORK_LIMIT, or one within it is\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"replay-diagnostic-mismatch-count\": \"passed\",\n    \"feature-mismatch-count\": \"passed\",\n    \"label-mismatch-count\": \"passed\",\n    \"causal-window-mismatch-count\": \"passed\",\n    \"hawkes-mismatch-count\": \"passed\",\n    \"invariance-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"declared-coverage-violation-count\": \"passed\",\n    \"exact-clock-mismatch-count\": \"passed\",\n    \"earlier-version-difference-count\": \"passed\",\n    \"work-bound-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/v3_gf_m66.py\",\n    \"sha256\": \"ded966c5c2914fe9f5c4cc5d50eafcbde4a06008cb19d8412704a607d07739ae\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_measures/gf_m66.py\",\n        \"sha256\": \"199b4a9fd0222fe401f0c059281f0e28b0118b732027d82e869564c42b95c70a\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 56.0,\n      \"unit\": \"checks\",\n      \"denominator\": 56,\n      \"interval\": null\n    },\n    {\n      \"id\": \"replay-diagnostic-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 39,\n      \"interval\": null\n    },\n    {\n      \"id\": \"feature-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 17230,\n      \"interval\": null\n    },\n    {\n      \"id\": \"label-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 17230,\n      \"interval\": null\n    },\n    {\n      \"id\": \"causal-window-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"rows\",\n      \"denominator\": 15072,\n      \"interval\": null\n    },\n    {\n      \"id\": \"hawkes-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 4,\n      \"interval\": null\n    },\n    {\n      \"id\": \"invariance-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 15,\n      \"interval\": null\n    },\n    {\n      \"id\": \"dense-emitted-rows\",\n      \"value\": 31.0,\n      \"unit\": \"rows\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"arrival-mutation-unreliable-rows\",\n      \"value\": 70.0,\n      \"unit\": \"rows\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-mse-delay-100\",\n      \"value\": 1.0,\n      \"unit\": \"currency squared\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"hawkes-minus-poisson-log-likelihood\",\n      \"value\": 0.7346782715945643,\n      \"unit\": \"nats\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-predictive-loss\",\n      \"value\": null,\n      \"unit\": \"currency squared\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-signal-calibration\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-signal-decay-by-latency\",\n      \"value\": null,\n      \"unit\": \"currency squared\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"throughput-and-resource-use\",\n      \"value\": null,\n      \"unit\": \"events per second\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"queue-and-fill-model-uncertainty\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"declared-coverage-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 17826,\n      \"interval\": null\n    },\n    {\n      \"id\": \"exact-clock-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 587,\n      \"interval\": null\n    },\n    {\n      \"id\": \"earlier-version-difference-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 573,\n      \"interval\": null\n    },\n    {\n      \"id\": \"work-bound-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 587,\n      \"interval\": null\n    },\n    {\n      \"id\": \"labels-after-the-records-in-earlier-version\",\n      \"value\": 40.0,\n      \"unit\": \"labels\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 15134,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"market-predictive-loss\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted historical L2 feed exists (#85); losses here are over hand-built synthetic books with a pre-declared coefficient\"\n    },\n    \"market-signal-calibration\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted feed and no fitted forecast; calibration needs out-of-sample market labels\"\n    },\n    \"market-signal-decay-by-latency\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: decay across declared delays is measured only on synthetic books; no permitted feed or measured latency\"\n    },\n    \"queue-and-fill-model-uncertainty\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the producer replays price levels only; no order-level queue position or fill model exists\"\n    },\n    \"throughput-and-resource-use\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: not measured by this experiment; the #815 seeded benchmark and #930 profile time one workload on one host, which is not a latency capability\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
