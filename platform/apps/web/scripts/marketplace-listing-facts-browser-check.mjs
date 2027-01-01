@@ -44,11 +44,16 @@ try {
 
     // 2. Follow the record by keyboard to the matching section on /evaluation; Back restores the selection.
     await press(selected.getByRole("link", { name: "EVAL-0440 · MDL-0012 v0.5" }));
-    assert.match(page.url(), /\/evaluation#pred$/);
+    // The address of the selection can still be changing when the link is pressed.
+    await page.waitForURL(/\/evaluation#pred$/);
     const record = page.locator("#pred").getByRole("heading", { name: /^EVAL-0440 · MDL-0012 v0\.5/ });
     await record.waitFor();
-    assert.ok(await record.evaluate((el) => el.closest("details")?.open), "the collapsed reference section opened");
-    assert.ok(await record.isVisible() && await record.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight; }), "record scrolled into view");
+    // The section opens and scrolls after the page is drawn. If either never happens, this wait fails.
+    await page.waitForFunction(() => {
+      const el = [...document.querySelectorAll("#pred h1, #pred h2, #pred h3, #pred h4, #pred h5, #pred h6")].find((item) => /^EVAL-0440 · MDL-0012 v0\.5/.test(item.textContent));
+      const r = el?.getBoundingClientRect();
+      return el?.closest("details")?.open && el.checkVisibility() && r.top >= 0 && r.top < window.innerHeight;
+    });
     await page.goBack();
     await page.waitForURL(/\/marketplace/);
     await selected.getByRole("heading", { name: "SME 12-month default classifier v0.5" }).waitFor();

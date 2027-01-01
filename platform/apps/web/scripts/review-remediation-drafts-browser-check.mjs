@@ -7,7 +7,9 @@ const route = `${base}/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=R
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const errors = [];
 const observations = [];
+// A control that is still disabled, such as Edit before the saved draft is read, would lose the press.
 const press = async (locator) => {
+  await locator.and(locator.page().locator(":enabled, a")).waitFor();
   await locator.focus();
   await locator.press("Enter");
 };
@@ -30,8 +32,6 @@ try {
     const saved = draft.getByTestId("saved-remediation-draft");
     const source = draft.getByRole("link", { name: "Frozen RUN-2292/A-03 assumption" });
     await source.waitFor();
-    // The server sends the button before React answers it. On a slow machine an earlier press would be lost.
-    await edit.evaluate((element) => new Promise((done) => { const look = () => Object.keys(element).some((key) => key.startsWith("__reactProps$")) ? done() : setTimeout(look, 20); look(); }));
     assert.match(await draft.innerText(), /RUN-2292 · MDL-0007 v1.3 · ASM-0007 v4 \+ A-03 override/);
     await press(source);
     assert.equal(await page.evaluate(() => document.activeElement?.id), "snapshot-A-03");
