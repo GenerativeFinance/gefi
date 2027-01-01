@@ -1952,13 +1952,7 @@
    }
   },
   "GF-M44": {
-   "version": {
-    "file": "renewable-1.1.0.json",
-    "chosenBy": "hand",
-    "reason": "Three versions were declared when this record was built. The recorded study of a wind farm measured this one. Of the other versions, renewable-ppa-project-1.0.0 is a separate calculation for a power purchase contract, and renewable-energy-ledger-1.0.0 shows where energy is lost.",
-    "measuredIn": ["platform/evaluation/protocols/gfm44-renewable-v1-1-v1.json"],
-    "others": ["renewable-energy-ledger-1.0.0.json", "renewable-ppa-project-1.0.0.json"]
-   },
+   "version": {"file":"renewable-1.1.0.json","chosenBy":"admitted","others":["renewable-energy-ledger-1.0.0.json","renewable-ppa-project-1.0.0.json"]},
    "outputs": [
     {"path":"generation[0].generationMwh","label":"Energy made in each period","kind":"quantity","unit":"units","words":"energy is exact rational MWh","exampleLabel":"Energy made in the first year"},
     {"path":"generation[0].electricitySettlementMinor","label":"Money for the energy in each period","kind":"minor_units","unit":"units","words":"currency settlements are canonical signed minor-unit strings.","exampleLabel":"Money for the energy in the first year"},
@@ -1986,12 +1980,16 @@
     "file": "platform/services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json",
     "input": "cases[reference-two-year-wind-farm].input",
     "output": "cases[reference-two-year-wind-farm].observed",
-    "working": ["cases[reference-two-year-wind-farm].reference"],
+    "working": [
+     "cases[reference-two-year-wind-farm].reference"
+    ],
     "inputs": [
      {"path":"intervals[0].merchantPriceMinorPerMwh","label":"Market price","kind":"minor_units"},
      {"path":"intervals[0].outageHours","label":"Hours out of service in the first year","kind":"duration","unit":"inputSchema.$defs.interval.required[3]","words":"Hours"}
     ],
-    "outputs": [{"path":"generation[1].generationMwh","label":"Energy made in the second year","kind":"quantity"}],
+    "outputs": [
+     {"path":"generation[1].generationMwh","label":"Energy made in the second year","kind":"quantity"}
+    ],
     "origin": {"at":"scope"}
    }
   },

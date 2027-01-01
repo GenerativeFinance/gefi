@@ -1,6 +1,6 @@
 # Model inventory
 
-A snapshot at `744c2f1c4`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `fd1e83163`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
@@ -8,7 +8,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 
 - 92 models, 224 declared versions. 4 models have no declared version.
 - Evidence: 75 models have a passed registered experiment, 1 a failed one, 3 have reference studies only and 13 have none admitted. The experiments use synthetic inputs.
-- 58 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
+- 59 models have a version that the API can run in a project, once the project has adopted its evidence and activated it. No API is hosted.
 - 7 more have a passed experiment on a declared version and no API version: GF-M62, GF-M78, GF-M79, GF-M80, GF-M81, GF-M84, GF-M91.
 - 201 of 224 versions have a named test that recalculates their published result.
 - The evidence register names an owner for 2 models. This tool finds no record of an independent review of any model, so treat every model as still needing one.
@@ -62,7 +62,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M41 | Capital Budgeting Engine (Capital Budgeting) | #153 | 1 | experiment passed | 1 | `capital-budgeting-1_0_1` | `/workspace/models` | 2 | 6 | none |
 | GF-M42 | Project Finance Modeler (Project Finance) | #154 | 3 | experiment passed | 3 | `project-finance-1_0_0` | `/workspace/models` | 11 | 56 | none |
 | GF-M43 | Infrastructure Investment Modeler (Project Finance) | #155 | 2 | experiment passed | 2 | `infrastructure-1_0_0` | `/workspace/models` | 9 | 36 | none |
-| GF-M44 | Renewable Project Modeler (Project Finance) | #156 | 3 | experiment passed | 4 | none | recorded results only | 15 | 40 | the passed experiment measured an earlier version; no API version |
+| GF-M44 | Renewable Project Modeler (Project Finance) | #156 | 3 | experiment passed | 4 | `renewable-1_1_0` | `/workspace/models` | 15 | 40 | none |
 | GF-M45 | RE Development Modeler (Real Estate) | #157 | 3 | experiment passed | 3 | `re-development-1_0_0` | `/workspace/models` | 9 | 58 | none |
 | GF-M46 | RE Acquisition Underwriter (Real Estate) | #158 | 3 | experiment passed | 1 | `re-underwriting-1_0_0` | `/workspace/models` | 9 | 69 | none |
 | GF-M47 | Lease vs. Buy Analyzer (Real Estate) | #159 | 1 | experiment passed | 1 | `lease-buy-1_0_0` | `/workspace/models` | 5 | 42 | none |
@@ -260,7 +260,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M42 | `project-finance-sensitivity-1.0.0` | Deterministic operating-sensitivity and breach attribution for GF-M42 | `project_finance_sensitivity` | base, delays, requestedAssurance, shocks (4 of 4 typed) | 2 | not declared | no joint distribution, probability weighting or calibrated downside case | units, horizon, missing values, example, replay test |
 | GF-M43 | `infrastructure-1.0.0` | nominal concession timeline using linked project finance | `infrastructure` | completionDate, concessionEndExclusive, discountRatePpmPerPeriod, handbackCostMinor, operatingDrivers, pricingBasis, project, quantityUnit and 2 more (10 of 10 typed) | 13 | not declared | Traffic, utilisation and tariff paths are uncalibrated scenarios (forecastStatus); | units, horizon, missing values, example, replay test |
 | GF-M43 | `infrastructure-indexed-tariffs-1.0.0` | Bind the contractual tariff path to dated concession cash flows | `infrastructure_indexed_tariffs` | concession, dataClass, requestedAssurance, tariffPeriodStarts, tariffs (5 of 5 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
-| GF-M44 | `renewable-1.1.0` | exact dimensional energy and signed electricity settlements | `renewable` | annualDegradationPpm, capacityMilliMw, commercialOperationDate, intervals, project, resourcePolicy (6 of 6 typed) | 12 | not declared | Resource probabilities are unavailable without calibration. | units, horizon, missing values, replay test |
+| GF-M44 | `renewable-1.1.0` | exact dimensional energy and signed electricity settlements | `renewable` | annualDegradationPpm, capacityMilliMw, commercialOperationDate, intervals, project, resourcePolicy (6 of 6 typed) | 12 | not declared | Resource probabilities are unavailable without calibration. | units, horizon, missing values, example, replay test |
 | GF-M44 | `renewable-energy-ledger-1.0.0` | where the energy went, period by period, in exact MWh | `renewable_energy_ledger` | annualDegradationPpm, capacityMilliMw, commercialOperationDate, intervals, project, resourcePolicy (6 of 6 typed) | 14 | none | none stated | units, horizon, missing values, example, replay test |
 | GF-M44 | `renewable-ppa-project-1.0.0` | Feed signed, posted PPA settlements into the existing project cash waterfall | `renewable_ppa_project` | project, requestedAssurance, settlement (3 of 3 typed) | 2 | not declared | none stated | units, horizon, missing values, example, replay test |
 | GF-M45 | `re-development-1.0.0` | monthly completion, contract and collection ledger with debt | `re_development` | debt, months, phases, salesPolicy (4 of 4 typed) | 21 | not declared | none stated | units, horizon, missing values, example, replay test |
