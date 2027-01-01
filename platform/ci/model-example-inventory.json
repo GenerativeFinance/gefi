@@ -3,8 +3,8 @@
  "about": "One row per declared model version (#1232). Regenerate with `python3 ci/model_example_inventory.py generate` from platform/; `check` compares this file with the tree. 'replayed' means a test module in a counted CI group opened the example and imported the producer module while it ran, and passed when this was generated; 'replayed_outside_counted_groups' the same outside any counted group; 'read_not_replayed' a Python test opened the example without importing the producer; 'named_by_node_test_only' only a Node test names the file (reading, writing or structure checks, not a replay); 'unread' nothing names it; 'no_executable_example' no example names the version. A row's status is its best example's.",
  "totals": {
   "declarations": 224,
-  "replayed": 209,
-  "no_executable_example": 13,
+  "replayed": 210,
+  "no_executable_example": 12,
   "named_by_node_test_only": 2
  },
  "rows": [
@@ -92,7 +92,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -473,7 +473,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -575,7 +575,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -798,7 +798,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:67",
-     "docs/financial/valuation-api.md:77"
+     "docs/financial/valuation-api.md:78"
     ],
     "learning": [],
     "publication": []
@@ -1475,7 +1475,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -1534,7 +1534,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -2067,7 +2067,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -2227,7 +2227,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -2586,7 +2586,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -3537,7 +3537,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -4904,7 +4904,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:73",
+     "docs/financial/valuation-api.md:74",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -5571,7 +5571,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -5696,7 +5696,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -6144,7 +6144,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -6262,7 +6262,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -6372,7 +6372,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -6718,7 +6718,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -6890,7 +6890,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -7694,7 +7694,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:74",
+     "docs/financial/valuation-api.md:75",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -7946,14 +7946,50 @@
    "version": "renewable-1.1.0",
    "modelVersionId": "renewable-1_1_0",
    "producerModule": "gefi_quant.renewable",
-   "examples": [],
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/renewable-1.1.0-example.json",
+     "sha256": "e5bd1d5067f2838dc1598e520a0e33028f6a42c7a477900b2d590f9e6d3ebc08",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_declared_versions_refuse_or_conform.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 2,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_gfm44_v11.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [
+      {
+       "test": "services/quant-engine/tests/test_model_boundary_successors.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
    "published": {
     "guides": [],
     "learning": [],
     "publication": []
    },
-   "status": "no_executable_example",
-   "reason": "no example is published; services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json records results of this version"
+   "status": "replayed",
+   "reason": null
   },
   {
    "declaration": "services/quant-engine/declarations/renewable-energy-ledger-1.0.0.json",
@@ -8192,7 +8228,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -8251,7 +8287,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -8768,7 +8804,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:66",
-     "docs/financial/valuation-api.md:76"
+     "docs/financial/valuation-api.md:77"
     ],
     "learning": [],
     "publication": []
@@ -9028,7 +9064,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -9095,7 +9131,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -10340,7 +10376,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -10806,7 +10842,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -10873,7 +10909,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       }
      ],
@@ -10937,7 +10973,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:75"
+     "docs/financial/valuation-api.md:76"
     ],
     "learning": [],
     "publication": []
@@ -11343,7 +11379,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
@@ -11760,7 +11796,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 0
+        "failed": 1
        }
       },
       {
