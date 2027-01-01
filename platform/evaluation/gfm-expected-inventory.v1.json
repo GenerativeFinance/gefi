@@ -580,7 +580,17 @@
       "referenceChecks": 30,
       "modelExecutions": 35,
       "basis": "registered_text",
-      "derivation": "30 checks on the 10 frozen reference cases. 10 reference executions plus 25: 4 orphaned blocks, 4 dust thresholds, 3 bridge variants, 7 label variants, 3 cutoff reproducibility variants and 4 address variants."
+      "derivation": "30 checks on the 10 frozen reference cases. 10 reference executions plus 25: 4 orphaned blocks, 4 dust thresholds, 3 bridge variants, 7 label variants, 3 cutoff reproducibility variants and 4 address variants.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "ad11881d2df8388dda2864bf051f02d28548520500da42153cbd0f3938508cad",
+          "referenceChecks": 106,
+          "modelExecutions": 1509,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "106 checks on the 26 frozen cases of wallet-risk-110-2027-01-01. 26 reference executions plus 1483: 4 reorganised blocks, 4 dust limits, 3 bridges, 7 label variants, 3 cutoff variants, 4 address variants, and 729 sets of rules (3 x 3 x 3 x 3 x 3 x 3), each once more with the four lists reversed."
+        }
+      ]
     },
     "GF-M86": {
       "protocolSha256": "83abe2b3d5efb10bae886555ad84b3291598ae41565aea157e0b4c2ab4c16569",

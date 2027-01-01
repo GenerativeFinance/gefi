@@ -19,6 +19,7 @@ CORRECTED = {'GF-M17': ('regulatory-change-1.0.0', 'regulatory-change-1.2.0'),
              'GF-M63': ('calendar-spread-1.0.1', 'calendar-spread-1.2.0', 'calendar-spread-1.3.0'),
              'GF-M66': ('l2-replay-imbalance-hawkes-1.0.0', 'l2-replay-exact-clock-1.0.0'),
              'GF-M77': ('credit-memo-facts-1.0.0', 'credit-memo-facts-1.1.0'),
+             'GF-M85': ('wallet-risk-1.0.0', 'wallet-risk-1.1.0'),
              'GF-M88': ('monte-carlo-1.0.0', 'monte-carlo-1.1.0'),
              'GF-M92': ('reserving-1.0.1', 'reserving-1.1.0')}
 # The newest version that measures what v1 does.
