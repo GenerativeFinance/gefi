@@ -14508,5 +14508,261 @@
         }
       }
     }
+  },
+  {
+    "id": "regulatory-change-120-2027-01-01",
+    "modelDefinitionId": "model-regulatory-change-summariser",
+    "producer": "gefi_quant.regulatory_change_120.regulatory_change",
+    "fixtureSha256": "7bf12a66fc365104e69ed2cc1b8096a73a05ed7cf87c9f816102a8832e33c928",
+    "protocolDigest": "64373e4e6caad65d747ead88dab0ffbfad8a00f19f42ccc9312b0eb233e6d6a1",
+    "population": [
+      "a_draft_changes",
+      "a_draft_is_withdrawn",
+      "a_final_rule_is_replaced",
+      "a_final_rule_is_withdrawn",
+      "back_to_a_draft",
+      "changed_under_the_same_version_name",
+      "draft_becomes_final_with_a_new_text",
+      "draft_becomes_final_with_the_same_text",
+      "duplicate-events-suppressed",
+      "first_capture",
+      "nothing_changes",
+      "one_obligation_twice",
+      "one_passage_gets_a_new_number",
+      "passages_get_new_numbers",
+      "proof-required-blocked",
+      "proof_required_blocked",
+      "reference-consultation-to-final",
+      "retroactive-effective-date",
+      "snapshot-after-asof-rejected",
+      "status-regression-rejected",
+      "still-consultation-monitor",
+      "the_effective_date_moves",
+      "two_removed_passages_with_one_text",
+      "withdrawn-no-policy-update"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "comparison": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "events.0.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 10
+      },
+      "events.0.policyAction": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "events.1.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 5
+      },
+      "events.2.critical": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "events.2.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "events.3.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "events.5.critical": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "reviewTasks.0.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 12
+      },
+      "reviewTasks.0.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 9
+      },
+      "reviewTasks.1.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 10
+      },
+      "reviewTasks.1.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 8
+      },
+      "reviewTasks.2.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 6
+      },
+      "reviewTasks.2.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "reviewTasks.3.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "dateFindings": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "documentFindings": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 4
+      },
+      "events": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "obligationsWithoutPassage": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 4
+      },
+      "passagesWithoutObligation": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 3
+      },
+      "reviewTasks": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 3
+      },
+      "daysUntilEffective": {
+        "unit": "days",
+        "denominator": 5
+      },
+      "events.0.after": {
+        "unit": "status or calendar date",
+        "denominator": 1
+      },
+      "events.0.before": {
+        "unit": "status or calendar date",
+        "denominator": 1
+      },
+      "events.3.after": {
+        "unit": "status or calendar date",
+        "denominator": 1
+      },
+      "events.0.afterText": {
+        "unit": "text of the passage",
+        "denominator": 2
+      },
+      "events.0.beforeText": {
+        "unit": "text of the passage",
+        "denominator": 1
+      },
+      "events.0.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 3
+      },
+      "events.0.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.0.subject": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.1.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.1.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.1.subject": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.2.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.2.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "events.3.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "reviewTasks.0.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 12
+      },
+      "reviewTasks.0.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 12
+      },
+      "reviewTasks.0.previousPassageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "reviewTasks.1.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 9
+      },
+      "reviewTasks.1.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 9
+      },
+      "reviewTasks.2.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 6
+      },
+      "reviewTasks.2.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 6
+      },
+      "reviewTasks.3.assignee": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "reviewTasks.3.passageId": {
+        "unit": "name in the supplied documents",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "2383106e1f7a77696cbe7afc342ab4431fb1bb66934f66cce80e1eb4729cc877",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M17",
+      "algorithmVersion": "regulatory-change-1.2.0",
+      "unitlessOutcomes": {
+        "status-regression-rejected": {
+          "errorCode": "STATUS_REGRESSION",
+          "field": "current.status"
+        },
+        "snapshot-after-asof-rejected": {
+          "errorCode": "SNAPSHOT_AFTER_ASOF",
+          "field": "current.retrievedAt"
+        },
+        "back_to_a_draft": {
+          "errorCode": "STATUS_REGRESSION",
+          "field": "current.status"
+        },
+        "one_obligation_twice": {
+          "errorCode": "DUPLICATE_OBLIGATION",
+          "field": "obligationCatalogue"
+        }
+      }
+    }
   }
 ]
