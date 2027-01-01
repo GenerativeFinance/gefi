@@ -13946,5 +13946,181 @@
         }
       }
     }
+  },
+  {
+    "id": "l2-replay-exact-clock-100-2027-01-01",
+    "modelDefinitionId": "model-hft-signal-research-engine",
+    "producer": "gefi_quant.hft_exact_clock.hft_exact_clock",
+    "fixtureSha256": "2cfc604443cc5534c95388ca3c16e7351941a0089587d377f1529f0abfad2807",
+    "protocolDigest": "e6e9bceee15d93e087292d8b43e56dd7591b12d164a451d722dc54eda7af1174",
+    "population": [
+      "book-not-reliable-at-the-label",
+      "causal-features-and-labels",
+      "crossed-book-suppressed",
+      "duplicate-dropped",
+      "gap-then-out-of-order",
+      "message-after-the-records",
+      "no-end-of-the-records",
+      "only-one-of-two-labels-is-known",
+      "proof-required-blocked",
+      "records-end-at-the-label",
+      "records-end-just-before-the-label",
+      "sample-after-the-records",
+      "snapshot-recovery",
+      "time-given-as-a-number",
+      "time-with-a-leading-zero",
+      "times-too-long-for-a-number"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 5
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.labelStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "signalByDelay.0.samples.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 5
+      },
+      "signalByDelay.0.samples.1.labelStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "dataCoverageEndNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.observationCutoffNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.sampleTimeNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "signalByDelay.1.samples.0.observationCutoffNs": {
+        "unit": "nanoseconds as text",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 5
+      },
+      "replayDiagnostics.duplicates": {
+        "unit": "messages",
+        "denominator": 1
+      },
+      "replayDiagnostics.gaps": {
+        "unit": "messages",
+        "denominator": 1
+      },
+      "replayDiagnostics.missingMessages": {
+        "unit": "messages",
+        "denominator": 2
+      },
+      "replayDiagnostics.outOfOrder": {
+        "unit": "messages",
+        "denominator": 1
+      },
+      "signalByDelay.0.emittedCount": {
+        "unit": "samples",
+        "denominator": 2
+      },
+      "signalByDelay.0.labelledCount": {
+        "unit": "samples",
+        "denominator": 3
+      },
+      "signalByDelay.0.meanSquaredError": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.0.meanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 2
+      },
+      "signalByDelay.0.zeroForecastMeanSquaredError": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.0.zeroForecastMeanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.1.meanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.1.zeroForecastMeanSquaredError.exact": {
+        "unit": "exact rational currency squared",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.imbalance.exact": {
+        "unit": "exact rational imbalance",
+        "denominator": 5
+      },
+      "signalByDelay.1.samples.0.imbalance.exact": {
+        "unit": "exact rational imbalance",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.label": {
+        "unit": "exact rational currency per unit",
+        "denominator": 2
+      },
+      "signalByDelay.0.samples.0.label.midChange.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 3
+      },
+      "signalByDelay.0.samples.0.microprice.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 1
+      },
+      "signalByDelay.0.samples.0.mid.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 1
+      },
+      "signalByDelay.1.samples.0.label.midChange.exact": {
+        "unit": "exact rational currency per unit",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "c5e82a15a04f7c186aacd5595ac174a540667d3dbd5bb056aab3c561be66c4c7",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M66",
+      "algorithmVersion": "l2-replay-exact-clock-1.0.0",
+      "unitlessOutcomes": {
+        "time-given-as-a-number": {
+          "errorCode": "EXACT_CLOCK_STRING",
+          "field": "labelHorizonNs"
+        },
+        "time-with-a-leading-zero": {
+          "errorCode": "EXACT_CLOCK_STRING",
+          "field": "sampleTimesNs"
+        },
+        "sample-after-the-records": {
+          "errorCode": "CLOCK_RANGE",
+          "field": "sampleTimesNs"
+        },
+        "message-after-the-records": {
+          "errorCode": "CLOCK_RANGE",
+          "field": "messages.timestampNs"
+        },
+        "no-end-of-the-records": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "hft_exact_clock"
+        }
+      }
+    }
   }
 ]
