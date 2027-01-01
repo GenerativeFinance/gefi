@@ -278,7 +278,7 @@ test("admits evidence only under the version, engine and dependencies its pinned
   // Old evidence under a new version: the 1.0.0 protocol re-labelled 1.1.0, or a 1.1.0 mapping that omits it.
   ({ root } = copy());
   const relabel = plans.map(p => p.id === "mbo-2026-12-04" ? { ...p, unitBinding: { ...p.unitBinding, algorithmVersion: "mbo-1.1.0" } } : p);
-  await assert.rejects(producerIdentity(protocolOf("GF-M24"), relabel, root), /gfm_declaration_version:GF-M24:mbo-1\.1\.0\.json/);
+  await assert.rejects(producerIdentity(protocolVersions(folder, "GF-M24")[0]!.protocol as never, relabel, root), /gfm_declaration_version:GF-M24:mbo-1\.1\.0\.json/);
   const disclosure = declaration(root, "disclosure-facts-1.1.0.json");
   disclosure.evidence.originalRegistered.replayVersionMapping = ["disclosure-facts-1.0.0"];
   write(root, "disclosure-facts-1.1.0.json", disclosure);
