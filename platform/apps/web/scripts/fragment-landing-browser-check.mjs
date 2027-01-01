@@ -5,6 +5,7 @@
 //   WEB_TEST_URL=http://127.0.0.1:3360 CHROMIUM_EXECUTABLE_PATH=... node scripts/fragment-landing-browser-check.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { answers } from "./page-ready.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3360";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
@@ -30,6 +31,7 @@ try {
       const link = page.getByRole("link", { name, exact: true }).first();
       assert.ok((await link.getAttribute("href")).endsWith(`#${id}`), `${from}: ${name} targets #${id}`);
       // Keyboard activation of the real link, then the target is in view and focused.
+      await answers(page, `a[href$="#${id}"]`);
       await link.focus();
       await page.keyboard.press("Enter");
       await page.waitForURL((url) => url.hash === `#${id}`);

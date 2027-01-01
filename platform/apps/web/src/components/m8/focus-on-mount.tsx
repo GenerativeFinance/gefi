@@ -3,7 +3,7 @@
 // (a selected answer or revision). Key it by the selection so it runs again after each in-page navigation. With
 // `within`, focus that the reader has already moved into that container (before hydration) is left where it is. On a page
 // that was just loaded, focus that the reader has already moved to any control stays there: moving it would also lose the
-// key they are pressing.
+// key they are pressing. In the same way, a page that they have already scrolled stays where it is.
 import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 import { lastControlIsGone } from "./last-control";
 
@@ -16,6 +16,9 @@ export function useCameWithPage() {
 /** The reader is on a control already. */
 export const readerHasFocus = () => document.activeElement !== null && document.activeElement !== document.body;
 
+/** The reader has moved down the page before its code ran. A jump back up would take the page away under a finger or a pointer. */
+export const readerHasScrolled = () => window.scrollY > 0;
+
 export function FocusOnMount({ id, within }: { id: string; within?: string }) {
   const cameWithPage = useCameWithPage();
   useEffect(() => {
@@ -24,7 +27,7 @@ export function FocusOnMount({ id, within }: { id: string; within?: string }) {
     const active = document.activeElement;
     if (active !== target && cameWithPage && readerHasFocus()) return;
     if (within && active && active !== target && document.getElementById(within)?.contains(active)) return;
-    target.scrollIntoView({ block: "start" });
+    if (!cameWithPage || !readerHasScrolled()) target.scrollIntoView({ block: "start" });
     target.focus({ preventScroll: true });
   }, [id, within, cameWithPage]);
   return null;

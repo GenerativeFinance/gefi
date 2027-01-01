@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { answers } from "./page-ready.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-design-system-metrics";
@@ -45,6 +46,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/design-system");
   const field = section.getByLabel("Revenue growth (A-03), % per month");
+  await answers(page, "[data-testid=connected-metrics] input");
   await field.focus();
   await page.keyboard.press("Control+A");
   await page.keyboard.type("3,5");

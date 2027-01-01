@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { answers } from "./page-ready.mjs";
 import "./ts-extension-hook.mjs";
 
 const { INVENTORY } = await import("../src/lib/site/inventory.ts");
@@ -88,7 +89,8 @@ try {
     const page = watch(await browser.newPage({ viewport: { width, height: 900 }, acceptDownloads: true }));
     const asked = [];
     page.on("request", (request) => asked.push(request));
-    await page.goto(`${base}${pathOf(key, where)}#view-${id}`, { waitUntil: "networkidle" });
+    // A public page reads the sign-in state once its code runs. That request is over before the chart is used.
+    await Promise.all([where === "public" && page.waitForResponse(`${base}/api/workspace/access`), page.goto(`${base}${pathOf(key, where)}#view-${id}`, { waitUntil: "networkidle" })]);
     asked.length = 0;
     const figure = page.locator(`[data-view="${id}"]`), chart = figure.locator("[data-chart]"), rows = figure.locator("[data-rows]");
     await page.waitForFunction((name) => document.querySelector(`[data-view="${name}"]`).checkVisibility(), id);
@@ -215,8 +217,8 @@ try {
         assert.deepEqual(await figure.evaluate(crowdedTexts), [], at);
       }
     }
-    // Links to other pages may be prepared by the site. Nothing else is asked for, and nothing is sent.
-    assert.deepEqual(asked.filter((request) => !request.url().startsWith("blob:") && (request.method() !== "GET" || new URL(request.url()).origin !== new URL(base).origin || !/[?&]_rsc=/.test(request.url()))).map((request) => `${request.method()} ${request.url()}`), [], at);
+    // Links to other pages may be prepared by the site: their content and their code. Nothing else is asked for, and nothing is sent.
+    assert.deepEqual(asked.filter((request) => !request.url().startsWith("blob:") && (request.method() !== "GET" || new URL(request.url()).origin !== new URL(base).origin || !/[?&]_rsc=|\/_next\/static\//.test(request.url()))).map((request) => `${request.method()} ${request.url()}`), [], at);
     observations.push({ kind, view: `${key} ${id}`, width });
     await page.close();
   }
@@ -243,6 +245,7 @@ try {
     assert.equal(await list.locator("[aria-current]").innerText(), title);
   }
   await page.reload({ waitUntil: "networkidle" });
+  await page.locator(`[data-view="${views[1].id}"]`).waitFor(); // The address chooses the view once the page's code runs.
   assert.deepEqual(await page.locator("[data-view]:visible").evaluateAll((items) => items.map((item) => item.dataset.view)), [views[1].id]);
   // On a phone the list is a menu that names every outcome.
   await page.setViewportSize({ width: 320, height: 900 });
@@ -274,6 +277,7 @@ try {
     const answer = await page.goto(base + pathOf(key, width === 1440 ? "public" : "workspace"));
     const html = await answer.text();
     assert.deepEqual(others(key).filter((title) => html.includes(title)), [], key);
+    await answers(page, "[data-chart-model] button"); // While it starts, Next.js puts back the address that it read, without a view chosen in between.
     await page.waitForFunction((narrow) => document.querySelector("[data-chart-model]").hasAttribute("data-narrow") === narrow, width === 320);
     for (const { id, form } of committed(key)) {
       const figure = page.locator(`[data-view="${id}"]`), at = `${key} ${id} at ${width}`;

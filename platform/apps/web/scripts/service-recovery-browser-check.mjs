@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
+import { answers } from "./page-ready.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3328";
 const evidence = process.env.WEB_TEST_EVIDENCE;
@@ -31,6 +32,7 @@ try {
       const run = `${stamp}-${status}-${width}-${retryAfter ?? "n"}`;
       await page.goto(`${base}/programme/recovery-check?service=${status}&run=${run}${retryAfter ? `&retryAfter=${retryAfter}` : ""}`);
       await page.locator(`[data-service-check="${status}"]`).waitFor();
+      await answers(page, "textarea[name=note]");
       await page.locator("textarea[name=note]").fill(`${DRAFT} (${status})`);
       writes.length = 0;
     };
