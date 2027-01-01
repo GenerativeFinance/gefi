@@ -2,12 +2,12 @@
 
 A mistake in one of them would reach every model that calls it, and a study of one model need not show it.
 """
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from fractions import Fraction as F
 import math
 import unittest
 
-from gefi_quant import discounting, forecast_common as forecast, glm_fit, grounding, ranking_eval, reference_common as common, strategy_common as strategy
+from gefi_quant import discounting, forecast_common as forecast, glm_fit, grounding, ranking_eval, reference_common as common, sparse_dated_returns as dated, strategy_common as strategy, strategy_outcomes
 from gefi_quant.cash import NumericalError, amount, day, format_money, integer, month, round_even
 
 
@@ -394,6 +394,73 @@ class Grounding(Helpers):
             self.refused(f'NONCANONICAL_{code}', 'canonical', grounding.canonical, value)
         self.assertEqual(grounding.domain_digest('d', 1), grounding.text_digest('gefi/domain/v1/d\x001'))
         self.assertEqual(grounding.text_digest('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')  # the published example of SHA-256
+
+
+class DatedReturns(Helpers):
+    start = date(2023, 1, 1)
+
+    def rates(self, *flows, days=365):
+        return dated.sparse_dated_irrs({self.start + timedelta(days * i): value for i, value in reversed(list(enumerate(flows)))})
+
+    def test_two_rates(self):
+        # The flows of test_every_rate_at_which_the_value_is_zero, one year apart: 10% and 20%.
+        out = self.rates(-100, 230, -132)
+        self.assertEqual((out['status'], out['gridDays'], out['polynomialDegree'], out['signChanges'], out['annualRate'], out['reason']), ('multiple', 365, 2, 2, None, None))
+        for row, rate in zip(out['roots'], (0.1, 0.2)):
+            self.assertAlmostEqual(row['annualRate'], rate, places=12)
+            self.assertAlmostEqual(float(row['logOnePlusAnnualRateApprox']), math.log(1 + rate), places=12)
+            self.assertEqual((row['rateDisplayEncoding'], row['precisionStatus']), ('json_number_and_decimal', 'within_declared_limits'))
+        # Every 73 days is five times a year.
+        for row, rate in zip(self.rates(-100, 230, -132, days=73)['roots'], (1.1**5 - 1, 1.2**5 - 1)):
+            self.assertAlmostEqual(row['annualRate'], rate, places=10)
+
+    def test_one_rate_and_none(self):
+        # The same rate twice is one rate: -100 x (1 - 1.1 x)^2.
+        out = self.rates(-100, 220, -121)
+        self.assertEqual((out['status'], out['exactDistinctRootCount']), ('unique', 1))
+        self.assertAlmostEqual(out['annualRate'], 0.1, places=12)
+        out = self.rates(1, -1, 1)
+        self.assertEqual((out['status'], out['reason'], out['annualRate'], out['roots']), ('none', 'no_finite_real_irr', None, []))
+        self.assertEqual(self.rates(-100, 110)['method'], 'single_sign_change_ACT_365F')
+
+    def test_limits(self):
+        # The number of steps from the first flow to the last counts.
+        self.assertEqual(self.rates(-1, 2, *[0] * 10, -1)['polynomialDegree'], 12)
+        out = self.rates(-1, 2, *[0] * 11, -1)
+        self.assertEqual((out['status'], out['reason'], out['polynomialDegree']), ('unavailable', 'sparse_day_polynomial_degree_limit', 13))
+        for given in ([], {self.start + timedelta(i): 0 for i in range(1002)}):
+            self.refused('DATED_FLOW_LIMIT', 'cashByDate', dated.sparse_dated_irrs, given)
+        for given in ({'2023-01-01': 1}, {self.start: 1.0}, {datetime(2023, 1, 1): 1}):
+            self.refused('DATED_CASH_TYPE', 'cashByDate', dated.sparse_dated_irrs, given)
+
+
+class Covariance(Helpers):
+    def model(self, names='ab', rows=(('0.04', '0.01'), ('0.01', '0.01')), as_of='2024-01-02'):
+        return {'modelId': 'm', 'version': '1', 'asOf': as_of, 'assetIds': list(names), 'covariance': [list(row) for row in rows]}
+
+    def check(self, model, names='ab'):
+        return strategy_outcomes._covariance(model, list(names), date(2024, 1, 2), 'x')
+
+    def test_covariances_by_name(self):
+        out = self.check(self.model('ba', (('0.04', '-0.01'), ('-0.01', '0.01'))))
+        self.assertEqual(out, {('b', 'b'): F(1, 25), ('b', 'a'): F(-1, 100), ('a', 'b'): F(-1, 100), ('a', 'a'): F(1, 100)})
+        # Two assets that always move together are allowed: 0.04 x 0.01 = 0.02 x 0.02.
+        self.check(self.model(rows=(('0.04', '0.02'), ('0.02', '0.01'))))
+        names = 'abcdefghij'
+        self.assertEqual(len(self.check(self.model(names, [['1' if i == j else '0' for j in range(10)] for i in range(10)]), names)), 100)
+        self.check(self.model('a', [['0']]), 'a')
+
+    def test_refusals(self):
+        for model, names, code, field in (
+                (self.model(as_of='2024-01-03'), 'ab', 'LOOK_AHEAD', 'asOf'), (self.model(names=''), 'ab', 'ASSET_LIMIT', 'assetIds'), (self.model(names='abcdefghijk'), 'ab', 'ASSET_LIMIT', 'assetIds'),
+                ({**self.model(), 'assetIds': ('a', 'b')}, 'ab', 'ASSET_LIMIT', 'assetIds'), (self.model(names='aa'), 'ab', 'DUPLICATE_ASSET', 'assetIds'), (self.model(names='ac'), 'ab', 'UNKNOWN_ASSET', 'assetIds'),
+                (self.model(names='a'), 'ab', 'MISSING_ASSET', 'assetIds'), (self.model(rows=[['1', '0']]), 'ab', 'COVARIANCE_DIMENSION', 'covariance'), (self.model(rows=[['1', '0'], ['0']]), 'ab', 'COVARIANCE_DIMENSION', 'covariance'),
+                ({**self.model(), 'covariance': (['1', '0'], ['0', '1'])}, 'ab', 'COVARIANCE_DIMENSION', 'covariance'), ({**self.model(), 'covariance': [['1', '0'], ('0', '1')]}, 'ab', 'COVARIANCE_DIMENSION', 'covariance'),
+                (self.model(rows=[['-1', '0'], ['0', '1']]), 'ab', 'COVARIANCE_NOT_PSD', 'covariance'), (self.model(rows=[['0.04', '0.03'], ['0.03', '0.01']]), 'ab', 'COVARIANCE_NOT_PSD', 'covariance'),
+                # Only one of the three pairs differs, and only the three assets together are impossible.
+                (self.model('abc', [['1', '0', '0'], ['0', '1', '0.1'], ['0', '0', '1']]), 'abc', 'COVARIANCE_ASYMMETRIC', 'covariance'),
+                (self.model('abc', [['1', '0.9', '0.9'], ['0.9', '1', '0'], ['0.9', '0', '1']]), 'abc', 'COVARIANCE_NOT_PSD', 'covariance')):
+            self.refused(code, f'x.{field}', self.check, model, names)
 
 
 if __name__ == '__main__':
