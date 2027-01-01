@@ -13795,5 +13795,197 @@
         }
       }
     }
+  },
+  {
+    "id": "defi-protocol-risk-120-2026-12-29",
+    "modelDefinitionId": "model-defi-protocol-risk-scorer",
+    "producer": "gefi_quant.defi_protocol_risk_120.defi_protocol_risk",
+    "fixtureSha256": "0987b1705b023baf4cae48db180e7af5e0e593dfa2b0301c8fae88d8ee40bc0c",
+    "protocolDigest": "5b54411b8bce7c3d533fd0470fad51af5146f400d6062c73339f3e1766bd0b70",
+    "population": [
+      "a_gap_in_the_history",
+      "a_position_given_twice",
+      "all_audited_code_is_gone",
+      "an_old_assessment",
+      "an_old_cause_that_was_never_fixed",
+      "bad_debt_and_concentration",
+      "changed_and_not_covered",
+      "incidents_with_a_fixed_cause",
+      "most_evidence_is_missing",
+      "no_single_order_on_one_day",
+      "nothing_after_the_date_counts",
+      "nothing_wrong",
+      "one_of_two_audited_contracts_changed",
+      "one_signature_is_enough",
+      "proof_required_blocked",
+      "two_upgrades_on_one_day"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "composite.score0To100": {
+        "unit": "exact points from 0 to 100",
+        "denominator": 8
+      },
+      "composite.score0To100Posted": {
+        "unit": "points from 0 to 100",
+        "denominator": 2
+      },
+      "composite.tier": {
+        "unit": "risk tier",
+        "denominator": 7
+      },
+      "dimensions.dependencies.tier": {
+        "unit": "risk tier",
+        "denominator": 1
+      },
+      "dimensions.economic.tier": {
+        "unit": "risk tier",
+        "denominator": 1
+      },
+      "dimensions.governance.tier": {
+        "unit": "risk tier",
+        "denominator": 1
+      },
+      "dimensions.incidents.tier": {
+        "unit": "risk tier",
+        "denominator": 2
+      },
+      "dimensions.smart_contract.knownFindingTier": {
+        "unit": "risk tier",
+        "denominator": 3
+      },
+      "dimensions.smart_contract.tier": {
+        "unit": "risk tier",
+        "denominator": 4
+      },
+      "composite.tierMeaning": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "dimensions.smart_contract.assessments.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "dimensions.dependencies.hhi": {
+        "unit": "exact rational share",
+        "denominator": 2
+      },
+      "dimensions.economic.worstBadDebtShareOfTvl": {
+        "unit": "exact rational share",
+        "denominator": 1
+      },
+      "dimensions.smart_contract.assessmentCoverage": {
+        "unit": "exact rational share",
+        "denominator": 1
+      },
+      "dimensions.dependencies.largestDependencies": {
+        "unit": "named list",
+        "denominator": 1
+      },
+      "dimensions.economic.scenarios.0.liquidatablePositions": {
+        "unit": "named list",
+        "denominator": 2
+      },
+      "dimensions.incidents.countedIncidents": {
+        "unit": "named list",
+        "denominator": 2
+      },
+      "dimensions.smart_contract.assessments.0.changedAddresses": {
+        "unit": "named list",
+        "denominator": 1
+      },
+      "dimensions.smart_contract.uncoveredAddresses": {
+        "unit": "named list",
+        "denominator": 1
+      },
+      "ignoredLaterRecords": {
+        "unit": "named list",
+        "denominator": 1
+      },
+      "sourceCoverage.resolvedWeightShare": {
+        "unit": "named list",
+        "denominator": 1
+      },
+      "timeline": {
+        "unit": "named list",
+        "denominator": 1
+      },
+      "unresolvedDimensions": {
+        "unit": "named list",
+        "denominator": 1
+      },
+      "dimensions.economic.scenarios.0.badDebtMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "dimensions.economic.scenarios.1.badDebtMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "timeline.1.netLossMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "dimensions.governance.multisig": {
+        "unit": "signatures needed and signers",
+        "denominator": 1
+      },
+      "dimensions.smart_contract.assessments.0.ageDays": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "dimensions.smart_contract.assessments.0.findingsCount": {
+        "unit": "whether the findings count",
+        "denominator": 1
+      },
+      "dimensions.smart_contract.assessments.1.findingsCount": {
+        "unit": "whether the findings count",
+        "denominator": 1
+      },
+      "sourceCoverage.resolvedDimensions": {
+        "unit": "dimensions",
+        "denominator": 1
+      },
+      "timeline.0.toCodeHash": {
+        "unit": "code hash",
+        "denominator": 1
+      },
+      "timeline.1.toCodeHash": {
+        "unit": "code hash",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3f5d3f9d85b23c6c39f96385a6274b8b8e5215af086073abd0ae89b8d0330bb7",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M87",
+      "algorithmVersion": "defi-protocol-risk-1.2.0",
+      "unitlessOutcomes": {
+        "no_single_order_on_one_day": {
+          "errorCode": "AMBIGUOUS_UPGRADE_ORDER",
+          "field": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        },
+        "a_gap_in_the_history": {
+          "errorCode": "UPGRADE_HISTORY_MISMATCH",
+          "field": "upgrades"
+        },
+        "a_position_given_twice": {
+          "errorCode": "DUPLICATE_ID",
+          "field": "stress.positions.positionId"
+        }
+      }
+    }
   }
 ]

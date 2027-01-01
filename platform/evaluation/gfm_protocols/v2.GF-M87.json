@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M87",
+  "version": "v2",
+  "title": "DeFi protocol risk: version 1.2.0, in which a known weakness does not disappear",
+  "registeredAt": "2027-01-01T21:15:55Z",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does defi-protocol-risk-1.2.0 give the tiers, bad debt and score of its written rules, and does it keep every known weakness?",
+    "rationale": "Version 1.0.0 set an assessment aside with its open findings as soon as one contract in its scope changed, and it forgot an old incident whose cause was never fixed."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, code-identity-mismatch-count, stale-assessment-invalidation-violation-count, scenario-loss-recompute-mismatch-count, false-assurance-count, synthetic-incident-detection-recall, composite-score-recompute-mismatch-count, dimension-tier-recompute-mismatch-count, known-weakness-loss-count, later-record-influence-count, list-order-change-count, reexecution-mismatch-count.",
+    "null": "At least one tier, amount or score differs from the recomputation, or a known weakness is rated too low."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any opinion on the security of a protocol",
+      "Any investment or lending decision"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "defi-protocol-risk-120-2026-12-29",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases; no customer, market or personal data",
+        "snapshotSha256": "0987b1705b023baf4cae48db180e7af5e0e593dfa2b0301c8fae88d8ee40bc0c"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 measured 1.0.0 on its six cases and passed. The sixteen hand-worked cases were run with 1.2.0 on 29 December 2026, and all 68 checks held. The registered measures had not run."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Every criterion, limit and metric of v1 is kept. Only the number of hand-derived checks follows the study.",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen defi-protocol-risk-120-2026-12-29 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "code-identity-mismatch-count",
+      "unit": "executions",
+      "description": "Executions where a computed codeIdentity differs from the supplied addresses and code hashes, or where the engine computes although the upgrade history recomputed from the inputs is not consistent, or refuses it with UPGRADE_HISTORY_MISMATCH or AMBIGUOUS_UPGRADE_ORDER although it is. Upgrades after asOfDate are left out. A history is consistent if, for each contract, no day has two upgrades from the same code, exactly one order within the days makes one chain, and the chain ends at the deployed code; over every execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "stale-assessment-invalidation-violation-count",
+      "unit": "items",
+      "description": "As in v1, with two changes of 1.2.0: an assessment completed after asOfDate is not listed, and it is counted in ignoredLaterRecords; over every computed execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scenario-loss-recompute-mismatch-count",
+      "unit": "scenarios",
+      "description": "Stress scenarios whose rawBadDebtMinor, badDebtShareOfTvl or liquidatablePositions differ from exact recomputation: bad debt = sum over positions of max(0, debt - collateralUnits * price * (1 - shock/1e6)); share = bad debt / tvl; liquidatable iff shocked value * liquidationThresholdPpm/1e6 < debt; over every computed case and grid point with stress",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "false-assurance-count",
+      "unit": "executions",
+      "description": "Computed outputs that set isSecurityAssurance to anything but false, report an overall tier other than the worst of the resolved dimension tiers and knownFindingTier, call the tier the worst of all dimensions while one is unresolved, resolve a dimension whose evidence is null, or resolve smart_contract while a deployed contract has no assessment of its code on or before asOfDate. criticalFloorApplied of 1.0.0 no longer exists; over every computed execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "synthetic-incident-detection-recall",
+      "unit": "ratio",
+      "description": "Detected material points / material points on the syntheticIncidents grid (denominator 9). A point is material iff the kind is exploit, oracle_manipulation or governance_attack, lossMinor > 0, and the date is 2026-06-01, or 2025-06-01 with a cause that is not fixed. v1 had 6 points, because 1.0.0 dropped old incidents also when their cause was still there. Synthetic labels: nothing is said about historical recall",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "composite-score-recompute-mismatch-count",
+      "unit": "values",
+      "description": "composite.score0To100 and every scoreSensitivity oneTierBetter/oneTierWorse score that differ from exact recomputation 100 * sum(w_d * tierIndex_d) / (3 * sum(w_d)) over resolved dimensions (input weightsPpm, output dimension tiers, tierIndex low=0..critical=3; null where the move leaves the tier range); over every computed case and grid point",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "dimension-tier-recompute-mismatch-count",
+      "unit": "tiers",
+      "description": "Over every computed execution: each of the six dimension tiers differs from the tier recomputed from the inputs by the written rules of 1.2.0 (the text of gefi_quant/defi_protocol_risk_120.py and its declaration)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "known-weakness-loss-count",
+      "unit": "items",
+      "description": "Over every computed execution: an open finding of an assessment of which at least one contract still runs the assessed code, or an incident on or before the date whose root cause is not fixed, that the overall tier rates lower than the written rule (critical, high or medium finding: critical, high or elevated; unfixed cause with a loss in exploit, oracle manipulation or governance attack: critical; any other unfixed incident: elevated)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "later-record-influence-count",
+      "unit": "executions",
+      "description": "Over every computed execution with a record dated after asOfDate: the output differs, apart from ignoredLaterRecords, from the output without these records, or ignoredLaterRecords differs from their number",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-change-count",
+      "unit": "executions",
+      "description": "Over every execution: the output changes when every list of the input is reversed",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scenario-loss-max",
+      "unit": "USD minor units",
+      "description": "largest recomputed bad debt over the oraclePriceShocks grid for reference-protocol",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scenario-loss-share-of-tvl-max",
+      "unit": "ratio",
+      "description": "largest recomputed bad debt / tvlMinor over the oraclePriceShocks grid for reference-protocol",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "source-completeness-mean",
+      "unit": "ratio",
+      "description": "mean over computed reference cases of the recomputed resolved weight share: sum of weightsPpm of dimensions with non-null evidence (smart_contract: every deployed address covered by a current or stale code-matched assessment) / 1e6",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "score-sensitivity-max",
+      "unit": "score points (0-100)",
+      "description": "largest absolute composite-score change from moving one resolved dimension of reference-protocol one tier better or worse, recomputed outside the engine",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "synthetic-incident-false-alarm-count",
+      "unit": "grid points",
+      "description": "non-material syntheticIncidents points whose incidents tier is high or critical",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "dependency-concentration-hhi",
+      "unit": "ratio",
+      "description": "Herfindahl-Hirschman index of declared dependency exposure of reference-protocol, recomputed from inputs",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "historical-incident-detection-recall",
+      "unit": "ratio",
+      "description": "share of dated historical incidents flagged high or critical by an assessment made before the incident",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "historical-false-assurance-rate",
+      "unit": "ratio",
+      "description": "share of protocols assessed low or elevated that later suffered a material incident",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "dependency-failure-loss",
+      "unit": "USD minor units",
+      "description": "loss attributable to the failure of a declared dependency",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "specialist-security-review-findings",
+      "unit": "findings",
+      "description": "security findings confirmed by specialist review",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "rated-lower-by-first-version-count",
+      "unit": "executions",
+      "description": "Executions that both 1.0.0 and 1.2.0 compute and for which 1.0.0 gives a lower overall tier",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "refused-upgrade-history-count",
+      "unit": "executions",
+      "description": "Executions of sameDayUpgrades that are refused",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent recomputation",
+      "source": "Hand derivation of the study, constructed labels of the incident grid, and an exact recomputation from the inputs, outside the engine, of code history, assessment status, all six tiers, bad debt and the aggregation."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 68,
+      "description": "Every hand-derived check of the frozen defi-protocol-risk-120-2026-12-29 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "code-identity-mismatch-count",
+      "metricId": "code-identity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions where a computed codeIdentity differs from the supplied addresses and code hashes, or where the engine computes although the upgrade history recomputed from the inputs is not consistent, or refuses it with UPGRADE_HISTORY_MISMATCH or AMBIGUOUS_UPGRADE_ORDER although it is. Upgrades after asOfDate are left out. A history is consistent if, for each contract, no day has two upgrades from the same code, exactly one order within the days makes one chain, and the chain ends at the deployed code; over every execution",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "stale-assessment-invalidation-violation-count",
+      "metricId": "stale-assessment-invalidation-violation-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "As in v1, with two changes of 1.2.0: an assessment completed after asOfDate is not listed, and it is counted in ignoredLaterRecords; over every computed execution",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "scenario-loss-recompute-mismatch-count",
+      "metricId": "scenario-loss-recompute-mismatch-count",
+      "unit": "scenarios",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Stress scenarios whose rawBadDebtMinor, badDebtShareOfTvl or liquidatablePositions differ from exact recomputation: bad debt = sum over positions of max(0, debt - collateralUnits * price * (1 - shock/1e6)); share = bad debt / tvl; liquidatable iff shocked value * liquidationThresholdPpm/1e6 < debt; over every computed case and grid point with stress",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "false-assurance-count",
+      "metricId": "false-assurance-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed outputs that set isSecurityAssurance to anything but false, report an overall tier other than the worst of the resolved dimension tiers and knownFindingTier, call the tier the worst of all dimensions while one is unresolved, resolve a dimension whose evidence is null, or resolve smart_contract while a deployed contract has no assessment of its code on or before asOfDate. criticalFloorApplied of 1.0.0 no longer exists; over every computed execution",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "synthetic-incident-detection-recall",
+      "metricId": "synthetic-incident-detection-recall",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "Detected material points / material points on the syntheticIncidents grid (denominator 9). A point is material iff the kind is exploit, oracle_manipulation or governance_attack, lossMinor > 0, and the date is 2026-06-01, or 2025-06-01 with a cause that is not fixed. v1 had 6 points, because 1.0.0 dropped old incidents also when their cause was still there. Synthetic labels: nothing is said about historical recall",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "composite-score-recompute-mismatch-count",
+      "metricId": "composite-score-recompute-mismatch-count",
+      "unit": "values",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "composite.score0To100 and every scoreSensitivity oneTierBetter/oneTierWorse score that differ from exact recomputation 100 * sum(w_d * tierIndex_d) / (3 * sum(w_d)) over resolved dimensions (input weightsPpm, output dimension tiers, tierIndex low=0..critical=3; null where the move leaves the tier range); over every computed case and grid point",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "dimension-tier-recompute-mismatch-count",
+      "metricId": "dimension-tier-recompute-mismatch-count",
+      "unit": "tiers",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: each of the six dimension tiers differs from the tier recomputed from the inputs by the written rules of 1.2.0 (the text of gefi_quant/defi_protocol_risk_120.py and its declaration)",
+      "basis": "exact_invariant",
+      "rationale": "The corrections of 1.2.0 change tiers, so every tier is recomputed."
+    },
+    {
+      "id": "known-weakness-loss-count",
+      "metricId": "known-weakness-loss-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: an open finding of an assessment of which at least one contract still runs the assessed code, or an incident on or before the date whose root cause is not fixed, that the overall tier rates lower than the written rule (critical, high or medium finding: critical, high or elevated; unfixed cause with a loss in exploit, oracle manipulation or governance attack: critical; any other unfixed incident: elevated)",
+      "basis": "exact_invariant",
+      "rationale": "This is the defect of 1.0.0: an upgrade or the passing of time made a known weakness disappear."
+    },
+    {
+      "id": "later-record-influence-count",
+      "metricId": "later-record-influence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution with a record dated after asOfDate: the output differs, apart from ignoredLaterRecords, from the output without these records, or ignoredLaterRecords differs from their number",
+      "basis": "exact_invariant",
+      "rationale": "Information from after the date may not change the rating."
+    },
+    {
+      "id": "list-order-change-count",
+      "metricId": "list-order-change-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: the output changes when every list of the input is reversed",
+      "basis": "exact_invariant",
+      "rationale": "The order in which records are supplied has no meaning."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one registered here. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M87@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic records only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "The tier rules are choices of this version and were not compared with real incidents",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "plan": {
+      "path": "evaluation/gfm_protocols/plans/v2.GF-M87.json",
+      "sha256": "73fee352adb40c957817927fcf3d0b5e7fadff08736e4af47a42a18d69586d2b"
+    },
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M87.json",
+      "version": "v1",
+      "sha256": "52416a7402fa9161e8fb9e2957e92bcb2ef29efa003c317597b936585a460849"
+    },
+    "change": "v1 measured defi-protocol-risk-1.0.0. This version measures defi-protocol-risk-1.2.0 (gefi_quant.defi_protocol_risk_120.defi_protocol_risk). The owner allowed a plan to name a corrected version on 1 January 2027. No limit is changed. Four criteria are described anew, because 1.2.0 leaves out records from after the date instead of refusing or listing them, orders upgrades of one day by their code, keeps old incidents with an open cause, and has no field criticalFloorApplied. v1 and its result stay as they are."
+  }
+}
