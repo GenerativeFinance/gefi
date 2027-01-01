@@ -67,11 +67,13 @@ def measure(protocol, spec, run, observed):
         data['vestingSchedule'] = [{'vestDate': day, 'awardPpm': part} for day, part in (('2026-12-31', share), ('2027-06-30', WHOLE - share)) if part]
         return execute(data)
 
-    kept = gfm.gf_m24(protocol, spec, with_share, observed)
-    dates = grid['vestingDates']
+    dates, more = grid['vestingDates'], {}
     for first, second in permutations(dates['dates'], 2):
         for part in dates['firstAwardPpm']:
-            execute({**copy.deepcopy(base), 'vestingSchedule': [{'vestDate': first, 'awardPpm': part}, {'vestDate': second, 'awardPpm': WHOLE - part}]})
+            more[f'grid-point-{len(more)}'] = {**copy.deepcopy(base), 'vestingSchedule': [{'vestDate': first, 'awardPpm': part}, {'vestDate': second, 'awardPpm': WHOLE - part}]}
+    # The criteria of v1 hold for the new grid points too, so its code gets them as further cases.
+    further = {**spec, 'cases': [*spec['cases'], *({'id': name, 'input': data} for name, data in more.items())]}
+    kept = gfm.gf_m24(protocol, further, with_share, {**observed, **{name: execute(data) for name, data in more.items()}})
     answered = [(data, out) for data, out in points if 'vestedPpm' in out]
     computed = [(data, out) for data, out in answered if out['computationStatus'] == 'computed']
     return [*kept,

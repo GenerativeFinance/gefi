@@ -370,7 +370,7 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if (result.signalByDelay.every(row => row.emittedCount === 0)) return { status: "inconclusive", reason: "no_sample_has_a_reliable_book" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  if (versionId === "calendar-spread-1_2_0") {
+  if (versionId === "calendar-spread-1_3_0") {
     const refusal = proofRefusal.safeParse(output);
     if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
     const result = calendarResult.parse(output), request = calendarRequest.parse(input), { priceFreshness } = result;

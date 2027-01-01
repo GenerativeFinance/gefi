@@ -1,0 +1,438 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M63",
+  "version": "v3",
+  "title": "Calendar spreads: version 1.3.0 with exact sensitivities",
+  "registeredAt": "2027-01-01T21:41:20Z",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does calendar-spread-1.3.0 give the exact delta and vega at every volatility of the grid, and everything else as 1.2.0 does?",
+    "rationale": "Version 1.2.0 failed v2 of this experiment: its sensitivity to volatility came from a difference of two prices and was off by more than the limit at a low volatility."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, futures-exact-mismatch-count, futures-carry-mismatch-count, roll-schedule-mismatch-count, option-valuation-mismatch-count, option-sensitivity-mismatch-count, put-call-parity-violation-count, carry-monotonicity-violation-count, parallel-shift-pnl-violation-count, position-homogeneity-violation-count, controlled-refusal-mismatch-count, price-age-mismatch-count, price-age-changed-amount-count, variance-order-mismatch-count, calendar-arbitrage-count, earlier-version-difference-count, reexecution-mismatch-count.",
+    "null": "At least one sensitivity still misses the limit, or another field changed."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any trading or hedging decision",
+      "Evidence of a gain in a real market"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "calendar-spread-130-2027-01-01",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed contract terms, prices and carry assumptions; no licensed market, customer or personal data",
+        "snapshotSha256": "f5fd2bf1bebc66ca29e98b51d8ea8c3c791c3d89fab2c415239971989e2af9c0"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 measured 1.0.1 and passed. v2 measured 1.2.0 and failed option-sensitivity-mismatch-count at 3 of 290 values; every other criterion passed. That result was known when 1.3.0 was written and when this plan was registered, and the low volatilities were added to the grid because of it. The hand-worked cases were run once with 1.3.0 before registration, and all 68 checks held. The registered measures had not run on 1.3.0."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic calendar-spread valuation from supplied carry and volatility assumptions: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Every criterion, limit and metric of v2 is kept. Only the number of hand-derived checks follows the study.",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen calendar-spread-130-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "futures-exact-mismatch-count",
+      "unit": "fields",
+      "description": "Over every computed futures execution: spreadPerUnit, spreadUnits, positionValue, contracts, carry.netCarryRate, carry.seasonalAdjustmentSpread and each scenario's pnl and spreadChangePerUnit, compared as exact rationals with the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "futures-carry-mismatch-count",
+      "unit": "fields",
+      "description": "Over every computed futures execution: fairNearPrice, fairFarPrice, fairSpreadPerUnit, observedMinusFairSpreadPerUnit, impliedCarryRateBetweenExpiries, spotDeltaCurrencyPerSpotUnit and carryRateDeltaCurrencyPerUnitRate differing from the closed-form recomputation by more than 1e-12 x max(1, |expected|)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "roll-schedule-mismatch-count",
+      "unit": "executions",
+      "description": "Computed executions whose rollSchedule rollDate, anchor, status or daysUntilRoll differ from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "option-valuation-mismatch-count",
+      "unit": "fields",
+      "description": "Over every computed option execution: modelLegValuesPerUnit near and far, modelPositionValue, observedMinusModelPositionValue, each scenario's pnl and nearExpired, and thetaPerCalendarDay, differing from the independent Black76 revaluation by more than 1e-9 x max(1, |expected|) (nearExpired exactly)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "option-sensitivity-mismatch-count",
+      "unit": "fields",
+      "description": "Over every computed option execution, grid points of every part of the grid included: deltaPerUnitRelativeForward or vegaPerVolPoint differ from the analytic Black76 position delta (sum q m DF F N(d1), put -N(-d1)) or vega (sum q m DF F phi(d1) sqrt(T) / 100) by more than 1e-6 x max(1, |analytic|)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "put-call-parity-violation-count",
+      "unit": "legs",
+      "description": "Per parity strike and leg: call value minus put value differing from DF x (F - K) by more than 1e-9 x max(1, F)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "carry-monotonicity-violation-count",
+      "unit": "grid steps",
+      "description": "Consecutive financingRates grid points at which fairSpreadPerUnit or carryRateDeltaCurrencyPerUnitRate does not strictly increase, or impliedCarryRateBetweenExpiries or spreadPerUnit changes (observed prices are carry-independent)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "parallel-shift-pnl-violation-count",
+      "unit": "scenarios",
+      "description": "Unit-balanced futures executions whose parallel-up or parallel-down scenario pnl is not exactly zero",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "position-homogeneity-violation-count",
+      "unit": "fields",
+      "description": "Per quantityScales value k: positionValue and every scenario pnl not exactly k times the k = 1 value, or spot and carry deltas differing from k times by more than 1e-12 x max(1, |expected|)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "The study's five refusal cases and each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "price-age-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution: priceFreshness and warnings differing from the recomputation, plus priceAges combinations with a price after the valuation date that are not refused with PRICE_AFTER_VALUATION",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "price-age-changed-amount-count",
+      "unit": "executions",
+      "description": "priceAges combinations of which any field other than priceFreshness, warnings, input and configurationSha256 differs from the result with both prices of the valuation date",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "variance-order-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution: varianceOrder differing from the exact recomputation, plus volatilityPairs combinations that are not refused with TOTAL_VARIANCE_FALLS exactly when the forwards are equal and volatility squared times time is smaller for the far option",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "calendar-arbitrage-count",
+      "unit": "executions",
+      "description": "volatilityPairs combinations with equal forwards that give a result although the far option is worth less than the near one in the Black76 of v1 by more than 1e-9, or that are refused although it is worth more by more than 1e-9",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "earlier-version-difference-count",
+      "unit": "executions",
+      "description": "Over every execution: the output differs from that of calendar-spread-1.2.0 for the same input. Left out of the comparison are modelVersion, and for options sensitivities.deltaPerUnitRelativeForward, sensitivities.vegaPerVolPoint and sensitivities.method",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-observed-minus-fair-spread",
+      "unit": "price per underlying unit",
+      "description": "observedMinusFairSpreadPerUnit of futures-carry",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-option-observed-minus-model",
+      "unit": "currency per spread position",
+      "description": "observedMinusModelPositionValue of option-calendar",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "carry-grid-fair-spread-range",
+      "unit": "price per underlying unit",
+      "description": "fairSpreadPerUnit at the largest minus at the smallest financingRates value",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-option-position-vega",
+      "unit": "currency per vol point",
+      "description": "vegaPerVolPoint of option-calendar",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-fair-spread-error",
+      "unit": "price per underlying unit",
+      "description": "unavailable: no permitted futures settlement history with contract rules exists (#85); the population is hand-built synthetic prices and supplied carry assumptions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-roll-pnl",
+      "unit": "currency",
+      "description": "unavailable: no permitted contract history or authorized run path (#82) to realise rolls; scenario P&L is deterministic revaluation under supplied shocks",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "out-of-sample-spread-stability",
+      "unit": "ratio",
+      "description": "unavailable: no preregistered market study or holdout exists; nothing is fitted, so there is no out-of-sample claim",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "stale-price-result-count",
+      "unit": "executions",
+      "description": "Results marked stale, over all executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "falling-variance-refusal-count",
+      "unit": "executions",
+      "description": "volatilityPairs combinations refused with TOTAL_VARIANCE_FALLS: what 1.0.1 would have valued",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "earlier-version-sensitivity-gap-max",
+      "unit": "ratio",
+      "description": "Largest difference between a delta or vega of 1.2.0 and the exact one, as a share of max(1, |exact|), over every computed option execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational and closed-form recomputation",
+      "source": "The recomputation of v1. The age of a price is counted again with a day number worked out from year, month and day. Variances are compared as exact rationals, and apart from that the two options are priced with the Black76 of v1 to see whether the longer one is worth less."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 68,
+      "description": "Every hand-derived check of the frozen calendar-spread-130-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "futures-exact-mismatch-count",
+      "metricId": "futures-exact-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed futures execution: spreadPerUnit, spreadUnits, positionValue, contracts, carry.netCarryRate, carry.seasonalAdjustmentSpread and each scenario's pnl and spreadChangePerUnit, compared as exact rationals with the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "futures-carry-mismatch-count",
+      "metricId": "futures-carry-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed futures execution: fairNearPrice, fairFarPrice, fairSpreadPerUnit, observedMinusFairSpreadPerUnit, impliedCarryRateBetweenExpiries, spotDeltaCurrencyPerSpotUnit and carryRateDeltaCurrencyPerUnitRate differing from the closed-form recomputation by more than 1e-12 x max(1, |expected|)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "roll-schedule-mismatch-count",
+      "metricId": "roll-schedule-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose rollSchedule rollDate, anchor, status or daysUntilRoll differ from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "option-valuation-mismatch-count",
+      "metricId": "option-valuation-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed option execution: modelLegValuesPerUnit near and far, modelPositionValue, observedMinusModelPositionValue, each scenario's pnl and nearExpired, and thetaPerCalendarDay, differing from the independent Black76 revaluation by more than 1e-9 x max(1, |expected|) (nearExpired exactly)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "option-sensitivity-mismatch-count",
+      "metricId": "option-sensitivity-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed option execution, grid points of every part of the grid included: deltaPerUnitRelativeForward or vegaPerVolPoint differ from the analytic Black76 position delta (sum q m DF F N(d1), put -N(-d1)) or vega (sum q m DF F phi(d1) sqrt(T) / 100) by more than 1e-6 x max(1, |analytic|)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "put-call-parity-violation-count",
+      "metricId": "put-call-parity-violation-count",
+      "unit": "legs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per parity strike and leg: call value minus put value differing from DF x (F - K) by more than 1e-9 x max(1, F)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "carry-monotonicity-violation-count",
+      "metricId": "carry-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Consecutive financingRates grid points at which fairSpreadPerUnit or carryRateDeltaCurrencyPerUnitRate does not strictly increase, or impliedCarryRateBetweenExpiries or spreadPerUnit changes (observed prices are carry-independent)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "parallel-shift-pnl-violation-count",
+      "metricId": "parallel-shift-pnl-violation-count",
+      "unit": "scenarios",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Unit-balanced futures executions whose parallel-up or parallel-down scenario pnl is not exactly zero",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "position-homogeneity-violation-count",
+      "metricId": "position-homogeneity-violation-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per quantityScales value k: positionValue and every scenario pnl not exactly k times the k = 1 value, or spot and carry deltas differing from k times by more than 1e-12 x max(1, |expected|)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "The study's five refusal cases and each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "price-age-mismatch-count",
+      "metricId": "price-age-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: priceFreshness and warnings differing from the recomputation, plus priceAges combinations with a price after the valuation date that are not refused with PRICE_AFTER_VALUATION",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "price-age-changed-amount-count",
+      "metricId": "price-age-changed-amount-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "priceAges combinations of which any field other than priceFreshness, warnings, input and configurationSha256 differs from the result with both prices of the valuation date",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "variance-order-mismatch-count",
+      "metricId": "variance-order-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: varianceOrder differing from the exact recomputation, plus volatilityPairs combinations that are not refused with TOTAL_VARIANCE_FALLS exactly when the forwards are equal and volatility squared times time is smaller for the far option",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "calendar-arbitrage-count",
+      "metricId": "calendar-arbitrage-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "volatilityPairs combinations with equal forwards that give a result although the far option is worth less than the near one in the Black76 of v1 by more than 1e-9, or that are refused although it is worth more by more than 1e-9",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    },
+    {
+      "id": "earlier-version-difference-count",
+      "metricId": "earlier-version-difference-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: the output differs from that of calendar-spread-1.2.0 for the same input. Left out of the comparison are modelVersion, and for options sensitivities.deltaPerUnitRelativeForward, sensitivities.vegaPerVolPoint and sensitivities.method",
+      "basis": "exact_invariant",
+      "rationale": "1.3.0 may change the two sensitivities and nothing else."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v2, unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one registered here. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M63@v3",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic contracts only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "The dates of the prices are supplied, and the age of the carry, forward, discount and volatility assumptions is not known",
+    "The variance rule covers two options with equal strikes and equal forwards only",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v2.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "plan": {
+      "path": "evaluation/gfm_protocols/plans/v3.GF-M63.json",
+      "sha256": "c12f044721d1b95b991ef76cdd5285f8fb62b57bf143ed22f53aed12c93c59fa"
+    },
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/v2.GF-M63.json",
+      "version": "v2",
+      "sha256": "ddc768fe971d18ca9d4617810b393c3e62cd0358fd48d8431ac7a5c2695b7024"
+    },
+    "change": "v2 measured calendar-spread-1.2.0 and failed. This version measures calendar-spread-1.3.0 (gefi_quant.calendar_spread_130.calendar_spread), which takes delta and vega from the formula. Every criterion and limit is kept. The text of option-sensitivity-mismatch-count no longer says central-difference, and says that it covers the whole grid. The owner allowed a plan to name a corrected version on 1 January 2027. v1, v2 and their results stay as they are."
+  }
+}

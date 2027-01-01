@@ -10,13 +10,14 @@ import gfm_experiments as gfm
 import gfm_protocol_versions as versions
 
 REVISED = ('GF-M65', 'GF-M66', 'GF-M88', 'GF-M90', 'GF-M92')
-# Each measures a corrected engine, in a plan of its own.
+# The newest version of each measures a corrected engine, in a plan of its own. GF-M66 had a version 2 about version 1's engine.
 CORRECTED = {'GF-M24': ('mbo-1.0.0', 'mbo-1.1.0'),
              'GF-M44': ('renewable-1.0.0', 'renewable-1.1.0'),
              'GF-M62': ('fx-triangular-cycle-1.0.0', 'fx-triangular-cycle-1.1.0'),
-             'GF-M63': ('calendar-spread-1.0.1', 'calendar-spread-1.2.0'),
+             'GF-M63': ('calendar-spread-1.0.1', 'calendar-spread-1.2.0', 'calendar-spread-1.3.0'),
              'GF-M66': ('l2-replay-imbalance-hawkes-1.0.0', 'l2-replay-exact-clock-1.0.0'),
              'GF-M77': ('credit-memo-facts-1.0.0', 'credit-memo-facts-1.1.0')}
+# The newest version that measures what v1 does.
 NEWEST = {**dict.fromkeys(REVISED, 'v2'), 'GF-M88': 'v3'}
 PCG32 = 'pcg32-xsh-rr-64-32-box-muller-v1'
 WALL_CLOCK = 'simulation-runtime'
@@ -30,31 +31,34 @@ def comparable(report):
 
 class ProtocolRevisionTests(unittest.TestCase):
     def test_the_newest_version_is_what_runs_and_measures_exactly_what_v1_does(self):
-        self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], sorted([*REVISED, *CORRECTED]))
+        self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], sorted({*REVISED, *CORRECTED}))
         self.assertEqual(len(gfm.experiments()), 76)
         for experiment in REVISED:
-            first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment)
+            first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment, NEWEST[experiment])
             self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', NEWEST[experiment]), experiment)
             for report, name in ((first, f'{experiment}.json'), (second, f'{NEWEST[experiment]}.{experiment}.json')):
                 self.assertEqual(report['protocolSha256'], gfm.sha256((gfm.PROTOCOLS / name).read_bytes()), name)
             self.assertEqual(comparable(first), comparable(second), experiment)
 
     def test_a_corrected_engine_is_measured_and_the_earlier_result_can_be_run_again(self):
-        recorded = {row['experimentId']: row for row in json.loads((gfm.HERE.parent / 'ci/earlier-experiment-results.json').read_text())['results']}
+        recorded = {}
+        for row in json.loads((gfm.HERE.parent / 'ci/earlier-experiment-results.json').read_text())['results']:
+            recorded.setdefault(row['experimentId'], []).append(row)
         self.assertEqual(sorted(recorded), sorted(CORRECTED))
         for experiment, producers in CORRECTED.items():
-            earlier = recorded[experiment]
-            for version, producer in zip((earlier['protocolVersion'], None), producers):
+            self.assertEqual(len(recorded[experiment]) + 1, len(producers), experiment)
+            for earlier, producer in zip([*recorded[experiment], None], producers):
                 calls, original = [], gfm.Runner.__call__
 
                 def record(run, data, *args, **kwargs):
                     calls.append(original(run, data, *args, **kwargs))
                     return calls[-1]
                 with patch.object(gfm.Runner, '__call__', record):
-                    report = versions.run_experiment(experiment, version)
+                    report = versions.run_experiment(experiment, earlier and earlier['protocolVersion'])
                 self.assertEqual({out['modelVersion'] for out in calls if 'modelVersion' in out}, {producer}, experiment)
-                self.assertEqual(report['status'], 'passed', experiment)
-                if version:
+                if earlier is None:
+                    self.assertEqual(report['status'], 'passed', experiment)
+                else:
                     self.assertEqual((report['experimentVersion'], report['protocolSha256'], report['status'], producer),
                                      tuple(earlier[key] for key in ('protocolVersion', 'protocolSha256', 'status', 'modelVersion')))
 

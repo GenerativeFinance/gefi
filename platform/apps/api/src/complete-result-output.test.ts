@@ -928,10 +928,10 @@ describe("output rule of fx-triangular-cycle-1.1.0 (#174)", () => {
   });
 });
 
-describe("output rule of calendar-spread-1.2.0 (#175)", () => {
-  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/calendar-spread-120-2027-01-01-observed.json", import.meta.url), "utf8"));
+describe("output rule of calendar-spread-1.3.0 (#175)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/calendar-spread-130-2027-01-01-observed.json", import.meta.url), "utf8"));
   const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
-  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("calendar-spread-1_2_0", "calendar-spread-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("calendar-spread-1_3_0", "calendar-spread-1.3.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
   const old = "a-price-one-day-older-than-the-limit", { priceFreshness } = recorded(old).observed;
   const far = (change: Record<string, unknown>) => ({ priceFreshness: { ...priceFreshness, legs: { ...priceFreshness.legs, far: { ...priceFreshness.legs.far, ...change } } } });
 
@@ -947,7 +947,7 @@ describe("output rule of calendar-spread-1.2.0 (#175)", () => {
   });
 
   it.each([
-    ["the earlier version", { modelVersion: "calendar-spread-1.1.0" }],
+    ["the earlier version", { modelVersion: "calendar-spread-1.2.0" }],
     ["another currency", { currency: "EUR" }],
     ["another kind of contract", { contractType: "option" }],
     ["other contracts", { contracts: { near: -2, far: 2 } }],

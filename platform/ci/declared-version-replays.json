@@ -73,6 +73,13 @@
    "test": "evaluation/tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "calendar-spread-1.3.0",
+   "entry": "gefi_quant.calendar_spread_130.calendar_spread",
+   "evidence": "services/quant-engine/tests/reference_studies/calendar-spread-130-2027-01-01-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_calendar_spread_130_declaration.py::CalendarSpread130Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "cap-table-1.0.0",
    "entry": "gefi_quant.cap_table.cap_table",
    "evidence": "services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json",

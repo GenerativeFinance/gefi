@@ -78,7 +78,7 @@ const EXAMPLES = [
   { id: "value-low-vol-1_2_0", experiment: "GF-M69", declaration: "value-low-vol-1.2.0" },
   { id: "credit-memo-facts-1_1_0", experiment: "GF-M77", declaration: "credit-memo-facts-1.1.0" },
   { id: "l2-replay-exact-clock-1_0_0", experiment: "GF-M66", declaration: "l2-replay-exact-clock-1.0.0" },
-  { id: "calendar-spread-1_2_0", experiment: "GF-M63", declaration: "calendar-spread-1.2.0" },
+  { id: "calendar-spread-1_3_0", experiment: "GF-M63", declaration: "calendar-spread-1.3.0" },
   { id: "fx-triangular-cycle-1_1_0", experiment: "GF-M62", declaration: "fx-triangular-cycle-1.1.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
