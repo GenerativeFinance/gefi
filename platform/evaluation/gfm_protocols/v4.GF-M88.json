@@ -3,7 +3,7 @@
   "experimentId": "GF-M88",
   "version": "v4",
   "title": "Random paths: version 1.1.0, with the numbers of the first version and a test of how two indices move together",
-  "registeredAt": "2027-01-01T21:54:03Z",
+  "registeredAt": "2027-01-01T21:57:35Z",
   "registeredBy": "Session 03 (s03)",
   "declaredBeforeExecution": true,
   "researchQuestion": {
@@ -39,7 +39,7 @@
     "priorAccess": {
       "kind": "previously_viewed",
       "designation": "exploratory",
-      "statement": "v1, v2 and v3 ran the first version on its eight cases and the grids of v1, and passed. All 14 cases were run once with 1.1.0 before this registration, and all 54 checks held. Its unit test compared one simulation with the first version. The pairedMovement grid and the measures added here had not run."
+      "statement": "v1, v2 and v3 ran the first version on its eight cases and the grids of v1, and passed. All 14 cases were run once with 1.1.0 before this registration, and all 54 checks held. This text was registered once before, on the same day, with a wrong label: it called every limit an exact invariant, also the one of drift-convention-ratio-error-max, and the closed schema refuses that. The experiment was run under that text, and every criterion passed. Only the labels (basis, rationale and uncertaintyMethod) and this statement differ from it. So the result was known, and this is no new test."
     }
   },
   "split": {
@@ -68,7 +68,7 @@
       "id": "moment-tolerance-violation-count",
       "unit": "tests",
       "description": "sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "drift-convention-ratio-error-max",
@@ -92,7 +92,7 @@
       "id": "paired-movement-violation-count",
       "unit": "tests",
       "description": "pairedMovement grid (15 tests: 5 correlations x 3 seeds): with r the sample correlation of the 600 pairs of log changes between neighbouring levels of the two indices over the five returned paths, and rho the declared correlation, |atanh(r) - atanh(rho)| > 5/sqrt(600 - 3). Under the normal approximation the family-wise false-failure probability is at most 15 x 5.7e-7 = 8.6e-6. An execution that returns an error counts as a violation",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "the standard error 1/sqrt(n - 3) of atanh(r), as the description states; no interval is reported"
     },
     {
       "id": "mean-path-mismatch-count",
@@ -116,49 +116,49 @@
       "id": "mean-standard-error",
       "unit": "index level",
       "description": "meanStandardError reported for base-arithmetic, seed 42, 8192 paths",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "mean-standard-error-ratio",
       "unit": "ratio",
       "description": "reported meanStandardError divided by the closed-form standard error sqrt((E[S^2]-E[S]^2)/n), same execution",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "quantile-standard-error",
       "unit": "index level",
       "description": "batch standardError reported for the 0.5 quantile, base-arithmetic, seed 42, 8192 paths",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "quantile-standard-error-ratio",
       "unit": "ratio",
       "description": "that standardError divided by the asymptotic sqrt(p(1-p)/n)/f(q_p) of the lognormal closed form",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "quantile-error-z-max",
       "unit": "standard errors",
       "description": "max over the sampled grid and the five reported probabilities of |level - q_p| / (sqrt(p(1-p)/n)/f(q_p)) with closed-form q_p and density",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "moment-error-z-max",
       "unit": "standard errors",
       "description": "max |z| of the 36 moment tests",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "convergence-error-z-max",
       "unit": "standard errors",
       "description": "max over the convergence grid of |terminalMean - E[S]| / closed-form standard error",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "convergence-standard-error-slope",
       "unit": "log-log slope",
       "description": "least-squares slope of log(reported meanStandardError) on log(paths) over the convergence grid (theory -0.5)",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
     },
     {
       "id": "simulated-path-count",
@@ -170,7 +170,7 @@
       "id": "simulation-runtime",
       "unit": "seconds",
       "description": "wall-clock perf_counter seconds of the 16384-path convergence execution, measured by the measure around the call",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "none: one wall-clock measurement on one host"
     },
     {
       "id": "failed-sample-count",
@@ -182,7 +182,7 @@
       "id": "market-calibration-error",
       "unit": "ratio",
       "description": "error of simulated against realised distributions",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "none: the metric has no value for this population"
     },
     {
       "id": "archived-replay-mismatch-count",
@@ -194,7 +194,7 @@
       "id": "paired-movement-z-max",
       "unit": "standard errors",
       "description": "Largest |atanh(r) - atanh(rho)| x sqrt(600 - 3) of the 15 tests",
-      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+      "uncertaintyMethod": "the standard error 1/sqrt(n - 3) of atanh(r), as the description states; no interval is reported"
     }
   ],
   "baselines": [
@@ -222,8 +222,8 @@
       "operator": "eq",
       "threshold": 0,
       "description": "zeroVolatility grid: values among every samplePaths level, every meanPath entry and terminalMean whose relative difference from the closed form 100*exp(mu*t) exceeds 1e-9. A priori bound: at most 120 steps x 3 binary64 roundings plus at most 20000 summands, each at most 2^-53 relative, is below 3e-12",
-      "basis": "exact_invariant",
-      "rationale": "The limit of v3, unchanged."
+      "basis": "preregistered_threshold",
+      "rationale": "No level may differ from the closed form by more than 1e-9 relative; the binary64 bound stated in v1 is below 3e-12."
     },
     {
       "id": "moment-tolerance-violation-count",
@@ -232,8 +232,8 @@
       "operator": "eq",
       "threshold": 0,
       "description": "sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5",
-      "basis": "exact_invariant",
-      "rationale": "The limit of v3, unchanged."
+      "basis": "preregistered_threshold",
+      "rationale": "Each moment must lie within 5 closed-form standard errors; v1 bounds the family-wise false-failure probability at 2.1e-5."
     },
     {
       "id": "drift-convention-ratio-error-max",
@@ -242,8 +242,8 @@
       "operator": "lte",
       "threshold": 1e-09,
       "description": "For each drift-convention pair at each seed (same seed and normals), max relative error of terminalMean and of every samplePaths level ratio (log_return_mean / arithmetic_sde_drift) against exp(sigma^2*T/2). Pathwise identity; the same binary64 bound as above (< 3e-12) applies",
-      "basis": "exact_invariant",
-      "rationale": "The limit of v3, unchanged."
+      "basis": "preregistered_threshold",
+      "rationale": "A pathwise identity; 1e-9 exceeds the binary64 bound of 3e-12 stated in v1."
     },
     {
       "id": "covariance-misclassification-count",
@@ -253,7 +253,7 @@
       "threshold": 0,
       "description": "invalidCovariance grid: invalid matrices that do not return errorCode in {CORRELATION_SHAPE, INVALID_CORRELATION, CORRELATION_NOT_PSD} with field correlation, plus valid (PSD, including singular) matrices that do not compute",
       "basis": "exact_invariant",
-      "rationale": "The limit of v3, unchanged."
+      "rationale": "Each matrix is valid or invalid by construction."
     },
     {
       "id": "seed-collision-count",
@@ -263,7 +263,7 @@
       "threshold": 0,
       "description": "pairs of sampled executions of the same variant with different seed or stream whose terminal arrays are identical (a continuous law makes equality an RNG wiring defect)",
       "basis": "exact_invariant",
-      "rationale": "The limit of v3, unchanged."
+      "rationale": "A continuous law gives different paths for different seeds or streams, so equality is a wiring defect."
     },
     {
       "id": "paired-movement-violation-count",
@@ -272,7 +272,7 @@
       "operator": "eq",
       "threshold": 0,
       "description": "pairedMovement grid (15 tests: 5 correlations x 3 seeds): with r the sample correlation of the 600 pairs of log changes between neighbouring levels of the two indices over the five returned paths, and rho the declared correlation, |atanh(r) - atanh(rho)| > 5/sqrt(600 - 3). Under the normal approximation the family-wise false-failure probability is at most 15 x 5.7e-7 = 8.6e-6. An execution that returns an error counts as a violation",
-      "basis": "exact_invariant",
+      "basis": "preregistered_threshold",
       "rationale": "v1 tests each index alone. Two indices that ignore their declared correlation would pass it."
     },
     {
@@ -282,7 +282,7 @@
       "operator": "eq",
       "threshold": 0,
       "description": "Over every computed execution: indices whose last entry of meanPath differs from terminalMean by more than 1e-9 relative. Both are the mean of the same final levels",
-      "basis": "exact_invariant",
+      "basis": "preregistered_threshold",
       "rationale": "The chart of the average path must end at the average that the result states."
     },
     {
@@ -303,7 +303,7 @@
       "threshold": 0,
       "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (repeated-seed replay)",
       "basis": "exact_invariant",
-      "rationale": "The limit of v3, unchanged."
+      "rationale": "The same seed and stream must replay byte-identical canonical JSON and leave the input unchanged."
     }
   ],
   "selection": {
