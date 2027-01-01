@@ -4,7 +4,7 @@ import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "
 import { evaluate, type EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
-import { protocolVersions, sameExecutedProtocol } from "./gfm-protocol-revision.mts";
+import { correctsProducer, protocolVersions, sameExecutedProtocol } from "./gfm-protocol-revision.mts";
 
 /** Registered GF-M catalogue experiments, admitted through the shared #73
  * ExperimentPlan/ExperimentResult contracts. Plans are frozen from the protocols committed
@@ -96,7 +96,8 @@ export function loadProtocols(folder: string) {
   const unregistered = names.filter(name => !known.has(name));
   // A plan is executed only through the closed protocol that pins it.
   const plans = existsSync(join(folder, "plans")) ? readdirSync(join(folder, "plans")).sort() : [];
-  unregistered.push(...plans.filter(name => !("randomness" in (versions.get(name.slice(0, -5))?.[0]!.protocol ?? {}))).map(name => `plans/${name}`));
+  const pinned = new Set([...versions.entries()].flatMap(([id, all]) => [..."randomness" in all[0]!.protocol ? [`${id}.json`] : [], ...all.filter(correctsProducer).map(v => v.file)]));
+  unregistered.push(...plans.filter(name => !pinned.has(name)).map(name => `plans/${name}`));
   if (unregistered.length) throw new Error(`gfm_protocol_unregistered:${unregistered.join(",")}`);
   return REGISTERED_EXPERIMENTS.map(id => {
     const { protocol, bytes, file } = versions.get(id)!.at(-1)!;
@@ -271,7 +272,8 @@ type Declaration = {
  * - a role pinning this protocol (`registered`, `primary`, or the flat form) admits the declaration's own version;
  *   `historical` admits only the older version it names; `originalRegistered` admits only its `replayVersionMapping`.
  *   The pinned protocol file must still have its pinned digest and be the protocol being admitted, or the earlier
- *   version whose population, criteria and producer that protocol executes unchanged (#1835).
+ *   version whose population, criteria and producer that protocol executes unchanged (#1835). A role that pins a protocol
+ *   from before a corrected producer's own plan speaks of the earlier result only, so it does not bind the new evidence.
  * - a declaration for the admitted version pins the engine and every dependency it lists; each must match today's bytes.
  * Modules without a declaration are unchanged. Throws `gfm_declaration_<reason>:<experimentId>:<declaration file>`.
  */
@@ -280,7 +282,13 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
   const folder = join(producerRoot, "declarations");
   let files: string[];
   try { files = readdirSync(folder).filter(f => f.endsWith(".json")).sort(); } catch { return; }
-  const protocolPath = `evaluation/gfm_protocols/${protocol.experimentId}.json`;
+  // The version whose plan is executed: the newest one with a plan of its own, up to the one being admitted.
+  const protocols = join(platformRoot, "evaluation/gfm_protocols");
+  const executedVersion = () => {
+    const all = protocolVersions<Record<string, unknown>>(protocols, protocol.experimentId);
+    return all.slice(0, all.findIndex(v => v.protocol.version === protocol.version) + 1).findLast(correctsProducer) ?? all[0]!;
+  };
+  const protocolPath = `evaluation/gfm_protocols/${protocol.version === "v1" ? `${protocol.experimentId}.json` : executedVersion().file}`;
   const sha = async (relative: string) => bytesDigest(readFileSync(join(platformRoot, relative)));
   for (const file of files) {
     const declared = JSON.parse(readFileSync(join(folder, file), "utf8")) as Declaration;
@@ -307,7 +315,7 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
       if (pinned !== undefined) {
         let bytes: Buffer;
         try { bytes = readFileSync(join(platformRoot, path)); } catch { return fail("protocol"); }
-        if (await bytesDigest(bytes) !== pinned || !sameExecutedProtocol(protocolVersions<Record<string, unknown>>(join(platformRoot, "evaluation/gfm_protocols"), protocol.experimentId)[0]!.protocol, protocol)) fail("protocol");
+        if (await bytesDigest(bytes) !== pinned || !sameExecutedProtocol(executedVersion().protocol, protocol)) fail("protocol");
       }
       if (!versions.includes(version)) fail("version");
     }
