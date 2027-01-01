@@ -2,8 +2,8 @@
  "schema": "gefi-model-example-inventory-v1",
  "about": "One row per declared model version (#1232). Regenerate with `python3 ci/model_example_inventory.py generate` from platform/; `check` compares this file with the tree. 'replayed' means a test module in a counted CI group opened the example and imported the producer module while it ran, and passed when this was generated; 'replayed_outside_counted_groups' the same outside any counted group; 'read_not_replayed' a Python test opened the example without importing the producer; 'named_by_node_test_only' only a Node test names the file (reading, writing or structure checks, not a replay); 'unread' nothing names it; 'no_executable_example' no example names the version. A row's status is its best example's.",
  "totals": {
-  "declarations": 225,
-  "replayed": 212,
+  "declarations": 227,
+  "replayed": 214,
   "no_executable_example": 11,
   "named_by_node_test_only": 2
  },
@@ -92,7 +92,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -473,7 +473,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -585,6 +585,14 @@
         "tests": 2,
         "failed": 0
        }
+      },
+      {
+       "test": "evaluation/tests/test_later_data_in_runnable_models.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
       }
      ],
      "readBy": [
@@ -634,7 +642,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -857,7 +865,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:67",
-     "docs/financial/valuation-api.md:83"
+     "docs/financial/valuation-api.md:87"
     ],
     "learning": [],
     "publication": []
@@ -1534,7 +1542,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -1593,7 +1601,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -2126,7 +2134,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -2286,7 +2294,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -2470,6 +2478,14 @@
         "tests": 4,
         "failed": 0
        }
+      },
+      {
+       "test": "evaluation/tests/test_later_data_in_runnable_models.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
       }
      ],
      "readBy": [
@@ -2645,7 +2661,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -3596,7 +3612,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -3750,6 +3766,14 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 2,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_later_data_in_runnable_models.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
         "failed": 0
        }
       },
@@ -4800,6 +4824,14 @@
         "tests": 6,
         "failed": 0
        }
+      },
+      {
+       "test": "evaluation/tests/test_later_data_in_runnable_models.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
       }
      ],
      "readBy": [
@@ -4971,7 +5003,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:79",
+     "docs/financial/valuation-api.md:83",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -5638,7 +5670,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -5791,7 +5823,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -5928,6 +5960,57 @@
    "reason": null
   },
   {
+   "declaration": "services/quant-engine/declarations/monte-carlo-1.1.0.json",
+   "sha256": "e46be97fdd38b997729ed4b739fe07918ee618e848b2c8c8d8d857e400cc5df4",
+   "version": "monte-carlo-1.1.0",
+   "modelVersionId": "monte-carlo-1_1_0",
+   "producerModule": "gefi_quant.monte_carlo_110",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/monte-carlo-1.1.0-example.json",
+     "sha256": "dd855d75033d6192e48e8709a007ac9e294e237e68c5893ab6b73184b50b539f",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_declared_versions_refuse_or_conform.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 2,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_monte_carlo_110_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [
+      {
+       "test": "services/quant-engine/tests/test_model_boundary_successors.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
    "declaration": "services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
    "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e",
    "version": "monte-carlo-run-1.0.0",
@@ -5957,6 +6040,14 @@
       }
      ],
      "readBy": [
+      {
+       "test": "evaluation/tests/test_monte_carlo_110_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
       {
        "test": "services/quant-engine/tests/test_model_boundary_successors.py",
        "group": "python-quant-engine-tests",
@@ -6239,7 +6330,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -6357,7 +6448,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -6467,7 +6558,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -6813,7 +6904,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -6985,7 +7076,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -7789,7 +7880,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:80",
+     "docs/financial/valuation-api.md:84",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -8005,6 +8096,14 @@
        }
       },
       {
+       "test": "evaluation/tests/test_later_data_in_runnable_models.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      },
+      {
        "test": "evaluation/tests/test_regulatory_change_120_declaration.py",
        "group": "python-evaluation-tests",
        "observed": {
@@ -8189,6 +8288,65 @@
    "reason": null
   },
   {
+   "declaration": "services/quant-engine/declarations/reserving-1.1.0.json",
+   "sha256": "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090",
+   "version": "reserving-1.1.0",
+   "modelVersionId": "reserving-1_1_0",
+   "producerModule": "gefi_quant.reserving_110",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/reserving-1.1.0-example.json",
+     "sha256": "add08cab6c960e44a231cec8054aee9ff088280b5f783f720a1aeda29d26605c",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_declared_versions_refuse_or_conform.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 2,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_later_data_in_runnable_models.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_reserving_110_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [
+      {
+       "test": "services/quant-engine/tests/test_model_boundary_successors.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
    "declaration": "services/quant-engine/declarations/reserving-intervals-1.0.0.json",
    "sha256": "46836b61a4cb9e6e92f667ce645521e2dbe2e33b8beb8c3ea7a3a40abe493f25",
    "version": "reserving-intervals-1.0.0",
@@ -8323,7 +8481,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -8382,7 +8540,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -8899,7 +9057,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:66",
-     "docs/financial/valuation-api.md:82"
+     "docs/financial/valuation-api.md:86"
     ],
     "learning": [],
     "publication": []
@@ -9159,7 +9317,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -9226,7 +9384,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -10471,7 +10629,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -10937,7 +11095,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -11004,7 +11162,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       }
      ],
@@ -11068,7 +11226,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:81"
+     "docs/financial/valuation-api.md:85"
     ],
     "learning": [],
     "publication": []
@@ -11474,7 +11632,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
@@ -11891,7 +12049,7 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 7,
-        "failed": 1
+        "failed": 0
        }
       },
       {
