@@ -7,7 +7,7 @@ from fractions import Fraction as F
 import math
 import unittest
 
-from gefi_quant import forecast_common as forecast, glm_fit, ranking_eval, reference_common as common, strategy_common as strategy
+from gefi_quant import discounting, forecast_common as forecast, glm_fit, ranking_eval, reference_common as common, strategy_common as strategy
 from gefi_quant.cash import NumericalError, amount, day, format_money, integer, month, round_even
 
 
@@ -317,6 +317,34 @@ class Logit(Helpers):
         for ys in ([1, 1], [0, 2], [0, -1], [0, True], [0, 1.0]):
             self.refused('OUTCOME_VARIATION', 'rows', self.fit, [[0.0], [1.0]], ys)
         self.refused('CONSTANT_FEATURE', 'features', self.fit, [[0.0, 5.0], [1.0, 5.0]], [0, 1])
+
+
+class Discounting(Helpers):
+    def test_value_today(self):
+        # -100 + 60 / 1.25 + 50 / 1.25^2 = -100 + 48 + 32, and at -50% 60 and 50 double once and twice.
+        self.assertEqual([discounting.npv([-100, 60, 50], rate) for rate in (250_000, -500_000, 0)], [-20, 220, 10])
+        self.assertEqual((discounting.npv([0, 1], -999_999), discounting.npv([0, 11], 10_000_000)), (10**6, 1))
+        for rate in (-1_000_000, 10_000_001):
+            self.refused('INVALID_INTEGER', 'discountRatePpmPerPeriod', discounting.npv, [1], rate)
+
+    def test_every_rate_at_which_the_value_is_zero(self):
+        # -100 x (1 - 1.1 x) x (1 - 1.2 x) = -100 + 230 x - 132 x^2, where x is one over one plus the rate.
+        for flows, status, rates in (([-100, 110], 'unique', [0.1]), ([-100, 50], 'unique', [-0.5]), ([-100, 230, -132], 'multiple', [0.1, 0.2]), ([0, 0, -100, 110, 0], 'unique', [0.1]),
+                                     ([-100, 220, -121], 'unique', [0.1]), ([-100, *[0] * 11, 100], 'unique', [0.0]), ([100, 1], 'none', []), ([1, -1, 1], 'none', [])):
+            out = discounting.periodic_irrs(flows)
+            self.assertEqual((out['status'], len(out['roots'])), (status, len(rates)), flows)
+            for row, rate in zip(out['roots'], rates):
+                self.assertAlmostEqual(row['ratePerPeriod'], rate, places=11)
+                low, high = (F(int(row[k]['numerator']), int(row[k]['denominator'])) for k in ('lowerRate', 'upperRate'))
+                self.assertTrue(low <= F(str(rate)) <= high and high - low <= F(1, 10**12))
+
+    def test_no_rate_and_limits(self):
+        self.assertEqual([discounting.periodic_irrs(flows)['reason'] for flows in ([0, 0], [0, 5])], ['identically_zero_npv', 'no_finite_real_irr'])
+        for flows in ([], [1] * 14):
+            self.refused('IRR_DEGREE_LIMIT', 'cashFlowsMinor', discounting.periodic_irrs, flows)
+        for places in (11, 49):
+            self.refused('INVALID_INTEGER', 'rateDecimalPlaces', discounting.periodic_irrs, [-1, 2], rate_decimal_places=places)
+        self.assertEqual(discounting.periodic_irrs([-1, 2], rate_decimal_places=48)['rateBracketTolerance'], '0.' + '0' * 47 + '1')
 
 
 if __name__ == '__main__':
