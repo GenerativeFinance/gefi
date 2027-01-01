@@ -22,7 +22,7 @@ DATE = {'type': 'string', 'pattern': '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'}
 FACTOR = {'type': 'string', 'pattern': r'^(0|[1-9][0-9]{0,6})(\.[0-9]{1,12})?$'}
 RATIO = {'type': 'object', 'additionalProperties': False, 'required': ['numerator', 'denominator'],
          'properties': {'numerator': {'type': 'string', 'pattern': '^(0|-?[1-9][0-9]*)$'}, 'denominator': {'type': 'string', 'pattern': '^[1-9][0-9]*$'}}}
-YEAR, MONTH = {'type': 'integer', 'minimum': 1900, 'maximum': 9999}, {'type': 'integer', 'minimum': 12, 'maximum': 1200, 'multipleOf': 12}
+YEAR, MONTH = {'type': 'integer', 'minimum': 1900, 'maximum': 9999}, {'type': 'integer', 'minimum': 12, 'maximum': 1200}
 BASIS, FORM = {'enum': ['paid', 'incurred']}, {'enum': ['cumulative', 'incremental']}
 METHOD = {'enum': ['chain_ladder', 'bornhuetter_ferguson']}
 
@@ -102,7 +102,8 @@ def build():
                           'tail': 'Without a tail factor no year gets a result. None is assumed.',
                           'factor': 'An age without a pair of cells, or with only zeros, has no factor. Years that need it get no result, and then there is no total.'},
         'permittedUse': ['Project the claims of supplied accident years with a named method and supplied assumptions, for research and for the work of an actuary.'],
-        'runtimeValidation': ['The newest cell of each accident year must equal the paid or the reported balance, whichever the triangle shows. Paid may not exceed reported.',
+        'runtimeValidation': ['An age that is not a multiple of 12 months is refused.',
+                              'The newest cell of each accident year must equal the paid or the reported balance, whichever the triangle shows. Paid may not exceed reported.',
                               'A fall in cumulative claims is refused unless a recovery of exactly that amount is recorded with a reason.'],
         'limitations': ['Chain ladder assumes that younger years develop like the older ones. A change in how fast claims are settled makes it wrong.',
                         'Bornhuetter-Ferguson also needs an expected amount for each year. The model does not check that amount.',

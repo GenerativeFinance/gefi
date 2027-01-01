@@ -78,6 +78,7 @@
     "Project the claims of supplied accident years with a named method and supplied assumptions, for research and for the work of an actuary."
   ],
   "runtimeValidation": [
+    "An age that is not a multiple of 12 months is refused.",
     "The newest cell of each accident year must equal the paid or the reported balance, whichever the triangle shows. Paid may not exceed reported.",
     "A fall in cumulative claims is refused unless a recovery of exactly that amount is recorded with a reason."
   ],
@@ -161,8 +162,7 @@
         "items": {
           "type": "integer",
           "minimum": 12,
-          "maximum": 1200,
-          "multipleOf": 12
+          "maximum": 1200
         }
       },
       "triangle": {
@@ -267,8 +267,7 @@
             "developmentMonth": {
               "type": "integer",
               "minimum": 12,
-              "maximum": 1200,
-              "multipleOf": 12
+              "maximum": 1200
             },
             "factor": {
               "type": "string",
@@ -313,8 +312,7 @@
             "developmentMonth": {
               "type": "integer",
               "minimum": 12,
-              "maximum": 1200,
-              "multipleOf": 12
+              "maximum": 1200
             },
             "amountMinor": {
               "type": "string",
@@ -502,14 +500,12 @@
                 "fromMonth": {
                   "type": "integer",
                   "minimum": 12,
-                  "maximum": 1200,
-                  "multipleOf": 12
+                  "maximum": 1200
                 },
                 "toMonth": {
                   "type": "integer",
                   "minimum": 12,
-                  "maximum": 1200,
-                  "multipleOf": 12
+                  "maximum": 1200
                 },
                 "pairedAccidentYears": {
                   "type": "array",
@@ -630,8 +626,7 @@
                 "developmentMonth": {
                   "type": "integer",
                   "minimum": 12,
-                  "maximum": 1200,
-                  "multipleOf": 12
+                  "maximum": 1200
                 },
                 "factor": {
                   "type": "string",
@@ -676,8 +671,7 @@
                 "developmentMonth": {
                   "type": "integer",
                   "minimum": 12,
-                  "maximum": 1200,
-                  "multipleOf": 12
+                  "maximum": 1200
                 },
                 "amountMinor": {
                   "type": "string",
@@ -775,8 +769,7 @@
                         "null"
                       ],
                       "minimum": 12,
-                      "maximum": 1200,
-                      "multipleOf": 12
+                      "maximum": 1200
                     },
                     "paidToDateMinor": {
                       "type": [
@@ -950,8 +943,7 @@
                         "null"
                       ],
                       "minimum": 12,
-                      "maximum": 1200,
-                      "multipleOf": 12
+                      "maximum": 1200
                     },
                     "paidToDateMinor": {
                       "type": [
@@ -1066,14 +1058,12 @@
                     "null"
                   ],
                   "minimum": 12,
-                  "maximum": 1200,
-                  "multipleOf": 12
+                  "maximum": 1200
                 },
                 "dueDevelopmentMonth": {
                   "type": "integer",
                   "minimum": 12,
-                  "maximum": 1200,
-                  "multipleOf": 12
+                  "maximum": 1200
                 }
               }
             }
@@ -1084,8 +1074,7 @@
             "items": {
               "type": "integer",
               "minimum": 12,
-              "maximum": 1200,
-              "multipleOf": 12
+              "maximum": 1200
             }
           },
           "runoffBias": {
