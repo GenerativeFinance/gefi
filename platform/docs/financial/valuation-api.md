@@ -54,7 +54,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M75 Strategy construction | `strategy-joint-lots-1_0_0` | `strategy-joint-lots-1.0.0.json` |
 | GF-M77 Facts for a credit memo | `credit-memo-facts-1_1_0` | `credit-memo-facts-1.1.0.json` |
 | GF-M66 Order book signals with exact clocks | `l2-replay-exact-clock-1_0_0` | `l2-replay-exact-clock-1.0.0.json` |
-| GF-M63 Calendar spreads | `calendar-spread-1_2_0` | `calendar-spread-1.2.0.json` |
+| GF-M63 Calendar spreads | `calendar-spread-1_3_0` | `calendar-spread-1.3.0.json` |
 | GF-M62 Currency round trips | `fx-triangular-cycle-1_1_0` | `fx-triangular-cycle-1.1.0.json` |
 | GF-M61 Merger arbitrage | `merger-arbitrage-spread-1_0_0` | `merger-arbitrage-spread-1.0.0.json` |
 | GF-M65 Market making | `avellaneda-stoikov-replay-1_0_0` | `avellaneda-stoikov-replay-1.0.0.json` |

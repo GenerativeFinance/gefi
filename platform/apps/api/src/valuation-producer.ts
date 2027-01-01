@@ -147,11 +147,11 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
     dependencies: ["hft_signal", "reference_common"],
   },
-  "calendar-spread-1_2_0": {
+  "calendar-spread-1_3_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
-    definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_120", entry: "calendar_spread", tag: "calendar-spread-1.2.0",
-    declarationDigest: "70f5d95aa5eb487eb7964819d35be7515dbd04420be5e51382d514016606f2a2",
-    dependencies: ["calendar_spread", "calendar_spread_110", "quote_iv", "reference_common"],
+    definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_130", entry: "calendar_spread", tag: "calendar-spread-1.3.0",
+    declarationDigest: "7305f9ef116890c6e4c8a1a1ffde2f67058d0ef809848ec2eeff546bfa09d223",
+    dependencies: ["calendar_spread", "calendar_spread_110", "calendar_spread_120", "quote_iv", "reference_common"],
   },
   "fx-triangular-cycle-1_1_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
@@ -533,6 +533,7 @@ const moduleHashes: Record<string, string> = {
   calendar_spread: "2325882ed398025f6a9e715f306eaae514e9232b070bc38bd0a93c5fe18277e6",
   calendar_spread_110: "03dde404423403878f3d41a2339d2754b5c4cc0f8bbe20d47c9301cd6fe10abb",
   calendar_spread_120: "e5632bbd86c3a96ed44b85676ff3fc6386b512d9571e82d5d3f212c1d6f0c54a",
+  calendar_spread_130: "179fd937936d3cab9450f3245f709ea3139bf67deff800cfd16a118511829d75",
   credit_memo_facts: "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493",
   credit_memo_thresholds: "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
   mbo: "62b50707d12ff08b6b6d11407c164c32c81115e97640df8e8fb6f05733739180",

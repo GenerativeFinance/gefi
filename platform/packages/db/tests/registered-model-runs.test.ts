@@ -115,7 +115,7 @@ const MODELS: Model[] = [
   { experiment: "GF-M44", versionId: "renewable-1_1_0", tag: "renewable-1.1.0", study: "renewable-v1-1-2026-12-09",
     blocked: { input: cases => cases.find(entry => entry.id === "terminal-debt-blocked")!.input, reason: "blocked_terminal_debt" } },
   { experiment: "GF-M62", versionId: "fx-triangular-cycle-1_1_0", tag: "fx-triangular-cycle-1.1.0", study: "fx-triangular-110-2027-01-01", passes: "computed_provisional" },
-  { experiment: "GF-M63", versionId: "calendar-spread-1_2_0", tag: "calendar-spread-1.2.0", study: "calendar-spread-120-2027-01-01", passes: "computed_provisional" },
+  { experiment: "GF-M63", versionId: "calendar-spread-1_3_0", tag: "calendar-spread-1.3.0", study: "calendar-spread-130-2027-01-01", passes: "computed_provisional" },
   { experiment: "GF-M77", versionId: "credit-memo-facts-1_1_0", tag: "credit-memo-facts-1.1.0", study: "credit-memo-facts-110-2027-01-01" },
   { experiment: "GF-M24", versionId: "mbo-1_1_0", tag: "mbo-1.1.0", study: "mbo-dated-vesting-110-2027-01-01",
     blocked: { input: cases => cases.find(entry => entry.id === "blocked-entry")!.input, reason: "blocked_entry_funding" } },

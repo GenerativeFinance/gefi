@@ -97,9 +97,10 @@ type Document = Record<string, any>;
 const newest = (id: string) => id === "GF-M88" ? "v3" : "v2";
 
 test("each later version executes v1's population, criteria and measures, from v1 bytes that did not change", () => {
-  assert.deepEqual(protocols.filter(p => p.protocol.version !== "v1").map(p => p.protocol.experimentId), [...Object.keys(REVISED), ...CORRECTED].sort());
+  assert.deepEqual(protocols.filter(p => p.protocol.version !== "v1").map(p => p.protocol.experimentId), [...new Set([...Object.keys(REVISED), ...CORRECTED])].sort());
   for (const [id, digest] of Object.entries(REVISED)) {
-    const versions = protocolVersions<Document>(registered, id);
+    // A corrected engine has the version after those that execute what v1 does.
+    const all = protocolVersions<Document>(registered, id), versions = CORRECTED.includes(id) ? all.slice(0, -1) : all;
     assert.deepEqual(versions.map(v => v.protocol.version), id === "GF-M88" ? ["v1", "v2", "v3"] : ["v1", "v2"], id);
     const v1 = versions[0];
     for (const v2 of versions.slice(1)) {

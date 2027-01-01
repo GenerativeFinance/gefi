@@ -402,6 +402,14 @@
           "modelExecutions": 526,
           "basis": "registered_text_and_measurement_code",
           "derivation": "56 checks on the 20 frozen cases of calendar-spread-120-2027-01-01. 20 reference executions plus 506: 13 futures variations, 7 option variations, 12 refusals, 250 combinations of price dates and age limits (2 x 5 x 5 x 5), the 160 of them without a later price again with prices of the valuation date, and 64 pairs of volatilities (4 x 4 x 2 x 2)."
+        },
+        {
+          "version": "v3",
+          "protocolSha256": "2f3babdc6f65b60d330fabfbb46d564f7c89b9fc63c0cdb65bc9034aeb368aab",
+          "referenceChecks": 68,
+          "modelExecutions": 566,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "68 checks on the 24 frozen cases of calendar-spread-130-2027-01-01. 24 reference executions plus the 506 of v2 (see there) and 36 low volatilities (6 x 3 strikes x 2 types)."
         }
       ]
     },
@@ -440,9 +448,9 @@
           "version": "v3",
           "protocolSha256": "fbe040f8d7e71bb01a3883d53184b586cb006f2b113b08e42fc2f7fc4d1bbc91",
           "referenceChecks": 56,
-          "modelExecutions": 609,
+          "modelExecutions": 15134,
           "basis": "registered_text_and_measurement_code",
-          "derivation": "56 checks on the 16 frozen cases of l2-replay-exact-clock-100-2027-01-01. 16 reference executions plus the 583 of v1 (see there) and 10: the dense execution once more, 5 ends of the records, 2 long time shifts and 2 sizes at the work limit."
+          "derivation": "56 checks on the 16 frozen cases of l2-replay-exact-clock-100-2027-01-01. 16 reference executions plus the 583 of v1 (see there) and 10: the dense execution once more, 5 ends of the records, 2 long time shifts and 2 sizes at the work limit, and 14,525 executions without later messages, one for each emitted row of these further executions."
         }
       ]
     },
