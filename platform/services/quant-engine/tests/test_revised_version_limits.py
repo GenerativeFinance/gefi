@@ -1,6 +1,6 @@
-"""What GF-M44, M66, M77 and M92 refuse, the last value that each limit still allows, and a few rules of GF-M63 and M92 (#1236).
+"""What GF-M09, M44, M66, M77 and M92 refuse, the last value that each limit still allows, and a few rules of GF-M63 and M92 (#1236).
 
-The versions that a project runs call gefi_quant.renewable, hft_exact_clock, credit_memo_facts and reserving. Every refusal is given with its
+The versions that a project runs call gefi_quant.vendor_risk_coverage, renewable, hft_exact_clock, credit_memo_facts and reserving. Every refusal is given with its
 code and its place, so that no other check can stand in for it. The input of GF-M92 is the one of test_reserving.
 """
 import copy
@@ -16,10 +16,12 @@ from gefi_quant.cash import NumericalError
 from gefi_quant.credit_memo_facts import credit_memo_facts
 from gefi_quant.renewable import renewable_v1_1
 from gefi_quant.reserving_110 import reserving
+from gefi_quant.vendor_risk_120 import assess_vendors
 from test_credit_memo_limits import by_id, check, covenant, document, request
 from test_m44_renewable_acceptance import renewable_input
 from test_m66_hft_exact_clock import supplied
 from test_reserving import config, recovery_case
+from test_runnable_version_limits import study
 
 WHO = {'authorId': 'actuary', 'sourceId': 'note', 'rationale': 'r'}
 RANGE = 'INVALID_INTEGER'
@@ -152,6 +154,48 @@ class ReservingLimits(Refusals):
 
     def test_paid_is_not_above_reported(self):
         self.no('PAID_REPORTED_ORDER', 'paidToDateMinor/reportedToDateMinor', reportedToDateMinor=['179', '350', '400'])
+
+
+class VendorLimits(Refusals):
+    def setUp(self):
+        self.data = {**study('vendor-risk-120-2026-12-28'), 'priorAssessments': []}
+        self.names = sorted(vendor['id'] for vendor in self.data['vendors'])
+
+    def no(self, code, field):
+        self.refused(assess_vendors, self.data, code, field)
+
+    def earlier(self, vendor='alpha', as_of='2026-06-29', score='0.5'):
+        return {'vendorId': vendor, 'ruleVersion': 'v0', 'asOf': as_of, 'compositeScore': score}
+
+    def test_earlier_scores(self):
+        self.assertEqual(self.data['asOf'], '2026-06-30')
+        for rows, code, field in (([self.earlier('nobody')], 'UNKNOWN_VENDOR', 'vendorId'), ([self.earlier()] * 2, 'DUPLICATE_PRIOR', 'vendorId'), ([self.earlier(as_of='2026-06-30')], 'PRIOR_NOT_BEFORE_ASOF', 'asOf'),
+                                  ([self.earlier(score={'numerator': '3', 'denominator': '2'})], 'SCORE_RANGE', 'compositeScore'), ([self.earlier(score={'numerator': '1', 'denominator': '0'})], 'INVALID_RATIO', 'compositeScore')):
+            self.data['priorAssessments'] = rows
+            self.no(code, f'priorAssessments.{field}')
+        self.data['priorAssessments'] = [self.earlier(score={'numerator': '2', 'denominator': '2'})]
+        self.assertEqual(next(row for row in assess_vendors(self.data)['vendors'] if row['vendorId'] == 'alpha')['priorScore'], {'numerator': '1', 'denominator': '1'})
+
+    def test_covered_days_and_ages(self):
+        cover = {'vendorId': 'alpha', 'source': 'feed', 'coveredFrom': '2026-06-30', 'coveredThrough': '2026-06-30'}
+        self.data['incidentCoverage'] = [cover]
+        assess_vendors(self.data)  # one day
+        for change, code, field in (({'coveredFrom': '2026-07-01'}, 'COVERAGE_ORDER', 'coveredThrough'), ({'coveredThrough': '2026-07-01'}, 'COVERAGE_AFTER_ASOF', 'coveredThrough')):
+            self.data['incidentCoverage'] = [{**cover, **change}]
+            self.no(code, f'incidentCoverage.{field}')
+        self.data['incidentCoverage'] = []
+        for age in (0, 3660):
+            self.data['ruleSet'] = {**self.data['ruleSet'], 'evidenceMaxAgeDays': {**self.data['ruleSet']['evidenceMaxAgeDays'], 'operational': age}}
+            assess_vendors(self.data)
+        for age in (-1, 3661):
+            self.data['ruleSet']['evidenceMaxAgeDays']['operational'] = age
+            self.no(RANGE, 'ruleSet.evidenceMaxAgeDays.operational')
+
+    def test_vendors_that_are_not_approved_are_listed_by_name(self):
+        for vendor in self.data['vendors']:
+            vendor['approvalStatus'] = 'pending'
+        self.data['vendors'].reverse()
+        self.assertEqual(assess_vendors(self.data)['excludedNotApprovedVendors'], self.names)
 
 
 class CalendarDelta(unittest.TestCase):
