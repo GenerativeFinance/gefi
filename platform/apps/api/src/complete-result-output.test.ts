@@ -927,3 +927,38 @@ describe("output rule of fx-triangular-cycle-1.1.0 (#174)", () => {
     expect(() => check("worst-edge-just-above-the-minimum", {}, { minNetBps: "176" })).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of calendar-spread-1.2.0 (#175)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/calendar-spread-120-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("calendar-spread-1_2_0", "calendar-spread-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const old = "a-price-one-day-older-than-the-limit", { priceFreshness } = recorded(old).observed;
+  const far = (change: Record<string, unknown>) => ({ priceFreshness: { ...priceFreshness, legs: { ...priceFreshness.legs, far: { ...priceFreshness.legs.far, ...change } } } });
+
+  it.each([
+    ["futures-carry", "passed", "valuation_output_recorded"],
+    ["option-calendar", "passed", "valuation_output_recorded"],
+    [old, "passed", "valuation_output_recorded"],
+    ["a-leap-day-counts", "passed", "valuation_output_recorded"],
+    ["different-forwards-are-not-compared", "passed", "valuation_output_recorded"],
+    ["proof-required-blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "calendar-spread-1.1.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another kind of contract", { contractType: "option" }],
+    ["other contracts", { contracts: { near: -2, far: 2 } }],
+    ["an old price without a warning", { warnings: [] }],
+    ["an old price called fresh", far({ status: "fresh" })],
+    ["a wrong age", far({ ageDays: 4 })],
+    ["another date of a price", far({ priceDate: "2026-12-28", ageDays: 4 })],
+    ["a fresh result with an old price", { priceFreshness: { ...priceFreshness, status: "fresh" } }],
+    ["another limit", { priceFreshness: { ...priceFreshness, maxPriceAgeDays: 3 } }],
+    ["futures with a variance", { varianceOrder: { status: "consistent" } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(old, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});

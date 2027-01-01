@@ -383,7 +383,17 @@
       "referenceChecks": 20,
       "modelExecutions": 38,
       "basis": "registered_text",
-      "derivation": "20 checks on the 9 frozen reference cases. 9 reference executions plus 29: 3 valuation dates, 3 roll days, 4 financing rates, 3 quantity scales, 1 option scenario product, 3 strikes as calls and puts, and 9 refusals."
+      "derivation": "20 checks on the 9 frozen reference cases. 9 reference executions plus 29: 3 valuation dates, 3 roll days, 4 financing rates, 3 quantity scales, 1 option scenario product, 3 strikes as calls and puts, and 9 refusals.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "ddc768fe971d18ca9d4617810b393c3e62cd0358fd48d8431ac7a5c2695b7024",
+          "referenceChecks": 56,
+          "modelExecutions": 526,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "56 checks on the 20 frozen cases of calendar-spread-120-2027-01-01. 20 reference executions plus 506: 13 futures variations, 7 option variations, 12 refusals, 250 combinations of price dates and age limits (2 x 5 x 5 x 5), the 160 of them without a later price again with prices of the valuation date, and 64 pairs of volatilities (4 x 4 x 2 x 2)."
+        }
+      ]
     },
     "GF-M64": {
       "protocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",

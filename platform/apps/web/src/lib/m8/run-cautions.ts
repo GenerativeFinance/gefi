@@ -34,6 +34,7 @@ export const CAUTIONS: Readonly<Record<string, readonly CautionRule[]>> = {
     ["eventsAfterCutoffExcluded", "Events that were published after the last day that counts, and so were not used: {n}."],
     ["futureTermsExcluded", "Deal terms that were published after the last day that counts, and so were not used: {n}."],
   ],
+  "GF-M63": [OLD_SOURCES],
   "GF-M67": [
     ["excluded", "Securities without a place in the ranking: {n}."],
     ["coverage.staleObservationsExcluded", "Figures that are too old, and so were not used: {n}."],

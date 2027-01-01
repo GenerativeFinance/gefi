@@ -129,6 +129,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
   },
+  "calendar-spread-1_2_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_120", entry: "calendar_spread", tag: "calendar-spread-1.2.0",
+    declarationDigest: "70f5d95aa5eb487eb7964819d35be7515dbd04420be5e51382d514016606f2a2",
+    dependencies: ["calendar_spread", "calendar_spread_110", "quote_iv", "reference_common"],
+  },
   "fx-triangular-cycle-1_1_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
     definitionId: "model-fx-triangular-arbitrage-scanner", module: "fx_triangular_110", entry: "fx_triangular", tag: "fx-triangular-cycle-1.1.0",
@@ -506,6 +512,9 @@ const moduleHashes: Record<string, string> = {
   renewable: "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
   fx_triangular: "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
   fx_triangular_110: "12276521cffd3d656ff7a18cf376ff15841072c8505cc52ac57e2cdd2bb6486f",
+  calendar_spread: "2325882ed398025f6a9e715f306eaae514e9232b070bc38bd0a93c5fe18277e6",
+  calendar_spread_110: "03dde404423403878f3d41a2339d2754b5c4cc0f8bbe20d47c9301cd6fe10abb",
+  calendar_spread_120: "e5632bbd86c3a96ed44b85676ff3fc6386b512d9571e82d5d3f212c1d6f0c54a",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

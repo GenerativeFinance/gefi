@@ -102,6 +102,13 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
+const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
+const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
+  near: z.looseObject({ quantity: z.number() }), far: z.looseObject({ quantity: z.number() }) });
+const calendarResult = z.looseObject({ model: z.literal("GF-M63"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), contractType: z.string(), currency: z.string(),
+  contracts: pricedLegs(z.number()), warnings: z.array(z.string()), varianceOrder: z.looseObject({ status: z.string() }),
+  priceFreshness: z.looseObject({ status: z.string(), maxPriceAgeDays: z.number(), legs: pricedLegs(z.looseObject({ status: z.string(), priceDate: z.string(), ageDays: z.number() })) }) });
 // GF-M62 follows money through three supplied currency quotes. It sends no order, and a gain that rounded prices could explain is no gain.
 const exactNumber = z.looseObject({ exact: z.object({ numerator: z.string(), denominator: z.string() }) });
 const roundTripRequest = z.looseObject({ startCurrency: z.string(), minNetBps: z.string(), quotes: z.array(z.looseObject({ id: z.string() })) });
@@ -306,6 +313,21 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if (observed.computationStatus === "undefined") return { status: "inconclusive", reason: observed.reason } as const;
     if (observed.feasibility === "infeasible_ownership_above_one") {
       return { status: "blocked", reason: observed.feasibility } as const;
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "calendar-spread-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = calendarResult.parse(output), request = calendarRequest.parse(input), { priceFreshness } = result;
+    const ages = (["near", "far"] as const).map(leg => ({ ...priceFreshness.legs[leg], sent: request.priceDates[leg] }));
+    const stale = ages.some(({ ageDays }) => ageDays > request.maxPriceAgeDays);
+    if (result.modelVersion !== tag || result.contractType !== request.contractType || result.currency !== request.currency || priceFreshness.maxPriceAgeDays !== request.maxPriceAgeDays
+        || result.contracts.near !== request.near.quantity || result.contracts.far !== request.far.quantity || (result.varianceOrder.status === "not_applicable") !== (request.contractType === "futures")
+        || ages.some(({ status, priceDate, ageDays, sent }) => priceDate !== sent || ageDays !== (Date.parse(request.valuationDate) - Date.parse(sent)) / 86_400_000 || ageDays < 0
+          || (status === "stale") !== (ageDays > request.maxPriceAgeDays))
+        || (priceFreshness.status === "stale") !== stale || result.warnings.includes("stale_source_observation") !== stale) {
+      throw new Error("valuation_output_identity_mismatch");
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
