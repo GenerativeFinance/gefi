@@ -160,7 +160,7 @@ const catalogue: Record<string, CatalogueSpec> = {
     dependencies: ["grounding", "reference_common", "regulatory_change", "regulatory_change_110"],
   },
   "monte-carlo-1_1_0": {
-    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    sourceRevision: "f5bc826b542de935010c67ae5a8f4fc21259831a",
     definitionId: "model-monte-carlo-simulation-service", module: "monte_carlo_110", entry: "monte_carlo", tag: "monte-carlo-1.1.0",
     declarationDigest: "e46be97fdd38b997729ed4b739fe07918ee618e848b2c8c8d8d857e400cc5df4",
     dependencies: ["cap_table", "debt", "discounting", "monte_carlo", "reference_common"],
