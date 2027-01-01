@@ -46,6 +46,11 @@
           "id": "protocol",
           "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
           "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/reserving-1.1.0.json",
+          "sha256": "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090"
         }
       ],
       "lists": [
@@ -119,7 +124,7 @@
         "outcome": "failed",
         "source": "result",
         "place": "status",
-        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "0.85",
@@ -155,6 +160,16 @@
             "text": "0.7142857142857143",
             "source": "result",
             "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          },
+          {
+            "text": "reserving-1.0.1",
+            "source": "protocol",
+            "place": "pointProducer"
+          },
+          {
+            "text": "reserving-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
           }
         ]
       },
@@ -215,6 +230,11 @@
           "id": "protocol",
           "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
           "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/reserving-1.1.0.json",
+          "sha256": "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090"
         }
       ],
       "lists": [
@@ -274,7 +294,7 @@
         "outcome": "failed",
         "source": "result",
         "place": "status",
-        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "0.85",
@@ -310,6 +330,16 @@
             "text": "0.7142857142857143",
             "source": "result",
             "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          },
+          {
+            "text": "reserving-1.0.1",
+            "source": "protocol",
+            "place": "pointProducer"
+          },
+          {
+            "text": "reserving-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
           }
         ]
       },
@@ -370,6 +400,11 @@
           "id": "protocol",
           "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
           "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/reserving-1.1.0.json",
+          "sha256": "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090"
         }
       ],
       "lists": [
@@ -443,7 +478,7 @@
         "outcome": "failed",
         "source": "result",
         "place": "status",
-        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "0.85",
@@ -479,6 +514,16 @@
             "text": "0.7142857142857143",
             "source": "result",
             "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          },
+          {
+            "text": "reserving-1.0.1",
+            "source": "protocol",
+            "place": "pointProducer"
+          },
+          {
+            "text": "reserving-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
           }
         ]
       },
@@ -554,6 +599,11 @@
           "id": "protocol",
           "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
           "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/reserving-1.1.0.json",
+          "sha256": "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090"
         }
       ],
       "lists": [
@@ -640,7 +690,7 @@
         "outcome": "failed",
         "source": "result",
         "place": "status",
-        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "0.85",
@@ -676,6 +726,16 @@
             "text": "0.7142857142857143",
             "source": "result",
             "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          },
+          {
+            "text": "reserving-1.0.1",
+            "source": "protocol",
+            "place": "pointProducer"
+          },
+          {
+            "text": "reserving-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
           }
         ]
       },
@@ -817,6 +877,11 @@
           "id": "protocol",
           "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
           "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/reserving-1.1.0.json",
+          "sha256": "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090"
         }
       ],
       "lists": [
@@ -896,7 +961,7 @@
         "outcome": "failed",
         "source": "result",
         "place": "status",
-        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "0.85",
@@ -932,6 +997,16 @@
             "text": "0.7142857142857143",
             "source": "result",
             "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          },
+          {
+            "text": "reserving-1.0.1",
+            "source": "protocol",
+            "place": "pointProducer"
+          },
+          {
+            "text": "reserving-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
           }
         ]
       },

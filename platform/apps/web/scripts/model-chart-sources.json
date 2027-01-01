@@ -10286,13 +10286,14 @@
     "GF-M92": {
       "files": {
         "result": {"path": "platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json"},
-        "protocol": {"path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json", "names": "experimentId"}
+        "protocol": {"path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json", "names": "experimentId"},
+        "declared": {"path": "platform/services/quant-engine/declarations/reserving-1.1.0.json", "names": "experimentId"}
       },
       "units": {"US cents": ["protocol:money.currency", "protocol:money.minorDigits"], "share of the accident years, from 0 to 1": []},
       "test": {
         "name": "Test on a made-up history of insurance claims",
         "outcome": "result:status",
-        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           "protocol:criteria.minimumObservedCoveragePerMethodAndMaturity",
           "result:summary.chain_ladder[\"12\"].coverage",
@@ -10300,7 +10301,9 @@
           "result:summary.chain_ladder[\"36\"].coverage",
           "result:summary.bornhuetter_ferguson[\"12\"].coverage",
           "result:summary.bornhuetter_ferguson[\"24\"].coverage",
-          "result:summary.bornhuetter_ferguson[\"36\"].coverage"
+          "result:summary.bornhuetter_ferguson[\"36\"].coverage",
+          "protocol:pointProducer",
+          "declared:producer.version"
         ]
       },
       "data": {"label": "Made-up (synthetic) data", "stated": "protocol:scope"},
