@@ -1,0 +1,378 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M92",
+  "version": "v3",
+  "title": "Claims reserves: version 1.1.0, which names missing new claims data and factors from one year",
+  "registeredAt": "2027-01-01T22:06:09Z",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does reserving-1.1.0 give the amounts that the two methods require, and does it name every year whose newest cell is missing and every factor that rests on one year?",
+    "rationale": "With a forgotten newest diagonal, version 1.0.1 returned a result with the new date from old claims, without a word. No declared version of this calculation exists, so a project cannot run it."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, additional-study-check-agreement, conversion-mismatch-count, representation-invariance-mismatch-count, reserve-reconciliation-residual-max, recovery-documentation-violation-count, behind-year-mismatch-count, one-year-factor-mismatch-count, incomplete-total-count, first-version-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one amount is wrong, or a missing newest cell or a factor from one year is not named, or one is named without a reason."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "An actuarial opinion, or a statement that reserves are sufficient",
+      "A forecast of the claims of a real portfolio",
+      "An amount for financial reports without the review of an actuary"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "reserving-110-2027-01-01",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases and a synthetic formula-generated mature triangle; no customer, market, personal or historical claims data, so backtest errors are not evidence of accuracy on real portfolios",
+        "snapshotSha256": "d6f9576a96a0f1a48aeece316fdf2c89f5b9d7bcd1d03f5a649fbb595f5aecaa"
+      },
+      {
+        "name": "reserving-2026-12-03",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases and a synthetic formula-generated mature triangle; no customer, market, personal or historical claims data, so backtest errors are not evidence of accuracy on real portfolios",
+        "snapshotSha256": "cc114dda93c8b816a7e49f41892af72fd1c3fb7b72d4c95aa51b347c1964dad3"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 and v2 measured 1.0.1 on its eleven cases and a made-up square of mature claims, and passed. All 20 cases were run once with 1.1.0 before this registration, and all 64 checks held. Unit tests compared its amounts with those of 1.0.1. The registered measures had not run."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reserving-gap study, the declared tail and representation grid, and a time-separated backtest on the synthetic mature triangle declared below: for each truncation valuation date Y-12-31 only cells whose development end date is on or before that date are supplied to the engine, and the later cells (to 72 months) are held out as the runoff outcome; development factors are estimated inside each run from its own truncated triangle only, and tail factors, a priori ultimates and the synthetic square are fixed in this protocol before any execution",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Every criterion, limit and metric of v2 is kept. Only the number of hand-derived checks follows the study.",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen reserving-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "additional-study-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "conversion-mismatch-count",
+      "unit": "cells",
+      "description": "cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "representation-invariance-mismatch-count",
+      "unit": "cases",
+      "description": "representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reserve-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "description": "max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "recovery-documentation-violation-count",
+      "unit": "cells",
+      "description": "negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "behind-year-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution that returns cohorts: cohortsBehindValuationDate differs from the list, in the order of the accident years, of every year y with at least one due age whose latest known cumulative cell is missing or younger than its newest due age. Age a is due when 31 December of year y + a/12 - 1 is on or before valuationDate. For an incremental triangle a cumulative cell is known only if every increment up to it is",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "one-year-factor-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution that returns cohorts: factorsFromOneYear differs from the ages, in the order of the input and without the last one, that have no override and exactly one accident year with a known cumulative cell at that age and at the next, where the cell at that age is not zero",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "incomplete-total-count",
+      "unit": "executions",
+      "description": "Over every execution that returns cohorts: totals is given although a year has no result, or is null although every year has one, or computationStatus is not computed_provisional, computed_partial or unavailable for all, some or none of the years with a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "first-version-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution: without modelVersion, cohortsBehindValuationDate and factorsFromOneYear, the canonical JSON of the output differs from that of reserving-1.0.1 for the same input, or one is refused with another code or field than the other",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "runoff-error-paid-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, paid basis, chain_ladder: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "runoff-error-paid-bf",
+      "unit": "ratio",
+      "description": "backtest, paid basis, bornhuetter_ferguson: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "runoff-error-incurred-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, chain_ladder: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "runoff-error-incurred-bf",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, bornhuetter_ferguson: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "maturity-bias-max-abs-paid-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, paid basis, chain_ladder: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "maturity-bias-max-abs-paid-bf",
+      "unit": "ratio",
+      "description": "backtest, paid basis, bornhuetter_ferguson: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "maturity-bias-max-abs-incurred-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, chain_ladder: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "maturity-bias-max-abs-incurred-bf",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, bornhuetter_ferguson: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "interval-coverage",
+      "unit": "ratio",
+      "description": "share of held-out actual ultimates inside the reported reserve interval",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "tail-factor-sensitivity-chain-ladder",
+      "unit": "USD minor units",
+      "description": "chain_ladder totals.ultimateMinor at tail 1.05 minus tail 1",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "tail-factor-sensitivity-bf",
+      "unit": "USD minor units",
+      "description": "paid_bf totals.ultimateMinor at tail 1.05 minus tail 1",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "method-difference-reference",
+      "unit": "USD minor units",
+      "description": "totals.ultimateMinor of paid_bf minus chain_ladder (identical inputs apart from method)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "method-difference-backtest-max-abs",
+      "unit": "ratio",
+      "description": "max over evaluated backtest pairs on the paid basis of |BF ultimate - chain-ladder ultimate| / actual ultimate",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "behind-year-execution-count",
+      "unit": "executions",
+      "description": "Executions that name at least one year in cohortsBehindValuationDate",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "one-year-factor-execution-count",
+      "unit": "executions",
+      "description": "Executions that name at least one age in factorsFromOneYear",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent recomputation",
+      "source": "The recomputation of v1 from the supplied triangle, with exact fractions and half-even rounding. Due cells, factors from one year and totals are worked out again from the input, without the code of the engine."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 64,
+      "description": "Every hand-derived check of the frozen reserving-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "additional-study-check-agreement",
+      "metricId": "additional-study-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 22,
+      "description": "Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks registered when the study was frozen; every one must match"
+    },
+    {
+      "id": "conversion-mismatch-count",
+      "metricId": "conversion-mismatch-count",
+      "unit": "cells",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)",
+      "basis": "exact_invariant",
+      "rationale": "Cumulative and incremental amounts are integer sums and differences."
+    },
+    {
+      "id": "representation-invariance-mismatch-count",
+      "metricId": "representation-invariance-mismatch-count",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution",
+      "basis": "exact_invariant",
+      "rationale": "The same claims in either representation must give the same reserve."
+    },
+    {
+      "id": "reserve-reconciliation-residual-max",
+      "metricId": "reserve-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read",
+      "basis": "exact_invariant",
+      "rationale": "Every posted amount is recomputed with exact rationals and half-even rounding."
+    },
+    {
+      "id": "recovery-documentation-violation-count",
+      "metricId": "recovery-documentation-violation-count",
+      "unit": "cells",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)",
+      "basis": "exact_invariant",
+      "rationale": "A negative increment is allowed only with a documented recovery of the same amount."
+    },
+    {
+      "id": "behind-year-mismatch-count",
+      "metricId": "behind-year-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution that returns cohorts: cohortsBehindValuationDate differs from the list, in the order of the accident years, of every year y with at least one due age whose latest known cumulative cell is missing or younger than its newest due age. Age a is due when 31 December of year y + a/12 - 1 is on or before valuationDate. For an incremental triangle a cumulative cell is known only if every increment up to it is",
+      "basis": "exact_invariant",
+      "rationale": "A result from old claims must say so."
+    },
+    {
+      "id": "one-year-factor-mismatch-count",
+      "metricId": "one-year-factor-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution that returns cohorts: factorsFromOneYear differs from the ages, in the order of the input and without the last one, that have no override and exactly one accident year with a known cumulative cell at that age and at the next, where the cell at that age is not zero",
+      "basis": "exact_invariant",
+      "rationale": "A factor from one year is a weak basis, and a reader must see it."
+    },
+    {
+      "id": "incomplete-total-count",
+      "metricId": "incomplete-total-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution that returns cohorts: totals is given although a year has no result, or is null although every year has one, or computationStatus is not computed_provisional, computed_partial or unavailable for all, some or none of the years with a result",
+      "basis": "exact_invariant",
+      "rationale": "A sum of some years may not look like the sum of all."
+    },
+    {
+      "id": "first-version-mismatch-count",
+      "metricId": "first-version-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: without modelVersion, cohortsBehindValuationDate and factorsFromOneYear, the canonical JSON of the output differs from that of reserving-1.0.1 for the same input, or one is refused with another code or field than the other",
+      "basis": "exact_invariant",
+      "rationale": "This version promises the amounts of the first."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "basis": "exact_invariant",
+      "rationale": "A deterministic program must return byte-identical canonical JSON and leave its input unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one registered here. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M92@v3",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic claims only: the errors of the made-up square say nothing about a real portfolio",
+    "No range is measured, because the engine gives single amounts only",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v2.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "plan": {
+      "path": "evaluation/gfm_protocols/plans/v3.GF-M92.json",
+      "sha256": "1ab4bb8535fb1784637d1c8448367dabc89d3304ca3b6bc8ea6e1cfc111bb8ce"
+    },
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/v2.GF-M92.json",
+      "version": "v2",
+      "sha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6"
+    },
+    "change": "v2 measured reserving-1.0.1. This version measures reserving-1.1.0 (gefi_quant.reserving_110.reserving), which adds two lists and changes no amount. Every criterion and limit is unchanged, except that the number of hand-derived checks follows the new study. Four criteria are added. The owner allowed a plan to name a corrected version on 1 January 2027. The earlier results stay as they are."
+  }
+}
