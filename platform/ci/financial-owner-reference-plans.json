@@ -14122,5 +14122,207 @@
         }
       }
     }
+  },
+  {
+    "id": "esg-materiality-120-2027-01-01",
+    "modelDefinitionId": "model-esg-materiality-scorer",
+    "producer": "gefi_quant.esg_materiality_120.esg_materiality",
+    "fixtureSha256": "762e769dcb76e5f4ea0a2449c7c90db4238fd0ce47e5b30b150c2cca38a868a8",
+    "protocolDigest": "e20ac2ff986c213f2da1943a065908d12f8851778a47c225cfd53d1e81f15c80",
+    "population": [
+      "a_claim_against_the_numbers",
+      "a_claim_that_depends_on_the_value",
+      "a_claim_with_one_number",
+      "a_side_without_evidence",
+      "both-axes-rule",
+      "conflicting-endpoints-ambiguous",
+      "cross-axis-citation-rejected",
+      "equal_at_every_weight",
+      "equal_values_in_two_units",
+      "evidence_that_is_left_out",
+      "one_source_contradicts_itself",
+      "proof-required-blocked",
+      "proof_required_blocked",
+      "reference-double-materiality",
+      "reviewer-agreement-kappa",
+      "supplied-unit-factor",
+      "two_factors_for_one_unit",
+      "two_reviewers",
+      "two_sources_contradict_each_other",
+      "two_topics_with_equal_scores",
+      "weights-not-one-rejected",
+      "without_weights"
+    ],
+    "metrics": {
+      "applicableTopics": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "compositeScore.excludedTopics": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "flags.0.kind": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "flags.0.measured": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "flags.1.sameSource": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.0.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.0.impact.material": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.1.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "topics.1.impact.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.2.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.2.financial.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.2.impact.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "topics.3.determination": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "topics.3.impact.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "compositeScore": {
+        "unit": "exact weight and places",
+        "denominator": 1
+      },
+      "compositeScore.sensitivity": {
+        "unit": "exact weight and places",
+        "denominator": 2
+      },
+      "compositeScore.ranks": {
+        "unit": "places",
+        "denominator": 5
+      },
+      "compositeScore.sensitivity.0.rankChanges": {
+        "unit": "places",
+        "denominator": 1
+      },
+      "compositeScore.sensitivity.1.maxAbsoluteRankShift": {
+        "unit": "places",
+        "denominator": 1
+      },
+      "compositeScore.scores.air": {
+        "unit": "exact rational score points",
+        "denominator": 2
+      },
+      "compositeScore.scores.governance": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "compositeScore.scores.pay": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "topics.0.impact.score": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "topics.3.financial.score": {
+        "unit": "exact rational score points",
+        "denominator": 1
+      },
+      "excludedEvidence": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "flags": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 8
+      },
+      "interReviewerAgreement": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "unitErrors": {
+        "unit": "list of results, each with its own unit",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 2
+      },
+      "flags.1.values": {
+        "unit": "unit of the taxonomy for the measure",
+        "denominator": 2
+      },
+      "interReviewerAgreement.0.cohenKappa": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "interReviewerAgreement.0.exactAgreement": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "sourceCoverage": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "sourceCoverage.impact": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "e6eb38c049480c38528f9c2254596f6aebba72c568882b8c2484ba2b1899d4e4",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M18",
+      "algorithmVersion": "esg-materiality-1.2.0",
+      "unitlessOutcomes": {
+        "weights-not-one-rejected": {
+          "errorCode": "WEIGHTS_SUM",
+          "field": "weights"
+        },
+        "cross-axis-citation-rejected": {
+          "errorCode": "ASSESSMENT_EVIDENCE_MISMATCH",
+          "field": "e2"
+        },
+        "two_factors_for_one_unit": {
+          "errorCode": "DUPLICATE_CONVERSION",
+          "field": "unitConversions"
+        }
+      }
+    }
   }
 ]
