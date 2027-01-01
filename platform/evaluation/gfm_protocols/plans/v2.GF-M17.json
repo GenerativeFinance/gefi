@@ -1,0 +1,243 @@
+{
+  "version": "v2",
+  "registeredAt": "2027-01-01",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic rule-based models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2027-01-01, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M17",
+  "issue": 130,
+  "modelDefinitionId": "model-regulatory-change-summariser",
+  "engine": "gefi_quant.regulatory_change_120",
+  "population": {
+    "study": "regulatory-change-120-2027-01-01",
+    "inputSha256": "7bf12a66fc365104e69ed2cc1b8096a73a05ed7cf87c9f816102a8832e33c928",
+    "caseIds": [
+      "reference-consultation-to-final",
+      "withdrawn-no-policy-update",
+      "duplicate-events-suppressed",
+      "still-consultation-monitor",
+      "retroactive-effective-date",
+      "status-regression-rejected",
+      "snapshot-after-asof-rejected",
+      "proof-required-blocked",
+      "draft_becomes_final_with_the_same_text",
+      "draft_becomes_final_with_a_new_text",
+      "the_effective_date_moves",
+      "a_final_rule_is_withdrawn",
+      "a_final_rule_is_replaced",
+      "a_draft_is_withdrawn",
+      "a_draft_changes",
+      "nothing_changes",
+      "changed_under_the_same_version_name",
+      "passages_get_new_numbers",
+      "one_passage_gets_a_new_number",
+      "two_removed_passages_with_one_text",
+      "first_capture",
+      "back_to_a_draft",
+      "one_obligation_twice",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "recapture": {
+        "case": "reference-consultation-to-final",
+        "emittedEventKeys": "every eventKey returned by the reference execution of the case"
+      },
+      "initialCapture": {
+        "case": "reference-consultation-to-final",
+        "predecessor": null
+      },
+      "dateOrderViolations": {
+        "case": "reference-consultation-to-final",
+        "current.adoptionDate": "2026-02-15",
+        "current.publicationDate": "2026-09-25",
+        "predecessor.retrievedAt": "2026-09-21"
+      },
+      "consultationAdoption": {
+        "case": "still-consultation-monitor",
+        "current.adoptionDate": "2026-09-15"
+      },
+      "supersededRegression": {
+        "case": "status-regression-rejected",
+        "predecessor.status": "superseded"
+      },
+      "appliesTo": "seven executions: reference-consultation-to-final re-captured with emittedEventKeys set to the event keys of its reference execution; reference-consultation-to-final with predecessor null (initial capture); reference-consultation-to-final with one date-order violation each (adoption before publication, publication after retrieval, predecessor retrieved after current); still-consultation-monitor with an adoption date on a consultation; status-regression-rejected with a superseded predecessor moving back to consultation",
+      "documentChanges": {
+        "case": "draft_becomes_final_with_the_same_text",
+        "predecessor.status": [
+          "consultation",
+          "final",
+          "superseded",
+          "withdrawn"
+        ],
+        "current.status": [
+          "consultation",
+          "final",
+          "superseded",
+          "withdrawn"
+        ],
+        "adoptionDate of each document": "null for a consultation, 2026-05-01 otherwise",
+        "predecessor.effectiveDate": "2027-01-01",
+        "current.effectiveDate": [
+          "2027-01-01",
+          "2027-02-01"
+        ],
+        "passage p1 of the current document": [
+          "as supplied",
+          "text Report every month.",
+          "id p9",
+          "absent"
+        ],
+        "current.documentVersion": [
+          "v1",
+          "v2"
+        ],
+        "appliesTo": "every combination, 256 executions"
+      }
+    }
+  },
+  "baseline": {
+    "kind": "independent recomputation",
+    "source": "The recomputation of v1 from the supplied documents. The keys, the review tasks and the lists of findings are built again from the input, without the code of the engine."
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 181,
+      "description": "Every hand-derived check of the frozen regulatory-change-120-2027-01-01 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "cited-passage-mismatch-count",
+      "metricId": "cited-passage-mismatch-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), passage events whose cited text is not exact: afterText must be byte-identical to the supplied current passage text and beforeText to the supplied predecessor passage text of passageId; before/after must equal SHA-256 of that UTF-8 text computed with hashlib (null where the passage is absent); a passage_renumbered event must name a removed predecessor passage previousPassageId whose text equals the current text of passageId"
+    },
+    {
+      "id": "event-derivation-mismatch-count",
+      "metricId": "event-derivation-mismatch-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), size of the symmetric difference between the event keys derived independently from the inputs and the returned plus suppressed event keys, plus returned events whose (kind, subject, before, after) differ from the derived event with the same key. Derived events: passages removed, added or with changed text (identical text under a new id is one renumbering, pairing added ids in sorted order with the first removed predecessor passage of identical text in the order of ids), status change, and publication/adoption/effective date changes; with no predecessor every current passage is added and no status or date event is derived; each derived event key is SHA-256 of \"gefi/domain/v1/regulatory-change-event-1.1\" + NUL + canonical JSON of [documentVersion of the predecessor or null, K], where K is SHA-256 of \"gefi/domain/v1/regulatory-change-event\" + NUL + canonical JSON (sorted keys, no spaces, UTF-8) of [sourceId, kind, subject, before, after]. Also counts date events whose critical flag is not true exactly for effective_date_changed"
+    },
+    {
+      "id": "duplicate-suppression-violation-count",
+      "metricId": "duplicate-suppression-violation-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points): returned events whose eventKey is in emittedEventKeys; derived event keys in emittedEventKeys not listed in suppressedDuplicateEventKeys; repeated eventKey values among returned events; and, for the re-capture grid point, every returned event or review task (a re-capture of identical content must emit none)"
+    },
+    {
+      "id": "date-rule-violation-count",
+      "metricId": "date-rule-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution (reference cases and grid points), executions that return computationStatus computed although the inputs violate an ordering rule (publication after retrieval, adoption before publication, adoption date on a consultation, predecessor retrieved after current, current retrieved after asOfDate, withdrawn or superseded predecessor moving to consultation) or request proof_required; plus computed executions whose dateFindings differ from the recomputed set (effective_before_adoption, withdrawn_with_effective_date, adopted_without_effective_date) or whose daysUntilEffective differs from effectiveDate - asOfDate in days (null without an effective date)"
+    },
+    {
+      "id": "review-task-violation-count",
+      "metricId": "review-task-violation-count",
+      "unit": "tasks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points): size of the multiset difference, in both directions, between the returned and the expected review tasks, compared in every field, plus passage events whose policyAction is wrong. Expected tasks, for returned events only: (1) for a passage_renumbered event whose previousPassageId has a catalogue entry, one update_obligation_passage task for obligation_catalogue_owner with applicability unassessed; (2) for each passage_added, passage_removed or passage_modified event, one task per catalogue entry of that passage with reason text_changed, kind monitor_consultation for a consultation and policy_review otherwise, the policyId, obligationId and policyOwner of the entry, and applicability unconfirmed_human_review_required, or one map_change_to_obligations task for obligation_catalogue_owner with applicability unassessed if the passage has no entry; a withdrawn document whose predecessor is not final, or that has no predecessor, gets none of these, and each of its passage events has policyAction no_policy_update_required_withdrawn, which no other event has; (3) if the document has a reason of its own, one policy_review task with that reason and the key of the event behind it for every catalogue entry whose passage, by its new number if it was renumbered, is in the current document (for rule_no_longer_applies: in either document) and that has no task under (2). The reason is the first that holds: a returned status event from final to withdrawn or superseded (rule_no_longer_applies); a returned status event to final (became_final); a returned effective_date_changed event of a final document (effective_date_changed)"
+    },
+    {
+      "id": "recapture-output-count",
+      "metricId": "recapture-output-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: the same input with emittedEventKeys set to all returned and suppressed event keys returns an event or a review task, or does not list exactly those keys as suppressed"
+    },
+    {
+      "id": "catalogue-finding-mismatch-count",
+      "metricId": "catalogue-finding-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: passagesWithoutObligation differs from the sorted ids of current passages without a catalogue entry, where an entry of a renumbered passage counts for its new id; or obligationsWithoutPassage differs from the entries whose passageId is in neither document, in the order of passageId, obligationId and policyId; or documentFindings is not changed_without_new_version exactly when there is a predecessor with the same documentVersion and at least one returned or suppressed event"
+    },
+    {
+      "id": "list-order-change-count",
+      "metricId": "list-order-change-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: the output changes when the lists predecessor.passages, current.passages, obligationCatalogue.entries and emittedEventKeys are all reversed. Only configurationSha256 is left out of this comparison, because it is the digest of the input with its lists in their order"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "fresh-event-count",
+      "unit": "events",
+      "method": "returned events over computed reference cases"
+    },
+    {
+      "metricId": "suppressed-duplicate-count",
+      "unit": "events",
+      "method": "suppressedDuplicateEventKeys entries over every computed execution (reference cases and grid points)"
+    },
+    {
+      "metricId": "critical-effective-date-event-count",
+      "unit": "events",
+      "method": "returned effective_date_changed events over computed reference cases"
+    },
+    {
+      "metricId": "review-task-count",
+      "unit": "tasks",
+      "method": "review tasks over computed reference cases"
+    },
+    {
+      "metricId": "days-until-effective-reference",
+      "unit": "days",
+      "method": "daysUntilEffective of reference-consultation-to-final"
+    },
+    {
+      "metricId": "rejected-execution-count",
+      "unit": "executions",
+      "method": "executions returning an errorCode or computationStatus blocked over the whole population"
+    },
+    {
+      "metricId": "document-review-task-count",
+      "unit": "tasks",
+      "method": "Review tasks with a reason other than text_changed, over every computed execution. Versions 1.0.0 and 1.1.0 created none of them"
+    },
+    {
+      "metricId": "changed-without-new-version-count",
+      "unit": "executions",
+      "method": "Computed executions with the finding changed_without_new_version"
+    }
+  ]
+}
