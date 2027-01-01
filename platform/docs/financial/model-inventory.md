@@ -1,6 +1,6 @@
 # Model inventory
 
-A snapshot at `665550cf7`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `a36a23177`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
@@ -27,7 +27,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M06 | Credit Oracle (Credit / Risk) | #119 | 4 | none admitted | 3 | none | recorded results only | 12 | 55 | no admitted evidence; no API version |
 | GF-M07 | Liquidity Stress Engine (Risk) | #120 | 2 | experiment passed | 2 | `liquidity-stress-1_0_0` | `/workspace/models` | 8 | 55 | none |
 | GF-M08 | Mortgage Default & Prepay (Credit) | #121 | 2 | experiment passed | 3 | `mortgage-hazard-1_1_0` | `/workspace/models` | 11 | 65 | none |
-| GF-M09 | Vendor Risk AIOps (Ops / Risk) | #122 | 7 | experiment passed | 3 | `vendor-risk-1_2_0` | `/workspace/models` | 18 | 63 | none |
+| GF-M09 | Vendor Risk AIOps (Ops / Risk) | #122 | 7 | experiment passed | 3 | `vendor-risk-1_2_0` | `/workspace/models` | 19 | 63 | none |
 | GF-M10 | Fraud Graph (Fraud / AML) | #123 | 3 | none admitted | 2 | none | recorded results only | 11 | 44 | no admitted evidence; no API version |
 | GF-M11 | Transaction Monitoring Explainer (AML) | #124 | 7 | none admitted | 0 | none | recorded results only | 9 | 0 | no admitted evidence; no API version |
 | GF-M12 | Claim Fraud Vision (Insurance) | #125 | 8 | none admitted | 2 | none | recorded results only | 12 | 42 | no admitted evidence; no API version |
@@ -62,7 +62,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M41 | Capital Budgeting Engine (Capital Budgeting) | #153 | 1 | experiment passed | 1 | `capital-budgeting-1_0_1` | `/workspace/models` | 2 | 6 | none |
 | GF-M42 | Project Finance Modeler (Project Finance) | #154 | 3 | experiment passed | 3 | `project-finance-1_0_0` | `/workspace/models` | 11 | 56 | none |
 | GF-M43 | Infrastructure Investment Modeler (Project Finance) | #155 | 2 | experiment passed | 2 | `infrastructure-1_0_0` | `/workspace/models` | 9 | 36 | none |
-| GF-M44 | Renewable Project Modeler (Project Finance) | #156 | 3 | experiment passed | 4 | `renewable-1_1_0` | `/workspace/models` | 15 | 40 | none |
+| GF-M44 | Renewable Project Modeler (Project Finance) | #156 | 3 | experiment passed | 4 | `renewable-1_1_0` | `/workspace/models` | 16 | 40 | none |
 | GF-M45 | RE Development Modeler (Real Estate) | #157 | 3 | experiment passed | 3 | `re-development-1_0_0` | `/workspace/models` | 9 | 58 | none |
 | GF-M46 | RE Acquisition Underwriter (Real Estate) | #158 | 3 | experiment passed | 1 | `re-underwriting-1_0_0` | `/workspace/models` | 9 | 69 | none |
 | GF-M47 | Lease vs. Buy Analyzer (Real Estate) | #159 | 1 | experiment passed | 1 | `lease-buy-1_0_0` | `/workspace/models` | 5 | 42 | none |
@@ -81,10 +81,10 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M60 | Fixed Income Arbitrage Engine (Trading / Arbitrage) | #172 | 2 | experiment passed | 3 | `fixed-income-arb-1_0_1` | `/workspace/models` | 6 | 52 | none |
 | GF-M61 | Merger Arbitrage Tracker (Trading / Arbitrage) | #173 | 1 | experiment passed | 2 | `merger-arbitrage-spread-1_0_0` | `/workspace/models` | 4 | 47 | none |
 | GF-M62 | FX Triangular Arbitrage Scanner (Trading / Arbitrage) | #174 | 2 | experiment passed | 3 | `fx-triangular-cycle-1_1_0` | `/workspace/models` | 11 | 53 | none |
-| GF-M63 | Calendar Spread Optimizer (Trading / Arbitrage) | #175 | 3 | experiment passed | 4 | `calendar-spread-1_3_0` | `/workspace/models` | 9 | 6 | none |
+| GF-M63 | Calendar Spread Optimizer (Trading / Arbitrage) | #175 | 3 | experiment passed | 4 | `calendar-spread-1_3_0` | `/workspace/models` | 10 | 15 | none |
 | GF-M64 | Options Volatility Arbitrage Engine (Trading / Arbitrage) | #176 | 3 | experiment failed | 3 | none | recorded results only | 10 | 97 | its experiment failed; no API version |
 | GF-M65 | Market Making Engine (Trading / Microstructure) | #177 | 1 | experiment passed | 2 | `avellaneda-stoikov-replay-1_0_0` | `/workspace/models` | 4 | 49 | none |
-| GF-M66 | HFT Signal Research Engine (Trading / Microstructure) | #178 | 1 | experiment passed | 3 | `l2-replay-exact-clock-1_0_0` | `/workspace/models` | 4 | 0 | none |
+| GF-M66 | HFT Signal Research Engine (Trading / Microstructure) | #178 | 1 | experiment passed | 3 | `l2-replay-exact-clock-1_0_0` | `/workspace/models` | 5 | 10 | none |
 | GF-M67 | Multifactor Ranking Engine (Trading / Factor) | #179 | 3 | experiment passed | 3 | `multifactor-ranking-1_2_0` | `/workspace/models` | 15 | 61 | none |
 | GF-M68 | Momentum Factor Screener (Trading / Factor) | #180 | 2 | reference studies only | 2 | none | recorded results only | 9 | 40 | no registered experiment; no API version |
 | GF-M69 | Value & Low-Volatility Screener (Trading / Factor) | #181 | 1 | experiment passed | 1 | `value-low-vol-1_2_0` | `/workspace/models` | 3 | 36 | none |
@@ -93,7 +93,7 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M72 | Transformer Sentiment Alpha (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M73 | RL Execution Agent (Trading / ML & Alt-Data) | #185 | 2 | experiment passed | 6 | `paper-book-execution-1_0_0` | `/workspace/models` | 8 | 37 | none |
 | GF-M74 | Alternative Data Alpha Scanner (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
-| GF-M75 | Strategy Construction Engine (Trading / Infrastructure) | #187 | 3 | experiment passed | 2 | `strategy-joint-lots-1_0_0` | `/workspace/models` | 10 | 22 | none |
+| GF-M75 | Strategy Construction Engine (Trading / Infrastructure) | #187 | 3 | experiment passed | 2 | `strategy-joint-lots-1_0_0` | `/workspace/models` | 11 | 22 | none |
 | GF-M76 | GeFi Copilot (Generative / Copilot) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M77 | IC & Credit Memo Generator (Generative / Documents) | #189 | 1 | experiment passed | 3 | `credit-memo-facts-1_1_0` | `/workspace/models` | 4 | 9 | none |
 | GF-M78 | Board & LP Report Generator (Generative / Documents) | #190 | 1 | experiment passed | 1 | none | recorded results only | 3 | 27 | no API version |
@@ -106,11 +106,11 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M85 | Wallet Risk Scorer (Crypto / Compliance) | #197 | 1 | experiment passed | 2 | none | recorded results only | 3 | 24 | no API version |
 | GF-M86 | Stablecoin Depeg Monitor (Crypto / Risk) | #198 | 1 | experiment passed | 1 | `depeg-monitor-1_0_0` | `/workspace/models` | 3 | 38 | none |
 | GF-M87 | DeFi Protocol Risk Scorer (Crypto / Risk) | #199 | 1 | experiment passed | 1 | none | recorded results only | 2 | 45 | the passed experiment measured another calculation of this model; no API version |
-| GF-M88 | Monte Carlo Simulation Service (Primitives / Simulation) | #200 | 2 | experiment passed | 2 | `monte-carlo-1_1_0` | `/workspace/models` | 4 | 0 | none |
+| GF-M88 | Monte Carlo Simulation Service (Primitives / Simulation) | #200 | 2 | experiment passed | 2 | `monte-carlo-1_1_0` | `/workspace/models` | 4 | 6 | none |
 | GF-M89 | Volatility Surface Service (Primitives / Volatility) | #201 | 1 | experiment passed | 2 | `quote-iv-black76-1_0_0` | `/workspace/models` | 8 | 43 | none |
 | GF-M90 | LP Treasury & Cash Management (Primitives / Treasury) | #202 | 1 | experiment passed | 1 | `lp-treasury-1_0_0` | `/workspace/models` | 3 | 53 | none |
 | GF-M91 | Underwriting Pricing Engine (Insurance / Pricing) | #203 | 1 | experiment passed | 1 | none | recorded results only | 3 | 44 | no API version |
-| GF-M92 | Reserving Engine (Insurance / Reserving) | #204 | 2 | experiment passed | 3 | `reserving-1_1_0` | `/workspace/models` | 6 | 20 | none |
+| GF-M92 | Reserving Engine (Insurance / Reserving) | #204 | 2 | experiment passed | 3 | `reserving-1_1_0` | `/workspace/models` | 7 | 27 | none |
 
 ## Versions
 
