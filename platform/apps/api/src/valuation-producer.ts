@@ -165,6 +165,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "e46be97fdd38b997729ed4b739fe07918ee618e848b2c8c8d8d857e400cc5df4",
     dependencies: ["cap_table", "debt", "discounting", "monte_carlo", "reference_common"],
   },
+  "reserving-1_1_0": {
+    sourceRevision: "825846fe42605ec7deb926e7aa8bb49e84c98b0f",
+    definitionId: "model-reserving-engine", module: "reserving_110", entry: "reserving", tag: "reserving-1.1.0",
+    declarationDigest: "f6c3a2d594851686f20d659819951844fe4dd52117367352537b121fd3e006bf",
+    dependencies: ["reference_common", "reserving"],
+  },
   "calendar-spread-1_3_0": {
     sourceRevision: "87785e5ade59f88a373a4b7399507356cc8c4214",
     definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_130", entry: "calendar_spread", tag: "calendar-spread-1.3.0",
@@ -565,6 +571,8 @@ const moduleHashes: Record<string, string> = {
   regulatory_change_120: "aa83a39b99342e29a054f724004d33450b502535389fd3571d2216e3d3338b6c",
   monte_carlo: "712dd169623a6937a554797d8c1b8dd22428fa7de52f5c524408dbc37c29e22b",
   monte_carlo_110: "da947f5dce4f581c9383429a7da45943f98c09c8ea2b20d31d1998bbc3ebb23d",
+  reserving: "23066fc5ef322a718a2d98373d42838181e75e769f8dfcfb77794f249c2670af",
+  reserving_110: "d45f83822ddfc2f0135906998963cd5f0b3d8d542d0f18895edb0f07935cc7c2",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

@@ -141,6 +141,22 @@ const randomPaths = z.looseObject({ model: z.literal("GF-M88"), modelVersion: z.
   terminal: z.array(z.looseObject({ id: z.string(), terminalMean: randomLevel, terminalSampleVariance: randomSpread, meanStandardError: randomSpread, analyticMean: randomLevel, meanErrorFromDeclaredProcess: z.number(),
     quantiles: z.array(z.object({ probability: z.number(), level: randomLevel, standardError: randomSpread })).length(5) })),
   meanPath: z.array(z.array(randomLevel)).min(1), samplePaths: z.array(z.object({ pathIndex: z.number(), levels: z.array(z.array(randomLevel)) })) });
+// GF-M92 projects supplied claims. Nothing in it is an opinion of an actuary, and the amounts have no range.
+const claimsBalances = z.array(z.string().nullable()), claimsRatio = z.object({ numerator: z.string(), denominator: z.string() });
+const claimsTriangle = moneyContext.extend({ valuationDate: z.string(), basis: z.enum(["paid", "incurred"]), method: z.enum(["chain_ladder", "bornhuetter_ferguson"]), representation: z.string(),
+  accidentYears: z.array(z.number()), developmentMonths: z.array(z.number()), paidToDateMinor: claimsBalances, reportedToDateMinor: claimsBalances, aPrioriUltimateMinor: claimsBalances,
+  tail: z.unknown(), overrides: z.unknown(), recoveries: z.unknown() });
+const claimsYear = { accidentYear: z.number(), latestDevelopmentMonth: z.number().nullable(), aPrioriUltimateMinor: z.string().nullable() };
+const claimsReserves = moneyContext.extend({ model: z.literal("GF-M92"), modelVersion: z.string(), computationStatus: z.string(), valuationDate: z.string(), basis: z.string(), method: z.string(), representation: z.string(),
+  tail: z.unknown(), overrides: z.unknown(), recoveries: z.unknown(), intervalCoverage: z.literal("not_run"),
+  factors: z.array(z.looseObject({ fromMonth: z.number(), status: z.string(), pairedAccidentYears: z.array(z.number()) })),
+  cohorts: z.array(z.discriminatedUnion("status", [
+    z.looseObject({ ...claimsYear, status: z.literal("computed_provisional"), paidToDateMinor: z.string(), reportedToDateMinor: z.string(), ultimateMinor: z.string(), outstandingMinor: z.string(), ibnrMinor: z.string(), caseReserveMinor: z.string(),
+      developmentToUltimate: claimsRatio, rawUltimateMinor: claimsRatio }),
+    z.looseObject({ ...claimsYear, status: z.enum(["unavailable_no_observed_maturity", "unavailable_incremental_gap", "unavailable_paid_or_reported_balance", "unavailable_tail_assumption", "unavailable_development_factor", "unavailable_prior_or_bf_cdf_below_one"]),
+      paidToDateMinor: z.string().nullable(), reportedToDateMinor: z.string().nullable(), ultimateMinor: z.null(), outstandingMinor: z.null(), ibnrMinor: z.null() })])),
+  totals: z.object({ ultimateMinor: z.string(), paidToDateMinor: z.string(), reportedToDateMinor: z.string(), outstandingMinor: z.string(), ibnrMinor: z.string(), caseReserveMinor: z.string(), bridgeResidualMinor: z.literal("0") }).nullable(),
+  cohortsBehindValuationDate: z.array(z.unknown()), factorsFromOneYear: z.array(z.number()) });
 // GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
 const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
 const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
@@ -467,6 +483,37 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
         })) {
       throw new Error("valuation_output_identity_mismatch");
     }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "reserving-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = claimsReserves.parse(output), request = claimsTriangle.parse(input), { cohorts, factors, totals } = result, { accidentYears: years, developmentMonths: ages } = request;
+    const done = cohorts.flatMap(row => row.status === "computed_provisional" ? [row] : []), complete = done.length === years.length;
+    const sum = (name: "ultimateMinor" | "paidToDateMinor" | "reportedToDateMinor" | "outstandingMinor" | "ibnrMinor" | "caseReserveMinor") => String(done.reduce((total, row) => total + BigInt(row[name]), 0n));
+    const full = Number(request.valuationDate.slice(0, 4)) - (request.valuationDate.endsWith("-12-31") ? 0 : 1);
+    // A year is behind when its newest cell that was due is missing.
+    const behind = cohorts.flatMap(({ accidentYear, latestDevelopmentMonth }) => {
+      const dueDevelopmentMonth = ages.filter(age => accidentYear + age / 12 - 1 <= full).at(-1);
+      return dueDevelopmentMonth && (latestDevelopmentMonth ?? 0) < dueDevelopmentMonth ? [{ accidentYear, latestDevelopmentMonth, dueDevelopmentMonth }] : [];
+    });
+    if (result.modelVersion !== tag || (["currency", "minorDigits", "valuationDate", "basis", "method", "representation", "tail", "overrides", "recoveries"] as const).some(name => !isDeepStrictEqual(result[name], request[name]))
+        || !isDeepStrictEqual(cohorts.map(({ accidentYear }) => accidentYear), years) || !isDeepStrictEqual(factors.map(({ fromMonth }) => fromMonth), ages.slice(0, -1))
+        || result.computationStatus !== (complete ? "computed_provisional" : done.length ? "computed_partial" : "unavailable") || (totals !== null) !== complete
+        || (["paidToDateMinor", "reportedToDateMinor", "aPrioriUltimateMinor"] as const).some(name => !isDeepStrictEqual(cohorts.map(row => row[name]), request[name]))
+        || !isDeepStrictEqual(result.cohortsBehindValuationDate, behind)
+        || !isDeepStrictEqual(result.factorsFromOneYear, factors.filter(({ status, pairedAccidentYears }) => status === "observed" && pairedAccidentYears.length === 1).map(({ fromMonth }) => fromMonth))
+        || done.some(row => {
+          const paid = BigInt(row.paidToDateMinor), reported = BigInt(row.reportedToDateMinor), ultimate = BigInt(row.ultimateMinor), latest = request.basis === "paid" ? paid : reported;
+          const [top, bottom] = [BigInt(row.rawUltimateMinor.numerator), BigInt(row.rawUltimateMinor.denominator)], [up, down] = [BigInt(row.developmentToUltimate.numerator), BigInt(row.developmentToUltimate.denominator)];
+          const away = 2n * (top - ultimate * bottom);
+          return (request.method === "chain_ladder" ? top * down !== latest * up * bottom : top * up !== (latest * up + BigInt(row.aPrioriUltimateMinor!) * (up - down)) * bottom)
+            || away > bottom || away < -bottom || BigInt(row.outstandingMinor) !== ultimate - paid || BigInt(row.ibnrMinor) !== ultimate - reported || BigInt(row.caseReserveMinor) !== reported - paid;
+        })
+        || (totals && (["ultimateMinor", "paidToDateMinor", "reportedToDateMinor", "outstandingMinor", "ibnrMinor", "caseReserveMinor"] as const).some(name => totals[name] !== sum(name)))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (!complete) return { status: "inconclusive", reason: "an_accident_year_has_no_result" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "calendar-spread-1_3_0") {

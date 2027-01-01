@@ -1210,3 +1210,47 @@ describe("output rule of monte-carlo-1.1.0 (#200)", () => {
     expect(() => check(usual, change)).toThrow();
   });
 });
+
+describe("output rule of reserving-1.1.0 (#204)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/reserving-110-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("reserving-1_1_0", "reserving-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "the_newest_year_of_claims_is_missing", { cohorts, totals, cohortsBehindValuationDate } = recorded(usual).observed;
+  const year = (change: object) => ({ cohorts: [...cohorts.slice(0, 2), { ...cohorts[2], ...change }] });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["chain_ladder", "passed", "valuation_output_recorded"],
+    ["paid_bf", "passed", "valuation_output_recorded"],
+    ["incurred_bf", "passed", "valuation_output_recorded"],
+    ["recovery", "passed", "valuation_output_recorded"],
+    ["incremental", "passed", "valuation_output_recorded"],
+    ["a_valuation_in_the_middle_of_a_year", "passed", "valuation_output_recorded"],
+    ["the_analyst_replaces_the_thin_factor", "passed", "valuation_output_recorded"],
+    ["sparse", "inconclusive", "an_accident_year_has_no_result"],
+    ["missing_tail", "inconclusive", "an_accident_year_has_no_result"],
+    ["internal_incremental_gap", "inconclusive", "an_accident_year_has_no_result"],
+    ["a_year_without_any_number", "inconclusive", "an_accident_year_has_no_result"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "reserving-1.0.1" }],
+    ["another date", { valuationDate: "2025-12-31" }],
+    ["another method", { method: "bornhuetter_ferguson" }],
+    ["a missing year", { cohorts: cohorts.slice(1) }],
+    ["an amount that does not follow from the factors", year({ ultimateMinor: "541", outstandingMinor: "241", ibnrMinor: "141" })],
+    ["a raw amount that does not follow from the factors", year({ rawUltimateMinor: { numerator: "541", denominator: "1" } })],
+    ["an outstanding amount that is not the rest", year({ outstandingMinor: "239" })],
+    ["another paid amount", year({ paidToDateMinor: "299" })],
+    ["a total that is not the sum", { totals: { ...totals, ultimateMinor: "1081" } }],
+    ["no total", { totals: null }],
+    ["old claims that are not named", { cohortsBehindValuationDate: cohortsBehindValuationDate.slice(1) }],
+    ["a thin factor that is not named", { factorsFromOneYear: [] }],
+    ["a range that nobody measured", { intervalCoverage: "0.90" }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow();
+  });
+});

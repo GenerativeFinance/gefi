@@ -22,6 +22,10 @@ export const CAUTIONS: Readonly<Record<string, readonly CautionRule[]>> = {
     ["withheldAfterCutoff.count", "Documents that arrived after the last day that counts, and so were not used: {n}."],
   ],
   "GF-M14": [["withheldQuotes.count", "Exchange rates that were quoted after the request, and so were not used: {n}."]],
+  "GF-M92": [
+    ["cohortsBehindValuationDate", "Accident years whose newest claims are missing, so that their result rests on older ones: {n}."],
+    ["factorsFromOneYear", "Steps that rest on the claims of one accident year only: {n}."],
+  ],
   "GF-M17": [
     ["documentFindings", "The document changed, but its version name did not. Check which text is the right one."],
     ["dateFindings", "Dates of the document that do not fit together: {n}."],
