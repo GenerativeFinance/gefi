@@ -5,13 +5,16 @@
  "name": "Calendar Spread Optimizer",
  "version": {
   "state": "described",
-  "version": "calendar-spread-1.2.0",
-  "file": "calendar-spread-1.2.0.json",
+  "version": "calendar-spread-1.3.0",
+  "file": "calendar-spread-1.3.0.json",
   "source": 2,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": [{"file":"futures-calendar-marks-1.0.0.json","example":"futures-calendar-marks-1.0.0-example.json"}],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/calendar_spread_120.py","entry":"gefi_quant.calendar_spread_120.calendar_spread"}
+  "others": [
+   {"file":"calendar-spread-1.2.0.json","example":"calendar-spread-1.2.0-example.json"},
+   {"file":"futures-calendar-marks-1.0.0.json","example":"futures-calendar-marks-1.0.0-example.json"}
+  ],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/calendar_spread_130.py","entry":"gefi_quant.calendar_spread_130.calendar_spread"}
  },
  "decision": {"text":"Refuse total variance that falls with expiry","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"calendar-spread-1.1.0"},
  "question": {
@@ -85,8 +88,8 @@
    {"label":"Value of the position at the given prices","kind":"money","place":"positionValue.exact","value":"1000"},
    {"label":"Day to move to the next contract","kind":"date","place":"rollSchedule.rollDate","value":"2027-03-10"}
   ],
-  "version": {"state":"recorded","text":"calendar-spread-1.2.0","source":3,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"Observed calendar-spread-1.2.0 output on an authored synthetic futures spread with one old price. Not an independent oracle.","source":3,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"calendar-spread-1.3.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed calendar-spread-1.3.0 output on the authored synthetic calendar-spread-1.2.0 example input. Not an independent oracle.","source":3,"place":"scope","madeUp":true},
   "working": []
  },
  "period": {
@@ -119,10 +122,16 @@
   ]
  },
  "prohibitedUse": {"state":"recorded","items":[{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":2,"place":"prohibitedUses[0]"}]},
+ "otherProhibitedUse": [
+  {
+   "versions": ["calendar-spread-1.2.0"],
+   "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":4,"place":"prohibitedUses[0]"}]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Amounts are those of calendar-spread-1.1.0. The caller also gives the date of each contract price and an age limit, and the result says which price is older than that limit.","source":2,"place":"limitations[0]"},
+   {"text":"Amounts, price ages and refusals are those of calendar-spread-1.2.0. The delta and the vega of two options come from the formula and no longer from a difference of two prices.","source":2,"place":"limitations[0]"},
    {"text":"Prices, carry and volatility are typed in. No price source, right or time of day is verified.","source":2,"place":"limitations[1]"},
    {"text":"Only the two contract prices have a date. The age of the carry, forward, discount and volatility assumptions is not known, and the result says so.","source":2,"place":"limitations[2]"},
    {"text":"The producer has no named refusal for a futures contract so far away that its fair price is too large for a binary number. The dates that this contract accepts keep such input out.","source":2,"place":"limitations[3]"},
@@ -146,7 +155,8 @@
  "sources": [
   {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"0d78aaabf3554258662bb57ba564a36dd33cb88387998638c53a924b6f194937"},
   {"path":"platform/docs/financial/calendar-spread-optimizer-evaluation.md","sha256":"f9c596f775e5033d21095caa0b3e32780cde2345728de472694e17c409d1c3df"},
-  {"path":"platform/services/quant-engine/declarations/calendar-spread-1.2.0.json","sha256":"70f5d95aa5eb487eb7964819d35be7515dbd04420be5e51382d514016606f2a2"},
-  {"path":"platform/services/quant-engine/declarations/calendar-spread-1.2.0-example.json","sha256":"50e46aeadae9aafabaf39c96bb3b0e8ec7f861e9e5a54f576e37fc80ad27296e"}
+  {"path":"platform/services/quant-engine/declarations/calendar-spread-1.3.0.json","sha256":"7305f9ef116890c6e4c8a1a1ffde2f67058d0ef809848ec2eeff546bfa09d223"},
+  {"path":"platform/services/quant-engine/declarations/calendar-spread-1.3.0-example.json","sha256":"b1016237b337b65c5856c7063789621bc514dec4bb3f37bfdcd68d68c3578d1e"},
+  {"path":"platform/services/quant-engine/declarations/calendar-spread-1.2.0.json","sha256":"70f5d95aa5eb487eb7964819d35be7515dbd04420be5e51382d514016606f2a2"}
  ]
 }

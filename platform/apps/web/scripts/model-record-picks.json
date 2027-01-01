@@ -2874,7 +2874,7 @@
    }
   },
   "GF-M63": {
-   "version": {"file":"calendar-spread-1.3.0.json","chosenBy":"admitted","others":["futures-calendar-marks-1.0.0.json"]},
+   "version": {"file":"calendar-spread-1.3.0.json","chosenBy":"admitted","others":["calendar-spread-1.2.0.json","futures-calendar-marks-1.0.0.json"]},
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Refuse total variance that falls with expiry"},
    "question": [
     {"kind":"research","file":"platform/docs/financial/calendar-spread-optimizer-evaluation.md","quote":"Can a strictly time-valid, execution-aware model predict changes in the far-minus-near price of a specified pair of listed commodity futures, net of transaction costs, better than simple calendar/seasonality and carry-based baselines while respecting real contractual and margin constraints?"}
@@ -3863,23 +3863,23 @@
    "example": {"file":"platform/services/quant-engine/declarations/defi-protocol-risk-1.2.0-example.json","outputs":[{"path":"dimensions.governance.tier","label":"Level for who may change the protocol","kind":"status"},{"path":"dimensions.smart_contract.assessments[0].status","label":"State of the first review","kind":"status"},{"path":"dimensions.economic.scenarios[0].badDebtMinor","label":"Loans not covered after the first price fall","kind":"number"},{"path":"dimensions.dependencies.hhi","label":"How much depends on few services","kind":"number"}],"origin":{"at":"scope"}}
   },
   "GF-M88": {
-   "version": {"file":"monte-carlo-run-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"monte-carlo-1.1.0.json","chosenBy":"admitted","others":["monte-carlo-run-1.0.0.json"]},
    "question": [
     {"kind":"study","file":"platform/evaluation/gfm_protocols/v2.GF-M88.json","quote":"Do the simulated paths, moments and refusals of the Monte Carlo service agree with the closed forms of the declared lognormal process, at the declared seeds?","at":"researchQuestion.question"}
    ],
    "outputs": [
-    {"path":"modelResult.terminal","label":"Levels at the end, with their average and spread","kind":"rows","unit":"units.state","words":"dimensionless index level, no currency"},
-    {"path":"modelResult.meanPath","label":"Average path","kind":"rows","unit":"units.state","words":"dimensionless index level, no currency"},
-    {"path":"modelResult.calibrationStatus","label":"Are the indices fitted to a real market?","kind":"status"}
+    {"path":"terminal","label":"Levels at the end, with their average and spread","kind":"rows","unit":"units.state","words":"Dimensionless index level, without a currency"},
+    {"path":"meanPath","label":"Average path","kind":"rows","unit":"units.state","words":"Dimensionless index level, without a currency"},
+    {"path":"calibrationStatus","label":"Are the indices fitted to a real market?","kind":"status"}
    ],
    "inputs": [
-    {"path":"configuration.states","label":"Indices to simulate","kind":"rows"},
-    {"path":"configuration.states[0].initialLevel","label":"Level at the start","kind":"number","unit":"units.state","words":"dimensionless index level, no currency","exampleLabel":"Level of the first index at the start"},
-    {"path":"configuration.states[0].annualVolatilityPpm","label":"How much the index moves in a year","kind":"parts_per_million","unit":"units.annualInput","exampleLabel":"How much the first index moves in a year"},
-    {"path":"configuration.paths","label":"Number of random paths","kind":"number"},
-    {"path":"configuration.stepDays","label":"Days in one step","kind":"duration","unit":"units.time"},
-    {"path":"configuration.steps","label":"Number of steps","kind":"number"},
-    {"path":"configuration.seed","label":"Start number of the random generator","kind":"number","unit":"units.rng","words":"unsigned decimal string, seed 64 bits"}
+    {"path":"states","label":"Indices to simulate","kind":"rows"},
+    {"path":"states[0].initialLevel","label":"Level at the start","kind":"number","unit":"units.state","words":"Dimensionless index level, without a currency","exampleLabel":"Level of the first index at the start"},
+    {"path":"states[0].annualVolatilityPpm","label":"How much the index moves in a year","kind":"parts_per_million","unit":"units.annualInput","exampleLabel":"How much the first index moves in a year"},
+    {"path":"paths","label":"Number of random paths","kind":"number"},
+    {"path":"stepDays","label":"Days in one step","kind":"duration","unit":"units.time"},
+    {"path":"steps","label":"Number of steps","kind":"number"},
+    {"path":"seed","label":"Start number of the random generator","kind":"number","unit":"units.rng","words":"Whole numbers written as text, the seed with up to 64 bits"}
    ],
    "method": {
     "give": "You give one or more made-up indices with their level at the start, how fast they grow and how much they move, how they move together, the number of paths, and a start number for the random generator.",
@@ -3892,16 +3892,16 @@
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/monte-carlo-1.1.0-example.json",
     "outputs": [
-     {"path":"modelResult.terminal[0].terminalMean","label":"Average level of the first index at the end","kind":"number","unit":"units.state","words":"dimensionless index level, no currency"},
-     {"path":"modelResult.terminal[0].analyticMean","label":"Average level of the first index at the end, from the formula","kind":"number","unit":"units.state","words":"dimensionless index level, no currency"},
-     {"path":"modelResult.terminal[0].meanStandardError","label":"Uncertainty of the average","kind":"number"},
-     {"path":"modelResult.terminal[0].quantiles[0].probability","label":"A given part of the paths","kind":"number"},
-     {"path":"modelResult.terminal[0].quantiles[0].level","label":"Level that the given part of the paths stays below","kind":"number","unit":"units.state","words":"dimensionless index level, no currency"},
-     {"path":"modelResult.failedSampleCount","label":"Paths that failed","kind":"number"}
+     {"path":"terminal[0].terminalMean","label":"Average level of the first index at the end","kind":"number","unit":"units.state","words":"Dimensionless index level, without a currency"},
+     {"path":"terminal[0].analyticMean","label":"Average level of the first index at the end, from the formula","kind":"number","unit":"units.state","words":"Dimensionless index level, without a currency"},
+     {"path":"terminal[0].meanStandardError","label":"Uncertainty of the average","kind":"number"},
+     {"path":"terminal[0].quantiles[0].probability","label":"A given part of the paths","kind":"number"},
+     {"path":"terminal[0].quantiles[0].level","label":"Level that the given part of the paths stays below","kind":"number","unit":"units.state","words":"Dimensionless index level, without a currency"},
+     {"path":"failedSampleCount","label":"Paths that failed","kind":"number"}
     ],
-    "origin": {"at":"output.scope"}
+    "origin": {"at":"scope"}
    }
   },
   "GF-M89": {
@@ -4053,40 +4053,41 @@
    }
   },
   "GF-M92": {
-   "version": {"file":"reserving-intervals-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"reserving-1.1.0.json","chosenBy":"admitted","others":["reserving-intervals-1.0.0.json"]},
    "question": [
     {"kind":"study","file":"platform/evaluation/gfm_protocols/v2.GF-M92.json","quote":"Do conversions, development factors, ultimates and reserves equal an independent recomputation over the reference cases, the grid and the truncated synthetic triangle?","at":"researchQuestion.question"}
    ],
    "outputs": [
-    {"path":"lowerMinor","label":"Lower end of the range","kind":"minor_units","unit":"units.money"},
-    {"path":"upperMinor","label":"Upper end of the range","kind":"minor_units","unit":"units.money"},
-    {"path":"widthMinor","label":"Width of the range","kind":"minor_units","unit":"units.money"}
+    {"path":"totals.outstandingMinor","label":"Still to be paid, all years together","kind":"minor_units","unit":"units.money"},
+    {"path":"totals.ultimateMinor","label":"All claims in the end, paid or not","kind":"minor_units","unit":"units.money"},
+    {"path":"totals.ibnrMinor","label":"Part that nobody has reported yet","kind":"minor_units","unit":"units.money"},
+    {"path":"cohorts","label":"Result for each accident year","kind":"rows"}
    ],
    "inputs": [
-    {"path":"outstandingMinor","label":"Estimate of what is still to be paid (below zero means that money comes back)","kind":"minor_units","unit":"units.money"},
-    {"path":"calibration","label":"Errors of earlier years, now known","kind":"rows"},
-    {"path":"maturityMonths","label":"Age of the year, in months","kind":"duration","unit":"units.maturity"},
+    {"path":"triangle","label":"Claims by accident year and age","kind":"rows","unit":"units.triangle"},
     {"path":"method","label":"Method of the estimate","kind":"status"},
+    {"path":"aPrioriUltimateMinor","label":"Claims that you expected for each year","kind":"rows"},
+    {"path":"tail.factor","label":"Growth after the last age in the table","kind":"number","unit":"units.factor"},
     {"path":"valuationDate","label":"Date of the estimate","kind":"date"}
    ],
    "method": {
-    "give": "You give an estimate of what is still to be paid on insurance claims, and the errors of the same method for earlier years whose result is now known.",
-    "does": "The calculation takes only earlier years at the same age and with the same method. It sorts their errors by size and picks one near the largest. The estimate minus that size and plus that size gives the range.",
-    "get": "You get the lower end, the upper end and the width of the range. With too few earlier years you get no range. In the recorded test with made-up data the ranges missed their target in every group, as the limits say.",
+    "give": "You give a table of insurance claims: one row for each year of accidents, and one column for each age of that year. You also choose the method and say how much claims grow after the last age.",
+    "does": "The calculation works out how much claims grew from one age to the next in the older years. It lets the younger years grow in the same way. The second method also uses the amount that you expected for each year.",
+    "get": "You get the amount that is still to be paid, for each year and in total. You also see which years lack their newest claims, and which steps rest on one year only. There is no range around the amounts.",
     "rules": [
-     {"file":"platform/evaluation/protocols/gfm92-truncation-intervals-v1.json","quote":"For each maturity and method in the same currency, use nonnegative absolute errors on distinct resolved cohorts. Radius is the ceil((n+1)*9/10)th ordered error. If rank is above n or n is below 12, return unavailable. Signed interval is point prediction plus or minus radius with no zero clamp.","at":"interval.rule"},
-     {"file":"platform/evaluation/GFM92-RESERVE-INTERVALS.md","quote":"Calibration uses only distinct, earlier accident years with 48-month outcomes closed by the prediction valuation date."},
-     {"file":"platform/evaluation/GFM92-RESERVE-INTERVALS.md","quote":"Bounds use exact integer minor units. They may be negative when documented recoveries dominate net cash. Fewer than 12 resolved cohorts yields a null interval and an explicit reason."}
+     {"file":"platform/services/quant-engine/declarations/reserving-1.1.0.json","quote":"The final claims of each accident year are rounded half to even to one minor unit. Totals add the rounded amounts.","at":"rounding.posted"},
+     {"file":"platform/services/quant-engine/declarations/reserving-1.1.0.json","quote":"An age without a pair of cells, or with only zeros, has no factor. Years that need it get no result, and then there is no total.","at":"missingValues.factor"},
+     {"file":"platform/services/quant-engine/declarations/reserving-1.1.0.json","quote":"Chain ladder assumes that younger years develop like the older ones. A change in how fast claims are settled makes it wrong.","at":"limitations[0]"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/reserving-intervals-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/reserving-1.1.0-example.json",
     "outputs": [
-     {"path":"calibrationCount","label":"Earlier years that were used","kind":"count","unit":"outputSchema.oneOf[1].required[15]","words":"Count"},
-     {"path":"orderStatisticRank","label":"Place of the error that was picked","kind":"number"},
-     {"path":"nominalCoverage","label":"Part of the results that the range aims to hold","kind":"number"}
+     {"path":"cohorts[2].ultimateMinor","label":"All claims of the newest year in the end","kind":"minor_units","unit":"units.money"},
+     {"path":"cohorts[2].outstandingMinor","label":"Still to be paid for the newest year","kind":"minor_units","unit":"units.money"},
+     {"path":"factorsFromOneYear[0]","label":"Age, in months, of the step that rests on one year only","kind":"number"}
     ],
-    "origin": {"at":"population"}
+    "origin": {"at":"scope"}
    }
   }
  }

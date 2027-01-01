@@ -4,6 +4,7 @@
  "slug": "ic-credit-memo-generator",
  "sources": [
   {"path":"platform/services/quant-engine/tests/credit-memo-facts-observed.json","sha256":"f41908d0fa384b42b405d5359b3161040ea5fbca9b028ccd938d3f3e2f901979"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/credit-memo-facts-110-2027-01-01-observed.json","sha256":"3d649737a81ef08dff72c9e3a27b6bfa055303f07ebdaf8e743eceb1c8bb5fff"},
   {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"},
   {"path":"platform/evaluation/results/gfm77-memo-review/deterministic-review-v1.json","sha256":"318367abe8ff760ec8515d669df20746978d9e68b4b44ebbc0e6352bdd99d504"}
  ],
@@ -62,15 +63,18 @@
    "basis": "example",
    "covers": {
     "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
-    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":1,"place":"line 43"}
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":2,"place":"line 43"}
    },
    "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
-   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":1,"place":"line 42"}]}
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":2,"place":"line 42"}]}
   }
  ],
- "unread": [{"id":"gfm77-memo-review","name":"Check of the review steps for a credit memo","outcome":"passed","reason":null,"read":[{"text":"passed","source":2,"place":"status","use":"result"}],"filesRead":1}],
+ "unread": [{"id":"gfm77-memo-review","name":"Check of the review steps for a credit memo","outcome":"passed","reason":null,"read":[{"text":"passed","source":3,"place":"status","use":"result"}],"filesRead":1}],
  "attempts": [],
- "testFiles": [{"id":"credit-memo-facts","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null}],
+ "testFiles": [
+  {"id":"credit-memo-facts","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"credit-memo-facts-110-2027-01-01","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
  "explained": [],
  "leftOut": []
 }

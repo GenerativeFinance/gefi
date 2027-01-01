@@ -5,13 +5,13 @@
  "name": "Reserving Engine",
  "version": {
   "state": "described",
-  "version": "reserving-intervals-1.0.0",
-  "file": "reserving-intervals-1.0.0.json",
+  "version": "reserving-1.1.0",
+  "file": "reserving-1.1.0.json",
   "source": 1,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/reserving_intervals.py","entry":"gefi_quant.reserving_intervals.reserve_interval"}
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"reserving-intervals-1.0.0.json","example":"reserving-intervals-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/reserving_110.py","entry":"gefi_quant.reserving_110.reserving"}
  },
  "question": {
   "state": "recorded",
@@ -21,44 +21,46 @@
  "outputs": {
   "state": "declared",
   "main": [
-   {"path":"lowerMinor","label":"Lower end of the range","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}},
-   {"path":"upperMinor","label":"Upper end of the range","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}},
-   {"path":"widthMinor","label":"Width of the range","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}}
+   {"path":"totals.outstandingMinor","label":"Still to be paid, all years together","kind":"minor_units","unit":{"text":"Whole minor units of the one declared currency, as text. No exchange rate is applied.","place":"units.money"}},
+   {"path":"totals.ultimateMinor","label":"All claims in the end, paid or not","kind":"minor_units","unit":{"text":"Whole minor units of the one declared currency, as text. No exchange rate is applied.","place":"units.money"}},
+   {"path":"totals.ibnrMinor","label":"Part that nobody has reported yet","kind":"minor_units","unit":{"text":"Whole minor units of the one declared currency, as text. No exchange rate is applied.","place":"units.money"}},
+   {"path":"cohorts","label":"Result for each accident year","kind":"rows","unit":null}
   ],
-  "all": {"currency":"string","minorDigits":"integer","method":"string","maturityMonths":"integer","valuationDate":"string","targetAccidentYear":"integer","outstandingMinor":"string","calibrationCount":"integer","lowerMinor":"null|string","upperMinor":"null|string","widthMinor":"null|string","orderStatisticRank":"integer"},
-  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","targetDevelopmentMonths","nominalCoverage","reason"],
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","basis":"string","method":"string","representation":"string","factors":"array","tail":"null|object","overrides":"array","recoveries":"array","cohorts":"array","totals":"null|object","cohortsBehindValuationDate":"array","factorsFromOneYear":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","cohortPolicy","roundingPolicy","runoffBias","intervalCoverage"],
   "source": 1
  },
  "inputs": {
   "state": "declared",
   "main": [
-   {"path":"outstandingMinor","label":"Estimate of what is still to be paid (below zero means that money comes back)","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}},
-   {"path":"calibration","label":"Errors of earlier years, now known","kind":"rows","unit":null},
-   {"path":"maturityMonths","label":"Age of the year, in months","kind":"duration","unit":{"text":"12, 24 or 36 months on annual paid triangles","place":"units.maturity"}},
+   {"path":"triangle","label":"Claims by accident year and age","kind":"rows","unit":{"text":"One row for each accident year and one column for each age. Whole minor units, and null where nothing is known.","place":"units.triangle"}},
    {"path":"method","label":"Method of the estimate","kind":"status","unit":null},
+   {"path":"aPrioriUltimateMinor","label":"Claims that you expected for each year","kind":"rows","unit":null},
+   {"path":"tail.factor","label":"Growth after the last age in the table","kind":"number","unit":{"text":"Ratio of the claims at one age to those at the age before, without a unit.","place":"units.factor"}},
    {"path":"valuationDate","label":"Date of the estimate","kind":"date","unit":null}
   ],
-  "all": {"currency":"string","minorDigits":"integer","method":"string","maturityMonths":"integer","valuationDate":"string","targetAccidentYear":"integer","outstandingMinor":"string","calibration":"array"},
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","method":"string","basis":"string","representation":"string","accidentYears":"array","developmentMonths":"array","triangle":"array","paidToDateMinor":"array","reportedToDateMinor":"array","aPrioriUltimateMinor":"array","tail":"null|object","overrides":"array","recoveries":"array"},
   "housekeeping": ["requestedAssurance"],
   "source": 1
  },
  "units": {
   "state": "recorded",
   "items": [
-   {"text":"one declared currency in exact signed int64 minor units, no FX","source":1,"place":"units.money"},
-   {"text":"12, 24 or 36 months on annual paid triangles","source":1,"place":"units.maturity"},
-   {"text":"48-month net paid runoff","source":1,"place":"units.target"}
+   {"text":"Whole minor units of the one declared currency, as text. No exchange rate is applied.","source":1,"place":"units.money"},
+   {"text":"One row for each accident year and one column for each age. Whole minor units, and null where nothing is known.","source":1,"place":"units.triangle"},
+   {"text":"Age of an accident year in months, counted from 1 January of that year. Whole years only.","source":1,"place":"units.developmentMonths"},
+   {"text":"Ratio of the claims at one age to those at the age before, without a unit.","source":1,"place":"units.factor"}
   ]
  },
  "method": {
   "state": "recorded",
-  "give": "You give an estimate of what is still to be paid on insurance claims, and the errors of the same method for earlier years whose result is now known.",
-  "does": "The calculation takes only earlier years at the same age and with the same method. It sorts their errors by size and picks one near the largest. The estimate minus that size and plus that size gives the range.",
-  "get": "You get the lower end, the upper end and the width of the range. With too few earlier years you get no range. In the recorded test with made-up data the ranges missed their target in every group, as the limits say.",
+  "give": "You give a table of insurance claims: one row for each year of accidents, and one column for each age of that year. You also choose the method and say how much claims grow after the last age.",
+  "does": "The calculation works out how much claims grew from one age to the next in the older years. It lets the younger years grow in the same way. The second method also uses the amount that you expected for each year.",
+  "get": "You get the amount that is still to be paid, for each year and in total. You also see which years lack their newest claims, and which steps rest on one year only. There is no range around the amounts.",
   "rules": [
-   {"text":"For each maturity and method in the same currency, use nonnegative absolute errors on distinct resolved cohorts. Radius is the ceil((n+1)*9/10)th ordered error. If rank is above n or n is below 12, return unavailable. Signed interval is point prediction plus or minus radius with no zero clamp.","source":3,"place":"interval.rule"},
-   {"text":"Calibration uses only distinct, earlier accident years with 48-month outcomes closed by the prediction valuation date.","source":4,"place":"GF-M92 reserve intervals under historical triangle truncation"},
-   {"text":"Bounds use exact integer minor units. They may be negative when documented recoveries dominate net cash. Fewer than 12 resolved cohorts yields a null interval and an explicit reason.","source":4,"place":"GF-M92 reserve intervals under historical triangle truncation"}
+   {"text":"The final claims of each accident year are rounded half to even to one minor unit. Totals add the rounded amounts.","source":1,"place":"rounding.posted"},
+   {"text":"An age without a pair of cells, or with only zeros, has no factor. Years that need it get no result, and then there is no total.","source":1,"place":"missingValues.factor"},
+   {"text":"Chain ladder assumes that younger years develop like the older ones. A change in how fast claims are settled makes it wrong.","source":1,"place":"limitations[0]"}
   ]
  },
  "example": {
@@ -66,71 +68,84 @@
   "source": 2,
   "inputPlace": "input",
   "inputs": [
-   {"field":0,"place":"outstandingMinor","value":"-4"},
-   {"field":1,"place":"calibration","rows":12},
-   {"field":2,"place":"maturityMonths","value":"36"},
-   {"field":3,"place":"method","value":"chain_ladder"},
-   {"field":4,"place":"valuationDate","value":"2022-12-31"}
+   {"field":0,"place":"triangle","rows":3},
+   {"field":1,"place":"method","value":"chain_ladder"},
+   {"field":2,"place":"aPrioriUltimateMinor","rows":3},
+   {"field":3,"place":"tail.factor","value":"1"},
+   {"field":4,"place":"valuationDate","value":"2025-12-31"}
   ],
   "outputPlace": "output",
   "outputs": [
-   {"field":0,"place":"lowerMinor","value":"-15"},
-   {"field":1,"place":"upperMinor","value":"7"},
-   {"field":2,"place":"widthMinor","value":"22"},
-   {"label":"Earlier years that were used","kind":"count","unit":{"text":"Count","place":"outputSchema.oneOf[1].required[15]"},"place":"calibrationCount","value":"12"},
-   {"label":"Place of the error that was picked","kind":"number","place":"orderStatisticRank","value":"12"},
-   {"label":"Part of the results that the range aims to hold","kind":"number","place":"nominalCoverage","value":"0.90"}
+   {"field":0,"place":"totals.outstandingMinor","value":"300000000"},
+   {"field":1,"place":"totals.ultimateMinor","value":"1080000000"},
+   {"field":2,"place":"totals.ibnrMinor","value":"150000000"},
+   {"field":3,"place":"cohorts","rows":3},
+   {"label":"All claims of the newest year in the end","kind":"minor_units","unit":{"text":"Whole minor units of the one declared currency, as text. No exchange rate is applied.","place":"units.money"},"place":"cohorts[2].ultimateMinor","value":"540000000"},
+   {"label":"Still to be paid for the newest year","kind":"minor_units","unit":{"text":"Whole minor units of the one declared currency, as text. No exchange rate is applied.","place":"units.money"},"place":"cohorts[2].outstandingMinor","value":"240000000"},
+   {"label":"Age, in months, of the step that rests on one year only","kind":"number","place":"factorsFromOneYear[0]","value":"24"}
   ],
-  "version": {"state":"recorded","text":"reserving-intervals-1.0.0","source":2,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"synthetic signed-minor-unit arithmetic fixture","source":2,"place":"population","madeUp":true},
+  "version": {"state":"recorded","text":"reserving-1.1.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed reserving-1.1.0 output on an authored synthetic triangle. Not an independent oracle.","source":2,"place":"scope","madeUp":true},
   "working": []
  },
  "period": {
   "state": "recorded",
   "items": [
-   {"text":"12","source":1,"place":"horizon.minResolvedCohorts"},
-   {"text":"50","source":1,"place":"horizon.maxResolvedCohorts"},
-   {"text":"48","source":1,"place":"horizon.targetDevelopmentMonths"}
+   {"text":"The cell of an accident year at an age belongs to 31 December of the year in which that age is reached. A known cell after the valuation date is refused.","source":1,"place":"horizon.cells"},
+   {"text":"A cell is due when its day has come by the valuation date. cohortsBehindValuationDate names the accident years whose newest due cell is missing.","source":1,"place":"horizon.due"},
+   {"text":"One to 50 accident years and one to 12 ages.","source":1,"place":"horizon.size"}
   ]
  },
  "rounding": {
   "state": "recorded",
   "items": [
-   {"text":"no rounding; checked integer addition, subtraction and width","source":1,"place":"rounding.money"},
-   {"text":"ceil((n+1)*9/10)","source":1,"place":"rounding.nominalOrderStatistic"}
+   {"text":"Factors, products of factors and unrounded final claims are exact fractions.","source":1,"place":"rounding.exact"},
+   {"text":"The final claims of each accident year are rounded half to even to one minor unit. Totals add the rounded amounts.","source":1,"place":"rounding.posted"}
   ]
  },
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"tagged unavailable with null bounds and width","source":1,"place":"missingValues.sparseInterval"},
-   {"text":"blocked without numerical bounds","source":1,"place":"missingValues.completeWorkloadProof"}
+   {"text":"Every field is required. A cell or a balance that is not known is null and is never read as zero.","source":1,"place":"missingValues.inputs"},
+   {"text":"Without a tail factor no year gets a result. None is assumed.","source":1,"place":"missingValues.tail"},
+   {"text":"An age without a pair of cells, or with only zeros, has no factor. Years that need it get no result, and then there is no total.","source":1,"place":"missingValues.factor"}
   ]
  },
  "allowedUse": {
   "state": "recorded",
-  "items": [{"text":"Synthetic research or separately authorized sensitivity analysis of provisional signed reserve bounds.","source":1,"place":"permittedUse[0]"}]
+  "items": [
+   {"text":"Project the claims of supplied accident years with a named method and supplied assumptions, for research and for the work of an actuary.","source":1,"place":"permittedUse[0]"}
+  ]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"An actuarial opinion, a statement that reserves are sufficient, or an amount for financial reports without the review of an actuary.","source":1,"place":"prohibitedUses[0]"}
+  ]
+ },
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Nominal 90 percent is a method parameter; the synthetic registered coverage threshold was missed in every evaluated group.","source":1,"place":"limitations[0]"},
-   {"text":"Input point reserves, source rights, observed errors and insurer provenance must be authorized and independently bound at execution.","source":1,"place":"limitations[1]"}
+   {"text":"Chain ladder assumes that younger years develop like the older ones. A change in how fast claims are settled makes it wrong.","source":1,"place":"limitations[0]"},
+   {"text":"Bornhuetter-Ferguson also needs an expected amount for each year. The model does not check that amount.","source":1,"place":"limitations[1]"},
+   {"text":"The result has no range. Nothing says how far the real claims can differ.","source":1,"place":"limitations[2]"},
+   {"text":"The registered experiment uses a made-up triangle. Its errors say nothing about a real portfolio.","source":1,"place":"limitations[3]"},
+   {"text":"Inflation, discounting, reinsurance and large single claims are left out.","source":1,"place":"limitations[4]"},
+   {"text":"A year whose newest cell is missing still gets a result, from older claims. It is named in cohortsBehindValuationDate.","source":1,"place":"limitations[5]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared.","source":1,"place":"limitations[6]"}
   ]
  },
  "checks": {
   "state": "recorded",
   "items": [
-   {"text":"Calibration years are distinct and earlier than the target; their 48-month resolution date cannot exceed the as-of valuation.","source":1,"place":"crossFieldValidation[0]"},
-   {"text":"Every calibration row shares the method and maturity. Producer validates actual dates, year relation, and int64 bounds.","source":1,"place":"crossFieldValidation[1]"}
+   {"text":"An age that is not a multiple of 12 months is refused.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"The newest cell of each accident year must equal the paid or the reported balance, whichever the triangle shows. Paid may not exceed reported.","source":1,"place":"runtimeValidation[1]"},
+   {"text":"A fall in cumulative claims is refused unless a recovery of exactly that amount is recorded with a reason.","source":1,"place":"runtimeValidation[2]"}
   ]
  },
  "sources": [
   {"path":"platform/evaluation/gfm_protocols/v2.GF-M92.json","sha256":"cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6"},
-  {"path":"platform/services/quant-engine/declarations/reserving-intervals-1.0.0.json","sha256":"46836b61a4cb9e6e92f667ce645521e2dbe2e33b8beb8c3ea7a3a40abe493f25"},
-  {"path":"platform/services/quant-engine/declarations/reserving-intervals-1.0.0-example.json","sha256":"8f64cfecc8f241f0ab5b62e68df790620d71b31780458c4ec297af937e9f01f2"},
-  {"path":"platform/evaluation/protocols/gfm92-truncation-intervals-v1.json","sha256":"a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"},
-  {"path":"platform/evaluation/GFM92-RESERVE-INTERVALS.md","sha256":"903e6ffc9ffcab72a727db113cf3042bc6aa246a7deef6a6c8c73fbdd9df6a1f"}
+  {"path":"platform/services/quant-engine/declarations/reserving-1.1.0.json","sha256":"866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090"},
+  {"path":"platform/services/quant-engine/declarations/reserving-1.1.0-example.json","sha256":"add08cab6c960e44a231cec8054aee9ff088280b5f783f720a1aeda29d26605c"}
  ]
 }

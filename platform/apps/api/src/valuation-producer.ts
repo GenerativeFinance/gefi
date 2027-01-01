@@ -166,9 +166,9 @@ const catalogue: Record<string, CatalogueSpec> = {
     dependencies: ["cap_table", "debt", "discounting", "monte_carlo", "reference_common"],
   },
   "reserving-1_1_0": {
-    sourceRevision: "825846fe42605ec7deb926e7aa8bb49e84c98b0f",
+    sourceRevision: "efa8bbb69a94dd800d335096e4b72b7d8a56fc62",
     definitionId: "model-reserving-engine", module: "reserving_110", entry: "reserving", tag: "reserving-1.1.0",
-    declarationDigest: "f6c3a2d594851686f20d659819951844fe4dd52117367352537b121fd3e006bf",
+    declarationDigest: "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090",
     dependencies: ["reference_common", "reserving"],
   },
   "calendar-spread-1_3_0": {

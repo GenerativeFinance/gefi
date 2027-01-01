@@ -4,6 +4,7 @@
  "slug": "mbo-model",
  "sources": [
   {"path":"platform/services/quant-engine/tests/mbo-observed.json","sha256":"a2b9c36db485c3f328d2b11903d83ff7e816b6622229322258c105a780a244d2"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/mbo-dated-vesting-110-2027-01-01-observed.json","sha256":"27cea5959f4d1abd75cf0036f30249d47bcad2bb07ab51d482a5e731aa740ca5"},
   {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
  ],
  "measures": [
@@ -61,15 +62,18 @@
    "basis": "example",
    "covers": {
     "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
-    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":1,"place":"line 43"}
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":2,"place":"line 43"}
    },
    "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
-   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":1,"place":"line 42"}]}
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":2,"place":"line 42"}]}
   }
  ],
  "unread": [],
  "attempts": [],
- "testFiles": [{"id":"mbo","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null}],
+ "testFiles": [
+  {"id":"mbo","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"mbo-dated-vesting-110-2027-01-01","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
  "explained": [],
  "leftOut": []
 }
