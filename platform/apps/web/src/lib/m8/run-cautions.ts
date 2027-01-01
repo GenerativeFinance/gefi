@@ -22,6 +22,11 @@ export const CAUTIONS: Readonly<Record<string, readonly CautionRule[]>> = {
     ["withheldAfterCutoff.count", "Documents that arrived after the last day that counts, and so were not used: {n}."],
   ],
   "GF-M14": [["withheldQuotes.count", "Exchange rates that were quoted after the request, and so were not used: {n}."]],
+  "GF-M18": [
+    ["excludedEvidence", "Records of evidence that were not used, such as those from outside the period: {n}."],
+    ["flags", "Statements or numbers that contradict each other, or cannot be checked: {n}. This does not say which one is right."],
+    ["compositeScore.excludedTopics", "Topics without a place, because a score is missing: {n}."],
+  ],
   "GF-M19": [["unresolvedPriorityCount", "Claims without a rank: {n}. Nothing is paid out before each claim has one."]],
   "GF-M26": [["unresolvedDiligenceCount", "Open points of the separation, such as lines without a place or undecided dependencies: {n}."]],
   "GF-M28": [["unresolvedValuationIds", "Assets or debts without a value: {n}. Goodwill cannot be calculated before each has one."]],

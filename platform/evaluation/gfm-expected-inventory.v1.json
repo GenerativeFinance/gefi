@@ -76,7 +76,17 @@
       "referenceChecks": 25,
       "modelExecutions": 15,
       "basis": "registered_text",
-      "derivation": "25 checks on the 8 frozen reference cases. 8 reference executions plus 7: the 7 executions the grid lists: 2 financial weights, 2 combinations, 1 industry and 2 unsupported citations."
+      "derivation": "25 checks on the 8 frozen reference cases. 8 reference executions plus 7: the 7 executions the grid lists: 2 financial weights, 2 combinations, 1 industry and 2 unsupported citations.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "1c0be35f89a63603c6cc62a0d0d7ff2cda6f891e54b5d57492b004484925cf83",
+          "referenceChecks": 68,
+          "modelExecutions": 166,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "68 checks on the 22 frozen cases of esg-materiality-120-2027-01-01. 22 reference executions plus 144: the 7 of v1, 20 combinations of a weight and a rule (5 x 4) and 9 of a source and a value (3 x 3), each of these 58 with reversed lists, and 50 with other topic names."
+        }
+      ]
     },
     "GF-M19": {
       "protocolSha256": "208c185b4974936447cd856a9cd004fae8957fe307ea4d2b69c20bf2241a0947",

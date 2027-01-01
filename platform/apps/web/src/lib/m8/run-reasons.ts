@@ -4,6 +4,7 @@ export const RESULT_REASONS: Readonly<Record<string, string>> = {
   blocked_entry_funding: "The money that comes in does not equal the price and the costs at the start, so there is no result. Change the loans or the investment.",
   blocked_debt_funding: "The company cannot pay its loans before the exit, so there is no result.",
   no_sample_has_a_reliable_book: "At no sample time could the order book be trusted: a message was missing, or the prices contradicted each other. So there is no signal.",
+  no_topic_could_be_judged: "No topic has enough evidence and scores to be judged. That does not mean that the topics are unimportant.",
   every_round_trip_has_an_old_price: "Every round trip uses at least one price that is older than your limit, so none was judged. The result names the old prices.",
   no_company_could_be_ranked: "No company had what one of the two screens needs, so neither made a ranking. The result names the reason for each company.",
   no_portfolio_was_formed: "No group had names on both sides, so nothing was bought or sold. The result is zero for that reason only.",

@@ -1087,3 +1087,45 @@ describe("output rule of l2-replay-exact-clock-1.0.0 (#178)", () => {
     expect(() => check(usual, { dataCoverageEndNs: "349", input }, input)).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of esg-materiality-1.2.0 (#131)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/esg-materiality-120-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("esg-materiality-1_2_0", "esg-materiality-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "two_topics_with_equal_scores", open = "reference-double-materiality", { topics, compositeScore, framework } = recorded(usual).observed;
+  const first = (change: object) => ({ topics: [{ ...topics[0], ...change }, ...topics.slice(1)] });
+  const ranks = (change: object) => ({ compositeScore: { ...compositeScore, ranks: { ...compositeScore.ranks, ...change } } });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    [open, "passed", "valuation_output_recorded"],
+    ["equal_at_every_weight", "passed", "valuation_output_recorded"],
+    ["without_weights", "passed", "valuation_output_recorded"],
+    ["evidence_that_is_left_out", "passed", "valuation_output_recorded"],
+    ["a_side_without_evidence", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it("calls a result without one judged topic inconclusive", () => {
+    const unknown = { status: "awaiting_review", material: null, evidenceIds: [] };
+    expect(check(usual, { topics: topics.map(({ topic }: { topic: string }) => ({ topic, financial: unknown, impact: unknown, material: null, determination: "undetermined" })) }))
+      .toEqual({ status: "inconclusive", reason: "no_topic_could_be_judged" });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "esg-materiality-1.1.0" }],
+    ["another threshold", { framework: { ...framework, materialityThreshold: 1 } }],
+    ["another company", { boundary: { ...recorded(usual).observed.boundary, entityId: "other" } }],
+    ["a missing topic", { topics: topics.slice(1) }],
+    ["an unknown topic called unimportant", first({ material: null, determination: "not_material" })],
+    ["a score without a review", first({ financial: { ...topics[0].financial, status: "awaiting_review" } })],
+    ["evidence of another side", first({ financial: { ...topics[0].financial, evidenceIds: ["air-i"] } })],
+    ["evidence that was left out", { excludedEvidence: [{ evidenceId: "air-f", reason: "outside_reporting_boundary" }] }],
+    ["places in the order of names", ranks({ pay: 3 })],
+    ["no combined score although there are weights", { compositeScore: null }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});

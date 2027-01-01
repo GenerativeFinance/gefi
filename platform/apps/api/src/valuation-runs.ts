@@ -205,6 +205,16 @@ const vendorRiskRequest = z.looseObject({ asOf: z.string(), currency: z.string()
   vendors: z.array(z.looseObject({ id: z.string(), approvalStatus: z.string() })), incidentCoverage: z.array(z.looseObject({ vendorId: z.string() })) });
 const exactShare = z.strictObject({ numerator: z.string().regex(/^[0-9]+$/), denominator: z.string().regex(/^[1-9][0-9]*$/) });
 const atMost = (a: z.infer<typeof exactShare>, b: z.infer<typeof exactShare>) => BigInt(a.numerator) * BigInt(b.denominator) <= BigInt(b.numerator) * BigInt(a.denominator);
+// GF-M18 puts the supplied scores of reviewers together. It judges no topic itself, and a topic without evidence stays open.
+const topicAxis = z.enum(["financial", "impact"]), topicText = z.object({ id: z.string(), version: z.string() });
+const topicRequest = z.looseObject({ taxonomy: z.looseObject({ ...topicText.shape, topics: z.array(z.object({ id: z.string(), industries: z.array(z.string()) })) }),
+  framework: z.looseObject({ ...topicText.shape, combination: z.string(), scaleMax: z.number(), materialityThreshold: z.number(), weights: z.unknown() }), boundary: z.looseObject({ industry: z.string() }),
+  evidence: z.array(z.looseObject({ id: z.string(), topic: z.string(), axis: topicAxis })) });
+const topicSide = z.looseObject({ status: z.enum(["assessed", "awaiting_review", "insufficient_evidence"]), material: z.boolean().nullable(), evidenceIds: z.array(z.string()) });
+const topicResult = z.looseObject({ model: z.literal("GF-M18"), modelVersion: z.string(), computationStatus: z.literal("computed"), certification: z.literal("not_established"), taxonomy: z.unknown(), framework: z.unknown(), boundary: z.unknown(),
+  applicableTopics: z.array(z.string()), excludedEvidence: z.array(z.looseObject({ evidenceId: z.string() })),
+  topics: z.array(z.object({ topic: z.string(), financial: topicSide, impact: topicSide, material: z.boolean().nullable(), determination: z.string() })),
+  compositeScore: z.looseObject({ scores: z.record(z.string(), exactShare), ranks: z.record(z.string(), z.number()) }).nullable() });
 const vendorRisk = z.looseObject({ model: z.literal("GF-M09"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), asOf: z.string(), currency: z.string(), minorDigits: z.number(), ruleVersion: z.string(),
   assuranceStatements: z.string().startsWith("none_generated"), excludedNotApprovedVendors: z.array(z.string()), reviewQueue: z.array(z.string()), materialChangeCases: z.array(z.looseObject({ vendorId: z.string() })),
   vendors: z.array(z.looseObject({ vendorId: z.string(), actions: z.array(z.string()), caseOpened: z.boolean(), incidentCoverage: z.looseObject({ status: z.string() }),
@@ -368,6 +378,30 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
       throw new Error("valuation_output_identity_mismatch");
     }
     if (result.signalByDelay.every(row => row.emittedCount === 0)) return { status: "inconclusive", reason: "no_sample_has_a_reliable_book" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "esg-materiality-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = topicResult.parse(output), request = topicRequest.parse(input), { taxonomy, framework, boundary } = request;
+    const applicable = taxonomy.topics.filter(({ industries }) => industries.includes("*") || industries.includes(boundary.industry)).map(({ id }) => id).sort();
+    const leftOut = new Set(result.excludedEvidence.map(({ evidenceId }) => evidenceId)), supplied = new Map(request.evidence.map(row => [row.id, row]));
+    const { id, version, combination, scaleMax, materialityThreshold } = framework, composite = result.compositeScore;
+    const scores = composite ? Object.entries(composite.scores) : [];
+    if (result.modelVersion !== tag || !isDeepStrictEqual(result.taxonomy, { id: taxonomy.id, version: taxonomy.version }) || !isDeepStrictEqual(result.boundary, boundary)
+        || !isDeepStrictEqual(result.framework, { id, version, combination, scaleMax, materialityThreshold })
+        || !isDeepStrictEqual([...result.applicableTopics].sort(), applicable) || !isDeepStrictEqual(result.topics.map(({ topic }) => topic).sort(), applicable)
+        || result.topics.some(({ topic, material, determination, ...sides }) =>
+          // What is not known may not be called unimportant.
+          determination !== (material === null ? "undetermined" : material ? "material" : "not_material")
+          || (["financial", "impact"] as const).some(axis => (sides[axis].material === null) !== (sides[axis].status !== "assessed")
+            || sides[axis].evidenceIds.some(source => leftOut.has(source) || supplied.get(source)?.topic !== topic || supplied.get(source)?.axis !== axis)))
+        || (composite === null) !== (framework.weights === null)
+        // Equal scores share a place, whatever the names are.
+        || (composite && !isDeepStrictEqual(composite.ranks, Object.fromEntries(scores.map(([topic, score]) => [topic, 1 + scores.filter(([, other]) => !atMost(other, score)).length]))))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.topics.every(({ determination }) => determination === "undetermined")) return { status: "inconclusive", reason: "no_topic_could_be_judged" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "calendar-spread-1_3_0") {

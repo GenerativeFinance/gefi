@@ -147,6 +147,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
     dependencies: ["hft_signal", "reference_common"],
   },
+  "esg-materiality-1_2_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-esg-materiality-scorer", module: "esg_materiality_120", entry: "esg_materiality", tag: "esg-materiality-1.2.0",
+    declarationDigest: "610cf48ace3e8297c2d7cee7e924d01acc5d0c544b622226673a44c3eb7fe951",
+    dependencies: ["esg_materiality", "esg_materiality_110", "grounding", "reference_common"],
+  },
   "calendar-spread-1_3_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
     definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_130", entry: "calendar_spread", tag: "calendar-spread-1.3.0",
@@ -539,6 +545,9 @@ const moduleHashes: Record<string, string> = {
   mbo: "62b50707d12ff08b6b6d11407c164c32c81115e97640df8e8fb6f05733739180",
   hft_signal: "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e",
   hft_exact_clock: "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+  esg_materiality: "8f374d39c59344cd94f9bd1cef94ed68653e3aee3fe4d36397c3a6ed770067e4",
+  esg_materiality_110: "6bc4a2b7795da2bad40402521970b5b5a42bc497be32d92442ae9d48c2b0b5ab",
+  esg_materiality_120: "511a425eb013f33248eaadd1e8a6f0a2102c3867bcf73327a603d2e7dbca5837",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",
