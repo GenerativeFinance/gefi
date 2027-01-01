@@ -26,7 +26,7 @@
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 58,
+    "modelsWithRoutedApiVersion": 59,
     "versionsOwnerAssigned": 5,
     "versionsOwnerUnassigned": 219,
     "versionsOwnerConflicting": 0,
@@ -3808,13 +3808,22 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "3e796ad9e4691b9ba85b7ae1d0480ca79b23d87facf68aa0adcb63abc681c5e7",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
+            "registeredAt": "2026-12-04",
+            "modelVersion": "renewable-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
@@ -3841,7 +3850,7 @@
           "version": "renewable-1.1.0",
           "file": "renewable-1.1.0.json",
           "sha256": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
-          "relation": "revision_of_admitted",
+          "relation": "admitted_version",
           "importClosure": "incomplete",
           "ownership": "unassigned",
           "owner": null,
@@ -3885,7 +3894,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "renewable-1_1_0"
+      ],
       "issue": 156,
       "owner": "unassigned"
     },

@@ -293,7 +293,7 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
   const protocols = join(platformRoot, "evaluation/gfm_protocols");
   const executedVersion = () => {
     const all = protocolVersions<Record<string, unknown>>(protocols, protocol.experimentId);
-    return all.slice(0, all.findIndex(v => v.protocol.version === protocol.version) + 1).findLast(correctsProducer) ?? all[0]!;
+    return all.slice(0, all.findIndex(v => v.protocol.version === protocol.version) + 1).filter(correctsProducer).at(-1) ?? all[0]!;
   };
   const protocolPath = `evaluation/gfm_protocols/${protocol.version === "v1" ? `${protocol.experimentId}.json` : executedVersion().file}`;
   const sha = async (relative: string) => bytesDigest(readFileSync(join(platformRoot, relative)));

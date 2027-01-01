@@ -4,8 +4,8 @@ Written by `apps/web/scripts/build-model-connections.mjs`. Do not edit it by han
 
 Of 92 catalogue models:
 
-- 58 have a version that the API can run for an approved project. The other 34 have none, so their pages say that nothing can be started.
-- Each of those versions has a page that starts and saves a run. 53 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
+- 59 have a version that the API can run for an approved project. The other 33 have none, so their pages say that nothing can be started.
+- Each of those versions has a page that starts and saves a run. 54 run on `/workspace/models`, most of them with a form made from the contract that the service returns.
 - 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs.
 - 3 have a guide that matches the declared version.
 - 88 declare their inputs with types or units, and 3 give names only.
@@ -60,7 +60,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M41 | Capital Budgeting Engine (`/models/capital-budgeting-engine`) | `capital-budgeting-1_0_1` | `/workspace/models` | none | declared | 3 |
 | GF-M42 | Project Finance Modeler (`/models/project-finance-modeler`) | `project-finance-1_0_0` | `/workspace/models` | none | declared | 4 |
 | GF-M43 | Infrastructure Investment Modeler (`/models/infrastructure-investment-modeler`) | `infrastructure-1_0_0` | `/workspace/models` | none | declared | 2 |
-| GF-M44 | Renewable Project Modeler (`/models/renewable-project-modeler`) | none | none | none | declared | 3 |
+| GF-M44 | Renewable Project Modeler (`/models/renewable-project-modeler`) | `renewable-1_1_0` | `/workspace/models` | none | declared | 3 |
 | GF-M45 | RE Development Modeler (`/models/re-development-modeler`) | `re-development-1_0_0` | `/workspace/models` | none | declared | 3 |
 | GF-M46 | RE Acquisition Underwriter (`/models/re-acquisition-underwriter`) | `re-underwriting-1_0_0` | `/workspace/models` | none | declared | 2 |
 | GF-M47 | Lease vs. Buy Analyzer (`/models/lease-vs-buy-analyzer`) | `lease-buy-1_0_0` | `/workspace/models` | none | declared | 2 |
