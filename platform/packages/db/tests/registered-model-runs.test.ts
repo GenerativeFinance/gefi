@@ -399,7 +399,7 @@ if (!database) {
       expect(await runStudy(MODELS[48]!)).toEqual({ passed: 13, blocked: 3, refused: 3 });
     }, 120_000);
     it("GF-M63 returns its recorded study's results", async () => {
-      expect(await runStudy(MODELS[49]!)).toEqual({ passed: 10, blocked: 1, refused: 9 });
+      expect(await runStudy(MODELS[49]!)).toEqual({ passed: 14, blocked: 1, refused: 9 });
     }, 120_000);
     it("GF-M77 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[50]!)).toEqual({ passed: 10, blocked: 2, refused: 3 });

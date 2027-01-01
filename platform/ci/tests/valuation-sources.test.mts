@@ -32,6 +32,15 @@ function problems({ sourceRevision, files }: Source) {
   });
 }
 
+/** Modules that a loaded module imports and the route does not load. The calculation would stop at that import. */
+function notLoaded({ files }: Source) {
+  const loaded = new Set(files.map(({ path }) => path));
+  const imported = [...loaded].filter(path => path.endsWith(".py")).flatMap(path => [...readFileSync(new URL(path, quant), "utf8")
+    .matchAll(/^\s*(?:from (?:gefi_quant)?\.(\w+) import |from (?:\.|gefi_quant) import (.+)$|import gefi_quant\.(\w+))/gm)]
+    .flatMap(([, one, several, whole]) => several ? several.replace(/[()#].*/, "").split(",").map(name => name.trim().split(" ")[0]!) : [one ?? whole!]));
+  return [...new Set(imported)].map(name => `gefi_quant/${name}.py`).filter(path => !loaded.has(path)).sort();
+}
+
 describe("the source commit of each valuation route", () => {
   const sources = valuationSources(), old = "61d787a315a1883012273075efe56de12951be94";
   const route = (id: string) => sources.find(source => source.id === id)!;
@@ -40,6 +49,13 @@ describe("the source commit of each valuation route", () => {
   it("holds the declaration and every module that the route loads", () => {
     assert.ok(sources.length >= 58);
     assert.deepEqual(sources.map(source => [source.id, problems(source)]).filter(([, found]) => found!.length), []);
+  });
+
+  it("loads every module that a loaded module imports", () => {
+    assert.deepEqual(sources.map(source => [source.id, notLoaded(source)]).filter(([, found]) => found!.length), []);
+    // The declaration of GF-M24 forgot one (#137). A list without it is found.
+    const buyout = route("mbo-1_1_0");
+    assert.deepEqual(notLoaded({ ...buyout, files: buyout.files.filter(({ path }) => !path.endsWith("/cap_table.py")) }), ["gefi_quant/cap_table.py"]);
   });
 
   const mistakes: [string, Source, string[]][] = [
