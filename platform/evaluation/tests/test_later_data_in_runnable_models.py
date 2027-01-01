@@ -106,7 +106,7 @@ UNDATED = 'no input carries the time at which it became known'
 NO_CUTOFF = {
     **dict.fromkeys(['accretion-dilution-1.0.0', 'capital-budgeting-1.0.1', 'carve-out-1.0.0', 'debt-1.0.0', 'follow-on-1.0.0', 'fund-cash-model-1.0.0', 'growth-equity-1.0.0', 'infrastructure-1.0.0', 'ipo-1.0.0', 'lbo-1.0.0', 'lease-buy-1.0.0',
                      'liquidation-1.0.0', 'liquidity-stress-1.0.0', 'lp-treasury-1.0.0', 'merger-1.0.0', 'mortgage-hazard-1.1.0', 'project-finance-1.0.0', 'purchase-allocation-1.0.0', 're-development-1.0.0', 're-underwriting-1.0.0', 'real-options-1.0.0',
-                     'recapitalization-1.0.0', 'securitization-1.2.0', 'spin-off-1.0.0', 'vc-valuation-1.0.0', 'waterfall-1.0.0', 'working-capital-1.0.0'], PLAN),
+                     'recapitalization-1.0.0', 'renewable-1.1.0', 'securitization-1.2.0', 'spin-off-1.0.0', 'vc-valuation-1.0.0', 'waterfall-1.0.0', 'working-capital-1.0.0'], PLAN),
     **dict.fromkeys(['irrbb-1.0.0', 'quote-iv-black76-1.0.0'], UNDATED),
     'fixed-income-arb-1.0.1': 'its later prices are supplied what-if paths, one result for each'}
 
