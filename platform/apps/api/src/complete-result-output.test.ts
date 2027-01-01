@@ -1129,3 +1129,47 @@ describe("output rule of esg-materiality-1.2.0 (#131)", () => {
     expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of regulatory-change-1.2.0 (#130)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/regulatory-change-120-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("regulatory-change-1_2_0", "regulatory-change-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "draft_becomes_final_with_a_new_text", { events, reviewTasks, dates } = recorded(usual).observed;
+  const event = (change: object) => ({ events: [{ ...events[0], ...change }, ...events.slice(1)] });
+  const task = (change: object) => ({ reviewTasks: [{ ...reviewTasks[0], ...change }, ...reviewTasks.slice(1)] });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["nothing_changes", "passed", "valuation_output_recorded"],
+    ["first_capture", "passed", "valuation_output_recorded"],
+    ["one_passage_gets_a_new_number", "passed", "valuation_output_recorded"],
+    ["two_removed_passages_with_one_text", "passed", "valuation_output_recorded"],
+    ["duplicate-events-suppressed", "passed", "valuation_output_recorded"],
+    ["the_effective_date_moves", "passed", "valuation_output_recorded"],
+    ["a_draft_is_withdrawn", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "regulatory-change-1.1.0" }],
+    ["another document", { documentVersion: "v9" }],
+    ["another date", { dates: { ...dates, effectiveDate: "2030-01-01" } }],
+    ["another number of days", { daysUntilEffective: 91 }],
+    ["words that the document does not have", event({ afterText: "Report never." })],
+    ["a change without a difference", event({ beforeText: events[0].afterText })],
+    ["one change twice", { events: [...events, events[0]] }],
+    ["a task about no change", task({ eventKey: "0" })],
+    ["a task for someone else", task({ assignee: "operations" })],
+    ["a passage that does not exist", { passagesWithoutObligation: ["p8"] }],
+    ["an obligation that has its passage", { obligationsWithoutPassage: [{ passageId: "p1", obligationId: "o-report", policyId: "reporting" }] }],
+    ["a rule that is said to apply", { legalApplicability: "applies" }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow();
+  });
+
+  it("refuses a change that was reported before", () => {
+    expect(() => check(usual, {}, { emittedEventKeys: [events[0].eventKey] })).toThrow("valuation_output_identity_mismatch");
+  });
+});

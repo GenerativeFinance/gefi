@@ -122,6 +122,16 @@ const bookRequest = z.looseObject({ venueId: z.string(), clockSource: z.string()
 const bookSignals = z.looseObject({ model: z.literal("GF-M66"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), venueId: z.string(), clockSource: z.string(), dataCoverageEndNs: clockText, input: z.unknown(),
   signalByDelay: z.array(z.looseObject({ observationDelayNs: clockText, emittedCount: z.number(), labelledCount: z.number(), meanSquaredError: z.unknown(),
     samples: z.array(z.looseObject({ sampleTimeNs: clockText, status: z.string(), label: z.unknown().optional() })) })) });
+// GF-M17 compares two versions of a document. A person confirms that a rule applies, so the result may not say that it does.
+const ruleDocument = z.looseObject({ documentVersion: z.string(), status: z.string(), publicationDate: z.string().nullable(), adoptionDate: z.string().nullable(), effectiveDate: z.string().nullable(),
+  passages: z.array(z.object({ id: z.string(), text: z.string() })) });
+const ruleRequest = z.looseObject({ sourceId: z.string(), jurisdiction: z.string(), asOfDate: z.string(), predecessor: ruleDocument.nullable(), current: ruleDocument, emittedEventKeys: z.array(z.string()),
+  obligationCatalogue: z.object({ version: z.string(), entries: z.array(z.object({ obligationId: z.string(), passageId: z.string(), policyId: z.string(), policyOwner: z.string() })) }) });
+const ruleTask = z.looseObject({ eventKey: z.string(), assignee: z.string(), obligationId: z.string().optional(), policyId: z.string().optional(), applicability: z.enum(["unconfirmed_human_review_required", "unassessed"]) });
+const ruleChanges = z.looseObject({ model: z.literal("GF-M17"), modelVersion: z.string(), computationStatus: z.literal("computed"), legalApplicability: z.literal("human_confirmation_required"), summaryText: z.literal("not_generated"),
+  sourceId: z.string(), jurisdiction: z.string(), documentVersion: z.string(), status: z.string(), dates: z.unknown(), daysUntilEffective: z.number().nullable(), comparison: z.string(), obligationCatalogueVersion: z.string(),
+  events: z.array(z.looseObject({ eventKey: z.string(), kind: z.string(), passageId: z.string().optional(), previousPassageId: z.string().optional(), beforeText: z.string().optional(), afterText: z.string().optional() })),
+  suppressedDuplicateEventKeys: z.array(z.string()), reviewTasks: z.array(ruleTask), passagesWithoutObligation: z.array(z.string()), obligationsWithoutPassage: z.array(z.looseObject({ passageId: z.string() })) });
 // GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
 const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
 const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
@@ -402,6 +412,29 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
       throw new Error("valuation_output_identity_mismatch");
     }
     if (result.topics.every(({ determination }) => determination === "undetermined")) return { status: "inconclusive", reason: "no_topic_could_be_judged" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "regulatory-change-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = ruleChanges.parse(output), { current, predecessor, obligationCatalogue, emittedEventKeys, ...request } = ruleRequest.parse(input);
+    const after = new Map(current.passages.map(({ id, text }) => [id, text])), before = new Map(predecessor?.passages.map(({ id, text }) => [id, text]));
+    const { publicationDate, adoptionDate, effectiveDate } = current, returned = new Set(result.events.map(({ eventKey }) => eventKey));
+    const days = effectiveDate && (Date.parse(effectiveDate) - Date.parse(request.asOfDate)) / 86_400_000;
+    if (result.modelVersion !== tag || result.sourceId !== request.sourceId || result.jurisdiction !== request.jurisdiction || result.documentVersion !== current.documentVersion
+        || result.status !== current.status || !isDeepStrictEqual(result.dates, { publicationDate, adoptionDate, effectiveDate }) || result.daysUntilEffective !== days
+        || result.comparison !== (predecessor ? "predecessor_compared" : "initial_capture") || result.obligationCatalogueVersion !== obligationCatalogue.version
+        // A change is reported once, and with the words of the two documents.
+        || returned.size !== result.events.length || emittedEventKeys.some(key => returned.has(key)) || result.suppressedDuplicateEventKeys.some(key => !emittedEventKeys.includes(key))
+        || result.events.some(({ kind, passageId, previousPassageId, beforeText, afterText }) => passageId !== undefined && (kind === "passage_renumbered"
+          ? !after.has(passageId) || after.get(passageId) !== before.get(previousPassageId ?? "")
+          : afterText !== after.get(passageId) || beforeText !== before.get(passageId) || afterText === beforeText))
+        // A task is about a returned change, and goes to the owner that the list names.
+        || result.reviewTasks.some(({ eventKey, obligationId, policyId, assignee }) => !returned.has(eventKey)
+          || (obligationId !== undefined && !obligationCatalogue.entries.some(entry => entry.obligationId === obligationId && entry.policyId === policyId && entry.policyOwner === assignee)))
+        || result.passagesWithoutObligation.some(id => !after.has(id)) || result.obligationsWithoutPassage.some(({ passageId }) => after.has(passageId) || before.has(passageId))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "calendar-spread-1_3_0") {

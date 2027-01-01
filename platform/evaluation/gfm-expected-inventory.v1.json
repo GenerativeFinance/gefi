@@ -69,7 +69,17 @@
       "referenceChecks": 23,
       "modelExecutions": 15,
       "basis": "registered_text",
-      "derivation": "23 checks on the 8 frozen reference cases. 8 reference executions plus 7: the 7 executions the grid lists."
+      "derivation": "23 checks on the 8 frozen reference cases. 8 reference executions plus 7: the 7 executions the grid lists.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "c75b2868d2e1f2230b80f720db3abc58ed5a06ac9c81b51772bbff1e7316a41c",
+          "referenceChecks": 181,
+          "modelExecutions": 818,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "181 checks on the 24 frozen cases of regulatory-change-120-2027-01-01. 24 reference executions plus 794: the 7 of v1 and 256 changes of a whole document (4 x 4 x 2 x 4 x 2), all 287 with reversed lists, and the 244 computed ones captured again."
+        }
+      ]
     },
     "GF-M18": {
       "protocolSha256": "ebd576e0ca69f4d94f26b52b0178619cc784b20f8c6e252794573acdbbd4c4a9",

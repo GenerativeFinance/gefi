@@ -153,6 +153,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "610cf48ace3e8297c2d7cee7e924d01acc5d0c544b622226673a44c3eb7fe951",
     dependencies: ["esg_materiality", "esg_materiality_110", "grounding", "reference_common"],
   },
+  "regulatory-change-1_2_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-regulatory-change-summariser", module: "regulatory_change_120", entry: "regulatory_change", tag: "regulatory-change-1.2.0",
+    declarationDigest: "1d0984ca8f4b63ca2fee91a48bf07e1e82f5d96204dc30024bc8b66fc33e5fd1",
+    dependencies: ["grounding", "reference_common", "regulatory_change", "regulatory_change_110"],
+  },
   "calendar-spread-1_3_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
     definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_130", entry: "calendar_spread", tag: "calendar-spread-1.3.0",
@@ -548,6 +554,9 @@ const moduleHashes: Record<string, string> = {
   esg_materiality: "8f374d39c59344cd94f9bd1cef94ed68653e3aee3fe4d36397c3a6ed770067e4",
   esg_materiality_110: "6bc4a2b7795da2bad40402521970b5b5a42bc497be32d92442ae9d48c2b0b5ab",
   esg_materiality_120: "511a425eb013f33248eaadd1e8a6f0a2102c3867bcf73327a603d2e7dbca5837",
+  regulatory_change: "866c6f7774a75b414ffd5736701f057d809bec73c712bf66f0008ca489d67c07",
+  regulatory_change_110: "1349aef5b220402bdf034720fe45fa7daaceb21c64b30419ae465252c577e13e",
+  regulatory_change_120: "aa83a39b99342e29a054f724004d33450b502535389fd3571d2216e3d3338b6c",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

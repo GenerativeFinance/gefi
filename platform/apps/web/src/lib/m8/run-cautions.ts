@@ -22,6 +22,12 @@ export const CAUTIONS: Readonly<Record<string, readonly CautionRule[]>> = {
     ["withheldAfterCutoff.count", "Documents that arrived after the last day that counts, and so were not used: {n}."],
   ],
   "GF-M14": [["withheldQuotes.count", "Exchange rates that were quoted after the request, and so were not used: {n}."]],
+  "GF-M17": [
+    ["documentFindings", "The document changed, but its version name did not. Check which text is the right one."],
+    ["dateFindings", "Dates of the document that do not fit together: {n}."],
+    ["passagesWithoutObligation", "Passages of the newer version that no policy is linked to: {n}."],
+    ["obligationsWithoutPassage", "Policies that are linked to a passage in neither version: {n}."],
+  ],
   "GF-M18": [
     ["excludedEvidence", "Records of evidence that were not used, such as those from outside the period: {n}."],
     ["flags", "Statements or numbers that contradict each other, or cannot be checked: {n}. This does not say which one is right."],

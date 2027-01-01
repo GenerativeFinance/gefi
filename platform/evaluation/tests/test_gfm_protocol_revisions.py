@@ -11,7 +11,8 @@ import gfm_protocol_versions as versions
 
 REVISED = ('GF-M65', 'GF-M66', 'GF-M88', 'GF-M90', 'GF-M92')
 # The newest version of each measures a corrected engine, in a plan of its own. GF-M66 had a version 2 about version 1's engine.
-CORRECTED = {'GF-M18': ('esg-materiality-1.0.0', 'esg-materiality-1.2.0'),
+CORRECTED = {'GF-M17': ('regulatory-change-1.0.0', 'regulatory-change-1.2.0'),
+             'GF-M18': ('esg-materiality-1.0.0', 'esg-materiality-1.2.0'),
              'GF-M24': ('mbo-1.0.0', 'mbo-1.1.0'),
              'GF-M44': ('renewable-1.0.0', 'renewable-1.1.0'),
              'GF-M62': ('fx-triangular-cycle-1.0.0', 'fx-triangular-cycle-1.1.0'),
