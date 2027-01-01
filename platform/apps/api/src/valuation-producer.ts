@@ -159,6 +159,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "1d0984ca8f4b63ca2fee91a48bf07e1e82f5d96204dc30024bc8b66fc33e5fd1",
     dependencies: ["grounding", "reference_common", "regulatory_change", "regulatory_change_110"],
   },
+  "monte-carlo-1_1_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-monte-carlo-simulation-service", module: "monte_carlo_110", entry: "monte_carlo", tag: "monte-carlo-1.1.0",
+    declarationDigest: "e46be97fdd38b997729ed4b739fe07918ee618e848b2c8c8d8d857e400cc5df4",
+    dependencies: ["cap_table", "debt", "discounting", "monte_carlo", "reference_common"],
+  },
   "calendar-spread-1_3_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
     definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_130", entry: "calendar_spread", tag: "calendar-spread-1.3.0",
@@ -557,6 +563,8 @@ const moduleHashes: Record<string, string> = {
   regulatory_change: "866c6f7774a75b414ffd5736701f057d809bec73c712bf66f0008ca489d67c07",
   regulatory_change_110: "1349aef5b220402bdf034720fe45fa7daaceb21c64b30419ae465252c577e13e",
   regulatory_change_120: "aa83a39b99342e29a054f724004d33450b502535389fd3571d2216e3d3338b6c",
+  monte_carlo: "712dd169623a6937a554797d8c1b8dd22428fa7de52f5c524408dbc37c29e22b",
+  monte_carlo_110: "da947f5dce4f581c9383429a7da45943f98c09c8ea2b20d31d1998bbc3ebb23d",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

@@ -90,7 +90,7 @@ const REVISED = {
   "GF-M92": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
 };
 /** Their newest version measures a corrected engine, in a plan of its own (#1232). */
-const CORRECTED = ["GF-M17", "GF-M18", "GF-M24", "GF-M44", "GF-M62", "GF-M63", "GF-M66", "GF-M77"];
+const CORRECTED = ["GF-M17", "GF-M18", "GF-M24", "GF-M44", "GF-M62", "GF-M63", "GF-M66", "GF-M77", "GF-M88"];
 const registered = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 type Document = Record<string, any>;
@@ -127,6 +127,8 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
   try {
     const refused = (id: string, reason: string, edit: (d: Document) => void, name = `${newest(id)}.${id}.json`) => {
       cpSync(registered, folder, { recursive: true });
+      // The version after it measures a corrected engine, and would be read first.
+      if (CORRECTED.includes(id)) for (const later of [`v4.${id}.json`, `plans/v4.${id}.json`]) rmSync(join(folder, later));
       const path = join(folder, name), document = JSON.parse(readFileSync(join(registered, `${newest(id)}.${id}.json`), "utf8")) as Document;
       edit(document);
       writeFileSync(path, JSON.stringify(document));

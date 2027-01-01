@@ -132,6 +132,15 @@ const ruleChanges = z.looseObject({ model: z.literal("GF-M17"), modelVersion: z.
   sourceId: z.string(), jurisdiction: z.string(), documentVersion: z.string(), status: z.string(), dates: z.unknown(), daysUntilEffective: z.number().nullable(), comparison: z.string(), obligationCatalogueVersion: z.string(),
   events: z.array(z.looseObject({ eventKey: z.string(), kind: z.string(), passageId: z.string().optional(), previousPassageId: z.string().optional(), beforeText: z.string().optional(), afterText: z.string().optional() })),
   suppressedDuplicateEventKeys: z.array(z.string()), reviewTasks: z.array(ruleTask), passagesWithoutObligation: z.array(z.string()), obligationsWithoutPassage: z.array(z.looseObject({ passageId: z.string() })) });
+// GF-M88 draws random paths of made-up indices. The levels are binary numbers, and no amount of money occurs.
+const randomLevel = z.number().positive(), randomSpread = z.number().nonnegative().nullable();
+const randomPathRequest = z.looseObject({ rng: z.string(), seed: z.string(), stream: z.string(), startDate: z.string(), stepDays: z.number(), steps: z.number(), paths: z.number(), samplePaths: z.number(),
+  driftConvention: z.enum(["arithmetic_sde_drift", "log_return_mean"]), states: z.array(z.object({ id: z.string(), initialLevel: randomLevel, annualDriftPpm: z.number(), annualVolatilityPpm: z.number() })) });
+const randomPaths = z.looseObject({ model: z.literal("GF-M88"), modelVersion: z.string(), computationStatus: z.literal("computed"), calibrationStatus: z.literal("not_calibrated"), trainedGenerativeModel: z.literal(false), failedSampleCount: z.literal(0),
+  rng: z.string(), seed: z.string(), stream: z.string(), startDate: z.string(), endDate: z.string(), paths: z.number(), steps: z.number(), driftConvention: z.string(),
+  terminal: z.array(z.looseObject({ id: z.string(), terminalMean: randomLevel, terminalSampleVariance: randomSpread, meanStandardError: randomSpread, analyticMean: randomLevel, meanErrorFromDeclaredProcess: z.number(),
+    quantiles: z.array(z.object({ probability: z.number(), level: randomLevel, standardError: randomSpread })).length(5) })),
+  meanPath: z.array(z.array(randomLevel)).min(1), samplePaths: z.array(z.object({ pathIndex: z.number(), levels: z.array(z.array(randomLevel)) })) });
 // GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
 const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
 const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
@@ -433,6 +442,29 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
         || result.reviewTasks.some(({ eventKey, obligationId, policyId, assignee }) => !returned.has(eventKey)
           || (obligationId !== undefined && !obligationCatalogue.entries.some(entry => entry.obligationId === obligationId && entry.policyId === policyId && entry.policyOwner === assignee)))
         || result.passagesWithoutObligation.some(id => !after.has(id)) || result.obligationsWithoutPassage.some(({ passageId }) => after.has(passageId) || before.has(passageId))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "monte-carlo-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = randomPaths.parse(output), request = randomPathRequest.parse(input), { states, steps, stepDays, paths, samplePaths, driftConvention } = request;
+    const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b)), years = steps * stepDays / 365;
+    const start = states.map(({ initialLevel }) => initialLevel), enough = paths >= 256;
+    if (result.modelVersion !== tag || (["rng", "seed", "stream", "startDate", "paths", "steps", "driftConvention"] as const).some(name => result[name] !== request[name])
+        || Date.parse(result.endDate) - Date.parse(request.startDate) !== steps * stepDays * 86_400_000
+        || !isDeepStrictEqual(result.terminal.map(({ id }) => id), states.map(({ id }) => id))
+        || result.meanPath.length !== steps || result.meanPath.some(row => row.length !== states.length) || result.samplePaths.length !== samplePaths
+        || result.samplePaths.some(({ pathIndex, levels }, place) => pathIndex !== place || levels.length !== steps + 1 || levels.some(row => row.length !== states.length) || !isDeepStrictEqual(levels[0], start))
+        || result.terminal.some((row, place) => {
+          const { initialLevel, annualDriftPpm, annualVolatilityPpm } = states[place]!, variance = (annualVolatilityPpm / 1e6) ** 2;
+          // The expected level of the declared process, from the formula.
+          const expected = initialLevel * Math.exp((annualDriftPpm / 1e6 + (driftConvention === "log_return_mean" ? variance / 2 : 0)) * years);
+          return !close(row.analyticMean, expected) || !close(row.terminalMean, row.analyticMean + row.meanErrorFromDeclaredProcess) || !close(row.terminalMean, result.meanPath.at(-1)![place]!)
+            || (row.terminalSampleVariance === null) !== (paths === 1) || (row.meanStandardError === null) !== (paths === 1)
+            || row.quantiles.some(({ level, standardError }, k) => (standardError === null) === enough || (k > 0 && level < row.quantiles[k - 1]!.level));
+        })) {
       throw new Error("valuation_output_identity_mismatch");
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;

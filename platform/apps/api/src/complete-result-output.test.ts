@@ -1173,3 +1173,40 @@ describe("output rule of regulatory-change-1.2.0 (#130)", () => {
     expect(() => check(usual, {}, { emittedEventKeys: [events[0].eventKey] })).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of monte-carlo-1.1.0 (#200)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/monte-carlo-110-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("monte-carlo-1_1_0", "monte-carlo-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "arithmetic-drift-sampled", { terminal, meanPath, samplePaths } = recorded(usual).observed;
+  const first = (change: object) => ({ terminal: [{ ...terminal[0], ...change }] });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["zero-volatility-four-steps", "passed", "valuation_output_recorded"],
+    ["log-return-mean-single-path", "passed", "valuation_output_recorded"],
+    ["singular-perfect-correlation", "passed", "valuation_output_recorded"],
+    ["two_indices_that_never_move", "passed", "valuation_output_recorded"],
+    ["the_other_meaning_of_growth", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "monte-carlo-1.0.0" }],
+    ["another seed", { seed: "43" }],
+    ["another day at the end", { endDate: "2027-01-02" }],
+    ["another index", first({ id: "other" })],
+    ["another expected level", first({ analyticMean: 105, meanErrorFromDeclaredProcess: terminal[0].terminalMean - 105 })],
+    ["a mean that is not the end of the average path", { meanPath: [[meanPath[0][0] + 1]] }],
+    ["a missing path", { samplePaths: samplePaths.slice(1) }],
+    ["a path that starts elsewhere", { samplePaths: samplePaths.map((path: { levels: number[][] }) => ({ ...path, levels: [[99], ...path.levels.slice(1)] })) }],
+    ["quantiles that fall", first({ quantiles: [...terminal[0].quantiles].reverse() })],
+    ["a variance that is missing", first({ terminalSampleVariance: null })],
+    ["indices that are said to fit a market", { calibrationStatus: "calibrated" }],
+    ["failed paths", { failedSampleCount: 1 }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow();
+  });
+});

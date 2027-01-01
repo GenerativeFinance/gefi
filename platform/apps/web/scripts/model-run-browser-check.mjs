@@ -80,6 +80,7 @@ const EXAMPLES = [
   { id: "l2-replay-exact-clock-1_0_0", experiment: "GF-M66", declaration: "l2-replay-exact-clock-1.0.0" },
   { id: "esg-materiality-1_2_0", experiment: "GF-M18", declaration: "esg-materiality-1.2.0" },
   { id: "regulatory-change-1_2_0", experiment: "GF-M17", declaration: "regulatory-change-1.2.0" },
+  { id: "monte-carlo-1_1_0", experiment: "GF-M88", declaration: "monte-carlo-1.1.0" },
   { id: "calendar-spread-1_3_0", experiment: "GF-M63", declaration: "calendar-spread-1.3.0" },
   { id: "fx-triangular-cycle-1_1_0", experiment: "GF-M62", declaration: "fx-triangular-cycle-1.1.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
