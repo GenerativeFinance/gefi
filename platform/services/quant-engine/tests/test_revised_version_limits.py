@@ -1,8 +1,9 @@
-"""What GF-M92 and GF-M66 refuse, the last value that each limit still allows, and two rules of GF-M92 and GF-M63 (#1236).
+"""What GF-M44, M66, M77 and M92 refuse, the last value that each limit still allows, and two rules of GF-M63 and M92 (#1236).
 
-The versions that a project runs call gefi_quant.reserving and gefi_quant.hft_exact_clock. Every refusal is given with its
+The versions that a project runs call gefi_quant.renewable, hft_exact_clock, credit_memo_facts and reserving. Every refusal is given with its
 code and its place, so that no other check can stand in for it. The input of GF-M92 is the one of test_reserving.
 """
+import copy
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -12,7 +13,11 @@ from unittest.mock import patch
 from gefi_quant import hft_exact_clock as clock
 from gefi_quant.calendar_spread_130 import calendar_spread
 from gefi_quant.cash import NumericalError
+from gefi_quant.credit_memo_facts import credit_memo_facts
+from gefi_quant.renewable import renewable_v1_1
 from gefi_quant.reserving_110 import reserving
+from test_credit_memo_limits import by_id, check, covenant, document, request
+from test_m44_renewable_acceptance import renewable_input
 from test_m66_hft_exact_clock import supplied
 from test_reserving import config, recovery_case
 
@@ -155,6 +160,78 @@ class CalendarDelta(unittest.TestCase):
         worth = sum(call[leg]['quantity'] * Fraction(call[leg]['multiplier']) * Fraction(call[leg]['discountFactor']) * Fraction(call[leg]['forward']) for leg in ('near', 'far'))
         self.assertNotEqual(worth, 0)
         self.assertAlmostEqual(one - other, float(worth), places=6)
+
+
+class MemoLimits(Refusals):
+    def test_places_lines_and_parts(self):
+        # 600 / 200 = 3, and the room under 3.123456789124 has 12 places.
+        for places, room in ((0, '0'), (12, '0.123456789124')):
+            out = credit_memo_facts(request(ratioPlaces=places, covenants=[covenant(threshold='3.123456789124')]))
+            self.assertEqual(by_id(out)['covenant-limit-headroom']['value'], room)
+        for places in (-1, 13):
+            self.refused(credit_memo_facts, request(ratioPlaces=places), RANGE, 'ratioPlaces')
+        full = request(documents=[document(**{f'm{i}': 1 for i in range(64)})], identities=[check(total='m0', parts=[('m1', 1)] * 32)])
+        self.assertEqual(credit_memo_facts(full)['identities'][0]['residualMinor'], str(1 - 32))
+
+    def test_a_denominator_of_one_is_enough(self):
+        out = credit_memo_facts(request(documents=[document(debt=2, ebitda=1)], covenants=[covenant()]))
+        self.assertEqual(out['covenants'][0]['ratio'], {'numerator': '2', 'denominator': '1'})
+
+    def test_documents_that_disagree_are_listed_by_name(self):
+        out = credit_memo_facts(request(documents=[document('z', debt=1), document('a', debt=2)]))
+        self.assertEqual([row['documentId'] for row in out['contradictions'][0]['values']], ['a', 'z'])
+
+
+class RenewableLimits(Refusals):
+    def setUp(self):
+        self.data = renewable_input()
+
+    def no(self, code, field):
+        self.refused(renewable_v1_1, self.data, code, field)
+
+    def generation(self):
+        """The energy rows. The financing has its own tests and its own limits."""
+        with patch('gefi_quant.renewable.project_finance', return_value={'computationStatus': 'computed', 'debtTailMinor': '0'}):
+            return renewable_v1_1(copy.deepcopy(self.data))['generation']
+
+    def test_one_interval_for_each_of_1_to_120_periods(self):
+        where, given = ('RENEWABLE_INTERVAL_LIMIT', 'intervals'), copy.deepcopy(self.data)
+        (period,), (interval,) = given['project']['periods'], given['intervals']
+        for project, intervals in ((None, [interval]), ({**given['project'], 'periods': (period,)}, [interval]), (given['project'], (interval,)),
+                                   (given['project'], [interval] * 2), ({**given['project'], 'periods': []}, []), ({**given['project'], 'periods': [period] * 121}, [interval] * 121)):
+            self.data = {**given, 'project': project, 'intervals': intervals}
+            self.no(*where)
+        self.data = {**given, 'project': {**given['project'], 'periods': [dict(period) for _ in range(120)]}, 'intervals': [interval] * 120}
+        self.assertEqual(len(self.generation()), 120)
+
+    def test_a_period_has_1_to_366_days_and_no_revenue_of_its_own(self):
+        period = self.data['project']['periods'][0]
+        for end in ('2024-01-01', '2025-01-02'):
+            period['endExclusive'] = end
+            self.no('RENEWABLE_INTERVAL_CONTEXT', 'period')
+        period.update(endExclusive='2025-01-01', revenueMinor='1')
+        self.no('RENEWABLE_INTERVAL_CONTEXT', 'period')
+        period.update(endExclusive='2024-01-02', revenueMinor='0')
+        self.assertEqual(self.generation()[0]['activeHours'], 24)
+
+    def test_the_loss_of_output_is_followed_for_100_years(self):
+        self.data['commercialOperationDate'] = '1924-01-01'
+        self.assertEqual(self.generation()[0]['completedDegradationYears'], 100)
+        self.data['commercialOperationDate'] = '1923-01-01'
+        self.no('DEGRADATION_HORIZON', 'period')
+
+    def test_capacity_and_contract_share(self):
+        # 8,760 hours run at half of the capacity, less a tenth: 3,942 hours at full power.
+        for capacity, energy in ((1, Fraction(3942, 1000)), (1_000_000_000, 3_942_000_000)):
+            self.data['capacityMilliMw'] = capacity
+            found = self.generation()[0]['generationMwh']
+            self.assertEqual(Fraction(int(found['numerator']), int(found['denominator'])), energy)
+        for capacity in (0, 1_000_000_001):
+            self.data['capacityMilliMw'] = capacity
+            self.no(RANGE, 'capacityMilliMw')
+        self.data['capacityMilliMw'] = 1000
+        self.data['intervals'][0]['contractSharePpm'] = 1_000_001
+        self.no(RANGE, 'contractSharePpm')
 
 
 def trade(number, at='0'):
