@@ -1095,6 +1095,13 @@
    "test": "evaluation/tests/test_renewable_ppa_project_declaration.py::Evidence.test_recorded_cases_replay_and_are_not_admitted"
   },
   {
+   "version": "reserving-1.1.0",
+   "entry": "gefi_quant.reserving_110.reserving",
+   "evidence": "services/quant-engine/tests/reference_studies/reserving-110-2027-01-01-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_reserving_110_declaration.py::Reserving110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "reserving-intervals-1.0.0",
    "entry": "gefi_quant.reserving_intervals.reserve_interval",
    "evidence": "services/quant-engine/declarations/reserving-intervals-1.0.0-example.json",
