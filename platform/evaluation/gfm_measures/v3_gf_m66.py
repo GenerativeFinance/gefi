@@ -6,6 +6,7 @@ declared end of the records allows are worked out here from the replay of v1, no
 import copy
 from fractions import Fraction
 import re
+from unittest.mock import patch
 
 from gefi_quant.cash import NumericalError
 from gefi_quant.hft_signal import hft_signal
@@ -103,6 +104,52 @@ def same_as_before(data, out):
     return new == {k: v for k, v in old.items() if k not in ONLY_NEW}
 
 
+def expected_inside(data, recomputed=first.expected_signal):
+    """The recomputation of v1, without the labels that lie after the declared end of the records."""
+    blocks = recomputed(data)
+    for block in blocks:
+        for t, row in zip(data['sampleTimesNs'], block['rows'], strict=True):
+            if row.get('label') and t + data['labelHorizonNs'] > data['dataCoverageEndNs']:
+                row['label'] = None
+        kept = [row['label'] for row in block['rows'] if row.get('label')]
+        block.update(labelled=len(kept), mse=sum(((c - f) ** 2 for c, f in kept), Fraction(0)) / len(kept) if kept else None,
+                     zero=sum((c ** 2 for c, _ in kept), Fraction(0)) / len(kept) if kept else None)
+    return blocks
+
+
+def looks_ahead(data, out, run):
+    """Emitted rows, and those that change when every later message is taken away."""
+    emitted = changed = 0
+    for block in out['signalByDelay']:
+        for row in block['samples']:
+            if row['status'] != 'emitted':
+                continue
+            emitted += 1
+            cut = {**copy.deepcopy(data), 'messages': [m for m in data['messages'] if m['timestampNs'] <= row['observationCutoffNs']],
+                   'sampleTimesNs': [row['sampleTimeNs']], 'observationDelaysNs': [block['observationDelayNs']], 'hawkes': None}
+            again = run(as_text({k: v for k, v in cut.items() if k != 'dataCoverageEndNs'}, data['dataCoverageEndNs']))
+            twin = as_numbers(again['signalByDelay'][0]['samples'][0]) if first.computed(again) else {}
+            changed += any(twin.get(k) != row[k] for k in ('status', *first.FEATURES))
+    return emitted, changed
+
+
+def checks_of_v1(more, run):
+    """What v1 counts for its own executions, for further ones: (data, output) with times as numbers."""
+    counts = dict.fromkeys(('diagnostics', 'features', 'labels', 'rows', 'emitted', 'causal', 'hawkes', 'windows'), 0)
+    for data, out in more:
+        with patch.object(first, 'expected_signal', expected_inside):
+            for name, value in first.compare(data, out).items():
+                counts[name] += value
+        counts['rows'] += len(first.rows_of(out))
+        emitted, changed = looks_ahead(data, out, run)
+        counts['emitted'] += emitted
+        counts['causal'] += changed
+        if data['hawkes']:
+            counts['windows'] += 1
+            counts['hawkes'] += first.hawkes_mismatches(data, out)[0]
+    return counts
+
+
 def measure(protocol, spec, run, observed):
     grid = protocol['population']['perturbationGrid']
     inputs = {case['id']: case['input'] for case in spec['cases']}
@@ -146,19 +193,24 @@ def measure(protocol, spec, run, observed):
         compared(plain[name], answers[name])
     old_protocol = {**protocol, 'population': {**protocol['population'], 'caseIds': known}}
     old_spec = {**spec, 'cases': [{**case, 'input': plain[case['id']]} for case in spec['cases'] if case['id'] in plain]}
-    kept = first.measure(old_protocol, old_spec, with_numbers, answers)
+    kept = {row['id']: row for row in first.measure(old_protocol, old_spec, with_numbers, answers)}
+    more = [(as_numbers(inputs[name]), as_numbers(copy.deepcopy(without_input(out)))) for name, out in observed.items() if name not in known and first.computed(out)]
 
     base = plain[grid['base']]
     dense_input = {**copy.deepcopy(base), **{k: list(grid['dense'][k]) for k in ('observationDelaysNs', 'sampleTimesNs')}}
     dense = as_numbers(copy.deepcopy(without_input(execute(as_text(dense_input)))))
     after = 0
     for end in grid['declaredCoverage']['dataCoverageEndNs']:
-        out = as_numbers(copy.deepcopy(without_input(execute(as_text(dense_input, int(end))))))
+        sent = as_text(dense_input, int(end))
+        out = as_numbers(copy.deepcopy(without_input(execute(sent))))
+        more.append((as_numbers(sent), out))
         counts['coverage'] += sum(a != b for x, y in zip(signals(dense), signals(out), strict=True) for a, b in zip(x, y, strict=True))
         after += sum(row.get('label') is not None and row['sampleTimeNs'] + base['labelHorizonNs'] > int(end)
                      for block in hft_signal(copy.deepcopy(dense_input))['signalByDelay'] for row in block['samples'])
     for shift in map(int, grid['longTimeShifts']['shifts']):
-        out = as_numbers(copy.deepcopy(without_input(execute(as_text(first.rewrite_messages(dense_input, shift=shift))))))
+        sent = as_text(first.rewrite_messages(dense_input, shift=shift))
+        out = as_numbers(copy.deepcopy(without_input(execute(sent))))
+        more.append((as_numbers(sent), out))
         counts['clock'] += first.invariance(dense, out, shift=shift) > 0
     limit = grid['workLimit']
     for size in limit['messages']:
@@ -167,7 +219,15 @@ def measure(protocol, spec, run, observed):
         data = {**copy.deepcopy(base), 'messages': [opening, *trades], 'sampleTimesNs': list(range(1, limit['samples'] + 1)), 'observationDelaysNs': list(range(limit['delays']))}
         out = execute(as_text(data))
         counts['work'] += (out.get('errorCode') == 'REPLAY_WORK_LIMIT') != (units_of(data) > LIMIT) or not (first.computed(out) or units_of(data) > LIMIT)
-    return [*kept,
+        if first.computed(out):
+            more.append((as_numbers(as_text(data)), as_numbers(copy.deepcopy(without_input(out)))))
+    further = checks_of_v1(more, run)
+    for name, wrong, size in (('replay-diagnostic-mismatch-count', 'diagnostics', len(more)), ('feature-mismatch-count', 'features', further['rows']),
+                              ('label-mismatch-count', 'labels', further['rows']), ('causal-window-mismatch-count', 'causal', further['emitted']),
+                              ('hawkes-mismatch-count', 'hawkes', further['windows'])):
+        row = kept[name]
+        kept[name] = metric(name, row['value'] + further[wrong], row['unit'], row['denominator'] + size)
+    return [*kept.values(),
             metric('declared-coverage-violation-count', counts['coverage'], 'fields', counts['rows']),
             metric('exact-clock-mismatch-count', counts['clock'], 'executions', counts['computed']),
             metric('earlier-version-difference-count', counts['earlier'], 'executions', counts['compared']),

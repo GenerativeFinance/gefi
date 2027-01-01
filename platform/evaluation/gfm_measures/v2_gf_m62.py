@@ -62,7 +62,7 @@ def measure(protocol, spec, run, observed):
     earlier = copy.deepcopy(protocol)
     earlier['population']['perturbationGrid']['refusals'] = [r for r in grid['refusals'] if r['id'] not in own]
     inputs = first.cases_of(spec, set(protocol['population']['caseIds']))
-    results = {row['id']: row for row in first.measure(earlier, spec, execute, {name: checked(inputs[name], out) for name, out in observed.items()})}
+    plain, more = {name: checked(inputs[name], out) for name, out in observed.items()}, {}
 
     refused = [r for r in grid['refusals'] if r['id'] in own]
     wrongly_answered = 0
@@ -76,8 +76,6 @@ def measure(protocol, spec, run, observed):
             row['roundedToDecimals'] = places
         out = run(data)
         wrongly_answered += out.get('errorCode') != refusal['expectedErrorCode'] or first.computed(out)
-    row = results['controlled-refusal-mismatch-count']
-    results[row['id']] = metric(row['id'], row['value'] + wrongly_answered, 'executions', row['denominator'] + len(refused))
 
     markets, from_rounding, phantom, market_cycles = grid['roundedMarkets'], 0, 0, 0
     for eurusd, gbpusd, places in product(markets['eurusd'], markets['gbpusd'], markets['decimals']):
@@ -87,7 +85,7 @@ def measure(protocol, spec, run, observed):
             units = round(true[quote['id']] * 10 ** places)
             quote.update({side: f'{units // 10 ** places}.{units % 10 ** places:0{places}d}' for side in ('bid', 'ask')}, roundedToDecimals=places)
         out = run(data)
-        checked(data, out)
+        more[f'market-{eurusd}-{gbpusd}-{places}'] = (data, checked(data, out))
         market_cycles += len(out['cycles'])
         from_rounding += sum(c['status'] == 'opportunity' for c in out['cycles'])
         phantom += sum(c['status'] == 'opportunity' for c in first.expected_scan(data).values())
@@ -98,11 +96,18 @@ def measure(protocol, spec, run, observed):
         for quote in data['quotes']:
             quote['roundedToDecimals'] = places
         out = run(data)
-        checked(data, out)
+        more[f'precision-{places}'] = (data, checked(data, out))
         now = {tuple(c['path']): (first.exact(c['leastFavourableNetBps']), c['status']) for c in out['cycles']}
         if previous is not None:
             backwards += any(now[p][0] < edge or (status == 'opportunity' and now[p][1] == WITHIN) for p, (edge, status) in previous.items())
         previous = now
+
+    # The criteria of v1 hold for the new grid points too, so its code gets them as further cases.
+    earlier['population']['caseIds'] = [*earlier['population']['caseIds'], *more]
+    further = {**spec, 'cases': [*spec['cases'], *({'id': name, 'input': data} for name, (data, _) in more.items())]}
+    results = {row['id']: row for row in first.measure(earlier, further, execute, {**plain, **{name: out for name, (_, out) in more.items()}})}
+    row = results['controlled-refusal-mismatch-count']
+    results[row['id']] = metric(row['id'], row['value'] + wrongly_answered, 'executions', row['denominator'] + len(refused))
 
     reference = [observed[name] for name in protocol['population']['caseIds'] if first.computed(observed[name])]
     open_cycles = [c for out in reference for c in out['cycles'] if c['status'] == 'opportunity']

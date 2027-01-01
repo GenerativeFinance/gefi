@@ -73,7 +73,7 @@ def measure(protocol, spec, run, observed):
     own = {'price-dates-missing', 'age-limit-below-zero', 'no-such-price-date'}
     earlier = copy.deepcopy(protocol)
     earlier['population']['perturbationGrid']['refusals'] = [r for r in grid['refusals'] if r['id'] not in own]
-    results = {row['id']: row for row in first.measure(earlier, spec, execute, observed)}
+    more = {}
 
     bases = {'futures': inputs[grid['futuresBase']], 'option': inputs[grid['optionBase']]}
     refused = [r for r in grid['refusals'] if r['id'] in own]
@@ -88,8 +88,6 @@ def measure(protocol, spec, run, observed):
             data['priceDates']['near'] = '2026-02-30'
         out = run(data)
         wrong += out.get('errorCode') != refusal['expectedErrorCode'] or first.computed(out)
-    row = results['controlled-refusal-mismatch-count']
-    results[row['id']] = metric(row['id'], row['value'] + wrong, 'executions', row['denominator'] + len(refused))
 
     dates, moved = grid['priceAges'], 0
     combinations = list(product(bases.values(), dates['near'], dates['far'], dates['maxPriceAgeDays']))
@@ -100,6 +98,7 @@ def measure(protocol, spec, run, observed):
             counts['age'] += out.get('errorCode') != 'PRICE_AFTER_VALUATION'
             continue
         now = {**data, 'priceDates': dict.fromkeys(('near', 'far'), data['valuationDate'])}
+        more[f'price-age-{len(more)}'] = (data, out)
         amounts = [{k: v for k, v in result.items() if k not in NEW_FIELDS} for result in (out, execute(now))]
         moved += not first.computed(out) or amounts[0] != amounts[1]
 
@@ -113,11 +112,19 @@ def measure(protocol, spec, run, observed):
         before, after = total_variance(data)[0]
         refusal = out.get('errorCode') == 'TOTAL_VARIANCE_FALLS'
         falling += refusal
+        more[f'volatility-{len(more)}'] = (data, out)
         counts['variance'] += refusal != (same and after < before) or not (refusal or first.computed(out))
         if same:
             compared += 1
             gain = first.black76(data['far'], first.years(data, data['far']))[0] - first.black76(data['near'], first.years(data, data['near']))[0]
             arbitrage += (gain < -1e-9 and not refusal) or (gain > 1e-9 and refusal)
+
+    # The criteria of v1 hold for the new grid points too, so its code gets them as further cases.
+    earlier['population']['caseIds'] = [*earlier['population']['caseIds'], *more]
+    further = {**spec, 'cases': [*spec['cases'], *({'id': name, 'input': data} for name, (data, _) in more.items())]}
+    results = {row['id']: row for row in first.measure(earlier, further, execute, {**observed, **{name: out for name, (_, out) in more.items()}})}
+    row = results['controlled-refusal-mismatch-count']
+    results[row['id']] = metric(row['id'], row['value'] + wrong, 'executions', row['denominator'] + len(refused))
 
     pair_count = len(pairs['near']) * len(pairs['far']) * len(pairs['farForward']) * len(pairs['farExpiryDate'])
     return [*results.values(),

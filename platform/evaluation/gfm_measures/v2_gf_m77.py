@@ -74,16 +74,18 @@ def measure(protocol, spec, run, observed):
     inputs = {case['id']: case['input'] for case in spec['cases']}
     # A name that two facts would share is refused by 1.1.0 only. Its code is one of the hand-derived checks.
     plain = {name: out if out.get('errorCode') == 'DUPLICATE_SOURCE_IDENTITY' else checked(inputs[name], out) for name, out in observed.items()}
-    results = {row['id']: row for row in first.gf_m77(protocol, spec, execute, plain)}
-    # v1 counts the critical facts of the reference cases and its own grid. The supplied limits are critical too.
-    critical = results['critical-fact-count']
-    results['critical-fact-count'] = metric('critical-fact-count', critical['value'] + counts['facts'], 'facts')
-    grid = protocol['population']['perturbationGrid']['suppliedLimits']
+    grid, more = protocol['population']['perturbationGrid']['suppliedLimits'], {}
     for threshold, comparison, basis in product(grid['threshold'], grid['comparison'], grid['basis']):
         data = copy.deepcopy(inputs['reference-reconciled-covenants'])
         for covenant in data['covenants']:
             covenant.update(threshold=threshold, comparison=comparison, basis=basis)
-        execute(data)
+        more[f'grid-point-{len(more)}'] = data
+    # The criteria of v1 hold for the new grid points too, so its code gets them as further cases.
+    further = {**spec, 'cases': [*spec['cases'], *({'id': name, 'input': data} for name, data in more.items())]}
+    results = {row['id']: row for row in first.gf_m77(protocol, further, execute, {**plain, **{name: execute(data) for name, data in more.items()}})}
+    # v1 counts the critical facts of the reference cases and its own grid. The supplied limits are critical too.
+    critical = results['critical-fact-count']
+    results['critical-fact-count'] = metric('critical-fact-count', critical['value'] + counts['facts'], 'facts')
     return [*results.values(),
             metric('threshold-fact-mismatch-count', counts['limits'], 'executions', counts['computed']),
             metric('earlier-fact-change-count', counts['changed'], 'executions', counts['executions']),
