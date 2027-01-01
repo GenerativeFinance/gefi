@@ -14926,5 +14926,157 @@
         }
       }
     }
+  },
+  {
+    "id": "reserving-110-2027-01-01",
+    "modelDefinitionId": "model-reserving-engine",
+    "producer": "gefi_quant.reserving_110.reserving",
+    "fixtureSha256": "d6f9576a96a0f1a48aeece316fdf2c89f5b9d7bcd1d03f5a649fbb595f5aecaa",
+    "protocolDigest": "b2fdcca6c8255598d60d76e4601082a54b467df252318de70957a68533ace7d9",
+    "population": [
+      "a_balance_that_differs_from_the_triangle",
+      "a_cell_of_the_future",
+      "a_fall_without_an_explanation",
+      "a_valuation_in_the_middle_of_a_year",
+      "a_year_without_any_number",
+      "chain_ladder",
+      "incremental",
+      "incurred_bf",
+      "internal_incremental_gap",
+      "missing_tail",
+      "one_year_is_behind",
+      "override",
+      "paid_bf",
+      "proof_required_blocked",
+      "recovery",
+      "sparse",
+      "tail",
+      "the_analyst_replaces_the_thin_factor",
+      "the_newest_year_of_claims_is_missing",
+      "zero_denominator"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "cohorts.0.cumulativeMinor": {
+        "unit": "list of USD minor units or null",
+        "denominator": 2
+      },
+      "cohorts.0.incrementalMinor": {
+        "unit": "list of USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "cohorts.2.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "factors.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "factors.1.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "modelVersion": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "cohorts.0.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 2
+      },
+      "cohorts.1.rawUltimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.1.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 7
+      },
+      "cohorts.2.rawUltimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.2.roundingAdjustmentMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohorts.2.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 9
+      },
+      "totals.ibnrMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "totals.outstandingMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 5
+      },
+      "totals.ultimateMinor": {
+        "unit": "USD minor units or null",
+        "denominator": 1
+      },
+      "cohortsBehindValuationDate": {
+        "unit": "list of accident years with their ages in months",
+        "denominator": 5
+      },
+      "factors.0.selectedFactor": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "factorsFromOneYear": {
+        "unit": "list of ages in months",
+        "denominator": 6
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 3
+      },
+      "totals": {
+        "unit": "no result",
+        "denominator": 1
+      },
+      "valuationDate": {
+        "unit": "calendar date",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "8a019b4704324bc45a10d25a7a06ec40ae58c9a1fae11574bf0d29e1eeb17dd6",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M92",
+      "algorithmVersion": "reserving-1.1.0",
+      "unitlessOutcomes": {
+        "a_cell_of_the_future": {
+          "errorCode": "FUTURE_TRIANGLE_CELL",
+          "field": "triangle"
+        },
+        "a_fall_without_an_explanation": {
+          "errorCode": "UNDOCUMENTED_RECOVERY",
+          "field": "recoveries"
+        },
+        "a_balance_that_differs_from_the_triangle": {
+          "errorCode": "BASIS_LATEST_MISMATCH",
+          "field": "triangle/balances"
+        }
+      }
+    }
   }
 ]
