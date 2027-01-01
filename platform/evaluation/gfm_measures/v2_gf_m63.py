@@ -52,7 +52,8 @@ def variance_order(data):
     return {'status': 'consistent', 'reason': None, 'forwardVariance': {'numerator': str(between.numerator), 'denominator': str(between.denominator)}}
 
 
-def measure(protocol, spec, run, observed):
+def measure(protocol, spec, run, observed, added=()):
+    """`added` are inputs of a later version's grid, which every criterion has to cover too."""
     grid = protocol['population']['perturbationGrid']
     inputs = first.cases_of(spec, set(protocol['population']['caseIds']))
     counts = dict.fromkeys(('executions', 'age', 'variance', 'stale'), 0)
@@ -119,6 +120,8 @@ def measure(protocol, spec, run, observed):
             gain = first.black76(data['far'], first.years(data, data['far']))[0] - first.black76(data['near'], first.years(data, data['near']))[0]
             arbitrage += (gain < -1e-9 and not refusal) or (gain > 1e-9 and refusal)
 
+    for data in added:
+        more[f'added-{len(more)}'] = (data, execute(data))
     # The criteria of v1 hold for the new grid points too, so its code gets them as further cases.
     earlier['population']['caseIds'] = [*earlier['population']['caseIds'], *more]
     further = {**spec, 'cases': [*spec['cases'], *({'id': name, 'input': data} for name, (data, _) in more.items())]}

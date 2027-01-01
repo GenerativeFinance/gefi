@@ -329,7 +329,7 @@ STUDIES = {
         "costs": "None",
         "horizon": "One valuation date, with prices of a declared age",
         "baseline": "gfm63-exact-sensitivities-hand-reference",
-        "cutoff": lambda c: c["valuationDate"], "vintage": lambda c: c["near"]["contractId"] + "-" + c["far"]["contractId"],
+        "cutoff": _dateless, "vintage": lambda c: c["near"]["contractId"] + "-" + c["far"]["contractId"],
         "units": {
             **dict.fromkeys(("carry.fairSpreadPerUnit", "carry.seasonalAdjustmentSpread.exact", "modelLegValuesPerUnit.far", "modelLegValuesPerUnit.near", "spreadPerUnit.exact", "varianceOrder.status",), "currency per underlying unit"),
             **dict.fromkeys(("carry.impliedCarryRateBetweenExpiries", "carry.netCarryRate.exact",), "rate per year"),

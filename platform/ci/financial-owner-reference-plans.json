@@ -14122,5 +14122,189 @@
         }
       }
     }
+  },
+  {
+    "id": "calendar-spread-130-2027-01-01",
+    "modelDefinitionId": "model-calendar-spread-optimizer",
+    "producer": "gefi_quant.calendar_spread_130.calendar_spread",
+    "fixtureSha256": "f5fd2bf1bebc66ca29e98b51d8ea8c3c791c3d89fab2c415239971989e2af9c0",
+    "protocolDigest": "e9460798b4efbdcb668da3334f7e81c9c91bcf989237acf1ee7175ee246aff6e",
+    "population": [
+      "a-leap-day-counts",
+      "a-low-volatility",
+      "a-negative-age-limit",
+      "a-price-as-old-as-the-limit",
+      "a-price-from-later",
+      "a-price-one-day-older-than-the-limit",
+      "a-volatility-below-the-old-step",
+      "continuous-series-rejected",
+      "contract-size-balanced",
+      "contract-size-mismatch",
+      "delivery-overlap",
+      "different-forwards-are-not-compared",
+      "expiry-order",
+      "far-from-the-strike",
+      "futures-carry",
+      "only-prices-of-the-same-day",
+      "option-calendar",
+      "option-strike-mismatch",
+      "proof-required-blocked",
+      "puts-away-from-the-strike",
+      "seasonal-reversal",
+      "the-price-dates-are-missing",
+      "total-variance-falls",
+      "total-variance-stays-equal"
+    ],
+    "metrics": {
+      "carry.fairSpreadPerUnit": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "carry.seasonalAdjustmentSpread.exact": {
+        "unit": "currency per underlying unit",
+        "denominator": 1
+      },
+      "modelLegValuesPerUnit.far": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "modelLegValuesPerUnit.near": {
+        "unit": "currency per underlying unit",
+        "denominator": 2
+      },
+      "spreadPerUnit.exact": {
+        "unit": "currency per underlying unit",
+        "denominator": 3
+      },
+      "varianceOrder.status": {
+        "unit": "currency per underlying unit",
+        "denominator": 1
+      },
+      "carry.impliedCarryRateBetweenExpiries": {
+        "unit": "rate per year",
+        "denominator": 1
+      },
+      "carry.netCarryRate.exact": {
+        "unit": "rate per year",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 9
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 4
+      },
+      "modelPositionValue": {
+        "unit": "currency per spread position",
+        "denominator": 2
+      },
+      "positionValue.exact": {
+        "unit": "currency per spread position",
+        "denominator": 3
+      },
+      "scenarios.0.pnl.exact": {
+        "unit": "currency per spread position",
+        "denominator": 1
+      },
+      "priceFreshness.legs.far": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 4
+      },
+      "priceFreshness.legs.near": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 3
+      },
+      "priceFreshness.legs.near.status": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 1
+      },
+      "priceFreshness.status": {
+        "unit": "state, date and age in days of a contract price",
+        "denominator": 5
+      },
+      "rollSchedule.daysUntilRoll": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "rollSchedule.rollDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "sensitivities.deltaPerUnitRelativeForward": {
+        "unit": "currency per spread position for a relative move of the forward",
+        "denominator": 5
+      },
+      "sensitivities.method": {
+        "unit": "name of the method",
+        "denominator": 1
+      },
+      "sensitivities.spotDeltaCurrencyPerSpotUnit": {
+        "unit": "currency per spot unit",
+        "denominator": 1
+      },
+      "sensitivities.vegaPerVolPoint": {
+        "unit": "currency per spread position for one point of volatility",
+        "denominator": 5
+      },
+      "varianceOrder": {
+        "unit": "outcome of the variance comparison, variance per year",
+        "denominator": 4
+      },
+      "warnings": {
+        "unit": "list of warnings",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "e9207d61212bbcd8de2a16a02dc81dcf9f7d2cba5223ea0113cd12b9ecfa9dee",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M63",
+      "algorithmVersion": "calendar-spread-1.3.0",
+      "unitlessOutcomes": {
+        "contract-size-mismatch": {
+          "errorCode": "UNIT_MISMATCH",
+          "field": "quantity*multiplier"
+        },
+        "expiry-order": {
+          "errorCode": "EXPIRY_ORDER",
+          "field": "near/far.expiryDate"
+        },
+        "delivery-overlap": {
+          "errorCode": "DELIVERY_WINDOW_OVERLAP",
+          "field": "deliveryStart/deliveryEnd"
+        },
+        "continuous-series-rejected": {
+          "errorCode": "CONTINUOUS_SERIES_NOT_TRADABLE",
+          "field": "legs.priceBasis"
+        },
+        "option-strike-mismatch": {
+          "errorCode": "CALENDAR_STRIKE_OR_TYPE_MISMATCH",
+          "field": "strike/optionType"
+        },
+        "a-price-from-later": {
+          "errorCode": "PRICE_AFTER_VALUATION",
+          "field": "priceDates.far"
+        },
+        "total-variance-falls": {
+          "errorCode": "TOTAL_VARIANCE_FALLS",
+          "field": "near/far.volatility"
+        },
+        "the-price-dates-are-missing": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "calendar_spread"
+        },
+        "a-negative-age-limit": {
+          "errorCode": "INVALID_INTEGER",
+          "field": "maxPriceAgeDays"
+        }
+      }
+    }
   }
 ]
