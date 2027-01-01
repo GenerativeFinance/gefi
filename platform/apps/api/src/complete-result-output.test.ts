@@ -889,3 +889,41 @@ describe("output rule of value-low-vol-1.2.0 (#181)", () => {
     expect(() => check(usual, first({ filing: { ...securities[0].filing, publishedOn: "2027-03-02" } }), { securities: later })).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of fx-triangular-cycle-1.1.0 (#174)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/fx-triangular-110-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("fx-triangular-cycle-1_1_0", "fx-triangular-cycle-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const [hidden, kept] = ["two-decimals-hide-no-edge", "four-decimals-keep-the-edge"];
+  const first = (id: string, change: Record<string, unknown>) => { const [cycle, ...rest] = recorded(id).observed.cycles; return { cycles: [{ ...cycle, ...change }, ...rest] }; };
+
+  it.each([
+    [kept, "passed", "valuation_output_recorded"],
+    [hidden, "passed", "valuation_output_recorded"],
+    ["worst-edge-equal-to-the-minimum", "passed", "valuation_output_recorded"],
+    ["worst-edge-just-above-the-minimum", "passed", "valuation_output_recorded"],
+    ["an-old-quote-is-named-first", "inconclusive", "every_round_trip_has_an_old_price"],
+    ["proof-required-blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", kept, { modelVersion: "fx-triangular-cycle-1.0.0" }],
+    ["another currency", kept, { startCurrency: "EUR" }],
+    ["a sent order", kept, { executionStatus: "executed" }],
+    ["a gain that rounding could explain", hidden, { ...first(hidden, { status: "opportunity" }), opportunityCount: 1, roundingRejectionCount: 0 }],
+    ["a real gain called rounding", kept, { ...first(kept, { status: "rejected_within_rounding" }), opportunityCount: 0, roundingRejectionCount: 1 }],
+    ["an old quote that does not stop the gain", kept, first(kept, { staleQuoteIds: ["eurusd"] })],
+    ["a wrong count", kept, { opportunityCount: 2 }],
+    ["a quote that nobody supplied", kept, first(kept, { legs: recorded(kept).observed.cycles[0].legs.map((leg: object) => ({ ...leg, quoteId: "other" })) })],
+    ["a trip that ends in another currency", kept, first(kept, { path: ["USD", "EUR", "GBP", "EUR"] })],
+    ["one trip twice", kept, { cycles: [recorded(kept).observed.cycles[0], recorded(kept).observed.cycles[0]], opportunityCount: 2 }],
+  ])("refuses %s", (_label, id, change) => {
+    expect(() => check(id, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("compares the worst gain with the minimum that was sent", () => {
+    expect(() => check("worst-edge-just-above-the-minimum", {}, { minNetBps: "176" })).toThrow("valuation_output_identity_mismatch");
+  });
+});

@@ -1,5 +1,6 @@
 /** Why a stored model run gives no complete result, in sentences (#1542). The keys are the reasons that the service stores with the run. */
 export const RESULT_REASONS: Readonly<Record<string, string>> = {
+  every_round_trip_has_an_old_price: "Every round trip uses at least one price that is older than your limit, so none was judged. The result names the old prices.",
   no_company_could_be_ranked: "No company had what one of the two screens needs, so neither made a ranking. The result names the reason for each company.",
   no_portfolio_was_formed: "No group had names on both sides, so nothing was bought or sold. The result is zero for that reason only.",
   abstained_insufficient_data: "No day of a test period has a signal that can be scored. The result shows the period, without a score.",

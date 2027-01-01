@@ -129,6 +129,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
   },
+  "fx-triangular-cycle-1_1_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-fx-triangular-arbitrage-scanner", module: "fx_triangular_110", entry: "fx_triangular", tag: "fx-triangular-cycle-1.1.0",
+    declarationDigest: "9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103",
+    dependencies: ["fx_triangular", "reference_common"],
+  },
   "merger-arbitrage-spread-1_0_0": {
     // GF-M61 and GF-M65: research on supplied prices and events. Neither sends an order or reads a market.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -498,6 +504,8 @@ const moduleHashes: Record<string, string> = {
   value_low_vol: "d160bed7f965b6b24b6690eef640c1ab7b7624b1423659f46413f07f69b6f481",
   value_low_vol_120: "e1a2444794e4d5172d22061d18a7ffbaf149b04397687e5bd2390148398939e6",
   renewable: "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
+  fx_triangular: "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
+  fx_triangular_110: "12276521cffd3d656ff7a18cf376ff15841072c8505cc52ac57e2cdd2bb6486f",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

@@ -102,6 +102,13 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M62 follows money through three supplied currency quotes. It sends no order, and a gain that rounded prices could explain is no gain.
+const exactNumber = z.looseObject({ exact: z.object({ numerator: z.string(), denominator: z.string() }) });
+const roundTripRequest = z.looseObject({ startCurrency: z.string(), minNetBps: z.string(), quotes: z.array(z.looseObject({ id: z.string() })) });
+const roundTrips = z.looseObject({ model: z.literal("GF-M62"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), executionStatus: z.string(), startCurrency: z.string(),
+  cycles: z.array(z.looseObject({ path: z.array(z.string()).length(4), status: z.enum(["opportunity", "no_opportunity", "rejected_stale_quote", "rejected_within_rounding"]),
+    legs: z.array(z.looseObject({ quoteId: z.string() })).length(3), staleQuoteIds: z.array(z.string()), netBps: exactNumber, leastFavourableNetBps: exactNumber })).min(1),
+  opportunityCount: z.number(), staleRejectionCount: z.number(), roundingRejectionCount: z.number() });
 // GF-M69 screens supplied companies by value and by movement. Neither screen says what a company will earn.
 const companyScreenRequest = z.looseObject({ asOf: z.string(), currency: z.string(), securities: z.array(z.looseObject({ id: z.string(), filings: z.array(z.looseObject({ publishedOn: z.string(), periodEnd: z.string() })) })) });
 const screenSummary = z.looseObject({ eligible: z.number(), wanted: z.number(), selected: z.number(), excluded: z.number() });
@@ -300,6 +307,24 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if (observed.feasibility === "infeasible_ownership_above_one") {
       return { status: "blocked", reason: observed.feasibility } as const;
     }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "fx-triangular-cycle-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const { cycles, ...result } = roundTrips.parse(output), request = roundTripRequest.parse(input);
+    const ids = new Set(request.quotes.map(({ id }) => id)), count = (status: string) => cycles.filter(cycle => cycle.status === status).length;
+    const [whole, decimals = ""] = request.minNetBps.split("."), scale = 10n ** BigInt(decimals.length), minimum = BigInt(whole! + decimals);
+    const above = ({ exact }: z.infer<typeof exactNumber>) => BigInt(exact.numerator) * scale > minimum * BigInt(exact.denominator);
+    if (result.modelVersion !== tag || result.executionStatus !== "simulated_only" || result.startCurrency !== request.startCurrency || new Set(cycles.map(({ path }) => path.join())).size !== cycles.length
+        || result.opportunityCount !== count("opportunity") || result.staleRejectionCount !== count("rejected_stale_quote") || result.roundingRejectionCount !== count("rejected_within_rounding")
+        || cycles.some(({ path, legs, status, staleQuoteIds, netBps, leastFavourableNetBps }) => path[0] !== request.startCurrency || path[3] !== request.startCurrency || legs.some(({ quoteId }) => !ids.has(quoteId))
+          // An old quote is named first. A gain counts only if the worst prices behind the rounded ones still give it.
+          || (status === "rejected_stale_quote") !== (staleQuoteIds.length > 0) || (status === "opportunity" && !above(leastFavourableNetBps))
+          || (status === "rejected_within_rounding" && (!above(netBps) || above(leastFavourableNetBps))))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (count("rejected_stale_quote") === cycles.length) return { status: "inconclusive", reason: "every_round_trip_has_an_old_price" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "merger-arbitrage-spread-1_0_0" || versionId === "avellaneda-stoikov-replay-1_0_0") {

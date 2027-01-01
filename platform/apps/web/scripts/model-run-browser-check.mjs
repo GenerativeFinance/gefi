@@ -75,6 +75,7 @@ const EXAMPLES = [
   { id: "cross-sectional-reversion-1_2_0", experiment: "GF-M52", declaration: "cross-sectional-reversion-1.2.0" },
   { id: "multifactor-ranking-1_2_0", experiment: "GF-M67", declaration: "multifactor-ranking-1.2.0" },
   { id: "value-low-vol-1_2_0", experiment: "GF-M69", declaration: "value-low-vol-1.2.0" },
+  { id: "fx-triangular-cycle-1_1_0", experiment: "GF-M62", declaration: "fx-triangular-cycle-1.1.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },

@@ -366,7 +366,17 @@
       "referenceChecks": 25,
       "modelExecutions": 25,
       "basis": "registered_text",
-      "derivation": "25 checks on the 7 frozen reference cases. 7 reference executions plus 18: 3 latencies, 7 uniform fees, 3 minimum net values, 1 latency and partial-fill execution and 4 refusals."
+      "derivation": "25 checks on the 7 frozen reference cases. 7 reference executions plus 18: 3 latencies, 7 uniform fees, 3 minimum net values, 1 latency and partial-fill execution and 4 refusals.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "54d363d344495d0b31d64111d36e76fc816a75985564ca760b30db80ffac79e6",
+          "referenceChecks": 62,
+          "modelExecutions": 126,
+          "basis": "registered_text",
+          "derivation": "62 checks on the 19 frozen cases of fx-triangular-110-2027-01-01. 19 reference executions plus 107: 3 latencies, 7 uniform fees, 3 minimum net values, 1 latency and partial-fill execution, 7 refusals, 80 rounded markets (4 x 4 prices at 5 precisions) and 6 precision steps."
+        }
+      ]
     },
     "GF-M63": {
       "protocolSha256": "1a80a59b82b4ac2d81c331f7a345a2a713e0989e9023bdad1c67f72cb23ea935",
