@@ -13341,5 +13341,148 @@
         }
       }
     }
+  },
+  {
+    "id": "fx-triangular-110-2027-01-01",
+    "modelDefinitionId": "model-fx-triangular-arbitrage-scanner",
+    "producer": "gefi_quant.fx_triangular_110.fx_triangular",
+    "fixtureSha256": "aaf312c8a7e7e64457c4781820e6831f8cddd835a6c8ec77fe1d74b9ab157630",
+    "protocolDigest": "d125df4b613d703c13de107e1b65ce17aba35cb0d0e994ad3845a9baa930f270",
+    "population": [
+      "a-price-finer-than-declared",
+      "an-old-quote-is-named-first",
+      "consistent-round-trip",
+      "fees-and-rounding-together",
+      "fees-remove-edge",
+      "four-decimals-keep-the-edge",
+      "mid-inconsistency-not-executable",
+      "no-edge-stays-no-edge",
+      "no-inverse-synthesis",
+      "one-coarse-quote-is-enough",
+      "opportunity-and-size-limit",
+      "partial-fill-residual",
+      "proof-required-blocked",
+      "stale-leg-rejected",
+      "the-other-way-round-pays-the-ask",
+      "the-precision-is-missing",
+      "two-decimals-hide-no-edge",
+      "worst-edge-equal-to-the-minimum",
+      "worst-edge-just-above-the-minimum"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "opportunityCount": {
+        "unit": "count of cycles",
+        "denominator": 8
+      },
+      "staleRejectionCount": {
+        "unit": "count of cycles",
+        "denominator": 2
+      },
+      "roundingRejectionCount": {
+        "unit": "count of cycles",
+        "denominator": 5
+      },
+      "cycles.0.path": {
+        "unit": "list of currency codes",
+        "denominator": 1
+      },
+      "cycles.1.path": {
+        "unit": "list of currency codes",
+        "denominator": 1
+      },
+      "cycles.0.status": {
+        "unit": "cycle status tag",
+        "denominator": 11
+      },
+      "cycles.1.status": {
+        "unit": "cycle status tag",
+        "denominator": 2
+      },
+      "cycles.0.staleQuoteIds": {
+        "unit": "list of quote ids",
+        "denominator": 1
+      },
+      "cycles.0.grossFactorAfterFees.exact": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 2
+      },
+      "cycles.1.grossFactorAfterFees.exact": {
+        "unit": "dimensionless exact rational factor",
+        "denominator": 2
+      },
+      "cycles.0.netBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 5
+      },
+      "cycles.0.leastFavourableNetBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 7
+      },
+      "cycles.1.netBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 1
+      },
+      "cycles.1.leastFavourableNetBps.exact": {
+        "unit": "basis points exact rational",
+        "denominator": 1
+      },
+      "cycles.0.limitingStartNotional.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.finalAmount.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 2
+      },
+      "cycles.0.netPnLStartCurrency.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.finalStartCurrencyAmount.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.startCurrencyPnLExcludingResidual.exact": {
+        "unit": "start currency units exact rational",
+        "denominator": 1
+      },
+      "cycles.0.partialFills.0.residualInventory.EUR.exact": {
+        "unit": "EUR units exact rational",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3addf0539d6aa6fa9f980f4ece86219978526021596a8ecba19648f2de54d7bf",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M62",
+      "algorithmVersion": "fx-triangular-cycle-1.1.0",
+      "unitlessOutcomes": {
+        "no-inverse-synthesis": {
+          "errorCode": "NO_SUPPORTED_CYCLE",
+          "field": "quotes"
+        },
+        "a-price-finer-than-declared": {
+          "errorCode": "PRICE_FINER_THAN_DECLARED",
+          "field": "quotes.roundedToDecimals"
+        },
+        "the-precision-is-missing": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "quotes.roundedToDecimals"
+        }
+      }
+    }
   }
 ]
