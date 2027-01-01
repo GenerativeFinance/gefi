@@ -22,6 +22,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M41 Capital budgeting | `capital-budgeting-1_0_1` | `capital-budgeting-1.0.1.json` |
 | GF-M36 SAFE and note conversion | `conversion-1_0_0` | `conversion-1.0.0.json` |
 | GF-M42 Project finance | `project-finance-1_0_0` | `project-finance-1.0.0.json` |
+| GF-M44 Renewable project | `renewable-1_1_0` | `renewable-1.1.0.json` |
 | GF-M43 Infrastructure | `infrastructure-1_0_0` | `infrastructure-1.0.0.json` |
 | GF-M45 Property development | `re-development-1_0_0` | `re-development-1.0.0.json` |
 | GF-M46 Property acquisition | `re-underwriting-1_0_0` | `re-underwriting-1.0.0.json` |
@@ -106,6 +107,7 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M37 | Never. Terms that it does not support are refused, for example `UNSUPPORTED_PREFERENCE_OR_OBJECTIVE` or `OBJECTIVE_WEIGHTS_SUM` | The weights are the user's and are no probabilities. Nobody has checked the exit values, and the result is no investment decision |
 | GF-M41 | Never. Projects that it cannot appraise are refused, for example `REGULAR_DATE_GRID_REQUIRED` or `PROJECT_DEPENDENCY` | Nobody has checked the cash flows or the discount rate. The rate is per period, not per year |
 | GF-M36 | Never. Terms that it cannot convert are refused, for example `QUALIFIED_FINANCING_NOT_MET` or `CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION` | Nobody has compared the terms with a signed contract. Shares are fractions, and no share is issued |
+| GF-M44 | Debt is left after the last period (`blocked_terminal_debt`), or a payment is missed without default terms (`blocked_default_terms_required`) | Supplied capacity factors and prices. It gives no probability of a yield, and does not say whether a project may claim a credit |
 | GF-M43 | Debt is left at handback (`blocked_terminal_debt`), or a payment is missed without default terms (`blocked_default_terms_required`) | Its scenarios are not calibrated |
 | GF-M45 | The debt or the cash reserve is not covered (`blocked_funding`) | Homes may be unsold or money uncollected: read `realizationStatus`. Profit is then null |
 | GF-M46 | The sources do not cover the acquisition or exit (`unfunded_scenario`), or a payment is missed without default terms (`blocked_default_terms_required`) | No comparable sales were checked |

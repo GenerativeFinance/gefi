@@ -80,6 +80,11 @@ class GfM44V11Tests(unittest.TestCase):
         self.assertEqual(v1_report['status'], 'passed', v1_report['criterionOutcomes'])
         self.assertEqual(V1_PLAN['unitBinding']['algorithmVersion'], 'renewable-1.0.0')
 
+    def test_the_worked_example_is_a_study_case_and_runs_to_the_same_result(self):
+        example = json.loads((PLATFORM / 'services/quant-engine/declarations/renewable-1.1.0-example.json').read_text())
+        from gefi_quant.renewable import renewable_v1_1
+        self.assertEqual(renewable_v1_1(example['input']), example['output'])
+
     def test_reference_study_replays_its_archive_and_matches_its_plan(self):
         r = ref.run_gfm44_v11_reference()
         # The owner reference binds the model identity (GF-M44) and the version the revision measures.

@@ -45,8 +45,9 @@ const UNAVAILABLE = /^unavailable: \S/;
 const expectedInventory = JSON.parse(readFileSync(
   new URL("../evaluation/gfm-expected-inventory.v1.json", import.meta.url), "utf8",
 )).experiments as Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number;
-  /** Later protocol versions with the same population and criteria, so the same counts (#1835). */
-  revisions?: { version: string; protocolSha256: string }[] }>;
+  /** Later protocol versions. One with the same population and criteria has the same counts (#1835); one with a plan of its
+   * own, for a corrected producer, states its counts. */
+  revisions?: { version: string; protocolSha256: string; referenceChecks?: number; modelExecutions?: number }[] }>;
 
 type Protocol = {
   experimentId: string; version: string; issue?: number; registeredAt?: string; registeredBy?: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
@@ -196,9 +197,15 @@ export function reportDetailInconsistencies(report: Report, protocol: Protocol, 
  * undercount that lowers modelExecutions and its denominator together. Informational like reportDetailInconsistencies. */
 export function inventoryInconsistencies(report: Report, protocolSha256: string) {
   if (!Object.hasOwn(expectedInventory, report.experimentId)) return ["expected_inventory_missing"];
-  const inventory = expectedInventory[report.experimentId];
-  // A changed protocol needs its counts derived again, so stale counts are not compared.
-  if (![inventory, ...(inventory.revisions ?? [])].some(entry => entry.protocolSha256 === protocolSha256)) return ["expected_inventory_protocol"];
+  const first = expectedInventory[report.experimentId];
+  // A changed protocol needs its counts derived again, so stale counts are not compared. A revision that only types the
+  // randomness has the counts before it; one with a plan of its own states them.
+  let inventory = first, known = first.protocolSha256 === protocolSha256;
+  for (const revision of known ? [] : first.revisions ?? []) {
+    inventory = { ...inventory, ...revision };
+    if (known = revision.protocolSha256 === protocolSha256) break;
+  }
+  if (!known) return ["expected_inventory_protocol"];
   const found: string[] = [];
   const denominator = (id: string) => report.metrics.find(metric => metric.id === id)?.denominator;
   if (denominator("reference-check-agreement") !== inventory.referenceChecks) found.push("expected_reference_inventory");

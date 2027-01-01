@@ -458,21 +458,23 @@ test("every single-field edit of a real experiment report is reported but still 
 test("the expected inventory covers every registered experiment at its current protocol and frozen study", () => {
   const { experiments } = JSON.parse(readFileSync(new URL("../../evaluation/gfm-expected-inventory.v1.json", import.meta.url), "utf8")) as
     { experiments: Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number; basis: string; derivation: string;
-      revisions?: { version: string; protocolSha256: string }[] }> };
+      revisions?: { version: string; protocolSha256: string; referenceChecks?: number; modelExecutions?: number; basis?: string; derivation?: string }[] }> };
   assert.deepEqual(Object.keys(experiments), REGISTERED_EXPERIMENTS);
   for (const [id, entry] of Object.entries(experiments)) {
     const { protocol, sha } = fixture(id);
-    // Counts were derived from v1; a later version has the same population, so it is listed beside them (#1835).
+    // Counts were derived from v1. A later version with the same population is listed beside them (#1835); a plan for a
+    // corrected producer states its own.
     const versions = protocolVersions<{ version: string }>(folder, id).map(v => ({ version: v.protocol.version, protocolSha256: createHash("sha256").update(v.bytes).digest("hex") }));
-    assert.deepEqual([{ version: "v1", protocolSha256: entry.protocolSha256 }, ...(entry.revisions ?? [])], versions, id);
+    assert.deepEqual([{ version: "v1", protocolSha256: entry.protocolSha256 }, ...(entry.revisions ?? []).map(({ version, protocolSha256 }) => ({ version, protocolSha256 }))], versions, id);
     assert.equal(versions.at(-1)!.protocolSha256, sha, id);
     const bytes = readFileSync(new URL(`../../services/quant-engine/tests/reference_studies/${protocol.population.study}-inputs.json`, import.meta.url));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), protocol.population.inputSha256, id);
     const cases = JSON.parse(bytes.toString("utf8")).cases as { checks: unknown[] }[];
-    assert.equal(entry.referenceChecks, cases.reduce((n, c) => n + c.checks.length, 0), id);
-    assert.ok(Number.isSafeInteger(entry.modelExecutions) && entry.modelExecutions > cases.length, id);
-    assert.ok(["registered_text", "registered_text_and_measurement_code"].includes(entry.basis), id);
-    assert.ok(entry.derivation.length > 0, id);
+    const current = Object.assign({}, entry, ...(entry.revisions ?? []));
+    assert.equal(current.referenceChecks, cases.reduce((n, c) => n + c.checks.length, 0), id);
+    assert.ok(Number.isSafeInteger(current.modelExecutions) && current.modelExecutions > cases.length, id);
+    assert.ok(["registered_text", "registered_text_and_measurement_code"].includes(current.basis), id);
+    assert.ok(current.derivation.length > 0, id);
   }
 });
 
@@ -505,7 +507,7 @@ test("admitGfmExperiments carries a real report's detail inconsistency beside th
   const runner = join(platform, "evaluation/gfm_experiments.py");
   const runnerBytes = readFileSync(runner);
   const real = await producedReports();
-  const measures = JSON.parse(execFileSync(python, ["-B", runner, "--measures"], { encoding: "utf8" }));
+  const measures = JSON.parse(execFileSync(python, ["-B", runner.replace("gfm_experiments.py", "gfm_protocol_versions.py"), "--measures"], { encoding: "utf8" }));
   const pythonVersion = execFileSync(python, ["--version"], { encoding: "utf8" }).trim();
   const plans = JSON.parse(readFileSync(join(platform, "ci/financial-owner-reference-plans.json"), "utf8")) as ReferencePlan[];
   const admit = async (edit: (reports: string) => void) => {

@@ -51,6 +51,8 @@ const RegisterRow = z.object({
   experiment: z.object({
     protocolVersion: z.string(), protocolSha256: z.string(), registeredAt: z.string().nullable(),
     status: Outcome, attemptStatuses: z.array(Outcome),
+    /** Results of earlier protocol versions, which measured an earlier version of the model. */
+    earlierVersions: z.array(z.object({ protocolVersion: z.string(), protocolSha256: z.string(), registeredAt: z.string(), modelVersion: z.string(), status: Outcome })).optional(),
   }).passthrough().nullable(),
   referenceStudies: z.array(z.object({ studyId: z.string(), status: Outcome })),
   /** The accountable owner of each exact version (#1278, #2324): null when no current record names one. Not a review or an approval. */
@@ -200,8 +202,8 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
 
   const items: EvidenceItem[] = [];
   if (row.experiment) {
-    const version = row.experiment.protocolVersion;
-    const file = `platform/evaluation/gfm_protocols/${version === "v1" ? "" : `${version}.`}${row.experimentId}.json`;
+    const fileOf = (version: string) => `platform/evaluation/gfm_protocols/${version === "v1" ? "" : `${version}.`}${row.experimentId}.json`;
+    const file = fileOf(row.experiment.protocolVersion);
     items.push({
       kind: "experiment", kindLabel: "Registered experiment", id: `${row.experimentId} · protocol ${row.experiment.protocolVersion}`,
       chip: experimentChip(), meaning: state.meaning,
@@ -210,6 +212,15 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
       record: { href: BLOB + file, label: file },
       result: null,
     });
+    for (const earlier of row.experiment.earlierVersions ?? []) {
+      items.push({
+        kind: "experiment", kindLabel: "Earlier registered experiment", id: `${row.experimentId} · protocol ${earlier.protocolVersion}`,
+        chip: outcomeChip(earlier.status, `Protocol registered ${earlier.registeredAt}`), meaning: statusMapping("outcome", earlier.status).meaning,
+        facts: [`Measured ${earlier.modelVersion}, an earlier version of this model`, `Protocol sha256 ${earlier.protocolSha256}`],
+        record: { href: BLOB + fileOf(earlier.protocolVersion), label: fileOf(earlier.protocolVersion) },
+        result: null,
+      });
+    }
   }
   for (const study of row.referenceStudies) {
     items.push({

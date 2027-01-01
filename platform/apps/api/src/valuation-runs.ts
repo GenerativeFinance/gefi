@@ -273,7 +273,7 @@ const idsOf = (rows: unknown, key: string) => z.array(z.looseObject({ [key]: z.s
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
-  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
+  "infrastructure-1_0_0": "project", "renewable-1_1_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
 
 /** The outcome of a producer's output. It throws when the output is of another version, money or input. */
 export function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {

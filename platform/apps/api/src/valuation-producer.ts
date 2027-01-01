@@ -86,6 +86,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "d23edaf1024a842c6ad87bb82160b9a93e684f1205ec8bbdaca110cd09868c16",
     dependencies: ["dated_returns", "debt", "discounting", "project_finance"],
   },
+  "renewable-1_1_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-renewable-project-modeler", module: "renewable", entry: "renewable_v1_1", tag: "renewable-1.1.0",
+    declarationDigest: "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
+    dependencies: ["dated_returns", "debt", "discounting", "project_finance"],
+  },
   "re-development-1_0_0": {
     sourceRevision: "2904cd2061187e92f9e02cc421275ed78f25bb59",
     definitionId: "model-re-development-modeler", module: "re_development", tag: "re-development-1.0.0",
@@ -491,6 +497,7 @@ const moduleHashes: Record<string, string> = {
   multifactor_ranking_120: "f81679c804deb860a4d8a2bbb9a71e02eb7cfcd985bb47cb2c3cab78bca00267",
   value_low_vol: "d160bed7f965b6b24b6690eef640c1ab7b7624b1423659f46413f07f69b6f481",
   value_low_vol_120: "e1a2444794e4d5172d22061d18a7ffbaf149b04397687e5bd2390148398939e6",
+  renewable: "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

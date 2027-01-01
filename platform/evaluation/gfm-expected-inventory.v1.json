@@ -251,7 +251,17 @@
       "referenceChecks": 25,
       "modelExecutions": 11,
       "basis": "registered_text",
-      "derivation": "25 checks on the 6 frozen reference cases. 6 reference executions plus 5: 2 capacity factors, 2 matched weather and price scenarios and 1 leap year."
+      "derivation": "25 checks on the 6 frozen reference cases. 6 reference executions plus 5: 2 capacity factors, 2 matched weather and price scenarios and 1 leap year.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "3e796ad9e4691b9ba85b7ae1d0480ca79b23d87facf68aa0adcb63abc681c5e7",
+          "referenceChecks": 77,
+          "modelExecutions": 21,
+          "basis": "registered_text",
+          "derivation": "77 checks on the 16 frozen cases of renewable-v1-1-2026-12-09. 16 reference executions plus the 5 of v1: 2 capacity factors, 2 matched weather and price scenarios and 1 leap year."
+        }
+      ]
     },
     "GF-M45": {
       "protocolSha256": "900d842f7259a4e2ac2027aea7a8871239f5af8cb85e06f5b2282bc11d85b4c5",

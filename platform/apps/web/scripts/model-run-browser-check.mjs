@@ -35,6 +35,7 @@ const org = randomUUID(), user = randomUUID(), model = randomUUID(), subject = "
 const sql = postgres(database, { onnotice: () => {} }), repo = postgresRepository(database);
 const VERSIONS = [
   { id: "project-finance-1_0_0", experiment: "GF-M42", study: "project-finance-2026-12-04" },
+  { id: "renewable-1_1_0", experiment: "GF-M44", declaration: "renewable-1.1.0" },
   { id: "growth-equity-1_0_0", experiment: "GF-M29", study: "growth-equity-2026-12-04" },
 ];
 // Each of these runs once through the form: its published example, or the first computed case of its study when it has none.

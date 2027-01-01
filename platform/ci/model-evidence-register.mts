@@ -38,7 +38,10 @@ export type RegisterInput = {
   ownerRecords: Readonly<Record<string, readonly OwnerRecord[]>>;
   /** API-routed model version ids and the definition each serves (apps/api/src/valuation-producer.ts). */
   routedVersions: readonly { versionId: string; definitionId: string }[];
+  /** ci/earlier-experiment-results.json: what an earlier protocol version recorded, before a plan named a corrected producer. */
+  earlierResults?: readonly EarlierResult[];
 };
+export type EarlierResult = { experimentId: string; protocolVersion: string; protocolSha256: string; registeredAt: string; modelVersion: string; status: string };
 
 /** One accountability record (#1278), with the declaration bytes it speaks for. */
 export type OwnerRecord = { path: string; version: string; declarationSha256: string; owner: unknown };
@@ -97,6 +100,8 @@ export function modelEvidenceRegister(input: RegisterInput) {
     }).sort((a, b) => order(a.studyId, b.studyId) || order(a.protocolFile, b.protocolFile));
     const disagreement = disagreements.get(entry.id);
     const issues = model.declaredVersions.map(d => input.declarationIssues[d.file]).filter((n): n is number => typeof n === "number");
+    const earlierVersions = (input.earlierResults ?? []).filter(r => r.experimentId === entry.experimentId).map(({ experimentId: _, ...result }) => result);
+    if (earlierVersions.some(r => r.protocolVersion === experiment?.protocol.version)) throw new Error(`register_earlier_result_current:${entry.experimentId}`);
     return {
       definitionId: entry.id, sourceId: entry.sourceId, slug: entry.slug, experimentId: entry.experimentId, name: entry.name, family: entry.family,
       availability: { catalogue: model.availability.catalogue, catalogueExperimentStatus: model.availability.catalogueExperimentStatus },
@@ -105,6 +110,7 @@ export function modelEvidenceRegister(input: RegisterInput) {
         protocolVersion: experiment.protocol.version, protocolSha256: experiment.protocol.sha256,
         registeredAt: experiment.protocol.registeredAt ?? null, status: experiment.status, replay: experiment.current.replay.state,
         attemptStatuses: experiment.attempts.map(a => a.status),
+        ...(earlierVersions.length ? { earlierVersions } : {}),
       } : null,
       // Frozen reference checks replayed for the producer: arithmetic conformance, listed apart and never an experiment.
       referenceStudies: model.referenceStudies.map(s => ({ studyId: (s as { studyId: string }).studyId, status: (s as { status: string }).status }))
@@ -226,6 +232,7 @@ export function checkModelEvidenceRegister(opts: { root: string; output: string;
     })),
     ownerRecords: ownerRecordsFrom(opts.declarationsDir, opts.declarationFiles),
     routedVersions: routedVersionsFrom(read(join(opts.root, "apps/api/src/valuation-producer.ts"))),
+    earlierResults: JSON.parse(read(join(opts.root, "ci/earlier-experiment-results.json"))).results,
   });
   const bytes = JSON.stringify(register, null, 2) + "\n";
   writeFileSync(join(opts.output, "model-evidence-register.json"), bytes);
