@@ -13648,5 +13648,152 @@
         }
       }
     }
+  },
+  {
+    "id": "credit-memo-facts-110-2027-01-01",
+    "modelDefinitionId": "model-ic-credit-memo-generator",
+    "producer": "gefi_quant.credit_memo_thresholds.credit_memo_thresholds",
+    "fixtureSha256": "16beaddb2e9b88d4483b9684bc5656a5fcd329c9628d527c582fd7e6bfc79211",
+    "protocolDigest": "1f0018771a6d15de400c3a3646ebc4072a94b7989d409eb8f56f7b7bfd22adfb",
+    "population": [
+      "a-forecast-limit-without-a-forecast",
+      "a-limit-with-a-closing-zero",
+      "a-limit-with-twelve-decimals",
+      "contradictory-ebitda",
+      "cover-below-its-limit",
+      "identity-failure",
+      "leverage-breach",
+      "no-covenant",
+      "nondecimal-threshold-rejected",
+      "nonterminating-cover-ratio",
+      "proof-required-blocked",
+      "ratio-equal-to-the-limit",
+      "reference-reconciled-covenants",
+      "restated-basis-rejected",
+      "two-covenants-with-one-fact-name"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "covenants.0.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "covenants.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 4
+      },
+      "covenants.1.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "groundingPayload.facts.7.severity": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "reconciliationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "contradictions.0.values": {
+        "unit": "USD minor units of each document",
+        "denominator": 1
+      },
+      "covenants.0.headroom": {
+        "unit": "exact rational ratio",
+        "denominator": 4
+      },
+      "covenants.0.ratio": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "covenants.1.headroom": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "covenants.1.ratio": {
+        "unit": "exact rational ratio",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 3
+      },
+      "groundingPayload.facts.11": {
+        "unit": "fact with its own unit",
+        "denominator": 5
+      },
+      "groundingPayload.facts.11.value": {
+        "unit": "fact with its own unit",
+        "denominator": 3
+      },
+      "groundingPayload.facts.12": {
+        "unit": "fact with its own unit",
+        "denominator": 5
+      },
+      "groundingPayload.facts.2.value": {
+        "unit": "fact with its own unit",
+        "denominator": 1
+      },
+      "groundingPayload.facts.6.value": {
+        "unit": "fact with its own unit",
+        "denominator": 2
+      },
+      "groundingPayload.facts.8.value": {
+        "unit": "fact with its own unit",
+        "denominator": 2
+      },
+      "groundingPayload.facts.9.value": {
+        "unit": "fact with its own unit",
+        "denominator": 1
+      },
+      "groundingPayload.facts.6.id": {
+        "unit": "fact id",
+        "denominator": 1
+      },
+      "identities.0.residualMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "suppliedCovenantDefinitions": {
+        "unit": "supplied covenant text",
+        "denominator": 1
+      },
+      "suppliedCovenantDefinitions.0.threshold": {
+        "unit": "supplied covenant text",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3d649737a81ef08dff72c9e3a27b6bfa055303f07ebdaf8e743eceb1c8bb5fff",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M77",
+      "algorithmVersion": "credit-memo-facts-1.1.0",
+      "unitlessOutcomes": {
+        "restated-basis-rejected": {
+          "errorCode": "DOCUMENT_BASIS",
+          "field": "audited-fs"
+        },
+        "nondecimal-threshold-rejected": {
+          "errorCode": "INVALID_DECIMAL",
+          "field": "covenant.threshold"
+        },
+        "two-covenants-with-one-fact-name": {
+          "errorCode": "DUPLICATE_SOURCE_IDENTITY",
+          "field": "facts"
+        }
+      }
+    }
   }
 ]
