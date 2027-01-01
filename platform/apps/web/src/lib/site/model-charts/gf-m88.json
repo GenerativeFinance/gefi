@@ -34,13 +34,8 @@
       "sources": [
         {
           "id": "reference",
-          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
-          "sha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"
-        },
-        {
-          "id": "declared",
-          "path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
-          "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-110-2027-01-01-observed.json",
+          "sha256": "dfa1b379bac922e4d739458ebe7a04cef2fe31cd8ec0e86c54840399896eac75"
         }
       ],
       "lists": [
@@ -84,19 +79,8 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
-        "because": [
-          {
-            "text": "monte-carlo-1.0.0",
-            "source": "reference",
-            "place": "cases[0].observed.modelVersion"
-          },
-          {
-            "text": "monte-carlo-run-1.0.0",
-            "source": "declared",
-            "place": "producer.version"
-          }
-        ]
+        "note": null,
+        "because": []
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -145,21 +129,16 @@
       "sources": [
         {
           "id": "reference",
-          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
-          "sha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"
-        },
-        {
-          "id": "declared",
-          "path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
-          "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-110-2027-01-01-observed.json",
+          "sha256": "dfa1b379bac922e4d739458ebe7a04cef2fe31cd8ec0e86c54840399896eac75"
         }
       ],
       "lists": [
         {
           "source": "reference",
           "place": "cases",
-          "recorded": 8,
-          "kept": 8,
+          "recorded": 14,
+          "kept": 14,
           "subset": null
         }
       ],
@@ -188,26 +167,15 @@
       "columns": [],
       "levels": [],
       "periods": null,
-      "missing": "A case with a refused input has no value, because the model does not calculate it.",
+      "missing": "A case without a value was not calculated, because its input was refused or it asked for a proof.",
       "test": {
         "name": "Small cases with known answers",
         "recorded": "passed",
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
-        "because": [
-          {
-            "text": "monte-carlo-1.0.0",
-            "source": "reference",
-            "place": "cases[0].observed.modelVersion"
-          },
-          {
-            "text": "monte-carlo-run-1.0.0",
-            "source": "declared",
-            "place": "producer.version"
-          }
-        ]
+        "note": null,
+        "because": []
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -225,7 +193,13 @@
         {"order":"singular-perfect-correlation","name":"First of two indices that move together","at":[4],"values":["92.30731297771064","105.12710963760242"],"cells":[]},
         {"order":"non-psd-correlation","name":"Input refused: impossible correlation","at":[5],"values":[null,null],"cells":[]},
         {"order":"resource-limit","name":"Input refused: too many paths","at":[6],"values":[null,null],"cells":[]},
-        {"order":"currency-rejected","name":"Input refused: currency","at":[7],"values":[null,null],"cells":[]}
+        {"order":"currency-rejected","name":"Input refused: currency","at":[7],"values":[null,null],"cells":[]},
+        {"order":"two_indices_that_never_move","name":"First of two indices that never move","at":[8],"values":["80.0","80.0"],"cells":[]},
+        {"order":"the_two_meanings_of_growth","name":"Growth of the average level","at":[9],"values":["81.81006377367008","110.51709180756477"],"cells":[]},
+        {"order":"the_other_meaning_of_growth","name":"Growth of the average logarithm","at":[10],"values":["92.70294721043267","125.23227161918643"],"cells":[]},
+        {"order":"one_name_for_two_indices","name":"Input refused: one name for two indices","at":[11],"values":[null,null],"cells":[]},
+        {"order":"a_level_of_zero","name":"Input refused: a level of zero","at":[12],"values":[null,null],"cells":[]},
+        {"order":"proof_required_blocked","name":"Request refused: a proof was asked for","at":[13],"values":[null,null],"cells":[]}
       ]
     },
     {
@@ -259,13 +233,8 @@
       "sources": [
         {
           "id": "reference",
-          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
-          "sha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"
-        },
-        {
-          "id": "declared",
-          "path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
-          "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-110-2027-01-01-observed.json",
+          "sha256": "dfa1b379bac922e4d739458ebe7a04cef2fe31cd8ec0e86c54840399896eac75"
         }
       ],
       "lists": [
@@ -299,19 +268,8 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
-        "because": [
-          {
-            "text": "monte-carlo-1.0.0",
-            "source": "reference",
-            "place": "cases[0].observed.modelVersion"
-          },
-          {
-            "text": "monte-carlo-run-1.0.0",
-            "source": "declared",
-            "place": "producer.version"
-          }
-        ]
+        "note": null,
+        "because": []
       },
       "data": {
         "label": "Made-up (synthetic) data",

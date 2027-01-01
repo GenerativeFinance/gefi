@@ -9808,18 +9808,12 @@
     "GF-M88": {
       "files": {
         "reference": {
-          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-110-2027-01-01-observed.json",
           "names": "cases[0].observed.model"
-        },
-        "declared": {"path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json", "names": "experimentId"}
+        }
       },
       "units": {"index points": ["reference:cases[id=arithmetic-drift-sampled].observed.stateUnit"]},
-      "test": {
-        "name": "Small cases with known answers",
-        "outcome": "reference:status",
-        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
-        "because": ["reference:cases[id=zero-volatility-constant].observed.modelVersion", "declared:producer.version"]
-      },
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
@@ -9852,7 +9846,13 @@
               "singular-perfect-correlation": "First of two indices that move together",
               "non-psd-correlation": "Input refused: impossible correlation",
               "resource-limit": "Input refused: too many paths",
-              "currency-rejected": "Input refused: currency"
+              "currency-rejected": "Input refused: currency",
+              "two_indices_that_never_move": "First of two indices that never move",
+              "the_two_meanings_of_growth": "Growth of the average level",
+              "the_other_meaning_of_growth": "Growth of the average logarithm",
+              "one_name_for_two_indices": "Input refused: one name for two indices",
+              "a_level_of_zero": "Input refused: a level of zero",
+              "proof_required_blocked": "Request refused: a proof was asked for"
             }
           },
           "lists": [{"rows": "reference:cases", "order": "id"}],
@@ -9866,7 +9866,7 @@
             },
             {"id": "exact", "label": "Exact average", "field": "observed.terminal[0].analyticMean", "role": "comparison", "optional": true}
           ],
-          "missing": "A case with a refused input has no value, because the model does not calculate it."
+          "missing": "A case without a value was not calculated, because its input was refused or it asked for a proof."
         },
         {
           "id": "path-without-randomness",
