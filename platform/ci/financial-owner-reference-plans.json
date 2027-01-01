@@ -15078,5 +15078,207 @@
         }
       }
     }
+  },
+  {
+    "id": "wallet-risk-110-2027-01-01",
+    "modelDefinitionId": "model-wallet-risk-scorer",
+    "producer": "gefi_quant.wallet_risk_110.wallet_risk",
+    "fixtureSha256": "747345f3dd17775af76dff4e2fa69180490c6ce6973ab67939acf8552d871b74",
+    "protocolDigest": "7bb6db4a23ec12d2c61b2239ee29cf4746c3e7b9660272c2cf5244c903d14f6e",
+    "population": [
+      "a_direct_hit",
+      "a_label_that_was_withdrawn",
+      "a_shorter_way",
+      "a_transfer_of_nothing",
+      "a_transfer_that_is_not_final",
+      "a_weak_cluster_link",
+      "an_old_label_of_the_wallet",
+      "an_old_sanctions_label",
+      "bitcoin-bech32",
+      "bitcoin-v1-bech32-constant",
+      "evm-mixed-case",
+      "finality-depth",
+      "hop-limit",
+      "labels_of_another_chain",
+      "lowered-cluster-floor",
+      "many_small_transfers",
+      "missing-canonical-block",
+      "mixed_case_address",
+      "money_from_another_chain",
+      "no_label_at_all",
+      "nothing_found",
+      "proof-required-blocked",
+      "proof_required_blocked",
+      "reference-graph",
+      "reorg-removes-path",
+      "two_reasons_at_once"
+    ],
+    "metrics": {
+      "addressValidation": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "compositeScore": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "outcome of the calculation",
+        "denominator": 3
+      },
+      "dimensions.0.exposureState": {
+        "unit": "outcome of the calculation",
+        "denominator": 2
+      },
+      "excludedTransfers.1.reason": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.0.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.4.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.5.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.6.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "labelDecisions.7.status": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "manualReviewRequired": {
+        "unit": "outcome of the calculation",
+        "denominator": 15
+      },
+      "modelVersion": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "resultMeaning": {
+        "unit": "outcome of the calculation",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "dimensions.0.inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.0.inbound.indirectLargestSinglePathUpperBoundBaseUnits": {
+        "unit": "token base units",
+        "denominator": 3
+      },
+      "dimensions.1.inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.1.outbound.directObservedBaseUnitsByAttributionBasis.observed_attribution": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.3.inbound.directObservedBaseUnitsByAttributionBasis.inferred_cluster": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "inboundReconciliation.dustExcludedBaseUnits": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "inboundReconciliation.unattributedCounterpartyBaseUnits": {
+        "unit": "token base units",
+        "denominator": 1
+      },
+      "dimensions.0.inbound.nearestHops": {
+        "unit": "transfers between the two addresses",
+        "denominator": 1
+      },
+      "dimensions.0.inbound.sources.0.evidencePath": {
+        "unit": "ordered names of transfers",
+        "denominator": 2
+      },
+      "dimensions.2.inbound.sources.0.attribution.clusterId": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "uncertainClusterLinks.0.clusterId": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "unresolvedBridgeBoundaries.0.counterpartChain": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "unresolvedBridgeBoundaries.0.transferId": {
+        "unit": "name in the supplied data",
+        "denominator": 1
+      },
+      "excludedTransfers": {
+        "unit": "list of findings, each with its own unit",
+        "denominator": 1
+      },
+      "labelDecisions": {
+        "unit": "list of findings, each with its own unit",
+        "denominator": 1
+      },
+      "openPoints": {
+        "unit": "list of findings, each with its own unit",
+        "denominator": 20
+      },
+      "field": {
+        "unit": "name of the refused field",
+        "denominator": 3
+      },
+      "inboundReconciliation": {
+        "unit": "token base units by part",
+        "denominator": 1
+      },
+      "manualReviewReasons": {
+        "unit": "ordered reasons for a manual review",
+        "denominator": 18
+      },
+      "reasonCodes": {
+        "unit": "ordered reasons for a manual review",
+        "denominator": 10
+      }
+    },
+    "archivedObservationsSha256": "5d0e6c10f93a7b446d31f80ec5654ac17e7805e4c111c6ccf3f8a82c846131f3",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M85",
+      "algorithmVersion": "wallet-risk-1.1.0",
+      "unitlessOutcomes": {
+        "bitcoin-v1-bech32-constant": {
+          "errorCode": "ADDRESS_CHAIN_MISMATCH",
+          "field": "subjectAddress"
+        },
+        "evm-mixed-case": {
+          "errorCode": "ADDRESS_CASE_UNSUPPORTED",
+          "field": "subjectAddress"
+        },
+        "missing-canonical-block": {
+          "errorCode": "MISSING_CANONICAL_BLOCK",
+          "field": "canonicalBlocks"
+        },
+        "mixed_case_address": {
+          "errorCode": "ADDRESS_CASE_UNSUPPORTED",
+          "field": "subjectAddress"
+        }
+      }
+    }
   }
 ]
