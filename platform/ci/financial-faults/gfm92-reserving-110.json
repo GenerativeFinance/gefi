@@ -1,0 +1,91 @@
+{
+  "model": "GF-M92",
+  "module": "gefi_quant/reserving_110.py",
+  "producerVersion": "reserving-1.1.0",
+  "note": "Rules that this version adds. The amounts are in gfm92-reserving.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "reserving_110.py",
+      "old": "VERSION = 'reserving-1.1.0'",
+      "new": "VERSION = 'reserving-1.1.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "last-day-of-a-year",
+      "rule": "the last day of a year completes it",
+      "file": "reserving_110.py",
+      "old": "if (last.month, last.day) == (12, 31) else last.year - 1",
+      "new": "- 1",
+      "expectedFailingTests": [
+        "test_reserving_110.Reserving110.test_the_last_day_of_a_year_counts",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "unfinished-year",
+      "rule": "a year that is not over is not due",
+      "file": "reserving_110.py",
+      "old": "if (last.month, last.day) == (12, 31) else last.year - 1",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_110.Reserving110.test_the_last_day_of_a_year_counts",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds",
+        "test_revised_version_limits.ReservingLimits.test_inside_a_year_the_claims_of_the_year_before_are_due"
+      ]
+    },
+    {
+      "id": "nothing-known",
+      "rule": "a year of which nothing is known is behind",
+      "file": "reserving_110.py",
+      "old": "latest is None or latest < due[-1]",
+      "new": "latest is not None and latest < due[-1]",
+      "expectedFailingTests": [
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds",
+        "test_revised_version_limits.ReservingLimits.test_inside_a_year_the_claims_of_the_year_before_are_due"
+      ]
+    },
+    {
+      "id": "oldest-due-cell",
+      "rule": "the newest due cell decides",
+      "file": "reserving_110.py",
+      "old": "latest < due[-1]",
+      "new": "latest < due[0]",
+      "expectedFailingTests": [
+        "test_reserving_110.Reserving110.test_the_last_day_of_a_year_counts",
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "factor-of-two-years",
+      "rule": "one year is one year",
+      "file": "reserving_110.py",
+      "old": "== 1]",
+      "new": "<= 2]",
+      "expectedFailingTests": [
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "chosen-factor",
+      "rule": "a factor that a person chose is not listed",
+      "file": "reserving_110.py",
+      "old": "row['status'] == 'observed' and ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "old-version-name",
+      "rule": "the result names the version that ran",
+      "file": "reserving_110.py",
+      "old": "    result.update(metadata(c, 'GF-M92', VERSION))\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_110_study.Reserving110Study.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}

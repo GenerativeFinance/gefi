@@ -1,4 +1,4 @@
-"""What GF-M44, M66, M77 and M92 refuse, the last value that each limit still allows, and two rules of GF-M63 and M92 (#1236).
+"""What GF-M44, M66, M77 and M92 refuse, the last value that each limit still allows, and a few rules of GF-M63 and M92 (#1236).
 
 The versions that a project runs call gefi_quant.renewable, hft_exact_clock, credit_memo_facts and reserving. Every refusal is given with its
 code and its place, so that no other check can stand in for it. The input of GF-M92 is the one of test_reserving.
@@ -143,6 +143,12 @@ class ReservingLimits(Refusals):
         for day, behind in (('2026-06-30', [2025]), ('2025-12-30', [])):
             rows = reserving(empty([2025], [12], day))['cohortsBehindValuationDate']
             self.assertEqual([row['accidentYear'] for row in rows], behind)
+
+    def test_bornhuetter_ferguson_needs_a_development_of_at_least_one(self):
+        # To the end, claims grow by 1.2 x 1.5 x 0.5 = 0.9 from the first year, by 0.6 from the second and by 0.5 from the third.
+        for tail, status in (('0.5', 'unavailable_prior_or_bf_cdf_below_one'), ('1', 'computed_provisional')):
+            out = reserving({**config(), 'method': 'bornhuetter_ferguson', 'tail': {**WHO, 'factor': tail}})
+            self.assertEqual([row['status'] for row in out['cohorts']], [status] * 3)
 
     def test_paid_is_not_above_reported(self):
         self.no('PAID_REPORTED_ORDER', 'paidToDateMinor/reportedToDateMinor', reportedToDateMinor=['179', '350', '400'])
