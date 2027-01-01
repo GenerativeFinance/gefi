@@ -7,7 +7,7 @@ from fractions import Fraction as F
 import math
 import unittest
 
-from gefi_quant import discounting, forecast_common as forecast, glm_fit, ranking_eval, reference_common as common, strategy_common as strategy
+from gefi_quant import discounting, forecast_common as forecast, glm_fit, grounding, ranking_eval, reference_common as common, strategy_common as strategy
 from gefi_quant.cash import NumericalError, amount, day, format_money, integer, month, round_even
 
 
@@ -345,6 +345,55 @@ class Discounting(Helpers):
         for places in (11, 49):
             self.refused('INVALID_INTEGER', 'rateDecimalPlaces', discounting.periodic_irrs, [-1, 2], rate_decimal_places=places)
         self.assertEqual(discounting.periodic_irrs([-1, 2], rate_decimal_places=48)['rateBracketTolerance'], '0.' + '0' * 47 + '1')
+
+
+class Grounding(Helpers):
+    def test_names_and_periods(self):
+        for name in ('a', 'A_0-z', 'n' * 128):
+            self.assertEqual(grounding.gid(name), name)
+        for name in ('', 'n' * 129, 'a.b', None):
+            self.refused('INVALID_ID', 'id', grounding.gid, name)
+        one_day = {'start': '2024-01-01', 'end': '2024-01-01'}
+        self.assertEqual(grounding.period(one_day), one_day)
+        self.refused('INVALID_PERIOD', 'period', grounding.period, {**one_day, 'end': '2023-12-31'})
+        for given in ({'start': '2024-01-01'}, None):
+            self.refused('INPUT_FIELDS', 'period', grounding.period, given)
+
+    def test_written_numbers(self):
+        for value, places, text, exact in ((F(1, 8), 2, '0.12', False), (F(3, 8), 2, '0.38', False), (F(-1, 8), 3, '-0.125', True), (F(3, 2), 4, '1.5', True), (10, 2, '10', True), (F(5, 2), 0, '2', False),
+                                           (F(-1, 1000), 2, '0', False), (F(1, 20), 2, '0.05', True)):
+            self.assertEqual(grounding.decimal_text(value, places), (text, exact))
+        self.assertEqual([grounding.money_text(v, d) for v, d in ((-1050, 2), (7, 0), (5, 3))], ['-10.5', '7', '0.005'])
+
+    def test_facts(self):
+        out = grounding.fact('a', 'm', '1', 'ratio', 'USD', 'forecast', severity='critical', qualifiers=['z', 'b', 'z'])
+        self.assertEqual(out, {'id': 'a', 'metric': 'm', 'value': '1', 'unit': 'ratio', 'currency': 'USD', 'basis': 'forecast', 'severity': 'critical', 'missingReason': None, 'qualifiers': ['b', 'z']})
+        self.assertEqual(grounding.fact('a', 'm', None, 'ratio', None, 'historical', missing='why')['missingReason'], 'why')
+        for code, value, change in (('FACT_BASIS', '1', {'severity': 'high'}), ('MISSING_REASON_REQUIRED', None, {}), ('MISSING_REASON_REQUIRED', '1', {'missing': 'why'}), ('QUALIFIER_LIMIT', '1', {'qualifiers': map(str, range(17))})):
+            self.refused(code, 'a', grounding.fact, 'a', 'm', value, 'ratio', None, 'historical', **change)
+        self.refused('FACT_BASIS', 'a', grounding.fact, 'a', 'm', '1', 'ratio', None, 'guess')
+        self.refused('INVALID_CURRENCY', 'a', grounding.fact, 'a', 'm', '1', 'ratio', 'usd', 'historical')
+        self.assertEqual(grounding.fact('a', 'm', '1', 'ratio', None, 'requirement', qualifiers='ponmlkjihgfedcba')['qualifiers'], list('abcdefghijklmnop'))
+
+    def test_payload(self):
+        def rows(n):
+            return [{'id': str(i)} for i in range(n)]
+        out = grounding.payload({}, rows(256), rows(128), ['l'] * 64)
+        self.assertEqual([len(out[k]) for k in ('facts', 'paragraphs', 'limitations')], [256, 128, 64])
+        for facts, paragraphs in ((rows(257), []), ([], rows(129))):
+            self.refused('GROUNDING_LIMIT', 'facts', grounding.payload, {}, facts, paragraphs, ['l'])
+        for facts, paragraphs in ((rows(1) * 2, []), ([], rows(1) * 2)):
+            self.refused('DUPLICATE_SOURCE_IDENTITY', 'facts', grounding.payload, {}, facts, paragraphs, ['l'])
+        for limitations in ([], ['l'] * 65):
+            self.refused('LIMITATIONS_REQUIRED', 'limitations', grounding.payload, {}, [], [], limitations)
+
+    def test_one_spelling_for_one_value(self):
+        most = 2**53 - 1
+        self.assertEqual(grounding.canonical({'b': [None, True, most, -most], 'a': 'é'}), f'{{"a":"é","b":[null,true,{most},{-most}]}}')
+        for value, code in ((1.0, 'NUMBER'), (most + 1, 'NUMBER'), ([{'a': -most - 1}], 'NUMBER'), ({1: 'a'}, 'KEY'), ((1,), 'VALUE')):
+            self.refused(f'NONCANONICAL_{code}', 'canonical', grounding.canonical, value)
+        self.assertEqual(grounding.domain_digest('d', 1), grounding.text_digest('gefi/domain/v1/d\x001'))
+        self.assertEqual(grounding.text_digest('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')  # the published example of SHA-256
 
 
 if __name__ == '__main__':
