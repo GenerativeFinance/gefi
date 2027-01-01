@@ -15,6 +15,7 @@ CORRECTED = {'GF-M24': ('mbo-1.0.0', 'mbo-1.1.0'),
              'GF-M44': ('renewable-1.0.0', 'renewable-1.1.0'),
              'GF-M62': ('fx-triangular-cycle-1.0.0', 'fx-triangular-cycle-1.1.0'),
              'GF-M63': ('calendar-spread-1.0.1', 'calendar-spread-1.2.0'),
+             'GF-M66': ('l2-replay-imbalance-hawkes-1.0.0', 'l2-replay-exact-clock-1.0.0'),
              'GF-M77': ('credit-memo-facts-1.0.0', 'credit-memo-facts-1.1.0')}
 NEWEST = {**dict.fromkeys(REVISED, 'v2'), 'GF-M88': 'v3'}
 PCG32 = 'pcg32-xsh-rr-64-32-box-muller-v1'

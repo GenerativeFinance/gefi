@@ -116,6 +116,12 @@ const buyoutRequest = z.looseObject({ incentivePoolPpm: z.number(), incentiveHur
 const buyoutResult = z.looseObject({ ...moneyContext.shape, model: z.literal("GF-M24"), modelVersion: z.string(), computationStatus: z.enum(["computed", "blocked_entry_funding", "blocked_debt_funding"]),
   incentivePoolPpm: z.number(), incentiveHurdleMinor: z.string(), vestedPpm: z.number(), vestingAsOfDate: z.string(), vestingSchedule: z.array(z.unknown()),
   lbo: z.looseObject({ equityProceedsMinor: z.string().nullable() }), stakeholderPayouts: z.object({ sponsor: z.string(), managementCommon: z.string(), managementIncentive: z.string() }).nullable() });
+// GF-M66 replays the messages of one order book. Times are text, because JSON numbers lose digits above 2^53.
+const clockText = z.string().regex(/^(0|[1-9][0-9]{0,18})$/);
+const bookRequest = z.looseObject({ venueId: z.string(), clockSource: z.string(), dataCoverageEndNs: clockText, labelHorizonNs: clockText, observationDelaysNs: z.array(clockText), sampleTimesNs: z.array(clockText) });
+const bookSignals = z.looseObject({ model: z.literal("GF-M66"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), venueId: z.string(), clockSource: z.string(), dataCoverageEndNs: clockText, input: z.unknown(),
+  signalByDelay: z.array(z.looseObject({ observationDelayNs: clockText, emittedCount: z.number(), labelledCount: z.number(), meanSquaredError: z.unknown(),
+    samples: z.array(z.looseObject({ sampleTimeNs: clockText, status: z.string(), label: z.unknown().optional() })) })) });
 // GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
 const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
 const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
@@ -347,6 +353,21 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
       throw new Error("valuation_output_identity_mismatch");
     }
     if (result.reconciliationStatus === "unavailable") return { status: "inconclusive", reason: "accounts_cannot_be_reconciled" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "l2-replay-exact-clock-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = bookSignals.parse(output), sent = bookRequest.parse(input), end = BigInt(sent.dataCoverageEndNs), horizon = BigInt(sent.labelHorizonNs);
+    if (result.modelVersion !== tag || result.venueId !== sent.venueId || result.clockSource !== sent.clockSource || result.dataCoverageEndNs !== sent.dataCoverageEndNs || !isDeepStrictEqual(result.input, input)
+        || !isDeepStrictEqual(result.signalByDelay.map(row => row.observationDelayNs), sent.observationDelaysNs)
+        || result.signalByDelay.some(({ samples, emittedCount, labelledCount, meanSquaredError }) => !isDeepStrictEqual(samples.map(row => row.sampleTimeNs), sent.sampleTimesNs)
+          || emittedCount !== samples.filter(row => row.status === "emitted").length || labelledCount !== samples.filter(row => row.label).length || (labelledCount === 0) !== (meanSquaredError === null)
+          // What happened after the end of the records is not known, so it may not count as no change.
+          || samples.some(row => row.label && BigInt(row.sampleTimeNs) + horizon > end))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.signalByDelay.every(row => row.emittedCount === 0)) return { status: "inconclusive", reason: "no_sample_has_a_reliable_book" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "calendar-spread-1_2_0") {

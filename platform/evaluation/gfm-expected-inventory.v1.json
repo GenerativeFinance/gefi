@@ -435,6 +435,14 @@
         {
           "version": "v2",
           "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7"
+        },
+        {
+          "version": "v3",
+          "protocolSha256": "fbe040f8d7e71bb01a3883d53184b586cb006f2b113b08e42fc2f7fc4d1bbc91",
+          "referenceChecks": 56,
+          "modelExecutions": 609,
+          "basis": "registered_text_and_measurement_code",
+          "derivation": "56 checks on the 16 frozen cases of l2-replay-exact-clock-100-2027-01-01. 16 reference executions plus the 583 of v1 (see there) and 10: the dense execution once more, 5 ends of the records, 2 long time shifts and 2 sizes at the work limit."
         }
       ]
     },

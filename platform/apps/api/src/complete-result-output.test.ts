@@ -1044,3 +1044,46 @@ describe("output rule of mbo-1.1.0 (#137)", () => {
     expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of l2-replay-exact-clock-1.0.0 (#178)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/l2-replay-exact-clock-100-2027-01-01-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("l2-replay-exact-clock-1_0_0", "l2-replay-exact-clock-1.0.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "causal-features-and-labels", short = "records-end-just-before-the-label", { signalByDelay } = recorded(usual).observed;
+  const delays = (change: object) => ({ signalByDelay: signalByDelay.map((row: object, index: number) => index === 0 ? { ...row, ...change } : row) });
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    [short, "passed", "valuation_output_recorded"],
+    ["only-one-of-two-labels-is-known", "passed", "valuation_output_recorded"],
+    ["times-too-long-for-a-number", "passed", "valuation_output_recorded"],
+    ["crossed-book-suppressed", "passed", "valuation_output_recorded"],
+    ["proof-required-blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["the earlier version", { modelVersion: "l2-replay-imbalance-hawkes-1.0.0" }],
+    ["another venue", { venueId: "other" }],
+    ["another end of the records", { dataCoverageEndNs: "999" }],
+    ["another input", { input: {} }],
+    ["a missing delay", { signalByDelay: signalByDelay.slice(1) }],
+    ["samples of another time", delays({ samples: signalByDelay[0].samples.map((row: object) => ({ ...row, sampleTimeNs: "251" })) })],
+    ["a count that does not fit the samples", delays({ emittedCount: 0 })],
+    ["an error without a label", delays({ labelledCount: 0 })],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("is inconclusive when no sample has a book that can be trusted", () => {
+    const rows = signalByDelay.map((row: { samples: { sampleTimeNs: string }[] }) => ({ ...row, emittedCount: 0, labelledCount: 0, meanSquaredError: null,
+      samples: row.samples.map(({ sampleTimeNs }) => ({ sampleTimeNs, status: "crossed_book_suppressed" })) }));
+    expect(check(usual, { signalByDelay: rows })).toEqual({ status: "inconclusive", reason: "no_sample_has_a_reliable_book" });
+  });
+
+  it("refuses a label after the end of the records", () => {
+    const input = recorded(short).input;
+    expect(() => check(usual, { dataCoverageEndNs: "349", input }, input)).toThrow("valuation_output_identity_mismatch");
+  });
+});

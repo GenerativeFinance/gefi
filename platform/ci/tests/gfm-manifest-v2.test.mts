@@ -90,7 +90,7 @@ const REVISED = {
   "GF-M92": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
 };
 /** Their newest version measures a corrected engine, in a plan of its own (#1232). */
-const CORRECTED = ["GF-M24", "GF-M44", "GF-M62", "GF-M63", "GF-M77"];
+const CORRECTED = ["GF-M24", "GF-M44", "GF-M62", "GF-M63", "GF-M66", "GF-M77"];
 const registered = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 type Document = Record<string, any>;

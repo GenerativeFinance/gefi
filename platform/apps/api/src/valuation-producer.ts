@@ -141,6 +141,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610",
     dependencies: ["credit_memo_facts", "grounding", "reference_common"],
   },
+  "l2-replay-exact-clock-1_0_0": {
+    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    definitionId: "model-hft-signal-research-engine", module: "hft_exact_clock", entry: "hft_exact_clock", tag: "l2-replay-exact-clock-1.0.0",
+    declarationDigest: "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
+    dependencies: ["hft_signal", "reference_common"],
+  },
   "calendar-spread-1_2_0": {
     sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
     definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_120", entry: "calendar_spread", tag: "calendar-spread-1.2.0",
@@ -530,6 +536,8 @@ const moduleHashes: Record<string, string> = {
   credit_memo_facts: "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493",
   credit_memo_thresholds: "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
   mbo: "62b50707d12ff08b6b6d11407c164c32c81115e97640df8e8fb6f05733739180",
+  hft_signal: "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e",
+  hft_exact_clock: "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

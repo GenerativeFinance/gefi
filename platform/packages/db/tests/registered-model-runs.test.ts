@@ -20,7 +20,7 @@ const read = (path: string) => readFileSync(join(root, path));
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 type Input = Record<string, unknown>;
 /** What a recorded study kept, with the fields that name how a run ended. */
-type Observed = Record<string, unknown> & { computationStatus?: string; search?: { searchExhaustive?: boolean }; cells?: { estimate: string | null }[]; screens?: Record<"value" | "lowVolatility", { eligible: number }> };
+type Observed = Record<string, unknown> & { computationStatus?: string; search?: { searchExhaustive?: boolean }; cells?: { estimate: string | null }[]; cycles?: { status: string }[]; screens?: Record<"value" | "lowVolatility", { eligible: number }> };
 type Case = { id: string; input: Input; observed: Observed };
 type Model = { experiment: string; versionId: string; tag: string; declaration?: string; study: string; passes?: string;
   entry?: (recorded: Case) => Case;
@@ -119,6 +119,7 @@ const MODELS: Model[] = [
   { experiment: "GF-M77", versionId: "credit-memo-facts-1_1_0", tag: "credit-memo-facts-1.1.0", study: "credit-memo-facts-110-2027-01-01" },
   { experiment: "GF-M24", versionId: "mbo-1_1_0", tag: "mbo-1.1.0", study: "mbo-dated-vesting-110-2027-01-01",
     blocked: { input: cases => cases.find(entry => entry.id === "blocked-entry")!.input, reason: "blocked_entry_funding" } },
+  { experiment: "GF-M66", versionId: "l2-replay-exact-clock-1_0_0", tag: "l2-replay-exact-clock-1.0.0", study: "l2-replay-exact-clock-100-2027-01-01", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -405,6 +406,9 @@ if (!database) {
     }, 120_000);
     it("GF-M24 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[51]!)).toEqual({ passed: 11, blocked: 1, refused: 7 });
+    }, 120_000);
+    it("GF-M66 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[52]!)).toEqual({ passed: 10, blocked: 1, refused: 5 });
     }, 120_000);
   });
 }
