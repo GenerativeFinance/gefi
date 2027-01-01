@@ -148,7 +148,7 @@ const catalogue: Record<string, CatalogueSpec> = {
     dependencies: ["hft_signal", "reference_common"],
   },
   "calendar-spread-1_3_0": {
-    sourceRevision: "f12a5ee394c9de6ccee896e7d6b2ba2d35013789",
+    sourceRevision: "87785e5ade59f88a373a4b7399507356cc8c4214",
     definitionId: "model-calendar-spread-optimizer", module: "calendar_spread_130", entry: "calendar_spread", tag: "calendar-spread-1.3.0",
     declarationDigest: "7305f9ef116890c6e4c8a1a1ffde2f67058d0ef809848ec2eeff546bfa09d223",
     dependencies: ["calendar_spread", "calendar_spread_110", "calendar_spread_120", "quote_iv", "reference_common"],
