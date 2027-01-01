@@ -53,9 +53,9 @@
  },
  "method": {
   "state": "recorded",
-  "give": "You give order book messages in time order, the times at which the book is read, one or more delays, and how far ahead to look at the price.",
+  "give": "You give order book messages in time order, the time until which they are complete, the times at which the book is read, one or more delays, and how far ahead to look at the price.",
   "does": "The calculation rebuilds the order book message by message. After a gap it marks the book as unreliable until a full copy arrives. At each time it uses only messages that were already there after the delay, and it keeps the later price apart.",
-  "get": "You get the balance of buyers and sellers, the weighted price and the later price change for each time and delay, and the error of a simple forecast.",
+  "get": "You get the balance of buyers and sellers, the weighted price and the later price change for each time and delay, and the error of a simple forecast. A later price after the end of the messages is left out.",
   "rules": [
    {"text":"Features use only messages with timestamp <= sample − delay: depth imbalance, mid, microprice and spread.","source":3,"place":"Producers"},
    {"text":"Deterministic L2 replay: duplicates are dropped; out-of-order messages are dropped and mark the book unreliable; a gap marks the book unreliable until a snapshot; crossed books are suppressed.","source":3,"place":"Producers"},
