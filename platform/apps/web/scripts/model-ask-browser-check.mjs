@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import "./ts-extension-hook.mjs";
+import { answers } from "./page-ready.mjs";
 
 const { ASSISTANT_STATE } = await import("../src/lib/m8/assistant-permissions.ts");
 const { INVENTORY } = await import("../src/lib/site/inventory.ts");
@@ -71,7 +72,8 @@ try {
   ]) {
     const view = await loadModelPage(id, address), path = pathOf(view), at = `${path} at ${width}`, { views } = view;
     const context = await browser.newContext({ viewport: { width, height: 900 } }), page = watch(await context.newPage());
-    await page.goto(base + path, { waitUntil: "networkidle" });
+    // A public page reads the sign-in state once its code runs. That request is over before anything is typed.
+    await Promise.all([address === "public" && page.waitForResponse(`${base}/api/workspace/access`), page.goto(base + path, { waitUntil: "networkidle" })]);
     const asked = [];
     page.on("request", (request) => asked.push(`${request.method()} ${request.url()} ${request.postData() ?? ""}`));
     const box = page.locator("[data-ask-chart]"), opener = box.getByRole("button", { name: "Ask for a chart in your own words" });
@@ -126,7 +128,7 @@ try {
       await box.getByRole("list", { name: "Views that match" }).getByRole("button").nth(1).click();
       assert.ok((await state.innerText()).includes("when no new money arrives"));
     }
-    assert.deepEqual(asked.filter((request) => /api|pizza|average|refus|POST/i.test(request.replace(base, "")) || examples.some((example) => request.includes(encodeURIComponent(example)))), [], `${at}: nothing typed is sent`);
+    assert.deepEqual(asked.filter((request) => /\/api\/|pizza|average|refus|POST/i.test(request.replace(base, "")) || examples.some((example) => request.includes(encodeURIComponent(example)))), [], `${at}: nothing typed is sent`);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, Object.values(localStorage).concat(Object.values(sessionStorage)).join().includes("cash in the bank")]), await page.evaluate(() => [localStorage.length, sessionStorage.length, false]));
     assert.deepEqual(await page.evaluate(small, "[data-ask-chart], [data-reading-as], [data-part=questions]"), [], at);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), at);
@@ -201,7 +203,7 @@ try {
   for (const { sourceSlug } of INVENTORY) for (const address of ["public", "workspace"]) {
     const view = await loadModelPage(sourceSlug, address), path = pathOf(view), part = page.locator("[data-part=questions]");
     const html = await (await page.goto(base + path)).text();
-    await page.waitForFunction(() => Object.keys(document.querySelector("[data-reading-as] button")).some((key) => key.startsWith("__react")));
+    await answers(page, "[data-reading-as] button");
     const words = plain(await part.evaluate((item) => item.textContent));
     for (const { question, open, texts, lines } of modelAnswers(view)) for (const text of [question, open, ...texts, ...lines.map((line) => line.text)]) assert.ok(text === null || words.includes(plain(withoutReferences(text))), `${path}: ${text}`);
     assert.ok(words.includes("From this model’s record. Not an AI answer.") && words.includes(ASSISTANT_STATE), path);

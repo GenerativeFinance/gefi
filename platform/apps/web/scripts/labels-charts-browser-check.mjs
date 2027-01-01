@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { workspaceRoutes } from "./workspace-routes.mjs";
+import { answers } from "./page-ready.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-labels-charts";
@@ -65,6 +66,7 @@ try {
     await page.setViewportSize({ width, height });
     for (const route of routes) {
       await page.goto(base + route, { waitUntil: "networkidle" });
+      await answers(page, ".app :is(h1, h2, h3, button, a, label, summary)"); // A change made earlier would be a mismatch for React.
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       const m = await measure();
       report.push({ check: "clipping", width: label, route, ...m });
@@ -75,6 +77,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of routes) {
     await page.goto(base + route, { waitUntil: "networkidle" });
+    await answers(page, ".app :is(h1, h2, h3, button, a, label, summary)"); // A change made earlier would be a mismatch for React.
     await page.evaluate(() => {
       document.querySelectorAll("details").forEach((d) => (d.open = true));
       const suffix = " Long-label-without-breaks-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123";
@@ -92,6 +95,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const route of routes) {
     await page.goto(base + route, { waitUntil: "networkidle" });
+    await answers(page, ".app :is(h1, h2, h3, button, a, label, summary)"); // A change made earlier would be a mismatch for React.
     await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
     const charts = await page.evaluate(() => [...document.querySelectorAll(".app svg")].filter((s) => {
       const b = s.getBoundingClientRect(); return b.width >= 120 && b.height >= 60;

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import "./ts-extension-hook.mjs";
+import { answers } from "./page-ready.mjs";
 
 const { INVENTORY } = await import("../src/lib/site/inventory.ts");
 const { outcomeLabel } = await import("../src/lib/site/model-measure.ts");
@@ -131,6 +132,7 @@ try {
     const view = await loadModelPage(key, where), path = address[where](view), at = `${path} at ${width}`;
     const { page, errors, calls, fits } = await open({ viewport: { width, height: 900 } });
     assert.equal((await page.goto(base + path, { waitUntil: "networkidle" })).status(), 200, at);
+    await answers(page, "[data-model-parts] button");
     const first = page.locator("[data-first-screen]"), main = first.locator(".btn.p");
 
     // The five answers, in their order, with the words of the records.

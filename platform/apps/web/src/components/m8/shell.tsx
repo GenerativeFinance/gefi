@@ -29,6 +29,9 @@ export const DEFAULT_AXES: Axis[] = [
 // Back and Forward restore the earlier scroll position, so fragment landing (in Shell) skips history navigations.
 let lastHistoryNavigation = 0;
 if (typeof window !== "undefined") window.addEventListener("popstate", () => { lastHistoryNavigation = Date.now(); });
+const withoutFragment = (address: string) => address.split("#")[0];
+/** Whether the browser loaded this page itself. It then also moves to the fragment itself. */
+const loadedDirectly = () => withoutFragment(performance.getEntriesByType("navigation")[0]?.name ?? "") === withoutFragment(window.location.href);
 // G01-S11/S14: a page chosen in the navigation (sidebar or drawer) gets focus on its main content once its shell mounts.
 // A time, not a flag, so a navigation that never completed cannot move focus on a later, unrelated page.
 let focusMainAfter = 0;
@@ -128,7 +131,8 @@ function ShellView({
   }, []);
   // A link from another page to a #fragment here: Next.js scrolls before a page behind loading.tsx has rendered its
   // target, so the page opened at the top with focus on <body>. Once this page's shell mounts, bring a target that is
-  // not already in view to the top and give it focus. A target already shown (a direct load) is left alone.
+  // not already in view to the top and give it focus. When the page renders quickly, Next.js has scrolled already but
+  // moves no focus, so the target still needs it. A direct load is left alone.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (!id || Date.now() - lastHistoryNavigation < 2000) return;
@@ -137,8 +141,9 @@ function ShellView({
       const target = document.getElementById(id);
       if (!target) { if (++tries < 120) frame = requestAnimationFrame(land); return; }
       const box = target.getBoundingClientRect();
-      if (box.top >= 0 && box.top < window.innerHeight) return;
-      target.scrollIntoView({ block: "start" });
+      const shown = box.top >= 0 && box.top < window.innerHeight, focused = document.activeElement;
+      if (shown && (loadedDirectly() || (focused && focused !== document.body))) return;
+      if (!shown) target.scrollIntoView({ block: "start" });
       if (!target.matches("a[href], button, input, select, textarea, summary, [tabindex]")) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
     };

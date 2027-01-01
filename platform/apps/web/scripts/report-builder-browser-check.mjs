@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { answers } from "./page-ready.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-report-builder";
@@ -197,6 +198,7 @@ try {
   // Keyboard-only success at 390: reach Generate by Tab and press Enter.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "/reports?run=RUN-2291");
+  await answers(page, "[data-testid=report-builder] :is(input, textarea)");
   await rb.getByLabel("Purpose (required)").focus();
   await page.keyboard.type("Keyboard-only brief");
   let steps = 0;

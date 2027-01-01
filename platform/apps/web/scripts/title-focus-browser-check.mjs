@@ -1,5 +1,5 @@
 // A page title that takes the focus when its page opens: it shows no ring, because it is not a control, and it leaves a
-// reader alone who has reached a control before the page was ready. One address for each part of the code that does it.
+// reader alone who has reached a control, or has scrolled, before the page was ready. One address for each part of the code that does it.
 //   WEB_TEST_URL=http://127.0.0.1:3220 CHROMIUM_EXECUTABLE_PATH=... node scripts/title-focus-browser-check.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -47,6 +47,20 @@ try {
       await page.locator("h1").evaluate(async (el) => { while (!Object.keys(el).some((key) => key.startsWith("__react"))) await new Promise(requestAnimationFrame); });
       await page.waitForTimeout(300);
       assert.ok(await skip.evaluate((el) => el === document.activeElement), `${name}: the title leaves the reader on the link they have reached`);
+      await page.unrouteAll({ behavior: "wait" });
+
+      // And a reader who has already scrolled: the page does not jump back to the top under their finger.
+      let start;
+      const waiting = new Promise((resolve) => (start = resolve));
+      await page.route(/\/_next\/static\/.*\.js/, async (route) => { await waiting; await route.continue(); });
+      await page.setViewportSize({ width: 390, height: 500 });
+      await page.goto(base + path, { waitUntil: "commit" });
+      await page.locator('h1[tabindex="-1"]').waitFor();
+      await page.waitForFunction(() => { scrollTo({ top: 300, behavior: "instant" }); return scrollY === 300; });
+      start();
+      await page.waitForFunction(() => document.activeElement?.tagName === "H1");
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => scrollY), 300, `${name}: the page stays where the reader has scrolled to`);
     }
     checked.push(name);
     await page.close();
