@@ -10,7 +10,7 @@ or compose `image:`. It is collected by the existing `python-ci-tests` suite, so
 |---|---|---|
 | `Dockerfile.api`, `Dockerfile.web` (build) | `node:24.22.3-bookworm-slim` | `sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530` |
 | `Dockerfile.calculation` | `python:3.12-slim-bookworm` | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
-| `Dockerfile.quant` (build) | `python:3.12-slim-trixie` | `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76` |
+| `Dockerfile.quant` (build), `Dockerfile.api` (Python for the models) | `python:3.12-slim-trixie` | `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76` |
 | `Dockerfile.verifier` (builder) | `rust:1.91.1-bookworm` | `sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33` |
 | `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.quant`, `Dockerfile.verifier` (runtime files) | `python:3.12-slim-bookworm`, as for the calculation image | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
 | `docker-compose.yml` | `postgres:16-alpine` | `sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6` |
@@ -21,7 +21,7 @@ or compose `image:`. It is collected by the existing `python-ci-tests` suite, so
 **The toolchain file.** The builder still does not copy `rust-toolchain.toml`. Moving it there stays with the native track.
 
 **The runtime.** The four service images start from an empty image and hold 12 Ubuntu 26.04 packages: the C and C++ libraries, OpenSSL,
-certificates, time zones and what they need. quant has one more, `libffi8`. There is no shell, package manager or Perl. To look inside a
+certificates, time zones and what they need. quant has one more, `libffi8`. The API also holds Python without pip, because it starts the models itself. There is no shell, package manager or Perl. To look inside a
 running container, use `docker debug` or a second container in its namespaces; `docker exec ... sh` does not work.
 
 - **What fixes the content.** `infra/docker/runtime-packages.txt` names each package file and its SHA-256, for amd64 and arm64.

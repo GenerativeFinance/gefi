@@ -102,6 +102,7 @@
       "dockerfile": "platform/infra/docker/Dockerfile.api",
       "bases": [
         "node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+        "python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
         "python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2",
         "scratch"
       ],
@@ -110,7 +111,8 @@
         "dpkg",
         "first_party_source",
         "node",
-        "node_runtime"
+        "node_runtime",
+        "python_runtime"
       ],
       "fixture": "api",
       "covered": [
@@ -119,14 +121,16 @@
         "node"
       ],
       "uncovered": [
-        "node_runtime"
+        "node_runtime",
+        "python_runtime"
       ],
       "handoff": [
         "The image copies only the node executable from the official Node image and ships neither npm nor pnpm (#1281). The fixture keeps a synthetic global pnpm package so that globally installed Node packages stay covered.",
         "The api fixture has this image's shape: Debian packages and a pnpm workspace store side by side, with the workspace packages copied from packages/ and apps/api as first-party files in the image component (their licence is the owner's #656 decision, not inferred here).",
         "A file claimed by two components (two Debian packages, or a Debian package and a Node package) refuses the inventory (component_attribution_overlap).",
         "A real inventory needs an OCI layout of this image at an exact revision (docker buildx build --output type=oci) and a scanner limit above 32 MiB.",
-        "The runtime is the Ubuntu 26.04 packages of runtime-packages.txt on an empty image: each package has its own record in var/lib/dpkg/status.d, and there is no shell, dpkg or installer (#1281, #1286)."
+        "The runtime is the Ubuntu 26.04 packages of runtime-packages.txt on an empty image: each package has its own record in var/lib/dpkg/status.d, and there is no shell, dpkg or installer (#1281, #1286).",
+        "The image also carries CPython, which the API starts for each model run. It comes from the quant image's pinned Python base without pip, site-packages, tests and desktop parts, is listed by no package database and stays in the image component. The api fixture has no CPython files."
       ]
     },
     {

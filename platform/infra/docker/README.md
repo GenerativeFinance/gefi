@@ -52,6 +52,12 @@ Node 24.22.3; the API retains tsx because its current source entry point needs
 it. Quant uses Python 3.12; verifier builds with Rust stable and `--locked`.
 Actual compiler/image versions are preserved in clean-build logs.
 
+The API image also holds Python and the files of the registered models, because the API starts each
+model run itself. A model runs only where `GEFI_VALUATION_PYTHON=/usr/local/bin/python3.12` is set, and an
+evidence file is accepted only where `GEFI_SOURCE_ROOT=/app` is set. Staging sets both; this demo stack,
+which has no project storage, sets neither. The build fails if a model file is missing or is not the
+reviewed one, and the smoke runs the venture round pack's three models on their frozen inputs.
+
 | Caller | Runtime address | Purpose |
 | --- | --- | --- |
 | Browser | `/api/control` on the web origin | API requests; no cross-origin deployment fallback |

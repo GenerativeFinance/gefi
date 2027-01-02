@@ -429,6 +429,10 @@ API_CONTEXT = {
     "patches/README.md": FILLER,
     "apps/api/package.json": dict((n, v) for n, _, v in API_APP)["app/apps/api/package.json"],
     "apps/api/src/serve.ts": dict((n, v) for n, _, v in API_APP)["app/apps/api/src/serve.ts"],
+    "services/quant-engine/gefi_quant/README.md": FILLER,
+    "services/quant-engine/declarations/README.md": FILLER,
+    "evaluation/gfm_protocols/README.md": FILLER,
+    "docs/financial/model-evidence-register.json": FILLER,
 }
 STUDIES = "services/quant-engine/tests/reference_studies"
 WEB_CONTEXT = {

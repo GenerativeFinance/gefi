@@ -49,6 +49,18 @@ class StagingInfrastructureTests(unittest.TestCase):
             "google_project_iam_audit_config", "google_project_iam_custom_role")})
         self.assertNotRegex(CODE, r'member\s*=\s*"(user|group):')
 
+    def test_the_api_image_holds_what_its_model_settings_name(self):
+        image = (PLATFORM/"infra"/"docker"/"Dockerfile.api").read_text()
+        python = re.search(r'GEFI_VALUATION_PYTHON\s*= "(/[^"]+)"', CODE).group(1)
+        source = re.search(r'GEFI_SOURCE_ROOT\s*= "(/[^"]+)"', CODE).group(1)
+        self.assertIn(f"cp {python} /model-python{python.rsplit('/', 1)[0]}/", image)
+        self.assertIn("COPY --from=model-python /model-python/ /\n", image)
+        self.assertIn(f"COPY --from=build {source} {source}\n", image)
+        for path in ("services/quant-engine/gefi_quant", "services/quant-engine/declarations", "evaluation/gfm_protocols",
+                     "docs/financial/model-evidence-register.json"):
+            self.assertTrue((PLATFORM/path).exists(), path)
+            self.assertIn(f"COPY {path} ./{path}\n", image)
+
     def test_no_container_is_started_through_a_shell(self):
         commands = re.findall(r"^\s*command\s*=\s*\[(.*)\]", CODE, re.M)
         self.assertEqual(sorted(commands), ['"node"', '"node"', '"uvicorn"'])
