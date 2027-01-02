@@ -7,7 +7,7 @@
       "id": "claims-by-year",
       "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year",
       "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
-      "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+      "doesNotShow": "It does not show claims of a real insurer, the line between two years is only a drawing aid, and it does not show the newer version of the model that is declared today.",
       "form": "line",
       "unit": "US cents",
       "units": [
@@ -187,7 +187,7 @@
       "id": "range-by-history",
       "title": "How often the paid amount fell inside the range of the model, by months of history",
       "shows": "The share of accident years in which the amount paid in the end fell inside the range of the model, with the share that the test asks for.",
-      "doesNotShow": "It does not show how far outside the range the other years were.",
+      "doesNotShow": "It does not show how far outside the range the other years were, and it does not show the newer version of the model that is declared today.",
       "form": "bars",
       "unit": "share of the accident years, from 0 to 1",
       "units": [
@@ -331,7 +331,7 @@
       "id": "claims-by-year-second-method",
       "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year, second method",
       "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
-      "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+      "doesNotShow": "It does not show claims of a real insurer, the line between two years is only a drawing aid, and it does not show the newer version of the model that is declared today.",
       "form": "line",
       "unit": "US cents",
       "units": [
@@ -511,7 +511,7 @@
       "id": "all-estimates",
       "title": "Every estimate that counts in the test: amount still to be paid, range and what was really paid",
       "shows": "All estimates that count in the test, for every method and every length of history, with a mark that tells whether the paid amount fell inside the range.",
-      "doesNotShow": "It does not show claims of a real insurer, and the estimates for an early accident year without a range stand in another view.",
+      "doesNotShow": "It does not show claims of a real insurer, the estimates for an early accident year without a range stand in another view, and it does not show the newer version of the model that is declared today.",
       "form": "table",
       "unit": null,
       "units": [
@@ -778,7 +778,7 @@
       "id": "early-year-without-range",
       "title": "Claims still to be paid for an early accident year, for which the model gave no range",
       "shows": "For an early accident year, what each method expected to be paid later and what was paid in the end, by months of history.",
-      "doesNotShow": "It does not show a range, because too few earlier years were finished for one, and so this year does not count in the test.",
+      "doesNotShow": "It does not show a range, because too few earlier years were finished for one, so this year does not count in the test, and it does not show the newer version of the model that is declared today.",
       "form": "bars",
       "unit": "US cents",
       "units": [

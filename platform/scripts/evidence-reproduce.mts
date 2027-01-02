@@ -219,7 +219,7 @@ async function gfmRunner({ manifest, attempt, receipt, records }: Run, python: s
   const producer = await load(() => producerIdentity(registered.protocol, JSON.parse(readFileSync(at("ci/financial-owner-reference-plans.json"), "utf8")), at("services/quant-engine")));
   const additional = producer.producer.additional.map(({ module, sha256 }) => ({ module, sha256 }));
   // File names come from this checkout's runner, never from the bundle.
-  const measured = JSON.parse(run("gfm_experiments.py", ["--measures"]))[experimentId] as NonNullable<typeof measurement>;
+  const measured = JSON.parse(run("gfm_protocol_versions.py", ["--measures", `${experimentId}@${registered.protocol.version}`]))[experimentId] as NonNullable<typeof measurement>;
   const protocol = new Uint8Array(registered.bytes);
   requireSame([["engine", producer.engine, body.engine], ["model_version", producer.modelVersionId, body.modelVersionId],
     ["additional_producer", additional, (frozen?.additional ?? []).map(({ module, sha256 }) => ({ module, sha256 }))],

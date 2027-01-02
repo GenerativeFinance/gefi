@@ -1,0 +1,170 @@
+{
+  "version": "v2",
+  "registeredAt": "2027-01-01",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2027-01-01, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M24",
+  "issue": 137,
+  "modelDefinitionId": "model-mbo-model",
+  "engine": "gefi_quant.mbo",
+  "population": {
+    "study": "mbo-dated-vesting-110-2027-01-01",
+    "inputSha256": "58f736a924146c21b68899ff6e7e222c4df24dfe04c18ac282dd29bba099c9af",
+    "caseIds": [
+      "no-incentive-rollover",
+      "half-vested-incentive",
+      "fully-vested-incentive",
+      "management-cash-and-rollover",
+      "hurdle-neighbour",
+      "insolvent-exit",
+      "blocked-entry",
+      "rollover-unreconciled",
+      "unsupported-allocation-policy",
+      "award-on-the-day-of-the-exit",
+      "award-on-the-first-day",
+      "nothing-earned-at-the-exit",
+      "quarterly-awards-in-any-order",
+      "exit-before-the-last-period",
+      "awards-that-do-not-add-up",
+      "award-before-the-buyout",
+      "two-awards-on-one-day",
+      "no-award",
+      "a-share-beside-the-schedule"
+    ],
+    "perturbationGrid": {
+      "vestedPpm": [
+        0,
+        500000,
+        1000000
+      ],
+      "appliesTo": "half-vested-incentive with the schedule replaced: vestedPpm is awarded on 2026-12-31 and the rest on 2027-06-30, and an award of zero is left out",
+      "vestingDates": {
+        "dates": [
+          "2026-01-01",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-02",
+          "2027-12-31"
+        ],
+        "firstAwardPpm": [
+          1,
+          250000,
+          999999
+        ],
+        "appliesTo": "half-vested-incentive with two awards: every ordered pair of two different dates, the first with firstAwardPpm and the second with the rest; 60 points"
+      }
+    }
+  },
+  "baseline": {
+    "kind": "independent recomputation",
+    "source": "Hand derivation of the study, and an exact recomputation of the earned share, the payouts and their rounding from the inputs and the LBO equity proceeds, outside the engine. The LBO itself is measured by GF-M23."
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 55,
+      "description": "Every hand-derived check of the frozen mbo-dated-vesting-110-2027-01-01 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "payout-reconciliation-residual-max",
+      "metricId": "payout-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |sponsor + management common + management incentive - LBO equity proceeds| over computed cases and grid points"
+    },
+    {
+      "id": "ownership-conservation-residual-max",
+      "metricId": "ownership-conservation-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max |sum of common ownership shares - 1| over computed cases, exact rationals"
+    },
+    {
+      "id": "vesting-recompute-mismatch-count",
+      "metricId": "vesting-recompute-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution that returns vestedPpm: vestedPpm differs from the sum of awardPpm of the awards with vestDate on or before the end of debt period exitPeriodCount, vestingAsOfDate differs from that day, or vestingSchedule differs from the supplied awards in order of date with vestedAtExit true exactly for those awards"
+    },
+    {
+      "id": "payout-recompute-mismatch-count",
+      "metricId": "payout-recompute-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution with computationStatus computed: an exact payout differs from the recomputation (incentive = max(0, equity proceeds - hurdle) x pool x earned share; the rest by paid-in common equity), or the posted payouts do not add up to the equity proceeds, or one of them is a whole unit or more away from its exact payout"
+    },
+    {
+      "id": "earlier-version-difference-count",
+      "metricId": "earlier-version-difference-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution that returns vestedPpm: the output differs from that of mbo-1.0.0 for the same input with the earned share in the place of the schedule. Only modelVersion, vestingAsOfDate and vestingSchedule are left out of the comparison"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "management-dilution",
+      "unit": "ratio",
+      "method": "headline maximum incentive share for half-vested-incentive"
+    },
+    {
+      "metricId": "payout-breakpoint",
+      "unit": "USD minor units",
+      "method": "equity proceeds above which the incentive pays, the registered hurdle"
+    },
+    {
+      "metricId": "sponsor-moic",
+      "unit": "ratio",
+      "method": "sponsor MOIC for half-vested-incentive"
+    },
+    {
+      "metricId": "management-moic",
+      "unit": "ratio",
+      "method": "management MOIC for half-vested-incentive"
+    },
+    {
+      "metricId": "vesting-sensitivity",
+      "unit": "USD minor units",
+      "method": "management incentive payout at vesting 1.0 minus at 0.0"
+    },
+    {
+      "metricId": "earned-share-levels",
+      "unit": "levels",
+      "method": "Number of different earned shares over every computed execution"
+    }
+  ]
+}

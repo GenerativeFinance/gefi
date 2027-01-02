@@ -1,0 +1,82 @@
+{
+  "model": "GF-M88",
+  "module": "gefi_quant/monte_carlo_110.py",
+  "producerVersion": "monte-carlo-1.1.0",
+  "note": "Rules that this version adds. The simulation is in the version it calls.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "monte_carlo_110.py",
+      "old": "VERSION = 'monte-carlo-1.1.0'",
+      "new": "VERSION = 'monte-carlo-1.1.0'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "wish-left-out",
+      "rule": "the input says whether a proof is wanted",
+      "file": "monte_carlo_110.py",
+      "old": " or 'requestedAssurance' not in c",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_110.MonteCarlo110.test_refusals"
+      ]
+    },
+    {
+      "id": "proof-ignored",
+      "rule": "a proof that cannot be given blocks the result",
+      "file": "monte_carlo_110.py",
+      "old": "c['requestedAssurance'] == 'proof_required'",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_monte_carlo_110.MonteCarlo110.test_a_proof_is_refused_before_anything_is_simulated",
+        "test_monte_carlo_110_study.MonteCarlo110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "wish-passed-on",
+      "rule": "the simulation gets only its own fields",
+      "file": "monte_carlo_110.py",
+      "old": " if key != 'requestedAssurance'",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_110.MonteCarlo110.test_refusals",
+        "test_monte_carlo_110.MonteCarlo110.test_the_input_is_left_alone",
+        "test_monte_carlo_110.MonteCarlo110.test_the_numbers_are_those_of_the_first_version",
+        "test_monte_carlo_110_study.MonteCarlo110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "facts-of-the-computer",
+      "rule": "facts about the computer are not part of the result",
+      "file": "monte_carlo_110.py",
+      "old": "    del result['runtimeStatus']\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_110.MonteCarlo110.test_the_numbers_are_those_of_the_first_version"
+      ]
+    },
+    {
+      "id": "old-version-name",
+      "rule": "the result names the version that ran",
+      "file": "monte_carlo_110.py",
+      "old": "{**result, **meta,",
+      "new": "{**meta, **result,",
+      "expectedFailingTests": [
+        "test_monte_carlo_110.MonteCarlo110.test_the_numbers_are_those_of_the_first_version",
+        "test_monte_carlo_110_study.MonteCarlo110Study.test_every_hand_check_holds"
+      ]
+    },
+    {
+      "id": "no-status",
+      "rule": "the result has a status",
+      "file": "monte_carlo_110.py",
+      "old": ", 'computationStatus': 'computed'",
+      "new": "",
+      "expectedFailingTests": [
+        "test_monte_carlo_110.MonteCarlo110.test_the_numbers_are_those_of_the_first_version",
+        "test_monte_carlo_110_study.MonteCarlo110Study.test_every_hand_check_holds"
+      ]
+    }
+  ]
+}

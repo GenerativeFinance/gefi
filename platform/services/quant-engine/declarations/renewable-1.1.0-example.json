@@ -1,0 +1,442 @@
+{
+  "input": {
+    "project": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "openingCashMinor": "20",
+      "reserveCashMinor": "0",
+      "periodDays": 30,
+      "facilities": [
+        {
+          "id": "loan",
+          "kind": "term",
+          "priority": 0,
+          "commitmentMinor": "1200",
+          "openingPrincipalMinor": "1200",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0",
+          "drawPolicy": "up_to_commitment",
+          "prepayAllowed": false,
+          "maturityDate": "2026-03-02",
+          "referenceFloorPpm": 0,
+          "spreadPpm": 120000,
+          "undrawnFeePpm": 0,
+          "dayCount": "ACT/360",
+          "ratePath": [
+            {
+              "effectiveDate": "2020-01-01",
+              "referenceRatePpm": 0
+            }
+          ],
+          "prepaymentFeePolicy": "none",
+          "interestCapitalization": "none",
+          "arrearsPolicy": "stop_on_missed_mandatory"
+        }
+      ],
+      "periods": [
+        {
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-01-31",
+          "phase": "construction",
+          "revenueMinor": "0",
+          "cashOperatingCostMinor": "0",
+          "taxPaidMinor": "0",
+          "workingCapitalIncreaseMinor": "0",
+          "maintenanceCapexMinor": "0",
+          "constructionCapexMinor": "0",
+          "equityContributionMinor": "0",
+          "permittedDistributionMinorMax": "0",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "0",
+              "fixedFeeMinor": "0"
+            }
+          ]
+        },
+        {
+          "startDate": "2026-01-31",
+          "endExclusive": "2026-03-02",
+          "phase": "construction",
+          "revenueMinor": "0",
+          "cashOperatingCostMinor": "0",
+          "taxPaidMinor": "0",
+          "workingCapitalIncreaseMinor": "0",
+          "maintenanceCapexMinor": "0",
+          "constructionCapexMinor": "0",
+          "equityContributionMinor": "0",
+          "permittedDistributionMinorMax": "0",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "0",
+              "fixedFeeMinor": "0"
+            }
+          ]
+        }
+      ],
+      "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+      "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+      "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+      "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+      "dscrMinimumPpm": 1200000,
+      "llcrMinimumPpm": 1200000,
+      "loanDiscountRatePpmPerPeriod": 0
+    },
+    "capacityMilliMw": 1000,
+    "commercialOperationDate": "2026-01-01",
+    "annualDegradationPpm": 100000,
+    "intervals": [
+      {
+        "capacityFactorPpm": 1000000,
+        "outageHours": 0,
+        "curtailmentPpm": 0,
+        "contractSharePpm": 0,
+        "contractPriceMinorPerMwh": "10",
+        "merchantPriceMinorPerMwh": "2",
+        "realizedCreditCashMinor": "0"
+      },
+      {
+        "capacityFactorPpm": 1000000,
+        "outageHours": 0,
+        "curtailmentPpm": 0,
+        "contractSharePpm": 0,
+        "contractPriceMinorPerMwh": "10",
+        "merchantPriceMinorPerMwh": "2",
+        "realizedCreditCashMinor": "0"
+      }
+    ],
+    "resourcePolicy": "supplied_capacity_factor_scenario_no_exceedance_probability"
+  },
+  "output": {
+    "model": "GF-M44",
+    "modelVersion": "renewable-1.1.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "computationStatus": "computed",
+    "generation": [
+      {
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-01-31",
+        "activeHours": 720,
+        "outageHours": 0,
+        "completedDegradationYears": 0,
+        "retainedCapacityFraction": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "energyUnit": "MWh",
+        "physicalEnvelopeMwh": {
+          "numerator": "720",
+          "denominator": "1"
+        },
+        "generationMwh": {
+          "numerator": "720",
+          "denominator": "1"
+        },
+        "generationEnvelopeExcessMwh": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "blendedPriceMinorPerMwh": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "electricitySettlementExactMinor": {
+          "numerator": "1440",
+          "denominator": "1"
+        },
+        "electricitySettlementMinor": "1440",
+        "negativeSettlementPaymentMinor": "0",
+        "realizedCreditCashMinor": "0"
+      },
+      {
+        "startDate": "2026-01-31",
+        "endExclusive": "2026-03-02",
+        "activeHours": 720,
+        "outageHours": 0,
+        "completedDegradationYears": 0,
+        "retainedCapacityFraction": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "energyUnit": "MWh",
+        "physicalEnvelopeMwh": {
+          "numerator": "720",
+          "denominator": "1"
+        },
+        "generationMwh": {
+          "numerator": "720",
+          "denominator": "1"
+        },
+        "generationEnvelopeExcessMwh": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "blendedPriceMinorPerMwh": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "electricitySettlementExactMinor": {
+          "numerator": "1440",
+          "denominator": "1"
+        },
+        "electricitySettlementMinor": "1440",
+        "negativeSettlementPaymentMinor": "0",
+        "realizedCreditCashMinor": "0"
+      }
+    ],
+    "projectFinance": {
+      "model": "GF-M42",
+      "modelVersion": "project-finance-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "computationStatus": "computed",
+      "periods": [
+        {
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-01-31",
+          "phase": "operation",
+          "cfadsMinor": "1440",
+          "debtServiceDueMinor": "12",
+          "dscr": {
+            "status": "finite",
+            "numerator": "120",
+            "denominator": "1"
+          },
+          "llcr": {
+            "status": "finite",
+            "numerator": "12",
+            "denominator": "5"
+          },
+          "covenantStatus": "compliant_with_declared_definitions",
+          "cashTrap": false,
+          "sponsorDistributionMinor": "0",
+          "closingCashMinor": "1448",
+          "closingReserveMinor": "0",
+          "reserveShortfallMinor": "0",
+          "fundingShortfallMinor": "0",
+          "cashResidualMinor": "0",
+          "debt": {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-01-31",
+            "openingCashMinor": "20",
+            "operatingCashFlowMinor": "1440",
+            "drawsMinor": "0",
+            "cashPaidMinor": "12",
+            "closingCashMinor": "1448",
+            "fundingShortfallMinor": "0",
+            "unpaidMandatoryMinor": "0",
+            "cashResidualMinor": "0",
+            "facilities": [
+              {
+                "facilityId": "loan",
+                "kind": "term",
+                "priority": 0,
+                "openingPrincipalMinor": "1200",
+                "drawMinor": "0",
+                "deniedDrawMinor": "0",
+                "accruedInterestMinor": "12",
+                "accruedFeesMinor": "0",
+                "interestDueMinor": "12",
+                "feesDueMinor": "0",
+                "mandatoryPrincipalDueMinor": "0",
+                "principalBeforePaymentMinor": "1200",
+                "maturityDate": "2026-03-02",
+                "segments": [
+                  {
+                    "startDate": "2026-01-01",
+                    "endExclusive": "2026-01-31",
+                    "referenceRatePpm": 0,
+                    "effectiveRatePpm": 120000,
+                    "yearFractionNumerator": "1",
+                    "yearFractionDenominator": "12"
+                  }
+                ],
+                "annualizedAccrualCost": {
+                  "status": "finite",
+                  "numerator": "3",
+                  "denominator": "25",
+                  "unit": "annual_ratio"
+                },
+                "feesPaidMinor": "0",
+                "interestPaidMinor": "12",
+                "mandatoryPrincipalPaidMinor": "0",
+                "sweepPrincipalPaidMinor": "0",
+                "closingPrincipalMinor": "1200",
+                "unpaidInterestMinor": "0",
+                "unpaidFeesMinor": "0",
+                "undrawnCapacityMinor": "0",
+                "principalResidualMinor": "0"
+              }
+            ],
+            "remainingMaturityConcentrationMinor": {
+              "2026-03-02": "1200"
+            },
+            "cashEvents": [
+              {
+                "id": "draw_loan_0",
+                "date": "2026-01-01",
+                "amountMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "service_loan_0",
+                "date": "2026-01-31",
+                "amountMinor": "-12",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        {
+          "startDate": "2026-01-31",
+          "endExclusive": "2026-03-02",
+          "phase": "operation",
+          "cfadsMinor": "1440",
+          "debtServiceDueMinor": "1212",
+          "dscr": {
+            "status": "finite",
+            "numerator": "120",
+            "denominator": "101"
+          },
+          "llcr": {
+            "status": "finite",
+            "numerator": "6",
+            "denominator": "5"
+          },
+          "covenantStatus": "breach",
+          "cashTrap": true,
+          "sponsorDistributionMinor": "0",
+          "closingCashMinor": "1676",
+          "closingReserveMinor": "0",
+          "reserveShortfallMinor": "0",
+          "fundingShortfallMinor": "0",
+          "cashResidualMinor": "0",
+          "debt": {
+            "startDate": "2026-01-31",
+            "endExclusive": "2026-03-02",
+            "openingCashMinor": "1448",
+            "operatingCashFlowMinor": "1440",
+            "drawsMinor": "0",
+            "cashPaidMinor": "1212",
+            "closingCashMinor": "1676",
+            "fundingShortfallMinor": "0",
+            "unpaidMandatoryMinor": "0",
+            "cashResidualMinor": "0",
+            "facilities": [
+              {
+                "facilityId": "loan",
+                "kind": "term",
+                "priority": 0,
+                "openingPrincipalMinor": "1200",
+                "drawMinor": "0",
+                "deniedDrawMinor": "0",
+                "accruedInterestMinor": "12",
+                "accruedFeesMinor": "0",
+                "interestDueMinor": "12",
+                "feesDueMinor": "0",
+                "mandatoryPrincipalDueMinor": "1200",
+                "principalBeforePaymentMinor": "1200",
+                "maturityDate": "2026-03-02",
+                "segments": [
+                  {
+                    "startDate": "2026-01-31",
+                    "endExclusive": "2026-03-02",
+                    "referenceRatePpm": 0,
+                    "effectiveRatePpm": 120000,
+                    "yearFractionNumerator": "1",
+                    "yearFractionDenominator": "12"
+                  }
+                ],
+                "annualizedAccrualCost": {
+                  "status": "finite",
+                  "numerator": "3",
+                  "denominator": "25",
+                  "unit": "annual_ratio"
+                },
+                "feesPaidMinor": "0",
+                "interestPaidMinor": "12",
+                "mandatoryPrincipalPaidMinor": "1200",
+                "sweepPrincipalPaidMinor": "0",
+                "closingPrincipalMinor": "0",
+                "unpaidInterestMinor": "0",
+                "unpaidFeesMinor": "0",
+                "undrawnCapacityMinor": "0",
+                "principalResidualMinor": "0"
+              }
+            ],
+            "remainingMaturityConcentrationMinor": {
+              "2026-03-02": "0"
+            },
+            "cashEvents": [
+              {
+                "id": "draw_loan_0",
+                "date": "2026-01-31",
+                "amountMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "service_loan_0",
+                "date": "2026-03-02",
+                "amountMinor": "-1212",
+                "currency": "USD"
+              }
+            ]
+          }
+        }
+      ],
+      "breachDates": [
+        "2026-03-02"
+      ],
+      "minimumOperationDscr": {
+        "numerator": "120",
+        "denominator": "101"
+      },
+      "debtTailMinor": "0",
+      "sponsorCashFlows": [
+        {
+          "date": "2026-01-01",
+          "amountMinor": "0"
+        },
+        {
+          "date": "2026-01-31",
+          "amountMinor": "0"
+        },
+        {
+          "date": "2026-03-02",
+          "amountMinor": "0"
+        }
+      ],
+      "projectCashFlows": [
+        {
+          "date": "2026-01-31",
+          "amountMinor": "1440"
+        },
+        {
+          "date": "2026-03-02",
+          "amountMinor": "1440"
+        }
+      ],
+      "sponsorIrr": {
+        "status": "undefined",
+        "reason": "identically_zero_cashflows",
+        "annualRate": null
+      },
+      "projectIrr": {
+        "status": "undefined",
+        "reason": "no_opposite_sign_cashflows",
+        "annualRate": null
+      }
+    },
+    "probabilisticYieldStatus": "unavailable_resource_calibration_required",
+    "taxCreditStatus": "supplied_realized_cash_no_eligibility_or_tax_capacity_inference",
+    "cashMapping": "negative_electricity_settlements_are_payments_not_clipped_revenue"
+  }
+}

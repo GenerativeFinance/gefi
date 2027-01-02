@@ -20,15 +20,15 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 3,
     "noAdmittedEvidence": 13,
-    "declaredVersions": 224,
+    "declaredVersions": 227,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 10,
     "studyOutcomeDisagreementPairs": 12,
-    "modelsWithRoutedApiVersion": 58,
+    "modelsWithRoutedApiVersion": 68,
     "versionsOwnerAssigned": 5,
-    "versionsOwnerUnassigned": 219,
+    "versionsOwnerUnassigned": 222,
     "versionsOwnerConflicting": 0,
     "versionsOwnerStale": 0,
     "modelsWithOwner": 2,
@@ -1927,22 +1927,36 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "c75b2868d2e1f2230b80f720db3abc58ed5a06ac9c81b51772bbff1e7316a41c",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0",
+            "registeredAt": "2026-12-04",
+            "modelVersion": "regulatory-change-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "regulatory-change-120-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "regulatory-change-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "regulatory-change-120-2027-01-01",
         "regulatory-change-2026-12-04"
       ],
       "declaredVersions": [
@@ -1950,7 +1964,7 @@
           "version": "regulatory-change-1.2.0",
           "file": "regulatory-change-1.2.0.json",
           "sha256": "1d0984ca8f4b63ca2fee91a48bf07e1e82f5d96204dc30024bc8b66fc33e5fd1",
-          "relation": "separate_producer",
+          "relation": "admitted_version",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -1961,7 +1975,9 @@
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "regulatory-change-1_2_0"
+      ],
       "issue": 130,
       "owner": "unassigned"
     },
@@ -1978,22 +1994,36 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "ebd576e0ca69f4d94f26b52b0178619cc784b20f8c6e252794573acdbbd4c4a9",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "1c0be35f89a63603c6cc62a0d0d7ff2cda6f891e54b5d57492b004484925cf83",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "ebd576e0ca69f4d94f26b52b0178619cc784b20f8c6e252794573acdbbd4c4a9",
+            "registeredAt": "2026-12-04",
+            "modelVersion": "esg-materiality-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "esg-materiality-120-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "esg-materiality-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "esg-materiality-120-2027-01-01",
         "esg-materiality-2026-12-04"
       ],
       "declaredVersions": [
@@ -2001,7 +2031,7 @@
           "version": "esg-materiality-1.2.0",
           "file": "esg-materiality-1.2.0.json",
           "sha256": "610cf48ace3e8297c2d7cee7e924d01acc5d0c544b622226673a44c3eb7fe951",
-          "relation": "separate_producer",
+          "relation": "admitted_version",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -2012,7 +2042,9 @@
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "esg-materiality-1_2_0"
+      ],
       "issue": 131,
       "owner": "unassigned"
     },
@@ -2320,30 +2352,44 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "1cd846f0530ba75edf738468c27a2c59344b00f2cf9e1b2b3b0088c19d7308f8",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "3f25f24d076019bf028937ac39add27ad84d4dc4f9af6b248e5683de2d5cec41",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "1cd846f0530ba75edf738468c27a2c59344b00f2cf9e1b2b3b0088c19d7308f8",
+            "registeredAt": "2026-12-04",
+            "modelVersion": "mbo-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
         {
           "studyId": "mbo-2026-12-04",
           "status": "passed"
+        },
+        {
+          "studyId": "mbo-dated-vesting-110-2027-01-01",
+          "status": "passed"
         }
       ],
       "referencePlans": [
-        "mbo-2026-12-04"
+        "mbo-2026-12-04",
+        "mbo-dated-vesting-110-2027-01-01"
       ],
       "declaredVersions": [
         {
           "version": "mbo-1.1.0",
           "file": "mbo-1.1.0.json",
           "sha256": "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8",
-          "relation": "revision_of_admitted",
+          "relation": "admitted_version",
           "importClosure": "incomplete",
           "ownership": "unassigned",
           "owner": null,
@@ -2352,7 +2398,9 @@
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "mbo-1_1_0"
+      ],
       "issue": 137,
       "owner": "unassigned"
     },
@@ -3808,13 +3856,22 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "3e796ad9e4691b9ba85b7ae1d0480ca79b23d87facf68aa0adcb63abc681c5e7",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
+            "registeredAt": "2026-12-04",
+            "modelVersion": "renewable-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
@@ -3841,7 +3898,7 @@
           "version": "renewable-1.1.0",
           "file": "renewable-1.1.0.json",
           "sha256": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
-          "relation": "revision_of_admitted",
+          "relation": "admitted_version",
           "importClosure": "incomplete",
           "ownership": "unassigned",
           "owner": null,
@@ -3885,7 +3942,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "renewable-1_1_0"
+      ],
       "issue": 156,
       "owner": "unassigned"
     },
@@ -5242,22 +5301,36 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "1573e3a8c852b038c5844263fcb2febe5c8b9dacb261e9446df5b989c287c1f0",
-        "registeredAt": "2026-12-09",
+        "protocolVersion": "v2",
+        "protocolSha256": "54d363d344495d0b31d64111d36e76fc816a75985564ca760b30db80ffac79e6",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "1573e3a8c852b038c5844263fcb2febe5c8b9dacb261e9446df5b989c287c1f0",
+            "registeredAt": "2026-12-09",
+            "modelVersion": "fx-triangular-cycle-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "fx-triangular-110-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "fx-triangular-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "fx-triangular-110-2027-01-01",
         "fx-triangular-2026-12-04"
       ],
       "declaredVersions": [
@@ -5265,7 +5338,7 @@
           "version": "fx-triangular-cycle-1.0.0",
           "file": "fx-triangular-cycle-1.0.0.json",
           "sha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
-          "relation": "admitted_version",
+          "relation": "separate_producer",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -5275,7 +5348,7 @@
           "version": "fx-triangular-cycle-1.1.0",
           "file": "fx-triangular-cycle-1.1.0.json",
           "sha256": "9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103",
-          "relation": "separate_producer",
+          "relation": "admitted_version",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -5295,7 +5368,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "fx-triangular-cycle-1_1_0"
+      ],
       "issue": 174,
       "owner": "unassigned"
     },
@@ -5312,22 +5387,48 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "1a80a59b82b4ac2d81c331f7a345a2a713e0989e9023bdad1c67f72cb23ea935",
-        "registeredAt": "2026-12-09",
+        "protocolVersion": "v3",
+        "protocolSha256": "2f3babdc6f65b60d330fabfbb46d564f7c89b9fc63c0cdb65bc9034aeb368aab",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "1a80a59b82b4ac2d81c331f7a345a2a713e0989e9023bdad1c67f72cb23ea935",
+            "registeredAt": "2026-12-09",
+            "modelVersion": "calendar-spread-1.0.1",
+            "status": "passed"
+          },
+          {
+            "protocolVersion": "v2",
+            "protocolSha256": "ddc768fe971d18ca9d4617810b393c3e62cd0358fd48d8431ac7a5c2695b7024",
+            "registeredAt": "2027-01-01",
+            "modelVersion": "calendar-spread-1.2.0",
+            "status": "failed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "calendar-spread-120-2027-01-01",
+          "status": "passed"
+        },
+        {
+          "studyId": "calendar-spread-130-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "calendar-spread-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "calendar-spread-120-2027-01-01",
+        "calendar-spread-130-2027-01-01",
         "calendar-spread-2026-12-04"
       ],
       "declaredVersions": [
@@ -5341,6 +5442,18 @@
           "owner": null,
           "ownerRecords": [
             "calendar-spread-1.2.0.json"
+          ]
+        },
+        {
+          "version": "calendar-spread-1.3.0",
+          "file": "calendar-spread-1.3.0.json",
+          "sha256": "7305f9ef116890c6e4c8a1a1ffde2f67058d0ef809848ec2eeff546bfa09d223",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "calendar-spread-1.3.0.json"
           ]
         },
         {
@@ -5369,7 +5482,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "calendar-spread-1_3_0"
+      ],
       "issue": 175,
       "owner": "unassigned"
     },
@@ -5559,30 +5674,44 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v2",
-        "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7",
-        "registeredAt": "2026-12-23",
+        "protocolVersion": "v3",
+        "protocolSha256": "fbe040f8d7e71bb01a3883d53184b586cb006f2b113b08e42fc2f7fc4d1bbc91",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v2",
+            "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7",
+            "registeredAt": "2026-12-23",
+            "modelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
         {
           "studyId": "hft-signal-2026-12-04",
           "status": "passed"
+        },
+        {
+          "studyId": "l2-replay-exact-clock-100-2027-01-01",
+          "status": "passed"
         }
       ],
       "referencePlans": [
-        "hft-signal-2026-12-04"
+        "hft-signal-2026-12-04",
+        "l2-replay-exact-clock-100-2027-01-01"
       ],
       "declaredVersions": [
         {
           "version": "l2-replay-exact-clock-1.0.0",
           "file": "l2-replay-exact-clock-1.0.0.json",
           "sha256": "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
-          "relation": "separate_producer",
+          "relation": "admitted_version",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -5600,7 +5729,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "l2-replay-exact-clock-1_0_0"
+      ],
       "issue": 178,
       "owner": "unassigned"
     },
@@ -6144,22 +6275,36 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "2bf871b639d2cfc991d52acc0b32f0171f8111caf700480206bcfb8ff6fde0a6",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",
+            "registeredAt": "2026-12-04",
+            "modelVersion": "credit-memo-facts-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "credit-memo-facts-110-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "credit-memo-facts-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "credit-memo-facts-110-2027-01-01",
         "credit-memo-facts-2026-12-04"
       ],
       "declaredVersions": [
@@ -6167,7 +6312,7 @@
           "version": "credit-memo-facts-1.1.0",
           "file": "credit-memo-facts-1.1.0.json",
           "sha256": "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610",
-          "relation": "separate_producer",
+          "relation": "admitted_version",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -6185,7 +6330,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "credit-memo-facts-1_1_0"
+      ],
       "issue": 189,
       "owner": "unassigned"
     },
@@ -6645,22 +6792,36 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "31fdd5309fab3da59e772a1a19e8818e0897719d6b2a1adf0795b94822cfdcc2",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "ad11881d2df8388dda2864bf051f02d28548520500da42153cbd0f3938508cad",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v1",
+            "protocolSha256": "31fdd5309fab3da59e772a1a19e8818e0897719d6b2a1adf0795b94822cfdcc2",
+            "registeredAt": "2026-12-04",
+            "modelVersion": "wallet-risk-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "wallet-risk-110-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "wallet-risk-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "wallet-risk-110-2027-01-01",
         "wallet-risk-2026-12-04"
       ],
       "declaredVersions": [
@@ -6668,7 +6829,7 @@
           "version": "wallet-risk-1.1.0",
           "file": "wallet-risk-1.1.0.json",
           "sha256": "473b53b14fc40f070031623428938e3c1f085daca7ec29b51d4266b8078b6997",
-          "relation": "separate_producer",
+          "relation": "admitted_version",
           "importClosure": "complete",
           "ownership": "unassigned",
           "owner": null,
@@ -6800,25 +6961,51 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v3",
-        "protocolSha256": "99aa1def78a521bc160e47e5bfb378e9d35f38240ef0ca03f0b6bf6ed10df70a",
-        "registeredAt": "2026-12-25",
+        "protocolVersion": "v4",
+        "protocolSha256": "740bfd7797cf0041abfa534d8aeacbb4bea6aedd889a1741c71d8977f0d0842b",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "reproduced_except_wall_clock",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v3",
+            "protocolSha256": "99aa1def78a521bc160e47e5bfb378e9d35f38240ef0ca03f0b6bf6ed10df70a",
+            "registeredAt": "2026-12-25",
+            "modelVersion": "monte-carlo-1.0.0",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "monte-carlo-110-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "monte-carlo-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "monte-carlo-110-2027-01-01",
         "monte-carlo-2026-12-04"
       ],
       "declaredVersions": [
+        {
+          "version": "monte-carlo-1.1.0",
+          "file": "monte-carlo-1.1.0.json",
+          "sha256": "e46be97fdd38b997729ed4b739fe07918ee618e848b2c8c8d8d857e400cc5df4",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "monte-carlo-1.1.0.json"
+          ]
+        },
         {
           "version": "monte-carlo-run-1.0.0",
           "file": "monte-carlo-run-1.0.0.json",
@@ -6832,7 +7019,9 @@
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "monte-carlo-1_1_0"
+      ],
       "issue": 200,
       "owner": "unassigned"
     },
@@ -7007,25 +7196,51 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v2",
-        "protocolSha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6",
-        "registeredAt": "2026-12-23",
+        "protocolVersion": "v3",
+        "protocolSha256": "b4c0be6bf6db2e12b874a15a787397fabc18673c72ef2d3cdfcceae810a89fa4",
+        "registeredAt": "2027-01-01",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
           "passed"
+        ],
+        "earlierVersions": [
+          {
+            "protocolVersion": "v2",
+            "protocolSha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6",
+            "registeredAt": "2026-12-23",
+            "modelVersion": "reserving-1.0.1",
+            "status": "passed"
+          }
         ]
       },
       "referenceStudies": [
+        {
+          "studyId": "reserving-110-2027-01-01",
+          "status": "passed"
+        },
         {
           "studyId": "reserving-gap-2026-12-03",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "reserving-110-2027-01-01",
         "reserving-gap-2026-12-03"
       ],
       "declaredVersions": [
+        {
+          "version": "reserving-1.1.0",
+          "file": "reserving-1.1.0.json",
+          "sha256": "866a70918ab9bfb8513e726510b128b2b78b33a42eaa1620e1e4024d5117c090",
+          "relation": "admitted_version",
+          "importClosure": "complete",
+          "ownership": "unassigned",
+          "owner": null,
+          "ownerRecords": [
+            "reserving-1.1.0.json"
+          ]
+        },
         {
           "version": "reserving-intervals-1.0.0",
           "file": "reserving-intervals-1.0.0.json",
@@ -7058,11 +7273,13 @@
           "studyProtocolSha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197",
           "studyStatus": "failed",
           "experimentStatus": "passed",
-          "experimentProtocolSha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6",
+          "experimentProtocolSha256": "b4c0be6bf6db2e12b874a15a787397fabc18673c72ef2d3cdfcceae810a89fa4",
           "direction": "experiment_passed_study_failed"
         }
       ],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "reserving-1_1_0"
+      ],
       "issue": 204,
       "owner": "unassigned"
     }

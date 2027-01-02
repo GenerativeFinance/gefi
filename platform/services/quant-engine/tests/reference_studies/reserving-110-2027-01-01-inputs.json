@@ -1,0 +1,1642 @@
+{
+ "profile": "reserving-110-2027-01-01",
+ "module": "reserving_110",
+ "entry": "reserving",
+ "cases": [
+  {
+   "id": "chain_ladder",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "540"
+    },
+    {
+     "path": "totals.outstandingMinor",
+     "expected": "300"
+    },
+    {
+     "path": "totals.ibnrMinor",
+     "expected": "150"
+    },
+    {
+     "path": "modelVersion",
+     "expected": "reserving-1.1.0"
+    },
+    {
+     "path": "cohortsBehindValuationDate",
+     "expected": []
+    },
+    {
+     "path": "factorsFromOneYear",
+     "expected": [
+      24
+     ]
+    }
+   ],
+   "reference": "Volume factors(150+300)/(100+200)=3/2 and180/150=6/5. Ultimates180/360/540. Paid780; reported930; outstanding300=case150+IBNR150. At the end of 2025 the three years are 36, 24 and 12 months old, and each has that cell. The factor from month 24 comes from 2023 alone."
+  },
+  {
+   "id": "paid_bf",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "bornhuetter_ferguson",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "cohorts.1.rawUltimateMinor",
+     "expected": {
+      "numerator": "1100",
+      "denominator": "3"
+     }
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "567"
+    }
+   ],
+   "reference": "Paid BF:300+400*(1-5/6)=1100/3;300+600*(1-5/9)=1700/3, posted567."
+  },
+  {
+   "id": "incurred_bf",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "incurred",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "120",
+      "180",
+      "216"
+     ],
+     [
+      "240",
+      "360",
+      null
+     ],
+     [
+      "360",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "216",
+     "360",
+     "360"
+    ],
+    "aPrioriUltimateMinor": [
+     "240",
+     "480",
+     "720"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "bornhuetter_ferguson",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "cohorts.1.ultimateMinor",
+     "expected": "440"
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "680"
+    },
+    {
+     "path": "totals.outstandingMinor",
+     "expected": "556"
+    }
+   ],
+   "reference": "Reported BF:360+480/6=440;360+720*4/9=680. Ultimate1336-paid780=556."
+  },
+  {
+   "id": "tail",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1.1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "cohorts.0.ultimateMinor",
+     "expected": "198"
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "594"
+    }
+   ],
+   "reference": "Explicit tail1.1 multiplies180/360/540 to198/396/594."
+  },
+  {
+   "id": "sparse",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      null,
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "factors.1.status",
+     "expected": "unavailable_no_pairs"
+    },
+    {
+     "path": "cohorts.1.ultimateMinor",
+     "expected": null
+    },
+    {
+     "path": "cohorts.0.ultimateMinor",
+     "expected": "180"
+    }
+   ],
+   "reference": "Mature cohort needs only tail; missing adjacent24/36pair cannot be filled for immature cohorts."
+  },
+  {
+   "id": "recovery",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "90",
+      "120"
+     ],
+     [
+      "200",
+      "220",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "120",
+     "220",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "120",
+     "240",
+     "350"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [
+     {
+      "accidentYear": 2023,
+      "developmentMonth": 24,
+      "amountMinor": "10",
+      "authorId": "actuary",
+      "sourceId": "recovery-note",
+      "rationale": "Documented synthetic net recovery10"
+     }
+    ],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "factors.0.selectedFactor",
+     "expected": {
+      "numerator": "31",
+      "denominator": "30"
+     }
+    },
+    {
+     "path": "cohorts.1.ultimateMinor",
+     "expected": "293"
+    }
+   ],
+   "reference": "Documented-10 incremental recovery: factors310/300=31/30 and120/90=4/3;220*4/3=880/3 rounds293."
+  },
+  {
+   "id": "zero_denominator",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      null
+     ],
+     [
+      "0",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "0",
+     "0",
+     "0"
+    ],
+    "reportedToDateMinor": [
+     "0",
+     "0",
+     "0"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "factors.0.status",
+     "expected": "unavailable_zero_denominator"
+    },
+    {
+     "path": "cohorts.1.ultimateMinor",
+     "expected": null
+    },
+    {
+     "path": "factorsFromOneYear",
+     "expected": []
+    }
+   ],
+   "reference": "Zero denominator is unavailable, not an inferred unit factor. No factor is observed, so none comes from one year."
+  },
+  {
+   "id": "missing_tail",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": null,
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "unavailable"
+    }
+   ],
+   "reference": "No tail assumption is inferred."
+  },
+  {
+   "id": "incremental",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "incremental",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "50",
+      "30"
+     ],
+     [
+      "200",
+      "100",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "cohorts.0.cumulativeMinor",
+     "expected": [
+      "100",
+      "150",
+      "180"
+     ]
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "540"
+    }
+   ],
+   "reference": "Cumulative conversion100,100+50,100+50+30; unknown increments stay null."
+  },
+  {
+   "id": "override",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [
+     {
+      "developmentMonth": 12,
+      "factor": "2",
+      "authorId": "actuary",
+      "sourceId": "override-1",
+      "rationale": "Synthetic alternate development policy"
+     }
+    ],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "factors.0.status",
+     "expected": "explicit_override"
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "720"
+    },
+    {
+     "path": "factorsFromOneYear",
+     "expected": [
+      24
+     ]
+    }
+   ],
+   "reference": "Explicit factor2 replaces3/2;300*2*6/5=720. Rationale/source/author remain retained. The factor from month 12 is the analyst's, and the one from month 24 still comes from one year."
+  },
+  {
+   "id": "internal_incremental_gap",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "incremental",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      null,
+      "30"
+     ],
+     [
+      "200",
+      "100",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "checks": [
+    {
+     "path": "cohorts.0.status",
+     "expected": "unavailable_incremental_gap"
+    },
+    {
+     "path": "cohorts.0.incrementalMinor",
+     "expected": [
+      "100",
+      null,
+      "30"
+     ]
+    },
+    {
+     "path": "cohorts.0.cumulativeMinor",
+     "expected": [
+      "100",
+      null,
+      null
+     ]
+    }
+   ],
+   "reference": "Known later increment30 cannot identify cumulative total after an unknown intervening increment; keep30 but cumulative remains unavailable."
+  },
+  {
+   "id": "one_year_is_behind",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      null,
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "200",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "The cell of 2024 after 24 months was due on 31 December 2025 and is missing. So both factors come from 2023: 150/100 = 3/2 and 180/150 = 6/5. 2024 is projected from 200: 200 x 9/5 = 360. 2025: 300 x 9/5 = 540. Paid is 180 + 200 + 300 = 680, the total 180 + 360 + 540 = 1080, and 400 is outstanding.",
+   "checks": [
+    {
+     "path": "cohortsBehindValuationDate",
+     "expected": [
+      {
+       "accidentYear": 2024,
+       "latestDevelopmentMonth": 12,
+       "dueDevelopmentMonth": 24
+      }
+     ]
+    },
+    {
+     "path": "factorsFromOneYear",
+     "expected": [
+      12,
+      24
+     ]
+    },
+    {
+     "path": "computationStatus",
+     "expected": "computed_provisional"
+    },
+    {
+     "path": "cohorts.1.ultimateMinor",
+     "expected": "360"
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "540"
+    },
+    {
+     "path": "totals.outstandingMinor",
+     "expected": "400"
+    }
+   ]
+  },
+  {
+   "id": "the_newest_year_of_claims_is_missing",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "The same triangle, but valued at the end of 2026. 2023 is 48 months old, and its last supplied age, 36, is there. 2024 should have 36 months and has 24. 2025 should have 24 and has 12. The amounts do not change.",
+   "checks": [
+    {
+     "path": "cohortsBehindValuationDate",
+     "expected": [
+      {
+       "accidentYear": 2024,
+       "latestDevelopmentMonth": 24,
+       "dueDevelopmentMonth": 36
+      },
+      {
+       "accidentYear": 2025,
+       "latestDevelopmentMonth": 12,
+       "dueDevelopmentMonth": 24
+      }
+     ]
+    },
+    {
+     "path": "totals.outstandingMinor",
+     "expected": "300"
+    },
+    {
+     "path": "valuationDate",
+     "expected": "2026-12-31"
+    }
+   ]
+  },
+  {
+   "id": "a_valuation_in_the_middle_of_a_year",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-06-30",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "On 30 June 2026 the newest full year is 2025, so nothing is missing.",
+   "checks": [
+    {
+     "path": "cohortsBehindValuationDate",
+     "expected": []
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "540"
+    }
+   ]
+  },
+  {
+   "id": "a_year_without_any_number",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      null,
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     null
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     null
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing is known about 2025, and its first cell was due. The other two keep their factors: (150 + 300)/(100 + 200) = 3/2 and 6/5. 2024: 300 x 6/5 = 360. There is no total, because one year has no result.",
+   "checks": [
+    {
+     "path": "cohortsBehindValuationDate",
+     "expected": [
+      {
+       "accidentYear": 2025,
+       "latestDevelopmentMonth": null,
+       "dueDevelopmentMonth": 12
+      }
+     ]
+    },
+    {
+     "path": "factorsFromOneYear",
+     "expected": [
+      24
+     ]
+    },
+    {
+     "path": "computationStatus",
+     "expected": "computed_partial"
+    },
+    {
+     "path": "cohorts.2.status",
+     "expected": "unavailable_no_observed_maturity"
+    },
+    {
+     "path": "cohorts.1.ultimateMinor",
+     "expected": "360"
+    },
+    {
+     "path": "factors.0.selectedFactor",
+     "expected": {
+      "numerator": "3",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "totals",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "the_analyst_replaces_the_thin_factor",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [
+     {
+      "developmentMonth": 24,
+      "factor": "1.25",
+      "authorId": "actuary",
+      "sourceId": "override-2",
+      "rationale": "One year is too thin for a factor"
+     }
+    ],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "The factor from month 24 is now 1.25 and the analyst's. 2024: 300 x 1.25 = 375. 2025: 300 x 3/2 x 1.25 = 562.5, and half to even gives 562. The total is 180 + 375 + 562 = 1117, paid is 780, and 337 is outstanding.",
+   "checks": [
+    {
+     "path": "factorsFromOneYear",
+     "expected": []
+    },
+    {
+     "path": "factors.1.status",
+     "expected": "explicit_override"
+    },
+    {
+     "path": "cohorts.1.ultimateMinor",
+     "expected": "375"
+    },
+    {
+     "path": "cohorts.2.ultimateMinor",
+     "expected": "562"
+    },
+    {
+     "path": "cohorts.2.rawUltimateMinor",
+     "expected": {
+      "numerator": "1125",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "cohorts.2.roundingAdjustmentMinor",
+     "expected": {
+      "numerator": "-1",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "totals.ultimateMinor",
+     "expected": "1117"
+    },
+    {
+     "path": "totals.outstandingMinor",
+     "expected": "337"
+    }
+   ]
+  },
+  {
+   "id": "a_cell_of_the_future",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-06-30",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "On 30 June 2025 nobody can know the cells of 31 December 2025.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "FUTURE_TRIANGLE_CELL"
+    },
+    {
+     "path": "field",
+     "expected": "triangle"
+    }
+   ]
+  },
+  {
+   "id": "a_fall_without_an_explanation",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "90",
+      "120"
+     ],
+     [
+      "200",
+      "220",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "120",
+     "220",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "120",
+     "240",
+     "350"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "Claims paid fall from 100 to 90, and no recovery is recorded.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "UNDOCUMENTED_RECOVERY"
+    },
+    {
+     "path": "field",
+     "expected": "recoveries"
+    }
+   ]
+  },
+  {
+   "id": "a_balance_that_differs_from_the_triangle",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "170",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "none"
+   },
+   "reference": "Paid is 170, and the newest cell of 2023 says 180.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "BASIS_LATEST_MISMATCH"
+    },
+    {
+     "path": "field",
+     "expected": "triangle/balances"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2025-12-31",
+    "basis": "paid",
+    "representation": "cumulative",
+    "accidentYears": [
+     2023,
+     2024,
+     2025
+    ],
+    "developmentMonths": [
+     12,
+     24,
+     36
+    ],
+    "triangle": [
+     [
+      "100",
+      "150",
+      "180"
+     ],
+     [
+      "200",
+      "300",
+      null
+     ],
+     [
+      "300",
+      null,
+      null
+     ]
+    ],
+    "paidToDateMinor": [
+     "180",
+     "300",
+     "300"
+    ],
+    "reportedToDateMinor": [
+     "180",
+     "350",
+     "400"
+    ],
+    "aPrioriUltimateMinor": [
+     "200",
+     "400",
+     "600"
+    ],
+    "recoveries": [],
+    "tail": {
+     "factor": "1",
+     "authorId": "actuary",
+     "sourceId": "tail-v1",
+     "rationale": "Synthetic no-development tail assumption"
+    },
+    "overrides": [],
+    "method": "chain_ladder",
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof of the complete workload exists.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,693 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M44",
+  "experimentVersion": "v2",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-renewable-project-modeler",
+    "modelVersionId": "renewable-1_1_0",
+    "module": "gefi_quant.renewable",
+    "path": "services/quant-engine/gefi_quant/renewable.py",
+    "version": "renewable-1.1.0",
+    "entry": "gefi_quant.renewable.renewable_v1_1",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-renewable",
+      "sha256": "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
+      "mediaType": "text/x-python",
+      "bytes": 6270
+    }
+  },
+  "source": {
+    "revision": "fd1e831638227184667d6541321a60c182b13d7b",
+    "digest": "55ee36f3427a3682cbb1c9ab533d3a2a4cdaa74dc07d9944677658424834e71a"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "0683706508ebd7c557eb30ac1e28f27de47802aec91694dd2bcdd451b7783c6d",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-renewable-project-modeler",
+      "modelVersionId": "renewable-1_1_0",
+      "sourceRevision": "fd1e831638227184667d6541321a60c182b13d7b",
+      "sourceDigest": "55ee36f3427a3682cbb1c9ab533d3a2a4cdaa74dc07d9944677658424834e71a",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-renewable",
+        "sha256": "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
+        "mediaType": "text/x-python",
+        "bytes": 6270
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M44",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M44",
+        "experimentVersion": "v2",
+        "protocolSha256": "3e796ad9e4691b9ba85b7ae1d0480ca79b23d87facf68aa0adcb63abc681c5e7",
+        "populationInputSha256": "47b40251f94df8c7e37a78049414cb602f71e49a9879524eec39b279cad0f761",
+        "population": [
+          "reference-two-year-wind-farm",
+          "negative-merchant-year-one",
+          "mid-year-cod",
+          "no-degradation",
+          "exceedance-policy",
+          "outage-exceeds-hours",
+          "construction-on-time",
+          "construction-delayed-cod",
+          "construction-interest-unfunded",
+          "construction-interest-capitalization-refused",
+          "negative-price-curtailment-0ppm",
+          "negative-price-curtailment-250000ppm",
+          "negative-price-curtailment-1000000ppm",
+          "credit-without-operation-refused",
+          "construction-without-credit",
+          "terminal-debt-blocked"
+        ],
+        "referencePlanId": "renewable-v1-1-2026-12-09",
+        "producer": {
+          "module": "gefi_quant.renewable",
+          "path": "services/quant-engine/gefi_quant/renewable.py",
+          "version": "renewable-1.1.0",
+          "entry": "gefi_quant.renewable.renewable_v1_1",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "renewable_v1_1_study.py",
+          "sha256": "dbf17abdf492c20799fe548b4f3c9ae3db7b607f60214386233197e7ae30fb1f",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M44",
+    "version": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "0683706508ebd7c557eb30ac1e28f27de47802aec91694dd2bcdd451b7783c6d",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 77,
+        "description": "Every hand-derived check of the frozen renewable-v1-1-2026-12-09 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "dimensional-conversion-violation-count",
+        "metricId": "dimensional-conversion-violation-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) where, with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer, any of: activeHours != H_k (8784 for the 366-day leap-year interval, never 8760); outageHours != input outageHours; completedDegradationYears != Y_k; retainedCapacityFraction != (1 - annualDegradationPpm/1000000)^Y_k; physicalEnvelopeMwh != capacityMilliMw/1000 x H_k; energyUnit != \"MWh\"; blendedPriceMinorPerMwh != P_k; or projectFinance period k phase is not operation when H_k > 0 and construction when H_k = 0; exact rationals"
+      },
+      {
+        "id": "generation-recomputation-residual-max",
+        "metricId": "generation-recomputation-residual-max",
+        "unit": "MWh",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Energy error: max |generationMwh_k - G_k| over generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals, independent of the reference-check paths"
+      },
+      {
+        "id": "envelope-exceedance-count",
+        "metricId": "envelope-exceedance-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) whose generationMwh is negative or exceeds the independently recomputed physical envelope capacityMilliMw/1000 x H_k, or whose generationEnvelopeExcessMwh != max(0, generationMwh - capacityMilliMw/1000 x H_k); exact rationals"
+      },
+      {
+        "id": "settlement-cash-bridge-residual-max",
+        "metricId": "settlement-cash-bridge-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of, per generation row, |electricitySettlementExactMinor - G_k x P_k|, |electricitySettlementMinor - S_k|, |negativeSettlementPaymentMinor - max(0, -S_k)| and |realizedCreditCashMinor - input realizedCreditCashMinor|, and per projectFinance output period |cfadsMinor_k - (max(0, S_k) + realizedCreditCashMinor_k - (cashOperatingCostMinor_k + max(0, -S_k)) - taxPaidMinor_k - workingCapitalIncreaseMinor_k - maintenanceCapexMinor_k)| with drivers from the input project period (negative settlement is a payment, never clipped), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals"
+      },
+      {
+        "id": "cash-waterfall-residual-max",
+        "metricId": "cash-waterfall-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of the projectFinance period cash residual |O_k + cfads_k - constructionCapexMinor_k + equityContributionMinor_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - sponsorDistributionMinor_k - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}, cfads_k recomputed as in settlement-cash-bridge-residual-max), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| with period 0 against the input facility openingPrincipalMinor and period k+1 against closingPrincipalMinor of period k, and |debtTailMinor - sum closingPrincipalMinor of the last output period|; integers, never the engine's cashResidualMinor or principalResidualMinor"
+      },
+      {
+        "id": "policy-rule-mismatch-count",
+        "metricId": "policy-rule-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions (cases and grid points) where renewable_v1_1 differs from the declared rules applied to renewable (1.0.0) on the same input: CREDIT_WITHOUT_OPERATION/realizedCreditCashMinor when 1.0.0 reports a generation row with activeHours 0 whose input interval has realizedCreditCashMinor > 0; otherwise the 1.0.0 output with modelVersion renewable-1.1.0 and, when 1.0.0 is computed with debtTailMinor != 0, computationStatus blocked_terminal_debt; a 1.0.0 refusal must be the same refusal"
+      },
+      {
+        "id": "terminal-debt-completion-count",
+        "metricId": "terminal-debt-completion-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "renewable_v1_1 executions reported computed with projectFinance.debtTailMinor != 0"
+      },
+      {
+        "id": "credit-without-operation-count",
+        "metricId": "credit-without-operation-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Non-refused renewable_v1_1 generation rows with activeHours 0 whose input interval has realizedCreditCashMinor > 0"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "4007f84efee9844a8da4c8c01d0a20dacc1d84867a114b802229f23be7d0beae",
+  "attempt": {
+    "id": "GF-M44-attempt-1",
+    "runId": "GF-M44",
+    "manifestId": "0683706508ebd7c557eb30ac1e28f27de47802aec91694dd2bcdd451b7783c6d",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T21:21:17.615Z"
+  },
+  "receipt": {
+    "id": "GF-M44-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M44",
+    "attemptId": "GF-M44-attempt-1",
+    "manifestId": "0683706508ebd7c557eb30ac1e28f27de47802aec91694dd2bcdd451b7783c6d",
+    "modelVersionId": "renewable-1_1_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M44",
+      "sha256": "476806f4a8fa8d84c09124668d76c1bd68905e82cb7d598f831066e1eeebdea1",
+      "mediaType": "application/json",
+      "bytes": 14003
+    },
+    "createdAt": "2027-01-01T21:22:55.922Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M44-result-1",
+    "experimentId": "GF-M44",
+    "experimentVersion": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M44",
+      "status": "passed",
+      "sourceRevision": "fd1e831638227184667d6541321a60c182b13d7b"
+    },
+    "attemptId": "GF-M44-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "0683706508ebd7c557eb30ac1e28f27de47802aec91694dd2bcdd451b7783c6d",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "cbe43f8a2981e7873ffe5461dd88dd034fc20b786763bc739c7d2e3c70357f0b",
+    "criteriaDigest": "4007f84efee9844a8da4c8c01d0a20dacc1d84867a114b802229f23be7d0beae",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 77,
+        "unit": "checks",
+        "denominator": 77,
+        "interval": null
+      },
+      {
+        "id": "dimensional-conversion-violation-count",
+        "value": 0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "generation-recomputation-residual-max",
+        "value": 0,
+        "unit": "MWh",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "envelope-exceedance-count",
+        "value": 0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "settlement-cash-bridge-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "cash-waterfall-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "minimum-operation-dscr",
+        "value": -1.1032545454545455,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "capacity-factor-dscr-sensitivity",
+        "value": 0.3565418181818182,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "funding-need-low-resource-low-price",
+        "value": 286120,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "funding-need-max",
+        "value": 23135800,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "negative-settlement-payment-total",
+        "value": 8526210,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "policy-rule-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "terminal-debt-completion-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "credit-without-operation-count",
+        "value": 0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "blocked-terminal-debt-count",
+        "value": 2,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "credit-refusal-count",
+        "value": 1,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M44-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T21:21:17.615Z",
+    "completedAt": "2027-01-01T21:22:55.922Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M44",
+    "experimentVersion": "v2",
+    "attemptId": "GF-M44-attempt-1",
+    "status": "passed",
+    "sourceRevision": "fd1e831638227184667d6541321a60c182b13d7b",
+    "manifestId": "0683706508ebd7c557eb30ac1e28f27de47802aec91694dd2bcdd451b7783c6d",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "cbe43f8a2981e7873ffe5461dd88dd034fc20b786763bc739c7d2e3c70357f0b",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 77,
+        "description": "Every hand-derived check of the frozen renewable-v1-1-2026-12-09 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "dimensional-conversion-violation-count",
+        "metricId": "dimensional-conversion-violation-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) where, with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer, any of: activeHours != H_k (8784 for the 366-day leap-year interval, never 8760); outageHours != input outageHours; completedDegradationYears != Y_k; retainedCapacityFraction != (1 - annualDegradationPpm/1000000)^Y_k; physicalEnvelopeMwh != capacityMilliMw/1000 x H_k; energyUnit != \"MWh\"; blendedPriceMinorPerMwh != P_k; or projectFinance period k phase is not operation when H_k > 0 and construction when H_k = 0; exact rationals"
+      },
+      {
+        "id": "generation-recomputation-residual-max",
+        "metricId": "generation-recomputation-residual-max",
+        "unit": "MWh",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Energy error: max |generationMwh_k - G_k| over generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals, independent of the reference-check paths"
+      },
+      {
+        "id": "envelope-exceedance-count",
+        "metricId": "envelope-exceedance-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) whose generationMwh is negative or exceeds the independently recomputed physical envelope capacityMilliMw/1000 x H_k, or whose generationEnvelopeExcessMwh != max(0, generationMwh - capacityMilliMw/1000 x H_k); exact rationals"
+      },
+      {
+        "id": "settlement-cash-bridge-residual-max",
+        "metricId": "settlement-cash-bridge-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of, per generation row, |electricitySettlementExactMinor - G_k x P_k|, |electricitySettlementMinor - S_k|, |negativeSettlementPaymentMinor - max(0, -S_k)| and |realizedCreditCashMinor - input realizedCreditCashMinor|, and per projectFinance output period |cfadsMinor_k - (max(0, S_k) + realizedCreditCashMinor_k - (cashOperatingCostMinor_k + max(0, -S_k)) - taxPaidMinor_k - workingCapitalIncreaseMinor_k - maintenanceCapexMinor_k)| with drivers from the input project period (negative settlement is a payment, never clipped), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals"
+      },
+      {
+        "id": "cash-waterfall-residual-max",
+        "metricId": "cash-waterfall-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of the projectFinance period cash residual |O_k + cfads_k - constructionCapexMinor_k + equityContributionMinor_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - sponsorDistributionMinor_k - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}, cfads_k recomputed as in settlement-cash-bridge-residual-max), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| with period 0 against the input facility openingPrincipalMinor and period k+1 against closingPrincipalMinor of period k, and |debtTailMinor - sum closingPrincipalMinor of the last output period|; integers, never the engine's cashResidualMinor or principalResidualMinor"
+      },
+      {
+        "id": "policy-rule-mismatch-count",
+        "metricId": "policy-rule-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions (cases and grid points) where renewable_v1_1 differs from the declared rules applied to renewable (1.0.0) on the same input: CREDIT_WITHOUT_OPERATION/realizedCreditCashMinor when 1.0.0 reports a generation row with activeHours 0 whose input interval has realizedCreditCashMinor > 0; otherwise the 1.0.0 output with modelVersion renewable-1.1.0 and, when 1.0.0 is computed with debtTailMinor != 0, computationStatus blocked_terminal_debt; a 1.0.0 refusal must be the same refusal"
+      },
+      {
+        "id": "terminal-debt-completion-count",
+        "metricId": "terminal-debt-completion-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "renewable_v1_1 executions reported computed with projectFinance.debtTailMinor != 0"
+      },
+      {
+        "id": "credit-without-operation-count",
+        "metricId": "credit-without-operation-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Non-refused renewable_v1_1 generation rows with activeHours 0 whose input interval has realizedCreditCashMinor > 0"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 77,
+        "unit": "checks",
+        "denominator": 77,
+        "interval": null
+      },
+      {
+        "id": "dimensional-conversion-violation-count",
+        "value": 0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "generation-recomputation-residual-max",
+        "value": 0,
+        "unit": "MWh",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "envelope-exceedance-count",
+        "value": 0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "settlement-cash-bridge-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "cash-waterfall-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "minimum-operation-dscr",
+        "value": -1.1032545454545455,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "capacity-factor-dscr-sensitivity",
+        "value": 0.3565418181818182,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "funding-need-low-resource-low-price",
+        "value": 286120,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "funding-need-max",
+        "value": 23135800,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "negative-settlement-payment-total",
+        "value": 8526210,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "policy-rule-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "terminal-debt-completion-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "credit-without-operation-count",
+        "value": 0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "blocked-terminal-debt-count",
+        "value": 2,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "credit-refusal-count",
+        "value": 1,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "476806f4a8fa8d84c09124668d76c1bd68905e82cb7d598f831066e1eeebdea1"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M44.json",
+    "sha256": "476806f4a8fa8d84c09124668d76c1bd68905e82cb7d598f831066e1eeebdea1",
+    "bytes": 14003,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M44\",\n  \"experimentVersion\": \"v2\",\n  \"issue\": 156,\n  \"modelDefinitionId\": \"model-renewable-project-modeler\",\n  \"protocolSha256\": \"3e796ad9e4691b9ba85b7ae1d0480ca79b23d87facf68aa0adcb63abc681c5e7\",\n  \"population\": {\n    \"study\": \"renewable-v1-1-2026-12-09\",\n    \"inputSha256\": \"47b40251f94df8c7e37a78049414cb602f71e49a9879524eec39b279cad0f761\",\n    \"referenceCases\": 16,\n    \"modelExecutions\": 21\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation and the 1.0.0 entry\",\n    \"source\": \"reference text and checks of renewable-v1-1-2026-12-09-inputs.json, written before renewable_v1_1 was run on them; the two declared 1.1.0 rules applied to independent renewable (1.0.0) executions of the same inputs\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 77,\n      \"description\": \"Every hand-derived check of the frozen renewable-v1-1-2026-12-09 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"dimensional-conversion-violation-count\",\n      \"metricId\": \"dimensional-conversion-violation-count\",\n      \"unit\": \"intervals\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) where, with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer, any of: activeHours != H_k (8784 for the 366-day leap-year interval, never 8760); outageHours != input outageHours; completedDegradationYears != Y_k; retainedCapacityFraction != (1 - annualDegradationPpm/1000000)^Y_k; physicalEnvelopeMwh != capacityMilliMw/1000 x H_k; energyUnit != \\\"MWh\\\"; blendedPriceMinorPerMwh != P_k; or projectFinance period k phase is not operation when H_k > 0 and construction when H_k = 0; exact rationals\"\n    },\n    {\n      \"id\": \"generation-recomputation-residual-max\",\n      \"metricId\": \"generation-recomputation-residual-max\",\n      \"unit\": \"MWh\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Energy error: max |generationMwh_k - G_k| over generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals, independent of the reference-check paths\"\n    },\n    {\n      \"id\": \"envelope-exceedance-count\",\n      \"metricId\": \"envelope-exceedance-count\",\n      \"unit\": \"intervals\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) whose generationMwh is negative or exceeds the independently recomputed physical envelope capacityMilliMw/1000 x H_k, or whose generationEnvelopeExcessMwh != max(0, generationMwh - capacityMilliMw/1000 x H_k); exact rationals\"\n    },\n    {\n      \"id\": \"settlement-cash-bridge-residual-max\",\n      \"metricId\": \"settlement-cash-bridge-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of, per generation row, |electricitySettlementExactMinor - G_k x P_k|, |electricitySettlementMinor - S_k|, |negativeSettlementPaymentMinor - max(0, -S_k)| and |realizedCreditCashMinor - input realizedCreditCashMinor|, and per projectFinance output period |cfadsMinor_k - (max(0, S_k) + realizedCreditCashMinor_k - (cashOperatingCostMinor_k + max(0, -S_k)) - taxPaidMinor_k - workingCapitalIncreaseMinor_k - maintenanceCapexMinor_k)| with drivers from the input project period (negative settlement is a payment, never clipped), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals\"\n    },\n    {\n      \"id\": \"cash-waterfall-residual-max\",\n      \"metricId\": \"cash-waterfall-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of the projectFinance period cash residual |O_k + cfads_k - constructionCapexMinor_k + equityContributionMinor_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - sponsorDistributionMinor_k - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}, cfads_k recomputed as in settlement-cash-bridge-residual-max), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| with period 0 against the input facility openingPrincipalMinor and period k+1 against closingPrincipalMinor of period k, and |debtTailMinor - sum closingPrincipalMinor of the last output period|; integers, never the engine's cashResidualMinor or principalResidualMinor\"\n    },\n    {\n      \"id\": \"policy-rule-mismatch-count\",\n      \"metricId\": \"policy-rule-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions (cases and grid points) where renewable_v1_1 differs from the declared rules applied to renewable (1.0.0) on the same input: CREDIT_WITHOUT_OPERATION/realizedCreditCashMinor when 1.0.0 reports a generation row with activeHours 0 whose input interval has realizedCreditCashMinor > 0; otherwise the 1.0.0 output with modelVersion renewable-1.1.0 and, when 1.0.0 is computed with debtTailMinor != 0, computationStatus blocked_terminal_debt; a 1.0.0 refusal must be the same refusal\"\n    },\n    {\n      \"id\": \"terminal-debt-completion-count\",\n      \"metricId\": \"terminal-debt-completion-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"renewable_v1_1 executions reported computed with projectFinance.debtTailMinor != 0\"\n    },\n    {\n      \"id\": \"credit-without-operation-count\",\n      \"metricId\": \"credit-without-operation-count\",\n      \"unit\": \"intervals\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Non-refused renewable_v1_1 generation rows with activeHours 0 whose input interval has realizedCreditCashMinor > 0\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"dimensional-conversion-violation-count\": \"passed\",\n    \"generation-recomputation-residual-max\": \"passed\",\n    \"envelope-exceedance-count\": \"passed\",\n    \"settlement-cash-bridge-residual-max\": \"passed\",\n    \"cash-waterfall-residual-max\": \"passed\",\n    \"policy-rule-mismatch-count\": \"passed\",\n    \"terminal-debt-completion-count\": \"passed\",\n    \"credit-without-operation-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"renewable_v1_1_study.py\",\n    \"sha256\": \"dbf17abdf492c20799fe548b4f3c9ae3db7b607f60214386233197e7ae30fb1f\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 77.0,\n      \"unit\": \"checks\",\n      \"denominator\": 77,\n      \"interval\": null\n    },\n    {\n      \"id\": \"dimensional-conversion-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"intervals\",\n      \"denominator\": 29,\n      \"interval\": null\n    },\n    {\n      \"id\": \"generation-recomputation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"MWh\",\n      \"denominator\": 29,\n      \"interval\": null\n    },\n    {\n      \"id\": \"envelope-exceedance-count\",\n      \"value\": 0.0,\n      \"unit\": \"intervals\",\n      \"denominator\": 29,\n      \"interval\": null\n    },\n    {\n      \"id\": \"settlement-cash-bridge-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 29,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cash-waterfall-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 25,\n      \"interval\": null\n    },\n    {\n      \"id\": \"minimum-operation-dscr\",\n      \"value\": -1.1032545454545455,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"capacity-factor-dscr-sensitivity\",\n      \"value\": 0.3565418181818182,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"funding-need-low-resource-low-price\",\n      \"value\": 286120.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"funding-need-max\",\n      \"value\": 23135800.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"negative-settlement-payment-total\",\n      \"value\": 8526210.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"policy-rule-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"terminal-debt-completion-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"credit-without-operation-count\",\n      \"value\": 0.0,\n      \"unit\": \"intervals\",\n      \"denominator\": 29,\n      \"interval\": null\n    },\n    {\n      \"id\": \"blocked-terminal-debt-count\",\n      \"value\": 2.0,\n      \"unit\": \"executions\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"credit-refusal-count\",\n      \"value\": 1.0,\n      \"unit\": \"executions\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 21,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

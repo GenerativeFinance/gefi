@@ -195,10 +195,26 @@ test("record links name files whose digest the register records", () => {
     for (const item of modelEvidenceFor(r.slug).items) {
       const path = item.record.label.replace(/^platform\//, "");
       assert.ok(existsSync(new URL(path, platform)), `${r.slug}: ${item.record.label}`);
-      if (item.kind === "experiment") assert.equal(sha256(path), r.experiment.protocolSha256, item.record.label);
+      if (item.kind === "experiment") {
+        const version = [r.experiment, ...(r.experiment.earlierVersions ?? [])].find((v) => item.id === `${r.experimentId} · protocol ${v.protocolVersion}`);
+        assert.equal(sha256(path), version.protocolSha256, item.record.label);
+      }
       if (item.kind === "registered_study") {
         assert.equal(sha256(path), r.registeredStudies.find((s) => item.id.startsWith(`${s.studyId} · `)).protocolSha256, item.record.label);
       }
+    }
+  }
+});
+
+test("a model whose experiment measured a corrected version also shows the earlier experiment, with its result and model version", () => {
+  const revised = committed.models.filter((r) => r.experiment?.earlierVersions);
+  assert.ok(revised.length > 0);
+  for (const r of revised) {
+    const html = render(r.slug);
+    const shown = modelEvidenceFor(r.slug).items.filter((item) => item.kind === "experiment");
+    assert.equal(shown.length, 1 + r.experiment.earlierVersions.length, r.slug);
+    for (const earlier of r.experiment.earlierVersions) {
+      for (const text of [`Measured ${earlier.modelVersion}, an earlier version of this model`, `Protocol sha256 ${earlier.protocolSha256}`]) assert.ok(html.includes(text), `${r.slug}: ${text}`);
     }
   }
 });

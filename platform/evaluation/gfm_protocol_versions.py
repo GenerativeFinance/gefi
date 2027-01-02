@@ -7,11 +7,18 @@ selects an earlier one, to replay evidence made under it. A later version types 
 else of the version it supersedes unchanged. An experiment registered since the protocol schema closed (#1268), such as
 GF-M36, has a closed document as v1 too: its ``cataloguePlan`` pins the bytes in ``plans/`` that hold what is executed.
 
+A later version may also name a corrected producer (owner decision of 1 January 2027). It pins its own plan,
+``plans/v2.GF-M44.json``, with every criterion, metric, limit and resource bound of the version it supersedes. Only the
+number of hand-derived checks follows the study. Its measure is ``gfm_measures/v2_gf_m44.py``, or else the earlier one.
+``--measures [GF-M44@v1 ...]`` prints the measuring code of each, without running anything.
+
 This selects the protocol; gfm_experiments.py still executes and measures it. That file stays byte-identical because its
 digest is part of the measurement identity of every result already retained, and reproducing one compares the digest.
 Run directly, it knows only v1, and no experiment that has a plan.
 """
 import contextlib
+import importlib
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -70,7 +77,40 @@ def revise(experiment, version, previous, previous_name, previous_sha, document,
         raise RuntimeError(f'{experiment}: protocol {version} does not supersede the registered {previous["version"]}')
     if document['data']['priorAccess']['kind'] != 'previously_viewed':
         raise RuntimeError(f'{experiment}: protocol {version} hides that {previous["version"]} was already executed')
-    return typed(experiment, version, previous, document, document_sha, previous['version'])
+    path, pin = PROTOCOLS / 'plans' / f'{version}.{experiment}.json', document['catalogueRevision'].get('plan')
+    if path.is_file() != (pin is not None) or pin is not None and pin != {
+            'path': f'evaluation/gfm_protocols/plans/{path.name}', 'sha256': gfm.sha256(path.read_bytes())}:
+        raise RuntimeError(f'{experiment}: protocol {version} does not pin the plan in plans/{path.name}')
+    if pin is None:
+        return typed(experiment, version, previous, document, document_sha, previous['version'])
+    return typed(experiment, version, corrected_plan(experiment, version, previous, json.loads(path.read_text()), document), document, document_sha, 'its plan')
+
+
+CHECKS = 'reference-check-agreement'
+KEPT = ('experimentId', 'issue', 'modelDefinitionId', 'declaredBeforeExecution', 'proofStatus', 'statusRule', 'computeBounds')
+
+
+def corrected_plan(experiment, version, previous, plan, document):
+    """The plan of a corrected producer. `planConflict` in ci/gfm-protocol-revision.mts is the same rule."""
+    def limits(protocol):
+        return {c['id']: (c['metricId'], c['unit'], c['operator'], None if c['id'] == CHECKS else c['threshold']) for c in protocol['criteria']}
+
+    def metrics(protocol):
+        return {(m['metricId'], m['unit']) for m in protocol['descriptiveMetrics']}
+    if plan['version'] != version or any(plan.get(key) != previous.get(key) for key in KEPT):
+        raise RuntimeError(f'{experiment}: the plan of {version} changes the terms of {previous["version"]}')
+    if limits(previous).items() - limits(plan).items() or metrics(previous) - metrics(plan):
+        raise RuntimeError(f'{experiment}: the plan of {version} changes a limit or drops a metric of {previous["version"]}')
+    if (plan['engine'], plan['population']['study']) == (previous['engine'], previous['population']['study']):
+        raise RuntimeError(f'{experiment}: the plan of {version} measures the same producer on the same study')
+    check_sources(experiment, document, plan)
+    return plan
+
+
+def check_sources(experiment, document, plan):
+    studies = [plan['population'], *plan['population'].get('additionalStudies', [])]
+    if [(s['name'], s['snapshotSha256']) for s in document['data']['sources']] != [(s['study'], s['inputSha256']) for s in studies]:
+        raise RuntimeError(f'{experiment}: the protocol names other studies than its plan')
 
 
 def planned(experiment, document, document_sha):
@@ -80,9 +120,7 @@ def planned(experiment, document, document_sha):
     if (document.get('cataloguePlan') != {'path': f'evaluation/gfm_protocols/plans/{experiment}.json', 'sha256': gfm.sha256(path.read_bytes())}
             or {(d['experimentId'], d['version']) for d in (document, plan)} != {(experiment, 'v1')}):
         raise RuntimeError(f'{experiment}: the protocol does not pin the plan in {path.name}')
-    studies = [plan['population'], *plan['population'].get('additionalStudies', [])]
-    if [(s['name'], s['snapshotSha256']) for s in document['data']['sources']] != [(s['study'], s['inputSha256']) for s in studies]:
-        raise RuntimeError(f'{experiment}: the protocol names other studies than its plan')
+    check_sources(experiment, document, plan)
     return typed(experiment, 'v1', plan, document, document_sha, 'its plan')
 
 
@@ -119,6 +157,26 @@ def load_protocol(experiment, version=None):
     return protocol, digest
 
 
+def measure_for(experiment, version, first):
+    """The measure of this version: its own, or else that of the nearest earlier version. `first` finds the one of v1."""
+    for number in range(int(version[1:]), 1, -1):
+        name = f"gfm_measures.v{number}_{experiment.lower().replace('-', '_')}"
+        if importlib.util.find_spec(name) is not None:
+            return importlib.import_module(name).measure
+    return first(experiment)
+
+
+def measures(selections):
+    """The measuring code of each selected version, as `gfm_experiments.py --measures` gives it for v1."""
+    found, first = {}, gfm.measure_for
+    for selection in selections or gfm.experiments():
+        experiment, at, version = selection.partition('@')
+        version = load_protocol(experiment, version if at else None)[0]['version']
+        with executing(measure_for=lambda name, version=version: measure_for(name, version, first)):
+            found[experiment] = gfm.measurement_identity(experiment)
+    return found
+
+
 @contextlib.contextmanager
 def executing(**replacements):
     """Hand gfm_experiments.run_experiment a selected protocol and a recording runner, then restore its own."""
@@ -141,7 +199,8 @@ def run_experiment(experiment, version=None):
             super().__init__(spec)
             runners.append(self)
 
-    with executing(load_protocol=lambda _: selected, Runner=Recorded):
+    first = gfm.measure_for
+    with executing(load_protocol=lambda _: selected, Runner=Recorded, measure_for=lambda name: measure_for(name, selected[0]['version'], first)):
         report = gfm.run_experiment(experiment)
     if 'randomness' in selected[0]:
         # Bound to what was executed, not only to the registered text: every input the model was given.
@@ -154,6 +213,9 @@ def main(argv):
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
+    if argv[0] == '--measures':
+        print(json.dumps(measures(argv[1:]), indent=2, sort_keys=True))
+        return 0
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
     for selection in argv[1:] or gfm.experiments():

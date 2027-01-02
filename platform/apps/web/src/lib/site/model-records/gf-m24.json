@@ -58,28 +58,29 @@
  "example": {
   "state": "recorded",
   "source": 1,
-  "inputPlace": "cases[half-vested-incentive].input",
+  "inputPlace": "input",
   "inputs": [
    {"field":0,"place":"sponsorCashMinor","value":"80"},
    {"field":1,"place":"managementRolloverMinor","value":"20"},
    {"field":2,"place":"incentivePoolPpm","value":"100000"},
    {"field":3,"place":"incentiveHurdleMinor","value":"100"},
-   {"label":"Part of the bonus that is earned","kind":"parts_per_million","place":"vestedPpm","value":"500000"}
+   {"label":"Day on which the first half of the bonus is earned","kind":"date","place":"vestingSchedule[0].vestDate","value":"2027-01-01"},
+   {"label":"Day on which the second half of the bonus is earned","kind":"date","place":"vestingSchedule[1].vestDate","value":"2027-01-02"}
   ],
-  "outputPlace": "cases[half-vested-incentive].observed",
+  "outputPlace": "output",
   "outputs": [
    {"field":0,"place":"exactPayoutsMinor.sponsor","value":"894/5"},
    {"field":1,"place":"exactPayoutsMinor.managementCommon","value":"447/10"},
    {"field":2,"place":"exactPayoutsMinor.managementIncentive","value":"13/2"},
+   {"label":"Day of the exit","kind":"date","place":"vestingAsOfDate","value":"2027-01-01"},
+   {"label":"Part of the bonus that is earned","kind":"parts_per_million","place":"vestedPpm","value":"500000"},
    {"label":"Paid to the investor, rounded","kind":"minor_units","place":"stakeholderPayouts.sponsor","value":"179"},
    {"label":"Paid to managers for their shares, rounded","kind":"minor_units","place":"stakeholderPayouts.managementCommon","value":"45"},
    {"label":"Paid to managers as a bonus, rounded","kind":"minor_units","place":"stakeholderPayouts.managementIncentive","value":"6"}
   ],
-  "version": {"state":"recorded","text":"mbo-1.0.0","source":1,"place":"cases[half-vested-incentive].observed.modelVersion","note":"This example was recorded with mbo-1.0.0, not with the version described on this page."},
-  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
-  "working": [
-   {"text":"Incentive (230-100) x 10% x 50% = 6.5; common 223.5 -> 178.8 / 44.7. Largest remainder of 230: floors 178+44+6 = 228, two units to fractions .8 and .7 -> 179 / 45 / 6.","source":1,"place":"cases[half-vested-incentive].reference"}
-  ]
+  "version": {"state":"recorded","text":"mbo-1.1.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed mbo-1.1.0 output on a made-up buyout with two dated awards, case award-on-the-day-of-the-exit of mbo-dated-vesting-110-2027-01-01. Hand-worked public synthetic case, no authorized run.","source":1,"place":"scope","madeUp":true},
+  "working": []
  },
  "period": {"state":"recorded","items":[{"text":"Entry through exit after one to 120 contiguous debt periods, with up to 120 dated awards.","source":0,"place":"horizon"}]},
  "rounding": {
@@ -105,7 +106,7 @@
  "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
   {"path":"platform/services/quant-engine/declarations/mbo-1.1.0.json","sha256":"ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8"},
-  {"path":"platform/services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json","sha256":"e8ec8fa9ffaec0c944cf53ea9f76c6c4fa24e7197bb1835817787da64c98ff49"},
+  {"path":"platform/services/quant-engine/declarations/mbo-1.1.0-example.json","sha256":"9fa9117add8c0693e29e125e99a59fd6b7f851c3ceaf34e620e08b94ba61c658"},
   {"path":"platform/services/quant-engine/MBO-HANDOFF.md","sha256":"a576838c7fa117507e926aac4a902eebb42749a97d80bce119c11d7ab1b725e4"}
  ]
 }

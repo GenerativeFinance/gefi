@@ -1,0 +1,562 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-monte-carlo-simulation-service",
+  "experimentId": "GF-M88",
+  "issue": 200,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/monte_carlo_110.py",
+    "sha256": "da947f5dce4f581c9383429a7da45943f98c09c8ea2b20d31d1998bbc3ebb23d",
+    "version": "monte-carlo-1.1.0",
+    "modelVersionId": "monte-carlo-1_1_0",
+    "module": "gefi_quant.monte_carlo_110",
+    "entry": "gefi_quant.monte_carlo_110.monte_carlo",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/monte_carlo.py",
+        "sha256": "712dd169623a6937a554797d8c1b8dd22428fa7de52f5c524408dbc37c29e22b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "historical": {
+      "version": "monte-carlo-run-1.0.0",
+      "declaration": {
+        "path": "services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
+        "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"
+      },
+      "meaning": "monte-carlo-run-1.0.0 is the unchanged parent module. Its registered result is about monte-carlo-run-1.0.0 and is not evidence for this version."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "scope": "Every number is that of monte-carlo-1.0.0. The result has a status and a digest of the input, and no facts about the computer.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_monte_carlo_110.py",
+          "sha256": "2c2e3224dec945306f7008ad87793cb2d9a711058e40d4b490e0bf3d3556a29f"
+        },
+        {
+          "path": "services/quant-engine/tests/test_monte_carlo_110_study.py",
+          "sha256": "f033089c424e362afab603d2a763367873fa28ac65ec16cd007855a60cdcd6ae"
+        }
+      ],
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version."
+    },
+    "productAvailability": "planned"
+  },
+  "owner": "Unassigned, pending #1255",
+  "prohibitedUses": [
+    "Investment advice, order placement, live trading or a claim of future returns.",
+    "A statement about how likely something is in a real market."
+  ],
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "operationScope": "synthetic_correlated_index_paths_from_supplied_growth_volatility_and_correlation_no_market_data",
+  "units": {
+    "state": "Dimensionless index level, without a currency.",
+    "annualInput": "Whole parts per million a year. 50000 is 5 percent.",
+    "time": "ACT/365F: a step of stepDays calendar days is stepDays / 365 of a year.",
+    "rng": "Whole numbers written as text, the seed with up to 64 bits and the stream with up to 63.",
+    "terminalSecondMoment": "Squared index level. The same holds for terminalSampleVariance and analyticSecondMoment."
+  },
+  "horizon": {
+    "schedule": "One to 120 steps of 1 to 366 calendar days from startDate.",
+    "size": "One to 20000 paths and one to eight indices. Paths times steps times indices is at most 250000.",
+    "kept": "At most five whole paths are returned, with the level at the start. The average path starts after the first step."
+  },
+  "rounding": {
+    "binary": "Every level is a binary number. Nothing is rounded, and no amount of money occurs.",
+    "replay": "The same input gives the same numbers on one computer with one version of Python. On another computer the last digits can differ."
+  },
+  "missingValues": {
+    "inputs": "Every field is required. currency is null, because an index level is no money.",
+    "uncertainty": "The variance and the standard error of the mean are null for one path. The standard error of a quantile is null below 256 paths."
+  },
+  "permittedUse": [
+    "See what declared growth, volatility and correlation mean for made-up indices, for research and teaching."
+  ],
+  "runtimeValidation": [
+    "The producer checks the number of values, the names of the indices, and that the matrix of correlations is square, symmetric and possible. Three indices cannot all move strongly against each other.",
+    "A simulation whose average would be too large for a binary number is refused."
+  ],
+  "limitations": [
+    "Random paths of made-up indices with constant growth, volatility and correlation. Nothing is fitted to a market.",
+    "The standard errors come from the number of paths only. They say nothing about whether the assumptions are right.",
+    "Another seed gives other numbers. The order of the indices decides which random numbers each one gets, so another order also gives other numbers.",
+    "arithmetic_sde_drift means that the expected level grows at the given rate. log_return_mean means that the average logarithm does, and the expected level then grows faster.",
+    "The generator is made for repeatable simulation and not for secrets.",
+    "This is no trained model and no forecast.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "process",
+      "currency",
+      "stateUnit",
+      "timeBasis",
+      "startDate",
+      "stepDays",
+      "steps",
+      "paths",
+      "rng",
+      "seed",
+      "stream",
+      "driftConvention",
+      "samplePaths",
+      "states",
+      "correlation",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "process": {
+        "const": "correlated_geometric_index"
+      },
+      "currency": {
+        "type": "null"
+      },
+      "stateUnit": {
+        "const": "dimensionless_index_level"
+      },
+      "timeBasis": {
+        "const": "ACT/365F"
+      },
+      "startDate": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "stepDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 366
+      },
+      "steps": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 120
+      },
+      "paths": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20000
+      },
+      "rng": {
+        "const": "pcg32-xsh-rr-64-32-box-muller-v1"
+      },
+      "seed": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,19})$"
+      },
+      "stream": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "driftConvention": {
+        "enum": [
+          "arithmetic_sde_drift",
+          "log_return_mean"
+        ]
+      },
+      "samplePaths": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "states": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "initialLevel",
+            "annualDriftPpm",
+            "annualVolatilityPpm"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "initialLevel": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000
+            },
+            "annualDriftPpm": {
+              "type": "integer",
+              "minimum": -1000000,
+              "maximum": 1000000
+            },
+            "annualVolatilityPpm": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000000
+            }
+          }
+        }
+      },
+      "correlation": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M88"
+          },
+          "modelVersion": {
+            "const": "monte-carlo-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "method",
+          "rng",
+          "seed",
+          "stream",
+          "stateUnit",
+          "timeBasis",
+          "driftConvention",
+          "startDate",
+          "endDate",
+          "paths",
+          "steps",
+          "failedSampleCount",
+          "terminal",
+          "meanPath",
+          "samplePaths",
+          "convergenceStatus",
+          "replayScope",
+          "calibrationStatus",
+          "trainedGenerativeModel"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M88"
+          },
+          "modelVersion": {
+            "const": "monte-carlo-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "method": {
+            "const": "synthetic_correlated_geometric_index"
+          },
+          "rng": {
+            "const": "pcg32-xsh-rr-64-32-box-muller-v1"
+          },
+          "seed": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "stream": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "stateUnit": {
+            "const": "dimensionless_index_level"
+          },
+          "timeBasis": {
+            "const": "ACT/365F"
+          },
+          "driftConvention": {
+            "enum": [
+              "arithmetic_sde_drift",
+              "log_return_mean"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "paths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "failedSampleCount": {
+            "const": 0
+          },
+          "terminal": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "terminalMean",
+                "terminalSecondMoment",
+                "terminalSampleVariance",
+                "meanStandardError",
+                "analyticMean",
+                "analyticSecondMoment",
+                "quantiles",
+                "quantileStandardErrorMethod",
+                "batchPathsUsed",
+                "meanErrorFromDeclaredProcess"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "terminalMean": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "terminalSecondMoment": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "terminalSampleVariance": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "meanStandardError": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "analyticMean": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "analyticSecondMoment": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "quantiles": {
+                  "type": "array",
+                  "maxItems": 5,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "probability",
+                      "level",
+                      "standardError"
+                    ],
+                    "properties": {
+                      "probability": {
+                        "enum": [
+                          0.05,
+                          0.25,
+                          0.5,
+                          0.75,
+                          0.95
+                        ]
+                      },
+                      "level": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "standardError": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "minItems": 5
+                },
+                "quantileStandardErrorMethod": {
+                  "enum": [
+                    "16_equal_nonoverlapping_batch_quantiles",
+                    "unavailable_requires_256_paths"
+                  ]
+                },
+                "batchPathsUsed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "meanErrorFromDeclaredProcess": {
+                  "type": "number"
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "meanPath": {
+            "type": "array",
+            "maxItems": 120,
+            "items": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "minItems": 1
+          },
+          "samplePaths": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pathIndex",
+                "levels"
+              ],
+              "properties": {
+                "pathIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "levels": {
+                  "type": "array",
+                  "maxItems": 121,
+                  "items": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "convergenceStatus": {
+            "const": "precision_reported_no_universal_acceptance_threshold"
+          },
+          "replayScope": {
+            "const": "pinned_python_platform_math_environment"
+          },
+          "calibrationStatus": {
+            "const": "not_calibrated"
+          },
+          "trainedGenerativeModel": {
+            "const": false
+          }
+        }
+      }
+    ]
+  }
+}

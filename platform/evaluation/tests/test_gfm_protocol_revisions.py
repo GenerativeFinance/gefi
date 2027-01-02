@@ -1,4 +1,4 @@
-"""Later versions of a GF-M protocol (#1835): they type v1's randomness and execute everything else unchanged."""
+"""Later versions of a GF-M protocol: they type v1's randomness (#1835), or measure a corrected engine in a plan of their own (#1232)."""
 import json
 import shutil
 import tempfile
@@ -10,6 +10,19 @@ import gfm_experiments as gfm
 import gfm_protocol_versions as versions
 
 REVISED = ('GF-M65', 'GF-M66', 'GF-M88', 'GF-M90', 'GF-M92')
+# The newest version of each measures a corrected engine, in a plan of its own. GF-M66 had a version 2 about version 1's engine.
+CORRECTED = {'GF-M17': ('regulatory-change-1.0.0', 'regulatory-change-1.2.0'),
+             'GF-M18': ('esg-materiality-1.0.0', 'esg-materiality-1.2.0'),
+             'GF-M24': ('mbo-1.0.0', 'mbo-1.1.0'),
+             'GF-M44': ('renewable-1.0.0', 'renewable-1.1.0'),
+             'GF-M62': ('fx-triangular-cycle-1.0.0', 'fx-triangular-cycle-1.1.0'),
+             'GF-M63': ('calendar-spread-1.0.1', 'calendar-spread-1.2.0', 'calendar-spread-1.3.0'),
+             'GF-M66': ('l2-replay-imbalance-hawkes-1.0.0', 'l2-replay-exact-clock-1.0.0'),
+             'GF-M77': ('credit-memo-facts-1.0.0', 'credit-memo-facts-1.1.0'),
+             'GF-M85': ('wallet-risk-1.0.0', 'wallet-risk-1.1.0'),
+             'GF-M88': ('monte-carlo-1.0.0', 'monte-carlo-1.1.0'),
+             'GF-M92': ('reserving-1.0.1', 'reserving-1.1.0')}
+# The newest version that measures what v1 does.
 NEWEST = {**dict.fromkeys(REVISED, 'v2'), 'GF-M88': 'v3'}
 PCG32 = 'pcg32-xsh-rr-64-32-box-muller-v1'
 WALL_CLOCK = 'simulation-runtime'
@@ -23,14 +36,77 @@ def comparable(report):
 
 class ProtocolRevisionTests(unittest.TestCase):
     def test_the_newest_version_is_what_runs_and_measures_exactly_what_v1_does(self):
-        self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], list(REVISED))
+        self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], sorted({*REVISED, *CORRECTED}))
         self.assertEqual(len(gfm.experiments()), 76)
         for experiment in REVISED:
-            first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment)
+            first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment, NEWEST[experiment])
             self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', NEWEST[experiment]), experiment)
             for report, name in ((first, f'{experiment}.json'), (second, f'{NEWEST[experiment]}.{experiment}.json')):
                 self.assertEqual(report['protocolSha256'], gfm.sha256((gfm.PROTOCOLS / name).read_bytes()), name)
             self.assertEqual(comparable(first), comparable(second), experiment)
+
+    def test_a_corrected_engine_is_measured_and_the_earlier_result_can_be_run_again(self):
+        recorded = {}
+        for row in json.loads((gfm.HERE.parent / 'ci/earlier-experiment-results.json').read_text())['results']:
+            recorded.setdefault(row['experimentId'], []).append(row)
+        self.assertEqual(sorted(recorded), sorted(CORRECTED))
+        for experiment, producers in CORRECTED.items():
+            self.assertEqual(len(recorded[experiment]) + 1, len(producers), experiment)
+            for earlier, producer in zip([*recorded[experiment], None], producers):
+                calls, original = [], gfm.Runner.__call__
+
+                def record(run, data, *args, **kwargs):
+                    calls.append(original(run, data, *args, **kwargs))
+                    return calls[-1]
+                with patch.object(gfm.Runner, '__call__', record):
+                    report = versions.run_experiment(experiment, earlier and earlier['protocolVersion'])
+                self.assertEqual({out['modelVersion'] for out in calls if 'modelVersion' in out}, {producer}, experiment)
+                if earlier is None:
+                    self.assertEqual(report['status'], 'passed', experiment)
+                else:
+                    self.assertEqual((report['experimentVersion'], report['protocolSha256'], report['status'], producer),
+                                     tuple(earlier[key] for key in ('protocolVersion', 'protocolSha256', 'status', 'modelVersion')))
+
+    def test_the_plan_of_a_corrected_engine_keeps_every_limit(self):
+        plan_path = 'plans/v2.GF-M44.json'
+
+        def refused(message, edit=lambda d: None, edit_plan=None, pin=True):
+            folder = tempfile.TemporaryDirectory()
+            self.addCleanup(folder.cleanup)
+            copy = Path(folder.name) / 'gfm_protocols'
+            shutil.copytree(gfm.PROTOCOLS, copy)
+            document = json.loads((copy / 'v2.GF-M44.json').read_text())
+            if edit_plan:
+                plan = json.loads((copy / plan_path).read_text())
+                edit_plan(plan)
+                (copy / plan_path).write_text(json.dumps(plan))
+                if pin:
+                    document['catalogueRevision']['plan']['sha256'] = gfm.sha256((copy / plan_path).read_bytes())
+            edit(document)
+            (copy / 'v2.GF-M44.json').write_text(json.dumps(document))
+            with patch.object(versions, 'PROTOCOLS', copy), self.assertRaisesRegex(RuntimeError, message):
+                versions.load_protocol('GF-M44')
+        first = json.loads((gfm.PROTOCOLS / 'GF-M44.json').read_text())
+        refused('does not pin the plan', edit_plan=lambda p: p.update(issue=1), pin=False)
+        refused('does not pin the plan', lambda d: d['catalogueRevision'].pop('plan'))
+        refused('does not pin the plan', lambda d: d['catalogueRevision']['plan'].update(path='evaluation/gfm_protocols/plans/v2.GF-M45.json'))
+        refused('changes the terms', edit_plan=lambda p: p['computeBounds'].update(wallSeconds=600))
+        refused('changes the terms', edit_plan=lambda p: p.update(statusRule='passed'))
+        refused('changes the terms', edit_plan=lambda p: p.update(version='v3'))
+        refused('changes a limit', edit_plan=lambda p: p['criteria'][1].update(threshold=1))
+        refused('changes a limit', edit_plan=lambda p: p['criteria'][1].update(operator='gte'))
+        refused('changes a limit', edit_plan=lambda p: p['criteria'].pop(1))
+        refused('changes a limit', edit_plan=lambda p: p['descriptiveMetrics'].pop(0))
+        refused('the same producer on the same study', edit_plan=lambda p: p['population'].update(study=first['population']['study']))
+        refused('names other studies', edit_plan=lambda p: p['population'].update(inputSha256='0' * 64))
+        refused('changes the criteria', lambda d: d['criteria'][1].update(threshold=1))
+
+    def test_the_measuring_code_of_each_version_can_be_named(self):
+        named = versions.measures(['GF-M44', 'GF-M88'])
+        self.assertEqual(named['GF-M44']['module'], 'renewable_v1_1_study.py')
+        self.assertEqual(versions.measures(['GF-M44@v1']), {'GF-M44': gfm.measurement_identity('GF-M44')})
+        self.assertEqual(named['GF-M88']['module'], 'gfm_measures/v4_gf_m88.py')
+        self.assertEqual(versions.measures(['GF-M88@v3']), {'GF-M88': gfm.measurement_identity('GF-M88')})
 
     def test_the_runner_retained_results_name_is_unchanged_and_runs_v1(self):
         # Retained GF-M results record this digest as part of their measurement identity.
@@ -41,7 +117,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.assertEqual(gfm.run_experiment('GF-M65')['experimentVersion'], 'v1')
 
     def test_gf_m88_binds_its_seeds_generator_and_the_one_replay_on_stream_55(self):
-        self.assertEqual(versions.load_protocol('GF-M88')[0]['randomness'],
+        self.assertEqual(versions.load_protocol('GF-M88', 'v3')[0]['randomness'],
                          {'kind': 'seeded', 'seeds': [42, 7, 2026], 'generator': PCG32, 'streams': [54, 55]})
         drawn, original = [], gfm.Runner.__call__
 
@@ -49,7 +125,7 @@ class ProtocolRevisionTests(unittest.TestCase):
             drawn.append((data.get('seed'), data.get('stream')))
             return original(run, data, *args, **kwargs)
         with patch.object(gfm.Runner, '__call__', record):
-            versions.run_experiment('GF-M88')
+            versions.run_experiment('GF-M88', 'v3')
         # Named, not drawn: 11 of the 47 are invalid inputs that the model refuses before it uses its generator.
         self.assertEqual({pair: drawn.count(pair) for pair in drawn},
                          {('42', '54'): 47, ('7', '54'): 5, ('2026', '54'): 5, ('42', '55'): 1})
@@ -60,7 +136,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.assertEqual(gfm.sha256(path.read_bytes()), '6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677')
         second = versions.run_experiment('GF-M88', 'v2')
         self.assertEqual((second['experimentVersion'], second['status']), ('v2', 'passed'))
-        self.assertEqual(comparable(second), comparable(versions.run_experiment('GF-M88')))
+        self.assertEqual(comparable(second), comparable(versions.run_experiment('GF-M88', 'v3')))
         with self.edited('GF-M88', lambda d: None):
             copy = versions.PROTOCOLS / 'v2.GF-M88.json'
             copy.write_text(copy.read_text() + ' ')
@@ -81,6 +157,9 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         copy = Path(folder.name) / 'gfm_protocols'
         shutil.copytree(gfm.PROTOCOLS, copy)
+        if experiment in CORRECTED:
+            # What is tested here is the version that types v1's randomness, so the one after it does not stand in the way.
+            (copy / f"v{int(NEWEST[experiment][1:]) + 1}.{experiment}.json").unlink()
         path = copy / f'{NEWEST[experiment]}.{experiment}.json'
         document = json.loads(path.read_text())
         edit(document)
@@ -125,7 +204,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.assertEqual({**plan, 'randomness': {'kind': 'deterministic'}}, protocol)
         # The bytes committed before any measuring code existed.
         self.assertEqual(gfm.sha256(plan_bytes), '3648f7027cd398c1fd6741084a1a7cbd40c2a2b86e3582dc55d3724bfa879d12')
-        self.assertEqual(sorted(p.name for p in (gfm.PROTOCOLS / 'plans').iterdir()), [f'GF-M{n:02d}.json' for n in (2, 3, 4, 5, 7, 8, 9, 13, 14, 33, 34, 35, 36, 37, 40, 41, 50, 52, 53, 54, 55, 57, 58, 60, 67, 69, 70, 73, 75)])
+        self.assertEqual(sorted(p.name for p in (gfm.PROTOCOLS / 'plans').glob('GF-M*.json')), [f'GF-M{n:02d}.json' for n in (2, 3, 4, 5, 7, 8, 9, 13, 14, 33, 34, 35, 36, 37, 40, 41, 50, 52, 53, 54, 55, 57, 58, 60, 67, 69, 70, 73, 75)])
 
         def refused(message, edit=lambda d: None, change_plan=False):
             folder = tempfile.TemporaryDirectory()
@@ -168,10 +247,10 @@ class ProtocolRevisionTests(unittest.TestCase):
             return patch.object(gfm, 'measure_for', lambda _: measure)
         identity = patch.object(gfm, 'measurement_identity', lambda _: {})
         with identity, with_input({}):
-            self.assertEqual(versions.run_experiment('GF-M88')['status'], 'passed')
+            self.assertEqual(versions.run_experiment('GF-M88', 'v3')['status'], 'passed')
         for changes in ({'seed': '99'}, {'rng': 'mt19937'}, {'stream': '56'}):
             with identity, with_input(changes), self.assertRaisesRegex(RuntimeError, 'declared randomness differs'):
-                versions.run_experiment('GF-M88')
+                versions.run_experiment('GF-M88', 'v3')
             with identity, with_input(changes):
                 self.assertEqual(versions.run_experiment('GF-M88', 'v1')['experimentVersion'], 'v1')
 

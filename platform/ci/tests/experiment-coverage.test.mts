@@ -418,6 +418,19 @@ test("#1277: the register has one row per catalogue model, keeps evidence kinds 
   for (const id of ["GF-M38-attempt-1-result", "GF-M38-attempt-1\"", "reference-attempt", manifestBody.sourceRevision]) assert.ok(!text.includes(id), id);
 });
 
+test("#1232: the result of an earlier protocol version stays beside the current one and never replaces it", async () => {
+  const { modelEvidenceRegister } = await import("../model-evidence-register.mts");
+  const coverage = experimentCoverage(await fixture());
+  const earlier = { experimentId: "GF-M38", protocolVersion: "v0", protocolSha256: "d".repeat(64), registeredAt: "2026-12-01", modelVersion: "runway-0.9.0", status: "failed" };
+  const build = (earlierResults: object[]) => modelEvidenceRegister({ catalogue, coverage, discovery: { studies: [], studiesWithoutAttempts: [] } as never,
+    referencePlans: [], declarationIssues: {}, ownerRecords: {}, routedVersions: [], earlierResults: earlierResults as never }).models.find(m => m.experimentId === "GF-M38")!;
+  const { experimentId: _, ...shown } = earlier;
+  assert.deepEqual([build([earlier]).experiment?.status, build([earlier]).experiment?.earlierVersions], ["passed", [shown]]);
+  assert.ok(!("earlierVersions" in build([]).experiment!));
+  const current = build([]).experiment!.protocolVersion;
+  assert.throws(() => build([{ ...earlier, protocolVersion: current }]), /register_earlier_result_current:GF-M38/);
+});
+
 test("#1277: register totals are computed from the rows and agree with the coverage view's", async () => {
   const input = await fixture();
   const coverage = experimentCoverage(input);

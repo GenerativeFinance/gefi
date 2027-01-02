@@ -20,7 +20,7 @@ const read = (path: string) => readFileSync(join(root, path));
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 type Input = Record<string, unknown>;
 /** What a recorded study kept, with the fields that name how a run ended. */
-type Observed = Record<string, unknown> & { computationStatus?: string; search?: { searchExhaustive?: boolean }; cells?: { estimate: string | null }[]; screens?: Record<"value" | "lowVolatility", { eligible: number }> };
+type Observed = Record<string, unknown> & { computationStatus?: string; search?: { searchExhaustive?: boolean }; cells?: { estimate: string | null }[]; cycles?: { status: string }[]; screens?: Record<"value" | "lowVolatility", { eligible: number }> };
 type Case = { id: string; input: Input; observed: Observed };
 type Model = { experiment: string; versionId: string; tag: string; declaration?: string; study: string; passes?: string;
   entry?: (recorded: Case) => Case;
@@ -112,6 +112,18 @@ const MODELS: Model[] = [
   { experiment: "GF-M52", versionId: "cross-sectional-reversion-1_2_0", tag: "cross-sectional-reversion-1.2.0", study: "cross-sectional-reversion-120-2026-12-29", passes: "computed" },
   { experiment: "GF-M67", versionId: "multifactor-ranking-1_2_0", tag: "multifactor-ranking-1.2.0", study: "multifactor-ranking-120-2026-12-29", passes: "computed_provisional" },
   { experiment: "GF-M69", versionId: "value-low-vol-1_2_0", tag: "value-low-vol-1.2.0", study: "value-low-vol-120-2026-12-29", passes: "computed_provisional" },
+  { experiment: "GF-M44", versionId: "renewable-1_1_0", tag: "renewable-1.1.0", study: "renewable-v1-1-2026-12-09",
+    blocked: { input: cases => cases.find(entry => entry.id === "terminal-debt-blocked")!.input, reason: "blocked_terminal_debt" } },
+  { experiment: "GF-M62", versionId: "fx-triangular-cycle-1_1_0", tag: "fx-triangular-cycle-1.1.0", study: "fx-triangular-110-2027-01-01", passes: "computed_provisional" },
+  { experiment: "GF-M63", versionId: "calendar-spread-1_3_0", tag: "calendar-spread-1.3.0", study: "calendar-spread-130-2027-01-01", passes: "computed_provisional" },
+  { experiment: "GF-M77", versionId: "credit-memo-facts-1_1_0", tag: "credit-memo-facts-1.1.0", study: "credit-memo-facts-110-2027-01-01" },
+  { experiment: "GF-M24", versionId: "mbo-1_1_0", tag: "mbo-1.1.0", study: "mbo-dated-vesting-110-2027-01-01",
+    blocked: { input: cases => cases.find(entry => entry.id === "blocked-entry")!.input, reason: "blocked_entry_funding" } },
+  { experiment: "GF-M66", versionId: "l2-replay-exact-clock-1_0_0", tag: "l2-replay-exact-clock-1.0.0", study: "l2-replay-exact-clock-100-2027-01-01", passes: "computed_provisional" },
+  { experiment: "GF-M18", versionId: "esg-materiality-1_2_0", tag: "esg-materiality-1.2.0", study: "esg-materiality-120-2027-01-01" },
+  { experiment: "GF-M17", versionId: "regulatory-change-1_2_0", tag: "regulatory-change-1.2.0", study: "regulatory-change-120-2027-01-01" },
+  { experiment: "GF-M88", versionId: "monte-carlo-1_1_0", tag: "monte-carlo-1.1.0", study: "monte-carlo-110-2027-01-01", rounded: 6 },
+  { experiment: "GF-M92", versionId: "reserving-1_1_0", tag: "reserving-1.1.0", study: "reserving-110-2027-01-01", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -221,8 +233,8 @@ if (!database) {
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
         // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself. GF-M14 says whether its search stopped early, GF-M13 whether a person must read a text first, and GF-M03 whether any section could be read.
-        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.bundleStatus === "review_required" ? "documents_need_review" : observed.measurementStatus === "abstained" ? "no_section_could_be_read" : observed.model === "GF-M05" && observed.cells?.every((cell: { estimate: string | null }) => cell.estimate === null) ? "no_week_with_enough_coverage" : observed.model === "GF-M69" && observed.screens?.value.eligible === 0 && observed.screens.lowVolatility.eligible === 0 ? "no_company_could_be_ranked" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review", "no_section_could_be_read", "no_week_with_enough_coverage", "abstained_insufficient_data", "unavailable_no_resolved_bars", "no_company_could_be_ranked"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
+        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.bundleStatus === "review_required" ? "documents_need_review" : observed.measurementStatus === "abstained" ? "no_section_could_be_read" : observed.model === "GF-M05" && observed.cells?.every((cell: { estimate: string | null }) => cell.estimate === null) ? "no_week_with_enough_coverage" : observed.model === "GF-M69" && observed.screens?.value.eligible === 0 && observed.screens.lowVolatility.eligible === 0 ? "no_company_could_be_ranked" : observed.model === "GF-M62" && observed.cycles?.every((cycle: { status: string }) => cycle.status === "rejected_stale_quote") ? "every_round_trip_has_an_old_price" : observed.model === "GF-M77" && observed.reconciliationStatus === "unavailable" ? "accounts_cannot_be_reconciled" : observed.model === "GF-M92" && ["computed_partial", "unavailable"].includes(observed.computationStatus ?? "") ? "an_accident_year_has_no_result" : observed.computationStatus ?? "computed";
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review", "no_section_could_be_read", "no_week_with_enough_coverage", "abstained_insufficient_data", "unavailable_no_resolved_bars", "no_company_could_be_ranked", "every_round_trip_has_an_old_price", "accounts_cannot_be_reconciled", "an_accident_year_has_no_result"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // This engine stops with an error on a period without a date. The published schema says what is wrong, and where.
@@ -383,6 +395,36 @@ if (!database) {
     }, 120_000);
     it("GF-M69 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[46]!)).toEqual({ passed: 12, blocked: 2, refused: 1 });
+    }, 120_000);
+    it("GF-M44 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[47]!)).toEqual({ passed: 8, blocked: 4, refused: 4 });
+    }, 120_000);
+    it("GF-M62 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[48]!)).toEqual({ passed: 13, blocked: 3, refused: 3 });
+    }, 120_000);
+    it("GF-M63 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[49]!)).toEqual({ passed: 14, blocked: 1, refused: 9 });
+    }, 120_000);
+    it("GF-M77 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[50]!)).toEqual({ passed: 10, blocked: 2, refused: 3 });
+    }, 120_000);
+    it("GF-M24 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[51]!)).toEqual({ passed: 11, blocked: 1, refused: 7 });
+    }, 120_000);
+    it("GF-M66 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[52]!)).toEqual({ passed: 10, blocked: 1, refused: 5 });
+    }, 120_000);
+    it("GF-M18 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[53]!)).toEqual({ passed: 17, blocked: 2, refused: 3 });
+    }, 120_000);
+    it("GF-M17 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[54]!)).toEqual({ passed: 18, blocked: 2, refused: 4 });
+    }, 120_000);
+    it("GF-M88 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[55]!)).toEqual({ passed: 8, blocked: 1, refused: 5 });
+    }, 120_000);
+    it("GF-M92 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[56]!)).toEqual({ passed: 11, blocked: 6, refused: 3 });
     }, 120_000);
   });
 }

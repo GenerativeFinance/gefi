@@ -7,7 +7,7 @@ import test from "node:test";
 import { bytesDigest } from "../../packages/schemas/src/domain/common.ts";
 import { manifestVersion, verifyManifest, type RunManifest } from "../../packages/schemas/src/domain/manifests.ts";
 import { loadProtocols } from "../gfm-experiment-admission.mts";
-import { protocolVersions, sameExecutedProtocol } from "../gfm-protocol-revision.mts";
+import { correctsProducer, protocolVersions, sameExecutedProtocol } from "../gfm-protocol-revision.mts";
 import { declaredRandomness, gfmManifestV2, summarizeManifestV2, type GfmProtocol } from "../gfm-manifest-v2.mts";
 
 // The GF-M38 bundle's v1 admission manifest, exported by the financial tier.
@@ -89,15 +89,18 @@ const REVISED = {
   "GF-M90": "1f98aa06ce4b9702588ff2173a49e6384968c59a6b3b796bd53b4eeb2cdb953d",
   "GF-M92": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
 };
+/** Their newest version measures a corrected engine, in a plan of its own (#1232). */
+const CORRECTED = ["GF-M17", "GF-M18", "GF-M24", "GF-M44", "GF-M62", "GF-M63", "GF-M66", "GF-M77", "GF-M85", "GF-M88", "GF-M92"];
 const registered = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 type Document = Record<string, any>;
 const newest = (id: string) => id === "GF-M88" ? "v3" : "v2";
 
 test("each later version executes v1's population, criteria and measures, from v1 bytes that did not change", () => {
-  assert.deepEqual(protocols.filter(p => p.protocol.version !== "v1").map(p => p.protocol.experimentId), Object.keys(REVISED));
+  assert.deepEqual(protocols.filter(p => p.protocol.version !== "v1").map(p => p.protocol.experimentId), [...new Set([...Object.keys(REVISED), ...CORRECTED])].sort());
   for (const [id, digest] of Object.entries(REVISED)) {
-    const versions = protocolVersions<Document>(registered, id);
+    // A corrected engine has the version after those that execute what v1 does.
+    const all = protocolVersions<Document>(registered, id), versions = CORRECTED.includes(id) ? all.slice(0, -1) : all;
     assert.deepEqual(versions.map(v => v.protocol.version), id === "GF-M88" ? ["v1", "v2", "v3"] : ["v1", "v2"], id);
     const v1 = versions[0];
     for (const v2 of versions.slice(1)) {
@@ -124,6 +127,8 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
   try {
     const refused = (id: string, reason: string, edit: (d: Document) => void, name = `${newest(id)}.${id}.json`) => {
       cpSync(registered, folder, { recursive: true });
+      // The version after it measures a corrected engine, and would be read first.
+      if (CORRECTED.includes(id)) for (const later of [`v4.${id}.json`, `plans/v4.${id}.json`]) rmSync(join(folder, later));
       const path = join(folder, name), document = JSON.parse(readFileSync(join(registered, `${newest(id)}.${id}.json`), "utf8")) as Document;
       edit(document);
       writeFileSync(path, JSON.stringify(document));
@@ -165,6 +170,47 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
     cpSync(registered, folder, { recursive: true });
     writeFileSync(join(folder, "GF-M88.json"), readFileSync(join(registered, "GF-M88.json"), "utf8") + " ");
     assert.throws(() => loadProtocols(folder), /gfm_protocol_revision_supersedes:GF-M88:v2$/);
+  } finally { rmSync(folder, { recursive: true, force: true }); }
+});
+
+test("a corrected engine gets a plan of its own, which keeps every limit, and anything else is refused by name", () => {
+  const [v1, v2] = protocolVersions<Document>(registered, "GF-M44") as [ReturnType<typeof protocolVersions<Document>>[0], ReturnType<typeof protocolVersions<Document>>[0]];
+  assert.deepEqual([v1, v2].map(correctsProducer), [false, true]);
+  assert.ok(!sameExecutedProtocol(v1.protocol, v2.protocol));
+  assert.deepEqual([v1.protocol.population.study, v2.protocol.population.study], ["renewable-2026-12-04", "renewable-v1-1-2026-12-09"]);
+  const limits = (p: Document) => p.criteria.filter((c: Document) => c.id !== "reference-check-agreement").map((c: Document) => [c.id, c.operator, c.threshold]);
+  for (const limit of limits(v1.protocol)) assert.ok(limits(v2.protocol).some((l: unknown[]) => JSON.stringify(l) === JSON.stringify(limit)), String(limit[0]));
+  const folder = mkdtempSync(join(tmpdir(), "gfm-corrected-"));
+  try {
+    const refused = (reason: string, editPlan: (p: Document) => void, edit: (d: Document) => void = () => {}, pin = true) => {
+      cpSync(registered, folder, { recursive: true });
+      const planFile = join(folder, "plans/v2.GF-M44.json"), file = join(folder, "v2.GF-M44.json");
+      const plan = JSON.parse(readFileSync(planFile, "utf8")) as Document, document = JSON.parse(readFileSync(file, "utf8")) as Document;
+      editPlan(plan);
+      writeFileSync(planFile, JSON.stringify(plan));
+      if (pin) document.catalogueRevision.plan.sha256 = sha(readFileSync(planFile));
+      edit(document);
+      writeFileSync(file, JSON.stringify(document));
+      assert.throws(() => loadProtocols(folder), new RegExp(`^Error: gfm_protocol_revision_${reason}:GF-M44:v2$`), reason);
+    };
+    const same = () => {};
+    refused("plan", p => { p.issue = 1; }, same, false);
+    refused("plan", same, d => { delete d.catalogueRevision.plan; });
+    refused("plan", p => { p.version = "v3"; });
+    refused("invalid_catalogueRevision.plan.path", same, d => { d.catalogueRevision.plan.path = "evaluation/gfm_protocols/plans/v2.GF-M45.json"; });
+    refused("plan_terms", p => { p.computeBounds.wallSeconds = 600; });
+    refused("plan_terms", p => { p.statusRule = "passed"; });
+    refused("plan_criteria", p => { p.criteria[1].threshold = 1; });
+    refused("plan_criteria", p => { p.criteria[1].operator = "gte"; });
+    refused("plan_criteria", p => { p.criteria.splice(1, 1); });
+    refused("plan_metrics", p => { p.descriptiveMetrics.shift(); });
+    refused("plan_producer", p => { p.population.study = "renewable-2026-12-04"; });
+    refused("sources", p => { p.population.inputSha256 = "0".repeat(64); });
+    refused("criteria", same, d => { d.criteria[1].threshold = 1; });
+    // A plan that no protocol names is not silently ignored.
+    cpSync(registered, folder, { recursive: true });
+    writeFileSync(join(folder, "plans/v2.GF-M45.json"), "{}");
+    assert.throws(() => loadProtocols(folder), /^Error: gfm_protocol_unregistered:plans\/v2\.GF-M45\.json$/);
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 

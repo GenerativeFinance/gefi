@@ -22,6 +22,21 @@ export const CAUTIONS: Readonly<Record<string, readonly CautionRule[]>> = {
     ["withheldAfterCutoff.count", "Documents that arrived after the last day that counts, and so were not used: {n}."],
   ],
   "GF-M14": [["withheldQuotes.count", "Exchange rates that were quoted after the request, and so were not used: {n}."]],
+  "GF-M92": [
+    ["cohortsBehindValuationDate", "Accident years whose newest claims are missing, so that their result rests on older ones: {n}."],
+    ["factorsFromOneYear", "Steps that rest on the claims of one accident year only: {n}."],
+  ],
+  "GF-M17": [
+    ["documentFindings", "The document changed, but its version name did not. Check which text is the right one."],
+    ["dateFindings", "Dates of the document that do not fit together: {n}."],
+    ["passagesWithoutObligation", "Passages of the newer version that no policy is linked to: {n}."],
+    ["obligationsWithoutPassage", "Policies that are linked to a passage in neither version: {n}."],
+  ],
+  "GF-M18": [
+    ["excludedEvidence", "Records of evidence that were not used, such as those from outside the period: {n}."],
+    ["flags", "Statements or numbers that contradict each other, or cannot be checked: {n}. This does not say which one is right."],
+    ["compositeScore.excludedTopics", "Topics without a place, because a score is missing: {n}."],
+  ],
   "GF-M19": [["unresolvedPriorityCount", "Claims without a rank: {n}. Nothing is paid out before each claim has one."]],
   "GF-M26": [["unresolvedDiligenceCount", "Open points of the separation, such as lines without a place or undecided dependencies: {n}."]],
   "GF-M28": [["unresolvedValuationIds", "Assets or debts without a value: {n}. Goodwill cannot be calculated before each has one."]],
@@ -34,11 +49,13 @@ export const CAUTIONS: Readonly<Record<string, readonly CautionRule[]>> = {
     ["eventsAfterCutoffExcluded", "Events that were published after the last day that counts, and so were not used: {n}."],
     ["futureTermsExcluded", "Deal terms that were published after the last day that counts, and so were not used: {n}."],
   ],
+  "GF-M63": [OLD_SOURCES],
   "GF-M67": [
     ["excluded", "Securities without a place in the ranking: {n}."],
     ["coverage.staleObservationsExcluded", "Figures that are too old, and so were not used: {n}."],
   ],
   "GF-M69": [["staleSecurities", "Companies whose last price is older than the limit: {n}."]],
+  "GF-M77": [["contradictions", "Figures that two documents give differently: {n}."]],
   "GF-M83": [
     ["excludedAfterCutoff.accountsOpenedAfterCutoff", "Accounts that were opened after the last day that counts, and so were not used: {n}."],
     ["excludedAfterCutoff.balanceSnapshots", "Balances from after the last day that counts, which were not used: {n}."],

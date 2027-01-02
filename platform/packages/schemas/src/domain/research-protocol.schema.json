@@ -654,6 +654,24 @@
     "catalogueRevision": {
       "type": "object",
       "properties": {
+        "plan": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^evaluation\\/gfm_protocols\\/plans\\/v\\d+\\.GF-M\\d+\\.json$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
         "supersedes": {
           "type": "object",
           "properties": {

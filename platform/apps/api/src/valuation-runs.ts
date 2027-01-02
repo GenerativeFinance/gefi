@@ -102,6 +102,75 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M77 lists the figures that a credit memo may cite. It writes no memo and judges no credit.
+const memoPeriod = z.looseObject({ start: z.string(), end: z.string() });
+const memoRequest = z.looseObject({ currency: z.string(), minorDigits: z.number(), reportingPeriod: memoPeriod, identities: z.array(z.looseObject({ id: z.string() })), covenants: z.array(z.looseObject({ id: z.string(), threshold: z.string() })),
+  documents: z.array(z.looseObject({ id: z.string(), period: memoPeriod, lines: z.array(z.looseObject({ metric: z.string() })) })) });
+const memoFacts = z.looseObject({ model: z.literal("GF-M77"), modelVersion: z.string(), computationStatus: z.literal("computed"), currency: z.string(), minorDigits: z.number(), judgment: z.literal("professional_review_required"),
+  reconciliationStatus: z.enum(["engine_reconciled", "failed", "unavailable"]), identities: z.array(z.looseObject({ id: z.string() })), suppliedCovenantDefinitions: z.array(z.unknown()),
+  covenants: z.array(z.looseObject({ id: z.string(), status: z.enum(["passed", "breached", "undetermined"]), headroom: z.object({ numerator: z.string(), denominator: z.string() }).optional() })),
+  groundingPayload: z.looseObject({ period: memoPeriod, facts: z.array(z.looseObject({ id: z.string(), value: z.string().nullable(), basis: z.string() })) }) });
+// GF-M24 adds the managers of the company to the buyout of GF-M23. The dates of their awards decide what they have earned at the exit.
+const buyoutRequest = z.looseObject({ incentivePoolPpm: z.number(), incentiveHurdleMinor: z.string(), vestingSchedule: z.array(z.looseObject({ vestDate: z.string(), awardPpm: z.number() })),
+  transaction: z.looseObject({ exitPeriodCount: z.number(), debt: z.looseObject({ ...moneyContext.shape, periods: z.array(z.looseObject({ endExclusive: z.string() })) }) }) });
+const buyoutResult = z.looseObject({ ...moneyContext.shape, model: z.literal("GF-M24"), modelVersion: z.string(), computationStatus: z.enum(["computed", "blocked_entry_funding", "blocked_debt_funding"]),
+  incentivePoolPpm: z.number(), incentiveHurdleMinor: z.string(), vestedPpm: z.number(), vestingAsOfDate: z.string(), vestingSchedule: z.array(z.unknown()),
+  lbo: z.looseObject({ equityProceedsMinor: z.string().nullable() }), stakeholderPayouts: z.object({ sponsor: z.string(), managementCommon: z.string(), managementIncentive: z.string() }).nullable() });
+// GF-M66 replays the messages of one order book. Times are text, because JSON numbers lose digits above 2^53.
+const clockText = z.string().regex(/^(0|[1-9][0-9]{0,18})$/);
+const bookRequest = z.looseObject({ venueId: z.string(), clockSource: z.string(), dataCoverageEndNs: clockText, labelHorizonNs: clockText, observationDelaysNs: z.array(clockText), sampleTimesNs: z.array(clockText) });
+const bookSignals = z.looseObject({ model: z.literal("GF-M66"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), venueId: z.string(), clockSource: z.string(), dataCoverageEndNs: clockText, input: z.unknown(),
+  signalByDelay: z.array(z.looseObject({ observationDelayNs: clockText, emittedCount: z.number(), labelledCount: z.number(), meanSquaredError: z.unknown(),
+    samples: z.array(z.looseObject({ sampleTimeNs: clockText, status: z.string(), label: z.unknown().optional() })) })) });
+// GF-M17 compares two versions of a document. A person confirms that a rule applies, so the result may not say that it does.
+const ruleDocument = z.looseObject({ documentVersion: z.string(), status: z.string(), publicationDate: z.string().nullable(), adoptionDate: z.string().nullable(), effectiveDate: z.string().nullable(),
+  passages: z.array(z.object({ id: z.string(), text: z.string() })) });
+const ruleRequest = z.looseObject({ sourceId: z.string(), jurisdiction: z.string(), asOfDate: z.string(), predecessor: ruleDocument.nullable(), current: ruleDocument, emittedEventKeys: z.array(z.string()),
+  obligationCatalogue: z.object({ version: z.string(), entries: z.array(z.object({ obligationId: z.string(), passageId: z.string(), policyId: z.string(), policyOwner: z.string() })) }) });
+const ruleTask = z.looseObject({ eventKey: z.string(), assignee: z.string(), obligationId: z.string().optional(), policyId: z.string().optional(), applicability: z.enum(["unconfirmed_human_review_required", "unassessed"]) });
+const ruleChanges = z.looseObject({ model: z.literal("GF-M17"), modelVersion: z.string(), computationStatus: z.literal("computed"), legalApplicability: z.literal("human_confirmation_required"), summaryText: z.literal("not_generated"),
+  sourceId: z.string(), jurisdiction: z.string(), documentVersion: z.string(), status: z.string(), dates: z.unknown(), daysUntilEffective: z.number().nullable(), comparison: z.string(), obligationCatalogueVersion: z.string(),
+  events: z.array(z.looseObject({ eventKey: z.string(), kind: z.string(), passageId: z.string().optional(), previousPassageId: z.string().optional(), beforeText: z.string().optional(), afterText: z.string().optional() })),
+  suppressedDuplicateEventKeys: z.array(z.string()), reviewTasks: z.array(ruleTask), passagesWithoutObligation: z.array(z.string()), obligationsWithoutPassage: z.array(z.looseObject({ passageId: z.string() })) });
+// GF-M88 draws random paths of made-up indices. The levels are binary numbers, and no amount of money occurs.
+const randomLevel = z.number().positive(), randomSpread = z.number().nonnegative().nullable();
+const randomPathRequest = z.looseObject({ rng: z.string(), seed: z.string(), stream: z.string(), startDate: z.string(), stepDays: z.number(), steps: z.number(), paths: z.number(), samplePaths: z.number(),
+  driftConvention: z.enum(["arithmetic_sde_drift", "log_return_mean"]), states: z.array(z.object({ id: z.string(), initialLevel: randomLevel, annualDriftPpm: z.number(), annualVolatilityPpm: z.number() })) });
+const randomPaths = z.looseObject({ model: z.literal("GF-M88"), modelVersion: z.string(), computationStatus: z.literal("computed"), calibrationStatus: z.literal("not_calibrated"), trainedGenerativeModel: z.literal(false), failedSampleCount: z.literal(0),
+  rng: z.string(), seed: z.string(), stream: z.string(), startDate: z.string(), endDate: z.string(), paths: z.number(), steps: z.number(), driftConvention: z.string(),
+  terminal: z.array(z.looseObject({ id: z.string(), terminalMean: randomLevel, terminalSampleVariance: randomSpread, meanStandardError: randomSpread, analyticMean: randomLevel, meanErrorFromDeclaredProcess: z.number(),
+    quantiles: z.array(z.object({ probability: z.number(), level: randomLevel, standardError: randomSpread })).length(5) })),
+  meanPath: z.array(z.array(randomLevel)).min(1), samplePaths: z.array(z.object({ pathIndex: z.number(), levels: z.array(z.array(randomLevel)) })) });
+// GF-M92 projects supplied claims. Nothing in it is an opinion of an actuary, and the amounts have no range.
+const claimsBalances = z.array(z.string().nullable()), claimsRatio = z.object({ numerator: z.string(), denominator: z.string() });
+const claimsTriangle = moneyContext.extend({ valuationDate: z.string(), basis: z.enum(["paid", "incurred"]), method: z.enum(["chain_ladder", "bornhuetter_ferguson"]), representation: z.string(),
+  accidentYears: z.array(z.number()), developmentMonths: z.array(z.number()), paidToDateMinor: claimsBalances, reportedToDateMinor: claimsBalances, aPrioriUltimateMinor: claimsBalances,
+  tail: z.unknown(), overrides: z.unknown(), recoveries: z.unknown() });
+const claimsYear = { accidentYear: z.number(), latestDevelopmentMonth: z.number().nullable(), aPrioriUltimateMinor: z.string().nullable() };
+const claimsReserves = moneyContext.extend({ model: z.literal("GF-M92"), modelVersion: z.string(), computationStatus: z.string(), valuationDate: z.string(), basis: z.string(), method: z.string(), representation: z.string(),
+  tail: z.unknown(), overrides: z.unknown(), recoveries: z.unknown(), intervalCoverage: z.literal("not_run"),
+  factors: z.array(z.looseObject({ fromMonth: z.number(), status: z.string(), pairedAccidentYears: z.array(z.number()) })),
+  cohorts: z.array(z.discriminatedUnion("status", [
+    z.looseObject({ ...claimsYear, status: z.literal("computed_provisional"), paidToDateMinor: z.string(), reportedToDateMinor: z.string(), ultimateMinor: z.string(), outstandingMinor: z.string(), ibnrMinor: z.string(), caseReserveMinor: z.string(),
+      developmentToUltimate: claimsRatio, rawUltimateMinor: claimsRatio }),
+    z.looseObject({ ...claimsYear, status: z.enum(["unavailable_no_observed_maturity", "unavailable_incremental_gap", "unavailable_paid_or_reported_balance", "unavailable_tail_assumption", "unavailable_development_factor", "unavailable_prior_or_bf_cdf_below_one"]),
+      paidToDateMinor: z.string().nullable(), reportedToDateMinor: z.string().nullable(), ultimateMinor: z.null(), outstandingMinor: z.null(), ibnrMinor: z.null() })])),
+  totals: z.object({ ultimateMinor: z.string(), paidToDateMinor: z.string(), reportedToDateMinor: z.string(), outstandingMinor: z.string(), ibnrMinor: z.string(), caseReserveMinor: z.string(), bridgeResidualMinor: z.literal("0") }).nullable(),
+  cohortsBehindValuationDate: z.array(z.unknown()), factorsFromOneYear: z.array(z.number()) });
+// GF-M63 compares two supplied contract prices. An old price is used and marked, as the owner decided, and a result is no forecast.
+const pricedLegs = <T extends z.ZodType>(leg: T) => z.looseObject({ near: leg, far: leg });
+const calendarRequest = z.looseObject({ contractType: z.string(), currency: z.string(), valuationDate: z.string(), maxPriceAgeDays: z.number(), priceDates: pricedLegs(z.string()),
+  near: z.looseObject({ quantity: z.number() }), far: z.looseObject({ quantity: z.number() }) });
+const calendarResult = z.looseObject({ model: z.literal("GF-M63"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), contractType: z.string(), currency: z.string(),
+  contracts: pricedLegs(z.number()), warnings: z.array(z.string()), varianceOrder: z.looseObject({ status: z.string() }),
+  priceFreshness: z.looseObject({ status: z.string(), maxPriceAgeDays: z.number(), legs: pricedLegs(z.looseObject({ status: z.string(), priceDate: z.string(), ageDays: z.number() })) }) });
+// GF-M62 follows money through three supplied currency quotes. It sends no order, and a gain that rounded prices could explain is no gain.
+const exactNumber = z.looseObject({ exact: z.object({ numerator: z.string(), denominator: z.string() }) });
+const roundTripRequest = z.looseObject({ startCurrency: z.string(), minNetBps: z.string(), quotes: z.array(z.looseObject({ id: z.string() })) });
+const roundTrips = z.looseObject({ model: z.literal("GF-M62"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), executionStatus: z.string(), startCurrency: z.string(),
+  cycles: z.array(z.looseObject({ path: z.array(z.string()).length(4), status: z.enum(["opportunity", "no_opportunity", "rejected_stale_quote", "rejected_within_rounding"]),
+    legs: z.array(z.looseObject({ quoteId: z.string() })).length(3), staleQuoteIds: z.array(z.string()), netBps: exactNumber, leastFavourableNetBps: exactNumber })).min(1),
+  opportunityCount: z.number(), staleRejectionCount: z.number(), roundingRejectionCount: z.number() });
 // GF-M69 screens supplied companies by value and by movement. Neither screen says what a company will earn.
 const companyScreenRequest = z.looseObject({ asOf: z.string(), currency: z.string(), securities: z.array(z.looseObject({ id: z.string(), filings: z.array(z.looseObject({ publishedOn: z.string(), periodEnd: z.string() })) })) });
 const screenSummary = z.looseObject({ eligible: z.number(), wanted: z.number(), selected: z.number(), excluded: z.number() });
@@ -171,6 +240,16 @@ const vendorRiskRequest = z.looseObject({ asOf: z.string(), currency: z.string()
   vendors: z.array(z.looseObject({ id: z.string(), approvalStatus: z.string() })), incidentCoverage: z.array(z.looseObject({ vendorId: z.string() })) });
 const exactShare = z.strictObject({ numerator: z.string().regex(/^[0-9]+$/), denominator: z.string().regex(/^[1-9][0-9]*$/) });
 const atMost = (a: z.infer<typeof exactShare>, b: z.infer<typeof exactShare>) => BigInt(a.numerator) * BigInt(b.denominator) <= BigInt(b.numerator) * BigInt(a.denominator);
+// GF-M18 puts the supplied scores of reviewers together. It judges no topic itself, and a topic without evidence stays open.
+const topicAxis = z.enum(["financial", "impact"]), topicText = z.object({ id: z.string(), version: z.string() });
+const topicRequest = z.looseObject({ taxonomy: z.looseObject({ ...topicText.shape, topics: z.array(z.object({ id: z.string(), industries: z.array(z.string()) })) }),
+  framework: z.looseObject({ ...topicText.shape, combination: z.string(), scaleMax: z.number(), materialityThreshold: z.number(), weights: z.unknown() }), boundary: z.looseObject({ industry: z.string() }),
+  evidence: z.array(z.looseObject({ id: z.string(), topic: z.string(), axis: topicAxis })) });
+const topicSide = z.looseObject({ status: z.enum(["assessed", "awaiting_review", "insufficient_evidence"]), material: z.boolean().nullable(), evidenceIds: z.array(z.string()) });
+const topicResult = z.looseObject({ model: z.literal("GF-M18"), modelVersion: z.string(), computationStatus: z.literal("computed"), certification: z.literal("not_established"), taxonomy: z.unknown(), framework: z.unknown(), boundary: z.unknown(),
+  applicableTopics: z.array(z.string()), excludedEvidence: z.array(z.looseObject({ evidenceId: z.string() })),
+  topics: z.array(z.object({ topic: z.string(), financial: topicSide, impact: topicSide, material: z.boolean().nullable(), determination: z.string() })),
+  compositeScore: z.looseObject({ scores: z.record(z.string(), exactShare), ranks: z.record(z.string(), z.number()) }).nullable() });
 const vendorRisk = z.looseObject({ model: z.literal("GF-M09"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), asOf: z.string(), currency: z.string(), minorDigits: z.number(), ruleVersion: z.string(),
   assuranceStatements: z.string().startsWith("none_generated"), excludedNotApprovedVendors: z.array(z.string()), reviewQueue: z.array(z.string()), materialChangeCases: z.array(z.looseObject({ vendorId: z.string() })),
   vendors: z.array(z.looseObject({ vendorId: z.string(), actions: z.array(z.string()), caseOpened: z.boolean(), incidentCoverage: z.looseObject({ status: z.string() }),
@@ -273,7 +352,7 @@ const idsOf = (rows: unknown, key: string) => z.array(z.looseObject({ [key]: z.s
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
-  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
+  "infrastructure-1_0_0": "project", "renewable-1_1_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
 
 /** The outcome of a producer's output. It throws when the output is of another version, money or input. */
 export function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
@@ -300,6 +379,174 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if (observed.feasibility === "infeasible_ownership_above_one") {
       return { status: "blocked", reason: observed.feasibility } as const;
     }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "credit-memo-facts-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const { groundingPayload, ...result } = memoFacts.parse(output), request = memoRequest.parse(input), facts = new Map(groundingPayload.facts.map(row => [row.id, row]));
+    const limits = groundingPayload.facts.slice(groundingPayload.facts.length - request.covenants.length), inside = new Set(request.documents.filter(({ period }) => isDeepStrictEqual(period, request.reportingPeriod)).map(({ id }) => id));
+    if (result.modelVersion !== tag || result.currency !== request.currency || result.minorDigits !== request.minorDigits || facts.size !== groundingPayload.facts.length
+        || !isDeepStrictEqual(groundingPayload.period, request.reportingPeriod) || !isDeepStrictEqual(result.suppliedCovenantDefinitions, request.covenants)
+        || !isDeepStrictEqual(result.covenants.map(({ id }) => id), request.covenants.map(({ id }) => id)) || !isDeepStrictEqual(result.identities.map(({ id }) => id), request.identities.map(({ id }) => id))
+        // Every supplied limit is a fact of its own, as a requirement and with its exact value.
+        || limits.some((row, index) => { const { id, threshold } = request.covenants[index]!; return row.id !== `covenant-${id}-limit` || row.basis !== "requirement" || row.value !== (threshold.includes(".") ? threshold.replace(/\.?0+$/, "") : threshold).replace(/^-0$/, "0"); })
+        // A broken covenant may not be called passed: a limit of at most x is broken above x, and one of at least x below it.
+        || result.covenants.some(({ status, headroom }) => (status === "undetermined") !== (headroom === undefined) || (headroom !== undefined && (status === "breached") !== headroom.numerator.startsWith("-")))
+        // A document of another period may not give a figure.
+        || request.documents.some(({ id, lines }) => inside.has(id) ? lines.some(({ metric }) => !facts.has(`${id}-${metric}`)) : !facts.has(`excluded-${id}`) || lines.some(({ metric }) => facts.has(`${id}-${metric}`)))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.reconciliationStatus === "unavailable") return { status: "inconclusive", reason: "accounts_cannot_be_reconciled" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "l2-replay-exact-clock-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = bookSignals.parse(output), sent = bookRequest.parse(input), end = BigInt(sent.dataCoverageEndNs), horizon = BigInt(sent.labelHorizonNs);
+    if (result.modelVersion !== tag || result.venueId !== sent.venueId || result.clockSource !== sent.clockSource || result.dataCoverageEndNs !== sent.dataCoverageEndNs || !isDeepStrictEqual(result.input, input)
+        || !isDeepStrictEqual(result.signalByDelay.map(row => row.observationDelayNs), sent.observationDelaysNs)
+        || result.signalByDelay.some(({ samples, emittedCount, labelledCount, meanSquaredError }) => !isDeepStrictEqual(samples.map(row => row.sampleTimeNs), sent.sampleTimesNs)
+          || emittedCount !== samples.filter(row => row.status === "emitted").length || labelledCount !== samples.filter(row => row.label).length || (labelledCount === 0) !== (meanSquaredError === null)
+          // What happened after the end of the records is not known, so it may not count as no change.
+          || samples.some(row => row.label && BigInt(row.sampleTimeNs) + horizon > end))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.signalByDelay.every(row => row.emittedCount === 0)) return { status: "inconclusive", reason: "no_sample_has_a_reliable_book" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "esg-materiality-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = topicResult.parse(output), request = topicRequest.parse(input), { taxonomy, framework, boundary } = request;
+    const applicable = taxonomy.topics.filter(({ industries }) => industries.includes("*") || industries.includes(boundary.industry)).map(({ id }) => id).sort();
+    const leftOut = new Set(result.excludedEvidence.map(({ evidenceId }) => evidenceId)), supplied = new Map(request.evidence.map(row => [row.id, row]));
+    const { id, version, combination, scaleMax, materialityThreshold } = framework, composite = result.compositeScore;
+    const scores = composite ? Object.entries(composite.scores) : [];
+    if (result.modelVersion !== tag || !isDeepStrictEqual(result.taxonomy, { id: taxonomy.id, version: taxonomy.version }) || !isDeepStrictEqual(result.boundary, boundary)
+        || !isDeepStrictEqual(result.framework, { id, version, combination, scaleMax, materialityThreshold })
+        || !isDeepStrictEqual([...result.applicableTopics].sort(), applicable) || !isDeepStrictEqual(result.topics.map(({ topic }) => topic).sort(), applicable)
+        || result.topics.some(({ topic, material, determination, ...sides }) =>
+          // What is not known may not be called unimportant.
+          determination !== (material === null ? "undetermined" : material ? "material" : "not_material")
+          || (["financial", "impact"] as const).some(axis => (sides[axis].material === null) !== (sides[axis].status !== "assessed")
+            || sides[axis].evidenceIds.some(source => leftOut.has(source) || supplied.get(source)?.topic !== topic || supplied.get(source)?.axis !== axis)))
+        || (composite === null) !== (framework.weights === null)
+        // Equal scores share a place, whatever the names are.
+        || (composite && !isDeepStrictEqual(composite.ranks, Object.fromEntries(scores.map(([topic, score]) => [topic, 1 + scores.filter(([, other]) => !atMost(other, score)).length]))))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (result.topics.every(({ determination }) => determination === "undetermined")) return { status: "inconclusive", reason: "no_topic_could_be_judged" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "regulatory-change-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = ruleChanges.parse(output), { current, predecessor, obligationCatalogue, emittedEventKeys, ...request } = ruleRequest.parse(input);
+    const after = new Map(current.passages.map(({ id, text }) => [id, text])), before = new Map(predecessor?.passages.map(({ id, text }) => [id, text]));
+    const { publicationDate, adoptionDate, effectiveDate } = current, returned = new Set(result.events.map(({ eventKey }) => eventKey));
+    const days = effectiveDate && (Date.parse(effectiveDate) - Date.parse(request.asOfDate)) / 86_400_000;
+    if (result.modelVersion !== tag || result.sourceId !== request.sourceId || result.jurisdiction !== request.jurisdiction || result.documentVersion !== current.documentVersion
+        || result.status !== current.status || !isDeepStrictEqual(result.dates, { publicationDate, adoptionDate, effectiveDate }) || result.daysUntilEffective !== days
+        || result.comparison !== (predecessor ? "predecessor_compared" : "initial_capture") || result.obligationCatalogueVersion !== obligationCatalogue.version
+        // A change is reported once, and with the words of the two documents.
+        || returned.size !== result.events.length || emittedEventKeys.some(key => returned.has(key)) || result.suppressedDuplicateEventKeys.some(key => !emittedEventKeys.includes(key))
+        || result.events.some(({ kind, passageId, previousPassageId, beforeText, afterText }) => passageId !== undefined && (kind === "passage_renumbered"
+          ? !after.has(passageId) || after.get(passageId) !== before.get(previousPassageId ?? "")
+          : afterText !== after.get(passageId) || beforeText !== before.get(passageId) || afterText === beforeText))
+        // A task is about a returned change, and goes to the owner that the list names.
+        || result.reviewTasks.some(({ eventKey, obligationId, policyId, assignee }) => !returned.has(eventKey)
+          || (obligationId !== undefined && !obligationCatalogue.entries.some(entry => entry.obligationId === obligationId && entry.policyId === policyId && entry.policyOwner === assignee)))
+        || result.passagesWithoutObligation.some(id => !after.has(id)) || result.obligationsWithoutPassage.some(({ passageId }) => after.has(passageId) || before.has(passageId))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "monte-carlo-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = randomPaths.parse(output), request = randomPathRequest.parse(input), { states, steps, stepDays, paths, samplePaths, driftConvention } = request;
+    const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b)), years = steps * stepDays / 365;
+    const start = states.map(({ initialLevel }) => initialLevel), enough = paths >= 256;
+    if (result.modelVersion !== tag || (["rng", "seed", "stream", "startDate", "paths", "steps", "driftConvention"] as const).some(name => result[name] !== request[name])
+        || Date.parse(result.endDate) - Date.parse(request.startDate) !== steps * stepDays * 86_400_000
+        || !isDeepStrictEqual(result.terminal.map(({ id }) => id), states.map(({ id }) => id))
+        || result.meanPath.length !== steps || result.meanPath.some(row => row.length !== states.length) || result.samplePaths.length !== samplePaths
+        || result.samplePaths.some(({ pathIndex, levels }, place) => pathIndex !== place || levels.length !== steps + 1 || levels.some(row => row.length !== states.length) || !isDeepStrictEqual(levels[0], start))
+        || result.terminal.some((row, place) => {
+          const { initialLevel, annualDriftPpm, annualVolatilityPpm } = states[place]!, variance = (annualVolatilityPpm / 1e6) ** 2;
+          // The expected level of the declared process, from the formula.
+          const expected = initialLevel * Math.exp((annualDriftPpm / 1e6 + (driftConvention === "log_return_mean" ? variance / 2 : 0)) * years);
+          return !close(row.analyticMean, expected) || !close(row.terminalMean, row.analyticMean + row.meanErrorFromDeclaredProcess) || !close(row.terminalMean, result.meanPath.at(-1)![place]!)
+            || (row.terminalSampleVariance === null) !== (paths === 1) || (row.meanStandardError === null) !== (paths === 1)
+            || row.quantiles.some(({ level, standardError }, k) => (standardError === null) === enough || (k > 0 && level < row.quantiles[k - 1]!.level));
+        })) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "reserving-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = claimsReserves.parse(output), request = claimsTriangle.parse(input), { cohorts, factors, totals } = result, { accidentYears: years, developmentMonths: ages } = request;
+    const done = cohorts.flatMap(row => row.status === "computed_provisional" ? [row] : []), complete = done.length === years.length;
+    const sum = (name: "ultimateMinor" | "paidToDateMinor" | "reportedToDateMinor" | "outstandingMinor" | "ibnrMinor" | "caseReserveMinor") => String(done.reduce((total, row) => total + BigInt(row[name]), 0n));
+    const full = Number(request.valuationDate.slice(0, 4)) - (request.valuationDate.endsWith("-12-31") ? 0 : 1);
+    // A year is behind when its newest cell that was due is missing.
+    const behind = cohorts.flatMap(({ accidentYear, latestDevelopmentMonth }) => {
+      const dueDevelopmentMonth = ages.filter(age => accidentYear + age / 12 - 1 <= full).at(-1);
+      return dueDevelopmentMonth && (latestDevelopmentMonth ?? 0) < dueDevelopmentMonth ? [{ accidentYear, latestDevelopmentMonth, dueDevelopmentMonth }] : [];
+    });
+    if (result.modelVersion !== tag || (["currency", "minorDigits", "valuationDate", "basis", "method", "representation", "tail", "overrides", "recoveries"] as const).some(name => !isDeepStrictEqual(result[name], request[name]))
+        || !isDeepStrictEqual(cohorts.map(({ accidentYear }) => accidentYear), years) || !isDeepStrictEqual(factors.map(({ fromMonth }) => fromMonth), ages.slice(0, -1))
+        || result.computationStatus !== (complete ? "computed_provisional" : done.length ? "computed_partial" : "unavailable") || (totals !== null) !== complete
+        || (["paidToDateMinor", "reportedToDateMinor", "aPrioriUltimateMinor"] as const).some(name => !isDeepStrictEqual(cohorts.map(row => row[name]), request[name]))
+        || !isDeepStrictEqual(result.cohortsBehindValuationDate, behind)
+        || !isDeepStrictEqual(result.factorsFromOneYear, factors.filter(({ status, pairedAccidentYears }) => status === "observed" && pairedAccidentYears.length === 1).map(({ fromMonth }) => fromMonth))
+        || done.some(row => {
+          const paid = BigInt(row.paidToDateMinor), reported = BigInt(row.reportedToDateMinor), ultimate = BigInt(row.ultimateMinor), latest = request.basis === "paid" ? paid : reported;
+          const [top, bottom] = [BigInt(row.rawUltimateMinor.numerator), BigInt(row.rawUltimateMinor.denominator)], [up, down] = [BigInt(row.developmentToUltimate.numerator), BigInt(row.developmentToUltimate.denominator)];
+          const away = 2n * (top - ultimate * bottom);
+          return (request.method === "chain_ladder" ? top * down !== latest * up * bottom : top * up !== (latest * up + BigInt(row.aPrioriUltimateMinor!) * (up - down)) * bottom)
+            || away > bottom || away < -bottom || BigInt(row.outstandingMinor) !== ultimate - paid || BigInt(row.ibnrMinor) !== ultimate - reported || BigInt(row.caseReserveMinor) !== reported - paid;
+        })
+        || (totals && (["ultimateMinor", "paidToDateMinor", "reportedToDateMinor", "outstandingMinor", "ibnrMinor", "caseReserveMinor"] as const).some(name => totals[name] !== sum(name)))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (!complete) return { status: "inconclusive", reason: "an_accident_year_has_no_result" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "calendar-spread-1_3_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = calendarResult.parse(output), request = calendarRequest.parse(input), { priceFreshness } = result;
+    const ages = (["near", "far"] as const).map(leg => ({ ...priceFreshness.legs[leg], sent: request.priceDates[leg] }));
+    const stale = ages.some(({ ageDays }) => ageDays > request.maxPriceAgeDays);
+    if (result.modelVersion !== tag || result.contractType !== request.contractType || result.currency !== request.currency || priceFreshness.maxPriceAgeDays !== request.maxPriceAgeDays
+        || result.contracts.near !== request.near.quantity || result.contracts.far !== request.far.quantity || (result.varianceOrder.status === "not_applicable") !== (request.contractType === "futures")
+        || ages.some(({ status, priceDate, ageDays, sent }) => priceDate !== sent || ageDays !== (Date.parse(request.valuationDate) - Date.parse(sent)) / 86_400_000 || ageDays < 0
+          || (status === "stale") !== (ageDays > request.maxPriceAgeDays))
+        || (priceFreshness.status === "stale") !== stale || result.warnings.includes("stale_source_observation") !== stale) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "fx-triangular-cycle-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const { cycles, ...result } = roundTrips.parse(output), request = roundTripRequest.parse(input);
+    const ids = new Set(request.quotes.map(({ id }) => id)), count = (status: string) => cycles.filter(cycle => cycle.status === status).length;
+    const [whole, decimals = ""] = request.minNetBps.split("."), scale = 10n ** BigInt(decimals.length), minimum = BigInt(whole! + decimals);
+    const above = ({ exact }: z.infer<typeof exactNumber>) => BigInt(exact.numerator) * scale > minimum * BigInt(exact.denominator);
+    if (result.modelVersion !== tag || result.executionStatus !== "simulated_only" || result.startCurrency !== request.startCurrency || new Set(cycles.map(({ path }) => path.join())).size !== cycles.length
+        || result.opportunityCount !== count("opportunity") || result.staleRejectionCount !== count("rejected_stale_quote") || result.roundingRejectionCount !== count("rejected_within_rounding")
+        || cycles.some(({ path, legs, status, staleQuoteIds, netBps, leastFavourableNetBps }) => path[0] !== request.startCurrency || path[3] !== request.startCurrency || legs.some(({ quoteId }) => !ids.has(quoteId))
+          // An old quote is named first. A gain counts only if the worst prices behind the rounded ones still give it.
+          || (status === "rejected_stale_quote") !== (staleQuoteIds.length > 0) || (status === "opportunity" && !above(leastFavourableNetBps))
+          || (status === "rejected_within_rounding" && (!above(netBps) || above(leastFavourableNetBps))))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (count("rejected_stale_quote") === cycles.length) return { status: "inconclusive", reason: "every_round_trip_has_an_old_price" } as const;
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "merger-arbitrage-spread-1_0_0" || versionId === "avellaneda-stoikov-replay-1_0_0") {
@@ -685,6 +932,18 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if ("code" in summary) return { status: "blocked", reason: summary.code } as const;
     return summary.computationStatus === "computed_observed" ? { status: "passed", reason: "valuation_output_recorded" } as const
       : { status: "inconclusive", reason: summary.computationStatus } as const;
+  }
+  if (versionId === "mbo-1_1_0") {
+    const result = buyoutResult.parse(output), sent = buyoutRequest.parse(input), debt = sent.transaction.debt, exit = debt.periods[sent.transaction.exitPeriodCount - 1]!.endExclusive;
+    const awards = [...sent.vestingSchedule].sort((a, b) => a.vestDate < b.vestDate ? -1 : 1).map(row => ({ ...row, vestedAtExit: row.vestDate <= exit }));
+    if (result.modelVersion !== tag || result.currency !== debt.currency || result.minorDigits !== debt.minorDigits || result.vestingAsOfDate !== exit || !isDeepStrictEqual(result.vestingSchedule, awards)
+        || result.vestedPpm !== awards.reduce((sum, row) => sum + (row.vestedAtExit ? row.awardPpm : 0), 0) || result.incentivePoolPpm !== sent.incentivePoolPpm || result.incentiveHurdleMinor !== sent.incentiveHurdleMinor
+        // The payouts are the whole of what the buyout leaves for its owners. Without an exit there are none.
+        || (result.computationStatus === "computed") !== (result.stakeholderPayouts !== null)
+        || (result.stakeholderPayouts && Object.values(result.stakeholderPayouts).reduce((sum, value) => sum + BigInt(value), 0n) !== BigInt(result.lbo.equityProceedsMinor ?? "-1"))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return result.computationStatus === "computed" ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "blocked", reason: result.computationStatus } as const;
   }
   const expected = moneyContext.parse(moneyInputs[versionId] ? input[moneyInputs[versionId]] : input);
   if (versionId === "startup-1_0_0") {

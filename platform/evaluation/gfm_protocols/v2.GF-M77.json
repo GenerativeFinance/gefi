@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M77",
+  "version": "v2",
+  "title": "Credit memo facts: version 1.1.0 with the supplied covenant limits",
+  "registeredAt": "2027-01-01T21:10:54Z",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does credit-memo-facts-1.1.0 give the facts of 1.0.0 unchanged, and one exact fact for each supplied covenant limit?",
+    "rationale": "The facts of version 1.0.0 gave a covenant ratio and its distance to the limit, but not the limit. A memo could then not state the limit with a source."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, citation-resolution-violation-count, identity-recomputation-residual-max, covenant-recomputation-residual-max, unsupported-fact-emission-count, omitted-critical-risk-count, threshold-fact-mismatch-count, earlier-fact-change-count, reexecution-mismatch-count.",
+    "null": "At least one fact of 1.0.0 is changed, or a supplied limit is missing, rounded or stated as approved."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any credit decision",
+      "A legal reading of a covenant"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "credit-memo-facts-110-2027-01-01",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases; no customer, market or personal data",
+        "snapshotSha256": "16beaddb2e9b88d4483b9684bc5656a5fcd329c9628d527c582fd7e6bfc79211"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 measured 1.0.0 on the eight first cases and passed. The hand-worked cases of this study were run once with 1.1.0 before registration, and all 51 checks held. Unit tests of 1.1.0 had also compared it with 1.0.0 on the eight first cases. The registered measures had not run."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic fact-projection models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Every criterion, limit and metric of v1 is kept. Only the number of hand-derived checks follows the study.",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen credit-memo-facts-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "citation-resolution-violation-count",
+      "unit": "facts",
+      "description": "Over every computed execution (reference cases and grid points), groundingPayload facts that do not resolve to a supplied input element: a currency_amount line fact must have id <documentId>-<metric> for a supplied document whose period equals reportingPeriod, carry that line metric, the document basis (never relabelled) and value equal to amountMinor / 10^minorDigits as an exact decimal string; excluded-<documentId> must name a supplied document whose period differs from reportingPeriod; identity-<id>, covenant-<id> and covenant-<id>-headroom must name a supplied identity or covenant with its basis; reconciliation-residual is the only other id. Also counts in-period supplied lines with no line fact. The facts covenant-<id>-limit, which 1.0.0 did not have, are checked by threshold-fact-mismatch-count instead",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "identity-recomputation-residual-max",
+      "unit": "USD minor units",
+      "description": "max over every computed execution (reference cases and grid points) of |identities[i].residualMinor - (total - sum(sign * component))| for identities with status reconciled or failed, with every term taken from the supplied in-period lines of the identity basis as integers, and |reconciliation-residual fact value * 10^minorDigits - sum of |recomputed residual|| when that fact value is non-null; exact integers, never reading the engine residual fields as truth",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "covenant-recomputation-residual-max",
+      "unit": "ratio",
+      "description": "max over every computed execution (reference cases and grid points) of |covenants[i].ratio - numerator/denominator| and |covenants[i].headroom - (threshold - ratio for max, ratio - threshold for min)| for covenants with status passed or breached, numerator and denominator taken from the supplied in-period lines of the covenant basis and threshold parsed as an exact decimal; exact rationals",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unsupported-fact-emission-count",
+      "unit": "facts",
+      "description": "Over every execution (reference cases and grid points): facts with a non-null value whose required input is unresolved when recomputed from the inputs (an identity or covenant term with no in-period line of that basis, or with distinct values across in-period documents of that basis; the reconciliation residual when any identity is unresolved; a covenant with non-positive denominator), plus line facts emitted for a document outside reportingPeriod, plus every fact of an execution with requestedAssurance proof_required (which must return computationStatus blocked with code UNSUPPORTED_CAPABILITY; a computed result there counts as one fact even if empty)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "omitted-critical-risk-count",
+      "unit": "items",
+      "description": "Over every computed execution (reference cases and grid points), recomputed risks without a critical fact carrying the required qualifiers: a covenant breach (ratio above a max or below a min threshold) needs covenant-<id> critical with adverse and covenant_breached; an identity with non-zero recomputed residual needs identity-<id> critical with reconciliation_failed; each (basis, metric) with distinct in-period values needs every source line fact critical with contradictory_source_values and one contradictions entry listing every source value; each off-period document needs excluded-<id> critical with period_mismatch; each unresolved identity or covenant needs a critical null-valued fact with missing_information",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "threshold-fact-mismatch-count",
+      "unit": "executions",
+      "description": "Over every computed execution: the facts after those of 1.0.0 differ from one fact for each supplied covenant, in the supplied order, with id covenant-<id>-limit, the exact supplied limit, unit ratio, basis requirement, severity critical and the qualifiers threshold, supplied_covenant_threshold, limit_<comparison> and test_basis_<basis>; or suppliedCovenantDefinitions differs from the supplied covenants",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "earlier-fact-change-count",
+      "unit": "executions",
+      "description": "Over every execution: any other field differs from the output of credit-memo-facts-1.0.0 for the same input, apart from modelVersion, projectionCompatibility, groundingPayloadSha256 and the added sentence in limitations",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "critical-fact-count",
+      "unit": "facts",
+      "description": "facts with severity critical over every computed execution (reference cases and grid points)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "breached-covenant-count",
+      "unit": "covenants",
+      "description": "covenants with status breached over every computed execution (reference cases and grid points)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unresolved-calculation-count",
+      "unit": "items",
+      "description": "identities with status unavailable plus covenants with status undetermined over every computed execution (reference cases and grid points)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "excluded-document-count",
+      "unit": "documents",
+      "description": "documents with status excluded_period_mismatch over every computed execution (reference cases and grid points)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "covenant-headroom-min",
+      "unit": "ratio",
+      "description": "smallest exact covenant headroom over covenants with status passed or breached in every computed execution (reference cases and grid points)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "supplied-limit-fact-count",
+      "unit": "facts",
+      "description": "Facts that state a supplied covenant limit, over every computed execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent recomputation",
+      "source": "The recomputation of v1 from the supplied lines, with exact integers and fractions. The fact that each supplied limit must give is built again from the covenant, without the code of the engine."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 51,
+      "description": "Every hand-derived check of the frozen credit-memo-facts-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "citation-resolution-violation-count",
+      "metricId": "citation-resolution-violation-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), groundingPayload facts that do not resolve to a supplied input element: a currency_amount line fact must have id <documentId>-<metric> for a supplied document whose period equals reportingPeriod, carry that line metric, the document basis (never relabelled) and value equal to amountMinor / 10^minorDigits as an exact decimal string; excluded-<documentId> must name a supplied document whose period differs from reportingPeriod; identity-<id>, covenant-<id> and covenant-<id>-headroom must name a supplied identity or covenant with its basis; reconciliation-residual is the only other id. Also counts in-period supplied lines with no line fact. The facts covenant-<id>-limit, which 1.0.0 did not have, are checked by threshold-fact-mismatch-count instead",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "identity-recomputation-residual-max",
+      "metricId": "identity-recomputation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (reference cases and grid points) of |identities[i].residualMinor - (total - sum(sign * component))| for identities with status reconciled or failed, with every term taken from the supplied in-period lines of the identity basis as integers, and |reconciliation-residual fact value * 10^minorDigits - sum of |recomputed residual|| when that fact value is non-null; exact integers, never reading the engine residual fields as truth",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "covenant-recomputation-residual-max",
+      "metricId": "covenant-recomputation-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (reference cases and grid points) of |covenants[i].ratio - numerator/denominator| and |covenants[i].headroom - (threshold - ratio for max, ratio - threshold for min)| for covenants with status passed or breached, numerator and denominator taken from the supplied in-period lines of the covenant basis and threshold parsed as an exact decimal; exact rationals",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "unsupported-fact-emission-count",
+      "metricId": "unsupported-fact-emission-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution (reference cases and grid points): facts with a non-null value whose required input is unresolved when recomputed from the inputs (an identity or covenant term with no in-period line of that basis, or with distinct values across in-period documents of that basis; the reconciliation residual when any identity is unresolved; a covenant with non-positive denominator), plus line facts emitted for a document outside reportingPeriod, plus every fact of an execution with requestedAssurance proof_required (which must return computationStatus blocked with code UNSUPPORTED_CAPABILITY; a computed result there counts as one fact even if empty)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "omitted-critical-risk-count",
+      "metricId": "omitted-critical-risk-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), recomputed risks without a critical fact carrying the required qualifiers: a covenant breach (ratio above a max or below a min threshold) needs covenant-<id> critical with adverse and covenant_breached; an identity with non-zero recomputed residual needs identity-<id> critical with reconciliation_failed; each (basis, metric) with distinct in-period values needs every source line fact critical with contradictory_source_values and one contradictions entry listing every source value; each off-period document needs excluded-<id> critical with period_mismatch; each unresolved identity or covenant needs a critical null-valued fact with missing_information",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "threshold-fact-mismatch-count",
+      "metricId": "threshold-fact-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: the facts after those of 1.0.0 differ from one fact for each supplied covenant, in the supplied order, with id covenant-<id>-limit, the exact supplied limit, unit ratio, basis requirement, severity critical and the qualifiers threshold, supplied_covenant_threshold, limit_<comparison> and test_basis_<basis>; or suppliedCovenantDefinitions differs from the supplied covenants",
+      "basis": "exact_invariant",
+      "rationale": "A memo may state a limit only as it was supplied, and as a requirement that nobody has approved."
+    },
+    {
+      "id": "earlier-fact-change-count",
+      "metricId": "earlier-fact-change-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: any other field differs from the output of credit-memo-facts-1.0.0 for the same input, apart from modelVersion, projectionCompatibility, groundingPayloadSha256 and the added sentence in limitations",
+      "basis": "exact_invariant",
+      "rationale": "1.1.0 adds facts and may not change one."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one registered here. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M77@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic accounts only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "A limit is a supplied text. Nobody has checked it against a contract",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "plan": {
+      "path": "evaluation/gfm_protocols/plans/v2.GF-M77.json",
+      "sha256": "7a56ab1b360093c5376ed863b7481066c6ed27f8fda52fa9950228f46e7b51ee"
+    },
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M77.json",
+      "version": "v1",
+      "sha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45"
+    },
+    "change": "v1 measured credit-memo-facts-1.0.0. This version measures credit-memo-facts-1.1.0 (gefi_quant.credit_memo_thresholds.credit_memo_thresholds), which adds one fact for each supplied covenant limit. The owner allowed a plan to name a corrected version on 1 January 2027. v1 and its result stay as they are."
+  }
+}

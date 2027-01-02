@@ -1,0 +1,380 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M85",
+  "version": "v2",
+  "title": "Exposure of a wallet: version 1.1.0, which names every finding that a rule hides",
+  "registeredAt": "2027-01-01T22:37:59Z",
+  "registeredBy": "Session 03 (s03)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does wallet-risk-1.1.0 keep the amounts of the first version, name every labelled address that one of its four rules hides, and ask for a review whenever a question is open?",
+    "rationale": "Version 1.0.0 answered that no review is required although a label that was one day too old, a small transfer, a transfer that was not final or a weak cluster link led to a sanctioned address. It gave the same answer without any label."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, exposure-reconciliation-residual-max, evidence-path-violation-count, bridge-traversal-count, constructed-label-precision, constructed-label-recall, graph-cutoff-reproducibility-mismatch-count, address-compatibility-mismatch-count, open-point-mismatch-count, review-reason-mismatch-count, first-version-mismatch-count, list-order-change-count, reexecution-mismatch-count.",
+    "null": "At least one hidden address is not named, or one is named without a reason, a review is missing or has no reason, or an amount differs from the first version."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "A statement that a wallet is clean or sanctioned",
+      "A statement about the identity or intent of a person",
+      "A decision about a real customer or transfer without the review of a person"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "wallet-risk-110-2027-01-01",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases with constructed (not real-world) attribution labels; no customer, market, on-chain or personal data",
+        "snapshotSha256": "747345f3dd17775af76dff4e2fa69180490c6ce6973ab67939acf8552d871b74"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 measured 1.0.0 on its ten cases and passed. All 26 cases were run once with 1.1.0 before this registration, and all 106 checks held. The sixteen newer cases and their results are public since 29 December 2026. The registered measures had not run with 1.1.0."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid; the constructed label truth sets and address expectations below are declared ground truth for these synthetic cases only",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Every criterion, limit and metric of v1 is kept. Only the number of hand-derived checks follows the study.",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen wallet-risk-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "exposure-reconciliation-residual-max",
+      "unit": "token base units",
+      "description": "max over computed executions of |recomputed eligible inbound to subject - finalizedInboundBaseUnits|, |finalizedInbound - attributed - unattributed|, |recomputed dust-excluded inbound - dustExcludedBaseUnits| and |recomputed inbound from addresses targeted by constructed-truth labels (address targets and cluster members), regardless of transfer kind - attributedCounterpartyBaseUnits|, using the eligibilityRule",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "evidence-path-violation-count",
+      "unit": "evidence paths",
+      "description": "evidence sources over every computed execution whose evidencePath contains an ineligible transfer (reorg, unfinalized, out of range, dust), is not a contiguous simple path between subject and counterparty in the stated direction, is not time ordered (non-decreasing block along the flow), has length != minimumHops or > maxHops, or whose evidencePathUpperBoundBaseUnits != min amount on the path",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "bridge-traversal-count",
+      "unit": "evidence paths",
+      "description": "inbound evidence paths containing a bridge_in transfer or outbound evidence paths containing a bridge_out transfer: cross-chain boundaries must be reported, not traced",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "constructed-label-precision",
+      "unit": "ratio",
+      "description": "pooled over computed executions with a declared truth set: |applied label ids (labelDecisions status applied) intersect truth| / |applied|. Ground truth is constructed for these synthetic cases, so 1 is an exact invariant of the documented rules, not real-world precision",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "constructed-label-recall",
+      "unit": "ratio",
+      "description": "pooled over the same executions: |applied intersect truth| / |truth|; constructed ground truth, not real-world recall",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "graph-cutoff-reproducibility-mismatch-count",
+      "unit": "variants",
+      "description": "cutoffReproducibilityVariants whose graphCutoff.includedTransferGraphSha256, graphCutoff.canonicalBlocksSha256, dimensions, reasonCodes or inboundReconciliation differ from the reference-graph execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "address-compatibility-mismatch-count",
+      "unit": "variants",
+      "description": "addressVariants whose errorCode/field or addressValidation differs from the declared expectation (BIP173/BIP350, Base58Check, EVM chain scope)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "open-point-mismatch-count",
+      "unit": "executions",
+      "description": "Over every computed execution: openPoints differs from the recomputed list. A hit is a category, a direction and an address with an applied label of that category that a path of transfers joins to the wallet, with the smallest number of transfers; a label of the wallet itself is a hit with 0. The four rules are: a label older than maxLabelAgeDays is left out, a transfer below dustThresholdBaseUnits is left out, a transfer with too few confirmations is left out, a cluster link below minClusterConfidencePpm is left out. With a rule lifted, an old label counts as observed on asOfDate, the smallest amount is 1 (0 if the threshold is 0), one confirmation is enough, or every confidence is enough. For each rule alone, in this order, and then for all four together, every hit is listed that does not exist or needs more transfers while the rules hold; with all four together only if no point of one rule names it with as few transfers. Within a rule the order is category, direction, address. The label is the one with the strongest basis, then the youngest, then the first id; for the wallet itself the first id",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "review-reason-mismatch-count",
+      "unit": "executions",
+      "description": "Over every computed execution: manualReviewReasons differs from the recomputed list, or manualReviewRequired differs from whether it has an entry. The reasons, in this order: applied_label if a hit exists, label_or_transfer_left_out if an open point exists, bridge_not_traced if a path of at most maxHops transfers ends at a bridge_in transfer on the inbound side or at a bridge_out transfer on the outbound side, no_label_applied if no label passes the rules",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "first-version-mismatch-count",
+      "unit": "executions",
+      "description": "Over every execution: without modelVersion, configurationSha256, openPoints, manualReviewRequired, manualReviewReasons and resultMeaning, the canonical JSON of the output differs from that of wallet-risk-1.0.0 for the same input with the four lists in the order of their ids, or one is refused with another code or field than the other",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-change-count",
+      "unit": "executions",
+      "description": "Over the grid points of rules: the output changes when transfers, labels, clusters and retractions are all reversed. configurationSha256 is left out of the comparison, because it names the input as it was sent",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "attribution-freshness-max-age",
+      "unit": "days",
+      "description": "max of asOfDate - observedOn, computed from input dates, over labels with status applied in reference-graph and every labelVariant execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "review-queue-volume",
+      "unit": "review items",
+      "description": "total reviewQueue entries over every computed execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "false-positive-review-volume",
+      "unit": "review items",
+      "description": "evidence sources (category x direction x counterparty) over every computed execution whose attribution.labelId is not in that execution's constructed truth set, i.e. review work created by a constructed-erroneous label (synthetic ground truth)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "uncertain-cluster-link-count",
+      "unit": "links",
+      "description": "total uncertainClusterLinks over every computed execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unresolved-bridge-boundary-count",
+      "unit": "boundaries",
+      "description": "total unresolvedBridgeBoundaries over the bridgeVariants executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reorg-exposure-sensitivity",
+      "unit": "token base units",
+      "description": "max over reorgOrphanedBlocks of |finalizedInboundBaseUnits(variant) - finalizedInboundBaseUnits(reference-graph)|",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "dust-exposure-sensitivity",
+      "unit": "token base units",
+      "description": "max minus min finalizedInboundBaseUnits across the dustThresholdBaseUnits grid",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "real-world-label-precision-recall",
+      "unit": "ratio",
+      "description": "precision/recall of risk labels against verified real-world outcomes",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "real-world-false-positive-review-rate",
+      "unit": "ratio",
+      "description": "share of manual-review items dismissed by reviewers on real cases",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "open-point-execution-count",
+      "unit": "executions",
+      "description": "Computed executions with at least one open point",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "newly-required-review-count",
+      "unit": "executions",
+      "description": "Computed executions in which manualReviewRequired is true and wallet-risk-1.0.0 answers false",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent recomputation",
+      "source": "The recomputation of v1 from the supplied transfers and labels. Open points, reasons for a review and the labels that count are worked out again from the input, by listing every path of transfers in time order, without the code of the engine."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 106,
+      "description": "Every hand-derived check of the frozen wallet-risk-110-2027-01-01 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "exposure-reconciliation-residual-max",
+      "metricId": "exposure-reconciliation-residual-max",
+      "unit": "token base units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |recomputed eligible inbound to subject - finalizedInboundBaseUnits|, |finalizedInbound - attributed - unattributed|, |recomputed dust-excluded inbound - dustExcludedBaseUnits| and |recomputed inbound from addresses targeted by constructed-truth labels (address targets and cluster members), regardless of transfer kind - attributedCounterpartyBaseUnits|, using the eligibilityRule",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "evidence-path-violation-count",
+      "metricId": "evidence-path-violation-count",
+      "unit": "evidence paths",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "evidence sources over every computed execution whose evidencePath contains an ineligible transfer (reorg, unfinalized, out of range, dust), is not a contiguous simple path between subject and counterparty in the stated direction, is not time ordered (non-decreasing block along the flow), has length != minimumHops or > maxHops, or whose evidencePathUpperBoundBaseUnits != min amount on the path",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "bridge-traversal-count",
+      "metricId": "bridge-traversal-count",
+      "unit": "evidence paths",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "inbound evidence paths containing a bridge_in transfer or outbound evidence paths containing a bridge_out transfer: cross-chain boundaries must be reported, not traced",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "constructed-label-precision",
+      "metricId": "constructed-label-precision",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "pooled over computed executions with a declared truth set: |applied label ids (labelDecisions status applied) intersect truth| / |applied|. Ground truth is constructed for these synthetic cases, so 1 is an exact invariant of the documented rules, not real-world precision",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "constructed-label-recall",
+      "metricId": "constructed-label-recall",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "pooled over the same executions: |applied intersect truth| / |truth|; constructed ground truth, not real-world recall",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "graph-cutoff-reproducibility-mismatch-count",
+      "metricId": "graph-cutoff-reproducibility-mismatch-count",
+      "unit": "variants",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "cutoffReproducibilityVariants whose graphCutoff.includedTransferGraphSha256, graphCutoff.canonicalBlocksSha256, dimensions, reasonCodes or inboundReconciliation differ from the reference-graph execution",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "address-compatibility-mismatch-count",
+      "metricId": "address-compatibility-mismatch-count",
+      "unit": "variants",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "addressVariants whose errorCode/field or addressValidation differs from the declared expectation (BIP173/BIP350, Base58Check, EVM chain scope)",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    },
+    {
+      "id": "open-point-mismatch-count",
+      "metricId": "open-point-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: openPoints differs from the recomputed list. A hit is a category, a direction and an address with an applied label of that category that a path of transfers joins to the wallet, with the smallest number of transfers; a label of the wallet itself is a hit with 0. The four rules are: a label older than maxLabelAgeDays is left out, a transfer below dustThresholdBaseUnits is left out, a transfer with too few confirmations is left out, a cluster link below minClusterConfidencePpm is left out. With a rule lifted, an old label counts as observed on asOfDate, the smallest amount is 1 (0 if the threshold is 0), one confirmation is enough, or every confidence is enough. For each rule alone, in this order, and then for all four together, every hit is listed that does not exist or needs more transfers while the rules hold; with all four together only if no point of one rule names it with as few transfers. Within a rule the order is category, direction, address. The label is the one with the strongest basis, then the youngest, then the first id; for the wallet itself the first id",
+      "basis": "exact_invariant",
+      "rationale": "A finding that a rule hides may not look like no finding."
+    },
+    {
+      "id": "review-reason-mismatch-count",
+      "metricId": "review-reason-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution: manualReviewReasons differs from the recomputed list, or manualReviewRequired differs from whether it has an entry. The reasons, in this order: applied_label if a hit exists, label_or_transfer_left_out if an open point exists, bridge_not_traced if a path of at most maxHops transfers ends at a bridge_in transfer on the inbound side or at a bridge_out transfer on the outbound side, no_label_applied if no label passes the rules",
+      "basis": "exact_invariant",
+      "rationale": "A result without a review must have no open question."
+    },
+    {
+      "id": "first-version-mismatch-count",
+      "metricId": "first-version-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every execution: without modelVersion, configurationSha256, openPoints, manualReviewRequired, manualReviewReasons and resultMeaning, the canonical JSON of the output differs from that of wallet-risk-1.0.0 for the same input with the four lists in the order of their ids, or one is refused with another code or field than the other",
+      "basis": "exact_invariant",
+      "rationale": "This version promises the amounts, states and codes of the first."
+    },
+    {
+      "id": "list-order-change-count",
+      "metricId": "list-order-change-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over the grid points of rules: the output changes when transfers, labels, clusters and retractions are all reversed. configurationSha256 is left out of the comparison, because it names the input as it was sent",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list says nothing about a wallet."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "basis": "exact_invariant",
+      "rationale": "The limit of v1, unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one registered here. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M85@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Made-up transfers and labels only: nothing is said about the quality of real labels, or about how often a review is needed for real wallets",
+    "The limit of hops is no rule that is lifted: an address behind it is not named",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "plan": {
+      "path": "evaluation/gfm_protocols/plans/v2.GF-M85.json",
+      "sha256": "cbff80bb8823e404b8bea2364da483756bacc48a6dd5fc79b63a8eebefa03211"
+    },
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M85.json",
+      "version": "v1",
+      "sha256": "31fdd5309fab3da59e772a1a19e8818e0897719d6b2a1adf0795b94822cfdcc2"
+    },
+    "change": "v1 measured wallet-risk-1.0.0. This version measures wallet-risk-1.1.0 (gefi_quant.wallet_risk_110.wallet_risk), which adds the open points and their reasons and changes no amount. Every criterion and limit is unchanged, except that the number of hand-derived checks follows the new study. In one check of an old case the place of a transfer moved from 2 to 1, because lists are now read in the order of their ids. Four criteria are added. The owner allowed a plan to name a corrected version on 1 January 2027. The earlier result stays as it is."
+  }
+}

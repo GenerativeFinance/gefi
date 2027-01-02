@@ -1,0 +1,971 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M63",
+  "experimentVersion": "v3",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-calendar-spread-optimizer",
+    "modelVersionId": "calendar-spread-1_3_0",
+    "module": "gefi_quant.calendar_spread_130",
+    "path": "services/quant-engine/gefi_quant/calendar_spread_130.py",
+    "version": "calendar-spread-1.3.0",
+    "entry": "gefi_quant.calendar_spread_130.calendar_spread",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-calendar_spread_130",
+      "sha256": "179fd937936d3cab9450f3245f709ea3139bf67deff800cfd16a118511829d75",
+      "mediaType": "text/x-python",
+      "bytes": 2274
+    }
+  },
+  "source": {
+    "revision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "digest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "959bd1deeae00ceb74a5a7dd83718cdb1ee4a2044b594f0b20018761aa943597",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-calendar-spread-optimizer",
+      "modelVersionId": "calendar-spread-1_3_0",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+      "sourceDigest": "51e3d4dd4f19adb56e69b83f42c61a7cb1588844164137f811c4671de1329a4f",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-calendar_spread_130",
+        "sha256": "179fd937936d3cab9450f3245f709ea3139bf67deff800cfd16a118511829d75",
+        "mediaType": "text/x-python",
+        "bytes": 2274
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M63",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M63",
+        "experimentVersion": "v3",
+        "protocolSha256": "2f3babdc6f65b60d330fabfbb46d564f7c89b9fc63c0cdb65bc9034aeb368aab",
+        "populationInputSha256": "f5fd2bf1bebc66ca29e98b51d8ea8c3c791c3d89fab2c415239971989e2af9c0",
+        "population": [
+          "futures-carry",
+          "contract-size-balanced",
+          "contract-size-mismatch",
+          "expiry-order",
+          "delivery-overlap",
+          "continuous-series-rejected",
+          "seasonal-reversal",
+          "option-calendar",
+          "option-strike-mismatch",
+          "a-price-as-old-as-the-limit",
+          "a-price-one-day-older-than-the-limit",
+          "only-prices-of-the-same-day",
+          "a-leap-day-counts",
+          "a-price-from-later",
+          "total-variance-falls",
+          "total-variance-stays-equal",
+          "different-forwards-are-not-compared",
+          "the-price-dates-are-missing",
+          "a-negative-age-limit",
+          "proof-required-blocked",
+          "a-low-volatility",
+          "a-volatility-below-the-old-step",
+          "puts-away-from-the-strike",
+          "far-from-the-strike"
+        ],
+        "referencePlanId": "calendar-spread-130-2027-01-01",
+        "producer": {
+          "module": "gefi_quant.calendar_spread_130",
+          "path": "services/quant-engine/gefi_quant/calendar_spread_130.py",
+          "version": "calendar-spread-1.3.0",
+          "entry": "gefi_quant.calendar_spread_130.calendar_spread",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/v3_gf_m63.py",
+          "sha256": "5d48a521f436e2beaecfa868c949072fb0d1ba29af8582fb5cb4711ec8ff3fdb",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_measures/gf_m63.py",
+              "sha256": "ead0665d39c2914697ed6db22614b7ab83b95cd4a6dba48bfd9ed11d34312efd"
+            },
+            {
+              "module": "gfm_measures/v2_gf_m63.py",
+              "sha256": "beeaaff9174395da949d443e8ad6857393eab99f6ef67ebf4376ce6fe5123f6c"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "af1ca10f1099d423254db201db83b2d31d0fcadaa590a5c4d797825a663ff0da"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M63",
+    "version": "v3",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "959bd1deeae00ceb74a5a7dd83718cdb1ee4a2044b594f0b20018761aa943597",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 68,
+        "description": "Every hand-derived check of the frozen calendar-spread-130-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "futures-exact-mismatch-count",
+        "metricId": "futures-exact-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed futures execution: spreadPerUnit, spreadUnits, positionValue, contracts, carry.netCarryRate, carry.seasonalAdjustmentSpread and each scenario's pnl and spreadChangePerUnit, compared as exact rationals with the recomputation"
+      },
+      {
+        "id": "futures-carry-mismatch-count",
+        "metricId": "futures-carry-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed futures execution: fairNearPrice, fairFarPrice, fairSpreadPerUnit, observedMinusFairSpreadPerUnit, impliedCarryRateBetweenExpiries, spotDeltaCurrencyPerSpotUnit and carryRateDeltaCurrencyPerUnitRate differing from the closed-form recomputation by more than 1e-12 x max(1, |expected|)"
+      },
+      {
+        "id": "roll-schedule-mismatch-count",
+        "metricId": "roll-schedule-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose rollSchedule rollDate, anchor, status or daysUntilRoll differ from the recomputation"
+      },
+      {
+        "id": "option-valuation-mismatch-count",
+        "metricId": "option-valuation-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed option execution: modelLegValuesPerUnit near and far, modelPositionValue, observedMinusModelPositionValue, each scenario's pnl and nearExpired, and thetaPerCalendarDay, differing from the independent Black76 revaluation by more than 1e-9 x max(1, |expected|) (nearExpired exactly)"
+      },
+      {
+        "id": "option-sensitivity-mismatch-count",
+        "metricId": "option-sensitivity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed option execution, grid points of every part of the grid included: deltaPerUnitRelativeForward or vegaPerVolPoint differ from the analytic Black76 position delta (sum q m DF F N(d1), put -N(-d1)) or vega (sum q m DF F phi(d1) sqrt(T) / 100) by more than 1e-6 x max(1, |analytic|)"
+      },
+      {
+        "id": "put-call-parity-violation-count",
+        "metricId": "put-call-parity-violation-count",
+        "unit": "legs",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per parity strike and leg: call value minus put value differing from DF x (F - K) by more than 1e-9 x max(1, F)"
+      },
+      {
+        "id": "carry-monotonicity-violation-count",
+        "metricId": "carry-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive financingRates grid points at which fairSpreadPerUnit or carryRateDeltaCurrencyPerUnitRate does not strictly increase, or impliedCarryRateBetweenExpiries or spreadPerUnit changes (observed prices are carry-independent)"
+      },
+      {
+        "id": "parallel-shift-pnl-violation-count",
+        "metricId": "parallel-shift-pnl-violation-count",
+        "unit": "scenarios",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Unit-balanced futures executions whose parallel-up or parallel-down scenario pnl is not exactly zero"
+      },
+      {
+        "id": "position-homogeneity-violation-count",
+        "metricId": "position-homogeneity-violation-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per quantityScales value k: positionValue and every scenario pnl not exactly k times the k = 1 value, or spot and carry deltas differing from k times by more than 1e-12 x max(1, |expected|)"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "The study's five refusal cases and each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result"
+      },
+      {
+        "id": "price-age-mismatch-count",
+        "metricId": "price-age-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: priceFreshness and warnings differing from the recomputation, plus priceAges combinations with a price after the valuation date that are not refused with PRICE_AFTER_VALUATION"
+      },
+      {
+        "id": "price-age-changed-amount-count",
+        "metricId": "price-age-changed-amount-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "priceAges combinations of which any field other than priceFreshness, warnings, input and configurationSha256 differs from the result with both prices of the valuation date"
+      },
+      {
+        "id": "variance-order-mismatch-count",
+        "metricId": "variance-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: varianceOrder differing from the exact recomputation, plus volatilityPairs combinations that are not refused with TOTAL_VARIANCE_FALLS exactly when the forwards are equal and volatility squared times time is smaller for the far option"
+      },
+      {
+        "id": "calendar-arbitrage-count",
+        "metricId": "calendar-arbitrage-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "volatilityPairs combinations with equal forwards that give a result although the far option is worth less than the near one in the Black76 of v1 by more than 1e-9, or that are refused although it is worth more by more than 1e-9"
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "metricId": "earlier-version-difference-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: the output differs from that of calendar-spread-1.2.0 for the same input. Left out of the comparison are modelVersion, and for options sensitivities.deltaPerUnitRelativeForward, sensitivities.vegaPerVolPoint and sensitivities.method"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "14a5c8d8e3c38eb34ff35eb1294611c4f9d3119675cdc567a2109c291d460a55",
+  "attempt": {
+    "id": "GF-M63-attempt-1",
+    "runId": "GF-M63",
+    "manifestId": "959bd1deeae00ceb74a5a7dd83718cdb1ee4a2044b594f0b20018761aa943597",
+    "parentAttemptId": null,
+    "createdAt": "2027-01-01T22:20:03.244Z"
+  },
+  "receipt": {
+    "id": "GF-M63-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M63",
+    "attemptId": "GF-M63-attempt-1",
+    "manifestId": "959bd1deeae00ceb74a5a7dd83718cdb1ee4a2044b594f0b20018761aa943597",
+    "modelVersionId": "calendar-spread-1_3_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M63",
+      "sha256": "30f2e274124f1c450be69094e1f854d0aa487063eaf55b4b1c53e842190940c1",
+      "mediaType": "application/json",
+      "bytes": 16058
+    },
+    "createdAt": "2027-01-01T22:22:08.062Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M63-result-1",
+    "experimentId": "GF-M63",
+    "experimentVersion": "v3",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M63",
+      "status": "passed",
+      "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037"
+    },
+    "attemptId": "GF-M63-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "959bd1deeae00ceb74a5a7dd83718cdb1ee4a2044b594f0b20018761aa943597",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c8f0ef0ac9e6a71a8abce5a368e4c872b2b9741c970f93afb36571a2fbab2cb5",
+    "criteriaDigest": "14a5c8d8e3c38eb34ff35eb1294611c4f9d3119675cdc567a2109c291d460a55",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 68,
+        "unit": "checks",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "futures-exact-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 99,
+        "interval": null
+      },
+      {
+        "id": "futures-carry-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 693,
+        "interval": null
+      },
+      {
+        "id": "roll-schedule-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 284,
+        "interval": null
+      },
+      {
+        "id": "option-valuation-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 185,
+        "interval": null
+      },
+      {
+        "id": "option-sensitivity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 370,
+        "interval": null
+      },
+      {
+        "id": "put-call-parity-violation-count",
+        "value": 0,
+        "unit": "legs",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "carry-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "parallel-shift-pnl-violation-count",
+        "value": 0,
+        "unit": "scenarios",
+        "denominator": 26,
+        "interval": null
+      },
+      {
+        "id": "position-homogeneity-violation-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "reference-observed-minus-fair-spread",
+        "value": 0.1569559973064827,
+        "unit": "price per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-option-observed-minus-model",
+        "value": 2.41562880784943,
+        "unit": "currency per spread position",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "carry-grid-fair-spread-range",
+        "value": 2.1143783987848934,
+        "unit": "price per underlying unit",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "reference-option-position-vega",
+        "value": 7.3575041607727165,
+        "unit": "currency per vol point",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-fair-spread-error",
+        "value": null,
+        "unit": "price per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-roll-pnl",
+        "value": null,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "out-of-sample-spread-stability",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "price-age-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 444,
+        "interval": null
+      },
+      {
+        "id": "price-age-changed-amount-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 250,
+        "interval": null
+      },
+      {
+        "id": "variance-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 444,
+        "interval": null
+      },
+      {
+        "id": "calendar-arbitrage-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 32,
+        "interval": null
+      },
+      {
+        "id": "stale-price-result-count",
+        "value": 88,
+        "unit": "executions",
+        "denominator": 444,
+        "interval": null
+      },
+      {
+        "id": "falling-variance-refusal-count",
+        "value": 10,
+        "unit": "executions",
+        "denominator": 64,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 566,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-sensitivity-gap-max",
+        "value": 0.4500000002332257,
+        "unit": "ratio",
+        "denominator": 265,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 566,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M63-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2027-01-01T22:20:03.244Z",
+    "completedAt": "2027-01-01T22:22:08.062Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-fair-spread-error has no value (protocol): unavailable: no permitted futures settlement history with contract rules exists (#85); the population is hand-built synthetic prices and supplied carry assumptions",
+      "metric market-roll-pnl has no value (protocol): unavailable: no permitted contract history or authorized run path (#82) to realise rolls; scenario P&L is deterministic revaluation under supplied shocks",
+      "metric out-of-sample-spread-stability has no value (protocol): unavailable: no preregistered market study or holdout exists; nothing is fitted, so there is no out-of-sample claim"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M63",
+    "experimentVersion": "v3",
+    "attemptId": "GF-M63-attempt-1",
+    "status": "passed",
+    "sourceRevision": "01a22d90d30572c7f006fbed05cb0d53d6d93037",
+    "manifestId": "959bd1deeae00ceb74a5a7dd83718cdb1ee4a2044b594f0b20018761aa943597",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c8f0ef0ac9e6a71a8abce5a368e4c872b2b9741c970f93afb36571a2fbab2cb5",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 68,
+        "description": "Every hand-derived check of the frozen calendar-spread-130-2027-01-01 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "futures-exact-mismatch-count",
+        "metricId": "futures-exact-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed futures execution: spreadPerUnit, spreadUnits, positionValue, contracts, carry.netCarryRate, carry.seasonalAdjustmentSpread and each scenario's pnl and spreadChangePerUnit, compared as exact rationals with the recomputation"
+      },
+      {
+        "id": "futures-carry-mismatch-count",
+        "metricId": "futures-carry-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed futures execution: fairNearPrice, fairFarPrice, fairSpreadPerUnit, observedMinusFairSpreadPerUnit, impliedCarryRateBetweenExpiries, spotDeltaCurrencyPerSpotUnit and carryRateDeltaCurrencyPerUnitRate differing from the closed-form recomputation by more than 1e-12 x max(1, |expected|)"
+      },
+      {
+        "id": "roll-schedule-mismatch-count",
+        "metricId": "roll-schedule-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose rollSchedule rollDate, anchor, status or daysUntilRoll differ from the recomputation"
+      },
+      {
+        "id": "option-valuation-mismatch-count",
+        "metricId": "option-valuation-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed option execution: modelLegValuesPerUnit near and far, modelPositionValue, observedMinusModelPositionValue, each scenario's pnl and nearExpired, and thetaPerCalendarDay, differing from the independent Black76 revaluation by more than 1e-9 x max(1, |expected|) (nearExpired exactly)"
+      },
+      {
+        "id": "option-sensitivity-mismatch-count",
+        "metricId": "option-sensitivity-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed option execution, grid points of every part of the grid included: deltaPerUnitRelativeForward or vegaPerVolPoint differ from the analytic Black76 position delta (sum q m DF F N(d1), put -N(-d1)) or vega (sum q m DF F phi(d1) sqrt(T) / 100) by more than 1e-6 x max(1, |analytic|)"
+      },
+      {
+        "id": "put-call-parity-violation-count",
+        "metricId": "put-call-parity-violation-count",
+        "unit": "legs",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per parity strike and leg: call value minus put value differing from DF x (F - K) by more than 1e-9 x max(1, F)"
+      },
+      {
+        "id": "carry-monotonicity-violation-count",
+        "metricId": "carry-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive financingRates grid points at which fairSpreadPerUnit or carryRateDeltaCurrencyPerUnitRate does not strictly increase, or impliedCarryRateBetweenExpiries or spreadPerUnit changes (observed prices are carry-independent)"
+      },
+      {
+        "id": "parallel-shift-pnl-violation-count",
+        "metricId": "parallel-shift-pnl-violation-count",
+        "unit": "scenarios",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Unit-balanced futures executions whose parallel-up or parallel-down scenario pnl is not exactly zero"
+      },
+      {
+        "id": "position-homogeneity-violation-count",
+        "metricId": "position-homogeneity-violation-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per quantityScales value k: positionValue and every scenario pnl not exactly k times the k = 1 value, or spot and carry deltas differing from k times by more than 1e-12 x max(1, |expected|)"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "The study's five refusal cases and each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result"
+      },
+      {
+        "id": "price-age-mismatch-count",
+        "metricId": "price-age-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: priceFreshness and warnings differing from the recomputation, plus priceAges combinations with a price after the valuation date that are not refused with PRICE_AFTER_VALUATION"
+      },
+      {
+        "id": "price-age-changed-amount-count",
+        "metricId": "price-age-changed-amount-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "priceAges combinations of which any field other than priceFreshness, warnings, input and configurationSha256 differs from the result with both prices of the valuation date"
+      },
+      {
+        "id": "variance-order-mismatch-count",
+        "metricId": "variance-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: varianceOrder differing from the exact recomputation, plus volatilityPairs combinations that are not refused with TOTAL_VARIANCE_FALLS exactly when the forwards are equal and volatility squared times time is smaller for the far option"
+      },
+      {
+        "id": "calendar-arbitrage-count",
+        "metricId": "calendar-arbitrage-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "volatilityPairs combinations with equal forwards that give a result although the far option is worth less than the near one in the Black76 of v1 by more than 1e-9, or that are refused although it is worth more by more than 1e-9"
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "metricId": "earlier-version-difference-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution: the output differs from that of calendar-spread-1.2.0 for the same input. Left out of the comparison are modelVersion, and for options sensitivities.deltaPerUnitRelativeForward, sensitivities.vegaPerVolPoint and sensitivities.method"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 68,
+        "unit": "checks",
+        "denominator": 68,
+        "interval": null
+      },
+      {
+        "id": "futures-exact-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 99,
+        "interval": null
+      },
+      {
+        "id": "futures-carry-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 693,
+        "interval": null
+      },
+      {
+        "id": "roll-schedule-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 284,
+        "interval": null
+      },
+      {
+        "id": "option-valuation-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 185,
+        "interval": null
+      },
+      {
+        "id": "option-sensitivity-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 370,
+        "interval": null
+      },
+      {
+        "id": "put-call-parity-violation-count",
+        "value": 0,
+        "unit": "legs",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "carry-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "parallel-shift-pnl-violation-count",
+        "value": 0,
+        "unit": "scenarios",
+        "denominator": 26,
+        "interval": null
+      },
+      {
+        "id": "position-homogeneity-violation-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 17,
+        "interval": null
+      },
+      {
+        "id": "reference-observed-minus-fair-spread",
+        "value": 0.1569559973064827,
+        "unit": "price per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-option-observed-minus-model",
+        "value": 2.41562880784943,
+        "unit": "currency per spread position",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "carry-grid-fair-spread-range",
+        "value": 2.1143783987848934,
+        "unit": "price per underlying unit",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "reference-option-position-vega",
+        "value": 7.3575041607727165,
+        "unit": "currency per vol point",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-fair-spread-error",
+        "value": null,
+        "unit": "price per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-roll-pnl",
+        "value": null,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "out-of-sample-spread-stability",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "price-age-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 444,
+        "interval": null
+      },
+      {
+        "id": "price-age-changed-amount-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 250,
+        "interval": null
+      },
+      {
+        "id": "variance-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 444,
+        "interval": null
+      },
+      {
+        "id": "calendar-arbitrage-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 32,
+        "interval": null
+      },
+      {
+        "id": "stale-price-result-count",
+        "value": 88,
+        "unit": "executions",
+        "denominator": 444,
+        "interval": null
+      },
+      {
+        "id": "falling-variance-refusal-count",
+        "value": 10,
+        "unit": "executions",
+        "denominator": 64,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-difference-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 566,
+        "interval": null
+      },
+      {
+        "id": "earlier-version-sensitivity-gap-max",
+        "value": 0.4500000002332257,
+        "unit": "ratio",
+        "denominator": 265,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 566,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-fair-spread-error has no value (protocol): unavailable: no permitted futures settlement history with contract rules exists (#85); the population is hand-built synthetic prices and supplied carry assumptions",
+      "metric market-roll-pnl has no value (protocol): unavailable: no permitted contract history or authorized run path (#82) to realise rolls; scenario P&L is deterministic revaluation under supplied shocks",
+      "metric out-of-sample-spread-stability has no value (protocol): unavailable: no preregistered market study or holdout exists; nothing is fitted, so there is no out-of-sample claim"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "30f2e274124f1c450be69094e1f854d0aa487063eaf55b4b1c53e842190940c1"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M63.json",
+    "sha256": "30f2e274124f1c450be69094e1f854d0aa487063eaf55b4b1c53e842190940c1",
+    "bytes": 16058,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M63\",\n  \"experimentVersion\": \"v3\",\n  \"issue\": 175,\n  \"modelDefinitionId\": \"model-calendar-spread-optimizer\",\n  \"protocolSha256\": \"2f3babdc6f65b60d330fabfbb46d564f7c89b9fc63c0cdb65bc9034aeb368aab\",\n  \"population\": {\n    \"study\": \"calendar-spread-130-2027-01-01\",\n    \"inputSha256\": \"f5fd2bf1bebc66ca29e98b51d8ea8c3c791c3d89fab2c415239971989e2af9c0\",\n    \"referenceCases\": 24,\n    \"modelExecutions\": 566\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational and closed-form recomputation\",\n    \"source\": \"The recomputation of v1. The age of a price is counted again with a day number worked out from year, month and day. Variances are compared as exact rationals, and apart from that the two options are priced with the Black76 of v1 to see whether the longer one is worth less.\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 68,\n      \"description\": \"Every hand-derived check of the frozen calendar-spread-130-2027-01-01 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"futures-exact-mismatch-count\",\n      \"metricId\": \"futures-exact-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed futures execution: spreadPerUnit, spreadUnits, positionValue, contracts, carry.netCarryRate, carry.seasonalAdjustmentSpread and each scenario's pnl and spreadChangePerUnit, compared as exact rationals with the recomputation\"\n    },\n    {\n      \"id\": \"futures-carry-mismatch-count\",\n      \"metricId\": \"futures-carry-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed futures execution: fairNearPrice, fairFarPrice, fairSpreadPerUnit, observedMinusFairSpreadPerUnit, impliedCarryRateBetweenExpiries, spotDeltaCurrencyPerSpotUnit and carryRateDeltaCurrencyPerUnitRate differing from the closed-form recomputation by more than 1e-12 x max(1, |expected|)\"\n    },\n    {\n      \"id\": \"roll-schedule-mismatch-count\",\n      \"metricId\": \"roll-schedule-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Computed executions whose rollSchedule rollDate, anchor, status or daysUntilRoll differ from the recomputation\"\n    },\n    {\n      \"id\": \"option-valuation-mismatch-count\",\n      \"metricId\": \"option-valuation-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed option execution: modelLegValuesPerUnit near and far, modelPositionValue, observedMinusModelPositionValue, each scenario's pnl and nearExpired, and thetaPerCalendarDay, differing from the independent Black76 revaluation by more than 1e-9 x max(1, |expected|) (nearExpired exactly)\"\n    },\n    {\n      \"id\": \"option-sensitivity-mismatch-count\",\n      \"metricId\": \"option-sensitivity-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed option execution, grid points of every part of the grid included: deltaPerUnitRelativeForward or vegaPerVolPoint differ from the analytic Black76 position delta (sum q m DF F N(d1), put -N(-d1)) or vega (sum q m DF F phi(d1) sqrt(T) / 100) by more than 1e-6 x max(1, |analytic|)\"\n    },\n    {\n      \"id\": \"put-call-parity-violation-count\",\n      \"metricId\": \"put-call-parity-violation-count\",\n      \"unit\": \"legs\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per parity strike and leg: call value minus put value differing from DF x (F - K) by more than 1e-9 x max(1, F)\"\n    },\n    {\n      \"id\": \"carry-monotonicity-violation-count\",\n      \"metricId\": \"carry-monotonicity-violation-count\",\n      \"unit\": \"grid steps\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Consecutive financingRates grid points at which fairSpreadPerUnit or carryRateDeltaCurrencyPerUnitRate does not strictly increase, or impliedCarryRateBetweenExpiries or spreadPerUnit changes (observed prices are carry-independent)\"\n    },\n    {\n      \"id\": \"parallel-shift-pnl-violation-count\",\n      \"metricId\": \"parallel-shift-pnl-violation-count\",\n      \"unit\": \"scenarios\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Unit-balanced futures executions whose parallel-up or parallel-down scenario pnl is not exactly zero\"\n    },\n    {\n      \"id\": \"position-homogeneity-violation-count\",\n      \"metricId\": \"position-homogeneity-violation-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per quantityScales value k: positionValue and every scenario pnl not exactly k times the k = 1 value, or spot and carry deltas differing from k times by more than 1e-12 x max(1, |expected|)\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"The study's five refusal cases and each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result\"\n    },\n    {\n      \"id\": \"price-age-mismatch-count\",\n      \"metricId\": \"price-age-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution: priceFreshness and warnings differing from the recomputation, plus priceAges combinations with a price after the valuation date that are not refused with PRICE_AFTER_VALUATION\"\n    },\n    {\n      \"id\": \"price-age-changed-amount-count\",\n      \"metricId\": \"price-age-changed-amount-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"priceAges combinations of which any field other than priceFreshness, warnings, input and configurationSha256 differs from the result with both prices of the valuation date\"\n    },\n    {\n      \"id\": \"variance-order-mismatch-count\",\n      \"metricId\": \"variance-order-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution: varianceOrder differing from the exact recomputation, plus volatilityPairs combinations that are not refused with TOTAL_VARIANCE_FALLS exactly when the forwards are equal and volatility squared times time is smaller for the far option\"\n    },\n    {\n      \"id\": \"calendar-arbitrage-count\",\n      \"metricId\": \"calendar-arbitrage-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"volatilityPairs combinations with equal forwards that give a result although the far option is worth less than the near one in the Black76 of v1 by more than 1e-9, or that are refused although it is worth more by more than 1e-9\"\n    },\n    {\n      \"id\": \"earlier-version-difference-count\",\n      \"metricId\": \"earlier-version-difference-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution: the output differs from that of calendar-spread-1.2.0 for the same input. Left out of the comparison are modelVersion, and for options sensitivities.deltaPerUnitRelativeForward, sensitivities.vegaPerVolPoint and sensitivities.method\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"futures-exact-mismatch-count\": \"passed\",\n    \"futures-carry-mismatch-count\": \"passed\",\n    \"roll-schedule-mismatch-count\": \"passed\",\n    \"option-valuation-mismatch-count\": \"passed\",\n    \"option-sensitivity-mismatch-count\": \"passed\",\n    \"put-call-parity-violation-count\": \"passed\",\n    \"carry-monotonicity-violation-count\": \"passed\",\n    \"parallel-shift-pnl-violation-count\": \"passed\",\n    \"position-homogeneity-violation-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"price-age-mismatch-count\": \"passed\",\n    \"price-age-changed-amount-count\": \"passed\",\n    \"variance-order-mismatch-count\": \"passed\",\n    \"calendar-arbitrage-count\": \"passed\",\n    \"earlier-version-difference-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/v3_gf_m63.py\",\n    \"sha256\": \"5d48a521f436e2beaecfa868c949072fb0d1ba29af8582fb5cb4711ec8ff3fdb\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_measures/gf_m63.py\",\n        \"sha256\": \"ead0665d39c2914697ed6db22614b7ab83b95cd4a6dba48bfd9ed11d34312efd\"\n      },\n      {\n        \"module\": \"gfm_measures/v2_gf_m63.py\",\n        \"sha256\": \"beeaaff9174395da949d443e8ad6857393eab99f6ef67ebf4376ce6fe5123f6c\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 68.0,\n      \"unit\": \"checks\",\n      \"denominator\": 68,\n      \"interval\": null\n    },\n    {\n      \"id\": \"futures-exact-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 99,\n      \"interval\": null\n    },\n    {\n      \"id\": \"futures-carry-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 693,\n      \"interval\": null\n    },\n    {\n      \"id\": \"roll-schedule-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 284,\n      \"interval\": null\n    },\n    {\n      \"id\": \"option-valuation-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 185,\n      \"interval\": null\n    },\n    {\n      \"id\": \"option-sensitivity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 370,\n      \"interval\": null\n    },\n    {\n      \"id\": \"put-call-parity-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"legs\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"carry-monotonicity-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"grid steps\",\n      \"denominator\": 3,\n      \"interval\": null\n    },\n    {\n      \"id\": \"parallel-shift-pnl-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"scenarios\",\n      \"denominator\": 26,\n      \"interval\": null\n    },\n    {\n      \"id\": \"position-homogeneity-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 3,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 17,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-observed-minus-fair-spread\",\n      \"value\": 0.1569559973064827,\n      \"unit\": \"price per underlying unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-option-observed-minus-model\",\n      \"value\": 2.41562880784943,\n      \"unit\": \"currency per spread position\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"carry-grid-fair-spread-range\",\n      \"value\": 2.1143783987848934,\n      \"unit\": \"price per underlying unit\",\n      \"denominator\": 4,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-option-position-vega\",\n      \"value\": 7.3575041607727165,\n      \"unit\": \"currency per vol point\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-fair-spread-error\",\n      \"value\": null,\n      \"unit\": \"price per underlying unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-roll-pnl\",\n      \"value\": null,\n      \"unit\": \"currency\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"out-of-sample-spread-stability\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"price-age-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 444,\n      \"interval\": null\n    },\n    {\n      \"id\": \"price-age-changed-amount-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 250,\n      \"interval\": null\n    },\n    {\n      \"id\": \"variance-order-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 444,\n      \"interval\": null\n    },\n    {\n      \"id\": \"calendar-arbitrage-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 32,\n      \"interval\": null\n    },\n    {\n      \"id\": \"stale-price-result-count\",\n      \"value\": 88.0,\n      \"unit\": \"executions\",\n      \"denominator\": 444,\n      \"interval\": null\n    },\n    {\n      \"id\": \"falling-variance-refusal-count\",\n      \"value\": 10.0,\n      \"unit\": \"executions\",\n      \"denominator\": 64,\n      \"interval\": null\n    },\n    {\n      \"id\": \"earlier-version-difference-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 566,\n      \"interval\": null\n    },\n    {\n      \"id\": \"earlier-version-sensitivity-gap-max\",\n      \"value\": 0.4500000002332257,\n      \"unit\": \"ratio\",\n      \"denominator\": 265,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 566,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"market-fair-spread-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted futures settlement history with contract rules exists (#85); the population is hand-built synthetic prices and supplied carry assumptions\"\n    },\n    \"market-roll-pnl\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted contract history or authorized run path (#82) to realise rolls; scenario P&L is deterministic revaluation under supplied shocks\"\n    },\n    \"out-of-sample-spread-stability\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no preregistered market study or holdout exists; nothing is fitted, so there is no out-of-sample claim\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

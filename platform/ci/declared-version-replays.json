@@ -73,6 +73,13 @@
    "test": "evaluation/tests/test_stale_marks_declarations.py::StaleMarksDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "calendar-spread-1.3.0",
+   "entry": "gefi_quant.calendar_spread_130.calendar_spread",
+   "evidence": "services/quant-engine/tests/reference_studies/calendar-spread-130-2027-01-01-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_calendar_spread_130_declaration.py::CalendarSpread130Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "cap-table-1.0.0",
    "entry": "gefi_quant.cap_table.cap_table",
    "evidence": "services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json",
@@ -787,6 +794,13 @@
    "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
   },
   {
+   "version": "monte-carlo-1.1.0",
+   "entry": "gefi_quant.monte_carlo_110.monte_carlo",
+   "evidence": "services/quant-engine/tests/reference_studies/monte-carlo-110-2027-01-01-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_monte_carlo_110_declaration.py::MonteCarlo110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "monte-carlo-run-1.0.0",
    "entry": "gefi_quant.monte_carlo_run.run_monte_carlo",
    "evidence": "services/quant-engine/declarations/monte-carlo-run-1.0.0-example.json",
@@ -1079,6 +1093,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/renewable-ppa-project-2026-12-07-observed.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_renewable_ppa_project_declaration.py::Evidence.test_recorded_cases_replay_and_are_not_admitted"
+  },
+  {
+   "version": "reserving-1.1.0",
+   "entry": "gefi_quant.reserving_110.reserving",
+   "evidence": "services/quant-engine/tests/reference_studies/reserving-110-2027-01-01-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_reserving_110_declaration.py::Reserving110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "reserving-intervals-1.0.0",

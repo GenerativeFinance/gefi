@@ -66,11 +66,24 @@ GF-M36's plan was committed and run before its protocol was written, so the prot
 `evaluation/gfm_protocols/GF-M88.json` is v1. A later version sits beside it as `v2.GF-M88.json`, and the runner and the admission use the newest one. It is a protocol of this schema with one more block:
 
 - `catalogueRevision.supersedes` names the previous version's path, version and SHA-256. The population, grid, baseline, descriptive metrics, compute bounds and producer are executed from those bytes. The new version cannot restate or change them.
-- `criteria` and `metrics` must equal the previous version's, or it is refused (`gfm_protocol_revision_criteria`, `gfm_protocol_revision_metrics`).
+- `criteria` and `metrics` must equal the previous version's, except for a corrected engine (below), or it is refused (`gfm_protocol_revision_criteria`, `gfm_protocol_revision_metrics`).
 - `environment.randomness` is what the run manifest records. For a seeded study it names the `generator` and, where that generator has them, its `streams`. Its seeds, generator and streams must be exactly those in the previous version's population and in every input the runner passes to the model, or it is refused.
 - `data.priorAccess` is `previously_viewed`, because the previous version has already run.
 
-The first five (GF-M65, GF-M66, GF-M88, GF-M90 and GF-M92, #1835) only type their randomness. GF-M88 has a v3: its v2 named the seeds and generator but not the streams, and is kept as registered. To change a population or a threshold, register a separate study instead.
+The first five (GF-M65, GF-M66, GF-M88, GF-M90 and GF-M92, #1835) only type their randomness. GF-M88 has a v3: its v2 named the seeds and generator but not the streams, and is kept as registered. To change a threshold, register a separate study instead.
+
+### A corrected engine
+
+The owner allowed a plan to name a corrected engine on 1 January 2027. The later version then pins a plan of its own, `plans/v2.GF-M44.json`, in `catalogueRevision.plan`. That plan is executed instead of the earlier one. Commit both files before the run.
+
+The plan keeps the earlier version's terms, its resource bounds, and every criterion and metric with its limit. It may add criteria. Only the limit of `reference-check-agreement` changes, because it is the number of hand-derived checks in the study. The plan is refused when:
+
+- it changes the issue, the model, the status rule, the proof status or the resource bounds (`gfm_protocol_revision_plan_terms`);
+- it changes or drops a criterion (`plan_criteria`) or a metric (`plan_metrics`);
+- it names the same engine and the same study as before (`plan_producer`);
+- its bytes are not the pinned ones (`plan`), or the protocol names other studies (`sources`).
+
+The measure is `gfm_measures/v2_gf_m44.py`, or else the earlier version's. The expected counts go under `revisions` in `gfm-expected-inventory.v1.json`. The earlier version stays registered. Add its recorded result to `ci/earlier-experiment-results.json`: the evidence register and the model page show it beside the new one, and a test runs it again. GF-M44 is the first example.
 
 `python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M88@v1` runs an earlier version. `gfm_experiments.py` still measures every version and must stay byte-identical, because retained results record its digest, and `pnpm evidence:reproduce` picks the version a bundle records.
 

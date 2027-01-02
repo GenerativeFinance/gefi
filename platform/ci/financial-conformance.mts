@@ -311,7 +311,7 @@ async function run() {
     runner: { id: "gfm-experiment-runner", sha256: await bytesDigest(gfmRunnerBytes), bytes: gfmRunnerBytes.length, mediaType: "text/x-python" },
     referencePlans: JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8")),
     producerRoot: join(root, "services/quant-engine"), evaluationRoot: join(root, "evaluation"),
-    measures: () => JSON.parse(command(python, [gfmRunner, "--measures"])),
+    measures: () => JSON.parse(command(python, [join(root, "evaluation/gfm_protocol_versions.py"), "--measures"])),
     async observe() {
       const reports = join(output, "gfm-reports");
       await runExperiments(reports);

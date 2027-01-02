@@ -5,13 +5,13 @@
  "name": "Monte Carlo Simulation Service",
  "version": {
   "state": "described",
-  "version": "monte-carlo-run-1.0.0",
-  "file": "monte-carlo-run-1.0.0.json",
+  "version": "monte-carlo-1.1.0",
+  "file": "monte-carlo-1.1.0.json",
   "source": 1,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/monte_carlo_run.py","entry":"gefi_quant.monte_carlo_run.run_monte_carlo"}
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"monte-carlo-run-1.0.0.json","example":"monte-carlo-run-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/monte_carlo_110.py","entry":"gefi_quant.monte_carlo_110.monte_carlo"}
  },
  "question": {
   "state": "recorded",
@@ -21,36 +21,37 @@
  "outputs": {
   "state": "declared",
   "main": [
-   {"path":"modelResult.terminal","label":"Levels at the end, with their average and spread","kind":"rows","unit":{"text":"dimensionless index level, no currency","place":"units.state"}},
-   {"path":"modelResult.meanPath","label":"Average path","kind":"rows","unit":{"text":"dimensionless index level, no currency","place":"units.state"}},
-   {"path":"modelResult.calibrationStatus","label":"Are the indices fitted to a real market?","kind":"status","unit":null}
+   {"path":"terminal","label":"Levels at the end, with their average and spread","kind":"rows","unit":{"text":"Dimensionless index level, without a currency","place":"units.state"}},
+   {"path":"meanPath","label":"Average path","kind":"rows","unit":{"text":"Dimensionless index level, without a currency","place":"units.state"}},
+   {"path":"calibrationStatus","label":"Are the indices fitted to a real market?","kind":"status","unit":null}
   ],
-  "all": {"runtimeObservation":"object","modelResult":"object"},
-  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","computationStatus","code","scope"],
+  "all": {"seed":"string","stream":"string","driftConvention":"string","startDate":"string","endDate":"string","paths":"integer","steps":"integer","terminal":"array","meanPath":"array","samplePaths":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","method","rng","stateUnit","timeBasis","failedSampleCount","convergenceStatus","replayScope","calibrationStatus","trainedGenerativeModel"],
   "source": 1
  },
  "inputs": {
   "state": "declared",
   "main": [
-   {"path":"configuration.states","label":"Indices to simulate","kind":"rows","unit":null},
-   {"path":"configuration.states[].initialLevel","label":"Level at the start","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"}},
-   {"path":"configuration.states[].annualVolatilityPpm","label":"How much the index moves in a year","kind":"parts_per_million","unit":{"text":"integer parts per million","place":"units.annualInput"}},
-   {"path":"configuration.paths","label":"Number of random paths","kind":"number","unit":null},
-   {"path":"configuration.stepDays","label":"Days in one step","kind":"duration","unit":{"text":"ACT/365F and calendar day steps","place":"units.time"}},
-   {"path":"configuration.steps","label":"Number of steps","kind":"number","unit":null},
-   {"path":"configuration.seed","label":"Start number of the random generator","kind":"number","unit":{"text":"unsigned decimal string, seed 64 bits","place":"units.rng"}}
+   {"path":"states","label":"Indices to simulate","kind":"rows","unit":null},
+   {"path":"states[].initialLevel","label":"Level at the start","kind":"number","unit":{"text":"Dimensionless index level, without a currency","place":"units.state"}},
+   {"path":"states[].annualVolatilityPpm","label":"How much the index moves in a year","kind":"parts_per_million","unit":{"text":"Whole parts per million a year. 50000 is 5 percent.","place":"units.annualInput"}},
+   {"path":"paths","label":"Number of random paths","kind":"number","unit":null},
+   {"path":"stepDays","label":"Days in one step","kind":"duration","unit":{"text":"ACT/365F: a step of stepDays calendar days is stepDays / 365 of a year.","place":"units.time"}},
+   {"path":"steps","label":"Number of steps","kind":"number","unit":null},
+   {"path":"seed","label":"Start number of the random generator","kind":"number","unit":{"text":"Whole numbers written as text, the seed with up to 64 bits","place":"units.rng"}}
   ],
-  "all": {"configuration":"object"},
-  "housekeeping": ["requestedAssurance"],
+  "all": {"currency":"null","startDate":"string","stepDays":"integer","steps":"integer","paths":"integer","seed":"string","stream":"string","driftConvention":"string","samplePaths":"integer","states":"array","correlation":"array"},
+  "housekeeping": ["process","stateUnit","timeBasis","rng","requestedAssurance"],
   "source": 1
  },
  "units": {
   "state": "recorded",
   "items": [
-   {"text":"dimensionless index level, no currency","source":1,"place":"units.state"},
-   {"text":"integer parts per million","source":1,"place":"units.annualInput"},
-   {"text":"ACT/365F and calendar day steps","source":1,"place":"units.time"},
-   {"text":"unsigned decimal string, seed 64 bits and stream 63 bits","source":1,"place":"units.rng"}
+   {"text":"Dimensionless index level, without a currency.","source":1,"place":"units.state"},
+   {"text":"Whole parts per million a year. 50000 is 5 percent.","source":1,"place":"units.annualInput"},
+   {"text":"ACT/365F: a step of stepDays calendar days is stepDays / 365 of a year.","source":1,"place":"units.time"},
+   {"text":"Whole numbers written as text, the seed with up to 64 bits and the stream with up to 63.","source":1,"place":"units.rng"},
+   {"text":"Squared index level. The same holds for terminalSampleVariance and analyticSecondMoment.","source":1,"place":"units.terminalSecondMoment"}
   ]
  },
  "method": {
@@ -69,77 +70,86 @@
   "source": 2,
   "inputPlace": "input",
   "inputs": [
-   {"field":0,"place":"configuration.states","rows":3},
-   {"field":1,"label":"Level of the first index at the start","place":"configuration.states[0].initialLevel","value":"100"},
-   {"field":2,"label":"How much the first index moves in a year","place":"configuration.states[0].annualVolatilityPpm","value":"150000"},
-   {"field":3,"place":"configuration.paths","value":"256"},
-   {"field":4,"place":"configuration.stepDays","value":"365"},
-   {"field":5,"place":"configuration.steps","value":"1"},
-   {"field":6,"place":"configuration.seed","value":"42"}
+   {"field":0,"place":"states","rows":3},
+   {"field":1,"label":"Level of the first index at the start","place":"states[0].initialLevel","value":"100"},
+   {"field":2,"label":"How much the first index moves in a year","place":"states[0].annualVolatilityPpm","value":"150000"},
+   {"field":3,"place":"paths","value":"256"},
+   {"field":4,"place":"stepDays","value":"365"},
+   {"field":5,"place":"steps","value":"1"},
+   {"field":6,"place":"seed","value":"42"}
   ],
   "outputPlace": "output",
   "outputs": [
-   {"field":0,"place":"modelResult.terminal","rows":3},
-   {"field":1,"place":"modelResult.meanPath","rows":1},
-   {"field":2,"place":"modelResult.calibrationStatus","value":"not_calibrated"},
-   {"label":"Average level of the first index at the end","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"},"place":"modelResult.terminal[0].terminalMean","value":"100.68013592874861"},
-   {"label":"Average level of the first index at the end, from the formula","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"},"place":"modelResult.terminal[0].analyticMean","value":"101.13135192236113"},
-   {"label":"Uncertainty of the average","kind":"number","place":"modelResult.terminal[0].meanStandardError","value":"0.8424035192450089"},
-   {"label":"A given part of the paths","kind":"number","place":"modelResult.terminal[0].quantiles[0].probability","value":"0.05"},
-   {"label":"Level that the given part of the paths stays below","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"},"place":"modelResult.terminal[0].quantiles[0].level","value":"78.67211911155715"},
-   {"label":"Paths that failed","kind":"number","place":"modelResult.failedSampleCount","value":"0"}
+   {"field":0,"place":"terminal","rows":3},
+   {"field":1,"place":"meanPath","rows":1},
+   {"field":2,"place":"calibrationStatus","value":"not_calibrated"},
+   {"label":"Average level of the first index at the end","kind":"number","unit":{"text":"Dimensionless index level, without a currency","place":"units.state"},"place":"terminal[0].terminalMean","value":"100.68013592874861"},
+   {"label":"Average level of the first index at the end, from the formula","kind":"number","unit":{"text":"Dimensionless index level, without a currency","place":"units.state"},"place":"terminal[0].analyticMean","value":"101.13135192236113"},
+   {"label":"Uncertainty of the average","kind":"number","place":"terminal[0].meanStandardError","value":"0.8424035192450089"},
+   {"label":"A given part of the paths","kind":"number","place":"terminal[0].quantiles[0].probability","value":"0.05"},
+   {"label":"Level that the given part of the paths stays below","kind":"number","unit":{"text":"Dimensionless index level, without a currency","place":"units.state"},"place":"terminal[0].quantiles[0].level","value":"78.67211911155715"},
+   {"label":"Paths that failed","kind":"number","place":"failedSampleCount","value":"0"}
   ],
-  "version": {"state":"recorded","text":"monte-carlo-run-1.0.0","source":2,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"synthetic_index_simulation","source":2,"place":"output.scope","madeUp":true},
+  "version": {"state":"recorded","text":"monte-carlo-1.1.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed monte-carlo-1.1.0 output on the authored synthetic monte-carlo-run-1.0.0 example input. Not an independent oracle.","source":2,"place":"scope","madeUp":true},
   "working": []
  },
  "period": {
   "state": "recorded",
   "items": [
-   {"text":"120","source":1,"place":"horizon.maxSteps"},
-   {"text":"366","source":1,"place":"horizon.maxStepDays"},
-   {"text":"20000","source":1,"place":"horizon.maxPaths"},
-   {"text":"8","source":1,"place":"horizon.maxStates"},
-   {"text":"250000","source":1,"place":"horizon.maxPathStepStateProduct"},
-   {"text":"5","source":1,"place":"horizon.maxSamplePaths"}
+   {"text":"One to 120 steps of 1 to 366 calendar days from startDate.","source":1,"place":"horizon.schedule"},
+   {"text":"One to 20000 paths and one to eight indices. Paths times steps times indices is at most 250000.","source":1,"place":"horizon.size"},
+   {"text":"At most five whole paths are returned, with the level at the start. The average path starts after the first step.","source":1,"place":"horizon.kept"}
   ]
  },
  "rounding": {
   "state": "recorded",
   "items": [
-   {"text":"binary64 with no currency or minor-unit rounding","source":1,"place":"rounding.diagnostics"},
-   {"text":"pin Python executable, operating system, architecture and math environment; retain exact bytes within that context","source":1,"place":"rounding.replay"}
+   {"text":"Every level is a binary number. Nothing is rounded, and no amount of money occurs.","source":1,"place":"rounding.binary"},
+   {"text":"The same input gives the same numbers on one computer with one version of Python. On another computer the last digits can differ.","source":1,"place":"rounding.replay"}
   ]
  },
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"no implicit inputs","source":1,"place":"missingValues.inputs"},
-   {"text":"sample variance and mean standard error are null with one path; batch quantile error is null below 256 paths","source":1,"place":"missingValues.uncertainty"}
+   {"text":"Every field is required. currency is null, because an index level is no money.","source":1,"place":"missingValues.inputs"},
+   {"text":"The variance and the standard error of the mean are null for one path. The standard error of a quantile is null below 256 paths.","source":1,"place":"missingValues.uncertainty"}
   ]
  },
  "allowedUse": {
   "state": "recorded",
-  "items": [{"text":"Bounded synthetic Monte Carlo stress and research scenarios under declared assumptions.","source":1,"place":"permittedUse[0]"}]
+  "items": [{"text":"See what declared growth, volatility and correlation mean for made-up indices, for research and teaching.","source":1,"place":"permittedUse[0]"}]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Investment advice, order placement, live trading or a claim of future returns.","source":1,"place":"prohibitedUses[0]"},
+   {"text":"A statement about how likely something is in a real market.","source":1,"place":"prohibitedUses[1]"}
+  ]
+ },
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"No market calibration or realistic investment claim. The existing synthetic numerical study applies to the underlying producer, not an activated project runtime.","source":1,"place":"limitations[0]"},
-   {"text":"Complete-workload proof unavailable.","source":1,"place":"limitations[1]"}
+   {"text":"Random paths of made-up indices with constant growth, volatility and correlation. Nothing is fitted to a market.","source":1,"place":"limitations[0]"},
+   {"text":"The standard errors come from the number of paths only. They say nothing about whether the assumptions are right.","source":1,"place":"limitations[1]"},
+   {"text":"Another seed gives other numbers. The order of the indices decides which random numbers each one gets, so another order also gives other numbers.","source":1,"place":"limitations[2]"},
+   {"text":"arithmetic_sde_drift means that the expected level grows at the given rate. log_return_mean means that the average logarithm does, and the expected level then grows faster.","source":1,"place":"limitations[3]"},
+   {"text":"The generator is made for repeatable simulation and not for secrets.","source":1,"place":"limitations[4]"},
+   {"text":"This is no trained model and no forecast.","source":1,"place":"limitations[5]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared.","source":1,"place":"limitations[6]"}
   ]
  },
  "checks": {
   "state": "recorded",
   "items": [
-   {"text":"The Python producer enforces the workload product, square symmetric PSD matrix, unique state IDs, exact RNG ranges and finite analytic moment domain.","source":1,"place":"crossFieldValidation[0]"}
+   {"text":"The producer checks the number of values, the names of the indices, and that the matrix of correlations is square, symmetric and possible. Three indices cannot all move strongly against each other.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"A simulation whose average would be too large for a binary number is refused.","source":1,"place":"runtimeValidation[1]"}
   ]
  },
  "sources": [
   {"path":"platform/evaluation/gfm_protocols/v2.GF-M88.json","sha256":"6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677"},
-  {"path":"platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json","sha256":"568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"},
-  {"path":"platform/services/quant-engine/declarations/monte-carlo-run-1.0.0-example.json","sha256":"18b8ae2f872423f847ae42190e23ccfdfc61a34cf3f4ceb53cccd58fe0e17c32"},
+  {"path":"platform/services/quant-engine/declarations/monte-carlo-1.1.0.json","sha256":"e46be97fdd38b997729ed4b739fe07918ee618e848b2c8c8d8d857e400cc5df4"},
+  {"path":"platform/services/quant-engine/declarations/monte-carlo-1.1.0-example.json","sha256":"dd855d75033d6192e48e8709a007ac9e294e237e68c5893ab6b73184b50b539f"},
   {"path":"platform/services/quant-engine/MONTE-CARLO-HANDOFF.md","sha256":"bcba48b2893d05388e919e27a75c8bafaf5c79e0ff3d47dcf89664249b982f33"}
  ]
 }

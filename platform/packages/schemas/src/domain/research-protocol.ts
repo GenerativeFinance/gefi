@@ -58,6 +58,8 @@ const Randomness = z.discriminatedUnion("kind", [
  * refuse one whose criteria or metrics differ from that version's.
  */
 const CatalogueRevision = z.object({
+  /** Only when this version measures a corrected producer: its own plan, in exactly these bytes. Without it, the plan of `supersedes` is executed. */
+  plan: z.object({ path: z.string().regex(/^evaluation\/gfm_protocols\/plans\/v\d+\.GF-M\d+\.json$/), sha256: Digest }).strict().optional(),
   supersedes: z.object({ path: z.string().regex(/^evaluation\/gfm_protocols\/(v\d+\.)?GF-M\d+\.json$/), version: Id, sha256: Digest }).strict(),
   change: Text,
 }).strict();
@@ -138,6 +140,8 @@ export const ResearchProtocol = z.object({
     reject(["environment", "randomness", "generator"], "a seeded catalogue protocol names its generator");
   }
   if (p.catalogueRevision) {
+    const { plan } = p.catalogueRevision;
+    if (plan && plan.path !== `evaluation/gfm_protocols/plans/${p.version}.${p.experimentId}.json`) reject(["catalogueRevision", "plan", "path"], "the plan of another version");
     if (p.catalogueRevision.supersedes.version === p.version) reject(["catalogueRevision", "supersedes", "version"], "a revision needs a new version");
     if (p.data.priorAccess.kind !== "previously_viewed") reject(["data", "priorAccess", "kind"], "the superseded version has already been executed");
     if (randomness.kind === "seeded" && randomness.generator === undefined) reject(["environment", "randomness", "generator"], "a seeded catalogue revision names its generator");
